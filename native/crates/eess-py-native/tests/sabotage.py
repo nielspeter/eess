@@ -373,7 +373,35 @@ ROWS = [
     ('modules: a relative import is read as the module is named, whatever package it sets for itself', MODULES, '        if import.level > 0 && sets_package {', '        if false && import.level > 0 && sets_package {'),
     ('resolve: a file on the path is passed over, as a folder that holds nothing', RESOLVE, '            None if self.reading.is_file(folder) => Searched::File,', '            None if self.reading.is_file(folder) => Searched::Nothing,'),
     ('defined: a module given by importlib.import_module gives itself nothing', DEFINED, '        "importlib.import_module",\n', ''),
-    ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || on_every_way(&with.body, name),'),
+    ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || self.on_every_way(&with.body, false),'),
+    ('itself: a module running the import binds for certain what it binds above on some ways', BINDINGS, '            && !self.binds_on_every_way(path, name, asked)', '            && until.is_none()\n            && !self.binds_on_every_way(path, name, asked)'),
+    ('itself: an import of the module\'s own name binds it', BINDINGS, 'own.takes != self.name && self.has_by(line, &own.takes)', '(own.takes == self.name || self.has_by(line, &own.takes))'),
+    ('itself: an import of the module\'s own name binds nothing where what it raises is caught', BINDINGS, '        self.caught || own.all(', '        false || own.all('),
+    ('itself: an import of the module\'s own name is caught wherever it is', BINDINGS, '        self.caught || own.all(', '        true || own.all('),
+    ("itself: a ModuleNotFoundError catches a name that is not there", BINDINGS, '        matches!(name, "ImportError" | "Exception" | "BaseException")', '        matches!(name, "ImportError" | "Exception" | "BaseException" | "ModuleNotFoundError")'),
+    ("itself: an except Exception catches no import", BINDINGS, '        matches!(name, "ImportError" | "Exception" | "BaseException")', '        matches!(name, "ImportError")'),
+    ('itself: one of two imports of a name on a line is enough', BINDINGS, 'own.all(|own| own.takes != self.name', 'own.any(|own| own.takes != self.name'),
+    ('itself: what a star gives is never taken away', BINDINGS, '        ways.on_every_way(body, asked.given)', '        asked.given || ways.on_every_way(body, false)'),
+    ('itself: a del on the import\'s own line takes nothing away', BINDINGS, '            _ => bound && !self.unbinds(statement),', '            _ => bound,'),
+    ('itself: an import of another name of the module\'s own binds for certain', BINDINGS, 'own.takes != self.name && self.has_by(line, &own.takes)', 'own.takes != self.name'),
+    ('itself: an import of another name of the module\'s own is no binding of it', BINDINGS, 'own.binds == name && own.takes == name', 'own.binds == name'),
+    ('itself: what a star gives a module that imports it from itself is the module\'s own', BINDINGS, '        let given = by_itself && !binds_by_statement(', '        let given = false && by_itself && !binds_by_statement('),
+    ('itself: what every module has is bound on some ways above an import', BINDINGS, '        if until.is_some() && OF_EVERY_MODULE.contains(&name) {', '        if false && until.is_some() && OF_EVERY_MODULE.contains(&name) {'),
+    ('itself: an except has what its try bound', BINDINGS, '        self.on_every_way(body, kept)', '        self.on_every_way(body, if caught.is_some() { self.in_try(tried).on_every_way(&tried.body, bound) } else { kept })'),
+    ('itself: an except keeps what its try took away', BINDINGS, '        let kept = bound && !before.found;', '        let kept = bound;'),
+    ('itself: a handler of an except* before keeps the name', BINDINGS, '        if caught.is_none() || tried.is_star {', '        if caught.is_none() {'),
+    ('itself: another handler of a plain except runs before', BINDINGS, '        if caught.is_none() || tried.is_star {', '        if true {'),
+    ('itself: a finally has what its try bound', BINDINGS, '        self.on_every_way(body, kept)', '        self.on_every_way(body, if caught.is_none() { self.in_try(tried).on_every_way(&tried.body, bound) } else { kept })'),
+    ('itself: an else has not what its try bound', BINDINGS, '                        &tried.orelse,\n                        self.in_try(tried).on_every_way(&tried.body, bound),\n', '                        &tried.orelse,\n                        bound,\n'),
+    ('itself: a for keeps what the round before took away', BINDINGS, '                    let bound = again || target_binds(&looped.target, self.name);', '                    let bound = bound || target_binds(&looped.target, self.name);'),
+    ('itself: a for has not its target', BINDINGS, '                    let bound = again || target_binds(&looped.target, self.name);', '                    let bound = again;'),
+    ("itself: a loop's else keeps what the loop took away", BINDINGS, 'self.on_every_way(&looped.orelse, again)', 'self.on_every_way(&looped.orelse, bound)'),
+    ('itself: an except of several classes catches no import', BINDINGS, 'return classes.elts.iter().any(is_over)', 'return false'),
+    ('itself: a while keeps what the round before took away', BINDINGS, '                body.map_or(again, |body| self.on_every_way(body, again))', '                body.map_or(again, |body| self.on_every_way(body, bound))'),
+    ('itself: a with has not its target in its body', BINDINGS, '                let bound = bound || self.binds_whichever_way(statement);\n', ''),
+    ('itself: a class has what its own body binds', BINDINGS, '            Stmt::ClassDef(_) => bound && !self.unbinds(statement),', '            Stmt::ClassDef(class) => self.on_every_way(&class.body, bound),'),
+    ('itself: a class keeps what its body takes from the module', BINDINGS, '            Stmt::ClassDef(_) => bound && !self.unbinds(statement),', '            Stmt::ClassDef(_) => bound,'),
+    ('itself: a name asked of a module at one line is what it is at another', MODULES, '        if let Some(every) = self.every_way.borrow().get(&key) {', '        let same = |each: &EveryWay| each.0 == key.0 && each.1 == key.1;\n        let held = self.every_way.borrow().iter().find(|(each, _)| same(each)).map(|(_, every)| *every);\n        if let Some(every) = &held {'),
     ('binds: what a star takes of a module that binds the name on some ways is taken for certain', BINDINGS, '        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {', '        if false && as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {'),
     ('binds: what a star takes of a name __all__ lists and the module binds on some ways is taken for certain', BINDINGS, '                        _ if listed && unsure() => Binds::Unknown,\n', ''),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', BINDINGS, '        if taking && said.is_none() && may_add(&facts) {', '        if false && taking && said.is_none() && may_add(&facts) {'),
@@ -1066,7 +1094,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 877
+FLOOR = 905
 
 
 def self_check() -> list[str]:

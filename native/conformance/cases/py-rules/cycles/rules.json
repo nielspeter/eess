@@ -12630,6 +12630,780 @@
      }
     ]
    }
+  },
+  {
+   "name": "what a module imports from itself as it runs, their own files allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/selfs/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/selfs/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module has, as it runs an import of itself, what it bound on every way to that line (bug 0851): Python raises ImportError in each of these but `type_checking`, `set_by_a_function`, `handler_as` and `handler_as_cond`, where whether the name is bound turns on a condition, a call or a handler's name, and the guarded ones (`bound_after`, `asked_twice` `star_deleted`, `star_caught_as` and those named so but `guarded_not`), whose handler catches what this import raises; and binds in every other module of the package, which is green",
+    "because": [
+     {
+      "file": "known/src/selfs/alias_cond.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.alias_cond` binds `Y` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/asked_twice.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.asked_twice` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/bound_after.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.bound_after` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/branch_not_bound.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.branch_not_bound` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/class_body_cond.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.class_body_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/class_global_del.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.class_global_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/class_own.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "which binds no `X` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/class_own_cond.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.class_own_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/cond_above.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.cond_above` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/cond_import.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.cond_import` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/deleted.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/for_else_del.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.for_else_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded.py",
+      "line": 2,
+      "says": [
+       "imports is not known",
+       "which binds no `X` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_attribute.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_attribute` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_not.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_not` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_tuple.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_tuple` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_unread.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_unread` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_wide.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_wide` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/handler_after_body.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_after_body` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/handler_after_del.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_after_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/handler_as.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "which binds no `X` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/handler_as_cond.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_as_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/in_finally.py",
+      "line": 7,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_finally` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/loop_del.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.loop_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/other_handler.py",
+      "line": 7,
+      "says": [
+       "imports is not known",
+       "whether `selfs.other_handler` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/same_line_del.py",
+      "line": 2,
+      "says": [
+       "imports is not known",
+       "whether `selfs.same_line_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/set_by_a_function.py",
+      "line": 7,
+      "says": [
+       "imports is not known",
+       "whether `selfs.set_by_a_function` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/several_lines.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.several_lines` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_caught_as.py",
+      "line": 7,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_caught_as` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_deleted.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_deleted_bare.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted_bare` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/suppressed.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.suppressed` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/try_may_raise.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.try_may_raise` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/twice_cond.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.twice_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/twice_cond.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.twice_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/two_aliases.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.two_aliases` binds `Q` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/type_checking.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.type_checking` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/while_del.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.while_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/whole.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.whole` binds `X` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is imported from a module that imports from itself, their files allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_selfs/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/selfs/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an import a module makes of its own name binds nothing that was not bound (bug 0851): Python raises ImportError in the takers of the modules that raise, and binds in those whose module binds the name only in a branch, a `with`, a loop, a `try` or a `case`, or may take it away in a handler that did not run, or catches the import by what is not a class's name (`guarded_unread`), which is not read as every way (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_selfs/alias_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.alias_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/branch_not_bound.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.branch_not_bound` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/class_body_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.class_body_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/class_own.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "which binds no `X` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/class_own_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.class_own_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/cond_above.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.cond_above` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/cond_import.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.cond_import` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/deleted.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/elif_branch.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.elif_branch` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/every_module_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.every_module_cond` binds `__doc__` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/for_else_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.for_else_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/for_target.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.for_target` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/guarded_not.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_not` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/guarded_unread.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_unread` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/handler_after_body.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_after_body` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/handler_after_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_after_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/handler_as.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "which binds no `X` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/handler_as_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.handler_as_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_else.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_else` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_finally.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_finally` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_match.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_match` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_the_branch.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_the_branch` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_try.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_try` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/in_with.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.in_with` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/loop_bound.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.loop_bound` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/loop_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.loop_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/other_handler.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.other_handler` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/other_handler_plain.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.other_handler_plain` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/same_line_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.same_line_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/several_lines.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.several_lines` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_caught_as.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_caught_as` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_deleted.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_deleted_bare.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted_bare` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/suppressed.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.suppressed` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/try_may_raise.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.try_may_raise` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/twice_cond.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.twice_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/two_aliases.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.two_aliases` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/type_checking.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.type_checking` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/while_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.while_del` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/whole.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.whole` binds `X` is not read"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

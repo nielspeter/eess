@@ -42,8 +42,13 @@ A lookup in a `try` or a `pytest.raises` that names `AttributeError` could be to
 the slip. What is left to weigh is a rule about where it stands (a test pytest or unittest runs, and nowhere else), or
 a pytest hook, which knows the rules a parametrized test was given and sees at its end that none was judged.
 
+**To be tried first:** a form with no terminal to forget. eess-py makes the test itself, `test_architecture = rules_test(RULES)`: one test
+for each rule, named by its id, each of them judged by eess-py. What the author can forget is then the line, and pytest says that it ran no
+test. The README's parametrized test gives way to it, and stays right for who wants their own. It accuses nobody, for it reads no text.
+
 ## Verification
 
 - [x] Red test written: `packages/py/tests/test_never_judged.py`, the four forms, each a strict `xfail` that turns red the day it is mended.
 - [x] The helper, the loop and a `try` that names `AttributeError` are held in the same file (`HELD`) as right programs.
-- [ ] A design is chosen, or the README's parametrized test gives way to `eess check`.
+- [ ] `rules_test(RULES)` tried under pytest: each rule a test of its own with its id, a violation fails its own test alone, an empty `RULES`
+      fails, `-k` and `--lf` work, and the README's first pytest form is it.
