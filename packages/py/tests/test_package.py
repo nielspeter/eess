@@ -30,7 +30,7 @@ def test_it_pins_the_binding_of_this_release_exactly() -> None:
 
 def test_no_link_of_a_pypi_page_is_the_repositorys_own() -> None:
     for name in ("eess-py", "eess-binding"):
-        page = str(importlib.metadata.metadata(name).get_payload())
+        page = str(importlib.metadata.metadata(name).json["description"])
         links = re.findall(r"\]\(([^)]+)\)", page)
         assert links and [link for link in links if not link.startswith("https://")] == [], name
 
