@@ -7,7 +7,7 @@ back for a decision before it is built. The code of the spike is scratch and is 
 
 eess-py's parser is read at Ruff's newest grammar whatever Python the project runs, and what CPython refuses after its
 parse (its symbol table and its compiler) is read as valid ([bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md),
-[bug 0692](../bugs/0692-eess-py-accepts-an-unknown-future-feature-cpython-3-14-refuses.md)). How far is that from CPython, and what is
+[bug 0692](../bugs/fixed/0692-eess-py-accepts-an-unknown-future-feature-cpython-3-14-refuses.md)). How far is that from CPython, and what is
 the smallest thing that closes it without refusing one file that Python runs?
 
 ## Measured
@@ -74,7 +74,7 @@ compiler (`SystemError`).
 refuses, CPython reads`) is the gate of each part, beside the corpus's list, which only shrinks.
 
 Three parts, each a pull request of a day or less: (a) the version's grammar, tabs, and 3.12's line break in a format spec, a patch of the lexer; (b) the
-checker on eess-py's scopes, with [bug 0692](../bugs/0692-eess-py-accepts-an-unknown-future-feature-cpython-3-14-refuses.md) and most of
+checker on eess-py's scopes, with [bug 0692](../bugs/fixed/0692-eess-py-accepts-an-unknown-future-feature-cpython-3-14-refuses.md) and most of
 [bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md); (c) the list.
 
 **Not taken:** writing the compiler's errors ourselves from `symtable.c` and `codegen.c` (some forty kinds, of which Ruff has all but
@@ -101,6 +101,17 @@ Accepted as designed, 2026-12-22: (a), then (b), then (c), each on a branch from
   own newest one, is in (a), as the table is recorded where the character names' is. A docstring that holds a surrogate, and an integer of more than 4,300 decimal digits, are in (c).
 - **(a) is built.** A generator of sources, held to the four interpreters, found more than the sets did: what it found is in `py-parse/forms` and `py-parse/grammar`, and
   [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 lists it. So (b) and (c) are held to a generator of their own beside the sets.
+- **(b) is built in the walk of `src/scopes.rs`, and not by Ruff's checker**, a change of the design above, accepted the same day. The walk is CPython's symbol table
+  already, name for name and scope for scope, and a count of the checker's 41 kinds of error decided it: 21 are that table's, met where the walk stands with the fact in
+  hand; 1 is `future.c`'s, 1 the parser's (`lazy from __future__`) and 1 for Pythons before 3.11; and 17 are the code generator's, most of them a line or two, of which the checker places five
+  otherwise than CPython (four of a pattern's, and the last instead of the first value returned from an async generator). Driving the checker takes a context of seventeen questions and a
+  table from its kinds to CPython's words, together about as long as the checks they would replace, and a second walk. With it (b) takes from the list of (c) what is a line of the walk: `__classdict__` as a type parameter, a name
+  used before its `nonlocal`, `nonlocal` of a type parameter, 3.12's comprehension or lambda in an annotation scope of a class, `__debug__` as an argument's name, a starred
+  expression alone or in an f-string, an `except:` that is not last, and a wildcard or a name in an or-pattern that is not last.
+- **The place of the errors in CPython's order** came with it: `future.c` first, the table as it is built, the declarations when the names are resolved, and the code last. Of two errors that the code
+  generator finds, eess-py names the first in the source; CPython names the first its generator meets, which is not always that one (a value is made before its targets).
+- **What needs the code generator's own state is not in (b)**, by the limit it was accepted with: the names a pattern has bound so far ("multiple assignments to name", "alternative patterns bind
+  different names"), a mapping pattern's keys compared as values, and twenty blocks nested. [Bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md) keeps them.
 - **The joke feature** has a record, [bug 0862](../bugs/0862-eess-py-reads-no-file-under-barry-as-flufl.md).
 
 [Bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md) (a chain of `elif` that
