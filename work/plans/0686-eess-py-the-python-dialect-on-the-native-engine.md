@@ -2055,6 +2055,12 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         with their read through #396's weighing of what grows (`BoundedMap::grew` on each hit): runs that grew, their read unchanged, let
         the earlier read go (`judge.rs`, red with the runs' weight left out). **Left:** the weight is an unmeasured estimate (about 256
         bytes an answer); a read keeps the runs of its last rule only, so rule files of other runs that interleave make them again each time.
+        **A rule on a large project** (2026-12-22, [bug 0876](../bugs/fixed/0876-an-eess-py-import-rule-costs-many-seconds-each-on-a-large-project.md),
+        [spike 0895](../spikes/0895-where-the-time-of-an-eess-py-import-rule-goes.md)): each later import rule took 18 s of CPU on Django, 88% of it one question of a module's text asked again for every import,
+        since [bug 0846](../bugs/fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md)'s fix. It is read with the module's facts now, and the project's files are parsed once: 1.5 s, and 9.5 s for the first rule where it
+        took 44, the same findings, counted by a test in `judge.rs`. **Left**, each measured and designed:
+        [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md) (23% of a first rule there) and
+        [bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md) (78% of a later one).
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
