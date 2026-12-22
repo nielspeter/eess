@@ -93,7 +93,10 @@ REFUSED: list[tuple[str, str, str]] = [
 def test_what_python_reads_otherwise_is_refused_where_it_is_written(text: str, flags: str, says: str) -> None:
     with pytest.raises(ArchConfigError) as refused:
         pattern(text, flags)
-    assert str(refused.value).startswith(f"pattern /{text}/{flags}: ") and says in str(refused.value), str(refused.value)
+    # The pattern is named first, then why; one that no engine reads is said in one sentence (bug 0865).
+    named = f"pattern /{text}/{flags}"
+    assert str(refused.value).startswith((f"{named}: ", f"{named} is not read by the native engine: ")), str(refused.value)
+    assert says in str(refused.value), str(refused.value)
     assert refused.value.reason == "pattern-not-read"
 
 
