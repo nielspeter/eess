@@ -9,7 +9,7 @@
 - **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 60
 - **Reported:** 2026-12-22
 - **Scope:** every dialect, in every test runner: a question for the family. What Python can do that JavaScript cannot is
-  [bug 0873](./0873-eess-py-says-nothing-of-a-rule-never-judged.md), eess-py's own part.
+  [bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md), eess-py's own part.
 
 ## Symptom
 
@@ -23,7 +23,7 @@ def test_no_stdlib():
 Measured on 2026-12-22: under pytest, `1 passed`, where the same line with `.check()` fails; under Vitest,
 `modules(p).should().notImportFrom('**')` in an `it()` passes, where the same with `.check()` fails. TypeScript says
 nothing of it, for a call's result may be left unused. The forms in eess-py, each run by the review of pull request #406
-over a rule that has a violation:
+over a rule that has a violation, before [bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md):
 
 | Form                          | pytest                            | mypy `--strict` | pyright |
 | ----------------------------- | --------------------------------- | --------------- | ------- |
@@ -41,11 +41,15 @@ A rule is a value, judged only where a terminal is called. No runner knows that 
 
 ## Fix
 
-Not designed for the family. Python can tell a forgotten rule, as it does a coroutine never awaited: an object is told
-when it is let go ([bug 0873](./0873-eess-py-says-nothing-of-a-rule-never-judged.md)). JavaScript has no equal: a `FinalizationRegistry`
-is called at no promised time, and not at all where the process ends first. What is left for it: a lint rule that sees an
-unused result, which eess does not ship, and the form that has no terminal to forget, a list of rules that `eess-ts check`
+Not designed for the family. In eess-py it is fixed where the text decides it
+([bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md)): a step asks the line it is written on whether anything can take the
+rule, and raises where nothing can. A step in JavaScript can ask that too, by the position in an `Error`'s stack and TypeScript's
+parser over the file, at the price of a stack for each step; not measured. A warning when the rule is let go has no
+equal there: a `FinalizationRegistry` is called at no promised time, and not at all where the process ends first. A
+lint rule sees an unused result, and eess ships none. The form with no terminal to forget is a list of rules that `eess-ts check`
 or one parametrized test judges (in eess-py's README, `rules_of(RULES)`).
+
+What no design here reaches: a rule handed to a function or a list, and judged by nobody.
 
 ## Verification
 
