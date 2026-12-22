@@ -101,7 +101,12 @@ ROWS = [
     ("handles: a free handle asked to forget keeps what it read", HANDLES, "let free = |handle: &Handle| handle.doing == Doing::Nothing;", "let free = |handle: &Handle| handle.doing == Doing::Asking;"),
     ("relay: a host's panic passed over", f"{SEAM}/src/relay.rs", "Ok(panicked.map_or(judged, Err))", "drop(panicked);\n        Ok(judged)"),
     ("relay: where a panic on another thread happened is lost", f"{SEAM}/src/quiet.rs", "    WHERE.with(|w| w.set(caught.at));", "    drop(caught.at);"),
-    ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", '            Some("eess-py") => Place::Here,\n', ""),
+    ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,'),
+    ("relay: a kernel request written as json.dumps writes it handed to the pool", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess-py") => Place::Here,'),
+    ("handles: a request judged on top of one that waits in the pool", HANDLES, ".judged(request, texts, Some(&mut asked), Waits::Apart)", ".judged(request, texts, Some(&mut asked), Waits::InThePool)"),
+    ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
+    ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
+    ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -1088,7 +1093,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 888
+FLOOR = 893
 
 
 def self_check() -> list[str]:

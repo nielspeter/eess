@@ -32,8 +32,9 @@ fn version() -> String {
 /// A handle: projects and corpora stay loaded between its requests until `clear()` or collection.
 /// Any Python thread may use it, and other Python threads run while it judges (finding 4154); a
 /// call made while another judges waits for it, except where that one is inside a function of its
-/// caller's: it is then judged on a second handle, which reads the project a second time
-/// ([`eess_seam::Handles`]). The loader wraps it to add `judge_async`.
+/// caller's: it is then judged on another handle, which reads the project a second time
+/// ([`eess_seam::Handles`], which says what that costs and what it cannot do). The loader wraps it
+/// to add `judge_async`.
 ///
 /// The functions of `judge_with` and `judge_texts_with` run on the thread that asked, in its
 /// context: one text in, one text out. What one raises is raised by the call as it was raised, and

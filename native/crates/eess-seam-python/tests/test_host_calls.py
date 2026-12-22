@@ -6,6 +6,10 @@ with the wheel installed:
 
 Each test ends within `BOUND` seconds or the process does, with every thread's traceback: a request
 that waits for itself never ends, and fails here instead of holding the run.
+
+Each runs twice, with no pool of the library's threads and with one that is built: eess-md's rule has
+its place on the calling thread in the first and in the pool in the second, and no test's result may
+turn on what the tests before it asked.
 """
 
 import contextvars
@@ -82,6 +86,18 @@ def loaded(engine: eess_binding.Engine, requests: int) -> None:
         noted(engine, lambda: loaded(engine, requests - 1))
 
 
+def wide(engine: eess_binding.Engine) -> None:
+    """The library's pool built: a rule of eess-md's over as many documents as two threads have work for."""
+    files = [f"d{i}.md" for i in range(64)]
+    texts = {file: f"# D\n\n[next](d{i + 1}.md)\n" for i, file in enumerate(files)}
+    steps: list[tuple[str, list[Any]]] = [("links", [{"corpus": "wide"}]), ("should", []), ("resolve", []), ("rule", [{"id": "l"}])]
+    asked = {"version": "eess-plan/1", "dialect": "eess-md", "cwd": "/"}
+    held = {"op": "corpus", "id": "wide", "root": "/t", "documents": [[file, False, texts[file]] for file in files]}
+    engine.judge(json.dumps({**asked, **held, "fileIndex": files, "roots": files, "ignore": [], "texts": texts}))
+    chain = [{"name": name, "args": args} for name, args in steps]
+    assert said(engine.judge(json.dumps({**asked, "op": "judge", "kind": "rule", "plan": {"chain": chain}})))["judged"]
+
+
 def started(work: Callable[[], object]) -> threading.Thread:
     thread = threading.Thread(target=work, daemon=True)
     thread.start()
@@ -93,10 +109,15 @@ def without_time(judged: Any) -> Any:
 
 
 class HostCalls(unittest.TestCase):
+    """With no pool: a handle that judges on one thread has none."""
+
+    def an_engine(self) -> eess_binding.Engine:
+        return eess_binding.Engine(threads=1)
+
     def setUp(self) -> None:
         faulthandler.dump_traceback_later(BOUND, exit=True)
         self.addCleanup(faulthandler.cancel_dump_traceback_later)
-        self.engine = eess_binding.Engine()
+        self.engine = self.an_engine()
         loaded(self.engine, 6)
         self.alone = without_time(noted(self.engine))
         self.assertIs(self.alone["judged"], True, self.alone)
@@ -108,7 +129,7 @@ class HostCalls(unittest.TestCase):
     # A call back and its answer.
 
     def test_the_recorded_calls_and_answers_are_nodes(self) -> None:
-        engine = eess_binding.Engine()
+        engine = self.an_engine()
         engine.judge(CORPUS)
         for case in RECORDED["cases"]:
             with self.subTest(case["name"]):
@@ -124,7 +145,7 @@ class HostCalls(unittest.TestCase):
                 self.assertEqual(blank(answer), case["answer"])
 
     def test_a_rule_of_the_kernel_calls_its_functions(self) -> None:
-        # Judged on the calling thread, where the notes rule's calls may cross from the pool.
+        # Judged on the calling thread, where the notes rule's calls may cross from another.
         names = ["alpha", "beta", "apex"]
 
         def host(text: str) -> str:
@@ -216,6 +237,10 @@ class HostCalls(unittest.TestCase):
                 self.engine.judge_with(NOTES, lambda _, answer=answer: answer)  # type: ignore[misc]
 
     def test_ctrl_c_ends_a_function_and_the_engine_is_usable_after(self) -> None:
+        # A shell's background job starts with SIGINT ignored.
+        before = signal.signal(signal.SIGINT, signal.default_int_handler)
+        self.addCleanup(signal.signal, signal.SIGINT, before)
+
         def interrupted() -> None:
             os.kill(os.getpid(), signal.SIGINT)
             time.sleep(BOUND)
@@ -231,9 +256,25 @@ class HostCalls(unittest.TestCase):
         self.judged(lambda: inner.append(noted(self.engine, lambda: inner.append(noted(self.engine)))))
         self.assertEqual([without_time(i) for i in inner], [self.alone, self.alone])
 
+    def test_a_function_that_judges_its_own_rule_for_ever_is_refused_by_name(self) -> None:
+        # On the smallest stack a thread of Python's is known to have: its Alpine images' 1 MB.
+        answers: list[Any] = []
+
+        def again(_: str) -> str:
+            self.engine.judge(CORPUS)
+            answers.append(json.loads(self.engine.judge_with(NOTES, again)))
+            return ""
+
+        before = threading.stack_size(1 << 20)
+        self.addCleanup(threading.stack_size, before)
+        started(lambda: self.engine.judge_with(NOTES, again)).join()
+        self.assertEqual(answers[0]["declined"], "handle-already-judging", answers[0])
+        self.assertEqual(len(answers), 16)
+        self.judged(lambda: None)
+
     def test_what_a_request_loaded_by_name_is_loaded_again_inside_a_function(self) -> None:
-        # The second handle holds no corpus of that name: refused by name, never a pass.
-        engine = eess_binding.Engine()
+        # The second handle has held no corpus of that name: refused by name.
+        engine = self.an_engine()
         inner: list[Any] = []
 
         def meanwhile() -> None:
@@ -245,6 +286,47 @@ class HostCalls(unittest.TestCase):
         self.assertEqual(without_time(noted(engine, meanwhile)), self.alone)
         self.assertIs(inner[0]["judged"], False, inner[0])
         self.assertEqual(without_time(inner[1]), self.alone)
+
+    # A known limit (plan 0686, tasks 82 and 99): a caller cannot say which handle it means, so what one
+    # request loaded by name and the next one judges may be two handles', and the second's an older one.
+
+    def documents(self, engine: eess_binding.Engine) -> list[str]:
+        """The documents of the corpus that the notes rule is judged on."""
+        found: list[str] = []
+
+        def host(text: str) -> str:
+            found.extend(json.loads(text)["elements"])
+            return recorded_host(text)
+
+        self.assertIs(said(engine.judge_with(NOTES, host))["judged"], True)
+        return found
+
+    def test_known_limit_a_function_judges_the_corpus_as_it_was_loaded_inside_one(self) -> None:
+        engine = self.an_engine()
+        loaded(engine, 2)
+        older = self.documents(engine)
+        engine.judge(CORPUS.replace("notes/", "later/"))
+        self.assertNotEqual(self.documents(engine), older)
+        inside: list[str] = []
+        noted(engine, lambda: inside.extend(self.documents(engine)))
+        self.assertEqual(inside, older)
+
+    def test_known_limit_a_corpus_loaded_while_another_thread_is_in_a_function_is_another_handles(self) -> None:
+        engine = self.an_engine()
+        engine.judge(CORPUS)
+        older = self.documents(engine)
+        begun, loaded_again = threading.Event(), threading.Event()
+
+        def meanwhile() -> None:
+            begun.set()
+            loaded_again.wait()
+
+        other = started(lambda: noted(engine, meanwhile))
+        begun.wait()
+        engine.judge(CORPUS.replace("notes/", "later/"))
+        loaded_again.set()
+        other.join()
+        self.assertEqual(self.documents(engine), older)
 
     def test_a_function_waits_for_a_thread_that_judges_on_the_same_engine(self) -> None:
         inner: list[Any] = []
@@ -303,6 +385,35 @@ class HostCalls(unittest.TestCase):
         for thread in threads:
             thread.join()
 
+    def test_two_threads_whose_functions_judge_are_both_answered(self) -> None:
+        # The second is asked while the first waits for its function. Were it judged on top of the first,
+        # on the pool's thread that waits, the first could not go on; and the second's function judges, on
+        # no handle but the first's.
+        engine = self.an_engine()
+        for _ in range(20):
+            asked, begun = threading.Event(), threading.Event()
+            answers: list[Any] = []
+
+            def first(asked: threading.Event = asked, begun: threading.Event = begun) -> None:
+                asked.set()
+                begun.wait()
+
+            def second(begun: threading.Event = begun, answers: list[Any] = answers) -> None:
+                begun.set()
+                time.sleep(0.01)
+                engine.judge(CORPUS)
+                answers.append(noted(engine))
+
+            def judges(meanwhile: Callable[[], object], answers: list[Any] = answers) -> None:
+                engine.judge(CORPUS)
+                answers.append(noted(engine, meanwhile))
+
+            one = started(lambda first=first, judges=judges: judges(first))  # type: ignore[misc]
+            asked.wait()
+            judges(second)
+            one.join()
+            self.assertEqual([without_time(answer) for answer in answers], [self.alone] * 3)
+
     def test_two_threads_judge_at_once_each_with_its_own_functions(self) -> None:
         # Each function waits until the other's runs: neither request waits for the other to be judged.
         both = threading.Barrier(2)
@@ -324,7 +435,7 @@ class HostCalls(unittest.TestCase):
         self.assertEqual([ran[0], ran[1]], [{idents[0]}, {idents[1]}])
 
     def test_an_engine_dropped_inside_a_function_answers_and_is_freed(self) -> None:
-        held = {"engine": eess_binding.Engine()}
+        held = {"engine": self.an_engine()}
         gone = weakref.ref(held["engine"])
         held["engine"].judge(CORPUS)
 
@@ -343,6 +454,22 @@ class HostCalls(unittest.TestCase):
         self.engine.judge(CORPUS)
         self.judged(lambda: inner.append(noted(self.engine)))
         self.assertIs(inner[0]["judged"], False, "the second handle forgot it too")
+
+
+class HostCallsWithThePoolBuilt(HostCalls):
+    """The same with the pool of the library's threads built."""
+
+    def an_engine(self) -> eess_binding.Engine:
+        engine = eess_binding.Engine()
+        wide(engine)
+        return engine
+
+    def test_the_pool_is_built(self) -> None:
+        tasks = pathlib.Path("/proc/self/task")
+        if not tasks.is_dir() or self.engine.threads == 1:
+            self.skipTest("the threads are read from Linux's /proc, and one core has no pool")
+        names = {(task / "comm").read_text().strip() for task in tasks.iterdir()}
+        self.assertIn("eess-judge-0", names)
 
 
 if __name__ == "__main__":

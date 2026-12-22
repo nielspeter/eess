@@ -225,9 +225,17 @@ class Engine:
 
     Any thread may use it. A request waits for one that is being judged, but not for one that is
     inside a function of its caller's (`judge_with`), which may itself be waiting for it: a request
-    made then, by the function or by any other thread, is judged on a second handle, which is kept.
+    made then, by the function or by any other thread, is judged on another handle, which is kept.
     So a rule judged from inside a rule's function reads the project a second time and holds it
-    twice; and what a request loaded by name (eess-md's `corpus`) is loaded again there.
+    twice. On one thread, requests are judged at most 16 deep inside one another's functions, and one
+    more is declined by name (`handle-already-judging`).
+
+    Which handle judges a request is not the caller's to say, so what one request leaves for the next
+    is not certain to be there where functions or threads are inside one another. What is loaded by
+    name (eess-md's `corpus`) is held by the handle that answered: a rule that reaches another handle
+    is declined where that one never held the name, and is judged on the corpus it held then where it
+    did, which may be an older one. Load the corpus and judge it with no request of another thread's or
+    function's between them. What the run records for its report is the handle's own too.
 
     `clear()` drops what every handle keeps, one that is judging as soon as it is done, and waits
     for none."""
@@ -249,7 +257,12 @@ class Engine:
         engine makes, one JSON text, and answers one. It runs on this thread, in this context. What it
         raises is raised here, the same object, `KeyboardInterrupt` too: nothing more is asked of it,
         and there is no answer. The words an author reads for a function that failed are the
-        caller's to add."""
+        caller's to add.
+
+        On Python 3.12, a process that exits while a daemon thread is inside `host` may end with a
+        signal after its work is done, so with an exit code that is not 0: that Python ends the thread
+        by unwinding its stack, the engine's frames too. `Predicates.run` is the same. Join the
+        thread, or have `host` return, before the process exits."""
         return _declined if self._inner is None else self._inner.judge_with(request, host)
 
     def judge_texts(self, request: str, texts: Sequence[str]) -> str:
