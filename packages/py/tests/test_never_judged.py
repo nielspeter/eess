@@ -331,6 +331,11 @@ def test_a_terminal_looked_up_to_see_that_it_is_there():
         rule.check()
 
 
+def test_said_by_an_assert_that_fails():
+    with pytest.raises(AssertionError):
+        assert p is None, some.should().not_import(stdlib()).check
+
+
 class TestUnit(unittest.TestCase):
     def setUp(self):
         self.rule = some.should().not_import(files("app/a.py"))
@@ -345,7 +350,7 @@ def test_a_rule_its_text_hands_to_anything_is_left_alone(folder: pathlib.Path) -
     (folder / "common.py").write_text(f"{HEAD}later = modules(p).should().not_import(stdlib())\n", encoding="utf-8")
     (folder / "test_held.py").write_text(HELD, encoding="utf-8")
     said = ran(folder, "-W", "error", "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_held.py")
-    assert re.search(r"^20 passed in", said, re.M), said
+    assert re.search(r"^21 passed in", said, re.M), said
     (folder / "arch_rules.py").write_text(HELD, encoding="utf-8")
     said = ran(folder, "-m", "eess_py", "check", "arch_rules.py")
     assert "2 rules across 1 file · 0 failing" in said and said.endswith("exit 0"), said
