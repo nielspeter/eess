@@ -1128,7 +1128,7 @@ ROWS = [
     ("tokenizer: a break in a spec at the spec's start", TOKENIZER, "            range.end(),\n        )),", "            range.start(),\n        )),"),
     ("tokenizer: a break after a field of a spec one in the spec", TOKENIZER, "NewlineInFormatSpec if !after_a_field =>", "NewlineInFormatSpec if true || !after_a_field =>"),
     ("tokenizer: a field the source ends in an unterminated string", TOKENIZER, "if in_a_field && !triple && range.end() == source.text_len() {", "if false {"),
-    ("tokenizer: an unterminated f-string at its end", TOKENIZER, ".map_or(range.start(), |token| token.start());\n            Some(", ".map_or(range.start(), |_| range.start());\n            Some("),
+    ("tokenizer: an unterminated f-string at its end", TOKENIZER, ".map_or(range.start(), Ranged::start);\n            Some(", ".map_or(range.start(), |_| range.start());\n            Some("),
     ("tokenizer: a bracket closed by another", TOKENIZER, "if opened.is_none_or(|bracket| bracket.kind() != kind) {", "if opened.is_none() {"),
     ("tokenizer: a bracket that closes none", TOKENIZER, "if opened.is_none_or(|bracket| bracket.kind() != kind) {", "if opened.is_some_and(|bracket| bracket.kind() != kind) {"),
     ("tokenizer: a bracket closed on a line below with no line", TOKENIZER, "if line(opened) != line(closing) {", "if false {"),
@@ -1143,7 +1143,7 @@ ROWS = [
     ("characters: a name's character below an error not held back", LIB, "refused.offset, newer, version)", "refused.offset, newer.filter(|_| false), version)"),
     ("characters: a name's character above an error passed", LIB, "if first.is_none_or(|first| newer.offset < first) =>", "if first.is_none() =>"),
     ("characters: a name reported at its start", CHARACTERS, "offset: token.start() + name[..at].text_len(),", "offset: token.start() + name[..at].text_len() * 0,"),
-    ("characters: one a version has not printed", CHARACTERS, "since(&PRINTED_SINCE, character).is_some_and(|since| since <= version)", "since(&PRINTED_SINCE, character).is_some()"),
+    ("characters: one a version has not printed", CHARACTERS, ".is_some_and(|since| since <= version)\n    };", ".is_some()\n    };"),
     ("characters: a control character printed", CHARACTERS, "        character.is_ascii_graphic()\n", "        true\n"),
     # The lexer as CPython's (patches 6 to 9).
     ("lexer: a tab of two columns", INDENTATION, "const TAB_SIZE: u32 = 8;", "const TAB_SIZE: u32 = 2;"),

@@ -2431,6 +2431,35 @@
    }
   },
   {
+   "file": "except-one-in-brackets-and-a-comma.py",
+   "bytes": 33,
+   "sha256": "46a377cdf37be9a096abd840e5bdc0167aacfa80970fcac7f37e832d54ccfcb3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
    "file": "except-second-of-a-try.py",
    "bytes": 43,
    "sha256": "9781b423a158f70d74f7dd3b84070f8fa497f7b50d034a0c16f6e5a4c5c6aba7",

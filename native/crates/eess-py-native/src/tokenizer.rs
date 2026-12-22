@@ -140,7 +140,7 @@ fn in_a_string(
             let start = open
                 .iter()
                 .rfind(|token| starts_a_string(token.kind()))
-                .map_or(range.start(), |token| token.start());
+                .map_or(range.start(), Ranged::start);
             Some((unterminated(source, kind, triple, range), start))
         }
         // In Ruff's words (bug 0860).

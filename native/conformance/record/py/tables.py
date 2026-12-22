@@ -83,51 +83,57 @@ def added(answers: list[dict], read) -> list[set]:
     return [sets[0], *(after - before for before, after in zip(sets, sets[1:]))]
 
 
-def ranges(points: set[int]) -> list[tuple[int, int]]:
-    found: list[tuple[int, int]] = []
-    for point in sorted(points):
-        if found and found[-1][1] == point - 1:
-            found[-1] = (found[-1][0], point)
+def characters(versions: list[str], *facts: list[set[int]]) -> list[str]:
+    """A row for each run of characters that are alike in every one of `facts`: the version each is new in."""
+    since: dict[int, list[str]] = {}
+    for at, sets in enumerate(facts):
+        for version, new in zip(versions, sets):
+            for point in new:
+                since.setdefault(point, ["None"] * len(facts))[at] = f"Some({version})"
+    runs: list[tuple[int, int, list[str]]] = []
+    for point in sorted(since):
+        if runs and runs[-1][1] == point - 1 and runs[-1][2] == since[point]:
+            runs[-1] = (runs[-1][0], point, since[point])
         else:
-            found.append((point, point))
-    return found
+            runs.append((point, point, since[point]))
+    return [f"(0x{first:X}, 0x{last:X}, {', '.join(alike)})," for first, last, alike in runs]
 
 
 def rust_version(python: str) -> str:
-    return "PyVersion::Py" + "".join(python.split(".")[:2])
+    return "Py" + "".join(python.split(".")[:2])
 
 
 def table(answers: list[dict], names: list, aliases: list[str]) -> str:
     versions = [rust_version(answer["python"]) for answer in answers]
-    points = added(answers, lambda a: (c for (c, _), read in zip(names, a["reads"]) if read))
+    named = added(answers, lambda a: (c for (c, _), read in zip(names, a["reads"]) if read))
     given = added(answers, lambda a: (n for n, read in zip(aliases, a["reads"][len(names):]) if read))
     codecs = added(answers, lambda a: a["codecs"].items())
     in_a_name = added(answers, lambda a: a["in_a_name"])
     printed = added(answers, lambda a: a["printed"])
+    rows = characters(versions, in_a_name, printed, [set(), *named[1:]])
     recorded = ", ".join(f"{a['python']} (Unicode {a['unicode']})" for a in answers)
     lines = [
         "//! What the CPythons eess-py claims read differently in a string's `\\N{…}` and in a coding cookie,",
         "//! recorded by `conformance/record/py/tables.py` from each interpreter. Do not edit: record it",
         f"//! again. Recorded on CPython {recorded}.",
         "",
-        "use crate::PyVersion;",
+        f"use crate::PyVersion::{{self, {', '.join(versions)}}};",
         "",
-        "/// The code points whose names a version's string literals read and those of the version before it do",
-        "/// not, by the first and the last of each range; the oldest version's own are not listed.",
-        f"pub(crate) const NAMED_SINCE: [(PyVersion, &[(u32, u32)]); {len(points) - 1}] = [",
-        *since(versions[1:], points[1:]),
-        "];",
+        "/// Characters by their code points, from the first to the last, and what [`CHARACTERS`] says of them.",
+        "type Characters = (",
+        "    u32,",
+        "    u32,",
+        "    Option<PyVersion>,",
+        "    Option<PyVersion>,",
+        "    Option<PyVersion>,",
+        ");",
         "",
-        "/// The characters outside ASCII that a name may hold in a version and may not in the version before it,",
-        "/// by the first and the last of each range; the oldest version's are all it has.",
-        f"pub(crate) const IN_A_NAME_SINCE: [(PyVersion, &[(u32, u32)]); {len(in_a_name)}] = [",
-        *since(versions, in_a_name),
-        "];",
-        "",
-        "/// The characters outside ASCII that a version prints (`str.isprintable`) and the version before it does",
-        "/// not, in the same way.",
-        f"pub(crate) const PRINTED_SINCE: [(PyVersion, &[(u32, u32)]); {len(printed)}] = [",
-        *since(versions, printed),
+        "/// What the versions read differently of the characters from one to another, or, of a character outside",
+        "/// ASCII, read at all: the first of them and the last, then the first version whose names may hold them, the",
+        "/// first that prints them (`str.isprintable`), and the first whose string literals read their names; `None`",
+        "/// where none does, and of a name that the oldest version reads.",
+        f"pub(crate) static CHARACTERS: [Characters; {len(rows)}] = [",
+        *rows,
         "];",
         "",
         "/// The aliases (Unicode's `NameAliases.txt`) a version's string literals read and those of the version",
@@ -144,11 +150,6 @@ def table(answers: list[dict], names: list, aliases: list[str]) -> str:
     source = "\n".join(lines) + "\n"
     return subprocess.run(["rustfmt", "--edition", "2024"], input=source, check=True, cwd=NATIVE,
                           capture_output=True, text=True).stdout
-
-
-def since(versions: list[str], points: list[set[int]]) -> list[str]:
-    return [f"({version}, &[{', '.join(f'(0x{a:X}, 0x{b:X})' for a, b in ranges(new))}]),"
-            for version, new in zip(versions, points)]
 
 
 def cookie_names(const: str, modules: tuple[str, ...], versions: list[str], codecs: list[set]) -> list[str]:

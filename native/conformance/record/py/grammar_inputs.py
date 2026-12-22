@@ -86,6 +86,7 @@ EXCEPT = {
     "group": "try: pass\nexcept* A, B: pass\n",
     "with-a-name": "try: pass\nexcept A, B as e: pass\n",
     "one-and-a-comma": "try: pass\nexcept A, : pass\n",
+    "one-in-brackets-and-a-comma": "try: pass\nexcept f(A, B), : pass\n",
     "second-of-a-try": "try: pass\nexcept A: pass\nexcept B, C: pass\n",
     "ok-parentheses": "try: pass\nexcept (A, B): pass\nexcept (C, D) as e: pass\n",
 }

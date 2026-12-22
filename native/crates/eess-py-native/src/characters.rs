@@ -10,7 +10,7 @@ use ruff_text_size::{Ranged, TextLen};
 
 use crate::PyVersion;
 use crate::checks::Refused;
-use crate::tables::{ALIASED_SINCE, IN_A_NAME_SINCE, NAMED_SINCE, PRINTED_SINCE};
+use crate::tables::{ALIASED_SINCE, CHARACTERS};
 
 /// The names CPython makes of a character's own code point or syllable, by what each begins with.
 const MADE: [&str; 3] = [
@@ -40,7 +40,7 @@ pub(crate) fn reads(name: &str, version: PyVersion) -> bool {
             return false;
         }
     }
-    let newer = since(&NAMED_SINCE, character).into_iter().chain(
+    let newer = since(character).named.into_iter().chain(
         ALIASED_SINCE
             .iter()
             .find(|&&(alias, _)| alias == name_in_capitals)
@@ -49,21 +49,34 @@ pub(crate) fn reads(name: &str, version: PyVersion) -> bool {
     newer.max().is_none_or(|since| since <= version)
 }
 
-/// The version of `table` that lists `character`; `None` where none does.
-fn since(table: &[(PyVersion, &[(u32, u32)])], character: char) -> Option<PyVersion> {
+/// The first version that reads a character so; `None` where none does ([`CHARACTERS`]).
+#[derive(Default)]
+struct Since {
+    in_a_name: Option<PyVersion>,
+    printed: Option<PyVersion>,
+    /// `None` too where the oldest version reads its name.
+    named: Option<PyVersion>,
+}
+
+fn since(character: char) -> Since {
     let code = u32::from(character);
-    table
-        .iter()
-        .find(|(_, ranges)| {
-            let at = ranges.partition_point(|&(_, last)| last < code);
-            ranges.get(at).is_some_and(|&(first, _)| first <= code)
-        })
-        .map(|&(since, _)| since)
+    let at = CHARACTERS.partition_point(|&(_, last, ..)| last < code);
+    match CHARACTERS.get(at) {
+        Some(&(first, _, in_a_name, printed, named)) if first <= code => Since {
+            in_a_name,
+            printed,
+            named,
+        },
+        _ => Since::default(),
+    }
 }
 
 /// Whether `version` reads `character` in a name, where Ruff's lexer does.
 fn in_a_name(character: char, version: PyVersion) -> bool {
-    character.is_ascii() || since(&IN_A_NAME_SINCE, character).is_some_and(|since| since <= version)
+    character.is_ascii()
+        || since(character)
+            .in_a_name
+            .is_some_and(|since| since <= version)
 }
 
 /// The first character in a name of `source` that `version` does not read there: its Unicode has not
@@ -94,7 +107,9 @@ pub(crate) fn in_no_token(character: char, version: PyVersion) -> String {
     let printed = if character.is_ascii() {
         character.is_ascii_graphic()
     } else {
-        since(&PRINTED_SINCE, character).is_some_and(|since| since <= version)
+        since(character)
+            .printed
+            .is_some_and(|since| since <= version)
     };
     if printed {
         format!("invalid character '{character}' (U+{point:04X})")
