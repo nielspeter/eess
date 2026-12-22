@@ -43,6 +43,17 @@ export class Descriptions {
     )
   }
 
+  /**
+   * The function a chain begins with, with its dialect: the one its `from` names, or, where a case's own
+   * recorder wrote the module it was defined in, the one of its name, its package's own before another's.
+   */
+  functionOf({ name, from }) {
+    const found = this.functionsNamed(name)
+    const at = (is) =>
+      found.find(({ dialect, function: f }) => is(f, this.apis.get(dialect).package))
+    return at((f) => f.plan?.from === from) ?? at((_, p) => from?.startsWith(`${p}/`)) ?? found[0]
+  }
+
   /** Why no signature of a callable takes `args`, or nothing: one does. */
   refuses(dialect, callable, args) {
     const signatures = callable.overloads ?? [callable]
@@ -106,6 +117,30 @@ export class Descriptions {
     return this.apis.get(dialect).options.find((o) => o.name === name)?.fields
   }
 
+  /** What a chain's last call is, from the function `f` it begins with, or nothing where a step is none of its builder's. */
+  endOf(dialect, f, steps) {
+    let at = builderAfter(this, dialect, f)
+    let last = f
+    for (const s of steps) {
+      last = this.methodOf(at, s.name)?.method
+      at = (last && builderAfter(this, at.dialect, last)) ?? at
+    }
+    return last
+  }
+
+  /**
+   * The call whose answer a chain given as a value is, by its name, or nothing: it is what the chain made. Such
+   * a call is answered as the rule is written, and the rule's plan holds its answer: `parseCodeBlocks()` is
+   * waited for, and a query on a builder (`select()`) asks the engine.
+   */
+  answeredBy([head, ...steps]) {
+    const start = this.functionOf(head)
+    const last = start && this.endOf(start.dialect, start.function, steps)
+    const waited = (last?.overloads ?? [last]).some((f) => f?.returns?.promise)
+    const asked = steps.length > 0 && ['query', 'value'].includes(last?.role)
+    return waited || asked ? last.name : undefined
+  }
+
   /** Why `value` is none named `wanted`: a chain whose last step makes no such value, or no chain. */
   valueNamedRefuses(wanted, value) {
     // A corpus is named by the id the host holds it under (`PlanContext.refer`).
@@ -116,12 +151,7 @@ export class Descriptions {
     const made = this.functionsNamed(head.name)
     if (made.length === 0) return `${head.name}(), which no description has`
     const answers = made.some(({ dialect, function: f }) => {
-      let at = builderAfter(this, dialect, f)
-      let last = f
-      for (const s of steps) {
-        last = this.methodOf(at, s.name)?.method
-        at = (last && builderAfter(this, at.dialect, last)) ?? at
-      }
+      const last = this.endOf(dialect, f, steps)
       return last && makes(last, wanted)
     })
     return answers ? undefined : `${head.name}(), which makes no ${wanted}`
