@@ -93,7 +93,7 @@ def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None
     ran = eess(app, "check", file)
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1, out
-    assert 'project({ root: "nothere" }) is no folder' in out and "r/gone" in out and "Traceback" not in out, out
+    assert 'project(root="nothere") is no folder' in out and "r/gone" in out and "Traceback" not in out, out
 
 
 def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app: pathlib.Path) -> None:
@@ -248,7 +248,7 @@ def test_a_finding_names_steps_as_python_does(app: pathlib.Path) -> None:
         RULES = [modules(p).that().reside_in("app/**").should().not_import(modules_named("psycopgg"))]
     ''')
     out = eess(app, "check", file).stderr
-    assert ".expect_missing('psycopgg')" in out and "expectMissing" not in out and "asSeverity" not in out, out
+    assert "declare it with .expect_missing(\"psycopgg\")" in out and "expectMissing" not in out and "asSeverity" not in out, out
 
 
 class Answering:

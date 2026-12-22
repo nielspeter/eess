@@ -30,9 +30,11 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
 from eess_py import _steps
-from eess_py._refusals import ArchConfigError
+from eess_py._refusals import ArchConfigError, refusing
 
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
+
+__tracebackhide__ = refusing
 
 #: The steps whose arguments name what a module defines (`"names": "definition"`): what
 #: `named_stdlib_modules` is read for. Generated from eess-py's description (`eess_py._steps`).
@@ -158,7 +160,7 @@ def read(names: Iterable[str] = (), python: str | None = None) -> Environment:
             [interpreter, "-I", "-B", "-c", READ], input=asked, capture_output=True, text=True, encoding="utf-8"
         )
     except OSError as error:
-        raise EnvironmentNotRead(f"{interpreter} does not run: {error}") from error
+        raise EnvironmentNotRead(f"{interpreter} does not run: {error}") from None
     if ran.returncode != 0:
         said = ran.stderr.strip().splitlines()[-1:] or [f"exit {ran.returncode}"]
         raise EnvironmentNotRead(f"{interpreter} -I could not read its environment: {said[0]}")

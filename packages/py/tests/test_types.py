@@ -83,7 +83,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
     modules(p).should().not_import(stdlib()).check()
     wrong: list[tuple[Callable[[], object], type[Exception], str]] = [
         (lambda: modules(p).should().not_import("psycopg").check(),  # type: ignore[arg-type]
-         Refused, '"psycopg" is none of files'),
+         Refused, r'not_import\(\) takes modules_named\("psycopg"\), not "psycopg"'),
         (lambda: modules(project(two, runs="member")).should().not_import(files("m/**")).check(),  # type: ignore[arg-type]
          RootsNotRead, "`runs` is 'member', which is neither"),
         (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
