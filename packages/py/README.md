@@ -10,15 +10,18 @@ dialect of [eess](../../README.md), built by
   `except_handlers`, `variables`, `comments`), `that()`, the filters, `should()`, the conditions,
   `because()`, `rule(id=…)`, `excluding()`, and what a target is made of (`files`, `modules_named`,
   `stdlib`, `third_party`). It is generated from eess-py's description
-  (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal.
+  (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal, and
+  mypy `--strict` or pyright refuses a chain written in the wrong order, or a step given nothing where it
+  takes a name.
 - The terminals, on a rule: `.check()` raises `ArchRuleError`, an `AssertionError` whose message is
   the kernel's report, where the rule fails, so a failing rule reads as a failed pytest test;
   `.warn()` warns its report (an `ArchWarning`, shown in pytest's warnings summary) and raises only
   for what no warning may pass; `.violations()` returns the findings with what was examined beside
   them (`.examined`). They mean what eess-ts's mean: a
   rule that examines nothing, a subject eess-py cannot judge and `expect_empty()` are the kernel's
-  findings. A rule eess-py cannot judge is refused by name (`ArchConfigError`, its `reason`:
-  `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
+  findings. A rule is judged by a terminal alone: `assert <rule>` raises, for any object is true in
+  Python, and a test that calls no terminal judges nothing and passes. A rule eess-py cannot judge is
+  refused by name (`ArchConfigError`, its `reason`: `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
 - The command: `eess check <rules.py>…`, which judges the rules each file holds in `RULES` and
   exits 1 where a finding is left (the report and the summary line are the kernel's, as
   `eess-ts check` writes them). Until eess's own Python distribution ships it (plan 0686, task 89),
@@ -45,6 +48,8 @@ RULES = [
     .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"),
 ]
 ```
+
+This repository's own is [`arch_rules.py`](../../arch_rules.py), one rule over eess-py's package.
 
 From the project's root, in its own environment (the rules read what its interpreter has installed:
 in an environment that lacks the project's packages, every import of one is a line eess-py cannot

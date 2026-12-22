@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b1c3771e9ef70d5559a223c1eeed644623f128806e19aab9da66e20d05b33d3e",
-  "fixture": "3568cb2a106bde2c266cfad1aa531b8b2459472e2a9cf95a0f6fa7ab882f14bc"
+  "rules.json": "9a646c2e89572a7e15401006ccd6597744c159756a98bb8ae23ce10703a6dadc",
+  "fixture": "f9e0c78d1b74397b7ddb6ab7acf1c0e686cb4feb129fcd90782b0f3a8be7edad"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -10002,7 +10002,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -10091,6 +10091,17 @@
        "element": "takes.by_either",
        "line": 1,
        "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either_and_it.py",
+       "element": "takes.by_either_and_it",
+       "line": 1,
+       "message": "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`; import the module as `by_either_and_it.util`",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -10419,7 +10430,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -20247,7 +20258,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -20336,6 +20347,17 @@
        "element": "takes.by_either",
        "line": 1,
        "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either_and_it.py",
+       "element": "takes.by_either_and_it",
+       "line": 1,
+       "message": "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`; import the module as `by_either_and_it.util`",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -20664,7 +20686,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -30511,7 +30533,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -30600,6 +30622,17 @@
        "element": "takes.by_either",
        "line": 1,
        "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either_and_it.py",
+       "element": "takes.by_either_and_it",
+       "line": 1,
+       "message": "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`; import the module as `by_either_and_it.util`",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -30928,7 +30961,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -40771,7 +40804,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -40860,6 +40893,17 @@
        "element": "takes.by_either",
        "line": 1,
        "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either_and_it.py",
+       "element": "takes.by_either_and_it",
+       "line": 1,
+       "message": "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`; import the module as `by_either_and_it.util`",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -41188,7 +41232,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 53,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],

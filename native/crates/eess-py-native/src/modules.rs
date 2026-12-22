@@ -247,6 +247,9 @@ impl std::ops::Deref for Modules<'_> {
     }
 }
 
+/// What [`Modules::binds_on_every_way`] was asked: the file, the name, and how.
+type EveryWay = (PathBuf, String, bindings::Asked);
+
 /// What one run keeps of a project's modules, whatever a rule asks for: made once for the run's resolver over
 /// the project, and asked by every rule judged in that run on the handle while the project's read holds (spike 0800).
 /// What a rule asks for itself is kept in its own [`names::Asked`], never here between two rules.
@@ -257,7 +260,7 @@ impl std::ops::Deref for Modules<'_> {
 /// - `settings` is kept by the module and the name asked of, and asks of what the project writes by a question of its own, never the
 ///   rule's.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
-///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
+///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
 /// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
@@ -294,8 +297,8 @@ pub(crate) struct Memo {
     settled: RefCell<BTreeMap<Settling, bool>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
-    /// Whether the module at each file binds a name on every way through it, asked once.
-    every_way: RefCell<BTreeMap<(PathBuf, String), bool>>,
+    /// Whether the module at each file binds a name on every way through it, or to a line of it, asked once.
+    every_way: RefCell<BTreeMap<EveryWay, bool>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
@@ -1491,15 +1494,22 @@ impl<'p> Modules<'p> {
         always
     }
 
-    /// Whether the module at `path` binds `name` on every way through it ([`bindings::binds_on_every_way`]), asked once.
-    pub(crate) fn binds_on_every_way(&self, path: &Path, name: &str) -> bool {
-        let key = (path.to_path_buf(), name.to_owned());
+    /// Whether the module at `path` binds `name` on every way through it, as it is `asked`
+    /// ([`bindings::binds_on_every_way`]), asked once.
+    pub(crate) fn binds_on_every_way(
+        &self,
+        path: &Path,
+        name: &str,
+        asked: bindings::Asked,
+    ) -> bool {
+        let key = (path.to_path_buf(), name.to_owned(), asked);
         if let Some(every) = self.every_way.borrow().get(&key) {
             return *every;
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let every = bindings::binds_on_every_way(self.resolver.reading(), at, name, self.version);
+        let (reading, version) = (self.resolver.reading(), self.version);
+        let every = bindings::binds_on_every_way(reading, at, name, version, &key.2);
         self.every_way.borrow_mut().insert(key, every);
         every
     }

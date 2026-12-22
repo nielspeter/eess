@@ -154,7 +154,7 @@ fn bound_on_some_ways(
     let facts = modules.any_facts_at(path)?;
     let some_ways = is_symbol(&facts, first)
         && !is_set_elsewhere(&facts, first)
-        && !modules.binds_on_every_way(path, first);
+        && !modules.binds_on_every_way(path, first, crate::bindings::Asked::default());
     some_ways.then(|| format!("`{module}` binds `{first}` only on some ways through it"))
 }
 

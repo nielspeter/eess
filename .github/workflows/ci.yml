@@ -272,7 +272,7 @@ jobs:
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
           if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
           # eess-py's Python packages and what they stand on (plan 0686; task 63 widens this to the whole filter).
-          if grep -qE '^(packages/py/|native/api/|scripts/api/|native/crates/eess-seam-python/|packages/binding/package.json)' <<< "$changed"; then py=true; else py=false; fi
+          if grep -qE '^(packages/py/|arch_rules\.py$|native/api/|scripts/api/|native/crates/eess-seam-python/|packages/binding/package.json)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "py=$py" >> "$GITHUB_OUTPUT"
@@ -400,12 +400,15 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
           "$RUNNER_TEMP/venv/bin/pip" install --no-deps -e packages/py
-          "$RUNNER_TEMP/venv/bin/pip" install 'pytest>=9' 'mypy>=2' 'jsonschema>=4' types-jsonschema
+          "$RUNNER_TEMP/venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
       - name: eess-py's tests
         working-directory: packages/py
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: mypy --strict
-        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/py/src packages/py/tests'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/py/src packages/py/tests arch_rules.py'
+      # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
+      - name: eess check arch_rules.py
+        run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
 
   # The gates eess-md-native and eess-crossvalidate-native port, run on every recorded mutation of
   # eess's own corpus, ledger and cross-validation (the cases under native/conformance/cases/gates).
