@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Draft
-- **Severity:** Low — a file no Python runs is judged as one, and passes; the project fails wherever Python
-  imports it, as in [bug 0694](./0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md).
+- **Severity:** Medium — a wrong verdict: a file no Python runs is judged as one, and passes. Not High, for no code that
+  Python runs is passed: the project fails wherever Python imports it, as in [bug 0694](./0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md).
 - **Origin:** self-found · [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 61, running each of the nine rejected files of
   [spike 0417](../spikes/0417-which-engine-reads-python-for-eess-py.md)'s Result 3 through `rule.check()`
 - **Reported:** 2026-12-22
@@ -38,5 +38,4 @@ The indentation of each line compared as CPython's tokenizer compares it, and re
 
 - [ ] The file above, and one whose line returns to an outer block by the other mix, recorded as `py-parse` inputs
       under each Python and answered as CPython answers.
-- [ ] It is a row of `packages/py/tests/test_fail_closed.py`, with the two that [bug 0694](./0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)
-      holds (`return` outside a function, an argument named twice).
+- [ ] Its row in `packages/py/tests/test_fail_closed.py` (`REJECTED`), a strict expected failure until then, is a plain one.
