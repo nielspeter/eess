@@ -10,7 +10,7 @@
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
-use eess_py_native::{PyVersion, facts, text};
+use eess_py_native::{Parse, PyVersion, facts, text};
 use serde_json::{Value, json};
 
 /// The known list (finding 0014) and decided answers, shared with the other crates' case runners.
@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 mod known;
 
 mod common;
-use common::{Kind, STACK, json_file, version};
+use common::{Kind, STACK, json_file, place, version};
 
 const FACTS: Kind = Kind {
     folder: "py-facts",
@@ -49,17 +49,23 @@ const LISTS: [&str; 13] = [
     "comments",
 ];
 
-/// The facts of `source`, read on a thread of [`STACK`], as compared: the lists and the scopes, or
-/// why there are none.
+/// The facts of `source`, read on a thread of [`STACK`], as compared: the lists and the scopes, the
+/// syntax error it has in their place, by its words and place, or why there are neither.
 fn facts_on_small_stack(source: Vec<u8>, version: PyVersion) -> Value {
     std::thread::Builder::new()
         .stack_size(STACK)
-        .spawn(
-            move || match text(&source, version).and_then(|source| facts(source, version)) {
-                Ok(facts) => serde_json::to_value(facts).unwrap(),
-                Err(answer) => json!({ "not read": format!("{answer:?}") }),
-            },
-        )
+        .spawn(move || {
+            match text(&source, version).map(|source| (source, facts(source, version))) {
+                Ok((_, Ok(facts))) => serde_json::to_value(facts).unwrap(),
+                Ok((source, Err(Parse::SyntaxError { message, offset }))) => {
+                    let (line, column) = place(source, offset);
+                    json!({ "message": message, "lineno": line, "offset": column })
+                }
+                Ok((_, Err(answer))) | Err(answer) => {
+                    json!({ "not read": format!("{answer:?}") })
+                }
+            }
+        })
         .unwrap()
         .join()
         .unwrap()
@@ -67,11 +73,8 @@ fn facts_on_small_stack(source: Vec<u8>, version: PyVersion) -> Value {
 
 /// Where native's facts first differ from CPython's: the list and the fact.
 fn first_difference(want: &Value, got: &Value) -> String {
-    if want["error"].is_string() {
-        return format!(
-            "CPython's {} ({}), native {}",
-            want["error"], want["message"], got
-        );
+    if want["message"].is_string() {
+        return format!("CPython's syntax error {want}, native {got}");
     }
     for list in LISTS {
         let (Some(want), Some(got)) = (want[list].as_array(), got[list].as_array()) else {
@@ -149,7 +152,12 @@ fn replay(name: &str) {
         let source = FACTS.input(&dir, case);
         for (name, want) in case["answers"].as_object().unwrap() {
             let mut got = facts_on_small_stack(source.clone(), version(name));
-            let want = &without_removed(want, &mut got);
+            let want = &if want["error"].is_string() {
+                // The error's class is no part of eess-py's answer.
+                json!({ "message": want["message"], "lineno": want["lineno"], "offset": want["offset"] })
+            } else {
+                without_removed(want, &mut got)
+            };
             let key = format!("{file} · {name}");
             let differs = *want != got;
             known.saw(&key, Ok(differs), &|| got.clone());
