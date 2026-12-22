@@ -111,6 +111,19 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
+# What sets the name `{m}` on the package `{t}` from another module (bug 0850), by the name or by one that is not written out; the last
+# three set nothing on it: on an object of their own, by a method that is called as the builtin, and by reading a function's globals.
+SETS = ("import {t}\n{t}.{m} = 1\n", "import {t}\nsetattr({t}, '{m}', 1)\n", "import {t}\n{t}.__dict__['{m}'] = 1\n", "import {t} as me\nvars(me)['{m}'] = 1\n",
+        "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}']:\n    setattr({t}, name, 1)\n",
+        "import {t}\nfor name in ['{m}']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
+        "import types\nheld = types.SimpleNamespace()\nheld.{m} = 1\n",
+        "import {t}\nclass Patch:\n    def setattr(self, on: object, name: str, value: object) -> None: ...\nPatch().setattr({t}, '{m}', 1)\n",
+        "from .{m} import X\ndef late() -> None: ...\nlate.__globals__.get('{m}')\n")
+# What the `__init__` of that package says, `{by}` the module that sets the name: it loads it or not, has the name by a `*` import or may
+# have it by its `__getattr__`, sets it itself by a function's globals; or there is none.
+SET_ON = ("from . import {by}\n", "from . import {by}\n", "", None, "from .given import *\nfrom . import {by}\n",
+          "from . import {by}\ndef __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
+          "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "def _own() -> None: ...\nfor name in ['{m}']:\n    _own.__globals__[name] = 1\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -147,7 +160,7 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "__package__ = '{t}.inner'\nfrom .. import {m}\n",
          # Names a package gives itself by its globals, which nothing in it writes, as an import of them under a `suppress` above may
          # take (bug 0842); and one it binds only in a `with` whose context manager swallows what raised before it (bug 0840).
-         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
+         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
          # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
          "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
          # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
@@ -250,6 +263,17 @@ class Made:
         rnd = self.rnd
         # An extension or a compiled file is found and never read; a stub is neither.
         modules = rnd.sample(MODULES, rnd.choice((1, 2, 2)))
+        # A package that loads what sets a name on it, or may not have, and what then takes that name: the value, where it was set, and else
+        # the package's module (bug 0850). One in ten: seldom met by chance.
+        if at.startswith("proj/") and rnd.random() < 0.1:
+            by, name = rnd.sample(MODULES, 2)
+            full, says = ".".join(at.split("/")[-(depth + 1):]), rnd.choice(SET_ON)
+            if says is not None:
+                self.add(f"{at}/__init__.py", says.format(by=by, m=name))
+            self.add(f"{at}/{by}.py", rnd.choice(SETS).format(t=full, m=name))
+            self.add(f"{at}/{name}.py", "X = 1\n")
+            self.add(f"{at}/given.py", rnd.choice((f"{name} = 1\n", "Y = 1\n")))
+            self.add(f"{at}/late.py", (f"from {full} import {by}\n" if says is None else "") + f"from {full} import {name}\n")
         for module in modules:
             says = rnd.choice(("X = 1\n",) * 8 + ANY) + (self.statement() if rnd.random() < 0.25 else "")
             # Modules of one package import each other, and so come to cycles.
@@ -404,8 +428,9 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
 
 
 # What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
-# another file bears, the package over that name.
-OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots")
+# another file bears, the package over that name, and the package that the importing module sets, or may set, for itself (bug 0846).
+OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots",
+              "its own `__package__`, from which Python reads its relative imports")
 
 
 def answered_alike(made: Made, groups: list, conditions: list, findings: list) -> tuple:

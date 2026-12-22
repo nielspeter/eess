@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5e3cbd865552eea42c73a3facfea3415315a70049ac69232e14ba37aa66e12a0",
-  "fixture": "415c590ff816f15b76faa0ceb256e218dd8638ab76031d0c0a09ebddfe65385b"
+  "rules.json": "b1c3771e9ef70d5559a223c1eeed644623f128806e19aab9da66e20d05b33d3e",
+  "fixture": "3568cb2a106bde2c266cfad1aa531b8b2459472e2a9cf95a0f6fa7ab882f14bc"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -356,7 +356,15 @@
   "a package over two folders, the first of which holds no Python",
   "a package over two folders of Python, whichever root comes first",
   "a package over two folders, one of which is forbidden",
-  "a package over two folders, one of which is allowed"
+  "a package over two folders, one of which is allowed",
+  "a name of a package's that the project's code sets on it, the submodules alone allowed",
+  "the same, each package's own names allowed too",
+  "the same of one, its package's own names alone allowed",
+  "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing",
+  "the relative imports of a module that reads a frame's or a function's globals",
+  "a cycle that is one only where the import takes the module, and a name set on its package",
+  "the same of a package with no `__init__`",
+  "a name set on a package that two roots hold, one of them allowed"
  ],
  "answers": {
   "3.12": {
@@ -9988,6 +9996,611 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a package's that the project's code sets on it, the submodules alone allowed": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias.py",
+       "element": "takes.by_alias",
+       "line": 1,
+       "message": "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`; import the module as `by_alias.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias_elsewhere.py",
+       "element": "takes.by_alias_elsewhere",
+       "line": 1,
+       "message": "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`; import the module as `by_alias_elsewhere.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_ann.py",
+       "element": "takes.by_ann",
+       "line": 1,
+       "message": "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`; import the module as `by_ann.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_aug.py",
+       "element": "takes.by_aug",
+       "line": 1,
+       "message": "`from by_aug import util` imports `by_aug` (`stored/src/by_aug/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_builtin_setattr.py",
+       "element": "takes.by_builtin_setattr",
+       "line": 1,
+       "message": "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`; import the module as `by_builtin_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict.py",
+       "element": "takes.by_dict",
+       "line": 1,
+       "message": "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict_name.py",
+       "element": "takes.by_dict_name",
+       "line": 1,
+       "message": "`from by_dict_name import util` imports `by_dict_name` (`stored/src/by_dict_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict_name/_set.py:3` sets a name it does not write out on `by_dict_name`, so this import may take that and not the module `by_dict_name.util`; import the module as `by_dict_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either.py",
+       "element": "takes.by_either",
+       "line": 1,
+       "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_for.py",
+       "element": "takes.by_for",
+       "line": 1,
+       "message": "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`; import the module as `by_for.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_from.py",
+       "element": "takes.by_from",
+       "line": 1,
+       "message": "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`; import the module as `by_from.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function.py",
+       "element": "takes.by_function",
+       "line": 1,
+       "message": "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`; import the module as `by_function.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_arg.py",
+       "element": "takes.by_function_arg",
+       "line": 1,
+       "message": "`from by_function_arg import util` imports `by_function_arg` (`stored/src/by_function_arg/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_uncalled.py",
+       "element": "takes.by_function_uncalled",
+       "line": 1,
+       "message": "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`; import the module as `by_function_uncalled.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`; import the module as `by_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_merge.py",
+       "element": "takes.by_merge",
+       "line": 1,
+       "message": "`from by_merge import util` imports `by_merge` (`stored/src/by_merge/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_merge/_set.py:3` sets a name it does not write out on `by_merge`, so this import may take that and not the module `by_merge.util`; import the module as `by_merge.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_name_and_written.py",
+       "element": "takes.by_name_and_written",
+       "line": 1,
+       "message": "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_other.py",
+       "element": "takes.by_other",
+       "line": 1,
+       "message": "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`; import the module as `by_other.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr.py",
+       "element": "takes.by_setattr",
+       "line": 1,
+       "message": "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr_name.py",
+       "element": "takes.by_setattr_name",
+       "line": 1,
+       "message": "`from by_setattr_name import util` imports `by_setattr_name` (`stored/src/by_setattr_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr_name/_set.py:3` sets a name it does not write out on `by_setattr_name`, so this import may take that and not the module `by_setattr_name.util`; import the module as `by_setattr_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setdefault.py",
+       "element": "takes.by_setdefault",
+       "line": 1,
+       "message": "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`; import the module as `by_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_sub_import.py",
+       "element": "takes.by_sub_import",
+       "line": 1,
+       "message": "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`; import the module as `by_sub_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_tuple.py",
+       "element": "takes.by_tuple",
+       "line": 1,
+       "message": "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`; import the module as `by_tuple.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_update.py",
+       "element": "takes.by_update",
+       "line": 1,
+       "message": "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_update/_set.py:2` sets a name it does not write out on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars.py",
+       "element": "takes.by_vars",
+       "line": 1,
+       "message": "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`; import the module as `by_vars.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars_update.py",
+       "element": "takes.by_vars_update",
+       "line": 1,
+       "message": "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars_update/_set.py:2` sets a name it does not write out on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_with.py",
+       "element": "takes.by_with",
+       "line": 1,
+       "message": "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`; import the module as `by_with.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/in_a_namespace.py",
+       "element": "takes.in_a_namespace",
+       "line": 2,
+       "message": "`from in_a_namespace import util` imports `in_a_namespace` (`stored/src/in_a_namespace`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`; import the module as `in_a_namespace.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/on_a_starred.py",
+       "element": "takes.on_a_starred",
+       "line": 1,
+       "message": "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/over_a_getattr.py",
+       "element": "takes.over_a_getattr",
+       "line": 1,
+       "message": "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`; import the module as `over_a_getattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals.py",
+       "element": "takes.own_fglobals",
+       "line": 1,
+       "message": "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`; import the module as `own_fglobals.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals_update.py",
+       "element": "takes.own_fglobals_update",
+       "line": 1,
+       "message": "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals_update/__init__.py:2` sets a name it does not write out on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_frame.py",
+       "element": "takes.own_frame",
+       "line": 1,
+       "message": "`from own_frame import util` imports `own_frame` (`stored/src/own_frame/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_frame/__init__.py:5` sets `util` on `own_frame`, so this import may take that and not the module `own_frame.util`; import the module as `own_frame.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_lambda.py",
+       "element": "takes.own_lambda",
+       "line": 1,
+       "message": "`from own_lambda import util` imports `own_lambda` (`stored/src/own_lambda/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_lambda/__init__.py:1` sets `util` on `own_lambda`, so this import may take that and not the module `own_lambda.util`; import the module as `own_lambda.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_name.py",
+       "element": "takes.own_name",
+       "line": 1,
+       "message": "`from own_name import util` imports `own_name` (`stored/src/own_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_name/__init__.py:3` sets a name it does not write out on `own_name`, so this import may take that and not the module `own_name.util`; import the module as `own_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_resolve.py",
+       "element": "takes.own_resolve",
+       "line": 1,
+       "message": "`from own_resolve import util` imports `own_resolve` (`stored/src/own_resolve/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_setdefault.py",
+       "element": "takes.own_setdefault",
+       "line": 1,
+       "message": "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_stack.py",
+       "element": "takes.own_stack",
+       "line": 1,
+       "message": "`from own_stack import util` imports `own_stack` (`stored/src/own_stack/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_stack/__init__.py:2` sets `util` on `own_stack`, so this import may take that and not the module `own_stack.util`; import the module as `own_stack.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, each package's own names allowed too": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "the same of one, its package's own names alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/by_import.py' should only import files 'src/by_import/__init__.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import.util` (`stored/src/by_import/util.py`), which is none of what the rule allows: files 'src/by_import/__init__.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/bare.py",
+       "element": "uses.bare",
+       "line": 1,
+       "message": "what `from bare import DB` imports is not known: `bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`, and whether that has run by then is not known; bind it in `bare` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/filled.py",
+       "element": "uses.filled",
+       "line": 1,
+       "message": "what `from filled import DB` imports is not known: `filled` binds no `DB` itself: `stored/src/boot.py:16` sets a name it does not write out on `filled`, and whether that has run by then is not known; bind it in `filled` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/plain.py",
+       "element": "uses.plain",
+       "line": 1,
+       "message": "what `from plain import DB` imports is not known: `plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known; bind it in `plain` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/spaced.py",
+       "element": "uses.spaced",
+       "line": 1,
+       "message": "what `from spaced import DB` imports is not known: `spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`, and whether that has run by then is not known; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the relative imports of a module that reads a frame's or a function's globals": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved.py",
+       "element": "reads.moved",
+       "line": 5,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved_by_name.py",
+       "element": "reads.moved_by_name",
+       "line": 6,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cycle that is one only where the import takes the module, and a name set on its package": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/ring/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/ring/a.py",
+       "element": "ring.a",
+       "line": 1,
+       "message": "what `from ring import b` imports is not known: `stored/src/ring/late.py:5` sets `b` on `ring`, so it may take that and not the module `ring.b`; import the module as `ring.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same of a package with no `__init__`": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/loop/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/loop/a.py",
+       "element": "loop.a",
+       "line": 1,
+       "message": "what `from loop import b` imports is not known: `stored/src/loop/late.py:5` sets `b` on `loop`, so it may take that and not the module `loop.b`; import the module as `loop.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a package that two roots hold, one of them allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "ruleId": null,
+       "file": "stored/src/late/takes.py",
+       "element": "late.takes",
+       "line": 1,
+       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -19628,6 +20241,611 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a package's that the project's code sets on it, the submodules alone allowed": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias.py",
+       "element": "takes.by_alias",
+       "line": 1,
+       "message": "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`; import the module as `by_alias.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias_elsewhere.py",
+       "element": "takes.by_alias_elsewhere",
+       "line": 1,
+       "message": "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`; import the module as `by_alias_elsewhere.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_ann.py",
+       "element": "takes.by_ann",
+       "line": 1,
+       "message": "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`; import the module as `by_ann.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_aug.py",
+       "element": "takes.by_aug",
+       "line": 1,
+       "message": "`from by_aug import util` imports `by_aug` (`stored/src/by_aug/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_builtin_setattr.py",
+       "element": "takes.by_builtin_setattr",
+       "line": 1,
+       "message": "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`; import the module as `by_builtin_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict.py",
+       "element": "takes.by_dict",
+       "line": 1,
+       "message": "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict_name.py",
+       "element": "takes.by_dict_name",
+       "line": 1,
+       "message": "`from by_dict_name import util` imports `by_dict_name` (`stored/src/by_dict_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict_name/_set.py:3` sets a name it does not write out on `by_dict_name`, so this import may take that and not the module `by_dict_name.util`; import the module as `by_dict_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either.py",
+       "element": "takes.by_either",
+       "line": 1,
+       "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_for.py",
+       "element": "takes.by_for",
+       "line": 1,
+       "message": "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`; import the module as `by_for.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_from.py",
+       "element": "takes.by_from",
+       "line": 1,
+       "message": "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`; import the module as `by_from.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function.py",
+       "element": "takes.by_function",
+       "line": 1,
+       "message": "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`; import the module as `by_function.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_arg.py",
+       "element": "takes.by_function_arg",
+       "line": 1,
+       "message": "`from by_function_arg import util` imports `by_function_arg` (`stored/src/by_function_arg/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_uncalled.py",
+       "element": "takes.by_function_uncalled",
+       "line": 1,
+       "message": "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`; import the module as `by_function_uncalled.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`; import the module as `by_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_merge.py",
+       "element": "takes.by_merge",
+       "line": 1,
+       "message": "`from by_merge import util` imports `by_merge` (`stored/src/by_merge/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_merge/_set.py:3` sets a name it does not write out on `by_merge`, so this import may take that and not the module `by_merge.util`; import the module as `by_merge.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_name_and_written.py",
+       "element": "takes.by_name_and_written",
+       "line": 1,
+       "message": "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_other.py",
+       "element": "takes.by_other",
+       "line": 1,
+       "message": "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`; import the module as `by_other.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr.py",
+       "element": "takes.by_setattr",
+       "line": 1,
+       "message": "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr_name.py",
+       "element": "takes.by_setattr_name",
+       "line": 1,
+       "message": "`from by_setattr_name import util` imports `by_setattr_name` (`stored/src/by_setattr_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr_name/_set.py:3` sets a name it does not write out on `by_setattr_name`, so this import may take that and not the module `by_setattr_name.util`; import the module as `by_setattr_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setdefault.py",
+       "element": "takes.by_setdefault",
+       "line": 1,
+       "message": "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`; import the module as `by_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_sub_import.py",
+       "element": "takes.by_sub_import",
+       "line": 1,
+       "message": "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`; import the module as `by_sub_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_tuple.py",
+       "element": "takes.by_tuple",
+       "line": 1,
+       "message": "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`; import the module as `by_tuple.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_update.py",
+       "element": "takes.by_update",
+       "line": 1,
+       "message": "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_update/_set.py:2` sets a name it does not write out on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars.py",
+       "element": "takes.by_vars",
+       "line": 1,
+       "message": "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`; import the module as `by_vars.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars_update.py",
+       "element": "takes.by_vars_update",
+       "line": 1,
+       "message": "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars_update/_set.py:2` sets a name it does not write out on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_with.py",
+       "element": "takes.by_with",
+       "line": 1,
+       "message": "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`; import the module as `by_with.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/in_a_namespace.py",
+       "element": "takes.in_a_namespace",
+       "line": 2,
+       "message": "`from in_a_namespace import util` imports `in_a_namespace` (`stored/src/in_a_namespace`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`; import the module as `in_a_namespace.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/on_a_starred.py",
+       "element": "takes.on_a_starred",
+       "line": 1,
+       "message": "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/over_a_getattr.py",
+       "element": "takes.over_a_getattr",
+       "line": 1,
+       "message": "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`; import the module as `over_a_getattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals.py",
+       "element": "takes.own_fglobals",
+       "line": 1,
+       "message": "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`; import the module as `own_fglobals.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals_update.py",
+       "element": "takes.own_fglobals_update",
+       "line": 1,
+       "message": "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals_update/__init__.py:2` sets a name it does not write out on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_frame.py",
+       "element": "takes.own_frame",
+       "line": 1,
+       "message": "`from own_frame import util` imports `own_frame` (`stored/src/own_frame/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_frame/__init__.py:5` sets `util` on `own_frame`, so this import may take that and not the module `own_frame.util`; import the module as `own_frame.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_lambda.py",
+       "element": "takes.own_lambda",
+       "line": 1,
+       "message": "`from own_lambda import util` imports `own_lambda` (`stored/src/own_lambda/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_lambda/__init__.py:1` sets `util` on `own_lambda`, so this import may take that and not the module `own_lambda.util`; import the module as `own_lambda.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_name.py",
+       "element": "takes.own_name",
+       "line": 1,
+       "message": "`from own_name import util` imports `own_name` (`stored/src/own_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_name/__init__.py:3` sets a name it does not write out on `own_name`, so this import may take that and not the module `own_name.util`; import the module as `own_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_resolve.py",
+       "element": "takes.own_resolve",
+       "line": 1,
+       "message": "`from own_resolve import util` imports `own_resolve` (`stored/src/own_resolve/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_setdefault.py",
+       "element": "takes.own_setdefault",
+       "line": 1,
+       "message": "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_stack.py",
+       "element": "takes.own_stack",
+       "line": 1,
+       "message": "`from own_stack import util` imports `own_stack` (`stored/src/own_stack/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_stack/__init__.py:2` sets `util` on `own_stack`, so this import may take that and not the module `own_stack.util`; import the module as `own_stack.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, each package's own names allowed too": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "the same of one, its package's own names alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/by_import.py' should only import files 'src/by_import/__init__.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import.util` (`stored/src/by_import/util.py`), which is none of what the rule allows: files 'src/by_import/__init__.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/bare.py",
+       "element": "uses.bare",
+       "line": 1,
+       "message": "what `from bare import DB` imports is not known: `bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`, and whether that has run by then is not known; bind it in `bare` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/filled.py",
+       "element": "uses.filled",
+       "line": 1,
+       "message": "what `from filled import DB` imports is not known: `filled` binds no `DB` itself: `stored/src/boot.py:16` sets a name it does not write out on `filled`, and whether that has run by then is not known; bind it in `filled` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/plain.py",
+       "element": "uses.plain",
+       "line": 1,
+       "message": "what `from plain import DB` imports is not known: `plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known; bind it in `plain` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/spaced.py",
+       "element": "uses.spaced",
+       "line": 1,
+       "message": "what `from spaced import DB` imports is not known: `spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`, and whether that has run by then is not known; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the relative imports of a module that reads a frame's or a function's globals": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved.py",
+       "element": "reads.moved",
+       "line": 5,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved_by_name.py",
+       "element": "reads.moved_by_name",
+       "line": 6,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cycle that is one only where the import takes the module, and a name set on its package": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/ring/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/ring/a.py",
+       "element": "ring.a",
+       "line": 1,
+       "message": "what `from ring import b` imports is not known: `stored/src/ring/late.py:5` sets `b` on `ring`, so it may take that and not the module `ring.b`; import the module as `ring.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same of a package with no `__init__`": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/loop/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/loop/a.py",
+       "element": "loop.a",
+       "line": 1,
+       "message": "what `from loop import b` imports is not known: `stored/src/loop/late.py:5` sets `b` on `loop`, so it may take that and not the module `loop.b`; import the module as `loop.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a package that two roots hold, one of them allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "ruleId": null,
+       "file": "stored/src/late/takes.py",
+       "element": "late.takes",
+       "line": 1,
+       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -29291,6 +30509,611 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a name of a package's that the project's code sets on it, the submodules alone allowed": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias.py",
+       "element": "takes.by_alias",
+       "line": 1,
+       "message": "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`; import the module as `by_alias.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias_elsewhere.py",
+       "element": "takes.by_alias_elsewhere",
+       "line": 1,
+       "message": "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`; import the module as `by_alias_elsewhere.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_ann.py",
+       "element": "takes.by_ann",
+       "line": 1,
+       "message": "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`; import the module as `by_ann.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_aug.py",
+       "element": "takes.by_aug",
+       "line": 1,
+       "message": "`from by_aug import util` imports `by_aug` (`stored/src/by_aug/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_builtin_setattr.py",
+       "element": "takes.by_builtin_setattr",
+       "line": 1,
+       "message": "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`; import the module as `by_builtin_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict.py",
+       "element": "takes.by_dict",
+       "line": 1,
+       "message": "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict_name.py",
+       "element": "takes.by_dict_name",
+       "line": 1,
+       "message": "`from by_dict_name import util` imports `by_dict_name` (`stored/src/by_dict_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict_name/_set.py:3` sets a name it does not write out on `by_dict_name`, so this import may take that and not the module `by_dict_name.util`; import the module as `by_dict_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either.py",
+       "element": "takes.by_either",
+       "line": 1,
+       "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_for.py",
+       "element": "takes.by_for",
+       "line": 1,
+       "message": "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`; import the module as `by_for.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_from.py",
+       "element": "takes.by_from",
+       "line": 1,
+       "message": "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`; import the module as `by_from.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function.py",
+       "element": "takes.by_function",
+       "line": 1,
+       "message": "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`; import the module as `by_function.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_arg.py",
+       "element": "takes.by_function_arg",
+       "line": 1,
+       "message": "`from by_function_arg import util` imports `by_function_arg` (`stored/src/by_function_arg/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_uncalled.py",
+       "element": "takes.by_function_uncalled",
+       "line": 1,
+       "message": "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`; import the module as `by_function_uncalled.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`; import the module as `by_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_merge.py",
+       "element": "takes.by_merge",
+       "line": 1,
+       "message": "`from by_merge import util` imports `by_merge` (`stored/src/by_merge/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_merge/_set.py:3` sets a name it does not write out on `by_merge`, so this import may take that and not the module `by_merge.util`; import the module as `by_merge.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_name_and_written.py",
+       "element": "takes.by_name_and_written",
+       "line": 1,
+       "message": "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_other.py",
+       "element": "takes.by_other",
+       "line": 1,
+       "message": "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`; import the module as `by_other.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr.py",
+       "element": "takes.by_setattr",
+       "line": 1,
+       "message": "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr_name.py",
+       "element": "takes.by_setattr_name",
+       "line": 1,
+       "message": "`from by_setattr_name import util` imports `by_setattr_name` (`stored/src/by_setattr_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr_name/_set.py:3` sets a name it does not write out on `by_setattr_name`, so this import may take that and not the module `by_setattr_name.util`; import the module as `by_setattr_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setdefault.py",
+       "element": "takes.by_setdefault",
+       "line": 1,
+       "message": "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`; import the module as `by_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_sub_import.py",
+       "element": "takes.by_sub_import",
+       "line": 1,
+       "message": "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`; import the module as `by_sub_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_tuple.py",
+       "element": "takes.by_tuple",
+       "line": 1,
+       "message": "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`; import the module as `by_tuple.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_update.py",
+       "element": "takes.by_update",
+       "line": 1,
+       "message": "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_update/_set.py:2` sets a name it does not write out on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars.py",
+       "element": "takes.by_vars",
+       "line": 1,
+       "message": "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`; import the module as `by_vars.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars_update.py",
+       "element": "takes.by_vars_update",
+       "line": 1,
+       "message": "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars_update/_set.py:2` sets a name it does not write out on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_with.py",
+       "element": "takes.by_with",
+       "line": 1,
+       "message": "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`; import the module as `by_with.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/in_a_namespace.py",
+       "element": "takes.in_a_namespace",
+       "line": 2,
+       "message": "`from in_a_namespace import util` imports `in_a_namespace` (`stored/src/in_a_namespace`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`; import the module as `in_a_namespace.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/on_a_starred.py",
+       "element": "takes.on_a_starred",
+       "line": 1,
+       "message": "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/over_a_getattr.py",
+       "element": "takes.over_a_getattr",
+       "line": 1,
+       "message": "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`; import the module as `over_a_getattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals.py",
+       "element": "takes.own_fglobals",
+       "line": 1,
+       "message": "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`; import the module as `own_fglobals.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals_update.py",
+       "element": "takes.own_fglobals_update",
+       "line": 1,
+       "message": "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals_update/__init__.py:2` sets a name it does not write out on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_frame.py",
+       "element": "takes.own_frame",
+       "line": 1,
+       "message": "`from own_frame import util` imports `own_frame` (`stored/src/own_frame/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_frame/__init__.py:5` sets `util` on `own_frame`, so this import may take that and not the module `own_frame.util`; import the module as `own_frame.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_lambda.py",
+       "element": "takes.own_lambda",
+       "line": 1,
+       "message": "`from own_lambda import util` imports `own_lambda` (`stored/src/own_lambda/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_lambda/__init__.py:1` sets `util` on `own_lambda`, so this import may take that and not the module `own_lambda.util`; import the module as `own_lambda.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_name.py",
+       "element": "takes.own_name",
+       "line": 1,
+       "message": "`from own_name import util` imports `own_name` (`stored/src/own_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_name/__init__.py:3` sets a name it does not write out on `own_name`, so this import may take that and not the module `own_name.util`; import the module as `own_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_resolve.py",
+       "element": "takes.own_resolve",
+       "line": 1,
+       "message": "`from own_resolve import util` imports `own_resolve` (`stored/src/own_resolve/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_setdefault.py",
+       "element": "takes.own_setdefault",
+       "line": 1,
+       "message": "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_stack.py",
+       "element": "takes.own_stack",
+       "line": 1,
+       "message": "`from own_stack import util` imports `own_stack` (`stored/src/own_stack/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_stack/__init__.py:2` sets `util` on `own_stack`, so this import may take that and not the module `own_stack.util`; import the module as `own_stack.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, each package's own names allowed too": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "the same of one, its package's own names alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/by_import.py' should only import files 'src/by_import/__init__.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import.util` (`stored/src/by_import/util.py`), which is none of what the rule allows: files 'src/by_import/__init__.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/bare.py",
+       "element": "uses.bare",
+       "line": 1,
+       "message": "what `from bare import DB` imports is not known: `bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`, and whether that has run by then is not known; bind it in `bare` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/filled.py",
+       "element": "uses.filled",
+       "line": 1,
+       "message": "what `from filled import DB` imports is not known: `filled` binds no `DB` itself: `stored/src/boot.py:16` sets a name it does not write out on `filled`, and whether that has run by then is not known; bind it in `filled` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/plain.py",
+       "element": "uses.plain",
+       "line": 1,
+       "message": "what `from plain import DB` imports is not known: `plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known; bind it in `plain` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/spaced.py",
+       "element": "uses.spaced",
+       "line": 1,
+       "message": "what `from spaced import DB` imports is not known: `spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`, and whether that has run by then is not known; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the relative imports of a module that reads a frame's or a function's globals": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved.py",
+       "element": "reads.moved",
+       "line": 5,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved_by_name.py",
+       "element": "reads.moved_by_name",
+       "line": 6,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cycle that is one only where the import takes the module, and a name set on its package": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/ring/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/ring/a.py",
+       "element": "ring.a",
+       "line": 1,
+       "message": "what `from ring import b` imports is not known: `stored/src/ring/late.py:5` sets `b` on `ring`, so it may take that and not the module `ring.b`; import the module as `ring.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same of a package with no `__init__`": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/loop/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/loop/a.py",
+       "element": "loop.a",
+       "line": 1,
+       "message": "what `from loop import b` imports is not known: `stored/src/loop/late.py:5` sets `b` on `loop`, so it may take that and not the module `loop.b`; import the module as `loop.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a package that two roots hold, one of them allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "ruleId": null,
+       "file": "stored/src/late/takes.py",
+       "element": "late.takes",
+       "line": 1,
+       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -38942,6 +40765,611 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a package's that the project's code sets on it, the submodules alone allowed": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias.py",
+       "element": "takes.by_alias",
+       "line": 1,
+       "message": "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`; import the module as `by_alias.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_alias_elsewhere.py",
+       "element": "takes.by_alias_elsewhere",
+       "line": 1,
+       "message": "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`; import the module as `by_alias_elsewhere.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_ann.py",
+       "element": "takes.by_ann",
+       "line": 1,
+       "message": "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`; import the module as `by_ann.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_aug.py",
+       "element": "takes.by_aug",
+       "line": 1,
+       "message": "`from by_aug import util` imports `by_aug` (`stored/src/by_aug/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_builtin_setattr.py",
+       "element": "takes.by_builtin_setattr",
+       "line": 1,
+       "message": "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`; import the module as `by_builtin_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict.py",
+       "element": "takes.by_dict",
+       "line": 1,
+       "message": "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_dict_name.py",
+       "element": "takes.by_dict_name",
+       "line": 1,
+       "message": "`from by_dict_name import util` imports `by_dict_name` (`stored/src/by_dict_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_dict_name/_set.py:3` sets a name it does not write out on `by_dict_name`, so this import may take that and not the module `by_dict_name.util`; import the module as `by_dict_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_either.py",
+       "element": "takes.by_either",
+       "line": 1,
+       "message": "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_for.py",
+       "element": "takes.by_for",
+       "line": 1,
+       "message": "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`; import the module as `by_for.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_from.py",
+       "element": "takes.by_from",
+       "line": 1,
+       "message": "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`; import the module as `by_from.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function.py",
+       "element": "takes.by_function",
+       "line": 1,
+       "message": "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`; import the module as `by_function.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_arg.py",
+       "element": "takes.by_function_arg",
+       "line": 1,
+       "message": "`from by_function_arg import util` imports `by_function_arg` (`stored/src/by_function_arg/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_function_uncalled.py",
+       "element": "takes.by_function_uncalled",
+       "line": 1,
+       "message": "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`; import the module as `by_function_uncalled.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`; import the module as `by_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_merge.py",
+       "element": "takes.by_merge",
+       "line": 1,
+       "message": "`from by_merge import util` imports `by_merge` (`stored/src/by_merge/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_merge/_set.py:3` sets a name it does not write out on `by_merge`, so this import may take that and not the module `by_merge.util`; import the module as `by_merge.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_name_and_written.py",
+       "element": "takes.by_name_and_written",
+       "line": 1,
+       "message": "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_other.py",
+       "element": "takes.by_other",
+       "line": 1,
+       "message": "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`; import the module as `by_other.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr.py",
+       "element": "takes.by_setattr",
+       "line": 1,
+       "message": "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setattr_name.py",
+       "element": "takes.by_setattr_name",
+       "line": 1,
+       "message": "`from by_setattr_name import util` imports `by_setattr_name` (`stored/src/by_setattr_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setattr_name/_set.py:3` sets a name it does not write out on `by_setattr_name`, so this import may take that and not the module `by_setattr_name.util`; import the module as `by_setattr_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_setdefault.py",
+       "element": "takes.by_setdefault",
+       "line": 1,
+       "message": "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`; import the module as `by_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_sub_import.py",
+       "element": "takes.by_sub_import",
+       "line": 1,
+       "message": "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`; import the module as `by_sub_import.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_tuple.py",
+       "element": "takes.by_tuple",
+       "line": 1,
+       "message": "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`; import the module as `by_tuple.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_update.py",
+       "element": "takes.by_update",
+       "line": 1,
+       "message": "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_update/_set.py:2` sets a name it does not write out on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars.py",
+       "element": "takes.by_vars",
+       "line": 1,
+       "message": "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`; import the module as `by_vars.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_vars_update.py",
+       "element": "takes.by_vars_update",
+       "line": 1,
+       "message": "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_vars_update/_set.py:2` sets a name it does not write out on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_with.py",
+       "element": "takes.by_with",
+       "line": 1,
+       "message": "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`; import the module as `by_with.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/in_a_namespace.py",
+       "element": "takes.in_a_namespace",
+       "line": 2,
+       "message": "`from in_a_namespace import util` imports `in_a_namespace` (`stored/src/in_a_namespace`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`; import the module as `in_a_namespace.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/on_a_starred.py",
+       "element": "takes.on_a_starred",
+       "line": 1,
+       "message": "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/over_a_getattr.py",
+       "element": "takes.over_a_getattr",
+       "line": 1,
+       "message": "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`; import the module as `over_a_getattr.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals.py",
+       "element": "takes.own_fglobals",
+       "line": 1,
+       "message": "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`; import the module as `own_fglobals.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_fglobals_update.py",
+       "element": "takes.own_fglobals_update",
+       "line": 1,
+       "message": "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_fglobals_update/__init__.py:2` sets a name it does not write out on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_frame.py",
+       "element": "takes.own_frame",
+       "line": 1,
+       "message": "`from own_frame import util` imports `own_frame` (`stored/src/own_frame/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_frame/__init__.py:5` sets `util` on `own_frame`, so this import may take that and not the module `own_frame.util`; import the module as `own_frame.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_lambda.py",
+       "element": "takes.own_lambda",
+       "line": 1,
+       "message": "`from own_lambda import util` imports `own_lambda` (`stored/src/own_lambda/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_lambda/__init__.py:1` sets `util` on `own_lambda`, so this import may take that and not the module `own_lambda.util`; import the module as `own_lambda.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_name.py",
+       "element": "takes.own_name",
+       "line": 1,
+       "message": "`from own_name import util` imports `own_name` (`stored/src/own_name/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_name/__init__.py:3` sets a name it does not write out on `own_name`, so this import may take that and not the module `own_name.util`; import the module as `own_name.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_resolve.py",
+       "element": "takes.own_resolve",
+       "line": 1,
+       "message": "`from own_resolve import util` imports `own_resolve` (`stored/src/own_resolve/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_setdefault.py",
+       "element": "takes.own_setdefault",
+       "line": 1,
+       "message": "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      },
+      {
+       "rule": "modules that reside in 'src/takes/*.py' should only import files 'src/*/util.py', 'src/*/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/own_stack.py",
+       "element": "takes.own_stack",
+       "line": 1,
+       "message": "`from own_stack import util` imports `own_stack` (`stored/src/own_stack/__init__.py`), which is none of what the rule allows: files 'src/*/util.py', 'src/*/_set.py'. `stored/src/own_stack/__init__.py:2` sets `util` on `own_stack`, so this import may take that and not the module `own_stack.util`; import the module as `own_stack.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, each package's own names allowed too": {
+     "examined": 53,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "the same of one, its package's own names alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes/by_import.py' should only import files 'src/by_import/__init__.py'",
+       "ruleId": null,
+       "file": "stored/src/takes/by_import.py",
+       "element": "takes.by_import",
+       "line": 1,
+       "message": "`from by_import import util` imports `by_import.util` (`stored/src/by_import/util.py`), which is none of what the rule allows: files 'src/by_import/__init__.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/bare.py",
+       "element": "uses.bare",
+       "line": 1,
+       "message": "what `from bare import DB` imports is not known: `bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`, and whether that has run by then is not known; bind it in `bare` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/filled.py",
+       "element": "uses.filled",
+       "line": 1,
+       "message": "what `from filled import DB` imports is not known: `filled` binds no `DB` itself: `stored/src/boot.py:16` sets a name it does not write out on `filled`, and whether that has run by then is not known; bind it in `filled` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/plain.py",
+       "element": "uses.plain",
+       "line": 1,
+       "message": "what `from plain import DB` imports is not known: `plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known; bind it in `plain` too, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/uses/*.py' should only import files 'src/**'",
+       "ruleId": null,
+       "file": "stored/src/uses/spaced.py",
+       "element": "uses.spaced",
+       "line": 1,
+       "message": "what `from spaced import DB` imports is not known: `spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`, and whether that has run by then is not known; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the relative imports of a module that reads a frame's or a function's globals": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved.py",
+       "element": "reads.moved",
+       "line": 5,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/reads/*.py' should only import files 'src/reads/**'",
+       "ruleId": null,
+       "file": "stored/src/reads/moved_by_name.py",
+       "element": "reads.moved_by_name",
+       "line": 6,
+       "message": "what `from .util import x` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cycle that is one only where the import takes the module, and a name set on its package": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/ring/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/ring/a.py",
+       "element": "ring.a",
+       "line": 1,
+       "message": "what `from ring import b` imports is not known: `stored/src/ring/late.py:5` sets `b` on `ring`, so it may take that and not the module `ring.b`; import the module as `ring.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same of a package with no `__init__`": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/loop/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "stored/src/loop/a.py",
+       "element": "loop.a",
+       "line": 1,
+       "message": "what `from loop import b` imports is not known: `stored/src/loop/late.py:5` sets `b` on `loop`, so it may take that and not the module `loop.b`; import the module as `loop.b`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a package that two roots hold, one of them allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "ruleId": null,
+       "file": "stored/src/late/takes.py",
+       "element": "late.takes",
+       "line": 1,
+       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,

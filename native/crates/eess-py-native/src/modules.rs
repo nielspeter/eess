@@ -109,6 +109,18 @@ pub(crate) enum Takes {
 pub(crate) struct Other {
     pub thing: Thing,
     pub takes: Takes,
+    /// What sets the name on the package, where that is why the import may take something else than the package's module of the name
+    /// ([`Modules::set_on`]).
+    pub set: Option<String>,
+}
+
+/// A package and its module of a name that an import takes, where it takes the module or what else the package has by that name.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Either<'n> {
+    pub package: &'n str,
+    pub module: &'n str,
+    /// What sets the name on the package ([`Other::set`]).
+    pub set: Option<&'n str>,
 }
 
 /// Whether an import depends on a thing it names, so that a module that has the import cannot be without it.
@@ -153,6 +165,10 @@ pub(crate) struct Written<'a> {
     pub file: &'a Path,
     pub import: &'a Import,
     pub order: Order,
+    /// Whether what the project's code sets on a module from elsewhere counts for what the import takes of it
+    /// ([`Modules::set_on`]). Never where the names walk asks, whoever asks the walk: what sets a name on which module is what the
+    /// walk says, and its answers are kept.
+    pub stores: bool,
 }
 
 /// The modules whose names a `modulesNamed` holds: what is named, and, each ending in a dot, what a name
@@ -166,6 +182,41 @@ pub(crate) struct Asked {
 impl Asked {
     pub(crate) fn holds(&self, name: &str) -> bool {
         self.modules.contains(name) || self.under.iter().any(|under| name.starts_with(under))
+    }
+}
+
+/// Where the project's code sets each name on a module ([`Memo::stores`]).
+type Stores = BTreeMap<Option<String>, Vec<(usize, usize)>>;
+
+/// A module's name, and a name of it, `None` where it is not written out.
+type OfAModule = (String, Option<String>);
+
+/// What sets a name on a module, in the order that one is said before another: what certainly sets it, by the name written out, first.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Setting {
+    /// Whether what it is set on is not known to be the module.
+    perhaps: bool,
+    /// Whether the name is not written out, so that it may be any.
+    unnamed: bool,
+    /// The file, as a finding writes it, and the line.
+    path: String,
+    line: usize,
+    /// The module it is set on.
+    on: String,
+}
+
+impl Setting {
+    /// It in words, of the name `name`: "`src/boot.py:4` sets `db` on `pkg`".
+    fn said(&self, name: &str) -> String {
+        let how = if self.perhaps { "may set" } else { "sets" };
+        let what = match self.unnamed {
+            true => "a name it does not write out".to_owned(),
+            false => format!("`{name}`"),
+        };
+        format!(
+            "`{}:{}` {how} {what} on `{}`",
+            self.path, self.line, self.on
+        )
     }
 }
 
@@ -201,8 +252,10 @@ impl std::ops::Deref for Modules<'_> {
 /// What a rule asks for itself is kept in its own [`names::Asked`], never here between two rules.
 ///
 /// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
-/// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
+/// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors`, `called_by` and `stores` are
 ///   made from the project's files and the read alone, whichever rule asks first.
+/// - `settings` is kept by the module and the name asked of, and asks of what the project writes by a question of its own, never the
+///   rule's.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
@@ -247,6 +300,11 @@ pub(crate) struct Memo {
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
+    /// Where the project's code sets a name on another module, by the name, `None` where it is not written out: the file and the store,
+    /// by their indices.
+    stores: OnceCell<Stores>,
+    /// What [`Modules::setting`] answered, by the module's name and the name.
+    settings: RefCell<BTreeMap<OfAModule, Option<Setting>>>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
 }
@@ -320,6 +378,8 @@ impl Memo {
             every_way: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
+            stores: OnceCell::new(),
+            settings: RefCell::new(BTreeMap::new()),
             ours: RefCell::new(BTreeMap::new()),
         }
     }
@@ -835,7 +895,12 @@ impl<'p> Modules<'p> {
         let mut readings: Vec<Named> = Vec::new();
         let import = &*self.located(file, import);
         let asked = self.under_orders(file, import.level > 0, |order| {
-            self.named(file, import, order)
+            self.named(Written {
+                file,
+                import,
+                order,
+                stores: true,
+            })
         });
         let Some((all, every)) = asked else {
             let no_order = Named::unplaced(Thing::Unplaced {
@@ -898,25 +963,26 @@ impl<'p> Modules<'p> {
         provided_under(module, self.version).filter(holds).collect()
     }
 
-    /// What `import`, in the file at `file`, names in `order`.
-    pub(crate) fn named(&self, file: &Path, import: &Import, order: Order) -> Named {
+    /// What an import names.
+    pub(crate) fn named(&self, written: Written<'_>) -> Named {
+        let Written {
+            file,
+            import,
+            order,
+            ..
+        } = written;
         let module = import.module.as_deref();
         let name = import.name.as_deref();
         let resolution = self
             .resolver
             .resolve_in(order, file, import.level, module, name);
         let runs = resolution.module.as_ref().map_or_else(Vec::new, |module| {
-            let written = Written {
-                file,
-                import,
-                order,
-            };
             let missing = matches!(resolution.found, Found::NotFound | Found::Declined { .. });
             self.run_on_the_way(written, module, missing)
         });
         Named {
             runs,
-            ..self.named_things(file, import, order, &resolution)
+            ..self.named_things(written, &resolution)
         }
     }
 
@@ -953,12 +1019,12 @@ impl<'p> Modules<'p> {
         path: &Path,
         name: &str,
     ) -> Vec<Other> {
-        let taken = self.binds_taken(written, module, path, name);
+        let (taken, set) = self.binds_taken(written, module, path, name);
         let served = matches!(taken, Binds::Served { .. });
         match taken.bound() {
             Binds::No => {
-                let (found, order) = ((module.as_str(), found), written.order);
-                vec![Other::either(self.lacks(found, name, order))]
+                let found = (module.as_str(), found);
+                vec![Other::either(self.unbound(written, found, name, set))]
             }
             // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
             // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
@@ -982,13 +1048,13 @@ impl<'p> Modules<'p> {
         }
     }
 
-    fn named_things(
-        &self,
-        file: &Path,
-        import: &Import,
-        order: Order,
-        resolution: &ImportResolution,
-    ) -> Named {
+    fn named_things(&self, written: Written<'_>, resolution: &ImportResolution) -> Named {
+        let Written {
+            file,
+            import,
+            order,
+            ..
+        } = written;
         let name = import.name.as_deref();
         let alone = Named::unplaced;
         let own = self.facts_at(file);
@@ -1032,11 +1098,6 @@ impl<'p> Modules<'p> {
                 missing: false,
             });
         }
-        let written = Written {
-            file,
-            import,
-            order,
-        };
         let others = match (name, &resolution.found) {
             // A module that another puts in `sys.modules` under its own name (`from os import path`).
             (Some(name), _) if !self.provided(module, name).is_empty() => {
@@ -1124,18 +1185,24 @@ impl<'p> Modules<'p> {
         });
         let path = match package {
             Found::File { path, .. } => path,
-            // A namespace package runs nothing, so it binds nothing: what is no module of it is nowhere.
+            // A namespace package runs nothing, so it binds nothing itself: what is no module of it, and no other module sets, is
+            // nowhere.
             _ => {
+                let set = self.set_on(written, &[module.to_owned()], name);
                 return vec![match placed {
                     Some(found) => Other {
                         thing: Thing::Module(self.imported(written, &full, found)),
-                        takes: Takes::Submodule,
+                        takes: match set {
+                            Some(_) => Takes::Either,
+                            None => Takes::Submodule,
+                        },
+                        set,
                     },
-                    None => Other::either(self.lacks((module, package), name, order)),
+                    None => Other::either(self.unbound(written, (module, package), name, set)),
                 }];
             }
         };
-        let binds = || self.binds_taken(written, module, path, name);
+        let (binds, set) = self.binds_taken(written, module, path, name);
         // Python gives the package the name of each module of it that is loaded, whatever it bound by it, and what is in
         // a module is loaded with it.
         let is_inside = |full: &str| {
@@ -1146,7 +1213,8 @@ impl<'p> Modules<'p> {
             })
         };
         if let Some(found) = placed {
-            let takes = match binds() {
+            let takes = match binds {
+                Binds::No | Binds::Itself | Binds::Served { .. } if set.is_some() => Takes::Either,
                 Binds::No | Binds::Itself => Takes::Submodule,
                 Binds::Served { .. } => Takes::Served,
                 Binds::Yes
@@ -1158,11 +1226,11 @@ impl<'p> Modules<'p> {
                 Binds::Yes | Binds::Unknown => Takes::Either,
             };
             let thing = Thing::Module(self.imported(written, &full, found));
-            return vec![Other { thing, takes }];
+            return vec![Other { thing, takes, set }];
         }
         if self.resolver.path_use(module, path, order) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
-            if binds().bound() == Binds::Yes
+            if binds.bound() == Binds::Yes
                 && always_binds(self.resolver.reading(), path, module, name, self.version)
             {
                 return Vec::new();
@@ -1174,17 +1242,45 @@ impl<'p> Modules<'p> {
             let perhaps = self.perhaps(written, (module, path, name), why);
             return vec![Other::either(perhaps)];
         }
-        match binds().bound() {
+        match binds.bound() {
             Binds::Yes => Vec::new(),
             Binds::No | Binds::Itself => {
-                let lacks = self.lacks((module, package), name, order);
-                vec![Other::either(lacks)]
+                let unbound = self.unbound(written, (module, package), name, set);
+                vec![Other::either(unbound)]
             }
             Binds::Served { .. } | Binds::Unknown => {
                 let perhaps = self.perhaps(written, (module, path, name), not_read(module, name));
                 vec![Other::either(perhaps)]
             }
         }
+    }
+
+    /// What `from module import name` takes where the module `module` neither binds the name nor holds a module of it: nothing, or,
+    /// with `set`, what sets the name on it, whatever that gives, if it has run by then.
+    fn unbound(
+        &self,
+        written: Written<'_>,
+        (module, found): (&str, &Found),
+        name: &str,
+        set: Option<String>,
+    ) -> Thing {
+        let (Some(set), Found::File { path, .. }) = (&set, found) else {
+            let lacks = self.lacks((module, found), name, written.order);
+            return match (lacks, set) {
+                (Thing::Unplaced { names, missing, .. }, Some(set)) => Thing::Unplaced {
+                    names,
+                    why: format!(
+                        "`{module}` holds no module `{name}`: {set}, and whether that has run by then is not known; import it from the module that defines it"
+                    ),
+                    missing,
+                },
+                (lacks, _) => lacks,
+            };
+        };
+        let why = format!(
+            "`{module}` binds no `{name}` itself: {set}, and whether that has run by then is not known; bind it in `{module}` too, or import it from the module that defines it"
+        );
+        self.perhaps(written, (module, path, name), why)
     }
 
     /// The name `name` of the module `module`, whose source is at `path`, which may be one it binds or a module
@@ -1243,6 +1339,103 @@ impl<'p> Modules<'p> {
             };
             (asked(imports::AS_IMPORT), asked(&[imports::BY_NAME]))
         })
+    }
+
+    /// What the project's code sets `name` on one of `modules` by, from anywhere (bug 0850), in words ([`Setting::said`]): `pkg.x = 1`
+    /// where `pkg` is it, or may be, by what the names walk says it is; a name that is not written out, which may be this one; and
+    /// what one of them sets on itself by its functions' or its frames' globals. Whether that has run is not asked. Nothing where the
+    /// names walk asks ([`Written::stores`]).
+    pub(crate) fn set_on(
+        &self,
+        written: Written<'_>,
+        modules: &[String],
+        name: &str,
+    ) -> Option<String> {
+        let modules = modules.iter().filter(|_| written.stores);
+        let settings = modules
+            .flat_map(|module| [self.setting(module, Some(name)), self.setting(module, None)]);
+        settings.flatten().min().map(|setting| setting.said(name))
+    }
+
+    /// The first of what sets `name` on the module `module`, or, with `None`, a name that is not written out.
+    fn setting(&self, module: &str, name: Option<&str>) -> Option<Setting> {
+        let key = (module.to_owned(), name.map(str::to_owned));
+        let stores = self.stores().get(&key.1)?;
+        if let Some(setting) = self.settings.borrow().get(&key) {
+            return setting.clone();
+        }
+        // Which root comes first is asked of each of these reads on its own, and says nothing of the import that is asked about.
+        let ((said, ran_out), _) = self.resolver.turning_on(|| self.set_by(stores, module));
+        // A budget that ran out says "no" of what it did not look at.
+        let set = said
+            .into_iter()
+            .filter(|(names, ..)| ran_out || *names != names::Names::No);
+        let set = set.map(|(names, path, line)| Setting {
+            perhaps: !matches!(names, names::Names::Yes(_)),
+            unnamed: name.is_none(),
+            path: project::from_cwd(&self.project.root, path),
+            line,
+            on: module.to_owned(),
+        });
+        let setting = set.min();
+        self.settings.borrow_mut().insert(key, setting.clone());
+        setting
+    }
+
+    /// The facts of the project's file `at`, by its index.
+    fn facts_of_file(&self, at: usize) -> Option<&Facts> {
+        match &self.project.files.get(at)?.read {
+            Read::Facts(facts) => Some(facts),
+            _ => None,
+        }
+    }
+
+    /// [`Memo::stores`], made once.
+    fn stores(&self) -> &Stores {
+        self.stores.get_or_init(|| {
+            let mut stores = Stores::new();
+            for at in 0..self.project.files.len() {
+                let set = self
+                    .facts_of_file(at)
+                    .into_iter()
+                    .flat_map(|facts| &facts.stores);
+                for (each, store) in set.enumerate() {
+                    let held = stores.entry(store.name.clone()).or_default();
+                    held.push((at, each));
+                }
+            }
+            stores
+        })
+    }
+
+    /// Whether each of `stores` sets its name on the module `module`, its file and its line; and whether what the names walk may look
+    /// for ran out.
+    fn set_by(
+        &self,
+        stores: &[(usize, usize)],
+        module: &str,
+    ) -> (Vec<(names::Names, &str, usize)>, bool) {
+        let of_its_names = ["", ".__dict__", ".__dict__.update", ".__dict__.setdefault"];
+        let of_its_names = of_its_names.map(|rest| format!("{module}{rest}"));
+        let asked = names::Asked::of(&of_its_names, std::iter::empty(), names::Asks::It, self);
+        let is_it = |(at, each): &(usize, usize)| {
+            let (file, facts) = (self.project.files.get(*at)?, self.facts_of_file(*at)?);
+            let store = facts.stores.get(*each)?;
+            let names = match store.reference {
+                None if self.place(&file.absolute, false).names.contains(module) => {
+                    names::Names::Yes(module.to_owned())
+                }
+                None => names::Names::No,
+                Some(reference) => {
+                    let read = facts.references.get(reference)?.into();
+                    let own = names::OfItsOwn::ByItsModule;
+                    names::Meant::of(read, &file.absolute, own, self)?.is_one_of(&asked)
+                }
+            };
+            Some((names, file.path.as_str(), store.line))
+        };
+        let said = stores.iter().filter_map(is_it).collect();
+        (said, asked.ran_out().is_some())
     }
 
     /// The names by which the project may call what imports a module by name ([`imports::called_by`]), and whether every Python
@@ -1519,8 +1712,14 @@ impl Named {
         !self.star && self.others.first().is_some_and(takes)
     }
 
+    /// What sets the name on the package, where the import may take that and not the package's module of the name, and that module.
+    pub(crate) fn takes_what_is_set(&self) -> Option<(&str, &str)> {
+        let either = self.takes_either()?;
+        Some((either.set?, either.module))
+    }
+
     /// The package and its module of the name, where the import takes one or the other and which is not known.
-    pub(crate) fn takes_either(&self) -> Option<(&str, &str)> {
+    pub(crate) fn takes_either(&self) -> Option<Either<'_>> {
         let other = self.others.first().filter(|_| !self.star)?;
         self.either(other)
     }
@@ -1528,17 +1727,23 @@ impl Named {
     /// The package and `thing`, where `thing` is a module that a `*` import takes by its name and the package may bind that
     /// name to something else: the `*` takes the one or the other, as `from package import name` does
     /// ([`Named::takes_either`]), so it takes the module or none of it.
-    pub(crate) fn star_takes_either(&self, thing: &Thing) -> Option<(&str, &str)> {
+    pub(crate) fn star_takes_either(&self, thing: &Thing) -> Option<Either<'_>> {
         let mut others = self.others.iter().filter(|_| self.star);
         let other = others.find(|other| std::ptr::eq(&other.thing, thing))?;
         self.either(other)
     }
 
     /// The package and its module `other`, where the package may bind the module's name to something else.
-    fn either<'a>(&'a self, other: &'a Other) -> Option<(&'a str, &'a str)> {
+    fn either<'a>(&'a self, other: &'a Other) -> Option<Either<'a>> {
         match (&self.module, &other.thing, other.takes) {
-            (Thing::Module(package), Thing::Module(module), Takes::Either) if package.package => {
-                Some((&package.name, &module.name))
+            (Thing::Module(package), Thing::Module(module), Takes::Either)
+                if package.package || other.set.is_some() =>
+            {
+                Some(Either {
+                    package: &package.name,
+                    module: &module.name,
+                    set: other.set.as_deref(),
+                })
             }
             _ => None,
         }
@@ -1651,6 +1856,7 @@ impl Other {
         Other {
             thing,
             takes: Takes::Either,
+            set: None,
         }
     }
 }

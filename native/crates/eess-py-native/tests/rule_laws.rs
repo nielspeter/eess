@@ -617,12 +617,16 @@ fn kind_at(found: &BTreeSet<Finding>, (file, line): &(String, i64)) -> &'static 
     let mut here = found.iter().filter(|(at, on, ..)| at == file && on == line);
     match here.next() {
         None => "passes",
-        // What lies behind a link, what turns on the order of the roots, and whether a file beside the importing
-        // one bears the name, is another question than which file it is: the answer there is that it is not known.
+        // What lies behind a link, what turns on the order of the roots, whether a file beside the importing one bears
+        // the name, and from which package a module that may set its own reads it, is another question than which file it
+        // is: the answer there is that it is not known.
         Some((_, _, message, true))
             if message.contains("reached through a link")
                 || message.contains("which root comes first")
-                || message.contains("is a module of that name too") =>
+                || message.contains("is a module of that name too")
+                || message.contains(
+                    "its own `__package__`, from which Python reads its relative imports",
+                ) =>
         {
             "not asked"
         }

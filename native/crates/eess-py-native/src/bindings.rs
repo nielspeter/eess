@@ -11,7 +11,7 @@ use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use crate::PyVersion;
 use crate::defined::may_add;
-use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
+use crate::facts::{AllChange, Facts, Import, ImportKind, Store, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
 
@@ -205,30 +205,35 @@ impl Modules<'_> {
         path: &Path,
         name: &str,
     ) -> Binds {
-        let mut starred = BTreeSet::from([path.to_path_buf()]);
-        self.binds_past(written, module, path, name, &mut starred, (false, false))
+        let mut met = Met::of(path);
+        self.binds_past(written, module, path, name, &mut met, (false, false))
     }
 
     /// What `from module import name` takes of what the module binds by `name`: what [`Modules::binds`] says, but not known where
     /// the module binds it by its own statements only on some ways through it, under a condition or taken away again, so that
     /// the import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
     /// asks of itself as it runs are read as `binds` reads them; so are the names a module's `*` imports are asked for.
+    /// With it, what the project's code sets the name on it by, or on one its `*` imports take from (bug 0850): asked last, where
+    /// none of them binds the name, for what one of them binds is what the import takes, whatever else is set.
     pub(crate) fn binds_taken(
         &self,
         written: Written<'_>,
         module: &str,
         path: &Path,
         name: &str,
-    ) -> Binds {
-        let mut starred = BTreeSet::from([path.to_path_buf()]);
-        let binds = self.binds_past(written, module, path, name, &mut starred, (false, true));
+    ) -> (Binds, Option<String>) {
+        let mut met = Met::of(path);
+        let binds = self.binds_past(written, module, path, name, &mut met, (false, true));
         let on_some_ways = || {
             self.facts_at(path)
                 .is_some_and(|facts| self.binds_on_some_ways(written, path, &facts, name))
         };
         match binds {
-            Binds::Yes if on_some_ways() => Binds::Unknown,
-            binds => binds,
+            Binds::Yes if on_some_ways() => (Binds::Unknown, None),
+            Binds::No | Binds::Itself | Binds::Served { .. } => {
+                (binds, self.set_on(written, &met.unbound, name))
+            }
+            binds => (binds, None),
         }
     }
 
@@ -258,7 +263,7 @@ impl Modules<'_> {
         module: &str,
         path: &Path,
         name: &str,
-        starred: &mut BTreeSet<PathBuf>,
+        met: &mut Met,
         (as_star, taking): (bool, bool),
     ) -> Binds {
         let mut waiting: Vec<Box<Starring>> = Vec::new();
@@ -273,11 +278,14 @@ impl Modules<'_> {
             let held = match given.take() {
                 // What the last `*` import gave decides, but where it gives nothing.
                 Some(Binds::No) | None => match top.stars.get(top.next).cloned() {
-                    None => Some(Self::unstarred(top, name)),
+                    None => {
+                        met.unbound.push(top.module.clone());
+                        Some(Self::unstarred(top, name))
+                    }
                     Some((Some(module), Found::File { path, .. })) => {
                         top.next += 1;
                         // A module met before is read as giving nothing: what it gives was asked of it there.
-                        if starred.insert(path.clone()) {
+                        if met.paths.insert(path.clone()) {
                             match self.start(written, &module, &path, name, (true, taking)) {
                                 Started::Said(binds) => given = Some(binds),
                                 Started::Stars(starring) => waiting.push(starring),
@@ -572,9 +580,26 @@ impl Modules<'_> {
             module,
             path,
             name,
-            &mut BTreeSet::from([path.to_path_buf()]),
+            &mut Met::of(path),
             (true, false),
         )
+    }
+}
+
+/// The modules met on the way to what one of them binds by a name.
+struct Met {
+    paths: BTreeSet<PathBuf>,
+    /// Those that have the name by nothing in them but a `__getattr__` or an import of their own module of it.
+    unbound: Vec<String>,
+}
+
+impl Met {
+    /// Nothing met but the module at `path`, which is asked.
+    fn of(path: &Path) -> Met {
+        Met {
+            paths: BTreeSet::from([path.to_path_buf()]),
+            unbound: Vec::new(),
+        }
     }
 }
 
@@ -632,10 +657,17 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
 }
 
 /// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
-/// says: by its own statements (bug 0843), or by a way it may give itself names that its code does not spell, its globals, the
-/// module object, … ([`may_add`], bug 0846).
+/// says: by its own statements (bug 0843), by a way it may give itself names that its code does not spell, its globals, the
+/// module object, … ([`may_add`], bug 0846), or by a function's or a frame's globals (bug 0850).
 pub(crate) fn sets_own_package(facts: &Facts) -> bool {
-    writes_own_package(facts) || may_add(facts)
+    let sets = |store: &Store| {
+        let named = store
+            .name
+            .as_deref()
+            .is_none_or(|name| name == "__package__");
+        store.reference.is_none() && named
+    };
+    writes_own_package(facts) || may_add(facts) || facts.stores.iter().any(sets)
 }
 
 /// Whether the module's own statements assign its `__package__` (bug 0843).

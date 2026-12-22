@@ -440,8 +440,16 @@ impl<'r, 'p> Condition<'r, 'p> {
                         };
                         !self.targets.iter().any(names)
                     };
+                    // Where the package is what is not allowed, and is taken from only for what another file sets on it.
+                    let set = named.takes_what_is_set();
+                    let set = set.filter(|_| std::ptr::eq(thing, &named.module));
+                    let set = set.map_or_else(String::new, |(set, module)| {
+                        format!(
+                            ". {set}, so this import may take that and not the module `{module}`; import the module as `{module}`"
+                        )
+                    });
                     let message = format!(
-                        "`{written}` imports {}, which is none of what the rule allows: {}",
+                        "`{written}` imports {}, which is none of what the rule allows: {}{set}",
                         self.shown(thing, &is_it),
                         targets.join(" or ")
                     );

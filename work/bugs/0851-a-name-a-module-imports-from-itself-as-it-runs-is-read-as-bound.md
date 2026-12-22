@@ -45,7 +45,7 @@ not hold.
 ## Fix
 
 Not designed. Ask, of the module that runs the import, whether the statements above the import's line bind the name on every way, by [bug 0840](./fixed/0840-a-name-bound-only-where-a-condition-holds-is-read-as-bound-in-a-package-whose-path-is-read.md)'s reading cut at that line, on both sides; and decide it by Python. This needs no new fact: it reads what a module binds above a
-line as it runs. [Bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s `stores`
+line as it runs. [Bug 0850](./fixed/0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s `stores`
 reading is about names set from outside a module, so the two do not share a reading. Part of the fix is the generator: it already makes
 the shape by combination (seed 8484), and should make it on purpose.
 
