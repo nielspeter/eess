@@ -5,15 +5,18 @@ hours of wall clock, with the builds and the waits of a machine that others were
 [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md). The question: a rule of eess-py may hold a
 function that its author wrote in Python ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 clause 6). What does that function receive: Python's own `ast` nodes, plain records of the engine's facts, or a mix?
-Tasks 58 and 59 build the answer. Nothing that ships was built; the prototype is the branch's last commit, "prototype of
-hand-written predicates, not to be merged".
+Tasks 58 and 59 build the answer. Nothing that ships was built; the prototype is the last commit of the branch
+`eess-py-predicates`, "prototype of hand-written predicates, not to be merged".
 
 **Recommended: the mix. A function receives a frozen record of its element, holding what the file says as it is
 written, and the record's `.node` is Python's own `ast` node, parsed from the text the engine read when the function
 first asks for it. What a name means is never on the view: the rule asks the engine for that, with a filter
 (`that().call("subprocess.run")`).** Each alone was measured and fails: `ast` alone missed four of five bad calls in the
-small project and two of eighteen in Django, and costs 11 and 19 times the CPU on the two rules; records alone cannot write the
-second rule at all.
+small project and two of eighteen in Django, and costs 11 and 19 times the CPU on the two rules; records alone cannot write the second rule at all.
+
+**Reviewed the same day.** The mix stands. Five points of the design changed, three of them for false greens the review
+measured on the prototype: see [what the review found](#what-the-review-found-and-what-was-decided), which is what is built
+where it differs from what comes before it.
 
 ## What the family already does
 
@@ -161,22 +164,27 @@ from 42 MB to between 677 and 709 MB, so the prototype holds one file's at a tim
 
 Each through `check()` on the small project:
 
-| the function                                                   | what the rule does                                                                         |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| raises `KeyError`, or fails an `assert`                        | raised as it was, with a note naming the element                                           |
-| calls `sys.exit(0)`, or pytest's `skip()`                      | refused by name (`ArchConfigError`); **unguarded, `eess check` exited 0**                  |
-| answers `None`, a text, `1` or a coroutine                     | refused: "neither True nor False"                                                          |
-| raises `CannotJudge(why)`                                      | a cause on that element that nothing suppresses; the rule is red                           |
-| catches a `CannotJudge` of the view and goes on                | the answer is not taken; a cause                                                           |
-| is a condition that gives no findings (`None`)                 | refused; an empty list is a pass                                                           |
-| is a condition that raises `CannotJudge` itself                | refused: it stopped before it judged every element                                         |
-| names an element it was not handed, or no line                 | refused (line 0, and a line past the file's end)                                           |
-| is slow                                                        | nothing bounds it; Ctrl-C ends it in 0.5 s and the project is usable after                 |
-| judges the same project itself                                 | refused by name; another project works                                                     |
-| starts a thread that judges the same project, and waits for it | **hangs for good.** Never a pass, and a runner's timeout ends it; task 58 has to refuse it |
+| the function                                                     | what the prototype did                                                                                                             | what is built (tasks 58, 84, 109)                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| raises `KeyError`, or fails an `assert`                          | raised as it was, with a note naming the element                                                                                   | one `ArchConfigError` from it                       |
+| calls `sys.exit(0)`, or pytest's `skip()`                        | refused by name (`ArchConfigError`); **unguarded, `eess check` exited 0**                                                          | the same `ArchConfigError`                          |
+| raises `unittest.SkipTest`, an `Exception` (review)              | raised as it was, and pytest said **skipped: a false green**                                                                       | the same `ArchConfigError`                          |
+| answers `None`, a text, `1` or a coroutine                       | refused: "neither True nor False"                                                                                                  | as it was                                           |
+| raises `CannotJudge(why)`                                        | a cause on that element that nothing suppresses; the rule is red                                                                   | as it was                                           |
+| raises it in a helper with `except Exception` around it (review) | swallowed: no finding and no cause, **a false green**                                                                              | `CannotJudge` is a `BaseException`                  |
+| catches the `CannotJudge` of a missing node and goes on          | a predicate, and `each`: the answer is not taken; a cause. A condition's own loop (review): the element dropped, **a false green** | a cause; such a condition is refused until task 109 |
+| is a condition whose iterator meets a `StopIteration` (review)   | ended at the first element, no finding and no cause: **a false green**                                                             | refused until task 109                              |
+| is a condition that gives no findings (`None`)                   | refused; an empty list is a pass                                                                                                   | refused until task 109                              |
+| is a condition that raises `CannotJudge` itself                  | refused: it stopped before it judged every element                                                                                 | refused until task 109                              |
+| names an element it was not handed, or no line                   | refused (line 0, and a line past the file's end)                                                                                   | refused until task 109                              |
+| remembers what it saw, and reads `.node` (review)                | asked twice of one element, and answered `False` the second time: **the element dropped in silence**                               | asked once: the texts go with the batch             |
+| is slow                                                          | nothing bounds it; Ctrl-C ends it in 0.5 s and the project is usable after                                                         | as it was                                           |
+| judges the same project itself                                   | refused by name; another project works                                                                                             | judged, on a second handle                          |
+| starts a thread that judges the same project, and waits for it   | **hung for good.** Never a pass, and a runner's timeout ended it                                                                   | judged, on a second handle                          |
 
 The `sys.exit(0)` row is a measured false green of the obvious implementation: the command line catches only `Exception`
-while it judges.
+while it judges. The rows marked (review) were measured by the review, on the prototype's Python host with elements made by
+hand, and not through `check()`.
 
 Two of the command line's words are wrong today where a function raises: `eess check` says the rule file "could not
 be evaluated, so its rules enforced nothing", though its other rules were judged; and the author's own words are respelt
@@ -188,7 +196,7 @@ be evaluated, so its rules enforced nothing", though its other rules were judged
 `CannotJudge` and `test()` from the answer. `and`, `or` and `not` came out as strong Kleene, each function was asked once an
 element, and `and_` of two over 200,000 elements took 0.69 s of CPU. **Task 59 needs no change to the kernel.**
 
-## The design
+## The design, as the spike brought it
 
 1. **One shape of function to learn: `E -> bool`.** `define_predicate(description, test)` keeps the elements it answers
    `True` for. `each(test, message)` makes a condition of the same shape. `define_condition(description, evaluate)`
@@ -220,21 +228,71 @@ its resolver or its other facts: they are not on the view. `ast` is Python's pro
    price of a parse of the files a rule asks about.
 2. **`CannotJudge` as an exception of the author's.** The family has the member (`undecided`) and a throw of the
    library's own (`UNKNOWN`). In Python one exception does both.
-3. **The relay to the caller's thread.** eess-py judges on a thread of its own, for the stack. A function must run on the
-   thread that called `check()`: pytest's fixtures, context variables and Ctrl-C live there. The other dialects judge
-   on the calling thread.
+3. ~~The relay to the caller's thread.~~ **Not new** (the review): `native/crates/eess-seam/src/relay.rs` answers a host's
+   calls on the calling thread for every request that is judged in the pool, eess-py's among them. The prototype put a
+   second relay inside it, for the thread eess-py judges on for its stack, and each call crossed twice.
 4. **Refusing what is no `Exception`.** Node has no counterpart to `SystemExit`.
 
-A clause for [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (6, "The view"),
-to be accepted with task 58: "For eess-py that is a frozen record of what the file says of the element, as written,
-whose `node` is Python's own `ast` node of the text the engine read. The view does not say what a name means; a filter
-of the engine does."
+A sentence for [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (clause 6, "The view") was worded here. The review's text takes
+its place; [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) holds it, beside task 58, for the owner to accept.
+
+## What the review found, and what was decided
+
+The architect's review of 2026-12-22 read the design and the prototype, and drove the prototype's Python host by hand on
+3.14 and 3.15. Every decision here is taken, and each is overrulable.
+
+**Blocking, and changed:**
+
+1. **A skip gets through** (B1). `unittest.SkipTest` is an `Exception`, was raised again as it was, and pytest said
+   `SKIPPED`. A list of dangerous exceptions always misses one. So whatever a function raises, except `CannotJudge` and
+   `KeyboardInterrupt`, becomes one `ArchConfigError` (`author-function-raised`), raised from the original and naming the
+   function, the element and what was raised ([ADR-009](../../adr/009-agent-first-failure-surfaces.md)). The binding's `judge_with` still hands back
+   the caller's own exception: the wrapping is the runtime's.
+2. **A condition over the whole selection holds two more false greens** (B2): a `StopIteration` that ends its iterator, and
+   a missing node caught inside its loop. The first version has only the shape this spike set out to teach, `E -> bool`:
+   `define_condition(description, each(test, message))`, asked with the call a predicate is asked with. A plain `evaluate`
+   is refused by name until task 109, which closes both.
+3. **The record handed the author the mistake it was made to prevent** (B3). `call.callee == "subprocess.run"` is what an
+   author writes first, and it is the comparison that found 1 of 5. So no `callee`, `decorators` or `element` on a record;
+   the engine's filters answer those. No `module` either: it comes from the roots of one run, and a file two runs judge can
+   have two. `annotation` and `returns` stay, as written.
+4. **A function asked twice can drop an element in silence** (B4): a predicate that keeps a `seen` set answers `False` the
+   second time. So a function is asked once for an element and a rule, and the texts of a batch's files go with the batch.
+   This spike rejected that for its size without timing it: 16.3 MB of source was read out of JSON in 0.10 s of CPU.
+5. **The sentence for the ADR was incomplete** (B5). A TypeScript or a Rust host has no Python `ast`; the interpreter's parse
+   has to be said to judge nothing ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 1); and a resolved import on `Module` broke
+   the sentence. No record holds a resolved fact.
+
+**Changed in the plan's rows** (R1 to R9):
+
+- **One relay, one hop** (R1), and **a handle for each depth of host calls** (R2), as eess's Node host keeps
+  (`packages/core/src/native-seam.ts`): the engine cannot tell a thread the function started from an unrelated one, so
+  refusing would turn an innocent rule red at random. The price is a second read of the project. Both are task 84's.
+- **The format of the descriptions names an element and does not define one** (R3): `elements`, task 108.
+- **What knows no dialect is a host module of its own** (R4), which eess-md's Python rules use too.
+- **The filter is named `call`** (R5), and drops a callee that is no dotted name, which its docstring says.
+- **The family's format for a cause, for the calls and for numbering functions** (R6), in task 58.
+- **Python's parser fails or warns where the engine did not** (R7): a t-string on 3.12 and 3.13, an invalid escape under
+  `filterwarnings = error`, an expression of 20,000 terms on 3.12 and 3.13. Warnings are silenced, and a failure is one
+  cause for the file ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5).
+- **`CannotJudge` derives from `BaseException`** (R8), as pytest's outcomes do.
+- **The order and the size** (R9): task 58 was not one task. Functions alone come first; `Call` says nothing without its
+  node, so it waits for task 104.
+
+**Left open:** names inside a function's body. A rule that walks `ast.walk(function.node)` still follows names by hand, and
+there is no way to ask the engine. Task 110, and the first lines of `.node`'s documentation.
+
+**Agreed as they were:** the record with a node behind it, `CannotJudge` as an exception, the strict `True` or `False`, an
+undecided element asked too (a `no` decides it, [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 4), and that task 59 needs no
+change to the kernel.
 
 ## The build
 
-In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), in this order: task 84 (`judge_with`), 58
-(functions and calls on their records, with everything in the failure table), 104 (`.node`), 105 (the `call` filter),
-106 (the other five subjects' records), 59 (combinations). The rows say what each proves. The prototype is about 1,150 lines with its test, and did not regenerate `steps.json`; it is a reference, not a start.
+In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), in this order: task 43 (whose words close
+[bug 0877](../bugs/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)), 105 (the `call` filter), 84
+(`judge_with`), 108 (`elements`), 58 (functions), 104 (`.node` and calls), 109 (conditions over the whole selection), 59
+(combinations) and 106 (the other subjects). The rows say what each proves. The prototype is about 1,150 lines with its
+test, and did not regenerate `steps.json`; it is a reference, not a start.
 
 ## Rejected
 
@@ -246,7 +304,8 @@ In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
   133 node classes over four Pythons.
 - **The host reading the file again**, checked by a hash: a second read of the disk, where
   [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md) has one.
-- **Every text sent with the first call:** 19.3 MB for rules that read none.
+- ~~**Every text sent with the first call:** 19.3 MB for rules that read none.~~ Taken after the review, a batch's texts with
+  the batch: asking for them later asks a function twice.
 - **Trees kept between rules:** 670 MB on Django.
 - **`-> str | None`, the message or nothing.** A forgotten `return` is `None`, a pass. mypy catches it and Python does not.
 - **Resolved names on the record** (`call.target`): a name not known would need an answer, and an author who compares
@@ -269,6 +328,6 @@ In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 
 ## Artefacts
 
-The prototype is the branch's last commit. The measurement scripts (`ast_cost.py`, `bench.py`, `split.py`, `agree.py`,
+The prototype is the last commit of `eess-py-predicates`. The measurement scripts (`ast_cost.py`, `bench.py`, `split.py`, `agree.py`,
 `behave.py`, `deadlock.py`, `kleene.py`, `typed_wrong.py`, the rule files and the small project) are in the scratchpad's
 `spike-predicates` folder of the session that ran this spike.
