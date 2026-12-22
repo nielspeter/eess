@@ -9,8 +9,9 @@
 //! character names of each version's Unicode among them (task 6); and `encodings`, what a source's
 //! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); `grammar`, the
 //! forms one version has and another does not, tabs and spaces, and brackets never closed (task 7);
-//! and `ruff`, the sources Ruff's own parser is tested on, valid and not (tasks 9 and 10; copied by
-//! `record/py/ruff_inputs.py`).
+//! and two corpora: `ruff`, the sources Ruff's own parser is tested on, valid and not (tasks 9 and
+//! 10; copied by `record/py/ruff_inputs.py`), and `cpython`, what CPython's own tests of its grammar
+//! and compiler give to it (task 7; taken by `record/py/cpython_sources.py`).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
 //! 1-based column (CPython's `offset`; `IndentationError` is a `SyntaxError`, and `Parse` does not
@@ -272,8 +273,9 @@ fn a_source_refused_with_no_place_and_read_differs() {
 }
 
 /// The sets the tests below replay.
-const SETS: [&str; 7] = [
+const SETS: [&str; 8] = [
     "chains",
+    "cpython",
     "encodings",
     "escapes",
     "forms",
@@ -294,35 +296,40 @@ fn the_chain_cases_answer_as_cpython_does() {
     let _ = replay(SETS[0], Compared::Whole);
 }
 
+// A source and its case taken out together leave a set whole, so the two sets that are copied hold their size.
 #[test]
-fn the_encodings_answer_as_cpython_and_decision_3_do() {
-    let _ = replay(SETS[1], Compared::Whole);
+fn cpythons_own_tests_answer_as_cpython_does() {
+    assert_eq!(replay(SETS[1], Compared::ByLine), 5363);
 }
 
 #[test]
-fn the_escapes_answer_as_cpython_does() {
+fn the_encodings_answer_as_cpython_and_decision_3_do() {
     let _ = replay(SETS[2], Compared::Whole);
 }
 
 #[test]
-fn the_forms_ruff_accepts_answer_as_cpython_does() {
+fn the_escapes_answer_as_cpython_does() {
     let _ = replay(SETS[3], Compared::Whole);
 }
 
 #[test]
-fn the_grammar_of_each_version_answers_as_cpython_does() {
+fn the_forms_ruff_accepts_answer_as_cpython_does() {
     let _ = replay(SETS[4], Compared::Whole);
 }
 
 #[test]
-fn the_nesting_cases_answer_as_cpython_does() {
+fn the_grammar_of_each_version_answers_as_cpython_does() {
     let _ = replay(SETS[5], Compared::Whole);
 }
 
-// A source and its case taken out together leave the set whole, so the copied one holds its size.
+#[test]
+fn the_nesting_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[6], Compared::Whole);
+}
+
 #[test]
 fn the_parser_corpus_answers_as_cpython_does() {
-    assert_eq!(replay(SETS[6], Compared::ByLine), 565);
+    assert_eq!(replay(SETS[7], Compared::ByLine), 565);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
