@@ -993,7 +993,11 @@ cookie also holds its `codec`, by the name Python's registry gives it, or the co
 none: a codec other than UTF-8 and ASCII is one eess-py declines (`encoding`; plan 0686, decision 3)
 whatever CPython answers, as it declines bytes that are not UTF-8 (`not-utf-8`), and the runner
 applies that. `known-differences.json` beside it names by `<file> · <major.minor>` each answer
-eess-py-native is known to give otherwise, with its cause.
+eess-py-native is known to give otherwise, as `{ "cause", "cpython", "engine" }`: why, and both
+answers as the runner compares them (`{ "valid": true }`, `{ "declined" }` or `{ "refused" }`, the
+last with what the set compares of an error). A listed answer that agrees fails, so the list only
+shrinks, and one that either side now gives otherwise fails, so no second difference hides behind a
+listed cause.
 
 The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
 `record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),

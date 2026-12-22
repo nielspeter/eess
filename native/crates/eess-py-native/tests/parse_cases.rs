@@ -148,8 +148,27 @@ fn native(answer: &Parse, text: &str) -> Value {
     }
 }
 
-/// Replays the set `name`; a set with no `known-differences.json` lists none.
-fn replay(name: &str, compared_as: Compared) {
+/// `want` and `got`, CPython's answer and native's, as `compared_as` compares them: whether each reads
+/// the source, declines it or refuses it, always; and of an error that both have, what is compared, a
+/// place where CPython gives one.
+fn as_compared(want: Value, got: Value, compared_as: Compared) -> (Value, Value) {
+    let placed = !want["message"].is_string() || !want["line"].is_null();
+    let kept = |answer: Value| match answer {
+        Value::Object(mut error) if error.contains_key("message") => {
+            error.retain(|key, _| match compared_as {
+                Compared::Whole => key == "message" || placed,
+                Compared::ByLine => key == "line" && placed,
+            });
+            json!({ "refused": error })
+        }
+        read_or_declined => read_or_declined,
+    };
+    (kept(want), kept(got))
+}
+
+/// Replays the set `name` and gives how many sources it holds; a set with no
+/// `known-differences.json` lists none.
+fn replay(name: &str, compared_as: Compared) -> usize {
     let dir = PARSE.set(name);
     let doc = json_file(&dir.join("cases.json"));
     PARSE.check_the_set_is_whole(name, &dir, &doc);
@@ -175,31 +194,27 @@ fn replay(name: &str, compared_as: Compared) {
         for (name, answer) in case["answers"].as_object().unwrap() {
             let version = version(name);
             let parsed = parse_on_small_stack(source.clone(), version);
-            let mut want = expected(&source, answer);
-            let mut got = native(&parsed, text(&source, version).unwrap_or_default());
-            if want["message"].is_string()
-                && want["line"].is_null()
-                && let Some(got) = got.as_object_mut()
-            {
-                // CPython gives no place.
-                got.retain(|key, _| key == "message");
-            }
+            let want = expected(&source, answer);
+            let got = native(&parsed, text(&source, version).unwrap_or_default());
             if want["message"].is_string() && got["message"].is_string() {
                 refused_by_both += 1;
                 in_other_words += usize::from(want["message"] != got["message"]);
             }
-            if compared_as == Compared::ByLine {
-                for answer in [&mut want, &mut got] {
-                    if let Some(answer) = answer.as_object_mut() {
-                        answer.retain(|key, _| key != "message" && key != "column");
-                    }
-                }
-            }
+            let (want, got) = as_compared(want, got, compared_as);
             let key = format!("{file} · {name}");
             let differs = want != got;
             known.saw(&key, Ok(differs), &|| got.clone());
-            if differs && !listed.contains_key(&key) {
-                failures.push(format!("  {key}: CPython {want}, native {got}"));
+            // A listed difference is the one listed, on both sides: another is no known one.
+            let as_listed = listed
+                .get(&key)
+                .is_some_and(|listed| listed["cpython"] == want && listed["engine"] == got);
+            if differs && !as_listed {
+                let otherwise = if listed.contains_key(&key) {
+                    ", otherwise than known-differences.json records"
+                } else {
+                    ""
+                };
+                failures.push(format!("  {key}: CPython {want}, native {got}{otherwise}"));
             }
             compared += 1;
         }
@@ -214,6 +229,38 @@ fn replay(name: &str, compared_as: Compared) {
         failures.join("\n")
     );
     known.check(true);
+    doc["cases"].as_array().unwrap().len()
+}
+
+/// A source that CPython refuses and names no place for is still refused: read or declined, it
+/// differs, whatever the set compares of an error.
+#[test]
+fn a_source_refused_with_no_place_and_read_differs() {
+    let answers = [
+        json!({ "error": "SyntaxError", "message": "m", "lineno": null, "offset": null }),
+        json!({ "error": "SyntaxError", "message": "m", "lineno": 0, "offset": -1 }),
+        json!({ "error": "SyntaxError", "message": "m", "lineno": 2, "offset": 0 }),
+        json!({ "valid": true, "compiled": { "error": "SyntaxError", "message": "m", "lineno": 0, "offset": 0 } }),
+    ];
+    let refused = json!({ "message": "other words", "line": 7, "column": 3 });
+    for answer in &answers {
+        let differs = |got: &Value, compared_as| {
+            let (want, got) = as_compared(expected(b"x", answer), got.clone(), compared_as);
+            want != got
+        };
+        for got in [json!({ "valid": true }), json!({ "declined": "encoding" })] {
+            assert!(differs(&got, Compared::Whole), "{answer}, {got}");
+            assert!(differs(&got, Compared::ByLine), "{answer}, {got}");
+        }
+        assert!(
+            differs(&refused, Compared::Whole),
+            "{answer}: in other words"
+        );
+        assert!(
+            !differs(&refused, Compared::ByLine),
+            "{answer}: no line to compare"
+        );
+    }
 }
 
 /// The sets the tests below replay.
@@ -228,32 +275,33 @@ fn every_recorded_set_is_replayed() {
 
 #[test]
 fn the_parser_corpus_answers_as_cpython_does() {
-    replay(SETS[5], Compared::ByLine);
+    // A source and its case taken out together leave the set whole.
+    assert_eq!(replay(SETS[5], Compared::ByLine), 565);
 }
 
 #[test]
 fn the_nesting_cases_answer_as_cpython_does() {
-    replay(SETS[4], Compared::Whole);
+    let _ = replay(SETS[4], Compared::Whole);
 }
 
 #[test]
 fn the_forms_ruff_accepts_answer_as_cpython_does() {
-    replay(SETS[3], Compared::Whole);
+    let _ = replay(SETS[3], Compared::Whole);
 }
 
 #[test]
 fn the_escapes_answer_as_cpython_does() {
-    replay(SETS[2], Compared::Whole);
+    let _ = replay(SETS[2], Compared::Whole);
 }
 
 #[test]
 fn the_encodings_answer_as_cpython_and_decision_3_do() {
-    replay(SETS[1], Compared::Whole);
+    let _ = replay(SETS[1], Compared::Whole);
 }
 
 #[test]
 fn the_chain_cases_answer_as_cpython_does() {
-    replay(SETS[0], Compared::Whole);
+    let _ = replay(SETS[0], Compared::Whole);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
