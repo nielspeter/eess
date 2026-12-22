@@ -2,4 +2,4 @@
 packages/md/tests/fixtures/frontmatter/docs/crlf.md -text
 # The Python sources eess-py's parse cases are recorded on, byte for byte: line endings, a NUL byte,
 # other encodings (plan 0686, task 8).
-native/conformance/cases/py-parse/*/inputs/* -text
+native/conformance/cases/py-parse/*/inputs/** -text
