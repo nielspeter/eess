@@ -2184,6 +2184,20 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         only (56); a rule file's collection (57); the wrong chains and the arity as negative type tests (60, 87). **Recorded here:** [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) decided that rules name modules by dotted name; what was built selects by path, as [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 5 lists, and the dotted-name filter is a proposal's input now, with
         the independence and "only these may import X" primitives the trial's rule file shows; `runs=` is a name a stranger cannot read, and is asked of every workspace even where no rule reaches a test folder, a decision before the first release; `Made` would read as `Target`; Python forbids two conditions with no
         `and_should()`, which TypeScript and the engine accept, a decision `docs/python.md` says (71, 91). Bugs [0776](../bugs/0776-eess-py-says-a-glob-matches-no-file-without-the-root-it-read-from.md) and [0777](../bugs/0777-a-rule-that-examines-nothing-suggests-what-its-message-says.md), two messages, drafted from the product review.
+  - [x] Task 84: `judge_with`, `judge_texts` and `judge_texts_with` on `eess_binding.Engine`, for every dialect. **One relay** (`native/crates/eess-seam/src/relay.rs`):
+        `judged_in` for a request judged in the pool and `judged_on` for one judged on a thread of its own are the two starts of one pair of
+        ends, and `quiet.rs`'s own thread is gone. eess-py's requests go from the calling thread to their own, never through the pool, so a
+        function's call crosses once and an eess-py request starts none of the pool's threads; the engine is handed the host, and asks it nothing until task 58.
+        **More than one handle** (`native/crates/eess-seam/src/handles.rs`): a request is judged on the first handle that is free, and on one more where every one is
+        inside a function. It waits only for a handle that is judging, and is woken when that one comes to a function, so the case the review
+        of [spike 0875](../spikes/0875-what-a-hand-written-python-predicate-receives.md) thought would stay (a thread that was already waiting when the function that waits for it begins) is judged too.
+        `clear()` waits for nothing: a handle in use forgets when its request is judged, before the next has it. The second handle reads the project a second
+        time, and keeps it. **What a function raises** comes back the same object, also `KeyboardInterrupt`, `SystemExit` and `unittest.SkipTest`, and nothing is asked after it; an
+        answer that is no text is a `TypeError`. **Proven** through the installed wheel on 3.12, 3.14 and 3.15 (`native/crates/eess-seam-python/tests/test_host_calls.py`, 16 tests, each
+        ending within a minute or the process with every thread's traceback): Node's six recorded cases with equal calls and answers, and the rest of
+        the row's list; `packages/py/tests/test_held_reads.py` judges a `Project` from inside a function of its own engine. CI runs both. **Sabotage:** 11 rows of the seam in `sabotage.py` (`handles:`, `relay:`), each red under the seam's unit tests, and two of the Python binding broken by hand, red in `test_host_calls.py`.
+        **Left:** what a request loads by name (eess-md's `corpus`) is held by the handle that answered it, so eess-md's Python rules (task 82) load it on the handle that judges, as
+        Node's do; [bug 0878](../bugs/0878-a-function-that-waits-for-another-threads-rule-can-hang-in-the-pool.md) and [bug 0879](../bugs/0879-on-python-3-12-a-daemon-thread-inside-a-function-aborts-the-exit.md), found here.
 
 - [ ] I. Aligned with the family (tasks 98 to 103), from the audit of eess-py against the family of 2026-12-18.
       Its three items that gave a wrong answer or would, built on the branch `eess-py-align-1`, each by the family's
