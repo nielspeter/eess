@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "eess-binding"
-version = "1.0.3"
+version = "1.0.4"
 description = "eess's native engines for Python: on a platform the release ships no library for, the loader alone, which refuses every request by name."
 requires-python = ">=3.12"
 license = "MIT"

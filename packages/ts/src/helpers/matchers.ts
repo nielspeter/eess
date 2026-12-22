@@ -1,4 +1,5 @@
 import { describedAs, matchedBy, triviaOf, recordedAs } from '../core/recorded.js'
+import { matcherNumbers } from '../native-view.js'
 import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import type { Node, SyntaxKind } from 'ts-morph'
 
@@ -63,7 +64,8 @@ function recordedMatcher(
       return describedAs(name, token, 'matches').description
     },
     get syntaxKinds(): SyntaxKind[] | undefined {
-      return describedAs(name, token, 'matches').syntaxKinds
+      const kinds = describedAs(name, token, 'matches').kinds
+      return kinds === undefined ? undefined : matcherNumbers(kinds)
     },
     matches: (node): boolean => matchedBy(name, token, node),
   }

@@ -1,5 +1,22 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.0.5
+
+### Patch Changes
+
+- 6fd868f: Its peer floors move to the versions that carry this release's fixes: `@nielspeter/eess-ts` `>=1.0.5` (`--changed` from a subfolder, and a reason-free waiver judged by the rule it names) and `@nielspeter/eess-md` `>=1.0.4` (the same waiver fix). Without this release the published floors keep admitting the versions without those fixes.
+- Updated dependencies [da034b2]
+- Updated dependencies [09615e4]
+- Updated dependencies [3c16f70]
+  - @nielspeter/eess@1.0.4
+
+## 1.0.4
+
+### Patch Changes
+
+- 32349b2: Its peer floor on `@nielspeter/eess-ts` is the version this release ships, so it is never installed beside an
+  eess-ts that answers a custom rule wrong in silence (bugs 0736, 0743 and 0748).
+
 ## 1.0.3
 
 ### Patch Changes

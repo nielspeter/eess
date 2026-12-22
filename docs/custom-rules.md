@@ -44,19 +44,105 @@ PnP require.
 Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
 native engine reads the project, and the view answers ts-morph's methods from that reading; a type
 read (`getType()`, `getSymbol()`, `getBaseClass()`, `getReturnType()`) is answered by TypeScript's
-own checker. A method the view does not answer fails the rule with an error naming it, even when
-your function catches the error: it is never guessed.
+own checker. A member of ts-morph the view does not answer fails the rule with an error naming it: a
+method when you call it, a property when you read it. It is never guessed, and a function that catches
+the error is failed all the same.
+
+The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,
+`symbol.compilerSymbol`, a comment range's `compilerObject` and what a node's `compilerNode` holds are
+refused. Ask the view itself:
+
+| Instead of                                  | write                                                     |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `type.compilerType.flags & TypeFlags.Union` | `type.isUnion()`, or `type.getFlags() & TypeFlags.Union`  |
+| `type.compilerType.types`                   | `type.getUnionTypes()`, `type.getIntersectionTypes()`     |
+| `symbol.compilerSymbol.flags`               | `symbol.getFlags()`, `symbol.hasFlags(SymbolFlags.Class)` |
+| `symbol.compilerSymbol.declarations`        | `symbol.getDeclarations()`                                |
+| `node.compilerNode.kind`, `.pos`, `.end`    | `node.getKind()`, `node.getPos()`, `node.getEnd()`        |
+| `range.compilerObject.pos`                  | `range.getPos()`                                          |
+| `node.getProject().compilerOptions.get()`   | `node.getProject().getCompilerOptions()`                  |
+
+A question that reads no member is answered, not refused: `'compilerType' in type` and
+`typeof type.getConstraint === 'function'` are true, as on ts-morph's own, though the view has neither,
+and `node.compilerNode` is an object, since ts-morph's `Node.isNode()` asks for one.
+
+`instanceof` and `constructor` answer as on ts-morph's own objects, with the classes you import from
+`ts-morph`: `node instanceof ClassDeclaration`, `type instanceof Type`, `node.constructor === ClassDeclaration`.
+`Node.isClassDeclaration(node)` asks the same without comparing a class, and works in every layout: where a
+process has loaded two ts-morphs, a question about a class [can be refused](#a-repository-with-two-ts-morph-versions).
 
 Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
 compare it with the enums you import from `ts-morph`, not from `typescript`, while the answers
 themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
-for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
-`type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
-In a monorepo whose packages install different ts-morph versions, keep a package's rule file in that
-package, so it imports the ts-morph its project installed: a rule file at the root that checks such a
-package is answered in the package's numbering, and nothing refuses it yet
-([bug 0736](../work/bugs/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
+for is refused by name rather than guessed. Prefer the checks that never depend on numbering:
+`type.isUnion()`, `type.isString()` and the rest of a type's, and `node.getKindName()`. ts-morph's own
+guards (`Node.isClassDeclaration(node)`) compare a node's kind, so they do depend on it; ts-morph 27 and
+28 number every kind alike.
+
+#### A repository with two ts-morph versions
+
+In a monorepo two packages can install different ts-morphs, and a tool can bring one of its own. The
+simplest is one version for all. ts-morph 27 and 28 give most type flags (`TypeFlags`) other numbers, so
+a rule that imports one and checks a project of the other would compare the two and be wrong. Such a
+value is refused by name: the enum, both ts-morphs with their version and folder, and what to do. A
+value they number alike, a check by name and a rule that reads no number are not refused.
+
+Which ts-morph a rule compares with, eess-ts knows so:
+
+- **A rule file that `eess-ts check` runs:** the ts-morph that file resolves, and each one the run has
+  loaded that none of its rule files resolves, since an import brought it. Keep a package's rule file in
+  that package, and its ts-morph is the project's own; two packages' rule files can be checked in one
+  run. Once a condition, a preset or a tool has brought a ts-morph of its own, a value it numbers
+  otherwise is refused, even if the rule was right: compare by name, or check those rules in a run that
+  does not import it. That holds for every rule file judged after it in the same run. Under `--watch`,
+  restart after you remove such an import, since the module stays loaded.
+- **A rule you run with `.check()`**, in a script or a test: every ts-morph the process has loaded,
+  since a rule can only compare with one that is loaded. A package's test is answered from any working
+  directory. A process that loads two whose numbers differ is refused on both sides, for a value they
+  number otherwise: run each package's rules in a process of its own. Vitest's `forks` and `threads`
+  pools do, a test file at a time, unless `isolate` is off or a setup file imports the other ts-morph.
+  Its `vmThreads` and `vmForks` pools share loaded modules between the files one worker runs.
+
+**Classes are stricter than numbers.** Two copies of ts-morph have two `ClassDeclaration`s, also where both are
+the same version, and a node is an instance of only one of them. So where eess-ts sees two copies a rule may
+hold, by the same two rules as above, it refuses `instanceof` and `constructor` on a node, a type, a symbol, a
+comment range and a project, and names both copies. A rule file that imports no ts-morph is refused as well once two
+other rule files of the run have each loaded their own. So is one where `@ts-morph/common`, the package ts-morph is built on, is
+loaded without the ts-morph that brought it: a bundler inlined that ts-morph (Vitest's `deps.inline`), it was taken
+out of `require.cache`, or something imports `@ts-morph/common` by itself. eess-ts cannot tell these apart.
+
+Nothing tells eess-ts who asks, so a library that asks is refused too: the deep equality of Vitest, Jest and chai, and
+the message of a failed `expect(node)`, lodash's `cloneDeep()` and `isPlainObject()`, and `node instanceof Map`. These
+are not: `console.log()` of a node, a type or a symbol, `JSON.stringify()`, a `Map` or `Set` of nodes, lodash's
+`uniq()`, `groupBy()` and `isEqual()` of a node with itself.
+
+Install one copy of ts-morph for both and nothing is refused (`npm ls ts-morph` shows them). Where you cannot, ask with
+`Node.isClassDeclaration(node)` and compare what nodes say (`node.getText()`), or give each ts-morph's rules a process of their own.
+
+What is not seen, and can still pass wrongly, for a number and a class alike:
+
+- an imported condition, matcher or preset whose ts-morph another rule file of the same run, or the config file,
+  also uses: it is taken to be that file's. Check the rule file that imports it in a run of its own, and
+  it is refused; if the config file imports that ts-morph, take the import out of it first;
+- the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
+  that ts-morph's own nodes and answer its own numbers, so compare them with its constants and its classes. A named type
+  check of eess-ts over such a project is read with the ts-morph that made it;
+- the nodes of a file eess-ts's engine has no view of, a rare form of source. eess-ts hands you the project's ts-morph's own nodes
+  there. If your rule imports another copy, `instanceof` is false for them, also where both are one version;
+- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file, and so a
+  class of a ts-morph bundled into it whole;
+- a ts-morph that a condition loads itself, with `require()`, after it has read its first number or asked its first
+  `instanceof`: it is seen from the next time your function is called;
+- a ts-morph taken out of `require.cache` and then loaded again: only the new copy is seen.
+
+And for one of them only:
+
+- a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits;
+- `error instanceof InvalidOperationError`, with two copies loaded: it is false, since refusing it would fail a rule that only
+  catches the error;
+- a class, with a ts-morph newer than the newest eess-ts knows (28.0.0): if it gives a kind of node a class of its own, the view still
+  answers with the old one, until an eess-ts release knows it.
 
 ### Parameterized Predicates
 

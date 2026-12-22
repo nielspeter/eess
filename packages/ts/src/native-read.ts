@@ -71,37 +71,6 @@ export function protoOf(o: object): object | null {
   return typeof p === 'object' ? p : null
 }
 
-/** A proxy's own member, read as the proxy's `get` reads it (`Reflect.get`). */
-function own(target: object, key: PropertyKey, receiver: unknown): unknown {
-  const v: unknown = Reflect.get(target, key, receiver)
-  return v
-}
-
-/** What a runtime or a test library probes an object for: answered `undefined`, as by a plain object. */
-const PROBES = new Set(['then', 'toJSON', 'constructor', 'asymmetricMatch'])
-
-/**
- * `target` behind a guard (decisions 4340, 4344): a member it has is its own; a probe (`then`,
- * `toJSON`, a `$$`/`@@` symbol name) is `undefined`; any other method is refused by `refuse` (the
- * method's name and the target), never `undefined`, but where `refuses` says the object `target`
- * stands in for has no such member (finding 5571).
- */
-export function refusing<T extends object>(
-  target: T,
-  refuse: (method: string, t: T) => never,
-  refuses?: (method: string) => boolean,
-): T {
-  return new Proxy(target, {
-    get(t, k, receiver) {
-      if (typeof k !== 'string' || k in t) return own(t, k, receiver)
-      if (PROBES.has(k) || k.startsWith('$$') || k.startsWith('@@')) return undefined
-      // A member the object stands in for has not (finding 5571): `undefined`, as on that object.
-      if (refuses !== undefined && !refuses(k)) return undefined
-      return () => refuse(k, t)
-    },
-  })
-}
-
 /**
  * The engine's elements as the element type `T` a builder's `select()` hands back. They are views
  * that stand in for ts-morph's nodes and answer what eess-ts's elements read (decision 4340), which
@@ -112,17 +81,3 @@ export function standIns<T>(elements: readonly unknown[]): T[]
 export function standIns(elements: readonly unknown[]): unknown[] {
   return [...elements]
 }
-
-/**
- * ts-morph's own `InvalidOperationError` (`@ts-morph/common`), which its `…OrThrow` methods throw:
- * the native view throws it where ts-morph would, with ts-morph's message. Like ts-morph's, its name
- * stays `Error`, so a stack names it as ts-morph's does.
- */
-export class InvalidOperationError extends Error {}
-
-/**
- * ts-morph's own `ArgumentOutOfRangeError` (`@ts-morph/common`), which a position outside a file's
- * text throws: the native view throws it where ts-morph would, with ts-morph's message; its name
- * stays `Error`, as ts-morph's does.
- */
-export class ArgumentOutOfRangeError extends Error {}

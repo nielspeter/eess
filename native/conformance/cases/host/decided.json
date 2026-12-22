@@ -177,6 +177,24 @@
      ]
     }
    }
+  },
+  "eess-md.json#held-file-disk-url-reasonless-waiver-other-id-check": {
+   "record": "bug 0815",
+   "cause": "bug 0815, fixed in this repository: the rule `q` filters a finding in a file it holds whose `<!-- eess-exclude r -->` states no reason; stock 8595143 made that waiver of `r` a finding of `q`, writing the held file once more for its element, and native makes it a finding of `r` only, so `q` writes the file five times, not six; what it throws is the same",
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "The \"to\" argument must be of type string. Received an instance of URL"
+    },
+    "log": [
+     "evaluate 2",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString",
+     "file.toString"
+    ]
+   }
   }
  },
  "replay/ts-host-cases.mjs": {

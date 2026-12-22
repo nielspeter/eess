@@ -12,6 +12,28 @@
      "z/z.md"
     ]
    }
+  },
+  "f415d4adecd5": {
+   "record": "bug 0811",
+   "cause": "bug 0811: intended, fixed in this repository after the native release: git names each changed file from the top level of the work tree wherever it runs, and stock (8595143) resolved the names against the working directory, so from `src` below the top it held `src/src/a.ts`, a file that does not exist, and a `--changed` run there kept no finding. Native resolves them against the top level (`git rev-parse --show-cdup` from the working directory)",
+   "answer": {
+    "stderr": "",
+    "stderrWrites": [],
+    "stdout": "",
+    "stdoutWrites": [],
+    "value": {
+     "$kernelObject": "DiffFilter",
+     "made": {
+      "input": [
+       [
+        "/tmp/eess-5209-diff-below-oCwh1Z/src/a.ts"
+       ],
+       "main"
+      ],
+      "new": "DiffFilter"
+     }
+    }
+   }
   }
  }
 }
