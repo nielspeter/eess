@@ -165,11 +165,11 @@
     "pydantic": []
    },
    "kinds": {
+    "declined for its encoding": 1,
     "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
     "executing oracle: a parent raises Exception": 4,
     "executing oracle: a parent raises ImportError": 15,
-    "executing oracle: a parent raises ModuleNotFoundError": 71,
-    "not UTF-8 (task 8)": 1
+    "executing oracle: a parent raises ModuleNotFoundError": 71
    }
   },
   "3.15": {
@@ -225,11 +225,11 @@
    "kinds": {
     "bare venv: executing oracle: a parent raises ImportError": 2429,
     "bare venv: executing oracle: a parent raises ModuleNotFoundError": 5886,
+    "declined for its encoding": 1,
     "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
     "executing oracle: a parent raises Exception": 4,
     "executing oracle: a parent raises ImportError": 13,
-    "executing oracle: os.path, which os puts in sys.modules": 17,
-    "not UTF-8 (task 8)": 1
+    "executing oracle: os.path, which os puts in sys.modules": 17
    }
   }
  },
