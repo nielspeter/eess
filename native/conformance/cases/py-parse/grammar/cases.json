@@ -3501,6 +3501,45 @@
    }
   },
   {
+   "file": "name-above-another-character.py",
+   "bytes": 17,
+   "sha256": "cf18803dbd13d17802b6bc41db22583af951eee369266ddcec7abc390d24d29c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
    "file": "name-after-a-bracket-that-closes-none.py",
    "bytes": 19,
    "sha256": "d46b1ea236a9900fb88b50e96eddf1f11934f873e6af031bcb0c9db52eebd1fb",

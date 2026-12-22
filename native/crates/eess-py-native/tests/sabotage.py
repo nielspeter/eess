@@ -1141,7 +1141,7 @@ ROWS = [
     ("characters: a name of the newest Unicode", LIB, "let newer = characters::first_refused(source, parsed.tokens(), version);", "let newer = characters::first_refused(source, parsed.tokens(), version).filter(|_| false);"),
     ("characters: a name's character below an error not held back", LIB, "refused.offset, newer, version)", "refused.offset, newer.filter(|_| false), version)"),
     ("characters: a name's character above an error passed", LIB, "if first.is_none_or(|first| newer.offset < first) =>", "if first.is_none() =>"),
-    ("characters: a name reported at its start", CHARACTERS, "offset: token.start() + name[..at].text_len(),", "offset: token.start() + name[..at].text_len() * 0,"),
+    ("characters: a name reported at its start", CHARACTERS, "offset: token.start() + name[..at].text_len(),", "offset: token.start() + name[..at.min(0)].text_len(),"),
     ("characters: one a version has not printed", CHARACTERS, ".is_some_and(|since| since <= version)\n    };", ".is_some()\n    };"),
     ("characters: a control character printed", CHARACTERS, "        character.is_ascii_graphic()\n", "        true\n"),
     # The lexer as CPython's (patches 6 to 9).

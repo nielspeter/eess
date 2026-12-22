@@ -257,6 +257,7 @@ NAMES = {
     "in-a-field": "f'{a\u30fbb}'\n",
     "below-an-error": "a $\nb\u30fb = 1\n",
     "above-an-error": "b\u30fb = 1\na $\n",
+    "above-another-character": "b\u30fb = 1\na = \u20ac\n",
     "in-a-bracket-never-closed": "x = (a\u30fb\n",
     "after-a-bracket-that-closes-none": "a $\nb = )\nc\u30fb = 1\n",
     "emoji-since-3.14": "x = \U0001fae9\n",
