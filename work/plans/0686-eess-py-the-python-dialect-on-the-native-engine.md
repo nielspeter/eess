@@ -2195,6 +2195,13 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         asked of 32,592 elements costs about 1 s of CPU in 16 calls, and 2.3 to 2.7 times that one at a time. An author's `sys.exit(0)` made `eess check` exit 0 in the obvious implementation, and `unittest.SkipTest` a skipped test: task 58 refuses both. Its review the same day changed five
         things (the spike's last section but one says which) and gave the order: 105, 84, 108, 58, 104, 109, 59, 106, with 110 open. The rows are written to it. Two
         bugs drafted: [bug 0876](../bugs/0876-an-eess-py-import-rule-costs-many-seconds-each-on-a-large-project.md) and [bug 0877](../bugs/0877-eess-py-respells-the-authors-words-and-the-projects-code.md).
+  - [x] Task 105: the filter `call("subprocess.run")` on `calls`: the calls a rule is about, by what they call. It asks each call what `not_call` asks (one function,
+        `named_among`, for both), so the two agree on every call, and it is three-valued: a call that may be of the name is a cause
+        (``whether `go()` calls `subprocess.run` is not known: …``), unless another filter drops it or every name it may have is asked for. A callee that is no dotted name
+        (`f()()`, `names[0]()`) is dropped, and the docstring says so. A name that names nothing is a finding, also under `expect_empty()`, which it would satisfy for ever; and once the names to look for
+        run out ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), no later call is dropped without a cause. **Proven** through `check()`
+        (`packages/py/tests/test_call_filter.py`: `subprocess.run` reached five ways, a cause no exclusion waives, a misspelt name), and against the reference evaluator, which has the
+        filter too, over 80 random projects that Python runs (240 rules with the filter, none differ). A law of the crate (`tests/rule_laws.rs`) asks 124 sets of names, over every project recorded for its names: over what the filter keeps, `not_call` finds every call, at the places where it finds and has causes without the filter. **Sabotage:** 5 rows (`call:`), each red. **Left:** its recorded cases, and a rule of it in the wide comparison, which are recorded once, after task 43 and bug 0850.
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80, 111 and 112).
   - [x] Task 75. **Built once and sent back** (the architecture review of tasks 75 and 81, 2026-12-18; that build is kept on the branch `eess-py-api-extract`): its descriptions held 129 recorded functions, and at least 193 were missing, by three causes (an overloaded function skipped, the `recorded*`

@@ -174,21 +174,26 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
     }
 }
 
-/// `haveDecorator(...names)`: some decorator of the function is one of `names`, as the scopes and the
-/// imports name it. One that may be, and one that names nothing (`@decorators[0]`), leaves the
-/// function undecided, where no other decorator decides it.
-struct Decorated<'r, 'p> {
+/// The filters that ask for names: `haveDecorator(...names)` of a function, `call(...names)` of a call. One that may be one of
+/// `names` leaves its element undecided.
+struct ByName<'r, 'p> {
     names: &'r [String],
     asked: Asked,
     modules: &'r Modules<'p>,
 }
 
-impl Decorated<'_, '_> {
+impl ByName<'_, '_> {
     fn judge(&self, element: &Element<'_>) -> Names {
-        let What::Function(def, facts) = element.what else {
-            return Names::Yes(String::new());
-        };
-        let path = &element.file.absolute;
+        match element.what {
+            What::Function(def, facts) => self.decorated(def, facts, element.file),
+            What::Call(call) => self.called(call, element.file),
+            _ => Names::Yes(String::new()),
+        }
+    }
+
+    /// Whether some decorator of the function is one of the names, as the scopes and the imports name it. One that may be, and
+    /// one that names nothing (`@decorators[0]`), leaves it open, where no other decorator decides it.
+    fn decorated(&self, def: &Def, facts: &Facts, file: &PyFile) -> Names {
         let mut open = None;
         for (name, written) in def.decorator_names.iter().zip(&def.decorators) {
             let read = name
@@ -197,7 +202,7 @@ impl Decorated<'_, '_> {
             let answer = match read {
                 Some(read) => {
                     let own = OfItsOwn::AsWritten;
-                    let meant = Meant::of(read.into(), path, own, self.modules);
+                    let meant = Meant::of(read.into(), &file.absolute, own, self.modules);
                     meant.map_or(Names::No, |meant| meant.is_one_of(&self.asked))
                 }
                 None => Names::Open(format!("`@{written}` is no name")),
@@ -211,73 +216,40 @@ impl Decorated<'_, '_> {
         // What was not asked all of what is asked for is not known (ADR-016).
         self.asked.ran_out().or(open).map_or(Names::No, Names::Open)
     }
-}
 
-impl<'p> Predicate<Element<'p>> for Decorated<'_, '_> {
-    fn test(&self, element: &Element<'p>) -> bool {
-        matches!(self.judge(element), Names::Yes(_))
-    }
-
-    fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
-        let (What::Function(def, _), Names::Open(why)) = (element.what, self.judge(element)) else {
-            return Vec::new();
-        };
-        vec![Undecided {
-            file: element.file.named(),
-            line: line_of(def.first_line),
-            element: def.qualname.clone(),
-            message: format!(
-                "whether a decorator of `{}` is {} is not known: {why}",
-                def.qualname,
-                listed(self.names)
-            ),
-        }]
-    }
-}
-
-/// `call(...names)`: the call is of one of `names`, as `notCall` reads what a call names. One that may be leaves the call
-/// undecided. A callee that is no dotted name (`f()()`, `names[0]()`) is of nothing a rule can ask for by name: the filter
-/// drops the call, as `notCall` passes it.
-struct Called<'r, 'p> {
-    names: &'r [String],
-    asked: Asked,
-    modules: &'r Modules<'p>,
-}
-
-impl Called<'_, '_> {
-    fn judge(&self, element: &Element<'_>) -> Names {
-        let What::Call(call) = element.what else {
-            return Names::Yes(String::new());
-        };
+    /// Whether the call is of one of the names, as `notCall` reads what a call names. A callee that is no dotted name (`f()()`,
+    /// `names[0]()`) is of nothing a rule can ask for by name: the filter drops the call, as `notCall` passes it.
+    fn called(&self, call: &Call, file: &PyFile) -> Names {
         let Some(callee) = NameRead::of_call(call) else {
             return Names::No;
         };
-        match named_among(callee, element.file, &self.asked, self.modules) {
-            // What was not asked all of what is asked for is not known (ADR-016).
+        match named_among(callee, file, &self.asked, self.modules) {
+            // Not asked all of what is asked for, it is not known here either.
             Names::No => self.asked.ran_out().map_or(Names::No, Names::Open),
             known => known,
         }
     }
 }
 
-impl<'p> Predicate<Element<'p>> for Called<'_, '_> {
+impl<'p> Predicate<Element<'p>> for ByName<'_, '_> {
     fn test(&self, element: &Element<'p>) -> bool {
         matches!(self.judge(element), Names::Yes(_))
     }
 
     fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
-        let (What::Call(call), Names::Open(why)) = (element.what, self.judge(element)) else {
+        let Names::Open(why) = self.judge(element) else {
             return Vec::new();
+        };
+        let (name, line) = named(element, self.modules);
+        let asks = match element.what {
+            What::Call(call) => format!("`{}` calls", as_called(call)),
+            _ => format!("a decorator of `{name}` is"),
         };
         vec![Undecided {
             file: element.file.named(),
-            line: line_of(call.line),
-            element: call.callee.clone(),
-            message: format!(
-                "whether `{}` calls {} is not known: {why}",
-                as_called(call),
-                listed(self.names)
-            ),
+            line: line_of(line),
+            element: name,
+            message: format!("whether {asks} {} is not known: {why}", listed(self.names)),
         }]
     }
 }
@@ -395,12 +367,7 @@ impl PyRule {
                     modules,
                     only_if_silent: self.asks_only_of_the_silent(),
                 }),
-                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated {
-                    names,
-                    asked: Asked::of(names, self.missing(), Asks::It, modules),
-                    modules,
-                }),
-                ("call", PyArgs::Names(names)) => Box::new(Called {
+                ("haveDecorator" | "call", PyArgs::Names(names)) => Box::new(ByName {
                     names,
                     asked: Asked::of(names, self.missing(), Asks::It, modules),
                     modules,
