@@ -43,8 +43,9 @@ def cookie(source):
 # Runs in the interpreter being recorded: the answer for one file, as one line of JSON. Only the
 # answers CPython gives a source are caught (a syntax error, its subclasses among them, the parser's
 # "too complex" `MemoryError`, the `RecursionError` of a tree too deep to build, the decoder's own
-# `UnicodeDecodeError`, which the parser lets by for a format spec's text, and the `SystemError` of a
-# fault of the compiler's own); anything else stops the recording.
+# `UnicodeDecodeError`, which the parser lets by for a format spec's text, the `UnicodeEncodeError` of a
+# docstring with a surrogate, and the `SystemError` of a fault of the compiler's own); anything else
+# stops the recording.
 ORACLE = COOKIE + r"""
 import ast, json, sys
 path = sys.argv[1]
@@ -62,7 +63,7 @@ def refusal(read):
             "end_lineno": e.end_lineno,
             "end_offset": e.end_offset,
         }
-    except (MemoryError, RecursionError, UnicodeDecodeError, SystemError) as e:
+    except (MemoryError, RecursionError, UnicodeDecodeError, UnicodeEncodeError, SystemError) as e:
         return {"error": type(e).__name__, "message": str(e)}
 answer = refusal(lambda: ast.parse(source, path)) or {"valid": True}
 if "valid" in answer and (after := refusal(lambda: compile(source, path, "exec", dont_inherit=True))):

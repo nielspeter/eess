@@ -361,6 +361,115 @@
    }
   },
   {
+   "file": "docstring-with-a-surrogate.py",
+   "bytes": 26,
+   "sha256": "0a6abd8bddd3a57dec3b1324c17fb0e7f10be6dc76c1b34911ee749a88499d5f",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "UnicodeEncodeError",
+      "message": "'utf-8' codec can't encode character '\\ud800' in position 0: surrogates not allowed"
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "UnicodeEncodeError",
+      "message": "'utf-8' codec can't encode character '\\ud800' in position 0: surrogates not allowed"
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "UnicodeEncodeError",
+      "message": "'utf-8' codec can't encode character '\\ud800' in position 0: surrogates not allowed"
+     }
+    }
+   }
+  },
+  {
+   "file": "double-star-of-an-operation-after-parentheses.py",
+   "bytes": 13,
+   "sha256": "55bb278ccf0edbb6ad5d873b55db2448ff8638a21cafa970d4df01a1d36ddce7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "cannot use dict unpacking here",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "integer-of-4301-digits.py",
+   "bytes": 4306,
+   "sha256": "855e9fe9e6f5b0048f39acd6421f96299c5b9b797e847fd0d369ddcefc71512b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
    "file": "named-in-parentheses-deeper.py",
    "bytes": 27,
    "sha256": "5eba5b85507276004af73f798319d131fd069e2920520ce2553f87bcc867d615",
@@ -435,6 +544,25 @@
      "offset": 10,
      "end_lineno": 1,
      "end_offset": 12
+    }
+   }
+  },
+  {
+   "file": "ok-integer-of-4300-digits.py",
+   "bytes": 4318,
+   "sha256": "7045aeb59bece861f0e4f179d91a169e71eb9669bb06505982d22d3c004f84c4",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
     }
    }
   },
@@ -514,6 +642,25 @@
    "file": "ok-patterns.py",
    "bytes": 356,
    "sha256": "28a402cfa318d7b5c4886df570384c3620ba527f0bdd28959c63ac9ac8487d8e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-star-of-an-operation-after-parentheses.py",
+   "bytes": 62,
+   "sha256": "1d35949961a5196727426488f0743411bd56713280653e8ae4cc675a6dbbc838",
    "answers": {
     "3.12": {
      "valid": true
@@ -1010,6 +1157,45 @@
      "offset": 17,
      "end_lineno": 2,
      "end_offset": 18
+    }
+   }
+  },
+  {
+   "file": "star-of-an-operation-after-parentheses.py",
+   "bytes": 13,
+   "sha256": "82c0bdbd6dd2aef7e0d5e6c1057f5a2a197165521f24f8106b4caa6042a57660",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
     }
    }
   },

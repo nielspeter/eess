@@ -32,7 +32,7 @@ use eess_py_native::{Declined, Parse, PyVersion, facts, parse, text};
 use serde_json::{Value, json};
 
 mod common;
-use common::{Kind, STACK, json_file, version};
+use common::{Kind, STACK, json_file, place, version};
 
 const PARSE: Kind = Kind {
     folder: "py-parse",
@@ -130,29 +130,21 @@ fn expected(source: &[u8], answer: &Value) -> Value {
         }
         // Of a `SystemError`, a fault of CPython's compiler, no line is known: it differs from any
         // answer, and is a known difference.
-        "SyntaxError" | "UnicodeDecodeError" | "SystemError" => {
+        "SyntaxError" | "UnicodeDecodeError" | "UnicodeEncodeError" | "SystemError" => {
             json!({ "message": answer["message"] })
         }
         other => panic!("an answer this runner does not compare: {other}"),
     }
 }
 
-/// Native's answer, as compared: the line and 1-based column, in characters, of the error's offset
-/// in the source's `text`, a byte-order mark no part of it, and each of Python's line breaks one.
+/// Native's answer, as compared: of an error, its words and its place in the source's `text`.
 fn native(answer: &Parse, text: &str) -> Value {
     match answer {
         Parse::Module { .. } => json!({ "valid": true }),
         Parse::Declined { reason } => json!({ "declined": reason.code() }),
         Parse::SyntaxError { message, offset } => {
-            let before = text[..usize::try_from(*offset).unwrap()]
-                .replace("\r\n", "\n")
-                .replace('\r', "\n");
-            let line_start = before.rfind('\n').map_or(0, |i| i + 1);
-            json!({
-                "message": message,
-                "line": before.matches('\n').count() + 1,
-                "column": before[line_start..].chars().count() + 1,
-            })
+            let (line, column) = place(text, *offset);
+            json!({ "message": message, "line": line, "column": column })
         }
     }
 }

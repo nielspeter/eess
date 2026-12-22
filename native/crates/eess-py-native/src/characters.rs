@@ -1,10 +1,16 @@
 //! The character names a string's `\N{…}` reads (plan 0686, task 6). Ruff's tables, vendored, hold
 //! those of Unicode 17.0; a CPython reads those of its own Unicode, so each name newer than 3.12's
 //! is recorded with the version that added it ([`crate::tables`], written by
-//! `conformance/record/py/tables.py`), and the forms 3.12 reads otherwise are here.
+//! `conformance/record/py/tables.py`), and the forms 3.12 reads otherwise are here. So are the
+//! characters a name may hold (task 7), which Ruff's lexer reads by a Unicode newer than any CPython's
+//! that eess-py claims, and those printed.
+
+use ruff_python_ast::token::{TokenKind, Tokens};
+use ruff_text_size::{Ranged, TextLen};
 
 use crate::PyVersion;
-use crate::tables::{ALIASED_SINCE, NAMED_SINCE};
+use crate::checks::Refused;
+use crate::tables::{ALIASED_SINCE, IN_A_NAME_SINCE, NAMED_SINCE, PRINTED_SINCE};
 
 /// The names CPython makes of a character's own code point or syllable, by what each begins with.
 const MADE: [&str; 3] = [
@@ -34,19 +40,67 @@ pub(crate) fn reads(name: &str, version: PyVersion) -> bool {
             return false;
         }
     }
-    let code = u32::from(character);
-    let newer = NAMED_SINCE
-        .iter()
-        .find(|(_, ranges)| ranges.iter().any(|&(lo, hi)| (lo..=hi).contains(&code)))
-        .map(|&(since, _)| since)
-        .into_iter()
-        .chain(
-            ALIASED_SINCE
-                .iter()
-                .find(|&&(alias, _)| alias == name_in_capitals)
-                .map(|&(_, since)| since),
-        );
+    let newer = since(&NAMED_SINCE, character).into_iter().chain(
+        ALIASED_SINCE
+            .iter()
+            .find(|&&(alias, _)| alias == name_in_capitals)
+            .map(|&(_, since)| since),
+    );
     newer.max().is_none_or(|since| since <= version)
+}
+
+/// The version of `table` that lists `character`; `None` where none does.
+fn since(table: &[(PyVersion, &[(u32, u32)])], character: char) -> Option<PyVersion> {
+    let code = u32::from(character);
+    table
+        .iter()
+        .find(|(_, ranges)| {
+            let at = ranges.partition_point(|&(_, last)| last < code);
+            ranges.get(at).is_some_and(|&(first, _)| first <= code)
+        })
+        .map(|&(since, _)| since)
+}
+
+/// Whether `version` reads `character` in a name, where Ruff's lexer does.
+fn in_a_name(character: char, version: PyVersion) -> bool {
+    character.is_ascii() || since(&IN_A_NAME_SINCE, character).is_some_and(|since| since <= version)
+}
+
+/// The first character in a name of `source` that `version` does not read there: its Unicode has not
+/// the character, or not as one of a name.
+pub(crate) fn first_refused(source: &str, tokens: &Tokens, version: PyVersion) -> Option<Refused> {
+    if source.is_ascii() {
+        return None;
+    }
+    let names = tokens
+        .iter()
+        .filter(|token| token.kind() == TokenKind::Identifier);
+    names.into_iter().find_map(|token| {
+        let name = &source[token.range()];
+        let (at, character) = name
+            .char_indices()
+            .find(|&(_, character)| !in_a_name(character, version))?;
+        Some(Refused {
+            message: in_no_token(character, version).into(),
+            offset: token.start() + name[..at].text_len(),
+        })
+    })
+}
+
+/// CPython's words for a character that is in no token. One that `version` does not print is said by
+/// its number alone, so none is written into a message that a terminal does not show (bug 0871).
+pub(crate) fn in_no_token(character: char, version: PyVersion) -> String {
+    let point = u32::from(character);
+    let printed = if character.is_ascii() {
+        character.is_ascii_graphic()
+    } else {
+        since(&PRINTED_SINCE, character).is_some_and(|since| since <= version)
+    };
+    if printed {
+        format!("invalid character '{character}' (U+{point:04X})")
+    } else {
+        format!("invalid non-printable character U+{point:04X}")
+    }
 }
 
 #[cfg(test)]
@@ -108,6 +162,42 @@ mod tests {
             "Python {}",
             version.name()
         );
+    }
+
+    /// Each version reads in a name, reads first in one, and prints exactly the characters its CPython
+    /// does. Which begin a name is Ruff's to say, by its newer Unicode: none that a version reads in a
+    /// name began to begin one later.
+    #[test]
+    fn each_version_reads_and_prints_the_characters_its_cpython_does() {
+        let doc = recorded();
+        let begins = |c: char| {
+            matches!(
+                crate::parse(&format!("{c}=1"), PyVersion::Py315),
+                crate::Parse::Module { .. }
+            )
+        };
+        let all = || '\u{80}'..=char::MAX;
+        let begin: Vec<char> = all()
+            .filter(|&c| in_a_name(c, PyVersion::Py315) && begins(c))
+            .collect();
+        let written = |c: char| format!("{:X}", u32::from(c));
+        for version in PyVersion::ALL {
+            let want = &doc["answers"][version.name()];
+            let reads = |c: &char| in_a_name(*c, version);
+            assert_held(
+                &want["in_a_name"],
+                all().filter(reads).map(written),
+                version,
+            );
+            let first = begin.iter().copied().filter(reads);
+            assert_held(&want["first_in_a_name"], first.map(written), version);
+            let printed = |c: &char| in_no_token(*c, version).starts_with("invalid character");
+            assert_held(
+                &want["printed"],
+                all().filter(printed).map(written),
+                version,
+            );
+        }
     }
 
     /// Each version finds its UTF-8 and its ASCII codec by exactly the names its CPython has for them.

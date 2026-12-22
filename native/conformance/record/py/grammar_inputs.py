@@ -73,6 +73,10 @@ UNPACKING = {
     "argument": "f(*x for x in y)\n",
     "dict": "{**x for x in y}\n",
     "dict-of-calls": "z = {**f(x) for x in y if x}\n",
+    "any-expression-in-a-generator": "(*x or z for x in y)\n",
+    "any-expression-in-a-dict": "{**x if x else z for x in y}\n",
+    "an-operation-in-a-list": "[*x or z for x in y]\n",
+    "an-operation-in-a-dict": "{x: 1, **x or z}\n",
     "ok-displays": "[*x]\n{*x, *y}\n{**x}\nf(*x, **y)\n",
 }
 
@@ -239,6 +243,24 @@ NUMBERS = {
     "ok-numbers": "x = 0_0, 00, 1_0.0_1e-1_0j, 0xF_f, 0B_1, 0O7, .5J, 09.5, 1..real, 1.e5\n",
 }
 
+# A character that a version's Unicode has not, or has as none of a name's.
+NAMES = {
+    "middle-dot-since-3.13": "\u30c6\u30b9\u30c8\u30fb\u540d = 1\n",
+    "non-joiner-since-3.13": "\u0646\u0627\u0645\u0647\u200c\u0647\u0627 = 1\n",
+    "ideograph-since-3.13": "f(a, \U0002ebf0)\n",
+    "letter-since-3.14": "def f\ua7da(): pass\n",
+    "letter-since-3.15": "x = \U00010940\n",
+    "letter-of-no-version": "x = a\U00018e3d\n",
+    "in-a-field": "f'{a\u30fbb}'\n",
+    "below-an-error": "a $\nb\u30fb = 1\n",
+    "above-an-error": "b\u30fb = 1\na $\n",
+    "in-a-bracket-never-closed": "x = (a\u30fb\n",
+    "after-a-bracket-that-closes-none": "a $\nb = )\nc\u30fb = 1\n",
+    "emoji-since-3.14": "x = \U0001fae9\n",
+    "ok-in-a-text": "x = '\u30fb \U00010940'  # \u30fb\n",
+    "ok-of-every-version": "\u00e9t\u00e9 = \u4e00\u0301 = \u2118\n",
+}
+
 GROUPS = {
     "default": DEFAULTS,
     "lazy": LAZY,
@@ -253,6 +275,7 @@ GROUPS = {
     "character": CHARACTERS,
     "later": LATER,
     "number": NUMBERS,
+    "name": NAMES,
 }
 
 

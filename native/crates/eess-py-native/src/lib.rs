@@ -154,8 +154,9 @@ pub enum Parse {
 /// CPython's tokenizer errors win over its parser's; else the first in the source of the parser's
 /// first error, the first form the version does not have (`grammar`), the first Ruff's parser
 /// accepts and CPython refuses (`checks`) and the first string with an escape CPython refuses
-/// (`escapes`), where the guard's stopping the parser is the decline, and the tokenizer's next error
-/// is given in the place of any but its own; else the module. A source on the disk is read with
+/// (`escapes`) and the first character of a name that only a newer version reads in one
+/// (`characters`), where the guard's stopping the parser is the decline, and the tokenizer's next
+/// error is given in the place of any but its own; else the module. A source on the disk is read with
 /// [`text`] first.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
@@ -196,12 +197,20 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
         .iter()
         .filter(|error| escape.is_none() || !escapes::is_escape(error))
         .min_by_key(|error| error.location.start());
+    let newer = characters::first_refused(source, parsed.tokens(), version);
     let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens(), version)
         .into_iter()
         .chain(grammar::first_refused(&parsed))
         .chain(escape)
         .min_by_key(|refused| refused.offset)
         .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
+    let first = refused.as_ref().map(|refused| refused.offset);
+    let first = first.or(first_error.map(|error| error.location.start()));
+    // After an error of the tokenizer's own CPython reads no further.
+    let newer = match newer {
+        Some(newer) if first.is_none_or(|first| newer.offset < first) => return Err(newer.into()),
+        later => later,
+    };
     let refused = match (refused, first_error) {
         (Some(refused), _) => refused,
         (None, Some(error)) => match &error.error {
@@ -211,8 +220,7 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
                 });
             }
             error_type => {
-                // After an error of the tokenizer's own CPython reads no further.
-                if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error) {
+                if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version) {
                     return Err(own.into());
                 }
                 let offset = error.location.start();
@@ -227,7 +235,7 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
         },
         (None, None) => return Ok(parsed),
     };
-    let held_back = tokenizer::held_back(source, &parsed, refused.offset);
+    let held_back = tokenizer::held_back(source, &parsed, refused.offset, newer, version);
     Err(held_back.unwrap_or(refused).into())
 }
 

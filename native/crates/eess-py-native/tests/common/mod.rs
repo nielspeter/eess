@@ -150,6 +150,19 @@ pub fn json_file(path: &Path) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
+/// The line and the 1-based column, in characters, of an error's `offset` in the source's `text`, a
+/// byte-order mark no part of it, and each of Python's line breaks one.
+pub fn place(text: &str, offset: u32) -> (usize, usize) {
+    let before = text[..usize::try_from(offset).unwrap()]
+        .replace("\r\n", "\n")
+        .replace('\r', "\n");
+    let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+    (
+        before.matches('\n').count() + 1,
+        before[line_start..].chars().count() + 1,
+    )
+}
+
 pub fn version(name: &str) -> PyVersion {
     PyVersion::ALL
         .into_iter()

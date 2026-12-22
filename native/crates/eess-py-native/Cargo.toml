@@ -63,6 +63,11 @@
 #    which CPython refuses. The errors of a number are CPython's, in its words and at its places.
 # 9. A keyword of a class pattern may be named `_` (`case A(_=x)`; task 7; `src/parser/pattern.rs` of
 #    the parser), which Ruff refused and CPython runs.
+# 10. An operation whose left side is in parentheses is not itself in them (task 7;
+#    `src/parser/expression.rs` of the parser): Ruff took it for one that is, so it read
+#    `[*(a) and b]`, where CPython's grammar has only a `|` or what binds closer after the `*`.
+# 11. 3.15's `(*a or b for x in y)` and `{**a or b for x in y}` take any expression (task 7;
+#    `src/parser/expression.rs` of the parser), as its grammar does; Ruff refused them.
 # The vendoring brings ten third-party crates into the lock: bstr, char_str, drop_bomb, is-macro,
 # phf_codegen, thin-vec, and rand, rand_core, chacha20 and cpufeatures 0.3, the last four used only
 # while building `ruff_unicode_names2`'s tables, from a fixed seed.

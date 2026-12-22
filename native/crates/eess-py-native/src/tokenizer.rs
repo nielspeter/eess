@@ -13,6 +13,7 @@ use ruff_source_file::LineRanges;
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
 use crate::PyVersion;
+use crate::characters::in_no_token;
 use crate::checks::{Refused, after};
 
 /// `error` in CPython's words when it is one of the tokenizer's limits, as `version` words it.
@@ -41,7 +42,12 @@ pub(crate) fn limit(error: &ParseError, version: PyVersion) -> Option<Refused> {
 /// `None` where it says nothing, so that the parser's error stands: at what is in a string, which
 /// CPython's parser reads; at a character it hands on (`$`); and at the source's end, where
 /// [`held_back`] looks for the bracket still open.
-pub(crate) fn own_error(source: &str, tokens: &Tokens, error: &ParseError) -> Option<Refused> {
+pub(crate) fn own_error(
+    source: &str,
+    tokens: &Tokens,
+    error: &ParseError,
+    version: PyVersion,
+) -> Option<Refused> {
     let ParseErrorType::Lexical(lexical) = &error.error else {
         return None;
     };
@@ -54,7 +60,7 @@ pub(crate) fn own_error(source: &str, tokens: &Tokens, error: &ParseError) -> Op
         | LexicalErrorType::MissingUnicodeRbrace
         | LexicalErrorType::InvalidByteLiteral => return None,
         LexicalErrorType::UnrecognizedToken { tok } if tok.is_ascii_graphic() => return None,
-        LexicalErrorType::UnrecognizedToken { tok } => (no_token_holds(*tok), range.start()),
+        LexicalErrorType::UnrecognizedToken { tok } => (in_no_token(*tok, version), range.start()),
         LexicalErrorType::UnclosedStringError => {
             let triple = after(tokens, range.start())
                 .first()
@@ -80,19 +86,6 @@ pub(crate) fn own_error(source: &str, tokens: &Tokens, error: &ParseError) -> Op
         message: message.into(),
         offset,
     })
-}
-
-/// CPython's words for a character that is in no token. One that is not printed is said by its number
-/// alone, so none is written into a message that a terminal does not show (bug 0871).
-fn no_token_holds(character: char) -> String {
-    let point = u32::from(character);
-    // Not at a text's start, only a character that is not printed is written escaped, by the
-    // categories Python's `str.isprintable` names.
-    if format!("a{character}").escape_debug().nth(1) == Some('\\') {
-        format!("invalid non-printable character U+{point:04X}")
-    } else {
-        format!("invalid character '{character}' (U+{point:04X})")
-    }
 }
 
 /// CPython's words for a string of `kind` that ends at `range`'s end without its quotes. The line it
@@ -174,23 +167,37 @@ fn closes(kind: TokenKind) -> Option<TokenKind> {
 }
 
 /// The tokenizer's error that CPython reports in the place of the parser's error at `at`: the first
-/// it has from there on. A closing bracket that closes none or another; a string not terminated, a
+/// it has from there on, `newer` among them, the first character that `version` reads in no name. A
+/// closing bracket that closes none or another; a string not terminated, a
 /// character no token holds or a malformed number (at its other errors it stops and says nothing);
 /// or, at the source's end, the last bracket still open, where the parser's error is on a line below
 /// it.
-pub(crate) fn held_back(source: &str, parsed: &Parsed<ModModule>, at: TextSize) -> Option<Refused> {
+pub(crate) fn held_back(
+    source: &str,
+    parsed: &Parsed<ModModule>,
+    at: TextSize,
+    newer: Option<Refused>,
+    version: PyVersion,
+) -> Option<Refused> {
     let tokens = parsed.tokens();
     let mut read = tokens.iter().peekable();
     let mut open: Vec<&Token> = Vec::new();
-    let errors = parsed
+    let newer = newer.map(|newer| (newer.offset, Held::Said(newer)));
+    let mut errors: Vec<(TextSize, Held)> = parsed
         .errors()
         .iter()
         .filter(|error| error.location.start() >= at)
-        .filter_map(|error| own_error(source, tokens, error).map(|own| (error, own)));
-    for error in errors.map(Some).chain([None]) {
+        .filter_map(|error| {
+            let own = own_error(source, tokens, error, version)?;
+            Some((error.location.start(), Held::of(error, own)))
+        })
+        .chain(newer)
+        .collect();
+    errors.sort_by_key(|(start, _)| *start);
+    for error in errors.into_iter().map(Some).chain([None]) {
         let end = error
             .as_ref()
-            .map_or(source.text_len(), |(error, _)| error.location.start());
+            .map_or(source.text_len(), |(start, _)| *start);
         while let Some(token) = read.next_if(|token| token.start() < end) {
             if opens(token.kind()) {
                 open.push(token);
@@ -205,19 +212,11 @@ pub(crate) fn held_back(source: &str, parsed: &Parsed<ModModule>, at: TextSize) 
             }
         }
         match error {
-            Some((error, own)) => match &error.error {
-                // Of a line in a bracket, which CPython's tokenizer does not leave where a statement
-                // seems to start in it, as Ruff's does.
-                ParseErrorType::Lexical(
-                    LexicalErrorType::IndentationError | LexicalErrorType::TabError,
-                ) if !open.is_empty() => {}
-                ParseErrorType::Lexical(
-                    LexicalErrorType::UnclosedStringError
-                    | LexicalErrorType::UnrecognizedToken { .. }
-                    | LexicalErrorType::OtherError(_),
-                ) => return Some(own),
-                _ => return None,
-            },
+            // Of a line in a bracket, which CPython's tokenizer does not leave where a statement seems
+            // to start in it, as Ruff's does.
+            Some((_, Held::Indentation)) if !open.is_empty() => {}
+            Some((_, Held::Said(refused))) => return Some(refused),
+            Some((_, Held::Indentation | Held::Unsaid)) => return None,
             None => break,
         }
     }
@@ -232,6 +231,31 @@ pub(crate) fn held_back(source: &str, parsed: &Parsed<ModModule>, at: TextSize) 
         message: format!("'{}' was never closed", &source[bracket.range()]).into(),
         offset: bracket.start(),
     })
+}
+
+/// An error of the tokenizer's own below the parser's: one that CPython gives in its place, or one it
+/// stops at and says nothing of, an indentation's told from the others.
+enum Held {
+    Said(Refused),
+    Indentation,
+    Unsaid,
+}
+
+impl Held {
+    /// `own`, as CPython words `error`, where it gives it.
+    fn of(error: &ParseError, own: Refused) -> Held {
+        match &error.error {
+            ParseErrorType::Lexical(
+                LexicalErrorType::IndentationError | LexicalErrorType::TabError,
+            ) => Held::Indentation,
+            ParseErrorType::Lexical(
+                LexicalErrorType::UnclosedStringError
+                | LexicalErrorType::UnrecognizedToken { .. }
+                | LexicalErrorType::OtherError(_),
+            ) => Held::Said(own),
+            _ => Held::Unsaid,
+        }
+    }
 }
 
 /// CPython's words for `closing`, a bracket that closes none, or closes `opened`, one of another

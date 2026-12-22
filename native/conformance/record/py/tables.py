@@ -1,7 +1,8 @@
-"""Records what differs between the CPythons eess-py claims in two tables of the interpreter's own
-(plan 0686, tasks 6 and 8): which character names a string literal's `\\N{…}` reads, which follows
-its Unicode version (`unicodedata.unidata_version`), and which names of a coding cookie are its UTF-8
-and its ASCII codec (`encodings.aliases`).
+"""Records what differs between the CPythons eess-py claims in the tables of the interpreter's own
+(plan 0686, tasks 6 to 8): which character names a string literal's `\\N{…}` reads, which characters
+a name may hold and which are printed, which all follow its Unicode version
+(`unicodedata.unidata_version`), and which names of a coding cookie are its UTF-8 and its ASCII codec
+(`encodings.aliases`).
 
     python3 tables.py <python> [<python> ...]            writes the two files below
     python3 tables.py --check <python> [<python> ...]    says whether they are what it would write
@@ -11,10 +12,12 @@ The interpreters are given oldest first, one for each version eess-py claims. It
 - `crates/eess-py-native/src/tables.rs`: what each version reads that the one before it does not.
   Ruff's tables, vendored, hold every name of the newest Unicode, so only the version each was added
   in is recorded: ranges of code points, the aliases added for characters that were there, and the
-  cookies' names.
+  cookies' names. Of the characters of a name, and of those printed, all are recorded: Ruff reads a
+  name by a newer Unicode than any of the interpreters.
 - `conformance/cases/py-names/cases.json`: for each version, how many of all those names it reads and
-  the hash of their list, and the same of its codecs' names, so each table is held to every name
-  with no interpreter there.
+  the hash of their list, and the same of its codecs' names, of the characters that a name may hold
+  and may begin with, and of those printed, so each table is held to all there are with no interpreter
+  there.
 
 A name is asked of the interpreter as a source asks it: the literal `"\\N{<name>}"` compiled. The
 names asked are the newest interpreter's (`unicodedata.name` of each code point) and the aliases of
@@ -57,6 +60,10 @@ print(json.dumps({
     "reads": [reads(name) for name in json.load(sys.stdin)],
     "codecs": {name: codec for name, codec in encodings.aliases.aliases.items()
                if codec in ("utf_8", "utf_8_sig", "ascii")},
+    # Outside ASCII, which no version reads otherwise.
+    "in_a_name": [c for c in range(0x80, 0x110000) if ("a" + chr(c)).isidentifier()],
+    "first_in_a_name": [c for c in range(0x80, 0x110000) if chr(c).isidentifier()],
+    "printed": [c for c in range(0x80, 0x110000) if chr(c).isprintable()],
 }))
 """
 
@@ -95,6 +102,8 @@ def table(answers: list[dict], names: list, aliases: list[str]) -> str:
     points = added(answers, lambda a: (c for (c, _), read in zip(names, a["reads"]) if read))
     given = added(answers, lambda a: (n for n, read in zip(aliases, a["reads"][len(names):]) if read))
     codecs = added(answers, lambda a: a["codecs"].items())
+    in_a_name = added(answers, lambda a: a["in_a_name"])
+    printed = added(answers, lambda a: a["printed"])
     recorded = ", ".join(f"{a['python']} (Unicode {a['unicode']})" for a in answers)
     lines = [
         "//! What the CPythons eess-py claims read differently in a string's `\\N{…}` and in a coding cookie,",
@@ -106,8 +115,19 @@ def table(answers: list[dict], names: list, aliases: list[str]) -> str:
         "/// The code points whose names a version's string literals read and those of the version before it do",
         "/// not, by the first and the last of each range; the oldest version's own are not listed.",
         f"pub(crate) const NAMED_SINCE: [(PyVersion, &[(u32, u32)]); {len(points) - 1}] = [",
-        *(f"({version}, &[{', '.join(f'(0x{a:X}, 0x{b:X})' for a, b in ranges(new))}]),"
-          for version, new in zip(versions[1:], points[1:])),
+        *since(versions[1:], points[1:]),
+        "];",
+        "",
+        "/// The characters outside ASCII that a name may hold in a version and may not in the version before it,",
+        "/// by the first and the last of each range; the oldest version's are all it has.",
+        f"pub(crate) const IN_A_NAME_SINCE: [(PyVersion, &[(u32, u32)]); {len(in_a_name)}] = [",
+        *since(versions, in_a_name),
+        "];",
+        "",
+        "/// The characters outside ASCII that a version prints (`str.isprintable`) and the version before it does",
+        "/// not, in the same way.",
+        f"pub(crate) const PRINTED_SINCE: [(PyVersion, &[(u32, u32)]); {len(printed)}] = [",
+        *since(versions, printed),
         "];",
         "",
         "/// The aliases (Unicode's `NameAliases.txt`) a version's string literals read and those of the version",
@@ -126,6 +146,11 @@ def table(answers: list[dict], names: list, aliases: list[str]) -> str:
                           capture_output=True, text=True).stdout
 
 
+def since(versions: list[str], points: list[set[int]]) -> list[str]:
+    return [f"({version}, &[{', '.join(f'(0x{a:X}, 0x{b:X})' for a, b in ranges(new))}]),"
+            for version, new in zip(versions, points)]
+
+
 def cookie_names(const: str, modules: tuple[str, ...], versions: list[str], codecs: list[set]) -> list[str]:
     rows = [(name, version) for version, new in zip(versions, codecs) for name, codec in sorted(new) if codec in modules]
     return [f"pub(crate) const {const}: [(&str, PyVersion); {len(rows)}] = [",
@@ -140,12 +165,13 @@ def cases(answers: list[dict], asked: list[str]) -> str:
     def answer(of: dict) -> dict:
         read = [name for name, reads in zip(asked, of["reads"]) if reads]
         codecs = sorted(f"{name} {'ascii' if codec == 'ascii' else 'utf_8'}" for name, codec in of["codecs"].items())
-        return {"unicode": of["unicode"], **held(read), "codecs": held(codecs)}
+        return {"unicode": of["unicode"], **held(read), "codecs": held(codecs),
+                **{key: held([f"{point:X}" for point in of[key]]) for key in ("in_a_name", "first_in_a_name", "printed")}}
 
     minor = [".".join(a["python"].split(".")[:2]) for a in answers]
     return json.dumps({
         "schema": "eess-py-names/1",
-        "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order; and `encodings.aliases`, the names of the UTF-8 and the ASCII codec, sorted, each with its codec",
+        "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order; and `encodings.aliases`, the names of the UTF-8 and the ASCII codec, sorted, each with its codec; and `str.isidentifier` and `str.isprintable` of each character outside ASCII, alone and after an `a`, those that are by their numbers in hexadecimal",
         "recorder": "native/conformance/record/py/tables.py",
         "pythons": {name: a["python"] for name, a in zip(minor, answers)},
         "asked": len(asked),
