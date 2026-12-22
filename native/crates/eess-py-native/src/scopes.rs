@@ -19,22 +19,30 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Comprehension, ExceptHandler, Expr, ExprContext, ExprGenerator, ExprLambda, ModModule,
-    Parameters, Pattern, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef, TypeParam, TypeParams,
+    Arguments, Comprehension, Decorator, ExceptHandler, Expr, ExprContext, ExprGenerator,
+    ExprLambda, ExprList, ExprTuple, ExprYield, ModModule, Parameter, Parameters, Pattern,
+    PatternMatchOr, PatternMatchSequence, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef,
+    TypeParam, TypeParams,
 };
+use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextSize};
 use serde::Serialize;
 
 use crate::PyVersion;
+use crate::checks::{Refused, after};
 use crate::facts::{bound_names, is_loaded_name};
 
+mod code;
 mod names;
+mod refusals;
 pub use names::Resolution;
 use names::Resolver;
 pub(crate) use names::{Binder, Bindings, resolution};
+use refusals::{Futures, Refusals, Stage, at_its_declaration, futures};
 
 /// What an import binds a name to: the dotted name (`None` for a relative import) and where its
 /// alias is written.
@@ -89,10 +97,20 @@ enum Block {
     Function,
     /// The compiler's own scope: an annotation, type-parameter or type-alias scope, or a type
     /// parameter's bound or default; function-like, and folded away in the output.
-    Hidden,
+    Hidden(Hides),
     /// A list, set or dict comprehension; inlined into the scope around it unless that scope can
     /// see a class's names.
     Comprehension,
+}
+
+/// Which of the compiler's own scopes a hidden one is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Hides {
+    Annotation,
+    TypeParameters,
+    TypeAlias,
+    /// A type parameter's bound or default, as CPython calls it.
+    TypeVariable(&'static str),
 }
 
 /// How a scope uses a name, as the walk finds it: CPython's `DEF_*` flags. A name only a scope
@@ -105,6 +123,11 @@ struct Use {
     referenced: bool,
     declared_global: bool,
     nonlocal: bool,
+    /// `DEF_ANNOT`: `x: T` names it.
+    annotated: bool,
+    type_parameter: bool,
+    /// `DEF_COMP_ITER`: a clause of a comprehension goes through it.
+    iterated: bool,
 }
 
 impl Use {
@@ -163,6 +186,24 @@ struct Node {
     names: Vec<Occurrence>,
     /// Where each call is in it.
     calls: Vec<TextSize>,
+    /// The names it declares global or nonlocal, itself or by a `:=`, and where (`ste_directives`).
+    declarations: Vec<(String, TextSize)>,
+    /// An `async def`.
+    asynchronous: bool,
+    /// A comprehension that awaits, itself or by one in it (`ste_coroutine`).
+    awaits: bool,
+    /// It holds a `yield`.
+    yields: bool,
+    /// Its first `return` with a value.
+    returns: Option<TextSize>,
+    /// Walking the target of a clause of a comprehension, which is this scope.
+    in_target: bool,
+    /// Walking what a comprehension goes through.
+    in_iterable: bool,
+    /// Walking the body of a loop.
+    in_loop: bool,
+    /// Walking a `try` statement.
+    in_try: bool,
 }
 
 /// What a name is given by the assignment of `value`; `None` for what is no other name's: a literal, a display, a lambda.
@@ -193,13 +234,20 @@ fn given(value: &Expr) -> Option<Assigned> {
     }
 }
 
-/// The scopes of `module`, read from `source`, as `version` reads it, and where its calls and
-/// names resolve.
-pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Scope, Bindings) {
+/// The scopes of the module `parsed`, read from `source`, as `version` reads it, and where its calls
+/// and names resolve; or what CPython's compiler refuses first in it.
+pub(crate) fn read(
+    source: &str,
+    parsed: &Parsed<ModModule>,
+    version: PyVersion,
+) -> Result<(Scope, Bindings), Refused> {
+    let module = parsed.syntax();
     let mut walk = Walk {
         index: LineIndex::from_source_text(source),
+        tokens: parsed.tokens(),
         version,
-        future_annotations: future_annotations(module),
+        futures: futures(module, version)?,
+        refusals: Refusals::default(),
         current: Node::new(Block::Module, "top".to_owned(), 0),
         outer: Vec::new(),
         globals: BTreeSet::new(),
@@ -207,20 +255,31 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         global_assigned: BTreeMap::new(),
         evaluated: true,
         quiet: false,
-        no_scopes: false,
         private: None,
         mangled_only: None,
-        walrus: false,
         bare_generators: BTreeMap::new(),
     };
     walk.visit_body(&module.body);
+    if let Some(refused) = walk.refusals.table {
+        return Err(refused);
+    }
     let mut module = walk.current;
     // A name declared global in any scope is entered in the module's table as declared global
     // too, as CPython enters it.
     for name in &walk.globals {
         module.mark(name, |u| u.declared_global = true);
     }
-    analyze(&mut module, None, BTreeSet::new(), None);
+    analyze(
+        &mut module,
+        version,
+        None,
+        BTreeSet::new(),
+        BTreeSet::new(),
+        None,
+    )?;
+    if let Some(refused) = walk.refusals.code {
+        return Err(refused);
+    }
     let mut bindings = Bindings {
         of_the_module: module
             .assigned
@@ -241,36 +300,28 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         global_assigned: &walk.global_assigned,
     };
     resolver.place_all(&module, &mut Vec::new(), &mut bindings);
-    (scope(&module, version), bindings)
+    Ok((scope(&module, version), bindings))
 }
 
-/// Whether the module starts with `from __future__ import annotations` (after a docstring and
-/// other `__future__` imports, where CPython reads them).
-fn future_annotations(module: &ModModule) -> bool {
-    let mut body = module.body.iter().peekable();
-    if let Some(Stmt::Expr(first)) = body.peek()
-        && first.value.is_string_literal_expr()
-    {
-        body.next();
+/// `expr` where a `*x` may stand: what that unpacks, or `expr` itself.
+fn what_it_unpacks(expr: &Expr) -> &Expr {
+    match expr {
+        Expr::Starred(starred) => &starred.value,
+        expr => expr,
     }
-    body.map_while(|stmt| match stmt {
-        Stmt::ImportFrom(from) if from.module.as_ref().is_some_and(|m| m.id == "__future__") => {
-            Some(from)
-        }
-        _ => None,
-    })
-    .any(|from| {
-        from.names
-            .iter()
-            .any(|alias| alias.name.id == "annotations")
-    })
+}
+
+/// The parameters with a star, `*args` and `**kwargs`, of a function.
+fn starred(parameters: &Parameters) -> impl Iterator<Item = &Parameter> {
+    let of = [&parameters.vararg, &parameters.kwarg];
+    of.into_iter().filter_map(|parameter| parameter.as_deref())
 }
 
 /// Whether a scope is shown in the output, as a scope of the code.
 fn shown(node: &Node) -> bool {
     match node.block {
         Block::Module | Block::Class | Block::Function => true,
-        Block::Hidden => false,
+        Block::Hidden(_) => false,
         Block::Comprehension => !node.inlined,
     }
 }
@@ -294,24 +345,51 @@ impl Node {
             star: false,
             names: Vec::new(),
             calls: Vec::new(),
+            declarations: Vec::new(),
+            asynchronous: false,
+            awaits: false,
+            yields: false,
+            returns: None,
+            in_target: false,
+            in_iterable: false,
+            in_loop: false,
+            in_try: false,
         }
     }
 
-    fn mark(&mut self, name: &str, set: impl FnOnce(&mut Use)) {
-        set(self.uses.entry(name.to_owned()).or_default());
+    /// Marks a use of `name`, and gives how the scope uses it then.
+    fn mark(&mut self, name: &str, set: impl FnOnce(&mut Use)) -> &mut Use {
+        let used = self.uses.entry(name.to_owned()).or_default();
+        set(used);
+        used
     }
 
     /// `_PyST_IsFunctionLike`.
     fn function_like(&self) -> bool {
-        matches!(
-            self.block,
-            Block::Function | Block::Hidden | Block::Comprehension
-        )
+        match self.block {
+            Block::Function | Block::Hidden(_) | Block::Comprehension => true,
+            Block::Module | Block::Class => false,
+        }
     }
 
     /// `ste_comprehension`: a comprehension or a generator expression.
     fn comprehension(&self) -> bool {
         self.block == Block::Comprehension || self.generator
+    }
+
+    /// Whether a clause of this comprehension goes through `name`.
+    fn iterates(&self, name: &str) -> bool {
+        let used = self.uses.get(name);
+        used.is_some_and(|used| used.iterated && used.assigned)
+    }
+
+    /// Gives `around` the places of the names and calls in this scope and the scopes in it.
+    fn give_its_places(self, around: &mut Node) {
+        around.names.extend(self.names);
+        around.calls.extend(self.calls);
+        for child in self.children {
+            child.give_its_places(around);
+        }
     }
 
     /// Its children, an inlined comprehension's own in its place, as CPython splices them.
@@ -329,10 +407,12 @@ impl Node {
     }
 }
 
-struct Walk {
+struct Walk<'t> {
     index: LineIndex,
+    tokens: &'t Tokens,
     version: PyVersion,
-    future_annotations: bool,
+    futures: Futures,
+    refusals: Refusals,
     /// The scope being walked.
     current: Node,
     /// The scopes around it, outermost first.
@@ -347,28 +427,37 @@ struct Walk {
     evaluated: bool,
     /// Walking what no scope's table holds: names are placed, and no scope uses them.
     quiet: bool,
-    /// Walking an annotation no table holds at all (under `from __future__ import annotations`):
-    /// a lambda or a comprehension in it has no scope either.
-    no_scopes: bool,
     /// The name of the class the walk is in, whose private names (`__x`) are mangled.
     private: Option<String>,
     /// In a generic class's type-parameter scope, the only names mangled: its type parameters.
     mangled_only: Option<BTreeSet<String>>,
-    /// Visiting the target of `:=`.
-    walrus: bool,
     /// Where each generator expression that is a call's only argument without parentheses of its
     /// own starts, by the call's parenthesis.
     bare_generators: BTreeMap<(TextSize, TextSize), TextSize>,
 }
 
-impl Walk {
+impl Walk<'_> {
     fn line(&self, offset: TextSize) -> usize {
         self.index.line_index(offset).get()
     }
 
-    fn mark(&mut self, name: &str, set: impl FnOnce(&mut Use)) {
-        let name = self.mangle(name);
-        self.current.mark(&name, set);
+    /// `symtable_add_def`: enters a use of `name`, written at `at`, in the scope's table.
+    fn mark(&mut self, name: &str, at: TextSize, set: impl FnOnce(&mut Use)) {
+        let entered = self.mangle(name);
+        let used = *self.current.mark(&entered, set);
+        if used.binds() {
+            self.shadows_debug(name, false, at);
+        }
+        if self.current.in_target {
+            self.rebinds_a_named_target(name, used, at);
+            self.current.mark(&entered, |u| u.iterated = true);
+        }
+    }
+
+    /// How the scope uses `name` so far.
+    fn used(&self, name: &str) -> Use {
+        let used = self.current.uses.get(&self.mangle(name));
+        used.copied().unwrap_or_default()
     }
 
     /// `name` as CPython's table enters it (`_Py_MaybeMangle`): in a class, and in the scopes in
@@ -401,7 +490,8 @@ impl Walk {
     )]
     fn enter(&mut self, mut node: Node, walk: impl FnOnce(&mut Self)) {
         // A type-parameter or annotation scope's lazy scopes see a class's names when it does.
-        node.can_see_class |= node.block == Block::Hidden && self.current.can_see_class;
+        node.can_see_class |= matches!(node.block, Block::Hidden(_)) && self.current.can_see_class;
+        node.in_iterable = self.current.in_iterable;
         let parent = std::mem::replace(&mut self.current, node);
         self.outer.push(parent);
         // A scope's own names are entered in its table, whether or not the scope around's are.
@@ -414,15 +504,36 @@ impl Walk {
     }
 
     /// A hidden scope of the compiler's, which sees a class's names when `in_class`.
-    fn hidden(&mut self, name: &str, in_class: bool, walk: impl FnOnce(&mut Self)) {
-        let mut node = Node::new(Block::Hidden, name.to_owned(), 0);
+    fn hidden(&mut self, name: &str, hides: Hides, in_class: bool, walk: impl FnOnce(&mut Self)) {
+        let mut node = Node::new(Block::Hidden(hides), name.to_owned(), 0);
         node.can_see_class = in_class;
         self.enter(node, walk);
     }
 
+    /// The elements of a tuple, a list, a set or a call: a `*x` among them is what it unpacks.
+    fn unpacked(&mut self, elts: &[Expr]) {
+        for elt in elts {
+            self.visit_expr(what_it_unpacks(elt));
+        }
+    }
+
+    /// The body of a loop, and its `else`, which is outside it.
+    fn repeats(&mut self, body: &[Stmt], orelse: &[Stmt]) {
+        let was = std::mem::replace(&mut self.current.in_loop, true);
+        self.visit_body(body);
+        self.current.in_loop = was;
+        self.visit_body(orelse);
+    }
+
+    /// The parameters of a function, the keyword-only ones before the starred, as CPython enters them.
     fn parameters(&mut self, parameters: &Parameters) {
-        for parameter in parameters.iter() {
-            self.mark(parameter.name().id.as_str(), |u| u.parameter = true);
+        let with_a_default = parameters
+            .iter_non_variadic_params()
+            .map(|parameter| &parameter.parameter);
+        for parameter in with_a_default.chain(starred(parameters)) {
+            let (name, at) = (parameter.name.id.as_str(), parameter.name.start());
+            self.parameter_twice(name, self.used(name), at);
+            self.mark(name, at, |u| u.parameter = true);
         }
     }
 
@@ -444,13 +555,17 @@ impl Walk {
     /// `from __future__ import annotations`), and from 3.14 in a hidden annotation scope here;
     /// strings, never evaluated, under that import.
     fn annotations(&mut self, function: &StmtFunctionDef) {
-        let parameters: Vec<&Expr> = function
-            .parameters
-            .iter()
-            .filter_map(ruff_python_ast::AnyParameterRef::annotation)
+        // The keyword-only ones last, as CPython reads them.
+        let of = &function.parameters;
+        let parameters: Vec<&Expr> = (of.posonlyargs.iter().chain(&of.args))
+            .map(|parameter| &parameter.parameter)
+            .chain(starred(of))
+            .chain(of.kwonlyargs.iter().map(|parameter| &parameter.parameter))
+            .filter_map(|parameter| parameter.annotation.as_deref())
+            .map(what_it_unpacks)
             .collect();
         let returns = function.returns.as_deref();
-        let evaluated = !self.future_annotations;
+        let evaluated = !self.futures.annotations;
         if self.reads_annotations() {
             let groups = [parameters, returns.into_iter().collect()];
             for group in groups.iter().filter(|group| !group.is_empty()) {
@@ -483,14 +598,12 @@ impl Walk {
             }
         };
         self.unevaluated(evaluated, |walk| {
-            if walk.future_annotations {
-                // Strings, in no scope's table on any version: from 3.14 CPython enters the
-                // annotation scope without making it a child of the scope around.
-                walk.quietly(visit);
+            if walk.futures.annotations {
+                walk.as_strings(visit);
             } else if !walk.reads_annotations() && shared {
                 walk.annotation_scope(in_class, visit);
             } else if !walk.reads_annotations() {
-                walk.hidden("__annotate__", in_class, visit);
+                walk.hidden("__annotate__", Hides::Annotation, in_class, visit);
             } else {
                 visit(walk);
             }
@@ -507,9 +620,9 @@ impl Walk {
         let existing = self.current.annotate;
         let Some(slot) = existing.and_then(|at| self.current.children.get_mut(at)) else {
             self.current.annotate = Some(self.current.children.len());
-            return self.hidden("__annotate__", in_class, walk);
+            return self.hidden("__annotate__", Hides::Annotation, in_class, walk);
         };
-        let scope = std::mem::replace(slot, Node::new(Block::Hidden, String::new(), 0));
+        let scope = std::mem::replace(slot, Node::new(Block::Module, String::new(), 0));
         let parent = std::mem::replace(&mut self.current, scope);
         self.outer.push(parent);
         walk(self);
@@ -523,13 +636,16 @@ impl Walk {
             .expect("the annotation scope's slot") = scope;
     }
 
-    /// Walks what no scope's table holds: its names are placed where they are written, never
-    /// evaluated, and no scope uses them.
-    fn quietly(&mut self, walk: impl FnOnce(&mut Self)) {
-        let was = (self.quiet, self.no_scopes);
-        (self.quiet, self.no_scopes) = (true, true);
-        self.unevaluated(false, walk);
-        (self.quiet, self.no_scopes) = was;
+    /// Walks annotations that are strings, in no scope's table on any version: CPython enters an
+    /// annotation scope without making it a child of the scope around. The names in it are placed
+    /// there where they are written, never evaluated.
+    fn as_strings(&mut self, visit: impl FnOnce(&mut Self)) {
+        self.unevaluated(false, |walk| {
+            walk.hidden("__annotate__", Hides::Annotation, false, visit);
+        });
+        if let Some(scope) = self.current.children.pop() {
+            scope.give_its_places(&mut self.current);
+        }
     }
 
     /// Walks `inside` in the compiler's type-parameter scope of a generic definition when it has
@@ -544,30 +660,64 @@ impl Walk {
         let Some(params) = params.filter(|params| !params.type_params.is_empty()) else {
             return inside(self);
         };
-        let mut node = Node::new(Block::Hidden, name.to_owned(), line);
+        let hides = Block::Hidden(Hides::TypeParameters);
+        let mut node = Node::new(hides, name.to_owned(), line);
         node.can_see_class = self.current.block == Block::Class;
         self.enter(node, |walk| {
             for param in &params.type_params {
-                walk.mark(param.name().id.as_str(), |u| u.assigned = true);
+                walk.type_parameter(param);
             }
-            // Bounds and defaults are read lazily, each in a scope of its own.
-            for param in &params.type_params {
-                let (bound, default) = match param {
-                    TypeParam::TypeVar(var) => (var.bound.as_deref(), var.default.as_deref()),
-                    TypeParam::ParamSpec(spec) => (None, spec.default.as_deref()),
-                    TypeParam::TypeVarTuple(var) => (None, var.default.as_deref()),
-                };
-                for expr in bound.into_iter().chain(default) {
-                    walk.hidden(param.name().id.as_str(), false, |walk| {
-                        walk.visit_expr(expr)
-                    });
-                }
-            }
+            walk.defaults_in_order(&params.type_params);
             inside(walk);
         });
     }
 
+    /// A type parameter, and its bound and its default, each read lazily in a scope of its own.
+    fn type_parameter(&mut self, param: &TypeParam) {
+        let (name, at) = (param.name().id.as_str(), param.start());
+        self.type_parameter_name(name, self.used(name), at);
+        self.mark(name, at, |u| {
+            u.assigned = true;
+            u.type_parameter = true;
+        });
+        let (bound, default, of_the_default) = match param {
+            TypeParam::TypeVar(var) => (var.bound.as_deref(), &var.default, "a TypeVar default"),
+            TypeParam::ParamSpec(spec) => (None, &spec.default, "a ParamSpec default"),
+            TypeParam::TypeVarTuple(var) => (None, &var.default, "a TypeVarTuple default"),
+        };
+        let of_the_bound = match bound {
+            Some(Expr::Tuple(_)) => "a TypeVar constraint",
+            _ => "a TypeVar bound",
+        };
+        let bound = bound.map(|bound| (bound, of_the_bound));
+        let default = default.as_deref().map(|default| (default, of_the_default));
+        for (expr, called) in bound.into_iter().chain(default) {
+            // `*Ts = *tuple[int]`.
+            let expr = if param.is_type_var_tuple() {
+                what_it_unpacks(expr)
+            } else {
+                expr
+            };
+            self.hidden(name, Hides::TypeVariable(called), false, |walk| {
+                walk.visit_expr(expr);
+            });
+        }
+    }
+
+    /// The `def` or `class` of a definition, after its decorators, where CPython places it.
+    fn definition(&self, decorators: &[Decorator], start: TextSize) -> TextSize {
+        let Some(last) = decorators.last() else {
+            return start;
+        };
+        let mut tokens = after(self.tokens, last.end()).iter();
+        tokens
+            .find(|token| !token.kind().is_trivia() && token.kind() != TokenKind::Newline)
+            .map_or(start, Ranged::start)
+    }
+
     fn function(&mut self, function: &StmtFunctionDef) {
+        let at = self.definition(&function.decorator_list, function.start());
+        self.mark(function.name.id.as_str(), at, |u| u.assigned = true);
         // Defaults and decorators are read in the scope around it, a generic one's too.
         for parameter in function.parameters.iter_non_variadic_params() {
             if let Some(default) = parameter.default.as_deref() {
@@ -577,23 +727,26 @@ impl Walk {
         for decorator in &function.decorator_list {
             self.visit_expr(&decorator.expression);
         }
-        self.mark(function.name.id.as_str(), |u| u.assigned = true);
         let line = self.line(function.name.start());
         let name = function.name.id.to_string();
         self.generic(function.type_params.as_deref(), &name, line, |walk| {
             walk.annotations(function);
-            walk.enter(Node::new(Block::Function, name.clone(), line), |walk| {
+            let mut node = Node::new(Block::Function, name.clone(), line);
+            node.asynchronous = function.is_async;
+            walk.enter(node, |walk| {
                 walk.parameters(&function.parameters);
                 walk.visit_body(&function.body);
+                walk.returns_from_a_generator();
             });
         });
     }
 
     fn class(&mut self, class: &StmtClassDef) {
+        let at = self.definition(&class.decorator_list, class.start());
+        self.mark(class.name.id.as_str(), at, |u| u.assigned = true);
         for decorator in &class.decorator_list {
             self.visit_expr(&decorator.expression);
         }
-        self.mark(class.name.id.as_str(), |u| u.assigned = true);
         let line = self.line(class.name.start());
         let name = class.name.id.to_string();
         let outer = self.private.replace(name.clone());
@@ -626,6 +779,7 @@ impl Walk {
     }
 
     fn lambda(&mut self, lambda: &ExprLambda) {
+        self.not_in_a_class_scope("lambda", lambda.start());
         if let Some(parameters) = &lambda.parameters {
             for parameter in parameters.iter_non_variadic_params() {
                 if let Some(default) = parameter.default.as_deref() {
@@ -646,20 +800,21 @@ impl Walk {
         });
     }
 
-    /// A comprehension (`kind`: `listcomp`, `setcomp`, `dictcomp`, `genexpr`): its first iterable
-    /// is read in the scope around it, the rest in a scope of its own.
+    /// A comprehension (`kind`: `listcomp`, `setcomp`, `dictcomp`, `genexpr`) at `at`: its first
+    /// iterable is read in the scope around it, the rest in a scope of its own, its `elements` last.
     fn comprehension(
         &mut self,
         kind: &str,
-        start: TextSize,
+        at: TextSize,
         generators: &[Comprehension],
         elements: &[&Expr],
     ) {
+        self.not_in_a_class_scope("comprehension", at);
         // A comprehension has at least one clause.
-        generators
-            .first()
-            .into_iter()
-            .for_each(|first| self.visit_expr(&first.iter));
+        let Some(first) = generators.first() else {
+            return;
+        };
+        self.goes_through(&first.iter);
         let name = match self.version {
             PyVersion::Py312 | PyVersion::Py313 | PyVersion::Py314 => kind.to_owned(),
             PyVersion::Py315 => format!("<{kind}>"),
@@ -670,54 +825,72 @@ impl Walk {
         } else {
             Block::Comprehension
         };
-        let mut node = Node::new(block, name, self.line(start));
+        let mut node = Node::new(block, name, self.line(at));
         node.generator = generator;
+        let mut awaits = false;
         self.enter(node, |walk| {
-            for (at, clause) in generators.iter().enumerate() {
+            for (place, clause) in generators.iter().enumerate() {
+                walk.current.in_target = true;
                 walk.visit_expr(&clause.target);
-                if at > 0 {
-                    walk.visit_expr(&clause.iter);
+                walk.current.in_target = false;
+                if place > 0 {
+                    walk.goes_through(&clause.iter);
                 }
                 for condition in &clause.ifs {
                     walk.visit_expr(condition);
                 }
+                walk.current.awaits |= clause.is_async;
             }
             for element in elements {
-                walk.visit_expr(element);
+                walk.visit_expr(what_it_unpacks(element));
             }
+            awaits = walk.current.awaits;
         });
+        if awaits && !generator {
+            self.asynchronous_comprehension(at);
+        }
+    }
+
+    /// What a clause of a comprehension goes through.
+    fn goes_through(&mut self, iter: &Expr) {
+        let was = std::mem::replace(&mut self.current.in_iterable, true);
+        self.visit_expr(iter);
+        self.current.in_iterable = was;
     }
 
     /// The target of `:=` in a comprehension binds in the scope around the comprehensions
-    /// (`symtable_extend_namedexpr_scope`): a function's local, or a module's global.
-    fn named_target(&mut self, id: &str) {
-        let id = self.mangle(id);
-        let id = id.as_str();
-        let in_comprehension = self.current.comprehension();
-        let target = self
-            .outer
-            .iter_mut()
-            .rev()
-            .find(|scope| !scope.comprehension())
-            .filter(|_| in_comprehension);
-        match target {
-            Some(scope) if scope.block == Block::Function => {
-                scope.mark(id, |u| u.assigned = true);
-                self.mark(id, |u| {
-                    u.nonlocal = true;
-                    u.assigned = true;
-                });
+    /// (`symtable_extend_namedexpr_scope`): a function's name, or a module's global.
+    fn named_target(&mut self, name: &str, at: TextSize) {
+        let entered = self.mangle(name);
+        if self.current.iterates(&entered) {
+            return self.rebinds_what_it_iterates(name, at);
+        }
+        for scope in self.outer.iter_mut().rev() {
+            if scope.comprehension() {
+                if scope.iterates(&entered) {
+                    return self.rebinds_what_it_iterates(name, at);
+                }
+                continue;
             }
-            Some(scope) if scope.block == Block::Module => {
-                scope.mark(id, |u| u.declared_global = true);
-                self.mark(id, |u| {
-                    u.declared_global = true;
-                    u.assigned = true;
-                });
-            }
-            // Outside a comprehension; or in one in a class's or a type's scope, which CPython
-            // refuses when it compiles it.
-            _ => self.mark(id, |u| u.assigned = true),
+            let global = match scope.block {
+                Block::Function => {
+                    let used = scope.mark(&entered, |u| u.assigned = true);
+                    used.declared_global
+                }
+                Block::Module => {
+                    scope.mark(&entered, |u| u.declared_global = true);
+                    true
+                }
+                Block::Hidden(Hides::Annotation) | Block::Comprehension => continue,
+                block @ (Block::Class | Block::Hidden(_)) => {
+                    return self.named_in_no_function(block, at);
+                }
+            };
+            self.mark(name, at, |u| {
+                u.declared_global |= global;
+                u.nonlocal |= !global;
+            });
+            return self.current.declarations.push((entered, at));
         }
     }
 
@@ -752,7 +925,7 @@ impl Walk {
                 .or_default()
                 .push(imported);
         }
-        self.mark(bound, |u| u.imported = true);
+        self.mark(bound, at, |u| u.imported = true);
     }
 
     /// `target` assigned `value`: each name it binds is given what stands in its place of a tuple or a list, and else
@@ -843,21 +1016,30 @@ impl Walk {
     /// `from __future__ import annotations`, and from 3.14 only a plain name's.
     fn annotated(&mut self, assign: &StmtAnnAssign) {
         match &*assign.target {
-            Expr::Name(name) if assign.simple || assign.value.is_some() => {
-                self.mark(name.id.as_str(), |u| u.assigned = true);
+            Expr::Name(name) => {
+                let (id, at) = (name.id.as_str(), name.start());
+                if assign.simple {
+                    self.annotated_elsewhere(id, assign.start());
+                    self.mark(id, at, |u| u.annotated = true);
+                }
+                if assign.simple || assign.value.is_some() {
+                    self.mark(id, at, |u| u.assigned = true);
+                } else {
+                    self.debug_by_the_statement(id, assign.start());
+                }
             }
-            Expr::Name(_) => {}
             target => self.visit_expr(target),
         }
         let in_function = self.current.function_like();
         // From 3.14 the annotation of a target that is not a plain name is never compiled.
-        let evaluated =
-            !in_function && !self.future_annotations && (assign.simple || self.reads_annotations());
+        let evaluated = !in_function
+            && !self.futures.annotations
+            && (assign.simple || self.reads_annotations());
         if self.reads_annotations() || !in_function {
-            let in_class = self.current.block == Block::Class && !self.future_annotations;
+            let in_class = self.current.block == Block::Class && !self.futures.annotations;
             self.read_annotations(&[&assign.annotation], in_class, evaluated, true);
-        } else if self.future_annotations {
-            self.quietly(|walk| walk.visit_expr(&assign.annotation));
+        } else if self.futures.annotations {
+            self.as_strings(|walk| walk.visit_expr(&assign.annotation));
         } else {
             // In a function's body from 3.14 an annotation is never evaluated, and its names are
             // in no scope's table; a lambda or a comprehension in it is a scope of the function's
@@ -880,7 +1062,7 @@ fn scope(node: &Node, version: PyVersion) -> Scope {
     let kind = match node.block {
         Block::Module => ScopeKind::Module,
         Block::Class => ScopeKind::Class,
-        Block::Function | Block::Hidden | Block::Comprehension => ScopeKind::Function,
+        Block::Function | Block::Hidden(_) | Block::Comprehension => ScopeKind::Function,
     };
     Scope {
         kind,
@@ -901,6 +1083,12 @@ fn scope(node: &Node, version: PyVersion) -> Scope {
 
 /// The names the compiler makes, which the output leaves out.
 const COMPILER_NAMES: [&str; 2] = ["__class__", "__classdict__"];
+
+/// The names that a class binds for the scopes in it, and for no scope around it.
+fn of_a_class(version: PyVersion) -> impl Iterator<Item = &'static str> {
+    let conditional = (version >= PyVersion::Py314).then_some("__conditional_annotations__");
+    COMPILER_NAMES.into_iter().chain(conditional)
+}
 
 /// The scopes in `node` as the output has them: a hidden scope's and an inlined comprehension's
 /// own children in its place.
@@ -947,27 +1135,55 @@ fn flags(node: &Node, name: &str) -> Vec<&'static str> {
     .collect()
 }
 
-/// `analyze_name`: where `name`, used as `used`, resolves.
+/// `analyze_name`: where `name`, used as `used`, resolves; or what CPython says of a declaration it
+/// cannot mean, `type_params` being the type parameters around it.
 fn analyze_name(
     name: &str,
     used: Use,
     bound: Option<&mut BTreeSet<String>>,
     global: &mut BTreeSet<String>,
+    type_params: &mut BTreeSet<String>,
     class_entry: Option<&BTreeMap<String, Use>>,
-) -> Resolved {
+) -> Result<Resolved, String> {
     if used.declared_global {
+        if used.nonlocal {
+            return Err(format!("name '{name}' is nonlocal and global"));
+        }
         global.insert(name.to_owned());
         if let Some(bound) = bound {
             bound.remove(name);
         }
-        return Resolved::GlobalExplicit;
+        return Ok(Resolved::GlobalExplicit);
     }
     if used.nonlocal {
-        return Resolved::Free;
+        return match bound {
+            None => Err("nonlocal declaration not allowed at module level".to_owned()),
+            Some(bound) if !bound.contains(name) => {
+                Err(format!("no binding for nonlocal '{name}' found"))
+            }
+            Some(_) if type_params.contains(name) => Err(format!(
+                "nonlocal binding not allowed for type parameter '{name}'"
+            )),
+            Some(_) => Ok(Resolved::Free),
+        };
     }
     if used.binds() {
-        return Resolved::Local;
+        if used.type_parameter {
+            type_params.insert(name.to_owned());
+        } else {
+            type_params.remove(name);
+        }
+        return Ok(Resolved::Local);
     }
+    Ok(read_from_around(name, bound.as_deref(), class_entry))
+}
+
+/// Where `name`, which its scope reads and does not bind, resolves.
+fn read_from_around(
+    name: &str,
+    bound: Option<&BTreeSet<String>>,
+    class_entry: Option<&BTreeMap<String, Use>>,
+) -> Resolved {
     // A scope that sees a class's names reads a name the class binds from the class, then the
     // module.
     if let Some(class) = class_entry.and_then(|class| class.get(name)) {
@@ -986,13 +1202,16 @@ fn analyze_name(
 
 /// `analyze_block`: resolves the names of `node` and of the scopes in it, `bound` being the names
 /// the functions around it bind (`None` for the module), `global` those declared global around it,
-/// and `class_entry` the names of the class it sees; returns the names free in it.
+/// `type_params` the type parameters around it, and `class_entry` the names of the class it sees;
+/// returns the names free in it, or the first declaration in it that cannot be meant.
 fn analyze(
     node: &mut Node,
+    version: PyVersion,
     mut bound: Option<BTreeSet<String>>,
     mut global: BTreeSet<String>,
+    mut type_params: BTreeSet<String>,
     class_entry: Option<&BTreeMap<String, Use>>,
-) -> BTreeSet<String> {
+) -> Result<BTreeSet<String>, Refused> {
     let class = node.block == Block::Class;
     let mut local = BTreeSet::new();
     let mut free = BTreeSet::new();
@@ -1002,8 +1221,17 @@ fn analyze(
         new_global.clone_from(&global);
         new_bound.extend(bound.iter().flatten().cloned());
     }
+    let mut refused = Vec::new();
     for (name, used) in &node.uses {
-        let resolved = analyze_name(name, *used, bound.as_mut(), &mut global, class_entry);
+        let (bound, global) = (bound.as_mut(), &mut global);
+        let answer = analyze_name(name, *used, bound, global, &mut type_params, class_entry);
+        let resolved = match answer {
+            Ok(resolved) => resolved,
+            Err(message) => {
+                refused.push(at_its_declaration(node, name, message));
+                continue;
+            }
+        };
         match resolved {
             Resolved::Local => {
                 local.insert(name.clone());
@@ -1015,8 +1243,12 @@ fn analyze(
         }
         node.resolved.insert(name.clone(), resolved);
     }
+    // CPython meets the names in the order the scope does.
+    if let Some((_, first)) = refused.into_iter().min_by_key(|&(at, _)| at) {
+        return Err(first);
+    }
     if class {
-        new_bound.insert("__class__".to_owned());
+        new_bound.extend(of_a_class(version).map(str::to_owned));
     } else {
         if node.function_like() {
             new_bound.extend(local);
@@ -1043,7 +1275,8 @@ fn analyze(
             class_entry
         };
         let inline = child.block == Block::Comprehension && !can_see_class;
-        let mut child_free = analyze(child, Some(new_bound.clone()), new_global.clone(), entry);
+        let (bound, global) = (Some(new_bound.clone()), new_global.clone());
+        let mut child_free = analyze(child, version, bound, global, type_params.clone(), entry)?;
         if inline {
             child.inlined = true;
             inline_comprehension(
@@ -1068,7 +1301,9 @@ fn analyze(
             }
         }
     } else if class {
-        new_free.remove("__class__");
+        for name in of_a_class(version) {
+            new_free.remove(name);
+        }
     }
     // A free name of a scope inside passes through this one as free unless it has the name, or
     // no function around binds it.
@@ -1081,7 +1316,7 @@ fn analyze(
     }
     node.comp_cells = inlined_cells;
     free.extend(new_free);
-    free
+    Ok(free)
 }
 
 /// `inline_comprehension`: merges an inlined comprehension's names into the scope around it
@@ -1140,7 +1375,7 @@ fn settle_free(comprehension: &Node, name: &str, comprehension_free: &mut BTreeS
     }
 }
 
-impl<'a> Visitor<'a> for Walk {
+impl<'a> Visitor<'a> for Walk<'_> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::FunctionDef(function) => self.function(function),
@@ -1150,17 +1385,33 @@ impl<'a> Visitor<'a> for Walk {
                 }
                 self.annotated(assign);
             }
+            // The targets first, as CPython's table visits them.
             Stmt::Assign(assign) => {
                 for target in &assign.targets {
                     self.assign(target, Some(&assign.value));
                 }
-                visitor::walk_stmt(self, stmt);
+                for target in &assign.targets {
+                    self.visit_expr(target);
+                }
+                self.visit_expr(&assign.value);
             }
             Stmt::For(each) => {
+                if each.is_async {
+                    self.async_outside("async for", each.start());
+                }
                 self.assign(&each.target, None);
-                visitor::walk_stmt(self, stmt);
+                self.visit_expr(&each.target);
+                self.visit_expr(&each.iter);
+                self.repeats(&each.body, &each.orelse);
+            }
+            Stmt::While(stmt) => {
+                self.visit_expr(&stmt.test);
+                self.repeats(&stmt.body, &stmt.orelse);
             }
             Stmt::With(with) => {
+                if with.is_async {
+                    self.async_outside("async with", with.start());
+                }
                 for item in &with.items {
                     item.optional_vars
                         .iter()
@@ -1173,10 +1424,35 @@ impl<'a> Visitor<'a> for Walk {
                 if let Expr::Name(name) = &*assign.target {
                     self.give(name.id.as_str(), Assigned::Value);
                 }
+                match &*assign.target {
+                    // CPython names no `x.__debug__ += 1` before 3.14.
+                    Expr::Attribute(target) if self.since_3_14() == Stage::Code => {
+                        self.visit_expr(&target.value);
+                    }
+                    target => self.visit_expr(target),
+                }
+                self.visit_expr(&assign.value);
+            }
+            Stmt::Return(stmt) => {
+                self.returned(stmt.value.is_some(), stmt.start());
+                stmt.value.iter().for_each(|value| self.visit_expr(value));
+            }
+            Stmt::Break(stmt) => self.leaves_a_loop("'break' outside loop", stmt.start()),
+            Stmt::Continue(stmt) => {
+                self.leaves_a_loop("'continue' not properly in loop", stmt.start());
+            }
+            Stmt::Match(stmt_match) => {
+                let cases = &stmt_match.cases;
+                let before_the_last = cases.iter().take(cases.len().saturating_sub(1));
+                let taken = before_the_last.filter(|case| case.guard.is_none());
+                self.patterns_after_one_that_takes_all(taken.map(|case| &case.pattern));
                 visitor::walk_stmt(self, stmt);
             }
             Stmt::ClassDef(class) => self.class(class),
             Stmt::Import(import) => {
+                if import.is_lazy {
+                    self.lazy_import("import", false, import.start());
+                }
                 for alias in &import.names {
                     let dotted = alias.name.id.as_str();
                     let (bound, origin) = match &alias.asname {
@@ -1186,13 +1462,19 @@ impl<'a> Visitor<'a> for Walk {
                             (first, first)
                         }
                     };
+                    self.debug_by_the_statement(bound, import.start());
                     self.import(bound, Some(origin.to_owned()), alias.start());
                 }
             }
             Stmt::ImportFrom(from) => {
+                if from.is_lazy {
+                    let star = from.names.iter().any(|alias| &alias.name == "*");
+                    self.lazy_import("from ... import", star, from.start());
+                }
                 for alias in &from.names {
                     let bound = alias.asname.as_ref().unwrap_or(&alias.name).id.as_str();
                     if bound == "*" {
+                        self.star_import(alias.start());
                         self.current.star |= self.current.block == Block::Module;
                         continue;
                     }
@@ -1200,43 +1482,62 @@ impl<'a> Visitor<'a> for Walk {
                         (Some(module), 0) => Some(format!("{}.{}", module.id, alias.name.id)),
                         _ => None,
                     };
+                    self.debug_by_the_statement(bound, from.start());
                     self.import(bound, origin, alias.start());
                 }
+                self.late_future(from);
             }
             // Its name binds here; its value is read in the compiler's own scope for the alias
             // (inside its type-parameter scope when it is generic), hidden, whose free names pass
             // through the scopes around it.
             Stmt::TypeAlias(alias) => {
+                if let Expr::Name(name) = &*alias.name {
+                    self.debug_by_the_statement(name.id.as_str(), alias.start());
+                }
                 self.visit_expr(&alias.name);
                 let in_class = self.current.block == Block::Class;
                 self.generic(alias.type_params.as_deref(), "alias", 0, |walk| {
-                    walk.hidden("alias", in_class, |walk| walk.visit_expr(&alias.value));
+                    walk.hidden("alias", Hides::TypeAlias, in_class, |walk| {
+                        walk.visit_expr(&alias.value);
+                    });
                 });
             }
             // A name declared global in any scope is entered in the module's table as declared
             // global too, as CPython enters it.
             Stmt::Global(global) => {
                 for name in &global.names {
-                    self.mark(name.id.as_str(), |u| u.declared_global = true);
-                    let name = self.mangle(name.id.as_str());
-                    self.globals.insert(name);
+                    let name = name.id.as_str();
+                    self.declared_late("global", name, global.start());
+                    self.mark(name, global.start(), |u| u.declared_global = true);
+                    self.globals.insert(self.mangle(name));
                 }
             }
             Stmt::Nonlocal(nonlocal) => {
                 for name in &nonlocal.names {
-                    self.mark(name.id.as_str(), |u| u.nonlocal = true);
+                    let name = name.id.as_str();
+                    self.declared_late("nonlocal", name, nonlocal.start());
+                    self.mark(name, nonlocal.start(), |u| u.nonlocal = true);
                 }
             }
             // CPython 3.12's table visits a `try` as its body, its `else`, its handlers, its
             // `finally` (3.13 on: the handlers before the `else`, as the tree has them), and the
             // scopes defined in them come in that order.
-            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {
+            Stmt::Try(stmt) => {
+                self.bare_except_before(&stmt.handlers);
+                let was = std::mem::replace(&mut self.current.in_try, true);
+                let else_first = self.version == PyVersion::Py312;
                 self.visit_body(&stmt.body);
-                self.visit_body(&stmt.orelse);
+                if else_first {
+                    self.visit_body(&stmt.orelse);
+                }
                 for handler in &stmt.handlers {
                     self.visit_except_handler(handler);
                 }
+                if !else_first {
+                    self.visit_body(&stmt.orelse);
+                }
                 self.visit_body(&stmt.finalbody);
+                self.current.in_try = was;
             }
             _ => visitor::walk_stmt(self, stmt),
         }
@@ -1256,22 +1557,76 @@ impl<'a> Visitor<'a> for Walk {
                     return;
                 }
                 // Stored or deleted binds; `Invalid` is only in a tree with errors, never read here.
-                if std::mem::take(&mut self.walrus) {
-                    self.named_target(id);
-                } else if name.ctx == ExprContext::Load {
-                    self.mark(id, |u| u.referenced = true);
-                } else {
-                    self.mark(id, |u| u.assigned = true);
+                match name.ctx {
+                    ExprContext::Load => self.mark(id, name.start(), |u| u.referenced = true),
+                    context => {
+                        if context == ExprContext::Del {
+                            self.shadows_debug(id, true, name.start());
+                        }
+                        self.mark(id, name.start(), |u| u.assigned = true);
+                    }
                 }
             }
             Expr::Named(named) => {
+                self.not_in_a_hidden_scope("named expression", named.start());
+                self.named_in_an_iterable(named.start());
                 self.assign(&named.target, Some(&named.value));
+                if let Expr::Name(target) = &*named.target
+                    && self.current.comprehension()
+                {
+                    self.named_target(target.id.as_str(), target.start());
+                }
                 // The value first, as CPython's table visits it.
                 self.visit_expr(&named.value);
-                self.walrus = true;
                 self.visit_expr(&named.target);
-                self.walrus = false;
             }
+            Expr::Yield(ExprYield { value, .. }) => {
+                self.not_in_a_hidden_scope("yield expression", expr.start());
+                self.yielded("yield", expr.start());
+                value.iter().for_each(|value| self.visit_expr(value));
+                self.current.yields = true;
+                self.yield_in_a_comprehension(expr.start());
+            }
+            Expr::YieldFrom(from) => {
+                self.not_in_a_hidden_scope("yield expression", expr.start());
+                self.yielded("yield from", expr.start());
+                self.visit_expr(&from.value);
+                self.current.yields = true;
+                self.yield_in_a_comprehension(expr.start());
+            }
+            Expr::Await(awaited) => {
+                self.not_in_a_hidden_scope("await expression", expr.start());
+                self.await_outside(expr.start());
+                self.visit_expr(&awaited.value);
+                self.current.awaits = true;
+            }
+            Expr::Attribute(attribute) => {
+                let deleted = attribute.ctx == ExprContext::Del;
+                // Before 3.14 CPython named no attribute deleted.
+                if attribute.ctx == ExprContext::Store
+                    || deleted && self.since_3_14() == Stage::Table
+                {
+                    self.shadows_debug(attribute.attr.id.as_str(), deleted, expr.start());
+                }
+                self.visit_expr(&attribute.value);
+            }
+            // The keys first, as CPython's table visits them.
+            Expr::Dict(dict) => {
+                let keys = dict.items.iter().filter_map(|item| item.key.as_ref());
+                keys.chain(dict.items.iter().map(|item| &item.value))
+                    .for_each(|expr| self.visit_expr(expr));
+            }
+            Expr::Starred(starred) => {
+                self.starred_alone(starred.ctx, expr.start());
+                self.visit_expr(&starred.value);
+            }
+            Expr::Tuple(ExprTuple { elts, ctx, .. }) | Expr::List(ExprList { elts, ctx, .. }) => {
+                if *ctx == ExprContext::Store {
+                    self.starred_targets(elts, expr.start());
+                }
+                self.unpacked(elts);
+            }
+            Expr::Set(set) => self.unpacked(&set.elts),
             Expr::Call(call) => {
                 self.current.calls.push(call.start());
                 // A generator expression that is a call's only argument, with no parentheses of its
@@ -1284,16 +1639,6 @@ impl<'a> Visitor<'a> for Walk {
                             .insert((generator.start(), generator.end()), call.arguments.start());
                     }
                 }
-                visitor::walk_expr(self, expr);
-            }
-            // In what no table holds, a lambda or a comprehension has no scope either.
-            Expr::Lambda(_)
-            | Expr::Generator(_)
-            | Expr::ListComp(_)
-            | Expr::SetComp(_)
-            | Expr::DictComp(_)
-                if self.no_scopes =>
-            {
                 visitor::walk_expr(self, expr);
             }
             Expr::Lambda(lambda) => self.lambda(lambda),
@@ -1315,19 +1660,42 @@ impl<'a> Visitor<'a> for Walk {
             }
             Expr::DictComp(comp) => {
                 // A key is absent for an unpacking (`{**d for d in ds}`, Python 3.15).
-                let elements: Vec<&Expr> = comp
-                    .key
-                    .as_deref()
-                    .into_iter()
-                    .chain([&*comp.value])
-                    .collect();
+                // The value before the key, as CPython's table visits them.
+                let value: &Expr = &comp.value;
+                let elements: Vec<&Expr> = [value].into_iter().chain(comp.key.as_deref()).collect();
                 self.comprehension("dictcomp", expr.start(), &comp.generators, &elements);
             }
             _ => visitor::walk_expr(self, expr),
         }
     }
 
+    /// The arguments of a call or a class: a `*x` among them is unpacked.
+    fn visit_arguments(&mut self, arguments: &'a Arguments) {
+        self.keyword_twice(arguments);
+        self.unpacked(&arguments.args);
+        for keyword in &*arguments.keywords {
+            if let Some(name) = &keyword.arg {
+                self.shadows_debug(name.id.as_str(), false, keyword.start());
+            }
+        }
+        for keyword in &*arguments.keywords {
+            self.visit_expr(&keyword.value);
+        }
+    }
+
     fn visit_pattern(&mut self, pattern: &'a Pattern) {
+        match pattern {
+            Pattern::MatchOr(PatternMatchOr { patterns, .. }) => {
+                let before_the_last = patterns.iter().take(patterns.len().saturating_sub(1));
+                self.patterns_after_one_that_takes_all(before_the_last);
+            }
+            Pattern::MatchSequence(PatternMatchSequence { patterns, .. }) => {
+                self.starred_patterns(patterns, pattern.start());
+            }
+            Pattern::MatchClass(class) => self.keyword_patterns(&class.arguments.keywords),
+            _ => {}
+        }
+        visitor::walk_pattern(self, pattern);
         let bound = match pattern {
             Pattern::MatchAs(alias) => alias.name.as_ref(),
             Pattern::MatchStar(star) => star.name.as_ref(),
@@ -1335,17 +1703,17 @@ impl<'a> Visitor<'a> for Walk {
             _ => None,
         };
         if let Some(name) = bound {
-            self.mark(name.id.as_str(), |u| u.assigned = true);
+            self.mark(name.id.as_str(), pattern.start(), |u| u.assigned = true);
             self.give(name.id.as_str(), Assigned::Other);
         }
-        visitor::walk_pattern(self, pattern);
     }
 
     fn visit_except_handler(&mut self, handler: &'a ExceptHandler) {
         let ExceptHandler::ExceptHandler(clause) = handler;
+        clause.type_.iter().for_each(|type_| self.visit_expr(type_));
         if let Some(name) = &clause.name {
-            self.mark(name.id.as_str(), |u| u.assigned = true);
+            self.mark(name.id.as_str(), clause.start(), |u| u.assigned = true);
         }
-        visitor::walk_except_handler(self, handler);
+        self.visit_body(&clause.body);
     }
 }

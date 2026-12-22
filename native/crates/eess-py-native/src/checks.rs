@@ -12,7 +12,7 @@ use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{Token, TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Expr, ModModule, Pattern, Stmt, StmtAnnAssign, StmtTry, TypeParam, TypeParams,
+    Expr, ModModule, Pattern, Stmt, StmtAnnAssign, StmtImportFrom, StmtTry, TypeParam, TypeParams,
 };
 use ruff_text_size::{Ranged, TextSize};
 
@@ -28,6 +28,14 @@ pub(crate) struct Refused {
 pub(crate) const INVALID_SYNTAX: &str = "invalid syntax";
 const NOT_TO_ANNOTATE: &str = "illegal target for annotation";
 const TRY_WITHOUT_EXCEPT: &str = "expected 'except' or 'finally' block";
+
+const LAZY_FUTURE: &str = "lazy from __future__ import is not allowed";
+
+/// Whether `version` reads `from` as `from __future__ import …`, as 3.12 does `from .__future__ …` too.
+pub(crate) fn of_future(from: &StmtImportFrom, version: PyVersion) -> bool {
+    let named = from.module.as_ref().is_some_and(|m| m.id == "__future__");
+    named && (from.level == 0 || version == PyVersion::Py312)
+}
 
 /// What CPython says of a source that its grammar does not take on at `offset`.
 fn invalid_syntax(offset: TextSize) -> Refused {
@@ -207,6 +215,11 @@ struct Checks<'t> {
 impl Checks<'_> {
     fn found(&mut self, refused: Option<Refused>) {
         keep_the_first(&mut self.first, refused);
+    }
+
+    /// `lazy from __future__ import …`; before 3.15 no import is lazy.
+    fn lazy_future(&self, from: &StmtImportFrom) -> bool {
+        from.is_lazy && self.version >= PyVersion::Py315 && of_future(from, self.version)
     }
 
     /// A `try` with an `else` and no `except` (`try: … else: … finally: …`): CPython asks for an
@@ -389,6 +402,10 @@ impl<'a> StatementVisitor<'a> for Checks<'_> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::Try(stmt) => self.try_else_without_except(stmt),
+            Stmt::ImportFrom(from) if self.lazy_future(from) => self.found(Some(Refused {
+                message: LAZY_FUTURE.into(),
+                offset: from.start(),
+            })),
             Stmt::AnnAssign(stmt) => self.annotated(stmt),
             Stmt::FunctionDef(_) | Stmt::ClassDef(_) | Stmt::TypeAlias(_) => {
                 self.type_parameter_default(stmt);

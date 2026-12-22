@@ -1,6 +1,4 @@
 {
  "about": "The facts cases eess-py-native answers otherwise than CPython, each with its cause (tests/facts_cases.rs). Each is an open gap of a later task.",
- "cases": {
-  "scope-class-visible-comprehension.py · 3.12": "bug 0694 (plan 0686, task 7, part (c)): CPython 3.12 refuses a comprehension in a class's annotation scope when it compiles the module, which `ast.parse` accepts; eess-py-native reads it as valid until it answers the compiler's errors"
- }
+ "cases": {}
 }

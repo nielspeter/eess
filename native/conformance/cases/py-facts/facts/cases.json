@@ -148146,6 +148146,8633 @@
    }
   },
   {
+   "file": "scope-order.py",
+   "bytes": 1850,
+   "sha256": "585583ec31562682dc84691ff601d60307dbcc563ab53f20ba6f5101d1952c57",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "named",
+       "qualname": "named",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 4,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "name",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [
+        "named(lambda decorator: decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 23,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 23,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": "lambda of_a: of_a",
+         "default": true
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": "lambda of_args: of_args",
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "kwonly",
+         "annotation": "lambda of_b: of_b",
+         "default": true
+        },
+        {
+         "name": "kwargs",
+         "kind": "kwarg",
+         "annotation": "lambda of_kwargs: of_kwargs",
+         "default": false
+        }
+       ],
+       "returns": "lambda returned: returned"
+      },
+      {
+       "line": 34,
+       "name": "Class",
+       "qualname": "Class",
+       "in_class": false,
+       "decorators": [
+        "named(lambda class_decorator: class_decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 33,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 33,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "named(lambda base: base)",
+        "metaclass=lambda meta: meta"
+       ],
+       "base_names": [
+        null
+       ]
+      },
+      {
+       "line": 38,
+       "name": "body",
+       "qualname": "body",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 38,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 8,
+       "col": 0,
+       "name": "table",
+       "qualname": "table",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 4,
+       "name": "attribute",
+       "qualname": "Class.attribute",
+       "annotation": "lambda annotation: annotation",
+       "has_value": true,
+       "in_class": true,
+       "class": 2,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 13,
+       "col": 38,
+       "callee": "lambda gone_through: gone_through",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 5,
+       "callee": "lambda context: context",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 40,
+       "callee": "lambda unpacked: unpacked",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 2,
+       "callee": "lambda in_a_list: in_a_list",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "lambda caught: caught",
+       "parts": null,
+       "text": null,
+       "scope": "top/body",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 25,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/named/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 24,
+       "name": "key_1",
+       "parts": [
+        "key_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 49,
+       "name": "value_1",
+       "parts": [
+        "value_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 74,
+       "name": "key_2",
+       "parts": [
+        "key_2"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 83,
+       "name": "value_2",
+       "parts": [
+        "value_2"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 8,
+       "col": 106,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 22,
+       "name": "key",
+       "parts": [
+        "key"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 65,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 21,
+       "name": "index",
+       "parts": [
+        "index"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 49,
+       "name": "assigned",
+       "parts": [
+        "assigned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "first",
+       "parts": [
+        "first"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 31,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 53,
+       "name": "second",
+       "parts": [
+        "second"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 65,
+       "name": "third",
+       "parts": [
+        "third"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 84,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "added_to",
+       "parts": [
+        "added_to"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 53,
+       "name": "added",
+       "parts": [
+        "added"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 13,
+       "col": 26,
+       "name": "target",
+       "parts": [
+        "target"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 60,
+       "name": "gone_through",
+       "parts": [
+        "gone_through"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 14,
+       "col": 18,
+       "name": "body",
+       "parts": [
+        "body"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 22,
+       "name": "context",
+       "parts": [
+        "context"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 59,
+       "name": "entered",
+       "parts": [
+        "entered"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 17,
+       "col": 26,
+       "name": "inside",
+       "parts": [
+        "inside"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 26,
+       "name": "positional",
+       "parts": [
+        "positional"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 58,
+       "name": "unpacked",
+       "parts": [
+        "unpacked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 92,
+       "name": "keyword",
+       "parts": [
+        "keyword"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 16,
+       "name": "chosen",
+       "parts": [
+        "chosen"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 42,
+       "name": "asked",
+       "parts": [
+        "asked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 69,
+       "name": "other",
+       "parts": [
+        "other"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 21,
+       "name": "in_a_list",
+       "parts": [
+        "in_a_list"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 50,
+       "name": "after",
+       "parts": [
+        "after"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 25,
+       "name": "decorator",
+       "parts": [
+        "decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 25,
+       "col": 21,
+       "name": "of_a",
+       "parts": [
+        "of_a"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 25,
+       "col": 46,
+       "name": "default",
+       "parts": [
+        "default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 28,
+       "name": "of_args",
+       "parts": [
+        "of_args"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 27,
+       "col": 21,
+       "name": "of_b",
+       "parts": [
+        "of_b"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 54,
+       "name": "keyword_default",
+       "parts": [
+        "keyword_default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 33,
+       "name": "of_kwargs",
+       "parts": [
+        "of_kwargs"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 29,
+       "col": 23,
+       "name": "returned",
+       "parts": [
+        "returned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/function",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 31,
+       "name": "class_decorator",
+       "parts": [
+        "class_decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 31,
+       "name": "base",
+       "parts": [
+        "base"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 62,
+       "name": "meta",
+       "parts": [
+        "meta"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 35,
+       "name": "annotation",
+       "parts": [
+        "annotation"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 74,
+       "name": "attribute_value",
+       "parts": [
+        "attribute_value"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 23,
+       "name": "tried",
+       "parts": [
+        "tried"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 41,
+       "col": 27,
+       "name": "caught",
+       "parts": [
+        "caught"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 42,
+       "col": 25,
+       "name": "handled",
+       "parts": [
+        "handled"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 44,
+       "col": 27,
+       "name": "otherwise",
+       "parts": [
+        "otherwise"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 46,
+       "col": 25,
+       "name": "at_last",
+       "parts": [
+        "at_last"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 47,
+       "col": 10,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top/body",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 39,
+       "name": "guard",
+       "parts": [
+        "guard"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 49,
+       "col": 29,
+       "name": "matched",
+       "parts": [
+        "matched"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "handlers": [
+      {
+       "line": 41,
+       "col": 4,
+       "type": "(lambda caught: caught)()",
+       "name": null,
+       "star": false,
+       "catches": [
+        null
+       ],
+       "body": null,
+       "within": "body",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
+     "all": [],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [],
+     "values": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Class",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "body",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "element",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "function",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "given",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "named",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "table",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "third",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "value_2",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "named",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "name",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_2",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "value_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "index",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "assigned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "second",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added_to",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "target",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "gone_through",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "body",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "context",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "entered",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "inside",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "positional",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "unpacked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "keyword",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "asked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "chosen",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "other",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "in_a_list",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "after",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "keyword_default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "of_a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 26,
+        "symbols": [
+         {
+          "name": "of_args",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "of_kwargs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "of_b",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "returned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "function",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "args",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "kwargs",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 33,
+        "symbols": [
+         {
+          "name": "class_decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "base",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "meta",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Class",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "attribute",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "annotation",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "attribute_value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "body",
+        "line": 38,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "table",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 40,
+          "symbols": [
+           {
+            "name": "tried",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 44,
+          "symbols": [
+           {
+            "name": "otherwise",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 41,
+          "symbols": [
+           {
+            "name": "caught",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "handled",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 46,
+          "symbols": [
+           {
+            "name": "at_last",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 48,
+          "symbols": [
+           {
+            "name": "guard",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 49,
+          "symbols": [
+           {
+            "name": "matched",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "named",
+       "qualname": "named",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 4,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "name",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [
+        "named(lambda decorator: decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 23,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 23,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": "lambda of_a: of_a",
+         "default": true
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": "lambda of_args: of_args",
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "kwonly",
+         "annotation": "lambda of_b: of_b",
+         "default": true
+        },
+        {
+         "name": "kwargs",
+         "kind": "kwarg",
+         "annotation": "lambda of_kwargs: of_kwargs",
+         "default": false
+        }
+       ],
+       "returns": "lambda returned: returned"
+      },
+      {
+       "line": 34,
+       "name": "Class",
+       "qualname": "Class",
+       "in_class": false,
+       "decorators": [
+        "named(lambda class_decorator: class_decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 33,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 33,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "named(lambda base: base)",
+        "metaclass=lambda meta: meta"
+       ],
+       "base_names": [
+        null
+       ]
+      },
+      {
+       "line": 38,
+       "name": "body",
+       "qualname": "body",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 38,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 8,
+       "col": 0,
+       "name": "table",
+       "qualname": "table",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 4,
+       "name": "attribute",
+       "qualname": "Class.attribute",
+       "annotation": "lambda annotation: annotation",
+       "has_value": true,
+       "in_class": true,
+       "class": 2,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 13,
+       "col": 38,
+       "callee": "lambda gone_through: gone_through",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 5,
+       "callee": "lambda context: context",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 40,
+       "callee": "lambda unpacked: unpacked",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 2,
+       "callee": "lambda in_a_list: in_a_list",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "lambda caught: caught",
+       "parts": null,
+       "text": null,
+       "scope": "top/body",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 25,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/named/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 24,
+       "name": "key_1",
+       "parts": [
+        "key_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 49,
+       "name": "value_1",
+       "parts": [
+        "value_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 74,
+       "name": "key_2",
+       "parts": [
+        "key_2"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 83,
+       "name": "value_2",
+       "parts": [
+        "value_2"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 8,
+       "col": 106,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 22,
+       "name": "key",
+       "parts": [
+        "key"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 65,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 21,
+       "name": "index",
+       "parts": [
+        "index"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 49,
+       "name": "assigned",
+       "parts": [
+        "assigned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "first",
+       "parts": [
+        "first"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 31,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 53,
+       "name": "second",
+       "parts": [
+        "second"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 65,
+       "name": "third",
+       "parts": [
+        "third"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 84,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "added_to",
+       "parts": [
+        "added_to"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 53,
+       "name": "added",
+       "parts": [
+        "added"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 13,
+       "col": 26,
+       "name": "target",
+       "parts": [
+        "target"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 60,
+       "name": "gone_through",
+       "parts": [
+        "gone_through"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 14,
+       "col": 18,
+       "name": "body",
+       "parts": [
+        "body"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 22,
+       "name": "context",
+       "parts": [
+        "context"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 59,
+       "name": "entered",
+       "parts": [
+        "entered"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 17,
+       "col": 26,
+       "name": "inside",
+       "parts": [
+        "inside"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 26,
+       "name": "positional",
+       "parts": [
+        "positional"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 58,
+       "name": "unpacked",
+       "parts": [
+        "unpacked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 92,
+       "name": "keyword",
+       "parts": [
+        "keyword"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 16,
+       "name": "chosen",
+       "parts": [
+        "chosen"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 42,
+       "name": "asked",
+       "parts": [
+        "asked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 69,
+       "name": "other",
+       "parts": [
+        "other"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 21,
+       "name": "in_a_list",
+       "parts": [
+        "in_a_list"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 50,
+       "name": "after",
+       "parts": [
+        "after"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 25,
+       "name": "decorator",
+       "parts": [
+        "decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 25,
+       "col": 21,
+       "name": "of_a",
+       "parts": [
+        "of_a"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 25,
+       "col": 46,
+       "name": "default",
+       "parts": [
+        "default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 28,
+       "name": "of_args",
+       "parts": [
+        "of_args"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 27,
+       "col": 21,
+       "name": "of_b",
+       "parts": [
+        "of_b"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 54,
+       "name": "keyword_default",
+       "parts": [
+        "keyword_default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 33,
+       "name": "of_kwargs",
+       "parts": [
+        "of_kwargs"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 29,
+       "col": 23,
+       "name": "returned",
+       "parts": [
+        "returned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/function",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 31,
+       "name": "class_decorator",
+       "parts": [
+        "class_decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 31,
+       "name": "base",
+       "parts": [
+        "base"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 62,
+       "name": "meta",
+       "parts": [
+        "meta"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 35,
+       "name": "annotation",
+       "parts": [
+        "annotation"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 74,
+       "name": "attribute_value",
+       "parts": [
+        "attribute_value"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 23,
+       "name": "tried",
+       "parts": [
+        "tried"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 41,
+       "col": 27,
+       "name": "caught",
+       "parts": [
+        "caught"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 42,
+       "col": 25,
+       "name": "handled",
+       "parts": [
+        "handled"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 44,
+       "col": 27,
+       "name": "otherwise",
+       "parts": [
+        "otherwise"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 46,
+       "col": 25,
+       "name": "at_last",
+       "parts": [
+        "at_last"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 47,
+       "col": 10,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top/body",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 39,
+       "name": "guard",
+       "parts": [
+        "guard"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 49,
+       "col": 29,
+       "name": "matched",
+       "parts": [
+        "matched"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "handlers": [
+      {
+       "line": 41,
+       "col": 4,
+       "type": "(lambda caught: caught)()",
+       "name": null,
+       "star": false,
+       "catches": [
+        null
+       ],
+       "body": null,
+       "within": "body",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
+     "all": [],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [],
+     "values": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Class",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "body",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "element",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "function",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "given",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "named",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "table",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "third",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "value_2",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "named",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "name",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_2",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "value_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "index",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "assigned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "second",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added_to",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "target",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "gone_through",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "body",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "context",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "entered",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "inside",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "positional",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "unpacked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "keyword",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "asked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "chosen",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "other",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "in_a_list",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "after",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "keyword_default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "of_a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 26,
+        "symbols": [
+         {
+          "name": "of_args",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "of_kwargs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "of_b",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "returned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "function",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "args",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "kwargs",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 33,
+        "symbols": [
+         {
+          "name": "class_decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "base",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "meta",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Class",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "attribute",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "annotation",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "attribute_value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "body",
+        "line": 38,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "table",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 40,
+          "symbols": [
+           {
+            "name": "tried",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 41,
+          "symbols": [
+           {
+            "name": "caught",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "handled",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 44,
+          "symbols": [
+           {
+            "name": "otherwise",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 46,
+          "symbols": [
+           {
+            "name": "at_last",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 48,
+          "symbols": [
+           {
+            "name": "guard",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 49,
+          "symbols": [
+           {
+            "name": "matched",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "named",
+       "qualname": "named",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 4,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "name",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [
+        "named(lambda decorator: decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 23,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 23,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": "lambda of_a: of_a",
+         "default": true
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": "lambda of_args: of_args",
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "kwonly",
+         "annotation": "lambda of_b: of_b",
+         "default": true
+        },
+        {
+         "name": "kwargs",
+         "kind": "kwarg",
+         "annotation": "lambda of_kwargs: of_kwargs",
+         "default": false
+        }
+       ],
+       "returns": "lambda returned: returned"
+      },
+      {
+       "line": 34,
+       "name": "Class",
+       "qualname": "Class",
+       "in_class": false,
+       "decorators": [
+        "named(lambda class_decorator: class_decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 33,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 33,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "named(lambda base: base)",
+        "metaclass=lambda meta: meta"
+       ],
+       "base_names": [
+        null
+       ]
+      },
+      {
+       "line": 38,
+       "name": "body",
+       "qualname": "body",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 38,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 8,
+       "col": 0,
+       "name": "table",
+       "qualname": "table",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 4,
+       "name": "attribute",
+       "qualname": "Class.attribute",
+       "annotation": "lambda annotation: annotation",
+       "has_value": true,
+       "in_class": true,
+       "class": 2,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 13,
+       "col": 38,
+       "callee": "lambda gone_through: gone_through",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 5,
+       "callee": "lambda context: context",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 40,
+       "callee": "lambda unpacked: unpacked",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 2,
+       "callee": "lambda in_a_list: in_a_list",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "lambda caught: caught",
+       "parts": null,
+       "text": null,
+       "scope": "top/body",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 25,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/named/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 24,
+       "name": "key_1",
+       "parts": [
+        "key_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 49,
+       "name": "value_1",
+       "parts": [
+        "value_1"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 74,
+       "name": "key_2",
+       "parts": [
+        "key_2"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 83,
+       "name": "value_2",
+       "parts": [
+        "value_2"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 8,
+       "col": 106,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 22,
+       "name": "key",
+       "parts": [
+        "key"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 65,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 21,
+       "name": "index",
+       "parts": [
+        "index"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 49,
+       "name": "assigned",
+       "parts": [
+        "assigned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "first",
+       "parts": [
+        "first"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 31,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 53,
+       "name": "second",
+       "parts": [
+        "second"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 65,
+       "name": "third",
+       "parts": [
+        "third"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 84,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "added_to",
+       "parts": [
+        "added_to"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 53,
+       "name": "added",
+       "parts": [
+        "added"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 13,
+       "col": 26,
+       "name": "target",
+       "parts": [
+        "target"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 60,
+       "name": "gone_through",
+       "parts": [
+        "gone_through"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 14,
+       "col": 18,
+       "name": "body",
+       "parts": [
+        "body"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 22,
+       "name": "context",
+       "parts": [
+        "context"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 59,
+       "name": "entered",
+       "parts": [
+        "entered"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 17,
+       "col": 26,
+       "name": "inside",
+       "parts": [
+        "inside"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 26,
+       "name": "positional",
+       "parts": [
+        "positional"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 58,
+       "name": "unpacked",
+       "parts": [
+        "unpacked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 92,
+       "name": "keyword",
+       "parts": [
+        "keyword"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 16,
+       "name": "chosen",
+       "parts": [
+        "chosen"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 42,
+       "name": "asked",
+       "parts": [
+        "asked"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 69,
+       "name": "other",
+       "parts": [
+        "other"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 21,
+       "name": "in_a_list",
+       "parts": [
+        "in_a_list"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 50,
+       "name": "after",
+       "parts": [
+        "after"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 25,
+       "name": "decorator",
+       "parts": [
+        "decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 25,
+       "col": 21,
+       "name": "of_a",
+       "parts": [
+        "of_a"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 25,
+       "col": 46,
+       "name": "default",
+       "parts": [
+        "default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 28,
+       "name": "of_args",
+       "parts": [
+        "of_args"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 27,
+       "col": 21,
+       "name": "of_b",
+       "parts": [
+        "of_b"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 54,
+       "name": "keyword_default",
+       "parts": [
+        "keyword_default"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 33,
+       "name": "of_kwargs",
+       "parts": [
+        "of_kwargs"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 29,
+       "col": 23,
+       "name": "returned",
+       "parts": [
+        "returned"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/function",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 31,
+       "name": "class_decorator",
+       "parts": [
+        "class_decorator"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 31,
+       "name": "base",
+       "parts": [
+        "base"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 62,
+       "name": "meta",
+       "parts": [
+        "meta"
+       ],
+       "scope": "top/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 35,
+       "name": "annotation",
+       "parts": [
+        "annotation"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 74,
+       "name": "attribute_value",
+       "parts": [
+        "attribute_value"
+       ],
+       "scope": "top/Class/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 23,
+       "name": "tried",
+       "parts": [
+        "tried"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 41,
+       "col": 27,
+       "name": "caught",
+       "parts": [
+        "caught"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 42,
+       "col": 25,
+       "name": "handled",
+       "parts": [
+        "handled"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 44,
+       "col": 27,
+       "name": "otherwise",
+       "parts": [
+        "otherwise"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 46,
+       "col": 25,
+       "name": "at_last",
+       "parts": [
+        "at_last"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 47,
+       "col": 10,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top/body",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 39,
+       "name": "guard",
+       "parts": [
+        "guard"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 49,
+       "col": 29,
+       "name": "matched",
+       "parts": [
+        "matched"
+       ],
+       "scope": "top/body/lambda",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "handlers": [
+      {
+       "line": 41,
+       "col": 4,
+       "type": "(lambda caught: caught)()",
+       "name": null,
+       "star": false,
+       "catches": [
+        null
+       ],
+       "body": null,
+       "within": "body",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
+     "all": [],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [],
+     "values": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Class",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "body",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "element",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "function",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "given",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "named",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "table",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "third",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "value_2",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "named",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "name",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_2",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "value_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "index",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "assigned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "second",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added_to",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "target",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "gone_through",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "body",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "context",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "entered",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "inside",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "positional",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "unpacked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "keyword",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "asked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "chosen",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "other",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "in_a_list",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "after",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "keyword_default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "of_a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 26,
+        "symbols": [
+         {
+          "name": "of_args",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "of_kwargs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "of_b",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "returned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "function",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "args",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "kwargs",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 33,
+        "symbols": [
+         {
+          "name": "class_decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "base",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambda",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "meta",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Class",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "attribute",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "annotation",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "attribute_value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "body",
+        "line": 38,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "table",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 40,
+          "symbols": [
+           {
+            "name": "tried",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 41,
+          "symbols": [
+           {
+            "name": "caught",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "handled",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 44,
+          "symbols": [
+           {
+            "name": "otherwise",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 46,
+          "symbols": [
+           {
+            "name": "at_last",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 48,
+          "symbols": [
+           {
+            "name": "guard",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 49,
+          "symbols": [
+           {
+            "name": "matched",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "named",
+       "qualname": "named",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 4,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "name",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [
+        "named(lambda decorator: decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 23,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 23,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": "lambda of_a: of_a",
+         "default": true
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": "lambda of_args: of_args",
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "kwonly",
+         "annotation": "lambda of_b: of_b",
+         "default": true
+        },
+        {
+         "name": "kwargs",
+         "kind": "kwarg",
+         "annotation": "lambda of_kwargs: of_kwargs",
+         "default": false
+        }
+       ],
+       "returns": "lambda returned: returned"
+      },
+      {
+       "line": 34,
+       "name": "Class",
+       "qualname": "Class",
+       "in_class": false,
+       "decorators": [
+        "named(lambda class_decorator: class_decorator)"
+       ],
+       "decorator_names": [
+        {
+         "line": 33,
+         "col": 1,
+         "parts": [
+          "named"
+         ]
+        }
+       ],
+       "first_line": 33,
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "named(lambda base: base)",
+        "metaclass=lambda meta: meta"
+       ],
+       "base_names": [
+        null
+       ]
+      },
+      {
+       "line": 38,
+       "name": "body",
+       "qualname": "body",
+       "in_class": false,
+       "decorators": [],
+       "decorator_names": [],
+       "first_line": 38,
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 8,
+       "col": 0,
+       "name": "table",
+       "qualname": "table",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false,
+       "class": null,
+       "made_by": null,
+       "annotated": false,
+       "first": true
+      },
+      {
+       "line": 35,
+       "col": 4,
+       "name": "attribute",
+       "qualname": "Class.attribute",
+       "annotation": "lambda annotation: annotation",
+       "has_value": true,
+       "in_class": true,
+       "class": 2,
+       "made_by": null,
+       "annotated": true,
+       "first": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 13,
+       "col": 38,
+       "callee": "lambda gone_through: gone_through",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 5,
+       "callee": "lambda context: context",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 40,
+       "callee": "lambda unpacked: unpacked",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 2,
+       "callee": "lambda in_a_list: in_a_list",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "named",
+       "parts": [
+        "named"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "lambda caught: caught",
+       "parts": null,
+       "text": null,
+       "scope": "top/body",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 25,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/named/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 24,
+       "name": "key_1",
+       "parts": [
+        "key_1"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 49,
+       "name": "value_1",
+       "parts": [
+        "value_1"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 74,
+       "name": "key_2",
+       "parts": [
+        "key_2"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 8,
+       "col": 83,
+       "name": "value_2",
+       "parts": [
+        "value_2"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 8,
+       "col": 106,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 22,
+       "name": "key",
+       "parts": [
+        "key"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "value",
+       "parts": [
+        "value"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 65,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 21,
+       "name": "index",
+       "parts": [
+        "index"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 10,
+       "col": 49,
+       "name": "assigned",
+       "parts": [
+        "assigned"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "first",
+       "parts": [
+        "first"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 31,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 53,
+       "name": "second",
+       "parts": [
+        "second"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 11,
+       "col": 65,
+       "name": "third",
+       "parts": [
+        "third"
+       ],
+       "scope": "top",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 84,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "added_to",
+       "parts": [
+        "added_to"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 12,
+       "col": 53,
+       "name": "added",
+       "parts": [
+        "added"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 4,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 13,
+       "col": 26,
+       "name": "target",
+       "parts": [
+        "target"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 13,
+       "col": 60,
+       "name": "gone_through",
+       "parts": [
+        "gone_through"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 14,
+       "col": 18,
+       "name": "body",
+       "parts": [
+        "body"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 22,
+       "name": "context",
+       "parts": [
+        "context"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 59,
+       "name": "entered",
+       "parts": [
+        "entered"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 17,
+       "col": 26,
+       "name": "inside",
+       "parts": [
+        "inside"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 18,
+       "col": 26,
+       "name": "positional",
+       "parts": [
+        "positional"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 58,
+       "name": "unpacked",
+       "parts": [
+        "unpacked"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 18,
+       "col": 92,
+       "name": "keyword",
+       "parts": [
+        "keyword"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 16,
+       "name": "chosen",
+       "parts": [
+        "chosen"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 42,
+       "name": "asked",
+       "parts": [
+        "asked"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 19,
+       "col": 69,
+       "name": "other",
+       "parts": [
+        "other"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 21,
+       "name": "in_a_list",
+       "parts": [
+        "in_a_list"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 20,
+       "col": 50,
+       "name": "after",
+       "parts": [
+        "after"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 23,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 25,
+       "name": "decorator",
+       "parts": [
+        "decorator"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 25,
+       "col": 21,
+       "name": "of_a",
+       "parts": [
+        "of_a"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 25,
+       "col": 46,
+       "name": "default",
+       "parts": [
+        "default"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 28,
+       "name": "of_args",
+       "parts": [
+        "of_args"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 27,
+       "col": 21,
+       "name": "of_b",
+       "parts": [
+        "of_b"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 54,
+       "name": "keyword_default",
+       "parts": [
+        "keyword_default"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 33,
+       "name": "of_kwargs",
+       "parts": [
+        "of_kwargs"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 29,
+       "col": 23,
+       "name": "returned",
+       "parts": [
+        "returned"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 30,
+       "col": 11,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/function",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 33,
+       "col": 1,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 31,
+       "name": "class_decorator",
+       "parts": [
+        "class_decorator"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "named",
+       "parts": [
+        "named"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 31,
+       "name": "base",
+       "parts": [
+        "base"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 34,
+       "col": 62,
+       "name": "meta",
+       "parts": [
+        "meta"
+       ],
+       "scope": "top/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 35,
+       "name": "annotation",
+       "parts": [
+        "annotation"
+       ],
+       "scope": "top/Class/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 35,
+       "col": 74,
+       "name": "attribute_value",
+       "parts": [
+        "attribute_value"
+       ],
+       "scope": "top/Class/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 40,
+       "col": 23,
+       "name": "tried",
+       "parts": [
+        "tried"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 41,
+       "col": 27,
+       "name": "caught",
+       "parts": [
+        "caught"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 42,
+       "col": 25,
+       "name": "handled",
+       "parts": [
+        "handled"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 44,
+       "col": 27,
+       "name": "otherwise",
+       "parts": [
+        "otherwise"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 46,
+       "col": 25,
+       "name": "at_last",
+       "parts": [
+        "at_last"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 47,
+       "col": 10,
+       "name": "table",
+       "parts": [
+        "table"
+       ],
+       "scope": "top/body",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 39,
+       "name": "guard",
+       "parts": [
+        "guard"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 49,
+       "col": 29,
+       "name": "matched",
+       "parts": [
+        "matched"
+       ],
+       "scope": "top/body/<lambda>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      }
+     ],
+     "handlers": [
+      {
+       "line": 41,
+       "col": 4,
+       "type": "(lambda caught: caught)()",
+       "name": null,
+       "star": false,
+       "catches": [
+        null
+       ],
+       "body": null,
+       "within": "body",
+       "raises": false,
+       "calls": false,
+       "uses": false
+      }
+     ],
+     "all": [],
+     "lazy_modules": [],
+     "aliases": [],
+     "imported": [],
+     "values": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Class",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "body",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "element",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "function",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "given",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "named",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "table",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "third",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "value_2",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "named",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "name",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "key_2",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "value_1",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 9,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "index",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "assigned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 11,
+        "symbols": [
+         {
+          "name": "second",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added_to",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 12,
+        "symbols": [
+         {
+          "name": "added",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "target",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 13,
+        "symbols": [
+         {
+          "name": "gone_through",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "body",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "context",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 15,
+        "symbols": [
+         {
+          "name": "entered",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "inside",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "positional",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "unpacked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 18,
+        "symbols": [
+         {
+          "name": "keyword",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "asked",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "chosen",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "other",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "in_a_list",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 20,
+        "symbols": [
+         {
+          "name": "after",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "keyword_default",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "of_a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 26,
+        "symbols": [
+         {
+          "name": "of_args",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 28,
+        "symbols": [
+         {
+          "name": "of_kwargs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 27,
+        "symbols": [
+         {
+          "name": "of_b",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "returned",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "function",
+        "line": 24,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "args",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "kwargs",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 33,
+        "symbols": [
+         {
+          "name": "class_decorator",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "base",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "<lambda>",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "meta",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Class",
+        "line": 34,
+        "symbols": [
+         {
+          "name": "attribute",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "annotation",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 35,
+          "symbols": [
+           {
+            "name": "attribute_value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "body",
+        "line": 38,
+        "symbols": [
+         {
+          "name": "first",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "table",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 40,
+          "symbols": [
+           {
+            "name": "tried",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 41,
+          "symbols": [
+           {
+            "name": "caught",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "handled",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 44,
+          "symbols": [
+           {
+            "name": "otherwise",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 46,
+          "symbols": [
+           {
+            "name": "at_last",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 48,
+          "symbols": [
+           {
+            "name": "guard",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 49,
+          "symbols": [
+           {
+            "name": "matched",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    }
+   }
+  },
+  {
    "file": "scope-private-names.py",
    "bytes": 788,
    "sha256": "d0755ee4dc8383bf8f2de8a8a9bd44392d730ae7e3eef2d5250cace1a442cb02",

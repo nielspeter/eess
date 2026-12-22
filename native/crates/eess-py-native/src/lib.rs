@@ -6,7 +6,7 @@
 //! CPython's tokenizer limits (`tokenizer`), declines a source nested too deeply to judge (patch 3),
 //! and refuses the forms its version does not have (`grammar`), those Ruff's parser accepts and no
 //! CPython does (`checks`) and the escapes CPython refuses, by the Unicode of its version
-//! (`escapes`). What CPython refuses when it compiles a source comes with plan 0686's task 7, part (b).
+//! (`escapes`); and, the source parsed, what CPython's compiler refuses (`scopes`).
 //!
 //! The crate reaches the disk only through a read's door ([`disk::Reading`], plan 0795): it denies
 //! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
@@ -156,8 +156,8 @@ pub enum Parse {
 /// accepts and CPython refuses (`checks`) and the first string with an escape CPython refuses
 /// (`escapes`) and the first character of a name that only a newer version reads in one
 /// (`characters`), where the guard's stopping the parser is the decline, and the tokenizer's next
-/// error is given in the place of any but its own; else the module. A source on the disk is read with
-/// [`text`] first.
+/// error is given in the place of any but its own; else what CPython's compiler refuses (`scopes`);
+/// else the module. A source on the disk is read with [`text`] first.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
     match module(source, version) {
@@ -171,12 +171,20 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
 /// The facts of `source` (`facts`), when it parses as a module as `version` reads it; else the
 /// answer `parse` gives, a syntax error or a decline, and no facts.
 pub fn facts(source: &str, version: PyVersion) -> Result<facts::Facts, Parse> {
-    module(source, version).map(|parsed| facts::read(source, &parsed, version))
+    compiled(source, version).map(|(parsed, scopes)| facts::read(source, &parsed, scopes))
 }
 
-/// `source` parsed as a module, in the order `parse` describes: the tree when it parsed, else the
-/// answer.
+/// `source` parsed as a module that CPython runs: its tree, or the answer `parse` gives.
 fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> {
+    compiled(source, version).map(|(parsed, _)| parsed)
+}
+
+/// A module's tree, and its scopes with what their names are bound to.
+type Compiled = (Parsed<ModModule>, (scopes::Scope, scopes::Bindings));
+
+/// `source` parsed as a module, in the order `parse` describes, and what CPython's compiler reads in
+/// it; else the answer.
+fn compiled(source: &str, version: PyVersion) -> Result<Compiled, Parse> {
     let parsed = parse_unchecked_source_as(source, PySourceType::Python, version.grammar());
     let errors = parsed.errors();
     if let Some(limit) = errors
@@ -233,7 +241,10 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
                 Refused { message, offset }
             }
         },
-        (None, None) => return Ok(parsed),
+        (None, None) => {
+            let scopes = scopes::read(source, &parsed, version)?;
+            return Ok((parsed, scopes));
+        }
     };
     let held_back = tokenizer::held_back(source, &parsed, refused.offset, newer, version);
     Err(held_back.unwrap_or(refused).into())

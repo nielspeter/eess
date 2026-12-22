@@ -9,6 +9,8 @@
 //! character names of each version's Unicode among them (task 6); and `encodings`, what a source's
 //! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); `grammar`, the
 //! forms one version has and another does not, tabs and spaces, and brackets never closed (task 7);
+//! `compile`, what CPython parses and its compiler refuses, each beside its nearest form that runs
+//! (task 7; its inputs written by `record/py/compile_inputs.py`);
 //! and two corpora: `ruff`, the sources Ruff's own parser is tested on, valid and not (tasks 9 and
 //! 10; copied by `record/py/ruff_inputs.py`), and `cpython`, what CPython's own tests of its grammar
 //! and compiler give to it (task 7; taken by `record/py/cpython_sources.py`).
@@ -27,6 +29,8 @@
     clippy::panic,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
+
+use std::collections::BTreeMap;
 
 use eess_py_native::{Declined, Parse, PyVersion, facts, parse, text};
 use serde_json::{Value, json};
@@ -265,8 +269,9 @@ fn a_source_refused_with_no_place_and_read_differs() {
 }
 
 /// The sets the tests below replay.
-const SETS: [&str; 8] = [
+const SETS: [&str; 9] = [
     "chains",
+    "compile",
     "cpython",
     "encodings",
     "escapes",
@@ -291,37 +296,61 @@ fn the_chain_cases_answer_as_cpython_does() {
 // A source and its case taken out together leave a set whole, so the two sets that are copied hold their size.
 #[test]
 fn cpythons_own_tests_answer_as_cpython_does() {
-    assert_eq!(replay(SETS[1], Compared::ByLine), 5363);
+    assert_eq!(replay(SETS[2], Compared::ByLine), 5363);
 }
 
 #[test]
 fn the_encodings_answer_as_cpython_and_decision_3_do() {
-    let _ = replay(SETS[2], Compared::Whole);
+    let _ = replay(SETS[3], Compared::Whole);
+}
+
+/// What CPython's compiler refuses is refused, and its nearest form that runs is read; and there is
+/// one of each, so that no check is held by its refusals alone.
+#[test]
+fn what_cpython_refuses_to_compile_is_refused_and_its_nearest_form_is_read() {
+    let _ = replay(SETS[1], Compared::Whole);
+    let doc = json_file(&PARSE.set(SETS[1]).join("cases.json"));
+    let answers: BTreeMap<&str, &Value> = (doc["cases"].as_array().unwrap().iter())
+        .map(|case| (case["file"].as_str().unwrap(), &case["answers"]))
+        .collect();
+    let runs = |answer: &Value| answer["valid"] == json!(true) && answer["compiled"].is_null();
+    let (nearest, refused): (Vec<&str>, Vec<&str>) =
+        answers.keys().partition(|file| file.ends_with("-ok.py"));
+    assert_eq!(nearest.len(), refused.len());
+    for file in refused {
+        let nearest = answers[format!("{}-ok.py", file.strip_suffix(".py").unwrap()).as_str()];
+        let by_version = answers[file].as_object().unwrap();
+        assert!(by_version.values().any(|answer| !runs(answer)), "{file}");
+        for (version, answer) in by_version {
+            let compared = version == "3.15" || !answer["compiled"].is_null();
+            assert!(!compared || runs(&nearest[version]), "{file} · {version}");
+        }
+    }
 }
 
 #[test]
 fn the_escapes_answer_as_cpython_does() {
-    let _ = replay(SETS[3], Compared::Whole);
-}
-
-#[test]
-fn the_forms_ruff_accepts_answer_as_cpython_does() {
     let _ = replay(SETS[4], Compared::Whole);
 }
 
 #[test]
-fn the_grammar_of_each_version_answers_as_cpython_does() {
+fn the_forms_ruff_accepts_answer_as_cpython_does() {
     let _ = replay(SETS[5], Compared::Whole);
 }
 
 #[test]
-fn the_nesting_cases_answer_as_cpython_does() {
+fn the_grammar_of_each_version_answers_as_cpython_does() {
     let _ = replay(SETS[6], Compared::Whole);
 }
 
 #[test]
+fn the_nesting_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[7], Compared::Whole);
+}
+
+#[test]
 fn the_parser_corpus_answers_as_cpython_does() {
-    assert_eq!(replay(SETS[7], Compared::ByLine), 565);
+    assert_eq!(replay(SETS[8], Compared::ByLine), 565);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
