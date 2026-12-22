@@ -239,8 +239,9 @@ or diagrams, run the relevant gate and fix what it reports:
   TypeScript builders again and writes the generated files again (eess-py's
   `packages/py/src/eess_py/_builder.py`), and fails on a difference. After changing a builder method,
   an exported function or an option in TypeScript, or `native/api/eess-py.json`, run
-  `npm run generate:api` and commit what it writes; never edit a generated file. It reads `src`, so
-  it needs no build.
+  `npm run generate:api` and commit what it writes; never edit a generated file. The gate reads
+  `src`; the two tests after it hold the descriptions to the recorded plans and to the built packages,
+  so run `npm run build` first where a package's `dist` is not of your tree.
 - `npm run check:release` — every package you changed declares a release. Touch
   anything under `packages/<name>/` and that package needs a changeset naming it
   (`npx changeset`), or an explicit `'@nielspeter/eess-<x>': none` if the change

@@ -13,13 +13,18 @@
  *   description is its API's source, so its builder is all there is to compare;
  * - **every host has every dialect's builders** (clause 1), or names the record that says when
  *   (`NOT_YET`): `api/host-without-a-dialect`, and a name there no longer needs is `api/not-yet-stale`.
+ *   The record is read: a plan that is gone or closed, a task it does not have or has built, is
+ *   `api/not-yet-without-a-home`;
+ * - **a step's kind** is in the description where the source says it; the steps where it does not are
+ *   counted, and their number may only fall (`KINDLESS`): `api/steps-without-a-kind`.
  *
- * That the descriptions are what the format says is the seam's test (`api_schema.rs`), and that the
- * extractor sees what a recorded plan holds is `scripts/api/api.test.mjs`, which `check:api` runs after
- * this.
+ * That the descriptions are what the format says is the seam's test (`api_schema.rs`). `check:api` runs
+ * two tests after this, for what the extractor cannot say of itself: `scripts/api/api.test.mjs`, that the
+ * descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have what
+ * the built packages do.
  *
- * Run: `npm run check:api` (`--format json` puts every finding on stdout). It reads the packages'
- * `src`, so it needs no build. Exits non-zero on any finding.
+ * Run: `npm run check:api` (`--format json` puts every finding on stdout). This reads the packages'
+ * `src` and needs no build; `built.test.mjs` needs one. Exits non-zero on any finding.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,16 +42,22 @@ const HOSTS = {
   Python: new Set(TARGETS.map(([dialect]) => dialect)),
 }
 const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
-/** `<host> <dialect>` with no builders yet, and where that is planned (ADR-027 clause 1). */
+/**
+ * `<host> <dialect>` with no builders yet, and where that is planned (ADR-027 clause 1): a plan, and its
+ * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.
+ */
 export const NOT_YET = new Map([
-  ['Python kernel', `${PLAN}, task 82`],
-  ['Python eess-md', `${PLAN}, task 82`],
-  ['Python eess-gherkin', `${PLAN}, task 82`],
-  ['Python eess-mermaid', `${PLAN}, task 82`],
-  ['Python eess-crossvalidate', `${PLAN}, task 82`],
-  ['Python eess-ts', `${PLAN}, "Out of scope"`],
-  ['TypeScript eess-py', `${PLAN}, "Out of scope"`],
+  ['Python kernel', { plan: PLAN, task: 82 }],
+  ['Python eess-md', { plan: PLAN, task: 82 }],
+  ['Python eess-gherkin', { plan: PLAN, task: 82 }],
+  ['Python eess-mermaid', { plan: PLAN, task: 82 }],
+  ['Python eess-crossvalidate', { plan: PLAN, task: 82 }],
+  ['Python eess-ts', { plan: PLAN, outOfScope: "**eess-ts's Python builders.**" }],
+  ['TypeScript eess-py', { plan: PLAN, outOfScope: "**eess-py's TypeScript builders**" }],
 ])
+
+/** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
+export const KINDLESS = 85
 
 /** A description as its items: what each is called → `{ text, file }`. */
 function itemsOf(api) {
@@ -180,12 +191,58 @@ export function apiFindings(overlay = new Map(), notYet = NOT_YET) {
       suggestion: `Edit ${from}, not the generated file, then run \`npm run generate:api\` and commit what it writes.`,
     })
   }
-  findings.push(...hostsWithout([...known], notYet))
+  findings.push(...hostsWithout([...known], notYet, read))
+  if (refusals.length === 0) findings.push(...kindless(descriptions))
   return { findings, descriptions, builders, sources: sourcesOf(descriptions) }
 }
 
-/** The dialects a host has no builders for, less those `notYet` names; and its stale names. */
-function hostsWithout(files, notYet) {
+/** The number of steps without a kind, where it is not the one pinned: a new one, or a pin to lower. */
+function kindless(descriptions) {
+  const now = descriptions.map(counts).reduce((n, c) => n + c.kindless, 0)
+  if (now === KINDLESS) return []
+  const more = now > KINDLESS
+  return [
+    {
+      ruleId: 'api/steps-without-a-kind',
+      file: 'scripts/check-api.mjs',
+      message: `${String(now)} steps have no kind, and ${String(KINDLESS)} is the number pinned: ${more ? 'a step is new whose kind the source does not say' : 'fewer than there were'}`,
+      suggestion: more
+        ? "Add the step's predicate or condition with addPredicate(), addCondition() or dualUse(), or name it in SETUP (scripts/api/extract.mjs) where it sets the rule up."
+        : `Write KINDLESS = ${String(now)}: the number may only fall.`,
+    },
+  ]
+}
+
+/** The tasks a plan's Progress ticks: `- [x] Task 75.`, `Tasks 77 and 78`, `G. The builders (tasks 75 to 80)`. */
+function builtTasks(text) {
+  const ticked = /^\s*- \[x\] (?:[A-Z]\. [^(]*\()?tasks? ((?:\d+(?:, | and | to )?)+)/gim
+  return new Set(
+    [...text.matchAll(ticked)].flatMap(([, tasks]) =>
+      [...tasks.matchAll(/(\d+)(?: to (\d+))?/g)].flatMap(([, from, to = from]) =>
+        Array.from({ length: Number(to) - Number(from) + 1 }, (_, i) => Number(from) + i),
+      ),
+    ),
+  )
+}
+
+/** Why a home `NOT_YET` names is none, or nothing: the plan is there, open, and says what is cited of it. */
+function noHome({ plan, task, outOfScope }, read) {
+  const text = read(plan)
+  if (text === undefined) return `${plan} is not there`
+  if (/\/(completed|wont-do)\//.test(plan)) return `${plan} is closed`
+  if (task !== undefined) {
+    if (!new RegExp(`^\\| *${String(task)} *\\|`, 'm').test(text))
+      return `${plan} has no task ${String(task)}`
+    return builtTasks(text).has(task) ? `${plan} has built its task ${String(task)}` : undefined
+  }
+  const [, section = ''] = /^## Out of scope$(.*?)(?=^## )/ms.exec(text) ?? []
+  return section.includes(`- ${outOfScope}`)
+    ? undefined
+    : `${plan}, "Out of scope", does not say ${outOfScope}`
+}
+
+/** The dialects a host has no builders for, less those `notYet` names; its stale names, and those with no home. */
+function hostsWithout(files, notYet, read) {
   const dialects = files.map((f) => f.slice(FOLDER.length + 1, -'.json'.length))
   const source = new Set(dialects.filter((d) => !TARGETS.some(([t]) => t === d)))
   const missing = Object.entries({ TypeScript: source, ...HOSTS }).flatMap(([host, has]) =>
@@ -209,6 +266,16 @@ function hostsWithout(files, notYet) {
         file,
         message: `NOT_YET names ${m}, which is there now`,
         suggestion: `Take ${m} out of NOT_YET.`,
+      })),
+    ...[...notYet]
+      .filter(([m]) => missing.includes(m))
+      .map(([m, home]) => [m, noHome(home, read)])
+      .filter(([, why]) => why)
+      .map(([m, why]) => ({
+        ruleId: 'api/not-yet-without-a-home',
+        file,
+        message: `NOT_YET says where ${m} is planned, and ${why}`,
+        suggestion: 'Name the open plan that builds it, with its task (ADR-027 clause 1).',
       })),
   ]
 }

@@ -71,6 +71,7 @@ jobs:
       - run: npm run check:family
       # Each dialect's rule-writing API extracted again from its TypeScript builders, and every host's
       # generated builders written again: neither may differ from what is checked in (ADR-027 clause 3).
+      # Then the descriptions against the packages built above, which is not the extractor's look.
       - run: npm run check:api
       # Dogfood: the shipped `recommended` preset over this repo, against its baseline.
       - run: npm run check:baseline

@@ -18,7 +18,7 @@
     "check:examples": "tsc --noEmit -p examples/tsconfig.json && vitest run --root examples",
     "check:docs-code": "node scripts/check-docs-code.mjs && node --test scripts/lib/import-statements.test.mjs scripts/lib/vitepress-anchors.test.mjs",
     "check:surface": "node scripts/check-surface.mjs",
-    "check:api": "node scripts/check-api.mjs && node --test scripts/api/api.test.mjs",
+    "check:api": "node scripts/check-api.mjs && node --test scripts/api/api.test.mjs scripts/api/built.test.mjs",
     "generate:api": "node scripts/api/extract.mjs && node scripts/api/emit-python.mjs",
     "check:bun-load": "node scripts/check-bun-load.mjs",
     "check:review-harness": "node scripts/check-review-harness.mjs",
