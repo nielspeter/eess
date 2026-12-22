@@ -267,7 +267,8 @@ class Made:
         # A package that binds a name by a module of its own that is not there, what a `*` takes of it, and what takes the name of that
         # (bug 0854). One in twenty: seldom met by chance.
         if at.startswith("proj/") and rnd.random() < 0.05:
-            name, full = rnd.choice([each for each in MODULES if each not in modules]), ".".join(at.split("/")[-(depth + 1):])
+            # By a name that nothing else gives a module: one that is there, and is imported only under a condition, is bug 0882's.
+            name, full = "part", ".".join(at.split("/")[-(depth + 1):])
             path = rnd.choice(("__path__.append('x')\n", "__path__ += ['x']\n", ""))
             self.add(f"{at}/__init__.py", rnd.choice(ABSENT).format(t=full, m=name, path=path))
             self.add(f"{at}/stars.py", f"from {full} import *\n")

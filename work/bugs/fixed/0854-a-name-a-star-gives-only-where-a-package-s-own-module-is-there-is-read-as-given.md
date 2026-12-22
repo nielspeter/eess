@@ -78,7 +78,7 @@ The engine's answers move only from a pass to a finding. A package that cannot b
 - [x] "a call through a star of a package whose own module of the name may not be there, or is not": the names walk's answer, a violation as before.
 - [x] Four sabotage rows, "binds: …", each red.
 - [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). @RANDOM@
-- [x] @WIDE@
+- [x] One import rule over the 327 packages of the wide comparison (27,055 modules), by the engine before and after: 34,899 findings, none new and none gone.
 
 Found beside it, and not of this question: what the `*` itself imports of such a package, and a package's own module imported only under a
 condition → [bug 0882](../0882-a-star-takes-a-package-s-own-modules-as-if-their-imports-always-ran-and-found-them.md)

@@ -13597,7 +13597,7 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "violation",
+    "kind": "cause",
     "note": "where the package's import of its module has run, the call is of that module's `run`; where it has not, the taker's import raises before it. That the target is there is not known of a package that binds the name only under a `suppress`",
     "because": [
      {
@@ -13614,6 +13614,22 @@
       "says": [
        "`util.run()` calls `absent.suppressed.util.run`",
        "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('absent.suppressed.util.run') names anything is not known",
+       "`absent.suppressed` binds `util` only on some ways through it"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known",
+       "`absent.as_an_alias_of_none` binds `util` only on some ways through it"
       ]
      }
     ]
