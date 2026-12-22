@@ -19,8 +19,6 @@ import {
 } from '@nielspeter/eess/internal'
 import type { DeclaredGlobs } from '@nielspeter/eess'
 import type { NativePlanContext, NativeStep } from '@nielspeter/eess/internal'
-import type { SyntaxKind } from 'ts-morph'
-import { viewKinds } from '../native-typescript.js'
 import { dirname } from 'node:path'
 import type { TypeMatcher } from './type-matcher.js'
 import { factsOf, type TypeLike } from '../native-types.js'
@@ -468,22 +466,22 @@ function typeReadsOf(
 }
 
 /** What a token says it is, asked of the engine once (finding 5204). */
-const said = new WeakMap<object, { description: string; syntaxKinds?: SyntaxKind[] }>()
+const said = new WeakMap<object, { description: string; kinds?: readonly string[] }>()
 
 /**
  * What the engine reads `token` as (`method`: what the token is asked as): its description, and for a
- * matcher the node kinds it answers for. A label, not a verdict: where the engine reads no
+ * matcher the names of the node kinds it answers for. A label, not a verdict: where the engine reads no
  * description for the recipe, the function's name stands (`name()`), which no rule reads.
  */
 export function describedAs(
   name: string,
   token: object,
   method: 'test' | 'evaluate' | 'matches',
-): { description: string; syntaxKinds?: SyntaxKind[] } {
+): { description: string; kinds?: readonly string[] } {
   const known = said.get(token)
   if (known !== undefined) return known
   const recipe = nativeRecipes.get(token)
-  let answer: { description: string; syntaxKinds?: SyntaxKind[] } = { description: `${name}()` }
+  let answer: { description: string; kinds?: readonly string[] } = { description: `${name}()` }
   if (recipe !== undefined) {
     const ctx: NativePlanContext = { opaque: [], unrecorded: [] }
     const plan = { chain: nativeChainToPlan(recipe, ctx) }
@@ -497,14 +495,12 @@ export function describedAs(
         tsconfig: [],
       })
       const kinds = Array.isArray(line['syntaxKinds'])
-        ? line['syntaxKinds']
-            .map((k: unknown): unknown => (typeof k === 'string' ? viewKinds()[k] : undefined))
-            .filter((k): k is SyntaxKind => typeof k === 'number')
+        ? line['syntaxKinds'].filter((k: unknown): k is string => typeof k === 'string')
         : undefined
       if (typeof line['description'] === 'string')
         answer = {
           description: line['description'],
-          ...(kinds === undefined ? {} : { syntaxKinds: kinds }),
+          ...(kinds === undefined ? {} : { kinds }),
         }
     } catch (error) {
       void error // deliberate: a recipe the engine reads no description of keeps its function's name, a label no rule reads

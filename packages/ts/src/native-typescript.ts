@@ -18,7 +18,7 @@ import type { ts as tsm } from 'ts-morph'
 import { isRecord } from '@nielspeter/eess/internal'
 import { member } from './native-read.js'
 
-type Ts = typeof tsm
+export type Ts = typeof tsm
 
 /** A `typescript` package as it was loaded: the module, whose it is, and where it was read from. */
 export interface LoadedTypescript {
@@ -140,9 +140,9 @@ export function described(t: LoadedTypescript): string {
 }
 
 /**
- * The working directory the process had when this module loaded: the anchor of a read that names no
- * project (a project the caller built by hand, a matcher described outside a rule). A read that names
- * a project is anchored at its tsconfig (bug 0734, the product review's monorepo finding).
+ * The working directory the process had when this module loaded: where a ts-morph is resolved from for a
+ * project that resolves none of its own (bug 0734), and where a number is anchored that names no project
+ * while no ts-morph is loaded.
  */
 const LOADED_IN = process.cwd()
 export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
@@ -154,66 +154,69 @@ export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
  * the major and minor version of the TypeScript it carries (its `@ts-morph/common`'s manifest, read
  * without loading anything), and that TypeScript, loaded on demand and once per folder.
  */
-interface AdopterTsMorph {
+export interface AdopterTsMorph {
   readonly dir: string
+  /** Its entry module, as Node names it once it is loaded. */
+  readonly entry: string
   readonly carried: string | undefined
   typescript(): LoadedTypescript
 }
 const tsMorphByFolder = new Map<string, AdopterTsMorph>()
 const tsMorphByAnchor = new Map<string, AdopterTsMorph | null>()
 
-function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
+/** The ts-morph whose package is in `folder` (its real path), one object per folder. */
+export function tsMorphIn(folder: string): AdopterTsMorph {
+  const kept = tsMorphByFolder.get(folder)
+  if (kept !== undefined) return kept
+  let loaded: LoadedTypescript | undefined
+  const made: AdopterTsMorph = {
+    dir: folder,
+    entry: join(folder, 'dist', 'ts-morph.js'),
+    carried: carriedVersion(folder),
+    typescript: () => {
+      if (loaded === undefined) {
+        const common = commonOf(folder)
+        try {
+          loaded = load(join(common, 'dist', 'typescript.js'), common, 'ts-morph')
+        } catch (error) {
+          if (error instanceof TypescriptUnreadable) throw error
+          throw new TypescriptUnreadable(
+            `the TypeScript the ts-morph at ${folder} carries (${join(common, 'dist', 'typescript.js')}) cannot be loaded: ${error instanceof Error ? error.message : String(error)}. Fix: reinstall ts-morph`,
+          )
+        }
+      }
+      return loaded
+    },
+  }
+  tsMorphByFolder.set(folder, made)
+  return made
+}
+
+/** The ts-morph `anchor` resolves: the one it is a file of, where it is of one (`anchorIn`). */
+export function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
   const at = dirname(anchor)
   const kept = tsMorphByAnchor.get(at)
   if (kept !== undefined) return kept ?? undefined
-  let dir: string | undefined
-  try {
-    dir = dirname(createRequire(anchor).resolve('ts-morph/package.json'))
-  } catch (error) {
-    if (!notFound(error)) throw error
-  }
-  let found: AdopterTsMorph | undefined
-  if (dir !== undefined) {
-    const folder = dir
-    found = tsMorphByFolder.get(folder)
-    if (found === undefined) {
-      let loaded: LoadedTypescript | undefined
-      found = {
-        dir: folder,
-        carried: carriedVersion(folder),
-        typescript: () => {
-          if (loaded === undefined) {
-            const common = commonOf(folder)
-            try {
-              loaded = load(join(common, 'dist', 'typescript.js'), common, 'ts-morph')
-            } catch (error) {
-              if (error instanceof TypescriptUnreadable) throw error
-              throw new TypescriptUnreadable(
-                `the TypeScript the ts-morph at ${folder} carries (${join(common, 'dist', 'typescript.js')}) cannot be loaded: ${error instanceof Error ? error.message : String(error)}. Fix: reinstall ts-morph`,
-              )
-            }
-          }
-          return loaded
-        },
-      }
-      tsMorphByFolder.set(folder, found)
+  let found = tsMorphByFolder.get(at)
+  if (found === undefined) {
+    try {
+      found = tsMorphIn(dirname(createRequire(anchor).resolve('ts-morph/package.json')))
+    } catch (error) {
+      if (!notFound(error)) throw error
     }
   }
   tsMorphByAnchor.set(at, found ?? null)
   return found
 }
 
-/**
- * The adopter's own ts-morph module, loaded only for a caller who asks for a ts-morph project
- * (`project()`'s `_project`, or an element of a file the engine builds no view of, finding 4923), as
- * `anchor` resolves it; `undefined` where none does. eess-ts never loads it otherwise.
- */
-export function adopterTsMorph(anchor: string = WORKING_DIRECTORY): unknown {
-  const found = adopterTsMorphAt(anchor)
-  return found === undefined
-    ? undefined
-    : createRequire(join(found.dir, 'package.json'))('ts-morph')
+/** Every ts-morph resolved so far, which a project's, a rule file's and the working directory's are. */
+export function resolvedTsMorphs(): readonly AdopterTsMorph[] {
+  adopterTsMorphAt(WORKING_DIRECTORY)
+  return [...tsMorphByFolder.values()]
 }
+
+/** The anchor that resolves `m` itself. */
+export const anchorIn = (m: AdopterTsMorph): string => join(m.dir, 'package.json')
 
 /**
  * Where eess-ts resolves the ts-morph that makes a ts-morph project of `tsconfig` (`_project`, finding
@@ -228,41 +231,28 @@ export function tsMorphAnchorFor(tsconfig: string): string {
  * The adopter's ts-morph for the project of `anchor`, as every reader resolves it (bug 0734's one
  * resolver): the one the project resolves; the working directory's where it resolves none, as
  * {@link tsMorphAnchorFor} makes its ts-morph project with, so the views and a project the caller holds
- * answer in one numbering. A rule file whose own ts-morph differs from both is bug 0736.
+ * answer in one numbering. A rule file whose own ts-morph numbers a value otherwise is refused when
+ * the value crosses (`native-numberings.ts`, bug 0736).
  */
-function adopterFor(anchor: string): AdopterTsMorph | undefined {
+export function adopterFor(anchor: string): AdopterTsMorph | undefined {
   return adopterTsMorphAt(anchor) ?? adopterTsMorphAt(WORKING_DIRECTORY)
 }
 
-/** The anchor (tsconfig) each ts-morph project eess-ts made was made from, by the ts-morph it resolves. */
-const tsMorphProjectAnchors = new WeakMap<object, string>()
-
-/** Record that eess-ts made `project` with the ts-morph `anchor` resolves ({@link adopterTsMorph}). */
-export function madeByTsMorphAt(project: object, anchor: string): void {
-  tsMorphProjectAnchors.set(project, anchor)
-}
-
-/**
- * The anchor of the ts-morph that made `v` (a ts-morph project, or a node or file of one): the
- * tsconfig eess-ts made its project from (`_project`, finding 4923), so its kinds and its program are
- * read with that ts-morph's TypeScript; the working directory for a project the caller built by hand,
- * whose ts-morph eess-ts cannot see (bug 0736).
- */
-export function tsMorphAnchorOf(v: unknown): string {
-  if (typeof v === 'object' && v !== null) {
-    const own = tsMorphProjectAnchors.get(v)
-    if (own !== undefined) return own
-    const getProject = member(v, 'getProject')
-    const project: unknown =
-      typeof getProject === 'function' ? Reflect.apply(getProject, v, []) : undefined
-    if (typeof project === 'object' && project !== null)
-      return tsMorphProjectAnchors.get(project) ?? WORKING_DIRECTORY
+/** The name and version the manifest of the package in `dir` gives, as Node reads one to resolve a package. */
+export function manifestOf(dir: string): { name: unknown; version: unknown } {
+  const manifest = join(dir, 'package.json')
+  let read: unknown
+  try {
+    read = createRequire(manifest)(manifest)
+  } catch (error) {
+    void error // deliberate: a folder with no readable manifest is no package by name
   }
-  return WORKING_DIRECTORY
+  return { name: member(read, 'name'), version: member(read, 'version') }
 }
 
-/** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */
-function commonOf(dir: string): string {
+/** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves (`dir` where it is that package); refused by name where it resolves none. */
+export function commonOf(dir: string): string {
+  if (manifestOf(dir).name === '@ts-morph/common') return dir
   try {
     return dirname(
       createRequire(join(dir, 'package.json')).resolve('@ts-morph/common/package.json'),
@@ -298,7 +288,7 @@ function carriedVersion(dir: string): string | undefined {
  * asked for it, or one the caller built by hand): the adopter's ts-morph's own, whose nodes and
  * program it reads; the project's own `typescript` (of `anchor`) where no ts-morph resolves.
  */
-export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTypescript {
+export function tsMorphTypescript(anchor: string): LoadedTypescript {
   return adopterTsMorphAt(anchor)?.typescript() ?? typescriptFor(anchor)
 }
 
@@ -311,14 +301,18 @@ export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTyp
  */
 function numberingFor(anchor: string, producer: Ts): Ts | undefined {
   const theirs = adopterFor(anchor)
-  if (theirs === undefined) return undefined
+  return theirs === undefined ? undefined : carriedBy(theirs, producer)
+}
+
+/** The TypeScript `theirs` carries, for a value `producer` wrote: `producer` where it is of the same version. */
+export function carriedBy(theirs: AdopterTsMorph, producer: Ts): Ts {
   if (theirs.carried !== undefined && theirs.carried === member(producer, 'versionMajorMinor'))
     return producer
   return theirs.typescript().ts
 }
 
 /** An enum of a TypeScript module by its name, as a list of its names and numbers (no reverse entries). */
-function enumOf(ts: unknown, name: string): readonly (readonly [string, number])[] {
+export function enumOf(ts: unknown, name: string): readonly (readonly [string, number])[] {
   const e = member(ts, name)
   return isRecord(e)
     ? Object.entries(e).flatMap(([k, v]): (readonly [string, number])[] =>
@@ -394,19 +388,12 @@ export function kindsAt(anchor: string): Record<string, number | string | undefi
   return table
 }
 
-/** The kind numbers of reads anchored at the working directory (no project named): {@link kindsAt}'s. */
-export function viewKinds(): Record<string, number | string | undefined> {
-  return kindsAt(WORKING_DIRECTORY)
-}
-
 /**
  * The kind numbers of a caller's own ts-morph nodes (a project it built by hand, or one `_project`
  * made): those of the TypeScript its ts-morph carries, which numbered them.
  */
 const tsMorphKindTables = new Map<string, Record<string, number | string | undefined>>()
-export function tsMorphKinds(
-  anchor: string = WORKING_DIRECTORY,
-): Record<string, number | string | undefined> {
+export function tsMorphKinds(anchor: string): Record<string, number | string | undefined> {
   const at = dirname(anchor)
   let table = tsMorphKindTables.get(at)
   if (table === undefined) {
@@ -448,7 +435,7 @@ export interface Producer {
 
 /** Whether `a` and `b` number every name of the enum `name` alike, kept per pair: no translation then. */
 const sameNumbers = new WeakMap<object, WeakMap<object, Map<string, boolean>>>()
-function numberedAlike(a: Ts, b: Ts, name: string): boolean {
+export function numberedAlike(a: Ts, b: Ts, name: string): boolean {
   let byB = sameNumbers.get(a)
   if (byB === undefined) sameNumbers.set(a, (byB = new WeakMap<object, Map<string, boolean>>()))
   let byName = byB.get(b)
@@ -485,16 +472,18 @@ function whose(way: Way, ts: Ts): string {
   return `TypeScript ${ts.version} (${ts === way.checker ? "the project's checker" : 'your ts-morph'})`
 }
 
+/** What compares a value of the enum `name` by name, whatever numbers it. */
+export function namedCheck(name: string): string {
+  if (name === 'TypeFlags' || name === 'ObjectFlags')
+    return "the type's named checks (`type.isUnion()`, `type.isString()`, `type.isClass()`, …)"
+  if (name === 'SymbolFlags') return "the symbol's named checks (`symbol.isAlias()`, …)"
+  return name === 'SyntaxKind' ? "a node's `getKindName()`" : 'a named check'
+}
+
 /** The remedy of a refused translation of the enum `name`. */
 function remedy(name: string, way: Way): string {
   const morph = way.from === way.checker ? way.to : way.from
-  const named =
-    name === 'TypeFlags' || name === 'ObjectFlags'
-      ? "the type's named checks (`type.isUnion()`, `type.isString()`, `type.isClass()`, …)"
-      : name === 'SymbolFlags'
-        ? "the symbol's named checks (`symbol.isAlias()`, …)"
-        : 'a named check'
-  return ` Fix: compare by name with ${named}, which never depend on numbering; or install a ts-morph whose TypeScript numbers ${name} as TypeScript ${way.checker.version} does (yours carries ${morph.version}).`
+  return ` Fix: compare by name with ${namedCheck(name)}, which never depend on numbering; or install a ts-morph whose TypeScript numbers ${name} as TypeScript ${way.checker.version} does (yours carries ${morph.version}).`
 }
 
 /**
@@ -560,7 +549,7 @@ function flagsBetween(way: Way, name: string, value: number, refuse: Refuse): nu
  * one that cannot be read is refused by name, so a caught failure is still counted (ADR-021's
  * refusals), never a silent answer.
  */
-function numberingOf(p: Producer, refuse: Refuse): Ts | undefined {
+export function numberingOf(p: Producer, refuse: Refuse): Ts | undefined {
   try {
     return numberingFor(p.anchor, p.ts)
   } catch (error) {
@@ -591,7 +580,7 @@ export function flagsIn(p: Producer, name: string, value: number, refuse: Refuse
 }
 
 /** The compiler options whose values TypeScript numbers (`target`, `module`, …), by its option table. */
-function enumOptions(ts: Ts): Map<string, Map<string, number>> {
+export function enumOptions(ts: Ts): Map<string, Map<string, number>> {
   const out = new Map<string, Map<string, number>>()
   const declarations = member(ts, 'optionDeclarations')
   if (!Array.isArray(declarations)) return out

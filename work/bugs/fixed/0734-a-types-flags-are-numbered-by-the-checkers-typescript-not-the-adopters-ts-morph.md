@@ -80,7 +80,7 @@ and clause 6) and gated by two Enforcement rows.
   no ts-morph, every reader (views, numbering, `_project`) takes the working directory's, so a held
   project and the views answer in one numbering. Kinds, flags, options and comment kinds read from it. The working
   directory still anchors a project the caller built by hand and a hand-written matcher's kinds
-  ([bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
+  ([bug 0736](./0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
   Where the ts-morph carries the producer's major and minor version (its `@ts-morph/common`'s manifest,
   read without loading anything), nothing is translated and its TypeScript is not loaded; the premise,
   stated in the code, is that TypeScript renumbers an enum only in a minor or major release.
@@ -106,7 +106,7 @@ and clause 6) and gated by two Enforcement rows.
   ts-morph numbers an enum otherwise than the root's is answered in the package's numbering, which its
   project resolves, while the rule compares with the root's constants: a wrong answer with no refusal
   (the enforcement review measured `getFlags() & TypeFlags.Union` false for a union). Whether eess-ts
-  anchors at the rule file or refuses when the two differ is the owner's choice: [bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md), with
+  anchors at the rule file or refuses when the two differ is the owner's choice: [bug 0736](./0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md), with
   the working directory's anchors above. `CheckFlags.Readonly` read as `8` whatever TypeScript checks is
   [bug 0737](../0737-a-propertys-readonly-check-flag-is-read-as-typescript-59-numbers-it.md).
 - **The inventory gate's reach:** it reads ts-morph's declarations by enum name, one level deep, and the

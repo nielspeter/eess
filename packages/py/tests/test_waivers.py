@@ -126,6 +126,18 @@ def test_a_waiver_with_no_reason_is_a_finding_that_says_to_give_one_in_pythons_f
         no_stdlib().warn()
 
 
+def test_a_waiver_with_no_reason_is_the_finding_of_the_rule_it_names_alone(app: pathlib.Path) -> None:
+    """Bug 0815, in a `#` comment: another rule's waiver was this rule's finding, whose fix, followed as
+    written, waived this rule's own finding of the line below."""
+    module(app, """
+        # eess-exclude other/rule
+        import os
+    """)
+    [found] = no_stdlib().violations()
+    assert (found.line, found.rule_id) == (2, ID), found
+    assert "Add a reason" not in (found.suggestion or ""), found
+
+
 def test_a_waiver_that_waives_nothing_is_the_kernels_notice(app: pathlib.Path) -> None:
     module(app, f"""
         # eess-exclude {ID}: os was imported here once

@@ -39,18 +39,21 @@ import {
   typescriptFor,
   TypescriptUnreadable,
   type LoadedTypescript,
-  tsMorphAnchorOf,
 } from './native-typescript.js'
+import { tsMorphAnchorOf } from './native-readers.js'
+import { flagsCross, optionsCross, programApart, readWith } from './native-numberings.js'
 import {
   EessViewError,
+  memberOfObject,
   registerCheckers,
   type NodeCore,
   type NodeView,
   type Views,
 } from './native-view.js'
+import { CLASS_ASKED, guard, invalidOperation, memberNamed } from './native-guard.js'
 import { tsMorphProjectHeld, tsMorphWorkspaceHeld } from './core/project.js'
 import { writeStderr, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
-import { member, callMethod, list, refusing, InvalidOperationError } from './native-read.js'
+import { member, callMethod, list } from './native-read.js'
 
 type Ts = typeof tsm
 
@@ -93,7 +96,7 @@ class CheckerProgram {
   readonly typescript: LoadedTypescript
   /**
    * Where the adopter's ts-morph is resolved from for this checker's numbers (bug 0734): the rule's
-   * tsconfig (a workspace's first); the working directory for a project built by hand.
+   * tsconfig (a workspace's first); `tsMorphAnchorOf`'s for a project built by hand.
    */
   readonly anchor: string
 
@@ -214,8 +217,7 @@ class CheckerProgram {
     const signature = this.ts.isFunctionLike(node)
       ? this.checker.getSignatureFromDeclaration(node)
       : undefined
-    if (signature === undefined)
-      throw new InvalidOperationError('Expected the node to have a signature.')
+    if (signature === undefined) throw invalidOperation('Expected the node to have a signature.')
     return signature.getReturnType()
   }
 
@@ -316,10 +318,13 @@ export class Checker extends CheckerProgram {
       throw new EessViewError(
         `the project built by hand that ${name} names has no TypeScript program`,
       )
+    const typescript = readable(() => tsMorphTypescript(tsMorphAnchorOf(project)))
+    const apart = programApart(program, typescript.ts, readWith(project))
+    if (apart !== undefined) throw new EessViewError(`a type read of ${name}: ${apart}`)
     return Checker.over(
       new Checker(
         {
-          typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(project))),
+          typescript,
           anchor: tsMorphAnchorOf(project),
         },
         name,
@@ -341,14 +346,16 @@ export class Checker extends CheckerProgram {
 
   /** The view of a compiler type (ts-morph's `Type`), refusing what it does not answer. */
   type(t: tsm.Type): TypeView {
-    return guarded(new TypeView(this, t), 'Type')
+    return t.isTypeParameter()
+      ? new Proxy(new TypeParameterView(this, t), typeParameterGuard)
+      : new Proxy(new TypeView(this, t), typeGuard)
   }
 
   /** The view of a compiler symbol (ts-morph's `Symbol`), one per symbol. */
   symbol(s: tsm.Symbol): SymbolView {
     let v = this.symbols.get(s)
     if (v === undefined) {
-      v = guarded(new SymbolView(this, s), 'Symbol')
+      v = new Proxy(new SymbolView(this, s), symbolGuard)
       this.symbols.set(s, v)
     }
     return v
@@ -414,20 +421,24 @@ function refusingFor(method: string): Refuse {
 
 /**
  * A flags value `c` answers (`TypeFlags`, `ObjectFlags`, `SymbolFlags`) in the numbering of the
- * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart.
+ * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart,
+ * or where the rule's file would compare it with another numbering (bug 0736).
  */
 function numberedOut(c: Producer, name: string, value: number, method: string): number {
-  return flagsOut(c, name, value, refusingFor(method))
+  const refuse = refusingFor(method)
+  return flagsCross(c, name, flagsOut(c, name, value, refuse), refuse)
 }
 
-/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s. */
+/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s; refused as {@link numberedOut} refuses. */
 function numberedIn(c: Producer, name: string, value: number, method: string): number {
-  return flagsIn(c, name, value, refusingFor(method))
+  const refuse = refusingFor(method)
+  return flagsIn(c, name, flagsCross(c, name, value, refuse), refuse)
 }
 
 /** A checker's program's options in the numbering of the adopter's ts-morph (bug 0734). */
 function optionsAnswered(c: Producer, options: tsm.CompilerOptions): tsm.CompilerOptions {
-  return optionsOut(c, options, refusingFor('getCompilerOptions'))
+  const refuse = refusingFor('getCompilerOptions')
+  return optionsCross(c, optionsOut(c, { ...options }, refuse), refuse)
 }
 
 /**
@@ -495,14 +506,33 @@ function* declarationsOf(c: Checker, d: tsm.Node): Generator<tsm.Node> {
   }
 }
 
-/** A type or a symbol, behind a guard: a method it does not answer is refused by name, never `undefined`. */
-function guarded<T extends object>(target: T, what: string): T {
-  return refusing(target, (k) => {
-    throw new EessViewError(
-      `${k}() on a ${what}: the native view's ${what} does not answer this method (decision 4344)`,
-    )
-  })
+/** What a type's and a symbol's own methods say of what their compiler object holds. */
+const INSTEAD = {
+  Type: 'isUnion(), isString() or getFlags()',
+  Symbol: 'isAlias(), hasFlags() or getFlags()',
 }
+
+/**
+ * The guard of the types, the type parameters or the symbols: a member one does not answer is refused by
+ * name, never `undefined` (bug 0743), and `instanceof` is ts-morph's class `className` (bug 0748).
+ */
+const guardOf = <T extends object>(what: 'Type' | 'Symbol', className: string): ProxyHandler<T> =>
+  guard<T>({
+    className,
+    is: (k) => memberOfObject(what, k),
+    refuse: (k, is) => {
+      const instead = is === 'property' ? `; ask the ${what} itself: ${INSTEAD[what]}` : ''
+      throw new EessViewError(
+        `${memberNamed(k, is)} on a ${what}: the native view's ${what} does not answer this ${is} (decision 4344)${instead}`,
+      )
+    },
+    refuseClass: (_, why) => {
+      throw new EessViewError(`${CLASS_ASKED} on a ${className}: ${why}`)
+    },
+  })
+const typeGuard = guardOf<TypeView>('Type', 'Type')
+const typeParameterGuard = guardOf<TypeView>('Type', 'TypeParameter')
+const symbolGuard = guardOf<SymbolView>('Symbol', 'Symbol')
 
 const has = (flags: number, flag: number): boolean => (flags & flag) === flag
 
@@ -795,12 +825,9 @@ export function compilerOptionsAnswered(tsconfigs: readonly string[]): tsm.Compi
   const [primary] = sortedOf(tsconfigs)
   const options = compilerOptionsOf(tsconfigs)
   if (primary === undefined) return options
-  return optionsOut(
+  return optionsAnswered(
     { ts: readable(() => typescriptFor(primary)).ts, anchor: primary },
     options,
-    (why) => {
-      throw new EessViewError(`getCompilerOptions(): ${why}`)
-    },
   )
 }
 
@@ -987,7 +1014,7 @@ class TypeMembers extends TypeCore {
   getArrayElementTypeOrThrow(message?: string): TypeView {
     const t = this.getArrayElementType()
     if (t === undefined)
-      throw new InvalidOperationError(message ?? 'Expected to find an array element type.')
+      throw invalidOperation(message ?? 'Expected to find an array element type.')
     return t
   }
   /** ts-morph's `Type.isArray()`, as the native view answers it. */
@@ -1034,6 +1061,7 @@ class TypeMembers extends TypeCore {
 
 /** ts-morph's `Type`, over the checker's: what eess-ts's type matchers and the census read. */
 export class TypeView extends TypeMembers {
+  static readonly name: string = 'Type'
   /** ts-morph's `Type.isString()`, as the native view answers it. */
   isString(): boolean {
     return this.flag(this._c.ts.TypeFlags.String)
@@ -1108,8 +1136,14 @@ export class TypeView extends TypeMembers {
   }
 }
 
+/** A type parameter's view: ts-morph makes it of a class of its own, with no member more (bug 0748). */
+class TypeParameterView extends TypeView {
+  static override readonly name = 'TypeParameter'
+}
+
 /** ts-morph's `Symbol`, over the checker's: a name and its declarations, each as a view. */
 export class SymbolView {
+  static readonly name = 'Symbol'
   constructor(
     private readonly _c: Checker,
     private readonly _s: tsm.Symbol,

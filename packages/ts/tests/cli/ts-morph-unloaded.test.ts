@@ -40,9 +40,11 @@ const CARRIES_ANOTHER_MINOR = ((): boolean => {
 
 const TS_MORPH = path.dirname(createRequire(import.meta.url).resolve('ts-morph/package.json'))
 
+// ts-morph's own files, not those of a package npm nests under it (its `@ts-morph/common`, where two
+// versions are installed: `carried` says that one).
 const PRELOAD =
   "process.on('exit', () => { const ks = Object.keys(require.cache).filter((k) => !k.endsWith('/package.json')); require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
-  'JSON.stringify({ tsMorph: ks.some((k) => /\\/ts-morph\\/|\\/@ts-morph\\/common\\/dist\\/ts-morph-common/.test(k)), ' +
+  'JSON.stringify({ tsMorph: ks.some((k) => /\\/ts-morph\\/(?!node_modules\\/)|\\/@ts-morph\\/common\\/dist\\/ts-morph-common/.test(k)), ' +
   "carried: ks.some((k) => k.includes('/@ts-morph/common/dist/typescript.js')), " +
   "minimatch: ks.some((k) => k.includes('/node_modules/minimatch/')), " +
   "typescript: ks.some((k) => k.includes('/node_modules/typescript/')) })) })\n"

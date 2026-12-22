@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-ts",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "description": "Architecture testing for TypeScript — the TS dialect of the eess family (formerly ts-archunit)",
   "type": "module",
   "exports": {
@@ -116,11 +116,14 @@
     }
   },
   "dependencies": {
-    "@nielspeter/eess": "^1.0.3",
+    "@nielspeter/eess": "^1.0.4",
     "jiti": "^2.6.1",
     "typescript": "~5.9.3"
   },
   "devDependencies": {
-    "ts-morph": "^27.0.2"
+    "ts-morph": "^27.0.2",
+    "ts-morph-24": "npm:ts-morph@24.0.0",
+    "ts-morph-27": "npm:ts-morph@27.0.2",
+    "ts-morph-28": "npm:ts-morph@28.0.0"
   }
 }
