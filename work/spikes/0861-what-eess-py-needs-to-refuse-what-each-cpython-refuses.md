@@ -112,6 +112,7 @@ Accepted as designed, 2026-12-22: (a), then (b), then (c), each on a branch from
   generator finds, eess-py names the first in the source; CPython names the first its generator meets, which is not always that one (a value is made before its targets).
 - **What needs the code generator's own state is not in (b)**, by the limit it was accepted with: the names a pattern has bound so far ("multiple assignments to name", "alternative patterns bind
   different names"), a mapping pattern's keys compared as values, and twenty blocks nested. [Bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md) keeps them.
+- **(c) is built**, what was left that is a plain line or two. A docstring with a surrogate and a format spec nested four deep stay known differences of the same bug, for what they cost and what they are worth.
 - **The joke feature** has a record, [bug 0862](../bugs/0862-eess-py-reads-no-file-under-barry-as-flufl.md).
 
 [Bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md) (a chain of `elif` that

@@ -2,8 +2,9 @@
 
 ## Status
 
-- **State:** Draft — partly built; reproduced 2026-12-13 on the branch `eess-py`; what the symbol table refuses and most of what
-  the code generator does is built (2026-12-22, part (b) of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7); the list below is left, owned by its part (c).
+- **State:** Parked — what CPython's symbol table refuses, and what its code generator refuses that one place of the file shows, is built
+  (2026-12-22, parts (b) and (c) of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7). The rest is left on purpose: each form takes a copy of the
+  code generator's own state or of its words, and no file outside the tests of Python and of Ruff was found to have one. **Reopens on:** a file of a project that has one.
 - **Severity:** Medium — a wrong verdict: eess-py judges, and passes, a file CPython refuses to run. Not High, for no
   code that Python runs is passed: the project fails wherever Python imports it. Of the 10,405 files of the wide comparison four are left, all Ruff's own tests of these errors.
 - **Origin:** self-found · the testing review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 (2026-12-13), and
@@ -56,14 +57,17 @@ each answered with CPython's message and place on the versions that raise it, re
 **Built, part (b):** the walk of `src/scopes.rs`, which is CPython's symbol table, meets the table's errors where CPython does (`src/scopes/refusals.rs`), and those of the code generator that one place and
 its scope show (`src/scopes/code.rs`); why not Ruff's checker is in [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md). `py-parse/compile` holds each beside its nearest form that runs.
 
-**Left, for part (c)** where it is a plain line or two, and a known difference of the sets where it is not:
+**Built, part (c):** `break`, `continue` and `return` in an `except*`; an f-string or a t-string as a pattern or a mapping's key; a `*x` of a target or a sequence pattern after 255 others; and an integer of more
+than 4,300 decimal digits (`src/checks.rs`), by the limit that Python has where nothing sets another. A default of `*Ts` or `**P` is refused on 3.12 since part (a), with the version's grammar.
 
-- `break`, `continue` and `return` in an `except*`;
-- an f-string or a t-string as a pattern ("patterns may only match literals and attribute lookups"), and a format spec nested three deep;
-- the two forms of the review, above, and on 3.12 a default of `*Ts` or `**P`;
-- a star in a target or a sequence pattern after 255 others ("too many expressions in star-unpacking assignment"): in no source of the sets;
+**Left, each but the last a known difference of the sets that names this bug:**
+
 - **what takes the code generator's own state**, not built by decision (2026-12-22): the names a pattern has bound so far ("multiple assignments to name 'x' in pattern", "alternative patterns bind
-  different names"), a mapping pattern's keys compared as values ("mapping pattern checks duplicate key"), and twenty blocks nested ("too many statically nested blocks").
+  different names"), a mapping pattern's keys compared as values ("mapping pattern checks duplicate key"), and twenty blocks nested ("too many statically nested blocks");
+- **a docstring that holds a surrogate**, 3.13 to 3.15: CPython's words name the characters by their place in the docstring once its indentation is taken off, which is a copy of that step;
+- **a format spec nested four deep** ("f-string: expressions nested too deeply"): the tokenizer's own count, for one source of CPython's tests;
+- **a `*x` in the subscript of a target annotated and given no value** (`a[*b]: int`: "can't use starred expression here", 3.12 to 3.15): CPython visits such a subscript part by part, which nothing else does.
+  Found in the made programs of 2026-12-23; no set holds one.
 
 **Two errors in one file.** eess-py names one, as CPython does, and not always the same one: of the code generator's errors it names the first in the source, where CPython names the first its generator
 meets (a value before its targets, the keywords of a call before its arguments); and of two `nonlocal`s that cannot be meant in one module, the first in the source. Both refuse the file.

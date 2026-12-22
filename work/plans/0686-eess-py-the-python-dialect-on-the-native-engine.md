@@ -759,7 +759,7 @@ Every expected answer is recorded from Python (The proof). By kind:
         `py-parse/escapes`, 51 inputs, 204 comparisons, 2 known (a t-string on 3.12 and 3.13, task 7's), and 20,000 made
         strings compared with the four interpreters without a verdict that differs (scratch; a broken f-string's words
         differ in some 60 of a version's).
-  - [ ] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design is
+  - [x] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design is
         [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md), accepted 2026-12-22 and built in three parts, (a), (b) and (c): Ruff's own two answers, the target
         version's errors and its semantic checker, both in the vendored crate and unused, take the sources of the corpus that CPython
         refuses and eess-py reads from 107, 97, 95 and 85 to 5, 3, 3 and 3, and refuse no file of the wide comparison that Python
@@ -785,7 +785,9 @@ Every expected answer is recorded from Python (The proof). By kind:
           10,405 files of the wide comparison none is refused that Python runs, on any of the four versions, and what CPython refuses and eess-py reads went from 188, 191, 200 and 205 files to 4 on each, all Ruff's own tests.
           **Found by a generator of programs**, 1.25 million of them held to the four interpreters (scratch): `nonlocal __classdict__` in a method, and `global __debug__` after a read, which run and were refused, and the places of
           `__debug__` before 3.14; each is an input now. **The order of the scopes** in a dict, a dict comprehension and an assignment was the text's and is CPython's now (`scope-order.py` of the facts). No rule's answer moves by it: the recorded rules and the laws are as they were, and one run of the random step (480 rules over 80 projects) differs in nothing.
-    - [ ] (c) The list of what Ruff lacks, with the two forms of the review: a docstring with a surrogate, and an integer of more than 4,300 digits.
+    - [x] **(c) The rest that one place shows**: `break`, `continue` and `return` in an `except*`, an f-string or a t-string as a pattern, a `*x` after 255 others, and an integer of more than 4,300 decimal digits. Nineteen
+          pairs more in `py-parse/compile` (195, 1,560 comparisons, none known), and CPython's tests from 158 known to 122. Of the forms that (b) and (c) are held to, what is left is by decision, with its reason in
+          [bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md), parked: the names a pattern binds twice, a mapping's keys given twice, twenty blocks nested, a docstring with a surrogate, a format spec nested four deep, and a `*x` in the subscript of a target that is annotated and given no value. The 1.25 million made programs again: of those that Python runs only `<>` under `barry_as_FLUFL` is refused, which is older ([bug 0862](../bugs/0862-eess-py-reads-no-file-under-barry-as-flufl.md)), and what is passed is of the kinds of that list, or a program CPython's own compiler fails on.
   - [x] Task 8: a source's bytes become text in one place, `src/text.rs`, for the facts, the rules and the kept project
         alike, in CPython's order: a NUL byte (its syntax error), a byte-order mark, the cookie as CPython's tokenizer finds it, the
         bytes. UTF-8 is read, and ASCII under an ASCII cookie, by every alias of the two that the version's `encodings` has (recorded:
