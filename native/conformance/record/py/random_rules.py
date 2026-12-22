@@ -111,6 +111,12 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
+# Where a module imports a name from itself, `{one}` the import: at its top, in the blocks a name may be bound in only on some ways, and
+# where what it raises is caught, so that the module still loads (bug 0851).
+ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n", "X = Y = 1\ndel X, Y\n", "X = Y = 1\n", "if __name__:\n    X = Y = 1\nelse:\n    X = Y = 2\n")
+OF_ITSELF = ("{one}\n", "try:\n    {one}\nexcept ImportError:\n    pass\n", "try:\n    1 / 0\n    X = 3\nexcept ZeroDivisionError:\n    {one}\n",
+             "import contextlib\nwith contextlib.suppress(ImportError):\n    {one}\n", "for _ in [1, 2]:\n    {one}\n", "class Own:\n    X = 4\n    {one}\n",
+             "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {one}\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -251,7 +257,10 @@ class Made:
         # An extension or a compiled file is found and never read; a stub is neither.
         modules = rnd.sample(MODULES, rnd.choice((1, 2, 2)))
         for module in modules:
-            says = rnd.choice(("X = 1\n",) * 8 + ANY) + (self.statement() if rnd.random() < 0.25 else "")
+            # One in sixteen imports a name from itself, bound above on every way to it or only on some (bug 0851).
+            says = rnd.choice(("X = 1\n",) * 8 + ANY) if rnd.random() > 0.06 else rnd.choice(ABOVE) + rnd.choice(OF_ITSELF).format(
+                one=f"from .{module} import {rnd.choice(('X', 'X', 'Y as X'))}")
+            says += self.statement() if rnd.random() < 0.25 else ""
             # Modules of one package import each other, and so come to cycles.
             for other in [m for m in modules if m != module and rnd.random() < 0.6] + [rnd.choice(MODULES)] * (rnd.random() < 0.2):
                 says += self.held(rnd.choice(("from . import {m}", "from .{m} import X", "from .. import {m}", "from .{m} import *")).format(m=other))
@@ -392,8 +401,9 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
         lines = collections.Counter(row["line"] for row in read["imports"])
         for row in read["imports"]:
             key = row["line"], row["level"], row["module"], row["name"]
-            # An import that shares its line, one that may fail, and what a package binds are other questions.
-            if lines[row["line"]] > 1 or row["try_import_error"] or row["name"] == "*":
+            # An import that shares its line, one that may fail, and what a package binds are other questions; and so is a relative
+            # import of a module that sets, or may set, its own `__package__`: not known, whatever it reaches (bug 0846).
+            if lines[row["line"]] > 1 or row["try_import_error"] or row["name"] == "*" or row["level"] and rules.sets_own_package(read):
                 continue
             answers = [reading.rows[file][key] for reading in readings]
             files = {(reached(a), reached(a["submodule"]) if a["submodule"] else None) for a in answers}

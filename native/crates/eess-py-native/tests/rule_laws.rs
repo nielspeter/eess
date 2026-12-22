@@ -603,6 +603,15 @@ fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(Stri
             {
                 continue;
             }
+            // Of its own names a module has, as it runs, only those it bound above; whoever imports it has what it ends with: another
+            // question (bug 0851). An import of the module itself, by no name of it, stays in.
+            let real = |path: &Path| path.canonicalize().unwrap();
+            if name.is_some()
+                && resolution.submodule.is_none()
+                && matches!(&resolution.found, Found::File { path: found, .. } if real(found) == real(&path))
+            {
+                continue;
+            }
             if let Some(reached) = reached(&resolution) {
                 let at = (file.clone(), i64::try_from(import.line).unwrap());
                 imports.entry(reached).or_default().push(at);
