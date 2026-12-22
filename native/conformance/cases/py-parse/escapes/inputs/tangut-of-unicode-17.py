@@ -1,0 +1,1 @@
+x = "\N{TANGUT IDEOGRAPH-187FF}"

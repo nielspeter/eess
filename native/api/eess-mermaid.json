@@ -1,0 +1,494 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-mermaid",
+ "package": "@nielspeter/eess-mermaid",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs, ADR-027 clause 3), in the format native/api/eess-api-1.schema.json defines; npm run check:api fails where it differs from what they say",
+ "classes": [
+  {
+   "name": "ClassRuleBuilder",
+   "file": "packages/mermaid/src/builders/class-rule-builder.ts",
+   "extends": [
+    {
+     "name": "RuleBuilder",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "ts": "ArchClass",
+       "element": {
+        "name": "ArchClass"
+       }
+      },
+      {
+       "ts": "ArchProject",
+       "value": {
+        "name": "ArchProject"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "haveStereotype",
+     "doc": "After `.that()`: filter classes carrying the `<<name>>` stereotype.\nAfter `.should()`: assert matched classes carry the `<<name>>` stereotype.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "Filter to classes whose name matches the pattern.",
+     "role": "step",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp",
+        "is": "pattern"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Filter to classes whose name starts with the given prefix.",
+     "role": "step",
+     "params": [
+      {
+       "name": "prefix",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Filter to classes whose name ends with the given suffix.",
+     "role": "step",
+     "params": [
+      {
+       "name": "suffix",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveMemberNamed",
+     "doc": "Filter to classes declaring a member (field or method) with the given name.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveMethodNamed",
+     "doc": "Filter to classes declaring a method with the given name.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areAbstract",
+     "doc": "Filter to classes marked `<<abstract>>`.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveAtLeastOneMethod",
+     "doc": "Filter to classes declaring at least one method.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveNoMembers",
+     "doc": "Filter to classes with no members (empty body).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "extendName",
+     "doc": "Filter to classes that extend the named superclass at any depth, through inheritance or\nrealization edges (ADR-017).",
+     "role": "step",
+     "params": [
+      {
+       "name": "superName",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notExtendStereotype",
+     "doc": "Assert matched classes have no ancestor, at any depth, carrying the `<<name>>` stereotype.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "extend",
+     "doc": "Assert matched classes extend the named superclass at any depth (ADR-017).",
+     "role": "step",
+     "params": [
+      {
+       "name": "superName",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "Assert no class matched the preceding filters (the selection must be empty).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notHaveStereotype",
+     "doc": "Assert matched classes do not carry the `<<name>>` stereotype.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "dependOn",
+     "doc": "Assert matched classes depend on the named target class.",
+     "role": "step",
+     "params": [
+      {
+       "name": "targetName",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notDependOn",
+     "doc": "Assert matched classes do not depend on the named target class.",
+     "role": "step",
+     "params": [
+      {
+       "name": "targetName",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notDependOnStereotype",
+     "doc": "Assert matched classes do not depend on any class carrying the `<<stereotype>>`.",
+     "role": "step",
+     "params": [
+      {
+       "name": "stereotype",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ],
+   "hiddenMethods": 1
+  }
+ ],
+ "functions": [
+  {
+   "name": "classes",
+   "role": "entry",
+   "file": "packages/mermaid/src/builders/class-rule-builder.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "classes",
+    "from": "@nielspeter/eess-mermaid"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ClassRuleBuilder",
+    "class": {
+     "name": "ClassRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "diagram",
+   "role": "value",
+   "file": "packages/mermaid/src/core/diagram.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "diagram",
+    "from": "@nielspeter/eess-mermaid"
+   },
+   "params": [
+    {
+     "name": "input",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchProject",
+    "value": {
+     "name": "ArchProject"
+    }
+   }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "ArchRuleError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "RuleBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "TerminalBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "and",
+   "dialect": "kernel"
+  },
+  {
+   "name": "collectResult",
+   "dialect": "kernel"
+  },
+  {
+   "name": "defineCondition",
+   "dialect": "kernel"
+  },
+  {
+   "name": "definePredicate",
+   "dialect": "kernel"
+  },
+  {
+   "name": "detectFormat",
+   "dialect": "kernel"
+  },
+  {
+   "name": "finishPreset",
+   "dialect": "kernel"
+  },
+  {
+   "name": "formatViolations",
+   "dialect": "kernel"
+  },
+  {
+   "name": "formatViolationsGitHub",
+   "dialect": "kernel"
+  },
+  {
+   "name": "formatViolationsJson",
+   "dialect": "kernel"
+  },
+  {
+   "name": "formatViolationsPlain",
+   "dialect": "kernel"
+  },
+  {
+   "name": "generateCodeFrame",
+   "dialect": "kernel"
+  },
+  {
+   "name": "globAnyOf",
+   "dialect": "kernel"
+  },
+  {
+   "name": "globNode",
+   "dialect": "kernel"
+  },
+  {
+   "name": "hasEvidence",
+   "dialect": "kernel"
+  },
+  {
+   "name": "isArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "isCI",
+   "dialect": "kernel"
+  },
+  {
+   "name": "isExcludedByComment",
+   "dialect": "kernel"
+  },
+  {
+   "name": "mergeCollectResults",
+   "dialect": "kernel"
+  },
+  {
+   "name": "not",
+   "dialect": "kernel"
+  },
+  {
+   "name": "or",
+   "dialect": "kernel"
+  },
+  {
+   "name": "parseExclusionComments",
+   "dialect": "kernel"
+  },
+  {
+   "name": "reportViolations",
+   "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
+  }
+ ],
+ "unrecorded": [
+  "MermaidParseError",
+  "collectClasses",
+  "collectEntities",
+  "collectErRelationships",
+  "collectRelationships",
+  "createViolation",
+  "defineConfig",
+  "diagramKind",
+  "findDirective",
+  "mermaidParser",
+  "parseClassDiagram",
+  "parseDirectives",
+  "parseErDiagram",
+  "validateReferences"
+ ],
+ "options": []
+}
