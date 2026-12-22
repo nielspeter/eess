@@ -1049,7 +1049,7 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
-def run(tree: pathlib.Path, target: str, broken: str = "") -> subprocess.CompletedProcess:
+def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
     either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
     other crate's tests reach it."""
@@ -1057,26 +1057,26 @@ def run(tree: pathlib.Path, target: str, broken: str = "") -> subprocess.Complet
     if broken.startswith(SEAM):
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
-            cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
          "--test", "resolve_limits", "--test", "rule_cases", "--test", "reads_once"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
         return crate
     # The laws take longest, so they are asked only of a row the cases pass.
     laws = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--test", "rule_laws", "--test", "rule_runs"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if laws.returncode != 0:
         return laws
     return subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
          "exclusion_comments", "derived::"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
 
 
@@ -1141,9 +1141,10 @@ def main() -> int:
         if dead:
             return 2
         started = time.time()
-        # The seam's tests where a row breaks it, and the crate's where one breaks anything else.
+        # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
+        # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
         for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
-            baseline = run(tree, args.target, broken)
+            baseline = run(tree, args.target, broken, None)
             if baseline.returncode != 0:
                 print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
                 return 2

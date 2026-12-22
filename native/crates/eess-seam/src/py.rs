@@ -45,7 +45,7 @@ pub fn answer(
     op: &str,
     request: &Map<String, Value>,
     run: Option<&Invocation>,
-    host: Option<&mut HostFn<'_>>,
+    call_back: Option<&mut HostFn<'_>>,
     state: &mut State,
 ) -> Option<Result<Said, Refused>> {
     #[cfg(feature = "planted-panic")]
@@ -63,13 +63,13 @@ pub fn answer(
     let thread = std::thread::Builder::new()
         .name("eess-py".to_owned())
         .stack_size(STACK);
-    let judged = crate::relay::judged_on(thread, host, |host| {
+    let judged = crate::relay::judged_on(thread, call_back, |call_back| {
         #[cfg(feature = "planted-panic")]
         if planted {
             crate::planted::on_this_thread("eess-py's thread");
         }
         // What the author reads is in Python's spelling (plan 0686, task 43's part).
-        judge(op, request, run, host, held).map(|mut answer| {
+        judge(op, request, run, call_back, held).map(|mut answer| {
             eess_py_native::words::answer_in_python(&mut answer);
             answer
         })
@@ -83,16 +83,16 @@ fn judge(
     op: &str,
     request: &Map<String, Value>,
     run: &Invocation,
-    host: Option<&mut HostFn<'_>>,
+    call_back: Option<&mut HostFn<'_>>,
     held: &mut eess_py_native::judge::Held,
 ) -> Result<Value, Refused> {
     if op == "rule" {
-        // A hand-written function is refused by name until task 58, so the host is not asked yet.
+        // A hand-written function is refused by name until task 58, so none is called back yet.
         return crate::recorded_rule_with(
             request,
             Some(run),
-            host,
-            |request, select, cwd, _host| rule(request, select, cwd, run, held),
+            call_back,
+            |request, select, cwd, _call_back| rule(request, select, cwd, run, held),
             eess_py_native::plan::describe_answer,
         );
     }

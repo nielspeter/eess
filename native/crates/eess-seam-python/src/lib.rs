@@ -37,7 +37,7 @@ fn version() -> String {
 ///
 /// The functions of `judge_with` and `judge_texts_with` run on the thread that asked, in its
 /// context: one text in, one text out. What one raises is raised by the call as it was raised, and
-/// no function is asked after it; the answer is dropped.
+/// the answer is dropped; an engine asks nothing after a call that was not answered.
 ///
 /// `Engine(threads=n)` gives the handle a pool of its own of `n` threads (1 to the machine's cores;
 /// any other number raises `ValueError`); left out, it judges in the library's pool of at most two
@@ -63,9 +63,6 @@ impl Engine {
         let host = host.as_unbound();
         let mut raised: Option<PyErr> = None;
         let mut asked = |call: String| {
-            if raised.is_some() {
-                return Err(RAISED.to_owned());
-            }
             Python::attach(|py| answered_by(host.bind(py), call)).map_err(|error| {
                 raised = Some(error);
                 RAISED.to_owned()
