@@ -1,0 +1,86 @@
+"""`docs/python.md` says what eess-py finds and what it does not see: each section's examples are judged by the rule the
+section is named after, from the page's own rule file, and a finding stands on each line marked `# found` and on no other.
+A limit that is closed turns its line red here, so the page is changed with it.
+
+The report the README shows is the one its own rule file gives. Where eess-py says it otherwise, write it again:
+
+    python packages/py/tests/test_docs.py
+"""
+
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import typing
+
+import pytest
+
+from eess_py import rules_of
+from eess_py._runtime import Terminals
+
+REPO = pathlib.Path(__file__).resolve().parents[3]
+README = REPO / "packages/py/README.md"
+#: The README's report: the block that begins as every report does.
+REPORT = re.compile(r"(?<=^```\n)Architecture Violation.*?(?=^```$)", re.M | re.S)
+PAGE = (REPO / "docs/python.md").read_text(encoding="utf-8")
+#: Each section named after a rule, with its text.
+SECTIONS = dict(re.findall(r"^### `([^`\n]+)`\n(.*?)(?=^##|\Z)", PAGE, re.M | re.S))
+#: A line with a finding says so in a comment, or, where the comment is what is judged, in its text.
+FOUND = re.compile(r'# found\b|"found"')
+RULE_FILE, = (block for block in re.findall(r"^```python\n(.*?)^```", PAGE, re.M | re.S) if "RULES = [" in block)
+
+
+def rules(folder: pathlib.Path) -> list[Terminals]:
+    held: dict[str, typing.Any] = {}
+    exec(compile(RULE_FILE, str(folder / "arch_rules.py"), "exec"), held)
+    return rules_of(held["RULES"])
+
+
+def files_of(section: str) -> dict[str, str]:
+    """The section's files, each named by its block's first line."""
+    blocks = re.findall(r"^```python\n(# (\S+\.py)\n.*?)^```", section, re.M | re.S)
+    return {name: text for text, name in blocks}
+
+
+def test_each_rule_of_the_page_has_a_section_with_something_found(tmp_path: pathlib.Path) -> None:
+    assert [rule.id for rule in rules(tmp_path)] == list(SECTIONS)
+    assert [name for name, section in SECTIONS.items() if not FOUND.search(section)] == []
+
+
+@pytest.mark.parametrize("name", SECTIONS)
+def test_a_section_says_what_its_rule_finds_and_what_it_does_not_see(
+    name: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    written = files_of(SECTIONS[name])
+    for file, text in written.items():
+        (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / file).write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    rule, = (rule for rule in rules(tmp_path) if rule.id == name)
+    found = rule.violations()
+    said = "\n".join(f"{each.file}:{each.line}: {each.message}" for each in found)
+    marked = {(file, at) for file, text in written.items() for at, line in enumerate(text.splitlines(), 1) if FOUND.search(line)}
+    assert {(str(pathlib.Path(each.file).relative_to(tmp_path)), each.line) for each in found} == marked, said
+
+
+def report(folder: pathlib.Path) -> str:
+    """What `eess check` prints of the README's rule file over the two modules it is about."""
+    file, = re.findall(r"^```python\n(# tools/eess/arch_rules\.py\n.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
+    for name, text in {"tools/eess/arch_rules.py": file, "app/api.py": "import sqlite3\n", "app/db.py": "import sqlite3\n"}.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess_py", "check", "tools/eess/arch_rules.py"], cwd=folder, capture_output=True, text=True)
+    said, _, summary = ran.stderr.partition("\n✗ eess")
+    assert said.startswith("Architecture Violation [1 of 1]\n") and summary, ran.stderr
+    return said.strip("\n") + "\n"
+
+
+def test_the_readme_shows_the_report_its_rule_file_gives(tmp_path: pathlib.Path) -> None:
+    assert REPORT.findall(README.read_text(encoding="utf-8")) == [report(tmp_path)]
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as made:
+        given = report(pathlib.Path(made))
+    README.write_text(REPORT.sub(lambda _: given, README.read_text(encoding="utf-8")), encoding="utf-8")

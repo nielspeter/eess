@@ -1,0 +1,338 @@
+# Python dialect: `eess-py`
+
+Rules about Python code, written in Python. In the making, and not on PyPI yet.
+
+Start with the [README](https://github.com/NielsPeter/eess/blob/main/packages/py/README.md): it takes you from nothing to a rule that fails, in `eess check` and in pytest. This page is what comes next: a set of rules to start from, and what each finds and does not see.
+
+## A set to start from
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import calls, comments, except_handlers, files, functions, modules, modules_named, project, references, stdlib, variables
+
+p = project(".")
+app = "app/**"
+
+RULES = [
+    modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="one-driver", because="one module owns the database"),
+
+    modules(p).that().reside_in("app/domain/**")
+    .should().only_import(files("app/domain/**"), stdlib())
+    .rule(id="domain-alone", because="the domain is tested without a framework"),
+
+    modules(p).that().reside_in(app)
+    .should().be_free_of_cycles(ignoring="deferred-imports")
+    .rule(id="no-cycles", because="a cycle breaks on whichever module is imported first"),
+
+    references(p).that().reside_in(app).and_().do_not_reside_in("app/config.py")
+    .should().not_read("os.environ", "os.getenv")
+    .rule(id="one-config", because="settings are read and checked in one place"),
+
+    calls(p).that().reside_in(app)
+    .should().not_call("datetime.datetime.utcnow", "print")
+    .rule(id="banned-calls", because="utcnow() gives a time without its zone, and print() is not our log"),
+
+    except_handlers(p).that().reside_in(app).and_().catch_broadly()
+    .should().not_be_silent()
+    .rule(id="no-silent-handler", because="a swallowed error is found by a customer"),
+
+    functions(p).that().reside_in(app).and_().are_public()
+    .should().have_type_hints()
+    .rule(id="typed-functions", because="mypy checks no body whose function has no hint"),
+
+    variables(p).that().reside_in(app).and_().are_class_fields()
+    .should().have_type_hints()
+    .rule(id="typed-fields", because="a field without a hint is no field of a dataclass or a pydantic model"),
+
+    comments(p).that().reside_in(app).and_().are_type_ignores()
+    .should().have_a_reason()
+    .rule(id="ignores-say-why", because="the next reader must know when it can go"),
+]
+```
+
+Write your own folders and names in it, and take out the rules you do not want. The first run tells you what is left to settle, for a rule that would judge nothing fails:
+
+- a glob that matches no file, in `do_not_reside_in` too: you have no `app/config.py`, or no `app/domain/`;
+- nothing for the rule to look at, such as a project with no `# type: ignore`. End that rule's chain with `.expect_empty()`; when the first one comes, the rule fails and tells you to take it out again.
+
+```sh
+uv run eess check tools/eess/arch_rules.py
+```
+
+## Where the rules run
+
+In the environment your code runs in: eess-py looks up each import where that interpreter would. Install every package the project imports, the optional ones too, for a rule cannot tell what an uninstalled package is.
+
+- A package a rule names and nothing installs fails the rule. Where that is meant, say so: `.expect_missing("psycopg")`. It is about the environment, so a rule may need it on one machine and not on another.
+- `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
+- What a build generates has to be there before the rules run.
+
+## What each rule finds
+
+In the examples a finding stands on each line marked `found`, and on no other. A line marked `not seen` does what the rule forbids, and passes.
+
+What holds for all of them: a name is followed through its imports, through `as` and an assignment, and through the project's own modules. It is not followed through what an object, a list or a dict holds, through a parameter, or through a text. These are the common forms, not every one.
+
+### `one-driver`
+
+Who may import what.
+
+```python
+# app/api.py
+import sqlite3  # found
+from sqlite3 import connect  # found
+import importlib
+
+importlib.import_module("sqlite3")  # found
+name = "sqlite3"
+importlib.import_module(name)  # found: what it imports is not known
+
+
+def lazily():
+    import sqlite3  # found
+
+
+import importlib.resources
+import sys
+
+importlib.resources.files("sqlite3")  # not seen
+sys.modules["sqlite3"]  # not seen
+getattr(importlib, "import_module")("sqlite3")  # not seen
+exec("import sqlite3")  # not seen
+```
+
+```python
+# app/through.py
+from app.db import sqlite3  # not seen
+```
+
+```python
+# app/db.py
+import sqlite3
+```
+
+What `app/through.py` does is why a driver is best kept behind functions: a rule about `sqlite3` sees who imports it, not who is handed it.
+
+### `domain-alone`
+
+What a folder may import, and nothing else. A package that no environment holds is found too: what it is, is not known.
+
+```python
+# app/domain/order.py
+import decimal
+from app.domain import money
+from app import api  # found
+import pytest  # found
+```
+
+```python
+# app/domain/money.py
+import urllib
+
+urllib.request.urlopen("http://localhost")  # not seen: `urllib.request` is never imported here
+```
+
+```python
+# app/api.py
+```
+
+### `no-cycles`
+
+Each import on a cycle is found. One under `if TYPE_CHECKING:` never runs and is left out, and `ignoring="deferred-imports"` leaves out those made inside a function, one that is called while the module loads among them.
+
+```python
+# app/orders.py
+from app import customers  # found
+```
+
+```python
+# app/customers.py
+import typing
+
+if typing.TYPE_CHECKING:
+    from app import orders
+from app import orders  # found
+
+
+def later():
+    from app import orders
+```
+
+### `one-config`
+
+Where a name may be read. To set or delete a part of it is to read it, as Python does. A function is found where it is taken, so handing it on is found once, and what is done with it is not.
+
+```python
+# app/api.py
+import os
+import posix
+from os import environ, getenv as read
+
+os.environ["HOME"]  # found
+read("HOME")  # found
+os.environ["HOME"] = "/"  # found
+get = os.getenv  # found
+get("HOME")  # found
+
+
+def settings(load=os.getenv):  # found
+    return load("HOME")  # not seen
+
+
+getattr(os, "getenv")("HOME")  # not seen
+posix.environ  # not seen: the same object by its second name
+```
+
+```python
+# app/config.py
+import os
+
+HOME = os.environ["HOME"]
+```
+
+### `banned-calls`
+
+What nobody may call, by the name of what is called and not of how the code writes it.
+
+```python
+# app/api.py
+import datetime
+from datetime import datetime as clock
+
+datetime.datetime.utcnow()  # found
+clock.utcnow()  # found
+now = clock.utcnow
+now()  # found
+print("started")  # found
+
+handler = {"now": clock.utcnow}
+handler["now"]()  # not seen
+(clock.utcnow if now else clock.now)()  # not seen
+
+
+class Job:
+    now = clock.utcnow
+
+    def run(self):
+        self.now()  # not seen
+
+
+sorted([], key=print)  # not seen
+```
+
+### `no-silent-handler`
+
+A broad `except` that raises nothing, calls nothing and does not use the exception it caught. Any call counts, for no name says which of them tells someone; so `log.error("failed")` passes, where eess-ts's `noSilentCatch()` asks for the exception in it.
+
+```python
+# app/api.py
+import contextlib
+import logging
+
+FAILED = 0
+errors = (ValueError, Exception)
+
+try:
+    ...
+except Exception:  # found
+    pass
+
+try:
+    ...
+except:  # found
+    FAILED += 1
+
+try:
+    ...
+except errors:  # found: what `errors` holds is not known
+    pass
+
+try:
+    ...
+except Exception as error:
+    logging.error("failed: %s", error)
+
+try:
+    ...
+except Exception:
+    dict()  # not seen
+
+
+class Site:
+    errors = Exception
+
+    def run(self):
+        try:
+            ...
+        except self.errors:  # not seen
+            pass
+
+
+with contextlib.suppress(Exception):  # not seen
+    ...
+```
+
+`contextlib.suppress` is a call, so ban it as one: `.not_call("contextlib.suppress")`. That bans `suppress(FileNotFoundError)` too.
+
+### `typed-functions`
+
+Every parameter and the return. `have_type_hints(ignore_star_args=True, ignore_init_return=True)` lets `*args`, `**kwargs` and the return of an `__init__` go.
+
+```python
+# app/api.py
+def half_done(name: str, age):  # found
+    ...
+
+
+def _private(name): ...
+
+
+class Service:
+    def run(self) -> None: ...
+
+    def stop(self): ...  # found
+
+
+double = lambda n: n * 2  # not seen
+```
+
+### `typed-fields`
+
+The fields of classes. Without `.are_class_fields()` the rule asks a hint of every name at the top of a module too. The members of an enumeration are not asked, unless its base is another package's (Django's `TextChoices`).
+
+```python
+# app/models.py
+import dataclasses
+
+
+@dataclasses.dataclass
+class Order:
+    id: int
+    lines = []  # found
+
+    def __init__(self):
+        self.total = 0  # not seen
+
+
+LIMIT = 10
+```
+
+pydantic's `model_config` wants `ClassVar[ConfigDict]`. attrs's `attr.ib(type=int)` takes no hint beside its `type`: write `x: int = attr.ib()`, or waive it.
+
+### `ignores-say-why`
+
+An ignore gives a reason when words are left once the codes are taken off. Whether the reason is good nobody can say: `# TODO` is one.
+
+```python
+# app/api.py
+one: int = "found"  # type: ignore
+two: int = "found"  # type: ignore[assignment]
+three: int = "3"  # type: ignore[assignment]  # the stub is wrong until 2.0
+four: int = "4"  # type: ignore  # TODO
+import os  # noqa
+# mypy: ignore-errors
+```
+
+`# noqa` and a comment that turns a checker off for a whole file are not read: only the ignores of mypy, pyright, ty and pyrefly on a line.
