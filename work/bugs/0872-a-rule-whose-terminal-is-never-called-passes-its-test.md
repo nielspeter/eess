@@ -47,8 +47,13 @@ rule, and raises where nothing can. A step in JavaScript can ask that too, by th
 parser over the file, at the price of a stack for each step; not measured. A warning when the rule is let go has no
 equal there: a `FinalizationRegistry` is called at no promised time, and not at all where the process ends first. A
 lint rule sees an unused result, and eess ships none. The form with no terminal to forget is a rule file that `eess-ts check` or
-`eess check` judges. One parametrized test over that list (in eess-py's README, `rules_of(RULES)`) still has one, and
-forgotten there it silences every rule at once ([bug 0891](./0891-a-terminal-not-called-of-a-rule-made-elsewhere-passes.md)).
+`eess check` judges, and in pytest `rules_test(RULES)`, by which eess-py makes the test of each rule itself
+([bug 0891](./fixed/0891-a-terminal-not-called-of-a-rule-made-elsewhere-passes.md)). Vitest would take one too, a function that calls `test()` for each rule. eess-ts has none:
+`checkAll(rules)` gives one error for all of them, and has to be called.
+
+In eess-py one form is left, for its text is that of a right program (the same record has the measurement): `rule.check` without its
+parentheses, of a rule made elsewhere, as in a parametrized test written by hand, where it silences every rule at once.
+`packages/py/tests/test_never_judged.py` holds it in four strict `xfail`s.
 
 What no design here reaches: a rule handed to a function or a list, and judged by nobody.
 
