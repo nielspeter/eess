@@ -134,11 +134,6 @@ def test_a_criterion_is_red_on_its_fixture_and_green_with_its_fault_mended(at: W
     assert list(mended) == [] and mended.examined == 2
 
 
-def passes(bug: str) -> pytest.MarkDecorator:
-    """A file that passes today, though Python rejects it: its row turns red the day `bug` is mended, and is then a plain one."""
-    return pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason=bug)
-
-
 #: The nine files of spike 0417's Result 3, which CPython 3.12 to 3.15 reject, and the line of each finding.
 REJECTED = [
     pytest.param("x = 1\n1syntax_error\n", 2, id="a name that starts with a digit"),
@@ -147,9 +142,9 @@ REJECTED = [
     pytest.param("x = (1,\ny = 2\n", 1, id="a parenthesis never closed"),
     pytest.param('print "hello"\n', 1, id="a print statement"),
     pytest.param("def f():\n\tif x:\n        return 1\n", 3, id="a tab, then spaces"),
-    pytest.param("return 1\n", 1, id="return outside a function", marks=passes("bug 0694")),
+    pytest.param("return 1\n", 1, id="return outside a function"),
     pytest.param("class = 1\n", 1, id="a keyword as a name"),
-    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice", marks=passes("bug 0694")),
+    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice"),
 ]
 
 
