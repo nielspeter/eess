@@ -187,7 +187,7 @@ is declared (a project on a TypeScript older than a kind the view names refuses 
 TypeScript without the JavaScript API, as TypeScript 7's may be, refuses every type read); the kind
 numbers come from the working directory, not the rule file's folder, as on `main` (amended by
 [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md): from the rule's project; the rule file's folder is
-[bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)); a project the
+[bug 0736](./0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)); a project the
 caller built by hand from a ts-morph of another TypeScript is numbered by the working directory's
 (nodes missed, not misread, as on `main`); `isTypescript` checks ten functions and then reads the
 whole API. The rule that should confine the raw API cannot see a `require`:

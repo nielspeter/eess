@@ -8,8 +8,8 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { Node } from 'ts-morph'
-import { isNativeView, NodeCore, viewNodeAt } from './native-view.js'
-import { tsMorphAnchorOf, tsMorphKinds } from './native-typescript.js'
+import { isNativeView, viewDescendantsNamed, viewNodeAt } from './native-view.js'
+import { callerKinds } from './native-numberings.js'
 import {
   NativeHostError,
   nativeAskRead,
@@ -81,14 +81,16 @@ export function heldNodesOf(root: Node, kinds: readonly string[]): Map<string, N
 /**
  * `root.getDescendantsOfKind()` of the kind named `name` (bug 0725), in its order: the kind numbered
  * as the view numbers kinds (the adopter's ts-morph's), each node's kind read back by its name, so a
- * node another TypeScript numbered is never taken for one of that kind.
+ * node another TypeScript numbered is never taken for one of that kind; by its name alone in a file
+ * of the caller's that a ts-morph eess-ts cannot see numbered (bug 0736).
  */
 export function descendantsNamed(root: Node, name: string): Node[] {
   // A view's kinds are numbered as its file's project's ts-morph numbers them; a caller's own ts-morph
   // node as the TypeScript of its ts-morph does (bug 0734).
-  const kind = (root instanceof NodeCore ? root._file.kinds : tsMorphKinds(tsMorphAnchorOf(root)))[
-    name
-  ]
+  if (isNativeView(root)) return viewDescendantsNamed(root, name)
+  const kinds = callerKinds(root.getSourceFile())
+  if (kinds === undefined) return root.getDescendants().filter((n) => n.getKindName() === name)
+  const kind = kinds[name]
   if (typeof kind !== 'number') return []
   return root.getDescendantsOfKind(kind).filter((n) => n.getKindName() === name)
 }

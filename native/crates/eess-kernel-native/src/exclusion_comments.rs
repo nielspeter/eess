@@ -47,6 +47,11 @@ pub struct ExclusionWarning {
     /// a directive. Never serialised: stock's warning has no such member.
     #[serde(skip)]
     pub introducer: &'static str,
+    /// The id an undocumented waiver names (`None` for a malformed directive): its finding belongs
+    /// to the rule of that id, and to no other (bug 0815). Not a field of stock's warning, so not
+    /// written.
+    #[serde(skip)]
+    pub rule_id: Option<String>,
 }
 
 /// What opens the comments the kernel reads a directive in: `//` in a file it lexes itself.
@@ -150,6 +155,7 @@ fn warn_undocumented(
             line,
             kind: WarningKind::Undocumented,
             introducer,
+            rule_id: Some(id.clone()),
         });
     }
 }
@@ -304,6 +310,7 @@ impl Scan<'_> {
             line,
             kind: WarningKind::Malformed,
             introducer: self.introducer,
+            rule_id: None,
         });
     }
 

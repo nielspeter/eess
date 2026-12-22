@@ -18,7 +18,7 @@ import {
   isTypeReference,
 } from './node-kinds.js'
 import { factsOf, viewElementRead, viewPropertyTypes } from './native-types.js'
-import { NodeCore } from './native-view.js'
+import { isNativeView } from './native-view.js'
 import { member, rec, num, list } from './native-read.js'
 import { descendantsNamed } from './native-call.js'
 
@@ -107,7 +107,7 @@ function nodesAt(el: Node, spans: unknown, kind: string): Node[] | undefined {
  * not a class or a span names none of its properties.
  */
 export function propertyTypes(el: unknown, props: unknown): string[] | undefined {
-  if (el instanceof NodeCore) return viewPropertyTypes(el, props)
+  if (isNativeView(el)) return viewPropertyTypes(el, props)
   if (!isNode(el) || !isClassDeclaration(el)) return undefined
   return nodesAt(el, props, 'PropertyDeclaration')?.map((p) => p.getType().getText())
 }
@@ -118,7 +118,7 @@ export function propertyTypes(el: unknown, props: unknown): string[] | undefined
  */
 export function elementRead(read: Record<string, unknown>, el: unknown, params?: unknown): unknown {
   // A native view (`subjects()`' elements): read over the checker as a rule's elements are (finding 5550).
-  if (el instanceof NodeCore) return viewElementRead(read, el, params)
+  if (isNativeView(el)) return viewElementRead(read, el, params)
   if (!isNode(el)) return undefined
   const depth = num(read['depth']) ?? 0
   switch (read['of']) {

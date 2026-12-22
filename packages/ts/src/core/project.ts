@@ -1,6 +1,7 @@
 import { ArchConfigError } from '@nielspeter/eess'
 import type { Project, SourceFile, CompilerOptions } from 'ts-morph'
-import { adopterTsMorph, madeByTsMorphAt, tsMorphAnchorFor } from '../native-typescript.js'
+import { tsMorphAnchorFor } from '../native-typescript.js'
+import { adopterTsMorph } from '../native-readers.js'
 import path from 'node:path'
 import {
   nativeCalled,
@@ -167,7 +168,6 @@ function tsMorphProject(tsconfig: string): Project {
       'project',
       `the ts-morph that resolves from ${path.dirname(anchor)} made no project of ${tsconfig}`,
     )
-  madeByTsMorphAt(made, anchor)
   return made
 }
 

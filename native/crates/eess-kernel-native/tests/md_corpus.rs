@@ -29,7 +29,7 @@ mod stage_root;
 use std::collections::{BTreeSet, HashMap};
 
 use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results};
-use eess_kernel::exclusion_comments::{WarningKind, parse_exclusion_comments};
+use eess_kernel::exclusion_comments::{ParseResult, WarningKind, parse_exclusion_comments};
 use eess_kernel::filters::{DiskWaivers, Flavor, RuleContext, apply_filters};
 use eess_kernel::report::with_evidence_gate;
 use eess_kernel::{Session, Violation};
@@ -158,6 +158,28 @@ fn the_directive_parser_reads_what_md_corpus_reads() {
     assert!(files > 100 && exclusions > 10);
 }
 
+/// Bug 0815, decided: the reference makes each waiver with no reason a finding of the rule being
+/// filtered, whatever id the waiver names; this crate makes one only of a waiver of that rule's id
+/// (every finding here carries it). The reference's answer with that change made, and nothing
+/// else: its reasonless findings, one per undocumented warning in the parser's order, are kept
+/// where the warning names `id`.
+fn decided_0815(theirs: Vec<Value>, parsed: &ParseResult, id: &str) -> Vec<Value> {
+    const REASONLESS: &str = "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.";
+    let mut named = parsed
+        .warnings
+        .iter()
+        .filter(|w| w.kind == WarningKind::Undocumented)
+        .map(|w| w.rule_id.as_deref() == Some(id));
+    let kept: Vec<Value> = theirs
+        .into_iter()
+        .filter(|v| {
+            v["message"] != REASONLESS || named.next().expect("a warning per reasonless finding")
+        })
+        .collect();
+    assert!(named.next().is_none(), "a reasonless finding per warning");
+    kept
+}
+
 fn violation(v: &Value) -> Violation {
     serde_json::from_value(v.clone()).expect("violation")
 }
@@ -206,7 +228,11 @@ fn apply_filters_leaves_what_md_corpus_leaves() {
                     root: eess(),
                     loaded: HashMap::new(),
                 };
-                let theirs = kernel::apply_filters(&texts, found.clone(), &ctx, &reader);
+                let theirs = decided_0815(
+                    kernel::apply_filters(&texts, found.clone(), &ctx, &reader),
+                    &parsed,
+                    id,
+                );
                 let their_notes: Vec<String> = kernel::LOG.lock().expect("log").clone();
 
                 let mut session = Session::new(eess());
