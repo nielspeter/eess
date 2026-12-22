@@ -268,7 +268,7 @@ class CallsFilters(Chain):
         return self._step("doNotResideIn", glob)
 
     def call(self, name: str, /, *names: str) -> Self:
-        """Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. A callee that is no dotted name (`f()()`, `names[0]()`) is not kept."""
+        """Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. Left out with no word: a callee that is no dotted name (`f()()`, `names[0]()`), a method called on an object (`process.wait()`), and a function reached through a parameter, an attribute, `getattr` or an expression. To allow no call, end with `should().expect_empty()`: `not_call` of another name after this filter finds nothing, unless the two names are of one function."""
         return self._step("call", name, *names)
 
     def and_(self) -> Self:
