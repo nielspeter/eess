@@ -745,6 +745,10 @@ def list_change(stmt, of):
     return None
 
 
+# What each call calls: its dotted name's parts and what they resolve to.
+CALLED = {}
+
+
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
@@ -1174,6 +1178,7 @@ class Facts:
             return
         if isinstance(node, ast.Call):
             parts = dotted_parts(node.func)
+            CALLED[id(node)] = parts, self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset))
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
                 "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
@@ -1280,11 +1285,52 @@ IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for na
                                                                                       for each in facts.imports) if name != "*"}
                    for at in {facts.alias_index[id(alias)] for _, alias in import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}),
                   key=lambda given: (given["name"], given["import"]))
+
+
+
+def stored(node):
+    # What a node sets names on (a dotted name's expression, or "own", the module itself by a function's or a frame's globals) and the
+    # name, None where it is not written out; None where it sets none (bug 0850).
+    def text(expr):
+        whole = isinstance(expr, ast.Constant) and isinstance(expr.value, str) and not any(0xD800 <= ord(c) < 0xE000 or c == "\ufffd" for c in expr.value)
+        return expr.value if whole else None
+
+    def builtin(call, name):
+        # By its name, which a `*` import may bind too, or by its module's.
+        parts, read = CALLED.get(id(call), (None, None))
+        return bool(parts) and ((read["qualified"] or "").removeprefix("builtins.") == name or parts == [name] and read["declined"] == "star-import")
+
+    def names_of(expr):
+        if isinstance(expr, ast.Attribute) and expr.attr == "__dict__":
+            return expr.value
+        if isinstance(expr, ast.Attribute) and expr.attr in ("__globals__", "f_globals", "f_locals"):
+            return "own"
+        return expr.args[0] if builtin(expr, "vars") and len(expr.args) == 1 and not expr.keywords else None
+
+    if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+        return node.value, node.attr
+    if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
+        return names_of(node.value), text(node.slice)
+    if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.BitOr):
+        return names_of(node.target), None
+    if builtin(node, "setattr"):
+        spread = any(isinstance(arg, ast.Starred) for arg in node.args)
+        return (node.args[0], text(node.args[1])) if len(node.args) == 3 or spread and len(node.args) > 1 else (None, None)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("update", "setdefault"):
+        return names_of(node.func.value), text(node.args[0]) if node.func.attr == "setdefault" and node.args else None
+    return None, None
+
+
+# An annotation alone sets nothing, and an augmented assignment of one name only what is there.
+NOT_SET = {id(node.target) for node in ast.walk(tree) if isinstance(node, ast.AugAssign) or isinstance(node, ast.AnnAssign) and node.value is None}
+STORES = [{"line": node.lineno, "reference": None if on == "own" else PLACES[on.lineno, on.col_offset], "name": name}
+          for node in ast.walk(tree) if id(node) not in NOT_SET for on, name in [stored(node)] if on == "own" or on is not None and dotted_parts(on)]
+STORES.sort(key=lambda store: (store["line"], store["reference"] is not None, store["reference"] or 0, store["name"] is not None, store["name"] or ""))
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "stores": STORES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:
