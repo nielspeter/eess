@@ -272,11 +272,13 @@ def _kept[C: Chain](made: C) -> C:
     (`_written`): raised as it is written, for the author is standing there, as eess-ts refuses a rule that contradicts itself."""
     __tracebackhide__ = True  # pytest shows the author's line, not eess's frames
     step = sys._getframe(2)  # the builder's method, called by the author
-    if step.f_back is None or not _written.left(step.f_back, step.f_code.co_name):
+    uncalled = _written.left(step.f_back, step.f_code.co_name) if step.f_back else None
+    if uncalled is None:
         return made
+    if uncalled and isinstance(made, Terminals):
+        raise TypeError(f"{uncalled} is not called, so this rule is never judged and can never fail: write its parentheses there")
     if isinstance(made, Terminals):
-        raise TypeError("nothing judges this rule, so whatever it would find passes: end it with `.check()`, or hold it in the `RULES` that "
-                        "`eess check` or `rules_of` judges. A rule that is not to be judged is given a name that starts with `_`.")
+        raise TypeError("this rule is never judged, so it can never fail: end it with `.check()`, or put it in the `RULES` that `eess check` judges")
     raise TypeError("this chain is no rule yet, and nothing judges it: give it a condition after `should()`, and end it with `.check()`")
 
 
