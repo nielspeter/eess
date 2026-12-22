@@ -21,18 +21,11 @@ RULES = [
     app.should().not_import(files("app/b.py")),
 ]
 """
-MADE = "from arch_rules import RULES\n\nfrom eess_py import rules_test\n\ntest_architecture = rules_test(RULES)\n"
-#: The same by hand, as the README's second form.
-BY_HAND = """import pytest
-from arch_rules import RULES
-
-from eess_py import rules_of
-
-
-@pytest.mark.parametrize("rule", rules_of(RULES), ids=[rule.id or repr(rule) for rule in rules_of(RULES)])
-def test_architecture(rule):
-    rule.check()
-"""
+#: The README's own two forms: the test eess-py makes, and the one an author writes.
+README = re.findall(r"```python\n(.*?)```", (pathlib.Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8"), re.S)
+MADE, = (block for block in README if "= rules_test(RULES)" in block)
+BY_HAND, = (block for block in README if "rules_of(RULES)" in block)
+LINE = MADE.splitlines().index("test_architecture = rules_test(RULES)") + 1
 NAMELESS = "ModulesRule(5 steps)"
 
 
@@ -60,16 +53,106 @@ def outcomes(said: str) -> dict[str, str]:
 def test_each_rule_is_a_test_of_its_own_and_a_violation_fails_its_own_alone(folder: pathlib.Path) -> None:
     code, said = ran(folder, "-v")
     assert code == 1 and outcomes(said) == {"app/no-a": "PASSED", "app/no-stdlib": "FAILED", "app/no-cycles": "PASSED", NAMELESS: "PASSED"}, said
-    # The report is the one `check()` raises, on the author's line, and nothing of eess-py's stands around it.
-    raised = subprocess.run([sys.executable, "-c", "import arch_rules\ntry: arch_rules.RULES[1].check()\nexcept AssertionError as e: print(e)"],
-                            cwd=folder, capture_output=True, text=True, check=True).stdout.splitlines()
-    assert len(raised) > 5 and [line.removeprefix("E").strip() for line in said.splitlines() if line.startswith("E ")] == [
-        "eess_py._refusals.ArchRuleError: " + raised[0], *(line.strip() for line in raised[1:])], said
-    assert ">   test_architecture = rules_test(RULES)" in said and "\ntest_arch.py:5: ArchRuleError\n" in said, said
-    # What a rule that passes warns of stands on that line as well.
-    assert re.search(r"/test_arch\.py:5: ArchWarning: \[eess\] Unused exclusion 'app\.gone'", said), said
-    assert "_runtime.py" not in said and "hidden" not in said, said
-    assert re.search(r"^\S*test_arch\.py:5: eess_py\._refusals\.ArchRuleError", ran(folder, "--tb=line")[1], re.M)
+    # The report `check()` raises is all that is printed of the failure, with nothing of eess-py's or pytest's around it.
+    report = subprocess.run([sys.executable, "-c", "import arch_rules\ntry: arch_rules.RULES[1].check()\nexcept AssertionError as e: print(e)"],
+                            cwd=folder, capture_output=True, text=True, check=True).stdout
+    assert len(report.splitlines()) > 5
+    assert re.search(r"^_+ test_architecture\[app/no-stdlib\] _+\n" + re.escape(report) + r"=+ warnings summary =+$", said, re.M), said
+    # What a rule that passes warns of stands on the line that wrote the test, as the failure does where a line is asked for.
+    assert re.search(rf"/test_arch\.py:{LINE}: ArchWarning: \[eess\] Unused exclusion 'app\.gone'", said) and "_runtime.py" not in said, said
+    assert re.search(rf"^\S*test_arch\.py:{LINE}: Failed: Architecture Violation", ran(folder, "--tb=line")[1], re.M)
+
+
+def test_a_rule_eess_py_refuses_prints_its_reason_alone_and_an_engine_fault_its_trace(folder: pathlib.Path) -> None:
+    (folder / "arch_rules.py").write_text(RULES + "from eess_py import modules_named\nRULES = [app.should().not_import(modules_named('app/db')).rule(id='odd')]\n", encoding="utf-8")
+    code, said = ran(folder)
+    assert code == 1 and "app/db" in said and "_runtime.py" not in said and "def " not in said, said
+    (folder / "conftest.py").write_text(
+        "from eess_py import EngineFault, Terminals\n\n\ndef broken(self, request):\n    raise EngineFault('panic', 'the engine broke', None)\n\n\n"
+        "Terminals._judged = broken\n", encoding="utf-8")
+    code, said = ran(folder)
+    assert code == 1 and "conftest.py:5: EngineFault" in said and "the engine broke" in said, said
+
+
+#: `rules_test(RULES)` whose test its own text leaves to nothing, so that no rule is judged: the line told of is marked.
+LEFT = {
+    "called in a test": "def test_architecture():\n    rules_test(RULES)  # <-\n",
+    "asserted": "def test_architecture():\n    assert rules_test(RULES)  # <-\n",
+    "named in a test, and left": "def test_architecture():\n    made = rules_test(RULES)  # <-\n",
+    "at the top, with no name": "rules_test(RULES)  # <-\n\n\ndef test_other():\n    pass\n",
+    "by the module's name": "import eess_py\n\n\ndef test_architecture():\n    eess_py.rules_test(RULES)  # <-\n",
+    "in a fixture": "@pytest.fixture(autouse=True)\ndef architecture():\n    rules_test(\n        RULES  # <-\n    )\n\n\ndef test_other():\n    pass\n",
+}
+IMPORTS = "import pytest\nfrom arch_rules import RULES\n\nfrom eess_py import ArchConfigError, rules_test\n\n\n"
+
+
+def test_a_call_that_leaves_the_test_to_nothing_fails_on_its_line(folder: pathlib.Path) -> None:
+    for form, body in LEFT.items():
+        (folder / "test_arch.py").write_text(IMPORTS + body, encoding="utf-8")
+        code, said = ran(folder, "--tb=short")
+        line = next(n for n, text in enumerate((IMPORTS + body).splitlines(), 1) if "# <-" in text)
+        told = [int(n) for n in re.findall(r"^test_arch\.py:(\d+): in ", said, re.M)]
+        assert code and "TypeError: rules_test() makes a test and judges no rule itself" in said and "_runtime.py" not in said, (form, said)
+        assert told and told[-1] in (line, line - 1), (form, told, line)
+        # Its remedy, written there: each rule is a test, and the violated one fails (ADR-009 rule 2).
+        assert "write `test_architecture = rules_test(RULES)` at the top of the test file" in said, (form, said)
+
+
+#: Right uses, each of which makes its four tests, or none and says why.
+RIGHT = """
+import eess_py
+import sys
+
+
+def of(rules):
+    return rules_test(rules)
+
+
+test_returned = of(RULES)
+test_marked = pytest.mark.usefixtures("tmp_path")(rules_test(RULES))
+test_by_the_module = eess_py.rules_test(RULES)
+test_over_lines = rules_test(
+    RULES,
+)
+if RULES:
+    test_in_a_block = rules_test(RULES)
+held = {"test_in_a_dict": rules_test(RULES)}
+globals().update(held)
+globals()["test_through_globals"] = rules_test(RULES)
+(test_walrus := rules_test(RULES))
+test_typed: object = rules_test(RULES)
+test_one = test_two = rules_test(RULES)
+setattr(sys.modules[__name__], "test_set", rules_test(RULES))
+
+
+def made():
+    test_from_locals = rules_test(RULES)
+    return locals()
+
+
+globals().update(made())
+
+
+class TestInAClass:
+    test_static = staticmethod(rules_test(RULES))
+
+
+def test_that_it_refuses():
+    with pytest.raises(ArchConfigError):
+        rules_test([])
+
+
+def test_that_it_is_read():
+    made = rules_test(RULES)
+    assert callable(made)
+    made(RULES[0])
+"""
+
+
+def test_a_right_use_is_left_alone(folder: pathlib.Path) -> None:
+    (folder / "test_arch.py").write_text(IMPORTS + RIGHT, encoding="utf-8")
+    code, said = ran(folder, "-W", "error::pytest.PytestWarning")
+    assert code == 1 and "14 failed, 44 passed" in said and "TypeError" not in said, said
 
 
 @pytest.mark.parametrize("options", [
@@ -91,14 +174,15 @@ def test_it_is_chosen_and_stopped_as_a_test_written_by_hand(folder: pathlib.Path
     ("RULES = []\n", "RULES holds no rule"),
     ("def RULES():\n    return []\n", "RULES holds no rule"),
     (RULES + "RULES.append(app)\n", "RULES[4] is not a rule (got ModulesFilters)"),
+    (RULES + "RULES.append(RULES[0].check())\n", "RULES[4] is None, which is what `.check()` returns: write the rule in `RULES` without it"),
     (RULES + "RULES = RULES[0]\n", "RULES is ModulesRule, not a list of rules"),
     (RULES + "RULES = (rule for rule in RULES)\n", "RULES is generator, not a list of rules"),
-], ids=["empty", "a function of none", "a chain with no condition", "one rule and no list", "a generator"])
+], ids=["empty", "a function of none", "a chain with no condition", "a rule already checked", "one rule and no list", "a generator"])
 def test_what_holds_no_rules_fails_and_is_never_a_file_of_no_tests(folder: pathlib.Path, rules: str, says: str) -> None:
     (folder / "arch_rules.py").write_text(rules, encoding="utf-8")
     code, said = ran(folder)
     assert code == 2 and says in said and "1 error in" in said, said
-    assert re.search(r"^test_arch\.py:5: in <module>$", said, re.M) and "_runtime.py" not in said, said
+    assert re.search(rf"^test_arch\.py:{LINE}: in <module>$", said, re.M) and "_runtime.py" not in said, said
 
 
 def test_a_rule_file_that_raises_as_it_is_loaded_is_told_of_as_by_hand(folder: pathlib.Path) -> None:

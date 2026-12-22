@@ -222,7 +222,11 @@ def _said(error: BaseException, file: str) -> str:
         if frame.filename == resolved:
             where = f" (at {file}:{frame.lineno})"
             break
-    return f"{type(error).__name__}: {error}{where}"
+    words = str(error)
+    if isinstance(error, (AttributeError, NameError, ImportError)):
+        # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.
+        words = "".join(traceback.TracebackException.from_exception(error).format_exception_only()).strip().partition(": ")[2] or words
+    return f"{type(error).__name__}: {words}{where}"
 
 
 def _resolved(format: str) -> str:

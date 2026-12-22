@@ -30,13 +30,18 @@ nothing of the first, nor ruff of the second. `eess check` judges all of `RULES`
 ## Fix
 
 A form with nothing to forget: `test_architecture = rules_test(RULES)`, in which eess-py makes the pytest test and judges
-each rule itself. It is the README's first form now. It reads no text, so it accuses nobody.
+each rule itself. It is the README's first form now.
 
 It is a function parametrized by pytest's own mark and given back, so pytest chooses, stops and reports it as it does any
-test. Two things are not plain:
+test. Four things are not plain:
 
-- The function is placed on the line that wrote the test (`code.replace`). Without that a rule's warning names a line of eess-py's own,
-  `--tb=line` one of pytest's, and each failure ends with "All traceback entries are hidden".
+- **A call that leaves the test to nothing raises.** `rules_test(RULES)` inside a test, asserted, given a name the function never uses, or bare at the top
+  of the file made a test that nothing ran, and passed (the adopter review's F1: `1 passed`, over a violation). It is
+  [bug 0873](./0873-eess-py-says-nothing-of-a-rule-never-judged.md)'s question, asked by `rules_test` of its own call.
+- **What fails a rule is all that pytest prints,** by `pytest.fail(report, pytrace=False)`, so pytest holds an exception of its own and not
+  the `ArchRuleError`. A rule eess-py refuses printed 25 lines of eess-py's source before (F2). An engine's fault keeps its trace.
+- **The function is placed on the line that wrote the test** (`code.replace`, as Hypothesis does). Without that a rule's warning, `--tb=line` and
+  JUnit's `file` and `line` name eess-py's own file.
 - `pytest` is imported where `rules_test` is called. eess-py does not depend on it, and its own rule
   (`py/stdlib-and-the-binding-only`) forbids it, so the line carries a waiver.
 
@@ -60,16 +65,21 @@ The helper and the loop have the text of the slip, so no reading of the text can
 - A test written by hand, with `rule.check` and no parentheses, passes as before, and so does one from a fixture, a loop or a
   helper. The README says it beside that form. It stays open in [bug 0872](../0872-a-rule-whose-terminal-is-never-called-passes-its-test.md), which asks the same for
   every dialect.
-- The line itself can be written so that pytest makes no test of it: `rules_test(RULES)` given no name, or one that pytest does not
-  collect. Alone in a run that is `no tests ran`, exit 5; beside other tests nothing says it. The README says which name to give.
+- **One right program is refused:** a test that calls `rules_test(RULES)` only to see that `RULES` is well formed. Its text is that of the slip.
+  `rules_of(RULES)` is the form for it.
+- **Not told of:** a name pytest does not collect (`architecture = rules_test(RULES)`), for a project chooses which it does, and `rules_test`
+  imported under another name and called in a test. The README says which name to give.
+- Two folders that each hold an `arch_rules.py`: [bug 0900](../0900-two-rule-files-of-one-name-in-one-pytest-run-judge-the-first-twice.md).
 
 ## Verification
 
 - [x] Red test written first: `packages/py/tests/test_rules_test.py`, 16 of its 17 tests red without the form (a rule file that raises as it is
       loaded fails either way).
-- [x] Each rule is a test of its own, named by its id, and a violation fails its own alone, with the report of `check()` on the author's
-      line and no line of eess-py's.
+- [x] Each rule is a test of its own, named by its id, and a violation fails its own alone; the report of `check()` is all that is printed of it.
+- [x] Six calls that leave the test to nothing fail on the author's line, and the right uses (a helper, a mark, over lines, in a dict, through
+      `globals()`, a walrus, in a class, and eight more) are left alone.
 - [x] An empty `RULES`, a function of none, a chain with no condition, a rule and no list, and a generator each fail the run (exit 2).
 - [x] `-k`, `-x`, `--lf`, a node id and `--collect-only` choose the same tests, with the same outcome, as the form by hand.
-- [x] By hand, on 2026-12-22: the same under pytest 7.4.4, 8.0.2, 8.4.2 and 9.2.0, and under xdist (`-n 2`).
+- [x] By hand, on 2026-12-22: the same file of tests on Python 3.12 to 3.15 with pytest 9.2.0, and on pytest 7.4.4, 8.0.2 and 8.4.2; and
+      under xdist (`-n 2`). CI runs 3.12 alone.
 - [x] The four forms that still pass are strict `xfail`s in `packages/py/tests/test_never_judged.py`, which turn red the day one is mended.

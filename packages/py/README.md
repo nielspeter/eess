@@ -93,7 +93,7 @@ from arch_rules import RULES
 from eess_py import rules_of
 
 
-@pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
+@pytest.mark.parametrize("rule", rules_of(RULES), ids=lambda rule: rule.id or repr(rule))
 def test_architecture(rule):
     rule.check()
 ```
