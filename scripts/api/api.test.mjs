@@ -183,11 +183,11 @@ test('a recorded plan is one its description lets an author write', () => {
   )
 })
 
-test('a role that stands nowhere in a plan is seen', () => {
+test('a role that stands nowhere in a plan, and a rest parameter said to be its list, are seen', () => {
   const plans = recordedPlans()
-  const seen = (change) => {
+  const seen = (change, dialect = 'eess-md') => {
     const descriptions = described()
-    change(descriptions.apis.get('eess-md'))
+    change(descriptions.apis.get(dialect))
     return new Set(
       plans.flatMap(({ chain, inside }) =>
         unwritten(descriptions, chain, inside)
@@ -208,6 +208,16 @@ test('a role that stands nowhere in a plan is seen', () => {
   assert.deepEqual(
     [...seen((md) => (md.functions.find((f) => f.name === 'docs').role = 'value'))],
     ['docs(): a value, which starts no rule'],
+  )
+  // A rest parameter's type is one argument's; its TypeScript type is their list, which no argument is.
+  const restIsAList = ({ classes }) => {
+    const { params } = classes.flatMap((c) => c.methods).find((m) => m.name === 'excluding')
+    const { ts, ...one } = params[0].type
+    params[0].type = { ts, list: one }
+  }
+  assert.deepEqual(
+    [...new Set([...seen(restIsAList, 'kernel')].map((what) => what.split('.')[1]))],
+    ['excluding(): patterns: no list'],
   )
 })
 
