@@ -75,8 +75,12 @@ measured of it in [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-
     itself after each test, so it says nothing of what the application imports.
 - **The reading** (`Modules::set_on`, the evaluator's `set_on`): of what an import takes of a module that has the name by nothing in it,
   whether some code of the project sets that name on it, by what the names walk says the reference is, or may be. It is then not known, so
-  either of the two may be what is imported. Only toward not known. Whether that code has run is not asked: in two of the cases it has not,
-  and Python takes the submodule.
+  either of the two may be what is imported. Whether that code has run is not asked: in two of the cases it has not, and Python takes the
+  submodule.
+  - **One cause becomes a pass.** Of a plain module that lacks the name, the finding said "correct the name", whatever the rule asked. Where
+    other code sets the name, it is that module's, as a name it sets itself by `globals()` is
+    ([bug 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md)): still not known to a rule about files, and none of what
+    `notImport(modulesNamed("os.path"))` forbids, for the import runs that module and no other.
   - **Asked last,** where neither the module's statements nor its `*` imports bind the name. What a facade's `*` gives is the facade's,
     whatever a test sets on it (`pkg.run = fake`). It is asked of the modules those `*` imports take from too, for what is set on one of
     them is what the `*` takes. Where the package holds a module of the name, a `__getattr__` settles nothing: what is set comes first.
@@ -97,8 +101,20 @@ measured of it in [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-
 **On real code:** three rules over 327 projects (four applications, a monorepo's packages and every package installed for them; 27,055
 modules), judged by the engine before and after: `onlyImport` of anything the project, the standard library or what is installed has; the
 same of the project's modules but its packages' own; and `beFreeOfCycles`. 157,672 findings before, the same after, word for word: none new
-and none gone. The first form of this fix gave the first of the three rules 134 new ones, all on code that is right, in 11 projects.
+and none gone, and the same again with [bug 0851](./0851-a-name-a-module-imports-from-itself-as-it-runs-is-read-as-bound.md)'s fix merged,
+against the engine before either. The first form of this fix gave the first of the three rules 134 new ones, all on code that is right, in 11 projects.
 
-@PROOF@
+**Proof**
+
+- Eight rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of the 38 imports that must be
+  red, the engine before read 34 green; both relative imports after a `__package__` set through a function's globals passed too. The
+  shapes that must stay green are in the same rules: a facade's `*`, a `__getattr__`, `monkeypatch.setattr`, a module that reads a
+  frame's or a function's globals. No other recorded rule moved in the fifteen sets, and no other recorded fact.
+- The fact by Python's `ast`, in `py-facts` (`stores.py`, `stores_star.py`).
+- 43 sabotage rows, each red.
+- The random step makes a package whose name is set from elsewhere, in twelve ways, of which three set nothing. Seeds 8702 and 8703, 160
+  projects, agree. The engine without this fix differs in six of the first 20 projects of seed 8702.
+- Running out of what the names walk may look for leaves the import not known: a unit test in `judge.rs`, and
+  without the guard the same project passes.
 
 Deferred: the ways of setting a name that are not read, and what the names walk says of such a name → [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md)

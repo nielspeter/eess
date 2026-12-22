@@ -1,3 +1,3 @@
-import twice
+import state
 
-twice.util = 1
+state.DB = 1

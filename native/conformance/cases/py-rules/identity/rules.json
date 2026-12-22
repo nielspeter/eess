@@ -25168,7 +25168,7 @@
    }
   },
   {
-   "name": "a name set on a package that two roots hold, one of them allowed",
+   "name": "a name set on a module that two roots hold, one of them forbidden",
    "plan": {
     "chain": [
      {
@@ -25203,7 +25203,7 @@
       "args": []
      },
      {
-      "name": "onlyImport",
+      "name": "notImport",
       "args": [
        {
         "chain": [
@@ -25233,14 +25233,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "which root comes first decides which `twice` it is, and what sets a name on it is asked beside that, not in its place (bug 0850)",
+    "note": "which root comes first decides which `state` it is; asking what sets the name on it does not answer that (bug 0850)",
     "because": [
      {
       "file": "stored/src/late/takes.py",
       "line": 1,
       "says": [
-       "what `from twice import util` imports is not known",
-       "which root comes first"
+       "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`",
+       "by which root comes first"
       ]
      }
     ]
