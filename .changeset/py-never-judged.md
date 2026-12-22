@@ -2,7 +2,8 @@
 'eess-py': none
 ---
 
-A rule that is written and never judged fails where it is written (bug 0873): `modules(p).should().not_import(x)` with
-no `.check()`, `rule.check` with no parentheses, or a name for the rule that its function never uses, raises a
-`TypeError` that says what to write, under pytest, unittest and `eess check` alike. A rule handed to a function, a list
-or a `return` is not told of. Nothing is published.
+A rule that its own text shows nothing can judge fails on that line (bug 0873), with a `TypeError` that says what to
+write, under pytest, unittest and `eess check` alike: `modules(p).should().not_import(x)` with no `.check()`, or with a
+`.check` that is not called, and a name for a rule that its function does no more with than that. It is no proof that
+every rule is judged: one given a second name, put in a list or returned, and then never judged, is not told of, nor is
+`rule.check` without its parentheses where the rule was made elsewhere (bug 0891). Nothing is published.

@@ -19,11 +19,14 @@ dialect of [eess](../../README.md), built by
   for what no warning may pass; `.violations()` returns the findings with what was examined beside
   them (`.examined`). They mean what eess-ts's mean: a
   rule that examines nothing, a subject eess-py cannot judge and `expect_empty()` are the kernel's
-  findings. A rule is judged by a terminal alone. One whose own text leaves it to nothing raises where it is
-  written, so a forgotten `.check()` fails the test: a statement that ends with the rule or with `rule.check`,
-  or a function's name for it that is never used. `assert <rule>` raises too, for any object is true in
-  Python. A rule handed on (to a function, a list, a `return`) and then never judged is not told of; one that is
-  not to be judged is given a name that starts with `_`. A rule eess-py cannot judge is
+  findings. A rule is judged
+  only by a terminal. Where the text around a rule shows that nothing can judge it, eess-py raises a
+  `TypeError` on that line, so a forgotten `.check()` fails the test. That is a help and no proof: a rule
+  given a second name, put in a list or returned, and then never judged, passes in silence, and so does
+  `rule.check` without its parentheses where the rule was made elsewhere, as in a test parametrized over
+  `rules_of(RULES)`. `eess check` judges all of `RULES` and has no terminal to forget. A name that starts
+  with `_` says that its rule is not to be judged. `assert <rule>` raises too, for any object is true in
+  Python. A rule eess-py cannot judge is
   refused by name (`ArchConfigError`, its `reason`: `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
 - The command: `eess check <rules.py>…`, which judges the rules each file holds in `RULES` and
   exits 1 where a finding is left (the report and the summary line are the kernel's, as

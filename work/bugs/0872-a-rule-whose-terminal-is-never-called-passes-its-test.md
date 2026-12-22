@@ -46,10 +46,15 @@ Not designed for the family. In eess-py it is fixed where the text decides it
 rule, and raises where nothing can. A step in JavaScript can ask that too, by the position in an `Error`'s stack and TypeScript's
 parser over the file, at the price of a stack for each step; not measured. A warning when the rule is let go has no
 equal there: a `FinalizationRegistry` is called at no promised time, and not at all where the process ends first. A
-lint rule sees an unused result, and eess ships none. The form with no terminal to forget is a list of rules that `eess-ts check`
-or one parametrized test judges (in eess-py's README, `rules_of(RULES)`).
+lint rule sees an unused result, and eess ships none. The form with no terminal to forget is a rule file that `eess-ts check` or
+`eess check` judges. One parametrized test over that list (in eess-py's README, `rules_of(RULES)`) still has one, and
+forgotten there it silences every rule at once ([bug 0891](./0891-a-terminal-not-called-of-a-rule-made-elsewhere-passes.md)).
 
 What no design here reaches: a rule handed to a function or a list, and judged by nobody.
+
+Until this is ruled, the family differs: the same slip is red in Python and green in eess-ts. When it is, the clause belongs in
+[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md), for it is a rule for every host: _a host refuses a rule that its own text leaves to nothing_. Today it
+stands in a bug's record alone.
 
 ## Verification
 
