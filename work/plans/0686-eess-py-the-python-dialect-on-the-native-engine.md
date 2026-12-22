@@ -737,7 +737,29 @@ Every expected answer is recorded from Python (The proof). By kind:
         [bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md), open.
   - [x] Task 5: the three forms of lab finding 4127 refused after the parse, as CPython words and
         places them, the forms cases recorded on CPython 3.12, 3.13 and 3.14.
-  - [ ] Tasks 6 to 8: `\N{…}` names, the grammar of each version, encodings.
+  - [x] Task 6: a string's `\N{…}` is read as the version's own Unicode reads it (3.12 has 15.0, 3.13 15.1, 3.14
+        16.0, 3.15 17.0). `record/py/tables.py` asks each interpreter to compile each of the 160,282 names there are and
+        writes `src/tables.rs`, the 99 ranges of code points and the 8 aliases newer than 3.12, with the version that
+        added each; the crate's test asks every name again and holds count and hash against the interpreters'
+        (`cases/py-names`). Three forms the names alone do not show, each measured: 3.12 reads a made name (CJK, Hangul)
+        in capitals only and takes a code point's leading zero, 3.13 the other way round; Tangut ideographs are read from
+        3.13 (patch 5, Ruff read none); 3.12 decodes the format spec of a raw f-string. **Every escape a string may not hold** is now said in
+        CPython's words and place (`src/escapes.rs`), Ruff's own errors of escapes with it, as one string can hold both:
+        `py-parse/escapes`, 50 inputs, 200 comparisons, 2 known (a t-string on 3.12 and 3.13, task 7's), and 20,000 made
+        strings compared with the four interpreters without a verdict that differs (scratch; a broken f-string's words
+        differ in some 60 of a version's).
+  - [ ] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design comes back for a decision before it is
+        built, from what the corpus of task 9 shows.
+  - [x] Task 8: a source's bytes become text in one place, `src/text.rs`, for the facts, the rules and the kept project
+        alike, in CPython's order: a NUL byte (its syntax error), a byte-order mark, the cookie as CPython's tokenizer finds it, the
+        bytes. UTF-8 is read, and ASCII under an ASCII cookie, by every alias of the two that the version's `encodings` has (recorded:
+        `utf8_sig` and `csutf8` are 3.15's); a cookie of any other codec declines the file with the codec as it is written, and bytes that are not
+        UTF-8 decline it as that; an ASCII cookie over other bytes, and a mark that a cookie contradicts, are CPython's syntax
+        errors, in its words. `py-parse/encodings`, 81 inputs, 324 comparisons, none known; the recorder writes the codec
+        beside CPython's answer, and the runner applies decision 3 to it, so the record stays CPython's. The four known
+        differences of the rule set `encodings` and of the facts' byte-order mark are gone, and five more rules are recorded (an
+        alias, a mark and a cookie at odds, bytes that are not UTF-8, a NUL byte). A decline says what to do about it in the answer to `facts` too.
+        On the 10,405 files of the wide comparison no file differs but for task 7's (292 on 3.12, 207 on 3.15), and two are declined, both rightly.
   - [ ] Task 9, partly built ahead: `record/py/parse.py` records the nesting, forms and chains
         sets; the corpus of Ruff's parser resources is not recorded yet.
   - [ ] Task 10, partly built ahead: the runner is `tests/parse_cases.rs`, with the known-differences ratchet and a check that a set's
