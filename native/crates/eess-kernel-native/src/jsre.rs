@@ -10,7 +10,8 @@ use serde_json::Value;
 /// not know and would judge another pattern (bug 0865). `read` is what is compiled where a matcher wrote the source
 /// again; `g`, `y` and `d` say where a search goes on, which is the matcher's.
 pub fn compiled(source: &str, flags: &str, read: Option<&str>) -> Result<regress::Regex, String> {
-    let refused = |why: String| format!("pattern {}: {why}", JsRegex::display(source, flags));
+    let pattern = JsRegex::display(source, flags);
+    let refused = |why: String| format!("pattern {pattern}: {why}");
     for (at, flag) in flags.char_indices() {
         if !"dgimsuvy".contains(flag) {
             return Err(refused(format!(
@@ -26,7 +27,7 @@ pub fn compiled(source: &str, flags: &str, read: Option<&str>) -> Result<regress
     }
     let kept: String = flags.chars().filter(|c| !"gyd".contains(*c)).collect();
     regress::Regex::with_flags(read.unwrap_or(source), kept.as_str())
-        .map_err(|e| refused(format!("not read by the native engine: {e}")))
+        .map_err(|e| format!("pattern {pattern} is not read by the native engine: {e}"))
 }
 
 /// Why a plan was refused, as a dialect says it: where the plan holds a pattern that is refused, that one and the step it

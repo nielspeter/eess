@@ -275,7 +275,7 @@ mod tests {
         );
         assert!(
             refused(serde_json::json!({ "source": "(", "flags": "u" }))
-                .starts_with("pattern /(/u: ")
+                .starts_with("pattern /(/u is not read by the native engine: ")
         );
     }
 }

@@ -279,24 +279,29 @@ fn a_pattern_no_engine_can_read_is_refused_and_never_read_as_another_languages()
     }
     for (regex, flags, written, why) in [
         // Python's named group, its flags inside the text, a possessive quantifier, an open group.
-        ("(?P<x>Foo)", "", true, "not read by the native engine: "),
-        ("(?i)foo", "", true, "not read by the native engine: "),
-        ("Fo++", "", true, "not read by the native engine: "),
-        ("(Foo", "i", true, "not read by the native engine: "),
+        (
+            "(?P<x>Foo)",
+            "",
+            true,
+            " is not read by the native engine: ",
+        ),
+        ("(?i)foo", "", true, " is not read by the native engine: "),
+        ("Fo++", "", true, " is not read by the native engine: "),
+        ("(Foo", "i", true, " is not read by the native engine: "),
         // Python's verbose flag, a flag twice, and the two that exclude each other.
-        ("Foo", "x", false, "ECMAScript has no flag `x`"),
-        ("Foo", "ii", false, "the flag `i` is written twice"),
+        ("Foo", "x", false, ": ECMAScript has no flag `x`"),
+        ("Foo", "ii", false, ": the flag `i` is written twice"),
         (
             "Foo",
             "uv",
             false,
-            "the flags `u` and `v` exclude each other",
+            ": the flags `u` and `v` exclude each other",
         ),
     ] {
         for (dialect, said) in by_each_engine(&dir, &named(regex, flags), written) {
             assert_eq!(said["judged"], false, "{dialect} judged {regex}: {said}");
             let reason = said["reason"].as_str().unwrap();
-            let start = format!("haveNameMatching(): pattern /{regex}/{flags}: {why}");
+            let start = format!("haveNameMatching(): pattern /{regex}/{flags}{why}");
             assert!(reason.starts_with(&start), "{dialect}: {reason}");
         }
     }
