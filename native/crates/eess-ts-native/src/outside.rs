@@ -900,7 +900,7 @@ impl Outside<'_, '_, '_> {
                         source,
                         other.get("flags").and_then(Value::as_str).unwrap_or(""),
                     )
-                    .map_err(|e| refused(format!("excluding(): {e}")))?,
+                    .map_err(|e| refused(format!("an exclusion this engine cannot read: {e}")))?,
                     None => {
                         return Err(refused(format!(
                             "an exclusion that is neither text nor a pattern: {x}"
