@@ -5,9 +5,9 @@
  * holds a host's builders to TypeScript's: a step whose argument is dropped, renamed or put elsewhere makes
  * another plan, whatever its types say. Nothing is judged.
  *
- * What is a language's own is one object (`Language`; `replay-typescript.mjs` is the first): how it writes a
- * call and a value, and how it runs what was written. The cases, which of them no author can write, and the
- * comparison are here, once.
+ * What is a language's own is its `Language` (`replay-typescript.mjs` is the first): how it writes a call and a
+ * value, how it runs what was written, and what it lacks. The cases (`recorded-rules.mjs`) and the comparison are
+ * here, once.
  *
  *   node scripts/api/replay.mjs [language] [<case>]     the counts, or one case: its rule and both plans
  *   npm run check:api                                   the gate (`scripts/api/replay.test.mjs`)
@@ -15,141 +15,69 @@
  * @typedef {object} Language
  * @property {string} name
  * @property {readonly string[]} dialects the dialects it has builders for.
- * @property {boolean} sources whether its builders send a caller's function with its text. Where they do not,
- *   a function is compared with a function, and nothing more.
+ * @property {{ undefined?: true, flags?: string, sources?: true }} lacks what its author cannot write and its
+ *   builders never send: an argument given as nothing, flags of a pattern (both `recorded-rules.mjs`, `Request`), and
+ *   the text of a caller's function, which is then compared by its number and by what it is.
+ * @property {[why: string, is: (value: unknown, by: Descriptions) => boolean][]} [unwritable] the plans it leaves
+ *   out beside those no author writes in any language, by a value that is such.
  * @property {(chain: object[], by: Descriptions) => string} write a plan's chain as the rule: an expression.
- * @property {(rules: {id: string, text: string}[], by: Descriptions) => Promise<Map<string, unknown>>} run
- *   each rule run, by its id: the chain its builder made, or `{ threw }`, what it was refused with.
+ * @property {(rules: {id: string, corpus?: string, text: string}[], by: Descriptions) => Promise<Map<string, unknown>>} run
+ *   each rule run, by its id: the chain its builder made, or `{ threw }`, what it was refused with. A corpus is a
+ *   rule too, with its `corpus` id, by which the others name it (`{ corpus: id }`), in what is written and in what is
+ *   made. A caller's function is `{ host, as, … }`, `host` the number it was written with.
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Descriptions, isOutside } from './plan-values.mjs'
-import { PACKAGES, ROOT } from './recorders.mjs'
+import { Descriptions } from './plan-values.mjs'
+import { isChain, named, recordedRules, staged, valuesOf } from './recorded-rules.mjs'
+import { PACKAGES, ROOT, byText } from './recorders.mjs'
 import { typescript } from './replay-typescript.mjs'
 
 export const LANGUAGES = new Map([[typescript.name, typescript]])
 
-const json = (file) => JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
-const isChain = (v) => Array.isArray(v?.chain)
-
 export const descriptions = () =>
   new Descriptions(
-    new Map(PACKAGES.map(([, dialect]) => [dialect, json(`native/api/${dialect}.json`)])),
+    new Map(
+      PACKAGES.map(([, dialect]) => [
+        dialect,
+        JSON.parse(readFileSync(join(ROOT, `native/api/${dialect}.json`), 'utf8')),
+      ]),
+    ),
   )
 
-/** Each value of a plan, the plan itself among them. */
-function* valuesOf(value) {
-  yield value
-  if (typeof value !== 'object' || value === null) return
-  for (const inner of Object.values(value)) yield* valuesOf(inner)
-}
-
-/** What the native release took out, by the name a recorded plan has it under (finding 6072). */
-const removed = json('native/conformance/cases/removed-api.json')
-const GONE = new Set([...Object.keys(removed.aliases), ...Object.keys(removed.functions)])
-
-/** The recorded cases whose plan does not say what the test gave, each with why. */
-const NOT_WHAT_WAS_GIVEN = new Map([
-  [
-    'code-block-parse#bbb81b3c18ec',
-    "a list of the test's own class, which a plan writes as an empty one",
-  ],
-])
-
-/**
- * Why no author writes a plan, in any language: `[why, whether a value of the plan is such]`. The plan is left
- * out, and counted by the reason. One no recorded plan has is stale (`replay.test.mjs`).
- */
-export const UNWRITABLE = [
-  ['a builder class the test wrote itself', (v) => v?.handWritten !== undefined],
-  [
-    'a function of eess that no entry point exports',
-    (v) => isChain(v) && isOutside(v.chain[0]) && v.chain[0].handWritten === undefined,
-  ],
-  [
-    'a step the native release took out',
-    (v) => isChain(v) && v.chain.some((s) => GONE.has(s.name)),
-  ],
-  ['an object that is no data', (v) => /^(?:an )?instance of /.test(v?.opaque ?? '')],
-]
-
-/**
- * A dialect's recorded plans, each once: `{ id, dialect, chain, threw, unwritable }`. `id` is the case file and
- * the case's key, `threw` what the case was refused with, and `unwritable` why no author writes it.
- */
-export function recordedRules(dialect) {
-  const folder = `native/conformance/cases/${dialect}`
-  const files = readdirSync(join(ROOT, folder)).filter((f) => f.endsWith('.json'))
-  const rules = new Map()
-  for (const file of files.sort()) {
-    const { cases } = json(`${folder}/${file}`)
-    // `decided.json` and its like are no case files.
-    if (!Array.isArray(cases)) continue
-    for (const { key, plan, threw } of cases) {
-      const text = JSON.stringify(plan)
-      if (rules.has(text)) continue
-      const id = `${file.slice(0, -'.json'.length)}#${key}`
-      const values = [...valuesOf(plan)]
-      const why = UNWRITABLE.find(([, is]) => values.some(is))?.[0] ?? NOT_WHAT_WAS_GIVEN.get(id)
-      rules.set(text, { id, dialect, chain: plan.chain, threw, unwritable: why })
-    }
+/** A plan in one form, whoever wrote it: only what makes the rule, its fields in one order. */
+export function canonical(value, { sources: noSources } = {}) {
+  const form = (v) => {
+    if (Array.isArray(v)) return v.map(form)
+    if (typeof v !== 'object' || v === null) return v
+    // A question's answer, given as a value: no plan holds what was asked.
+    if (v.answered !== undefined) return { answered: v.answered }
+    return Object.fromEntries(
+      Object.entries(said(v))
+        .sort(([a], [b]) => byText(a, b))
+        .map(([k, x]) => [k, form(x)]),
+    )
   }
-  return [...rules.values()]
-}
-
-/**
- * A recorded plan as a recorder writes it today: each chain's first function by the entry point that exports
- * it, where the case's own recorder wrote the module it is defined in; `smells`, a namespace and no call, as
- * one given nothing; and a value a call answered as the rule was written as that answer (`answeredBy`).
- */
-export function asRecordedToday(value, by, inside = false) {
-  if (Array.isArray(value)) return value.map((v) => asRecordedToday(v, by, true))
-  if (typeof value !== 'object' || value === null) return value
-  if (inside && isChain(value)) {
-    const answered = by.answeredBy(value.chain)
-    if (answered) return { answered }
-  }
-  const now = Object.fromEntries(
-    Object.entries(value).map(([k, v]) => [k, asRecordedToday(v, by, true)]),
-  )
-  if (!isChain(value)) return now
-  const [head, ...steps] = now.chain
-  const from = by.functionOf(head)?.function.plan.from
-  return { ...now, chain: [{ args: [], ...head, from }, ...steps] }
-}
-
-/**
- * A plan in one form, whoever wrote it: only what makes the rule. What a recorder says beside a call is left
- * out (`constructed`, and `from` on a step), and a caller's function is in one form of the three it is written
- * in: by the cases' recorder, by a builder, and in a request.
- */
-export function canonical(value, sources = true) {
-  if (Array.isArray(value)) return value.map((v) => canonical(v, sources))
-  if (typeof value !== 'object' || value === null) return value
-  if (value.opaque === 'function' || value.host !== undefined)
-    return { function: sources ? (value.source ?? null) : true }
-  if (value.opaque === 'object with functions') {
-    const functions = value.members.map((m) => [
-      m,
-      { opaque: 'function', source: value.sources[m] },
-    ])
-    // The cases' first recorder wrote the description beside the data, where a builder's plan has it within.
-    const { description } = value
-    const own = { ...(description === undefined ? {} : { description }), ...value.data }
-    return canonical({ ...own, ...Object.fromEntries(functions) }, sources)
-  }
-  const said = isChain(value)
-    ? {
-        chain: value.chain.map(({ name, from, args }, i) => ({
+  const said = (v) => {
+    if (isChain(v))
+      return {
+        chain: v.chain.map(({ name, from, args = [] }, i) => ({
           name,
           args,
           ...(i ? {} : { from }),
         })),
       }
-    : value
-  const fields = Object.entries(said).sort(([a], [b]) => (a < b ? -1 : 1))
-  return Object.fromEntries(fields.map(([k, v]) => [k, canonical(v, sources)]))
+    if (v.host === undefined) return v
+    const { source, members, ...rest } = v
+    return {
+      ...(v.as === 'function' ? {} : { description: '' }),
+      ...rest,
+      ...(noSources ? {} : { source, members }),
+    }
+  }
+  return form(value)
 }
 
 /** Where two canonical plans differ first, or nothing: they do not. An argument left out is not one that is `null`. */
@@ -169,42 +97,93 @@ export function firstDifference(want, got, at = '') {
 }
 
 /** How a rule's plan differs from the recorded one, or nothing: it is the same, or was refused as the case was. */
-function differenceOf({ chain, threw }, made, { sources }, by) {
+export function differenceOf({ chain, threw }, made, { lacks }) {
   if (Array.isArray(made)) {
-    const wanted = canonical(asRecordedToday({ chain }, by), sources)
-    return firstDifference(wanted.chain, canonical({ chain: made }, sources).chain)
+    const [want, got] = [{ chain }, { chain: made }].map((plan) => canonical(plan, lacks).chain)
+    return firstDifference(want, got)
   }
   const why = made?.threw ?? 'it was not run'
-  // A case keeps the first 300 characters of what it was refused with, its error's name before them.
-  const refused = threw?.slice(threw.indexOf(': ') + 2)
-  return refused && why.startsWith(refused) ? undefined : `it made no plan: ${why}`
+  return threw && why.startsWith(threw) ? undefined : `it made no plan: ${why}`
+}
+
+/** Each rule staged and written in `language`, and `read` of them all, while what they stand on is there. */
+export async function written(language, rules, by, read) {
+  const folder = mkdtempSync(join(tmpdir(), 'api-replay-'))
+  try {
+    return await read(
+      rules.map((rule) => {
+        const on = staged(rule, folder)
+        return { ...on, text: named(rule.id, () => language.write(on.chain, by)) }
+      }),
+    )
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 }
 
 /** Each rule written and run in `language`: the rule with `text`, `made` and `differs`, where and how, or nothing. */
-export async function replayed(language, rules, by = descriptions()) {
-  const written = rules.map((rule) => ({ ...rule, text: language.write(rule.chain, by) }))
-  const made = await language.run(written, by)
-  return written.map((rule) => ({
-    ...rule,
-    made: made.get(rule.id),
-    differs: differenceOf(rule, made.get(rule.id), language, by),
-  }))
+export const replayed = (language, rules, by) =>
+  written(language, rules, by, async (texts) => {
+    const made = await language.run(texts, by)
+    return texts.map((rule) => ({
+      ...rule,
+      made: made.get(rule.id),
+      differs: differenceOf(rule, made.get(rule.id), language),
+    }))
+  })
+
+/** A dialect's plans in `language`: those replayed (`only` one, with the corpora it names), and how many are left out, by why. */
+export async function replayOf(language, dialect, only, by = descriptions()) {
+  const recorded = recordedRules(dialect, by, language)
+  const one = only === undefined ? undefined : recorded.find((r) => r.id === only)
+  if (only !== undefined && !one) return { answers: [], left: new Map() }
+  const [left, rules] = [new Map(), []]
+  for (const rule of recorded)
+    if (one && rule !== one && !(rule.corpus && one.corpora.includes(rule.corpus))) continue
+    else if (rule.unwritable) left.set(rule.unwritable, (left.get(rule.unwritable) ?? 0) + 1)
+    else rules.push(rule)
+  return { answers: await replayed(language, rules, by), left }
 }
 
-/** A dialect's plans in `language`: those replayed, and how many are left out, by why. */
-export async function replayOf(language, dialect, only) {
-  const [left, rules] = [new Map(), []]
-  for (const rule of recordedRules(dialect).filter((r) => only === undefined || r.id === only))
-    if (rule.unwritable) left.set(rule.unwritable, (left.get(rule.unwritable) ?? 0) + 1)
-    else rules.push(rule)
-  return { answers: await replayed(language, rules), left }
+/**
+ * What a dialect lets an author write and no replayed plan has: the calls; the options of those that are replayed;
+ * and what is within an option that is. A builder's fault in one of them is not seen, so `not-replayed.json` holds
+ * them by name: a call or an option that is new is replayed by a recorded case, or named there.
+ */
+export function unproved(dialect, answers, by) {
+  const [calls, options] = [new Set(), new Set()]
+  for (const { chain } of answers)
+    for (const value of valuesOf({ chain }))
+      if (isChain(value))
+        for (const { step, dialect: own, name, callable } of by.calls(value.chain)) {
+          if (own === dialect) calls.add(name)
+          if (own === dialect)
+            for (const option of by.optionsOf(own, callable, step.args ?? []))
+              options.add(`${name} ${option}`)
+        }
+  const all = [...by.callables(dialect)]
+  return {
+    calls: all.map(({ name }) => name).filter((name) => !calls.has(name)),
+    options: all
+      .filter(({ name }) => calls.has(name))
+      .flatMap(({ name, callable }) =>
+        [...by.optionsOf(dialect, callable)].map((o) => `${name} ${o}`),
+      )
+      .filter((option) => !options.has(option))
+      .filter(
+        (option) =>
+          !option.includes('.', option.indexOf(' ')) ||
+          options.has(option.slice(0, option.lastIndexOf('.'))),
+      ),
+  }
 }
 
 /** One line of what was replayed. */
 export function summary(language, dialect, { answers, left }) {
   const differ = answers.filter((a) => a.differs).length
+  const corpora = answers.filter((a) => a.corpus).length
   const out = [...left].map(([why, n]) => `${n} (${why})`).join(', ') || 'none'
-  return `${dialect} in ${language.name}: ${answers.length} plans, ${differ} otherwise than recorded; left out: ${out}`
+  return `${dialect} in ${language.name}: ${answers.length - corpora} plans and ${corpora} corpora, ${differ} otherwise than recorded; left out: ${out}`
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
