@@ -72,8 +72,10 @@ def test_the_description_is_plan_rs_step_list() -> None:
 def takes_of(recorded: dict[str, Any], takes: dict[str, str]) -> str:
     if not recorded["params"]:
         return "none"
-    (param,) = recorded["params"]
-    return next(k for k, v in takes.items() if v == param["type"])
+    # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).
+    first, rest = recorded["params"]
+    assert first["type"] == rest["type"] and rest["rest"] is True and "rest" not in first
+    return next(k for k, v in takes.items() if v == first["type"])
 
 
 def test_every_step_has_its_method_on_each_subject_it_applies_to() -> None:
@@ -135,6 +137,7 @@ def recorded_plans() -> list[tuple[str, dict[str, Any]]]:
 NOT_OFFERED, NO_SIGNATURE, NEVER_WRITTEN = AttributeError, TypeError, ValueError
 #: What the engine refuses, does not judge, or reads as asserting nothing: the builder's types keep an author out.
 REFUSED: dict[str, tuple[type[Exception], str, str]] = {
+    "calls: no name given": (NO_SIGNATURE, "not_call", "not_call() with no name"),
     "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
     "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
     "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
@@ -149,6 +152,8 @@ REFUSED: dict[str, tuple[type[Exception], str, str]] = {
     "hints: a condition after a second that": (NOT_OFFERED, "that", "that() after a condition"),
     "hints: an option the step does not read": (NO_SIGNATURE, "public", "an option have_type_hints() does not take"),
     "hints: an option given as null": (NEVER_WRITTEN, "null", "a value given as null: the builder leaves it out"),
+    "imports: files with no glob": (NO_SIGNATURE, "files", "files() with no glob"),
+    "imports: no target": (NO_SIGNATURE, "not_import", "not_import() with no target"),
     "imports: a target made by another factory": (NEVER_WRITTEN, "folders", "a target no function of eess-py makes"),
     "imports: the standard library given a name": (NO_SIGNATURE, "stdlib", "stdlib() takes nothing"),
     "imports: not imports, before should": (NOT_OFFERED, "not_import", "a condition before should()"),
@@ -219,7 +224,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
-    assert written == 1224
+    assert written == 1221
     # The chains the builder gives no terminal are exactly the written plans with no condition and no declaration
     # of what they select: the selections (`select: true`, whose door is to come) and the rules that assert nothing,
     # which the kernel would report. A chain with no condition is a type error at its terminal (plan 0686, task 56).
