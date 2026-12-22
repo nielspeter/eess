@@ -20,8 +20,8 @@ writes the parser's words as they are.
 
 ## Fix
 
-Not built. A NUL byte is one of the inputs of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 8: said as CPython says it. Any other control
-character the parser quotes is written escaped.
+Half built. A NUL byte is said as CPython says it since [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 8. Left: any other control character the
+parser quotes, which is still written as it is.
 
 ## Verification
 

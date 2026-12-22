@@ -10,6 +10,8 @@ from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
 
+__tracebackhide__ = True  # pytest shows the author's line, not a step's
+
 __all__ = [
     "Calls",
     "CallsConditions",

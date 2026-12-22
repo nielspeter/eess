@@ -53,9 +53,9 @@ def test_a_patterns_flag_is_read(app: pathlib.Path) -> None:
 
 
 def test_a_pattern_that_matches_nothing_is_noted_as_a_text_is(app: pathlib.Path) -> None:
-    with pytest.warns(eess_py.ArchWarning, match=re.escape("[eess] Unused exclusion '/gone/m' in rule 'r'")):
-        with pytest.raises(ArchRuleError):
-            rule().rule(id="r").excluding(pattern("gone", "m")).check()
+    # Of a rule that fails, the kernel's notice stands in its report, before the findings.
+    with pytest.raises(ArchRuleError, match=re.escape("[eess] Unused exclusion '/gone/m' in rule 'r'")):
+        rule().rule(id="r").excluding(pattern("gone", "m")).check()
 
 
 def test_a_pattern_that_waives_every_finding_is_the_kernels_finding(app: pathlib.Path) -> None:

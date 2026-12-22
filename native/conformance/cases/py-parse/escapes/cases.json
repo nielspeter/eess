@@ -1,0 +1,1715 @@
+{
+ "schema": "eess-py-parse/1",
+ "oracle": "ast.parse(source bytes, path), then compile() of what it parses, each file in its own process",
+ "recorder": "native/conformance/record/py/parse.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
+ },
+ "cases": [
+  {
+   "file": "alias-of-unicode-16.py",
+   "bytes": 31,
+   "sha256": "c2923820212bbb6c5ae418c3ade0a2b9844fa28ccd1bc60b8129d743bdcc9963",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-23: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 31
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-23: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 31
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "alias-of-unicode-17.py",
+   "bytes": 37,
+   "sha256": "60e267279e0d2f87e2a9483a610073365122b52e445640939c16917ed2462920",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "capital-u-past-unicode.py",
+   "bytes": 27,
+   "sha256": "c8d84350074a30e8d13885ff5dc73c9b6ff681ff5bf32ca7c9031d9af5719678",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 10-19: illegal Unicode character",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 10-19: illegal Unicode character",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 10-19: illegal Unicode character",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 10-19: illegal Unicode character",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    }
+   }
+  },
+  {
+   "file": "capital-u-short.py",
+   "bytes": 16,
+   "sha256": "0dfe2a256524e977fcef650685c62bc8596c886b8083ba9a5bb7c9f1f2f0b161",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: truncated \\UXXXXXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: truncated \\UXXXXXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: truncated \\UXXXXXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: truncated \\UXXXXXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    }
+   }
+  },
+  {
+   "file": "cjk-compatibility.py",
+   "bytes": 37,
+   "sha256": "4526548534fa058df401f161fd8141aa0b7c3ade00f07d951bc2610d4c821de9",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    }
+   }
+  },
+  {
+   "file": "cjk-digits-in-small-letters.py",
+   "bytes": 37,
+   "sha256": "3d6e25bf13c3fd18a3a8ab117e34c924630def0306a0538281fe106060a69a24",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "cjk-in-small-letters.py",
+   "bytes": 37,
+   "sha256": "7fb28c3dc88b6efe99c5f7f4229fed2b7fe0949b32612687542b2770567d7bfb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-29: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 37
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "cjk-leading-zero.py",
+   "bytes": 38,
+   "sha256": "cb0d1e69a4e49ce2fcff9b145c95666ef62493391dd9b46bfc4942e6d3c36583",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-30: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 38
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-30: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 38
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-30: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 38
+    }
+   }
+  },
+  {
+   "file": "cjk-of-unicode-15-1.py",
+   "bytes": 38,
+   "sha256": "3de22832ef5d3c58b10fdfef12bfdaf9d4b6856081a6900ef0a9e3bec7f4fb82",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-30: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 38
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "crlf-before-a-name.py",
+   "bytes": 26,
+   "sha256": "422c19c1a0d7e81688fe4ce6b3268f281e12b347c8ac4157920aa18b9713a98d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 4-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 4-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 10
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 4-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 10
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 4-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 10
+    }
+   }
+  },
+  {
+   "file": "fstring-around-another.py",
+   "bytes": 30,
+   "sha256": "4266050cd30acb63adaaad54b535c547c0b3dd44f42dfb73d5d689b48f4d6e47",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    }
+   }
+  },
+  {
+   "file": "fstring-inner-first.py",
+   "bytes": 24,
+   "sha256": "ec62a83e7e26f58b0807814d069d89b7e992e3cd7d2d36809d556d067fad1b30",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 21,
+     "end_lineno": 1,
+     "end_offset": 22
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 21,
+     "end_lineno": 1,
+     "end_offset": 22
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 21,
+     "end_lineno": 1,
+     "end_offset": 22
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 21,
+     "end_lineno": 1,
+     "end_offset": 22
+    }
+   }
+  },
+  {
+   "file": "fstring-name-after-a-field.py",
+   "bytes": 27,
+   "sha256": "f5c1b6008e941acdd8ddaae7517632e3284da77a0f4c1821013c49f2d7015c85",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 26,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 26,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 26,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 26,
+     "end_lineno": 1,
+     "end_offset": 27
+    }
+   }
+  },
+  {
+   "file": "fstring-name-after-a-name.py",
+   "bytes": 28,
+   "sha256": "4cb421d7103536a99c1de2be55475ac0299295785e2046440945fca2d0f29663",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 27,
+     "end_lineno": 1,
+     "end_offset": 28
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 27,
+     "end_lineno": 1,
+     "end_offset": 28
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 27,
+     "end_lineno": 1,
+     "end_offset": 28
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 27,
+     "end_lineno": 1,
+     "end_offset": 28
+    }
+   }
+  },
+  {
+   "file": "fstring-name-after-closing-braces.py",
+   "bytes": 21,
+   "sha256": "506c2011a3d5cf87747097176f23cf04009542bcaaa51aba2ad0e41ae8e90e11",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    }
+   }
+  },
+  {
+   "file": "fstring-name-after-doubled-braces.py",
+   "bytes": 21,
+   "sha256": "2831006c8f812b6bf9358a13f26a785ff6d82da2c458f9cef17f10d380f13094",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 20,
+     "end_lineno": 1,
+     "end_offset": 21
+    }
+   }
+  },
+  {
+   "file": "fstring-name-not-closed.py",
+   "bytes": 17,
+   "sha256": "8de6f9a619afafb9548c920168301ba53df86f67dbc10fc87aa8d5db94b9ccd2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 16,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 16,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 16,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 16,
+     "end_lineno": 1,
+     "end_offset": 17
+    }
+   }
+  },
+  {
+   "file": "fstring-name-of-unicode-17.py",
+   "bytes": 20,
+   "sha256": "71eff9c6864cbacb3d48fd977ed4202d0fff85bbecf19fcedd8f26b04fce31e1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 19,
+     "end_lineno": 1,
+     "end_offset": 20
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 19,
+     "end_lineno": 1,
+     "end_offset": 20
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 19,
+     "end_lineno": 1,
+     "end_offset": 20
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "fstring-name.py",
+   "bytes": 22,
+   "sha256": "3b57b5fbb0f3adde3fb2707ad3c97f027d5e926ba0ccd2faa9027b6bf56e8bfe",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    }
+   }
+  },
+  {
+   "file": "fstring-over-lines.py",
+   "bytes": 26,
+   "sha256": "4c84877c7bb56221ad2e9a70954f08f8e206d4ea80c2eb4781401495d3428da1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "fstring-spec-in-a-field.py",
+   "bytes": 19,
+   "sha256": "e98de3a9d3efc2be2e9a485a3fa4cc6308c3a1d34255502cb371f8577f8da603",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape"
+    },
+    "3.13": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape"
+    },
+    "3.14": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape"
+    },
+    "3.15": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape"
+    }
+   }
+  },
+  {
+   "file": "fstring-spec-of-unicode-17.py",
+   "bytes": 24,
+   "sha256": "02f6c95e7e3ffd413da3e31dca583d0967f45f53eec6ab8232e63850ac312bd0",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name"
+    },
+    "3.13": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name"
+    },
+    "3.14": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name"
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "fstring-spec.py",
+   "bytes": 25,
+   "sha256": "f93bee1a3b966a8ae2fb2718e8b8ac5dc4e89e4b38a1c6b34fd6cb485142c70b",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name"
+    },
+    "3.13": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name"
+    },
+    "3.14": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name"
+    },
+    "3.15": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name"
+    }
+   }
+  },
+  {
+   "file": "fstring-two-the-first-reported.py",
+   "bytes": 40,
+   "sha256": "870182af2e9689b341f718802e0f2aeec6e6b32b24986c36806888b006186e2a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-11: illegal Unicode character",
+     "lineno": 1,
+     "offset": 38,
+     "end_lineno": 1,
+     "end_offset": 39
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-11: illegal Unicode character",
+     "lineno": 1,
+     "offset": 38,
+     "end_lineno": 1,
+     "end_offset": 39
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-11: illegal Unicode character",
+     "lineno": 1,
+     "offset": 38,
+     "end_lineno": 1,
+     "end_offset": 39
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-11: illegal Unicode character",
+     "lineno": 1,
+     "offset": 38,
+     "end_lineno": 1,
+     "end_offset": 39
+    }
+   }
+  },
+  {
+   "file": "fstring-x-short.py",
+   "bytes": 11,
+   "sha256": "f2bfc41094f2e470e32edfb03c591178c9465843f554dbae88cfcf82a941dac3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    }
+   }
+  },
+  {
+   "file": "hangul-in-small-letters.py",
+   "bytes": 30,
+   "sha256": "ddba797d2301ad12681fa68e77bc0fedc78022300dbef8ff9cfebec7d2035743",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-22: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-after-an-error.py",
+   "bytes": 37,
+   "sha256": "cceef1ceb78b2a57607385350f451cf51e3baecebebfec03db1c8720e34b28d9",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    }
+   }
+  },
+  {
+   "file": "name-after-non-ascii.py",
+   "bytes": 26,
+   "sha256": "64db601a06a8234d7201c2d67cce7481e569fad17b308f9a3f009471823b2ac5",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 38-45: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 38-45: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 38-45: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 38-45: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 21
+    }
+   }
+  },
+  {
+   "file": "name-at-the-end.py",
+   "bytes": 9,
+   "sha256": "57a2f6fb4b4f2fdb789b8267ef9ecc2e7c38f3e85aeb820f4ae98b5f14a3b6bf",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 9
+    }
+   }
+  },
+  {
+   "file": "name-before-an-error.py",
+   "bytes": 23,
+   "sha256": "f2d54513ed09b6747ad5c14678ac394f7e8bb4453743a69478be221f2bdc10c7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    }
+   }
+  },
+  {
+   "file": "name-empty.py",
+   "bytes": 12,
+   "sha256": "c600673e888e9ef1a2c0b93fe6fd1d6f9cf41b8669f9921da2e6e929080ff7d2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-3: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-3: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-3: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-3: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    }
+   }
+  },
+  {
+   "file": "name-in-a-second-string.py",
+   "bytes": 28,
+   "sha256": "93f42780be954916bc5c0be06316e00dfa1e45978ffa988808e1ae30bb24cfd6",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-9: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-9: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-9: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-9: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 21
+    }
+   }
+  },
+  {
+   "file": "name-in-no-unicode.py",
+   "bytes": 15,
+   "sha256": "eebfe74931c221ee213b1610651a148ce88611c0cfe677a5665a402065cc06c1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    }
+   }
+  },
+  {
+   "file": "name-not-closed.py",
+   "bytes": 16,
+   "sha256": "dc31f07ffdbf79e48faa6c1343011b3fb712347dc853a813174c9dc7708825e4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-8: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 16
+    }
+   }
+  },
+  {
+   "file": "name-not-opened.py",
+   "bytes": 15,
+   "sha256": "0992a6651c000e34106f4c7f1cd5626c1047ebc46a99739d899227938b4eacaa",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    }
+   }
+  },
+  {
+   "file": "name-of-unicode-15-1.py",
+   "bytes": 56,
+   "sha256": "2807286e8ab04d3e177e269e5978fbe2445b7cdab3e18b2e3ba7a8cfa3b75bbb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-48: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 56
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-of-unicode-16.py",
+   "bytes": 39,
+   "sha256": "2ee120ec045acf85ebebb27a649b89dc4a83a4a92805d8206e5664760d191bec",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-14: unknown Unicode character name",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 32
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-14: unknown Unicode character name",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 32
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-of-unicode-17.py",
+   "bytes": 15,
+   "sha256": "1eeba5f462467b4fdcc813c29a80e9567b3184b2f1c280aeb68cab1c6c327266",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-7: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-over-two-lines.py",
+   "bytes": 23,
+   "sha256": "459b9be06a91a37142d685eaec40e325dc41a127176b6a80e67590671f85af16",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 8
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-11: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 3,
+     "end_offset": 8
+    }
+   }
+  },
+  {
+   "file": "named-sequence.py",
+   "bytes": 27,
+   "sha256": "1fab01cc5cc39b04054d50e3a8dda25b803f267ea2fccd9c64a7d924eb04357b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-19: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-19: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-19: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-19: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 27
+    }
+   }
+  },
+  {
+   "file": "ok-names.py",
+   "bytes": 106,
+   "sha256": "fe43d624dae709099e91ec6e4f2a8e329dd25b63e8a9ebd68316af2ccb459367",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-raw-and-bytes.py",
+   "bytes": 75,
+   "sha256": "51b68d284df617b88da9ea12761ea6a70f90e8d153c9186a73bad0ee57ab1cb1",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-values.py",
+   "bytes": 35,
+   "sha256": "1d7ea083dbdc98a370b41c551363967366b66c71ddd7f47bfe8da04a5a63e1c3",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "raw-fstring-spec-name.py",
+   "bytes": 23,
+   "sha256": "ed447645351a08e9a9e5b143bacbedb54479ac95806de664599278c024a730a1",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape"
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "raw-fstring-spec.py",
+   "bytes": 17,
+   "sha256": "58bb99a6557ebf82be898d17ef5cf7578ecbca9efabda00c4a8fd3deb1ebeae1",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 1-3: truncated \\xXX escape"
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tangut-of-unicode-17.py",
+   "bytes": 33,
+   "sha256": "f54b9a3ae3b2d556ee7c4e6f5d93e1c006a4a8d0a57192444097d178ffefc413",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-25: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 33
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-25: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 33
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-25: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 33
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tangut.py",
+   "bytes": 33,
+   "sha256": "8f69284c3c31cafc911ca8a31f352aeecb83f1d1172f38f08138f6f5d22b708d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-25: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 33
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tstring-name.py",
+   "bytes": 18,
+   "sha256": "ea09fb2114e83fa40e637e283e1b86b3d162acda3d71f37480a5c07007295b9d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 1-8: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "u-short.py",
+   "bytes": 13,
+   "sha256": "870597c39db49d25e047bc6ade35ec89cf8aad8506cfd365edfa5f2eb2946b6b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-3: truncated \\uXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-3: truncated \\uXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-3: truncated \\uXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-3: truncated \\uXXXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 13
+    }
+   }
+  },
+  {
+   "file": "x-short-in-bytes.py",
+   "bytes": 17,
+   "sha256": "fd2cf49b04143ecba09034c7054536d6d4a19d83f69bfb7eb5940a2991affa7c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(value error) invalid \\x escape at position 6",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(value error) invalid \\x escape at position 6",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(value error) invalid \\x escape at position 6",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(value error) invalid \\x escape at position 6",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 17
+    }
+   }
+  },
+  {
+   "file": "x-short.py",
+   "bytes": 12,
+   "sha256": "e6d3e712b6da96868e36a9ac849a04d2a3603a83b2ab0d87c2d79c75430a1ab2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-4: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-4: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-4: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 2-4: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 12
+    }
+   }
+  }
+ ]
+}
