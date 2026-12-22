@@ -1044,6 +1044,10 @@ ROWS = [
     ("waivers: the finding of one with no reason says `//`", FILTERS, "Add a reason: {introducer} eess-exclude", "Add a reason: // eess-exclude"),
     ("waivers: what a literal holds read as a comment", FACTS, "if token.kind() != TokenKind::Comment {", "if !matches!(token.kind(), TokenKind::Comment | TokenKind::String | TokenKind::FStringMiddle) {"),
     ("waivers: a silent handler's fix says nothing of a waiver", JUDGE, ", or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.", "."),
+    ("read once: what a module may give itself is worked out for each import and name", DEFINED, "    facts.may_add\n", "    may_add_by(&facts.references)\n"),
+    ("read once: what a module may give itself is not read with its facts", FACTS, "    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);\n", ""),
+    ("read once: a name that begins as one a module gives itself names by is that one", DEFINED, "rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", "rest.is_some()"),
+    ("read once: the project's own files are parsed again for what an import reaches", PROJECT, "        reading.facts(&absolute, version, || match &read {", "        Reading::new().facts(&absolute, version, || match &read {"),
     # The character names of each version's Unicode, and the escapes a string may hold (task 6).
     ("characters: a name newer than the version's Unicode read", CHARACTERS, "newer.max().is_none_or(|since| since <= version)", "newer.max().is_none_or(|_| true)"),
     ("characters: a new alias of an old character read by an older version", CHARACTERS, ".find(|&&(alias, _)| alias == name_in_capitals)", ".find(|&&(alias, _)| alias.is_empty())"),
@@ -1150,7 +1154,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 955
+FLOOR = 959
 
 
 def self_check() -> list[str]:
