@@ -158,12 +158,13 @@ fn an_argument_left_out_is_absent_and_never_null() {
             ] } }),
         )
     };
-    let absent = answered(&schema, &rule(json!([])));
+    let absent = rule(json!([]));
+    schema.check("request", &absent).unwrap();
+    let absent = said_by(&Engine::new(), &absent);
     assert_ne!(absent["judged"], false, "{absent}");
     let null = rule(json!([null]));
     assert!(schema.check("request", &null).is_err(), "null taken");
-    let answer: Value = serde_json::from_str(&Engine::new().judge(&null.to_string())).unwrap();
-    let said: Value = serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap();
+    let said = said_by(&Engine::new(), &null);
     assert_eq!(said["judged"], false, "{said}");
     let reason = said["reason"].as_str().unwrap();
     assert!(
