@@ -315,12 +315,28 @@ fn is_init(path: &Path) -> bool {
 /// `importlib.import_module` and `__import__` give it, which `setattr`, `__dict__`, a new `__class__` or another object in its
 /// place then change; or by `enum`'s way of giving a module the members of an enumeration (`ssl`, `signal`). The module
 /// importing itself by its name, the last way to the object, is asked where the name is known (`what_from_takes`, bug 0842).
+///
+/// It is read with the module's facts ([`Facts::may_add`]) and only looked up here, for every import of a module and every name
+/// asked of one turns on it (bug 0876).
 pub(crate) fn may_add(facts: &Facts) -> bool {
+    facts.may_add
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many times the reads of a module were looked at on this thread for what it may give itself (bug 0876).
+    pub(crate) static READS_LOOKED_AT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// What [`may_add`] says of the module whose reads are `references`, all of them looked at.
+pub(crate) fn may_add_by(references: &[Reference]) -> bool {
+    #[cfg(test)]
+    READS_LOOKED_AT.with(|looked| looked.set(looked.get() + 1));
     let converts = |read: &Reference| {
         let last = read.parts.last().map(String::as_str);
         matches!(last, Some("_convert_" | "_convert"))
     };
-    if facts.references.iter().any(converts) {
+    if references.iter().any(converts) {
         return true;
     }
     let by = [
@@ -336,11 +352,12 @@ pub(crate) fn may_add(facts: &Facts) -> bool {
         "importlib.import_module",
         "__import__",
     ];
-    facts.references.iter().any(|read| {
+    references.iter().any(|read| {
         let names = read.resolved.qualified.as_deref().unwrap_or_default();
+        let names = names.strip_prefix("builtins.").unwrap_or(names);
         by.iter().any(|by| {
-            let names = names.strip_prefix("builtins.").unwrap_or(names);
-            names == *by || names.starts_with(&format!("{by}."))
+            let rest = names.strip_prefix(by);
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
         })
     })
 }

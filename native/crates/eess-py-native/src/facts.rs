@@ -372,6 +372,10 @@ pub struct Facts {
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
+    /// Whether the module may give itself names that nothing in it writes ([`crate::defined::may_add`]): worked out once, of
+    /// its references, and no fact of its own.
+    #[serde(skip)]
+    pub(crate) may_add: bool,
 }
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
@@ -398,6 +402,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             aliases: Vec::new(),
             comments: Vec::new(),
             scopes,
+            may_add: false,
         },
         type_checking: 0,
         try_import_error: 0,
@@ -475,6 +480,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         .facts
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
+    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);
     collector.facts
 }
 
