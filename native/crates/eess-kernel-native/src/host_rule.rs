@@ -338,6 +338,7 @@ impl Rule {
             id,
             class_name: &self.class,
             reason: self.reason.as_deref(),
+            words: &crate::words::TYPESCRIPT,
         }
     }
     /// `describeRule()`'s `rule` and `id`: the plan's, or, where the plan asks for them
@@ -402,6 +403,7 @@ fn undecided_violations(
         rule_id: context.rule_id.as_deref(),
         because: context.because.as_deref(),
         docs: context.docs.as_deref(),
+        words: &crate::words::TYPESCRIPT,
     };
     crate::undecided::undecided_violations(undecided, &rule, &already)
         .into_iter()
@@ -469,6 +471,7 @@ fn undecided_of(value: &Value) -> Result<Undecided, Stopped> {
             .ok_or_else(|| refused(format!("an undecided cause with no line: {value}")))?,
         element: field("element")?,
         message: field("message")?,
+        advice: None,
     })
 }
 

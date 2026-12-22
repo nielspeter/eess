@@ -2,21 +2,23 @@
 //! ADR-026). It reads Python with Ruff's parser, Ruff 0.17.6's crates vendored under `vendor/ruff`
 //! (their patches are listed in this crate's `Cargo.toml`).
 //!
-//! So far it parses one source as a module, with CPython's tokenizer limits, declines a source
-//! nested too deeply to judge (patch 3), and refuses the forms Ruff's parser accepts and CPython
-//! does not (`checks`). Which grammar, the `\N{…}` names of the host's Unicode, and which encodings
-//! are read come in the tasks after (plan 0686, phase A).
+//! It reads a source's bytes as CPython decodes them (`text`) and parses it as a module, with
+//! CPython's tokenizer limits, declines a source nested too deeply to judge (patch 3), and refuses
+//! the forms Ruff's parser accepts and CPython does not (`checks`) and the escapes CPython refuses,
+//! by the Unicode of its version (`escapes`). Which grammar comes with plan 0686's task 7.
 //!
 //! The crate reaches the disk only through a read's door ([`disk::Reading`], plan 0795): it denies
 //! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 
 mod bindings;
+mod characters;
 mod checks;
 mod comments;
 mod cycles;
 mod defined;
 pub mod disk;
+mod escapes;
 pub mod facts;
 mod globs;
 mod handlers;
@@ -32,20 +34,23 @@ pub mod request;
 pub mod resolve;
 pub mod scopes;
 mod settle;
+mod tables;
 pub mod targets;
+mod text;
 mod variables;
 pub mod waivers;
 pub mod words;
 
+pub use text::text;
+
 use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{
-    LexicalErrorType, MAX_RECURSION_DEPTH, ParseError, ParseErrorType, Parsed,
-    parse_unchecked_source,
+    LexicalErrorType, ParseError, ParseErrorType, Parsed, parse_unchecked_source,
 };
 
 /// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
-/// chooses only the words of a message that changed between them; the grammar of each comes with
-/// task 7.
+/// chooses the character names a string reads, the names of a coding cookie's codecs, and the words
+/// of a message that changed between them; the grammar of each comes with task 7.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PyVersion {
     Py312,
@@ -77,7 +82,7 @@ impl PyVersion {
 /// Why eess-py does not judge a source: a closed list, each by its name and with its remedy. A
 /// declined file is a cause of every rule whose verdict it could change, never a pass (ADR-026
 /// clause 5, and clause 6 as proposed).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Declined {
     /// The source nests deeper than the parser's guard (`MAX_RECURSION_DEPTH`, 100 levels; patch
     /// 3), or a chain of operators, calls, attributes or subscripts builds a tree that deep (patch
@@ -85,24 +90,57 @@ pub enum Declined {
     /// and refuses others as "too complex to parse", by a count of its own that no depth matches
     /// (spike 0687 and bug 0688), so eess-py judges neither.
     NestedTooDeeply,
+    /// The source's coding cookie names this codec, as it is written, and it is neither UTF-8 nor,
+    /// over a source in ASCII, ASCII: eess-py decodes no other (decision 3).
+    Encoding(String),
+    /// The source's bytes are not UTF-8, and no cookie says what they are in.
+    NotUtf8,
+    /// The source cannot be read from the disk.
+    NotRead,
 }
 
 impl Declined {
     /// The reason's name.
     #[must_use]
-    pub fn code(self) -> &'static str {
+    pub fn code(&self) -> &'static str {
         match self {
             Declined::NestedTooDeeply => "nested-too-deeply",
+            Declined::Encoding(_) => "encoding",
+            Declined::NotUtf8 => "not-utf-8",
+            Declined::NotRead => "not-read",
         }
     }
 
-    /// What the reason says to the reader.
+    /// Why the file at `file` is not judged, as a sentence that names it.
     #[must_use]
-    pub fn message(self) -> String {
+    pub fn why(&self, file: &str) -> String {
         match self {
-            Declined::NestedTooDeeply => format!(
-                "nested {MAX_RECURSION_DEPTH} levels deep or more, which eess-py does not judge: simplify the nesting, or leave the file out of the project's files"
+            Declined::NestedTooDeeply => {
+                format!("`{file}` cannot be parsed: it is nested too deeply")
+            }
+            Declined::Encoding(codec) => format!(
+                "`{file}` cannot be read: its `coding` comment declares `{codec}`, and eess reads UTF-8 only"
             ),
+            Declined::NotUtf8 => format!("`{file}` cannot be read: its bytes are not UTF-8"),
+            Declined::NotRead => format!("`{file}` cannot be read"),
+        }
+    }
+
+    /// Why the file at `file` is not judged, and what to do about it.
+    #[must_use]
+    pub fn message(&self, file: &str) -> String {
+        format!("{}; {}", self.why(file), self.mend())
+    }
+
+    /// What to do about it, but to leave the file out.
+    #[must_use]
+    pub fn mend(&self) -> &'static str {
+        match self {
+            Declined::NestedTooDeeply => "simplify the nesting",
+            // The comment is what Python reads the bytes by: a file saved as UTF-8 under it is another program.
+            Declined::Encoding(_) => "save it as UTF-8 and remove the `coding` comment",
+            Declined::NotUtf8 => "save it as UTF-8",
+            Declined::NotRead => "make it readable",
         }
     }
 }
@@ -124,8 +162,9 @@ pub enum Parse {
 /// The answer, in CPython's order: a tokenizer limit CPython reports (200 open brackets, 100
 /// levels of indentation, 150 nested f-strings), which ends the source where it is met, as
 /// CPython's tokenizer errors win over its parser's; else the first in the source of the parser's
-/// first error and the first form Ruff's parser accepts and CPython refuses (`checks`), where the
-/// guard's stopping the parser is the decline; else the module.
+/// first error, the first form Ruff's parser accepts and CPython refuses (`checks`) and the first
+/// string with an escape CPython refuses (`escapes`), where the guard's stopping the parser is the
+/// decline; else the module. A source on the disk is read with [`text`] first.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
     match module(source, version) {
@@ -158,12 +197,21 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
     // order the parser met them: it may record an error about a node after the errors inside it
     // (`1 = ` and a line nested past the guard is the target's error, at the `1`). The tree the
     // parser recovered is read only before its earliest error, where it is the source's own.
-    let first_error = errors.iter().min_by_key(|error| error.location.start());
+    let escape = escapes::first_refused(source, parsed.tokens(), errors, version);
+    // An error of an escape is the one `escapes` words, where CPython reports it; one it did not
+    // find stands as Ruff gives it.
+    let first_error = errors
+        .iter()
+        .filter(|error| escape.is_none() || !escapes::is_escape(error))
+        .min_by_key(|error| error.location.start());
     let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens())
+        .into_iter()
+        .chain(escape)
+        .min_by_key(|refused| refused.offset)
         .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
     let answer = match (refused, first_error) {
         (Some(refused), _) => Parse::SyntaxError {
-            message: refused.message.to_owned(),
+            message: refused.message.into_owned(),
             offset: u32::from(refused.offset),
         },
         (None, Some(error)) if error.error == ParseErrorType::NestedTooDeeply => Parse::Declined {
@@ -204,12 +252,55 @@ fn syntax_error(message: String, error: &ParseError) -> Parse {
 mod tests {
     use super::{Declined, PyVersion};
 
+    /// Each decline's code, which a request answers, and its words, which a cause says; what to do
+    /// about it among them, where a reader can do anything.
     #[test]
-    fn the_decline_names_its_reason_and_the_guards_depth() {
-        assert_eq!(Declined::NestedTooDeeply.code(), "nested-too-deeply");
+    fn each_decline_names_its_reason_and_its_remedy() {
+        let declines = [
+            Declined::NestedTooDeeply,
+            Declined::Encoding("latin-1".to_owned()),
+            Declined::NotUtf8,
+            Declined::NotRead,
+        ];
         assert_eq!(
-            Declined::NestedTooDeeply.message(),
-            "nested 100 levels deep or more, which eess-py does not judge: simplify the nesting, or leave the file out of the project's files"
+            declines.map(|declined| (declined.code(), declined.message("a.py"))),
+            [
+                (
+                    "nested-too-deeply",
+                    "`a.py` cannot be parsed: it is nested too deeply; simplify the nesting".to_owned()
+                ),
+                (
+                    "encoding",
+                    "`a.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only; save it as UTF-8 and remove the `coding` comment".to_owned()
+                ),
+                (
+                    "not-utf-8",
+                    "`a.py` cannot be read: its bytes are not UTF-8; save it as UTF-8".to_owned()
+                ),
+                (
+                    "not-read",
+                    "`a.py` cannot be read; make it readable".to_owned()
+                ),
+            ]
+        );
+    }
+
+    /// The guard's depth is the one spike 0687 measured the stack at.
+    #[test]
+    fn the_parsers_guard_is_at_a_hundred_levels() {
+        assert_eq!(ruff_python_parser::MAX_RECURSION_DEPTH, 100);
+    }
+
+    /// An escape Ruff refuses that `escapes` does not find, as in an f-string that is not closed, is
+    /// answered as Ruff gives it, never dropped.
+    #[test]
+    fn an_escape_in_an_unclosed_f_string_is_still_an_error() {
+        assert_eq!(
+            super::parse("x = f\"\\x4{", PyVersion::Py314),
+            super::Parse::SyntaxError {
+                message: "Got unexpected unicode".to_owned(),
+                offset: 9
+            }
         );
     }
 

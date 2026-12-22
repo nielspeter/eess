@@ -109,11 +109,16 @@ mod tests {
             .map(|c| (c.line, c.reason.as_str()))
             .collect();
         assert_eq!(waived, [(2, "a comment")]);
-        assert_eq!(parsed.warnings.len(), 1, "{:?}", parsed.warnings);
-        assert!(
-            parsed.warnings[0]
-                .message
-                .contains("eess-exclude-end without matching start")
-        );
+        // The one beside a type ignore is no waiver, for its comment begins with something else, and says so.
+        let warned: Vec<(u32, &str)> = parsed
+            .warnings
+            .iter()
+            .map(|w| (w.line, w.message.as_str()))
+            .collect();
+        let [(5, unread), (6, unopened)] = warned.as_slice() else {
+            panic!("{warned:?}");
+        };
+        assert!(unread.contains("names eess-exclude for 'r' and waives nothing"));
+        assert!(unopened.contains("eess-exclude-end without matching start"));
     }
 }

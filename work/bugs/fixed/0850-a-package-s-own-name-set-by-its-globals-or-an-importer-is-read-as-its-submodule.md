@@ -84,9 +84,9 @@ What is not certain is not read, and an import then takes what it took before: a
     them is what the `*` takes. Where the package holds a module of the name, neither its own import of that module nor a `__getattr__` settles anything.
   - A package with no `__init__` is asked as well: it binds nothing itself, and what is set on it an import takes all the same.
   - Every file of the project is read for it, whether it lies under a root or not: a test folder beside `src` counts.
-- **The finding says what set the name,** and the remedy: "`src/boot.py:4` sets `db` on `pkg`, so this import may take that and not the module
-  `pkg.db`; import the module as `pkg.db`". The file it is about is right as it stands, and nobody would look for the cause in another. Of
-  several, the first by file and line is named.
+- **The finding says what set the name,** "`src/boot.py:4` sets `db` on `pkg`, so this import may take that and not the module `pkg.db`", and its
+  `Fix:` is "Import the module as `pkg.db`." in place of what the condition always says. The file it is about is right as it stands, and nobody
+  would look for the cause in another. Of several, the first by file and line is named.
 - **Not where the names walk asks.** The walk asks what an import takes too, to say what a name is, and what sets a name on which module is
   what the walk says: the one would ask the other without end. A flag would make an answer depend on who asked first, and the walk's answers
   are kept. So the question carries it (`Written::stores`), and the walk never asks it, whoever asks the walk.

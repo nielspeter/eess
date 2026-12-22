@@ -681,8 +681,9 @@ reason; a judged case that differs fails unless `known-differences.json` names i
 What a host hands eess's native libraries and what it gets back (ADR-025 clauses 3, 5 and 14;
 findings 4150, 4161, 4178), as a JSON Schema: [`eess-plan-1.schema.json`](eess-plan-1.schema.json).
 A request is an envelope (`version`, `dialect`, `op`, `cwd`, `env`) around the request that dialect's
-command line or `serve` link reads; what a plan itself holds stays the dialect's, pinned by the cases
-above. An answer is one of three shapes, told apart by one key:
+command line or `serve` link reads. How a rule's plan and its values are written, by whatever host, is
+`plan` and `plan-value` there, which every plan recorded above is checked against; which steps and
+arguments a plan takes stays the dialect's (`native/api/<dialect>.json`), pinned by the cases above. An answer is one of three shapes, told apart by one key:
 
 ```jsonc
 { "stdout": "…", "stderr": "…", "exit": 0 }   // judged: exactly what the command writes on each
@@ -976,24 +977,48 @@ intended ones into `decided.json`.
 
 # Python validity — schema `eess-py-parse/1`
 
-`cases/py-parse/<set>/` (plan 0686): the Python sources (`inputs/*.py`) and CPython's answer for
+`cases/py-parse/<set>/` (plan 0686): the Python sources (`inputs/**/*.py`) and CPython's answer for
 each (`cases.json`), recorded by `record/py/parse.py` with each interpreter it is given:
-`ast.parse` on the source's bytes, each file in its own process. The oracle is CPython at the
+`ast.parse` on the source's bytes, then `compile` of what it parses, each file in its own process. The oracle is CPython at the
 versions `pythons` names (`major.minor`: the full version). A case is the input's `file`, the
 `bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), and its
-`answers` by `major.minor`: `{ "valid": true }`; a syntax error, `{ "error", "message", "lineno",
+`answers` by `major.minor`: `{ "valid": true }`, with `compiled`, the error of a source that parses
+and does not compile, where CPython's symbol table or compiler refuses it (bug 0694); a syntax error, `{ "error", "message", "lineno",
 "offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
-column 1-based and in characters); or `{ "error": "MemoryError", "message" }`, CPython's "too
+column 1-based and in characters; an error of the source as a whole has no place, or line 0);
+`{ "error": "UnicodeDecodeError", "message" }`, a format spec's text the decoder refuses, which the
+parser lets by with no place; or `{ "error": "MemoryError", "message" }`, CPython's "too
 complex to parse", or `{ "error": "RecursionError", "message" }`, a tree too deep for CPython to
-build, each of which eess-py declines as `nested-too-deeply`. `known-differences.json` beside
-it names by `<file> · <major.minor>` each answer eess-py-native is known to give otherwise, with
-its cause.
+build, each of which eess-py declines as `nested-too-deeply`. An answer to a source with a coding
+cookie also holds its `codec`, by the name Python's registry gives it, or the cookie's where it has
+none: a codec other than UTF-8 and ASCII is one eess-py declines (`encoding`; plan 0686, decision 3)
+whatever CPython answers, as it declines bytes that are not UTF-8 (`not-utf-8`), and the runner
+applies that. `known-differences.json` beside it names by `<file> · <major.minor>` each answer
+eess-py-native is known to give otherwise, with its cause.
 
 The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
 `record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),
 the forms Ruff's parser accepts and CPython refuses (lab finding 4127), with valid forms beside them;
 `chains` (bug 0688; `record/py/chain_inputs.py` writes its inputs), the chains the parser builds in a
-loop, whose links count toward the depth guard.
+loop, whose links count toward the depth guard; `escapes` (task 6), the escapes of a string CPython
+refuses, a `\N{…}` that names no character of the version's Unicode among them, and where it reports
+each; `encodings` (task 8; `record/py/encoding_inputs.py` writes its inputs, which are bytes), what a
+source says its bytes are in: each spelling of UTF-8 and of ASCII, where a cookie is one, a byte-order
+mark and a cookie together, a NUL byte, and bytes that are not UTF-8; `ruff` (tasks 9 and 10;
+`record/py/ruff_inputs.py` copies its inputs, with Ruff's licence beside them), the sources Ruff's own
+parser is tested on, valid and not, at the commit the vendored crates are from. The other sets compare
+a syntax error by its message, line and column; `ruff` by its line, as the errors there are the
+parser's, in its own words (bug 0860).
+
+# Python character names — schema `eess-py-names/1`
+
+`cases/py-names/cases.json`, recorded by `record/py/tables.py` (plan 0686, task 6): for each version,
+its Unicode (`unicode`), how many of the `asked` names a string's `\N{…}` reads (`read`) and the
+SHA-256 of their list, a line each. The names asked are every one the newest interpreter's
+`unicodedata` gives a code point, in order, then every alias of the vendored `NameAliases.txt`, in the
+file's order. The same recorder writes `crates/eess-py-native/src/tables.rs`, which holds only what
+each version reads and the one before it does not, and `--check` says whether both are what it would
+write; the crate's unit tests hold the table to the recorded lists.
 
 # Python facts — schema `eess-py-facts/1`
 
@@ -1173,7 +1198,8 @@ when absent), its `environment` where it holds something otherwise than the inte
 `sys_path`, relative to `fixture/` too; a finder), `select` where it asks for the
 elements its filters hold of, and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
 `because` for a red one: each finding's `file` and `line` and what it `says`, a fragment of its message for its
-subject and one for its reason, no finding left over; and
+subject and one for its reason, where a cause is read as its message and what its `suggestion` says to do, `why; what to do`,
+no finding left over; and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
 that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
@@ -1191,7 +1217,10 @@ read or take) and the path, written from the working directory, or the
 step, in backticks. `findings` holds each finding that is not the kernel's: `rule` (the rule
 as a sentence), `ruleId`, `file`, `element`, `line`, `message`, `because`, `docs` and `suggestion` (null where
 there is none), and `unsuppressable` for a cause and for
-a target that names nothing. `undecided` counts the subjects among the causes, never the elements.
+a target that names nothing. A cause's `message` is why the rule cannot judge, and its `suggestion` begins with what to do about it,
+then says what does not suppress it (plan 0686, task 43). The words are TypeScript's, as of every request that names no `host`; what
+Python's say is held over the same cases by the seam's own test (`eess-seam`, `tests/seam/py.rs`), and a finding's `codeFrame`, which no
+recording holds, by eess-py-native's `tests/words.rs`. `undecided` counts the subjects among the causes, never the elements.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
@@ -1316,7 +1345,7 @@ loaded the name of what it caught. Each is as the evaluator reads it, but for `l
 the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`.
 
-`remedies`, in the `rules.json` of the set of that name, are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
+`remedies`, in the `rules.json` of a set (most in the set of that name), are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
 fixture (`edits`, `write`, `remove`) or of the rule (`steps`, `without`, `roots`, `project`, `environment`). The runner requires the finding gone and no other in its place (`clears`: how many go; `left`: a cause
 that is a finding then); the recorder, that what was changed loads in each Python (but for `runs: false`) and that mypy accepts it (`mypy`), which it runs by `uvx`.
 
@@ -1422,7 +1451,6 @@ whole: recorded and answered on each CPython eess-py claims, at least one rule, 
 exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
 SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links
 not followed). A set's `known-differences.json` (`{"cases": {"<rule> · <minor>": {"cause", "engine"}}}`) names
-the answers the engine is known to give otherwise, each with its cause (the latin-1 cookie of
-`encodings`, until task 8) and the engine's whole answer as it stands; a listed answer that agrees
+the answers the engine is known to give otherwise, each with its cause and the engine's whole answer as it stands; a listed answer that agrees
 fails, so the list only shrinks, and one the engine now gives otherwise fails, so no second
 difference hides behind a listed cause.

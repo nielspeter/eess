@@ -312,6 +312,7 @@ impl Host for Recorded<'_> {
             line: 0,
             element: text("element"),
             message: text("message"),
+            advice: None,
         };
         let all = vec![named; causes.len()];
         match refuse_undecided(&all, Door::named("test()")) {

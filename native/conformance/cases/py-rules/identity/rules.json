@@ -10504,7 +10504,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10579,7 +10579,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10716,7 +10716,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10856,7 +10856,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11761,7 +11761,7 @@
       "line": 1,
       "says": [
        "`from mypkg import get`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11839,7 +11839,7 @@
       "line": 2,
       "says": [
        "`from mypkg import get`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11922,7 +11922,7 @@
       "line": 1,
       "says": [
        "`import legacy`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12061,7 +12061,7 @@
       "line": 1,
       "says": [
        "`import fastyaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12138,7 +12138,7 @@
       "line": 1,
       "says": [
        "`import fastyaml.nodes`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12215,7 +12215,7 @@
       "line": 1,
       "says": [
        "`import yaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12292,7 +12292,7 @@
       "line": 1,
       "says": [
        "`import yaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -23558,7 +23558,7 @@
       "line": 1,
       "says": [
        "`import star_one.gone`",
-       "sets, or may set, its own `__path__`"
+       "is neither a module of the project nor installed in this environment"
       ]
      },
      {
@@ -23644,7 +23644,7 @@
       "line": 1,
       "says": [
        "`import odd.gone`",
-       "sets, or may set, its own `__path__`"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -24367,7 +24367,7 @@
       "says": [
        "`from by_a_test import util` imports `by_a_test` (`stored/src/by_a_test/__init__.py`)",
        "none of what the rule allows",
-       "`stored/tests/conftest.py:5` sets `util` on `by_a_test`, so this import may take that and not the module `by_a_test.util`; import the module as `by_a_test.util`"
+       "`stored/tests/conftest.py:5` sets `util` on `by_a_test`, so this import may take that and not the module `by_a_test.util`"
       ]
      },
      {
@@ -24376,7 +24376,7 @@
       "says": [
        "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`; import the module as `by_alias.util`"
+       "`stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`"
       ]
      },
      {
@@ -24385,7 +24385,7 @@
       "says": [
        "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`; import the module as `by_alias_elsewhere.util`"
+       "`stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`"
       ]
      },
      {
@@ -24394,7 +24394,7 @@
       "says": [
        "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`; import the module as `by_ann.util`"
+       "`stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`"
       ]
      },
      {
@@ -24411,7 +24411,7 @@
       "says": [
        "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`; import the module as `by_builtin_setattr.util`"
+       "`stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`"
       ]
      },
      {
@@ -24420,7 +24420,7 @@
       "says": [
        "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`"
+       "`stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`"
       ]
      },
      {
@@ -24429,7 +24429,7 @@
       "says": [
        "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`; import the module as `by_either_and_it.util`"
+       "`stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`"
       ]
      },
      {
@@ -24438,7 +24438,7 @@
       "says": [
        "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`; import the module as `by_for.util`"
+       "`stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`"
       ]
      },
      {
@@ -24447,7 +24447,7 @@
       "says": [
        "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`; import the module as `by_from.util`"
+       "`stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`"
       ]
      },
      {
@@ -24456,7 +24456,7 @@
       "says": [
        "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`; import the module as `by_function.util`"
+       "`stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`"
       ]
      },
      {
@@ -24473,7 +24473,7 @@
       "says": [
        "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`; import the module as `by_function_uncalled.util`"
+       "`stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`"
       ]
      },
      {
@@ -24482,7 +24482,7 @@
       "says": [
        "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`; import the module as `by_import.util`"
+       "`stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`"
       ]
      },
      {
@@ -24491,7 +24491,7 @@
       "says": [
        "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`"
+       "`stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`"
       ]
      },
      {
@@ -24500,7 +24500,7 @@
       "says": [
        "`from by_optional import util` imports `by_optional` (`stored/src/by_optional/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_optional/_set.py:5` sets `util` on `by_optional`, so this import may take that and not the module `by_optional.util`; import the module as `by_optional.util`"
+       "`stored/src/by_optional/_set.py:5` sets `util` on `by_optional`, so this import may take that and not the module `by_optional.util`"
       ]
      },
      {
@@ -24509,7 +24509,7 @@
       "says": [
        "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`; import the module as `by_other.util`"
+       "`stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`"
       ]
      },
      {
@@ -24518,7 +24518,7 @@
       "says": [
        "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`"
+       "`stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`"
       ]
      },
      {
@@ -24527,7 +24527,7 @@
       "says": [
        "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`; import the module as `by_setdefault.util`"
+       "`stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`"
       ]
      },
      {
@@ -24536,7 +24536,7 @@
       "says": [
        "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`; import the module as `by_sub_import.util`"
+       "`stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`"
       ]
      },
      {
@@ -24545,7 +24545,7 @@
       "says": [
        "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`; import the module as `by_tuple.util`"
+       "`stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`"
       ]
      },
      {
@@ -24554,7 +24554,7 @@
       "says": [
        "`from by_two import util` imports `by_two` (`stored/src/by_two/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_two/_later.py:2` sets `util` on `by_two`, so this import may take that and not the module `by_two.util`; import the module as `by_two.util`"
+       "`stored/src/by_two/_later.py:2` sets `util` on `by_two`, so this import may take that and not the module `by_two.util`"
       ]
      },
      {
@@ -24563,7 +24563,7 @@
       "says": [
        "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_update/_set.py:2` sets `util` on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`"
+       "`stored/src/by_update/_set.py:2` sets `util` on `by_update`, so this import may take that and not the module `by_update.util`"
       ]
      },
      {
@@ -24572,7 +24572,7 @@
       "says": [
        "`from by_update_dict import util` imports `by_update_dict` (`stored/src/by_update_dict/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_update_dict/_set.py:2` sets `util` on `by_update_dict`, so this import may take that and not the module `by_update_dict.util`; import the module as `by_update_dict.util`"
+       "`stored/src/by_update_dict/_set.py:2` sets `util` on `by_update_dict`, so this import may take that and not the module `by_update_dict.util`"
       ]
      },
      {
@@ -24581,7 +24581,7 @@
       "says": [
        "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`; import the module as `by_vars.util`"
+       "`stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`"
       ]
      },
      {
@@ -24590,7 +24590,7 @@
       "says": [
        "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_vars_update/_set.py:2` sets `util` on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`"
+       "`stored/src/by_vars_update/_set.py:2` sets `util` on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`"
       ]
      },
      {
@@ -24599,7 +24599,7 @@
       "says": [
        "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`; import the module as `by_with.util`"
+       "`stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`"
       ]
      },
      {
@@ -24608,7 +24608,7 @@
       "says": [
        "`from in_a_namespace import util` imports `in_a_namespace`",
        "none of what the rule allows",
-       "`stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`; import the module as `in_a_namespace.util`"
+       "`stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`"
       ]
      },
      {
@@ -24617,7 +24617,7 @@
       "says": [
        "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`"
+       "`stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`"
       ]
      },
      {
@@ -24626,7 +24626,7 @@
       "says": [
        "`from on_both import util` imports `on_both` (`stored/src/on_both/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/on_both/_also.py:2` sets `util` on `on_both._other`, so this import may take that and not the module `on_both.util`; import the module as `on_both.util`"
+       "`stored/src/on_both/_also.py:2` sets `util` on `on_both._other`, so this import may take that and not the module `on_both.util`"
       ]
      },
      {
@@ -24635,7 +24635,7 @@
       "says": [
        "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`; import the module as `over_a_getattr.util`"
+       "`stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`"
       ]
      },
      {
@@ -24644,7 +24644,7 @@
       "says": [
        "`from over_an_import import util` imports `over_an_import` (`stored/src/over_an_import/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/over_an_import/_set.py:2` sets `util` on `over_an_import`, so this import may take that and not the module `over_an_import.util`; import the module as `over_an_import.util`"
+       "`stored/src/over_an_import/_set.py:2` sets `util` on `over_an_import`, so this import may take that and not the module `over_an_import.util`"
       ]
      },
      {
@@ -24653,7 +24653,7 @@
       "says": [
        "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`; import the module as `own_fglobals.util`"
+       "`stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`"
       ]
      },
      {
@@ -24662,7 +24662,7 @@
       "says": [
        "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/own_fglobals_update/__init__.py:2` sets `util` on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`"
+       "`stored/src/own_fglobals_update/__init__.py:2` sets `util` on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`"
       ]
      },
      {
@@ -24671,7 +24671,7 @@
       "says": [
        "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`"
+       "`stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`"
       ]
      }
     ]
@@ -25286,6 +25286,51 @@
     "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: what it is set on is not the package under each order of the roots, so the import takes the module, also where `one` does come first (bugs 0850 and 0853)",
     "leftOut": 0
    }
+  }
+ ],
+ "remedies": [
+  {
+   "rule": "a name of a package's that the project's code sets on it, the submodules alone allowed",
+   "file": "stored/src/takes/by_two.py",
+   "line": 1,
+   "try": "import the module itself",
+   "says": "Import the module as `by_two.util`.",
+   "edits": [
+    [
+     "stored/src/takes/by_two.py",
+     "from by_two import util",
+     "import by_two.util as util"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing",
+   "file": "stored/src/uses/plain.py",
+   "line": 1,
+   "try": "bind the name where it is taken from",
+   "says": "Bind it in `plain` too",
+   "write": {
+    "stored/src/plain.py": "DB = None\n"
+   },
+   "edits": [],
+   "clears": 1
+  },
+  {
+   "rule": "a cycle that is one only where the import takes the module, and a name set on its package",
+   "file": "stored/src/ring/a.py",
+   "line": 1,
+   "try": "import the module itself",
+   "says": "Import the module as `ring.b`",
+   "edits": [
+    [
+     "stored/src/ring/a.py",
+     "from ring import b",
+     "import ring.b as b"
+    ]
+   ],
+   "clears": 0,
+   "left": "the cycle, which is one now"
   }
  ]
 }

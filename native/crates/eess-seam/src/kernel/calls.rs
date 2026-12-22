@@ -329,6 +329,7 @@ fn rules(function: &str, args: &[Value]) -> Result<Value, String> {
                         .as_str()
                         .ok_or("a cause with no message")?
                         .into(),
+                    advice: None,
                 })
             })
             .collect::<Result<Vec<_>, &str>>()
@@ -357,6 +358,7 @@ fn rules(function: &str, args: &[Value]) -> Result<Value, String> {
         "undecidedViolations" => {
             let context = arg(args, 1);
             let rule = RuleOf {
+                words: &eess_kernel::words::TYPESCRIPT,
                 rule: context["rule"]
                     .as_str()
                     .ok_or_else(|| format!("{function}: a context with no rule"))?,

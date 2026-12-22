@@ -121,6 +121,8 @@ eess/
 │   ├── mermaid/            # @nielspeter/eess-mermaid — Mermaid class diagrams
 │   ├── md/                 # @nielspeter/eess-md — Markdown corpus (links, pointers, ADR tables)
 │   ├── crossvalidate/      # @nielspeter/eess-crossvalidate — bind two dialects, fail on drift
+│   ├── gherkin/            # @nielspeter/eess-gherkin — Gherkin features (scenarios as citable elements)
+│   ├── py/                 # eess-py — Python source, rules written in Python (uv/pip, not npm; no Node)
 │   └── binding/            # @nielspeter/eess-binding — the native engine's Node library (no TypeScript)
 ├── native/                 # the native engine: the Cargo workspace, its recorded cases (see below)
 ├── scripts/                # check-*.mjs dogfood gates + nonvacuity fixtures
@@ -140,7 +142,8 @@ eess/
 ## The native engine (`native/`)
 
 Every rule is judged by the Rust engine in `native/` ([ADR-025](./adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)),
-called in-process through `@nielspeter/eess-binding` (`packages/binding`). `npm run build` builds
+called in-process through `@nielspeter/eess-binding` (`packages/binding`), and from Python through the
+`eess-binding` wheel (`native/crates/eess-seam-python`, built by its `wheels.py`). `npm run build` builds
 its library first (`build:native`, `packages/binding/scripts/build.mjs`), so Rust is part of the
 toolchain ([ADR-001](./adr/001-toolchain-node-vitest-eslint-prettier.md)): 1.100.0 with rustfmt and
 clippy, pinned in `native/rust-toolchain.toml` (raise it, `rust-version` in `native/Cargo.toml` and
@@ -233,6 +236,15 @@ or diagrams, run the relevant gate and fix what it reports:
   `-gherkin`, `-crossvalidate`) re-exports every kernel symbol its own
   source imports, so installing one dialect never requires a second, direct
   `@nielspeter/eess` install (plan 0089).
+- `npm run check:api` — each dialect's rule-writing API is described once, in
+  `native/api/<dialect>.json` (the format: `native/api/eess-api-1.schema.json`), and every host
+  language's builders are generated from it (ADR-027). The gate extracts the descriptions from the
+  TypeScript builders again and writes the generated files again (eess-py's
+  `packages/py/src/eess_py/_builder.py`), and fails on a difference. After changing a builder method,
+  an exported function or an option in TypeScript, or `native/api/eess-py.json`, run
+  `npm run generate:api` and commit what it writes; never edit a generated file. The gate reads
+  `src`; the two tests after it hold the descriptions to the recorded plans and to the built packages,
+  so run `npm run build` first where a package's `dist` is not of your tree.
 - `npm run check:release` — every package you changed declares a release. Touch
   anything under `packages/<name>/` and that package needs a changeset naming it
   (`npx changeset`), or an explicit `'@nielspeter/eess-<x>': none` if the change
@@ -279,19 +291,20 @@ On success, **every** gate reports what it actually scanned — a denominator an
 silent no-op. They do it in three formats, which is worth knowing because a grep
 for one of them will miss the other two:
 
-| format                       | gates                                                                             | shape                                                                                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| dialect CLI (`✓`, stderr)    | `check:arch` · `check:spec` · `check:family`                                      | `✓ eess-ts — N rules across M files · 0 failing (T)`                                                                                              |
-|                              | `check:diagram`                                                                   | `✓ eess-mermaid — N rules across M files · 0 failing (T)`                                                                                         |
-| script summary (`✓`, stderr) | `check:corpus`                                                                    | `✓ corpus integrity — N checks across M documents, 0 violations (T)`, with per-check counts above it                                              |
-|                              | `check:ledger`                                                                    | `✓ honesty at close — N done-items across M records (… plans + … bugs + … proposals), M with a readable State, 0 findings (T)`                    |
-|                              | `check:mermaid-parses`                                                            | `✓ mermaid parses — N mermaid blocks parsed with mermaid X.Y.Z, across M documents git sees · K exclusions, each suppressing a failing block (T)` |
-|                              | `check:bun-load` (CI)                                                             | `✓ bun load — N entries and M bins across P packages, loaded by Bun X.Y.Z (T)` (CI only: ADR-001 keeps Bun out of `validate`)                     |
-|                              | `check:baseline`                                                                  | `✓ baseline (recommended) — 4 floor rules across N source files · 0 violations (T)`                                                               |
-|                              | `check:docs-code` · `check:vacuity` · `check:release`                             | `✓ <name> — N …`                                                                                                                                  |
-| bare `OK` line (no `✓`)      | `check:integrity` · `check:numbers` · `check:review-harness` · `check:nonvacuity` | `<name>: OK — N …` (e.g. `next-number: OK — 140 numbered items`)                                                                                  |
-|                              | `check:crossval`                                                                  | one `OK` line **per check**, each with its own count — no single summary                                                                          |
-|                              | `check:examples`                                                                  | vitest's own `N passed (N)`                                                                                                                       |
+| format                       | gates                                                                             | shape                                                                                                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dialect CLI (`✓`, stderr)    | `check:arch` · `check:spec` · `check:family`                                      | `✓ eess-ts — N rules across M files · 0 failing (T)`                                                                                                            |
+|                              | `check:diagram`                                                                   | `✓ eess-mermaid — N rules across M files · 0 failing (T)`                                                                                                       |
+| script summary (`✓`, stderr) | `check:corpus`                                                                    | `✓ corpus integrity — N checks across M documents, 0 violations (T)`, with per-check counts above it                                                            |
+|                              | `check:ledger`                                                                    | `✓ honesty at close — N done-items across M records (… plans + … bugs + … proposals), M with a readable State, 0 findings (T)`                                  |
+|                              | `check:api`                                                                       | `✓ api — N descriptions extracted again from N source files (…) · N generated files written again · 0 differences, N steps whose kind only the engine says (T)` |
+|                              | `check:mermaid-parses`                                                            | `✓ mermaid parses — N mermaid blocks parsed with mermaid X.Y.Z, across M documents git sees · K exclusions, each suppressing a failing block (T)`               |
+|                              | `check:bun-load` (CI)                                                             | `✓ bun load — N entries and M bins across P packages, loaded by Bun X.Y.Z (T)` (CI only: ADR-001 keeps Bun out of `validate`)                                   |
+|                              | `check:baseline`                                                                  | `✓ baseline (recommended) — 4 floor rules across N source files · 0 violations (T)`                                                                             |
+|                              | `check:docs-code` · `check:vacuity` · `check:release`                             | `✓ <name> — N …`                                                                                                                                                |
+| bare `OK` line (no `✓`)      | `check:integrity` · `check:numbers` · `check:review-harness` · `check:nonvacuity` | `<name>: OK — N …` (e.g. `next-number: OK — 140 numbered items`)                                                                                                |
+|                              | `check:crossval`                                                                  | one `OK` line **per check**, each with its own count — no single summary                                                                                        |
+|                              | `check:examples`                                                                  | vitest's own `N passed (N)`                                                                                                                                     |
 
 **A previous version of this section claimed four gates printed "nothing — a bare
 exit 0".** That was false, and the way it was measured is the lesson: the check
