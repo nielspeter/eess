@@ -6,11 +6,6 @@
 use super::{JsRegex, pattern_fault};
 use serde_json::Value;
 
-/// A backreference to a group that took no part is empty in ECMAScript, and in Python no match.
-fn may_refer_to_nothing(source: &str) -> bool {
-    source.contains("\\1")
-}
-
 #[test]
 fn a_pattern_taken_answers_as_python_does() {
     let recorded: Value = serde_json::from_str(include_str!(
@@ -52,7 +47,7 @@ fn a_pattern_taken_answers_as_python_does() {
             .iter()
             .map(|t| if read.test(t) { '1' } else { '0' })
             .collect();
-        if ours == python || may_refer_to_nothing(source) {
+        if ours == python {
             alike += 1;
         } else {
             otherwise.push(format!("/{source}/{flags}"));
@@ -70,6 +65,24 @@ fn a_pattern_taken_answers_as_python_does() {
     );
 }
 
+/// What the builder's docstring (`pattern()` in `native/api/eess-py.json`) says is taken and read otherwise: each still is.
+#[test]
+fn what_the_docstring_says_is_read_otherwise_is() {
+    let recorded: Value = serde_json::from_str(include_str!(
+        "../../../../conformance/cases/py-patterns/cases.json"
+    ))
+    .unwrap();
+    let (mut more, mut less) = (0, 0);
+    for case in recorded["beyond"].as_array().unwrap() {
+        let [source, flags, text, python] = [0, 1, 2, 3].map(|at| case[at].as_str().unwrap());
+        assert_eq!(pattern_fault(source, flags), None, "{case}");
+        let ours = JsRegex::new(source, flags).unwrap().test(text);
+        assert_eq!(ours, python == "0", "{case}: read alike now");
+        *(if ours { &mut more } else { &mut less }) += 1;
+    }
+    assert_eq!((more, less), (18, 7), "that waive more, and less");
+}
+
 /// Each form Python writes and ECMAScript lacks, or reads otherwise, and what the refusal says to write.
 #[test]
 fn a_form_of_python_s_is_refused_with_what_to_write() {
@@ -78,8 +91,14 @@ fn a_form_of_python_s_is_refused_with_what_to_write() {
         (
             "(?<x>a)(?P=x)",
             "",
-            "ECMAScript has no `(?P=x)`: write `\\k<x>`",
+            "`(?P=x)` refers back to a group, and ECMAScript takes an empty text",
         ),
+        // What a waiver would match beyond Python's: a group that took no part, and one a loop empties.
+        ("(a)?b\\1", "", "`\\1` refers back to a group"),
+        ("(?:(a)|b)*\\1$", "", "`\\1` refers back to a group"),
+        ("((0)?)?\\2A", "", "`\\2` refers back to a group"),
+        ("(?<x>a)\\k<x>", "ims", "`\\k<x>` refers back to a group"),
+        ("(a)\\12", "", "`\\12` refers back to a group"),
         (
             "(?i)a",
             "",
@@ -92,20 +111,28 @@ fn a_form_of_python_s_is_refused_with_what_to_write() {
             "`\\A` is no escape of ECMAScript's, which reads it as the letter: write `^`",
         ),
         ("a\\Z", "i", "write `$` for the end of the text"),
+        ("\\Aa", "m", "write `^`, and leave out the flag `m`"),
+        ("a\\Z", "im", "write `$`, and leave out the flag `m`"),
         ("a\\z", "", "write `$` for the end of the text"),
         ("[\\Z]", "", "`\\Z` is no escape"),
         ("\\a", "", "write the character itself"),
         ("\\p{Lu}", "", "without the flag `u`: give it"),
         ("\\x4", "", "`\\x` is no escape"),
         ("\\u12", "", "`\\u` is no escape"),
-        ("(a)\\k<a>", "", "`\\k` is no escape"),
+        ("a\\k", "", "`\\k` is no escape"),
+        ("[\\k<a>]", "", "`\\k` is no escape"),
         ("a{,2}", "", "write `{0,2}`"),
         ("a{,}", "", "write `{0,}`"),
         ("[]a]", "", "write `[\\]` for one that begins with `]`"),
         ("[^]a]", "", "write `[^\\]` for one that leaves `]` out"),
         ("\u{8}a", "", "it holds the character U+0008"),
+        ("(a)\u{1}", "", "it holds the character U+0001"),
         ("a", "g", "the flag `g` says where a search goes on"),
-        ("a", "x", "ECMAScript has no flag `x`"),
+        (
+            "a",
+            "x",
+            "ECMAScript has no flag `x`; a rule's pattern takes i, m, s, u and v",
+        ),
         ("a", "ii", "the flag `i` is written twice"),
         ("a", "uv", "exclude each other"),
         ("a*+", "", " is not read by the native engine: "),
@@ -130,7 +157,8 @@ fn what_both_languages_read_alike_is_taken() {
         ("\\\\Z", ""),
         ("\\(?P<x>", ""),
         ("[(?P<x>]", ""),
-        ("(?<x>a)\\k<x>", "ims"),
+        ("(?<x>a)", "ims"),
+        ("[\\1]\\\\1", ""),
         ("\\p{Lu}\\u{41}", "u"),
         ("\\x41\\u0041\\cA", ""),
         ("[[a]b]", "v"),

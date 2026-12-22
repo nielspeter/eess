@@ -117,8 +117,10 @@ What else to know:
   they are run from there. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those whose element, file or
   message holds the pattern: an ECMAScript regular expression with its flags, as in every language a rule
   is written in, so not a compiled `re.Pattern`. What Python's `re` reads otherwise (`(?P<name>…)`, `(?i)`,
-  `\A`, `\Z`, `{,2}`, `[]a]`, a string that is not raw) is refused where it is written, with what to write;
-  `\d`, `\w` and `\b` know ASCII alone, and `$` is the end of the text. A line eess-py cannot judge is no finding to waive: nothing suppresses it. An
+  `\A`, `\Z`, `{,2}`, `[]a]`, a backreference, a string that is not raw) is refused where it is written, with
+  what to write; `\d`, `\w` and `\b` know ASCII alone, so `\borders\.py$` waives a finding in `éorders.py` too
+  (the docstring of `pattern` has every such form), and `$` is the end of the text. A line eess-py cannot judge
+  is no finding to waive: nothing suppresses it. An
   exclusion that waives nothing is the kernel's notice, `[eess] Unused exclusion …`, and the rule's
   verdict stands, as in every dialect: in pytest an `ArchWarning`, which its warnings summary shows
   beside a passing test, and in `eess check` a line on stderr. Whether it should fail is a question for

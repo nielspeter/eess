@@ -31,9 +31,12 @@ with its advice) is written three times: `native/crates/eess-gherkin-native/src/
 `native/crates/eess-mermaid-native/src/rules.rs` and `native/crates/eess-py-native/src/plan.rs`.
 
 **Since 2026-12-22** ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112) the first of
-these is closed for four of the six: the kernel's `read_exclusion` reads a text, a pattern and `silent()` into
+these is closed for three of the six: the kernel's `read_exclusion` reads a text, a pattern and `silent()` into
 `filters::Exclusion`, for `read_rule_steps` and so eess-py, and for eess-mermaid and eess-gherkin, whose twins are gone.
-eess-ts, eess-md (which refuses `silent()`) and eess-crossvalidate read theirs still.
+eess-ts, eess-md (which refuses `silent()`) and eess-crossvalidate read theirs still. Two readers more take an exclusion
+in another shape, and are to go with the rest: `filtering` of a builder judged outside a plan
+(`native/crates/eess-ts-native/src/outside.rs`), and `context_of`, the filters of a rule the host judged itself
+(`native/crates/eess-seam/src/kernel.rs`), which is given `{ text }` where a plan writes the text.
 
 ## Reproduction
 

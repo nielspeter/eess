@@ -52,6 +52,14 @@ def test_a_patterns_flag_is_read(app: pathlib.Path) -> None:
         assert left(rule().excluding(pattern(r"_PB2\.PY$"))) == ["orders.py", "orders_pb2.py"]
 
 
+def test_a_word_boundary_waives_more_than_pythons_as_the_docstring_says(app: pathlib.Path) -> None:
+    (app / "app" / "\u00e9orders.py").write_text("import json\n", encoding="utf-8")
+    text = r"\borders\.py$"
+    assert re.search(text, "app/\u00e9orders.py") is None and re.search(text, "app/orders.py")
+    assert left(rule().excluding(pattern(text))) == ["orders_pb2.py"]
+    assert "waives a finding in `\u00e9orders.py` too" in str(pattern.__doc__)
+
+
 def test_a_pattern_that_matches_nothing_is_noted_as_a_text_is(app: pathlib.Path) -> None:
     # Of a rule that fails, the kernel's notice stands in its report, before the findings.
     with pytest.raises(ArchRuleError, match=re.escape("[eess] Unused exclusion '/gone/m' in rule 'r'")):
@@ -80,10 +88,14 @@ REFUSED: list[tuple[str, str, str]] = [
     (r"(?i)a", "", "its flags stand beside the text"),
     (r"app\Z", "", "write `$` for the end of the text"),
     (r"\Aapp", "", "write `^` for the start of the text"),
+    (r"\Aapp", "m", "write `^`, and leave out the flag `m`"),
+    (r"app\Z", "im", "write `$`, and leave out the flag `m`"),
+    (r"(a)?b\1", "", "write out what the group may hold"),
+    (r"(?<x>a)\k<x>", "", "write out what the group may hold"),
     ("\bapp\b", "", "write the pattern as a raw text"),
     (r"a{,2}", "", "write `{0,2}`"),
     (r"[]a]", "", r"write `[\]`"),
-    (r"a", "x", "ECMAScript has no flag `x`"),
+    (r"a", "x", "ECMAScript has no flag `x`; a rule's pattern takes i, m, s, u and v"),
     (r"a", "g", "leave it out"),
     (r"(a", "", "is not read by the native engine"),
 ]
@@ -108,6 +120,11 @@ def test_a_compiled_pattern_and_its_flags_are_refused_with_the_pattern_to_write(
         (lambda: pattern("a", re.IGNORECASE | re.DOTALL), 'write `pattern(r"a", "is")`'),  # type: ignore[arg-type]
         (lambda: pattern(re.compile("a  # b", re.VERBOSE)), "without the spaces and comments"),  # type: ignore[arg-type]
         (lambda: pattern(re.compile('"a')), """write `pattern('"a')`"""),  # type: ignore[arg-type]
+        # What it says to write is asked of the kernel first, which says what is to be written otherwise in it.
+        (lambda: pattern(re.compile(r"(?P<x>a)\Z", re.I | re.M)),  # type: ignore[arg-type]
+         r'write `pattern(r"(?P<x>a)\Z", "im")`, and in it, what this says: pattern /(?P<x>a)\Z/im: ECMAScript has no `(?P<x>`: write `(?<x>`'),
+        (lambda: rule().excluding(re.compile("(?i)a")),  # type: ignore[arg-type]
+         """write `pattern(r"(?i)a", "i")`, and in it, what this says: pattern /(?i)a/i: ECMAScript has no `(?i)`"""),
         (lambda: pattern(re.compile(b"a")), "a pattern of bytes"),  # type: ignore[arg-type]
         (lambda: pattern(b"a"), "was given bytes"),  # type: ignore[arg-type]
         (lambda: pattern("a", ["i"]), "was given list"),  # type: ignore[arg-type]

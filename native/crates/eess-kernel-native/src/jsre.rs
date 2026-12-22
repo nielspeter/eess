@@ -60,15 +60,10 @@ fn refused_pattern(value: &Value, step: Option<&str>) -> Option<String> {
 ///
 /// Refused beside what [`compiled`] refuses: what both languages take and read otherwise, over texts of ASCII. A waiver
 /// that means another pattern waives another finding, or none, and nothing says so. Which forms those are was measured,
-/// Python's `re` against `RegExp` (`jsre/python.rs`).
+/// Python's `re` against `RegExp` (`jsre/python.rs`). A backreference is one of them, whatever its group: ECMAScript
+/// matches an empty text for a group that took no part, and empties each at every round of a loop it is in.
 pub fn pattern_fault(source: &str, flags: &str) -> Option<String> {
-    let why = read_otherwise(source, flags)
-        .or_else(|| {
-            let place = flags.chars().find(|c| "dgy".contains(*c))?;
-            Some(format!(
-                "the flag `{place}` says where a search goes on, and a rule asks only whether a text holds the pattern: leave it out"
-            ))
-        });
+    let why = read_otherwise(source, flags).or_else(|| flag_refused(flags));
     match why {
         Some(why) => Some(format!(
             "pattern {}: {why}",
@@ -76,6 +71,18 @@ pub fn pattern_fault(source: &str, flags: &str) -> Option<String> {
         )),
         None => compiled(source, flags, None).err(),
     }
+}
+
+/// A flag a rule's pattern has no use for, or that ECMAScript lacks, with those it takes.
+fn flag_refused(flags: &str) -> Option<String> {
+    let flag = flags.chars().find(|c| !"imsuv".contains(*c))?;
+    Some(if "dgy".contains(flag) {
+        format!(
+            "the flag `{flag}` says where a search goes on, and a rule asks only whether a text holds the pattern: leave it out"
+        )
+    } else {
+        format!("ECMAScript has no flag `{flag}`; a rule's pattern takes i, m, s, u and v")
+    })
 }
 
 /// The first form of `source` that another language reads and ECMAScript does not, or reads otherwise.
@@ -92,7 +99,9 @@ fn read_otherwise(source: &str, flags: &str) -> Option<String> {
     while let Some(c) = rest.chars().next() {
         let after = &rest[c.len_utf8()..];
         let found = match c {
-            '\\' => foreign_escape(after, by_property, source.contains("(?<")),
+            '\\' => reference_back(after)
+                .filter(|_| !in_class)
+                .or_else(|| foreign_escape(after, by_property, flags.contains('m'))),
             '[' if !in_class && after.starts_with(']') => {
                 Some("`[]` is a class of no character in ECMAScript: write `[\\]` for one that begins with `]`".into())
             }
@@ -118,8 +127,26 @@ fn read_otherwise(source: &str, flags: &str) -> Option<String> {
     None
 }
 
+/// `\1` or `\k<name>`, read after its backslash.
+fn reference_back(after: &str) -> Option<String> {
+    let end = match after.as_bytes().first()? {
+        b'1'..=b'9' => after.find(|c: char| !c.is_ascii_digit()),
+        b'k' if after.starts_with("k<") => after.find('>').map(|at| at + 1),
+        _ => return None,
+    };
+    let written = &after[..end.unwrap_or(after.len())];
+    Some(refused_reference(&format!("\\{written}")))
+}
+
+/// Why no pattern refers back to a group, however that is written.
+fn refused_reference(written: &str) -> String {
+    format!(
+        "`{written}` refers back to a group, and ECMAScript takes an empty text where the group took no part, or took it in an earlier round of a loop: it may match more than you meant, so write out what the group may hold"
+    )
+}
+
 /// `\Z` and its like: a letter after a backslash that is no escape of ECMAScript's, which reads it as the letter.
-fn foreign_escape(after: &str, by_property: bool, names_groups: bool) -> Option<String> {
+fn foreign_escape(after: &str, by_property: bool, by_line: bool) -> Option<String> {
     let letter = after.chars().next().filter(char::is_ascii_alphabetic)?;
     let hex =
         |n: usize| after.len() > n && after.bytes().skip(1).take(n).all(|b| b.is_ascii_hexdigit());
@@ -128,7 +155,6 @@ fn foreign_escape(after: &str, by_property: bool, names_groups: bool) -> Option<
         'x' => hex(2),
         'u' => hex(4) || (by_property && after[1..].starts_with('{')),
         'p' | 'P' => by_property,
-        'k' => names_groups,
         'c' => after[1..].starts_with(|c: char| c.is_ascii_alphabetic()),
         _ => false,
     };
@@ -136,6 +162,13 @@ fn foreign_escape(after: &str, by_property: bool, names_groups: bool) -> Option<
         return None;
     }
     let write = match letter {
+        // With `m` both are a line's, so what is advised would match more than what was written.
+        'A' if by_line => {
+            ": write `^`, and leave out the flag `m`, with which that is the start of every line"
+        }
+        'Z' | 'z' if by_line => {
+            ": write `$`, and leave out the flag `m`, with which that is the end of every line"
+        }
         'A' => ": write `^` for the start of the text",
         'Z' | 'z' => ": write `$` for the end of the text",
         'p' | 'P' => " without the flag `u`: give it",
@@ -165,9 +198,7 @@ fn foreign_group(after: &str) -> Option<String> {
     }
     if let Some(name) = inner.strip_prefix("P=") {
         let name = name.split(')').next().unwrap_or_default();
-        return Some(format!(
-            "ECMAScript has no `(?P={name})`: write `\\k<{name}>`"
-        ));
+        return Some(refused_reference(&format!("(?P={name})")));
     }
     if inner.starts_with('#') {
         return Some("ECMAScript has no comment within a pattern: leave it out".into());
@@ -310,6 +341,26 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A refused pattern is named with the innermost step it was given to, and a plan with none keeps the reader's reason.
+    #[test]
+    fn a_refused_pattern_is_named_with_its_innermost_step() {
+        let plan = |regex: &str| {
+            serde_json::json!({ "chain": [
+                { "name": "should", "args": [] },
+                { "name": "notContain", "args": [{ "chain": [{ "name": "call", "args": [{ "regex": regex, "flags": "" }] }] }] },
+            ] })
+        };
+        let named = super::why_refused(&plan("(a"), "the reader's".into());
+        assert!(
+            named.starts_with("call(): pattern /(a/ is not read"),
+            "{named}"
+        );
+        assert_eq!(
+            super::why_refused(&plan("a"), "the reader's".into()),
+            "the reader's"
+        );
     }
 
     /// A quantified `\b` or `\B` is refused as Node's `new RegExp` refuses it ("Nothing to

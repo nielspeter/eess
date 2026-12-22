@@ -245,15 +245,17 @@ class Made:
 
 
 def _of_python(text: object, flags: int) -> str:
-    """Why a pattern of `re`'s, or its flags, is refused, with the pattern to write."""
+    """Why a pattern of `re`'s, or its flags, is refused, with the pattern to write; where that one would be refused as well,
+    with what the kernel says of it."""
     if not isinstance(text, str):
         return "a pattern of bytes: an element, a file and a message are texts"
     letters = "".join(letter for flag, letter in ((re.I, "i"), (re.M, "m"), (re.S, "s")) if flags & flag)
     raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
     write = f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
     verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
+    fault = _kernel("patternFault", text, letters)
     return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
-            f"write `{write}`{verbose}")
+            f"write `{write}`{verbose}" + (f", and in it, what this says: {fault}" if fault is not None else ""))
 
 
 class Pattern:

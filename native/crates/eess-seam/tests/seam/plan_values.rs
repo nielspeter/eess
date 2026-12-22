@@ -5,6 +5,7 @@
 //! only it can.
 use std::path::{Path, PathBuf};
 
+use crate::py::environment;
 use crate::support::schema::Schema;
 use crate::support::{request, scratch, ts_project};
 use eess_seam::Engine;
@@ -303,6 +304,60 @@ fn a_pattern_no_engine_can_read_is_refused_and_never_read_as_another_languages()
             let reason = said["reason"].as_str().unwrap();
             let start = format!("haveNameMatching(): pattern /{regex}/{flags}{why}");
             assert!(reason.starts_with(&start), "{dialect}: {reason}");
+        }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A refused pattern is named with the innermost step it was given to, in a rule that is judged and in one that is
+/// described, by each dialect whose rules reach the engine as a plan (bug 0866). eess-crossvalidate's do on its own
+/// command line alone, as eess-mermaid's do too: `refused_pattern.rs` and `cli_declines.rs` hold those.
+#[test]
+fn a_refused_pattern_is_named_by_its_innermost_step_judged_or_described() {
+    let dir = scratch("plan-values-pattern-step");
+    let refused = json!({ "regex": "(?P<x>Foo)", "flags": "" });
+    let within = json!([{ "name": "notContain", "args": [{ "chain": [{ "name": "call", "args": [refused] }] }] }]);
+    for (dialect, said) in by_each_engine(&dir, &within, true) {
+        let reason = said["reason"].as_str().unwrap();
+        assert!(
+            reason.starts_with("call(): pattern /(?P<x>Foo)/ is not read"),
+            "{dialect}: {reason}"
+        );
+    }
+    let schema = schema();
+    let rule = |of: &str, within: &str, given: Value| {
+        json!({ "chain": [
+            { "name": of, "args": [{ "chain": [{ "name": within, "args": [given] }] }] },
+            { "name": "should", "args": [] },
+            { "name": "notExist", "args": [] },
+            { "name": "excluding", "args": [refused] },
+        ] })
+    };
+    std::fs::write(dir.join("a.feature"), "Feature: A\n  Scenario: one\n").unwrap();
+    for (dialect, plan) in [
+        (
+            "eess-gherkin",
+            rule("scenarios", "features", json!({ "roots": ["*.feature"] })),
+        ),
+        ("eess-mermaid", rule("classes", "diagram", json!("d.mmd"))),
+        ("eess-py", rule("modules", "project", json!({}))),
+    ] {
+        // eess-py's engine reads the interpreter from the request, and turns a rule away without it.
+        let judged = if dialect == "eess-py" {
+            json!({ "plan": plan, "environment": environment(12), "roots": [] })
+        } else {
+            json!({ "plan": plan })
+        };
+        for body in [judged, json!({ "plan": plan, "describe": true })] {
+            let request = request(dialect, "rule", Some(&dir), body);
+            schema.check("request", &request).unwrap();
+            let said = said_by(&Engine::new(), &request);
+            assert_eq!(said["judged"], false, "{dialect}: {said}");
+            let reason = said["reason"].as_str().unwrap();
+            assert!(
+                reason.starts_with("excluding(): pattern /(?P<x>Foo)/ is not read"),
+                "{dialect}: {reason}"
+            );
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();

@@ -1184,14 +1184,15 @@ own `__path__`; and the calls that import by a computed name.
 
 `cases/py-patterns/cases.json`, recorded by `record/py/patterns.py` (plan 0686, task 112;
 [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4) on each CPython eess-py
-claims: `{ schema, pythons, texts, patterns }`, each of `patterns` `[source, flags, said]`, `said` a `0`
+claims: `{ schema, pythons, texts, beyond, patterns }`, each of `patterns` `[source, flags, said]`, `said` a `0`
 or `1` for each of `texts` (whether `re.search` finds the pattern in it), `null` where `re` refuses the
 pattern, or an object of these by version where the versions differ (`\z`, and `\B` in an empty text).
+`beyond` is what the builder's docstring says is taken and read otherwise, each `[source, flags, text, said]`.
 All of it is CPython's answer; the patterns and texts are the recorder's, which says what they leave out.
 
 Replayed by `crates/eess-kernel-native/src/jsre/python.rs`: a pattern the kernel's `pattern_fault` takes
 answers every text as the newest of the versions does, or it is refused, and enough of them are taken and
-enough refused.
+enough refused; and each of `beyond` is taken and answers otherwise, so the docstring says no more than is so.
 
 # Python rules — schema `eess-py-rules/1`
 

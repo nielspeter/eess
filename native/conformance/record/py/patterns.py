@@ -8,8 +8,10 @@ pattern with its flags and what `re.search` found in each text. The patterns are
 listed here, each alone and most with each quantifier, then `RANDOM` joined of them from a fixed seed. The texts are of
 ASCII, and none holds a carriage return, a separator (U+001C to U+001F) or a line break at its end, which no element, file
 or message of a finding has held; the two languages' `.`, `\\s`, `$` and `m` differ there, as their classes do beyond
-ASCII, and the builder's docstring says so. A backreference is recorded only to a group that always takes part: one to a
-group that took none is empty in ECMAScript and no match in Python. Never edited, never written from native.
+ASCII, and the builder's docstring says so. `REFERENCES` are the backreferences ECMAScript reads otherwise, to a group that
+took no part and to one a loop empties: the kernel refuses every backreference for them. `BEYOND` is what the builder's
+docstring says is taken and read otherwise, beyond ASCII and at a line's end, each with a text that shows it. Never edited,
+never written from native.
 """
 
 import json
@@ -17,6 +19,7 @@ import pathlib
 import random
 import subprocess
 import sys
+from typing import Any
 
 RANDOM = 2500
 FLAGS = ["", "i", "m", "s"]
@@ -27,6 +30,13 @@ CLASSES = ["[a-z]", "[^a-z]", "[]a]", "[^]a]", "[]", "[^]", "[\\w.-]", "[\\d_]",
            "[^\\w]", "[\\A]", "[\\Z]", "[-a]", "[a-]", "[\\W\\d]", "[a--b]", "[[:alpha:]]", "[\\s\\S]", "[^\\S]", "[{,2}]", "[(?P<a]"]
 GROUPS = ["(a)", "(?:a|b)", "(?=a)", "(?!a)", "(?<=a)", "(?<!a)", "(?P<n>a)", "(?<n>a)", "(?i)", "(?i:a)", "(?-i:a)", "(?s:.)",
           "(?x: a )", "(?#c)", "(?>a)", "(|a)", "()", "(a)\\1", "(?P<n>a)(?P=n)", "(a)?(?(1)a|b)"]
+REFERENCES = [r"(a)?b\1", r"(?:(a)|b)*\1$", r"((0)?)?\2A"]
+BEYOND = [(r"\borders", "", "\u00e9orders"), (r"\B-orders", "", "\u00e9-orders"), (r"\Worders", "", "\u00e9orders"),
+          (r"[^\w]orders", "", "\u00e9orders"), (r"\Dorders", "", "\u0663orders"), (r"\worders", "", "\u00e9orders"),
+          (r"\dorders", "", "\u0663orders"), *((r"\S", "", c) for c in "\x1c\x1d\x1e\x1f\x85"), (r"\s", "", "\ufeff"),
+          ("[^s]", "i", "\u017f"), ("[^k]", "i", "\u212a"), ("[^i]", "i", "\u0130"), ("s", "i", "\u017f"), ("^.{2}$", "", "\U0001f600"),
+          ("^[^a]{2}$", "", "\U0001f600"), ("^.$", "", "\U0001f600"), ("^b", "m", "a\rb"), ("a$", "m", "a\u2028b"), ("a.b", "", "a\rb"),
+          ("a.b", "", "a\u2028b"), ("a$", "", "a\n")]
 REPEATS = ["*", "+", "?", "*?", "+?", "??", "{2}", "{1,2}", "{1,}", "{,2}", "{,}", "{2}?", "*+", "++", "?+", "{a}", "{", "{1,2}+"]
 TEXTS = ["", "a", "b", "ab", "aa", "abab", "Z", "A", "z", "a-z", "a.b", "app/models.py", "User.model_config", "A_1", "1", "12", "a b",
          " a", "x{,2}", "a{,2}", "aaa", "{", "}", "]a", "]", "[a]", "-", "\\", "n", "N", "a\nb", "\nB", "B", "0", "7", "d", "w", "P",
@@ -61,17 +71,25 @@ def patterns() -> list[tuple[str, str]]:
             parts.append(chance.choice(REPEATS) if chance.random() < 0.3 else "|" if chance.random() < 0.08 else "")
         joined.append(("".join(parts), chance.choice(FLAGS)))
     every = [(source, flag) for source in [*alone, *repeated] for flag in FLAGS]
-    return list(dict.fromkeys([*every, *joined]))
+    return list(dict.fromkeys([*every, *joined, *((source, "") for source in REFERENCES)]))
+
+
+def answered(python: str, asked: dict[str, object]) -> dict[str, Any]:
+    ran = subprocess.run([python, "-I", "-c", ORACLE], input=json.dumps(asked), capture_output=True, text=True, check=True)
+    said: dict[str, Any] = json.loads(ran.stdout)
+    return said
 
 
 def main() -> None:
     case_set, pythons = pathlib.Path(sys.argv[1]), sys.argv[2:]
     asked = {"texts": TEXTS, "patterns": patterns()}
-    recorded = {}
+    recorded, beyond = {}, set()
     for python in pythons:
-        ran = subprocess.run([python, "-I", "-c", ORACLE], input=json.dumps(asked), capture_output=True, text=True, check=True)
-        said = json.loads(ran.stdout)
+        said = answered(python, asked)
         recorded[said["python"]] = said["said"]
+        each = [answered(python, {"texts": [text], "patterns": [(source, flag)]})["said"][0] for source, flag, text in BEYOND]
+        beyond.add(json.dumps([[*asks, says] for asks, says in zip(BEYOND, each, strict=True)]))
+    [alike] = beyond  # Every version answers these alike, or the docstring would have to say which.
     cases = []
     for index, (source, flag) in enumerate(asked["patterns"]):
         said = {version: answers[index] for version, answers in recorded.items()}
@@ -79,7 +97,7 @@ def main() -> None:
         # One answer where every version gives it, else each version's (`\z` is 3.14's).
         cases.append([source, flag, one.pop() if len(one) == 1 else said])
     lines = ",\n".join(json.dumps(case, ensure_ascii=True) for case in cases)
-    head = json.dumps({"schema": "eess-py-patterns/1", "pythons": sorted(recorded), "texts": TEXTS}, ensure_ascii=True)
+    head = json.dumps({"schema": "eess-py-patterns/1", "pythons": sorted(recorded), "texts": TEXTS, "beyond": json.loads(alike)}, ensure_ascii=True)
     (case_set / "cases.json").write_text(f'{head[:-1]}, "patterns": [\n{lines}\n]}}\n', encoding="utf-8")
     print(f"{len(cases)} patterns over {len(TEXTS)} texts, {len(recorded)} Pythons, {sum(isinstance(c[2], dict) for c in cases)} answered by version")
 
