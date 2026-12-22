@@ -1,6 +1,6 @@
-//! The seam's integration tests: the plan schema (finding 4161), the API schema, handles judging side by side
-//! (finding 4175), and the host callbacks (eess-md's, eess-ts's views) driven from Rust. One test
-//! program, so the support module is all used.
+//! The seam's integration tests: the plan schema (finding 4161), how a plan writes its values, the API
+//! schema, handles judging side by side (finding 4175), and the host callbacks (eess-md's, eess-ts's
+//! views) driven from Rust. One test program, so the support module is all used.
 #![expect(
     clippy::panic,
     clippy::unwrap_used,
@@ -21,6 +21,7 @@ mod mermaid_verdicts;
 mod mutants;
 mod outside;
 mod plan_schema;
+mod plan_values;
 mod py;
 mod refused;
 mod routed;

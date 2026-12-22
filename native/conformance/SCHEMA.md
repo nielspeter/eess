@@ -681,8 +681,9 @@ reason; a judged case that differs fails unless `known-differences.json` names i
 What a host hands eess's native libraries and what it gets back (ADR-025 clauses 3, 5 and 14;
 findings 4150, 4161, 4178), as a JSON Schema: [`eess-plan-1.schema.json`](eess-plan-1.schema.json).
 A request is an envelope (`version`, `dialect`, `op`, `cwd`, `env`) around the request that dialect's
-command line or `serve` link reads; what a plan itself holds stays the dialect's, pinned by the cases
-above. An answer is one of three shapes, told apart by one key:
+command line or `serve` link reads. How a rule's plan and its values are written, by whatever host, is
+`plan` and `plan-value` there, which every plan recorded above is checked against; which steps and
+arguments a plan takes stays the dialect's (`native/api/<dialect>.json`), pinned by the cases above. An answer is one of three shapes, told apart by one key:
 
 ```jsonc
 { "stdout": "…", "stderr": "…", "exit": 0 }   // judged: exactly what the command writes on each
