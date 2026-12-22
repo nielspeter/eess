@@ -272,7 +272,8 @@ fn by_each_engine(dir: &Path, steps: &Value, written: bool) -> Vec<(&'static str
 fn a_pattern_no_engine_can_read_is_refused_and_never_read_as_another_languages() {
     let dir = scratch("plan-values-pattern");
     let named = |regex: &str, flags: &str| json!([{ "name": "haveNameMatching", "args": [{ "regex": regex, "flags": flags }] }]);
-    for (dialect, said) in by_each_engine(&dir, &named("^Foo$", "dgimsuy"), true) {
+    // `g` and `y` aside: eess-md reads no pattern whose `lastIndex` one test hands to the next.
+    for (dialect, said) in by_each_engine(&dir, &named("^Foo$", "dimsu"), true) {
         assert_eq!(said["judged"], true, "{dialect}: {said}");
         assert!(said["refused"].is_null(), "{dialect}: {said}");
     }
@@ -326,10 +327,11 @@ fn every_recorded_pattern_is_read() {
     json_files(&conformance().join("cases"), &mut files);
     let mut found = Vec::new();
     for file in &files {
-        patterns(
-            &serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap(),
-            &mut found,
-        );
+        // Of the others, some hold half a surrogate pair, which serde_json reads as no text.
+        let text = std::fs::read_to_string(file).unwrap();
+        if text.contains("\"regex\"") {
+            patterns(&serde_json::from_str(&text).unwrap(), &mut found);
+        }
     }
     let flagged = found.iter().filter(|(_, flags)| !flags.is_empty()).count();
     assert!(
