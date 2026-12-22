@@ -25,6 +25,8 @@ APP = {"app/__init__.py": "", "app/core.py": "X = 1\n", "app/infra/__init__.py":
        "app/infrared.py": "", "app/domain/__init__.py": ""}
 USER = "app/domain/user.py"
 MENDED = "from app.core import X\n"
+TYPING = "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    "
+OPTIONAL = "try:\n    {}\nexcept ImportError:\n    pass\n"
 
 
 def not_infra(p: Project) -> ModulesRule:
@@ -52,33 +54,41 @@ NOWHERE = ("no root and no folder of the environment's path holds `{}`; "
 WHEN_IT_RUNS = "it imports a module by name when it runs; write an import statement"
 
 CRITERIA = [
-    # The rule: each way of writing the forbidden import.
-    Criterion("an absolute import", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
-    Criterion("a relative import", "from ..infra import db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
-    Criterion("an aliased import", "import app.infra.db as store\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
+    # The rule: each way of writing the forbidden import, mended in the same form.
+    Criterion("an absolute import", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="import app.core\n"),
+    Criterion("a relative import", "from ..infra import db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="from ..core import X\n"),
+    Criterion("an aliased import", "import app.infra.db as store\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="import app.core as store\n"),
     Criterion("a submodule taken from its package", "from app import infra\n", 1,
-              "imports `app.infra` (`app/infra/__init__.py`), " + FORBIDS),
+              "imports `app.infra` (`app/infra/__init__.py`), " + FORBIDS, mended="from app import core\n"),
     Criterion("an import by a literal name", "import importlib\nimportlib.import_module('app.infra.db')\n", 2,
-              '`importlib.import_module("app.infra.db")` imports `app.infra.db`'),
-    Criterion("__import__ of a literal name", "__import__('app.infra.db')\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
-    Criterion("an import for type checking", "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from app.infra import db\n", 3,
-              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
-    Criterion("an optional import", "try:\n    from app.infra import db\nexcept ImportError:\n    db = None\n", 2,
-              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS),
+              '`importlib.import_module("app.infra.db")` imports `app.infra.db`',
+              mended="import importlib\nimportlib.import_module('app.core')\n"),
+    Criterion("__import__ of a literal name", "__import__('app.infra.db')\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="__import__('app.core')\n"),
+    Criterion("an import for type checking", TYPING + "from app.infra import db\n", 3,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=TYPING + MENDED),
+    Criterion("an optional import", OPTIONAL.format("from app.infra import db"), 2,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=OPTIONAL.format("from app.core import X")),
     # A name covers its module and every one under it, and no other that starts as it does.
     Criterion("a module under the name", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
               not_infra_by_name, "import app.infrared\n"),
     # Resolution: what is not found is said, with what to do, and never passed.
     Criterion("an import of the project that no file is", "import app.infrastucture.db\n", 1, NOWHERE.format("app.infrastucture.db")),
     Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db")),
+    # That the code handles its absence says nothing of what it is: no exception to the rule above (the reviews of task 37).
+    Criterion("an optional import of what no file is", OPTIONAL.format("import gone"), 2, NOWHERE.format("gone"),
+              mended=OPTIONAL.format("import app.core")),
     Criterion("a name its module does not hold", "from app.core import gone\n", 1,
               "`app.core` is `app/core.py`, which binds no `gone` that can be read"),
-    Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package"),
+    Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package",
+              mended="from ..core import X\n"),
     # What runs decides: said, never skipped.
     Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS),
     Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS),
-    # A file with no facts.
-    Criterion("a file Python rejects", "import app.core\ndef f(:\n    pass\n", 2, "`app/domain/user.py` has no facts: a syntax error"),
+    # A file with no facts; the ones Python rejects are below.
     Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` has no facts: a syntax error"),
     Criterion("a file in another encoding", "# -*- coding: latin-1 -*-\nX = '\xe9'\n".encode("latin-1"), 1,
               "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"),
@@ -119,6 +129,36 @@ def test_a_criterion_is_red_on_its_fixture_and_green_with_its_fault_mended(at: W
     assert [(file, line) for file, line, _ in found] == [(USER, criterion.line)] and criterion.says in found[0][2], found
     mended = criterion.rule(at({**APP, USER: criterion.mended})).violations()
     assert list(mended) == [] and mended.examined == 2
+
+
+def passes(bug: str) -> pytest.MarkDecorator:
+    """A file that passes today, though Python rejects it: its row turns red the day `bug` is mended, and is then a plain one."""
+    return pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason=bug)
+
+
+#: The nine files of spike 0417's Result 3, which CPython 3.12 to 3.15 reject, and the line of each finding.
+REJECTED = [
+    pytest.param("x = 1\n1syntax_error\n", 2, id="a name that starts with a digit"),
+    pytest.param("def f(:\n    pass\n", 1, id="a broken signature"),
+    pytest.param("x = = 1\n", 1, id="two equals signs"),
+    pytest.param("x = (1,\ny = 2\n", 2, id="a parenthesis never closed"),
+    pytest.param('print "hello"\n', 1, id="a print statement"),
+    pytest.param("def f():\n\tif x:\n        return 1\n", 3, id="a tab, then spaces", marks=passes("bug 0870")),
+    pytest.param("return 1\n", 1, id="return outside a function", marks=passes("bug 0694")),
+    pytest.param("class = 1\n", 1, id="a keyword as a name"),
+    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice", marks=passes("bug 0694")),
+]
+
+
+@pytest.mark.parametrize(("written", "line"), REJECTED)
+def test_a_file_python_rejects_has_no_facts_and_is_a_finding(at: Write, written: str, line: int) -> None:
+    with pytest.raises(SyntaxError):
+        compile(written, USER, "exec")
+    p = at({**APP, USER: written})
+    with pytest.raises(ArchRuleError) as failed:
+        not_infra(p).check()
+    (found,) = failed.value.violations
+    assert (os.path.relpath(found.file), found.line) == (USER, line) and "`app/domain/user.py` has no facts: a syntax error" in found.message
 
 
 #: A rule that names nothing: what it says, with the rule as it was meant as its twin.

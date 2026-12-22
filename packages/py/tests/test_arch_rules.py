@@ -31,7 +31,7 @@ def test_the_package_as_it_is_passes_and_each_of_its_modules_is_examined(copy: p
     assert ran.returncode == 0 and "1 rule across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
     judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(RULES[0].violations().examined)"],
                             cwd=copy, capture_output=True, text=True, check=True)
-    assert int(judged.stdout) == len(list((REPO / "packages/py/src/eess_py").glob("*.py"))) > 5
+    assert int(judged.stdout) == len(list((REPO / "packages/py/src/eess_py").rglob("*.py"))) > 5
 
 
 @pytest.mark.parametrize(("planted", "says"), [
