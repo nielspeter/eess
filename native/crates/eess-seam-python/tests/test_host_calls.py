@@ -385,6 +385,31 @@ class HostCalls(unittest.TestCase):
         for thread in threads:
             thread.join()
 
+    def test_a_function_waits_until_another_threads_rule_is_judged(self) -> None:
+        # Bug 0878: the rule that is waited for was asked first, and its function waits only until the
+        # other's has begun. Neither waits for itself.
+        for _ in range(20):
+            begun, judged = threading.Event(), threading.Event()
+            answers: list[Any] = []
+
+            def waits(begun: threading.Event = begun, judged: threading.Event = judged) -> None:
+                begun.set()
+                judged.wait()
+
+            def other(waits: Callable[[], None] = waits, answers: list[Any] = answers) -> None:
+                answers.append(noted(self.engine, waits))
+
+            threads: list[threading.Thread] = []
+
+            def starts(begun: threading.Event = begun, threads: list[threading.Thread] = threads) -> None:
+                threads.append(started(other))
+                begun.wait()
+
+            answers.append(noted(self.engine, starts))
+            judged.set()
+            threads[0].join()
+            self.assertEqual([without_time(answer) for answer in answers], [self.alone] * 2)
+
     def test_two_threads_whose_functions_judge_are_both_answered(self) -> None:
         # The second is asked while the first waits for its function. Were it judged on top of the first,
         # on the pool's thread that waits, the first could not go on; and the second's function judges, on
