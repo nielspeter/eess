@@ -177,7 +177,7 @@ def view(findings: list) -> collections.Counter:
     """Findings as the rule cases' runner identifies them, however the host's object is written: the words of a
     syntax error are the parser's."""
     return collections.Counter(
-        (f["rule"], f.get("ruleId"), f["file"], f["element"], f["line"], f["message"].partition(" has no facts: a syntax error (")[0],
+        (f["rule"], f.get("ruleId"), f["file"], f["element"], f["line"], f["message"].partition(" cannot be parsed: a syntax error (")[0],
          bool(f.get("bypassFilters") or f.get("unsuppressable")), f.get("suggestion"))
         for f in findings)
 

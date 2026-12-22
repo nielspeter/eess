@@ -66,7 +66,7 @@
       "line": 18,
       "says": [
        "`except kinds`",
-       "once the handler logs the exception or raises it again"
+       "log the exception or raise it again, for then what it catches does not matter"
       ]
      },
      {
@@ -810,7 +810,7 @@
       "line": 2,
       "says": [
        "what `import not_there` imports is not known",
-       "correct the name, install it"
+       "or correct the name"
       ]
      }
     ]
@@ -959,6 +959,715 @@
    }
   },
   {
+   "name": "a package that is not installed, a module of the project's forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`docs/yaml` is not why: with it gone the name might still be the project's, as `app.db` is",
+    "because": [
+     {
+      "file": "uninstalled/app/a.py",
+      "line": 1,
+      "says": [
+       "what `import yaml` imports is not known",
+       "`yaml` is neither a module of the project nor installed in this environment; install the package that provides it in this environment, or correct the name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is not installed, another's module forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`docs/yaml` is why: with it gone, `yaml` is certainly not `json`",
+    "because": [
+     {
+      "file": "uninstalled/app/a.py",
+      "line": 1,
+      "says": [
+       "what `import yaml` imports is not known",
+       "`yaml` is neither a module of the project nor installed in this environment, though the project's `uninstalled/docs/yaml` bears the name; install the package that provides it in this environment, correct the name, or, if the program runs with `docs` on its path, add project({ scriptDirs: ['docs'] })"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is not installed, what is third-party forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whose it is no name says; a root over `docs` would make it the project's and the rule green, so none is spoken of",
+    "because": [
+     {
+      "file": "uninstalled/app/a.py",
+      "line": 1,
+      "says": [
+       "what `import yaml` imports is not known",
+       "`yaml` is neither a module of the project nor installed in this environment; install the package that provides it in this environment, or correct the name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is not installed, another's module and what is third-party forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`docs/yaml` is why for the one target and not for the other",
+    "because": [
+     {
+      "file": "uninstalled/app/a.py",
+      "line": 1,
+      "says": [
+       "what `import yaml` imports is not known",
+       "`yaml` is neither a module of the project nor installed in this environment; install the package that provides it in this environment, or correct the name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is installed, what is third-party forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what the cause says to do, done: it is found, and it is what the rule forbids",
+    "because": [
+     {
+      "file": "uninstalled/app/a.py",
+      "line": 1,
+      "says": [
+       "`import yaml`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file that a rule forbids, under a root that is not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/b.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "lib/store.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the file the rule forbids is the one that bears the name",
+    "because": [
+     {
+      "file": "uninstalled/app/b.py",
+      "line": 1,
+      "says": [
+       "what `import store` imports is not known",
+       "`store` is neither a module of the project nor installed in this environment, though the project's `uninstalled/lib/store.py` bears the name; install the package that provides it in this environment, correct the name, or, if the program runs with `lib` on its path, add project({ scriptDirs: ['lib'] })"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file under a root that is not given, another file forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "uninstalled"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/b.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "uninstalled"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what bears the name is not what the rule forbids: the import may be anything's, and the file is not why",
+    "because": [
+     {
+      "file": "uninstalled/app/b.py",
+      "line": 1,
+      "says": [
+       "what `import store` imports is not known",
+       "`store` is neither a module of the project nor installed in this environment; install the package that provides it in this environment, or correct the name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a namespace package that a rule forbids, under a root that is not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "one/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "two/room/gone.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "spread/one"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a namespace package may lie under several roots, and one of them is not given",
+    "because": [
+     {
+      "file": "spread/one/takes.py",
+      "line": 1,
+      "says": [
+       "what `from room import gone` imports is not known",
+       "`room` is `spread/one/room`, with no module `gone` in it, though the project's `spread/two/room/gone.py` bears the name; generate or install the package that holds it in this environment, correct the name, or, if the program runs with `two` on its path, add project({ scriptDirs: ['two'] })"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cycle through a module of a namespace package under a root that is not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "one/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "spread/one"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether it closes a cycle turns on the root that is not given",
+    "because": [
+     {
+      "file": "spread/one/takes.py",
+      "line": 1,
+      "says": [
+       "what `from room import gone` imports is not known",
+       "though the project's `spread/two/room/gone.py` bears the name; generate or install the package that holds it in this environment, correct the name, or, if the program runs with `two` on its path, add project({ scriptDirs: ['two'] })"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file of Python 2, whose parser's words hold a backtick",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "old"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "py2.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "old"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the parser names the token it cannot take, a backtick alone, which quotes nothing of what follows",
+    "because": [
+     {
+      "file": "old/py2.py",
+      "line": 2,
+      "says": [
+       "`old/py2.py` cannot be parsed",
+       "a syntax error",
+       "correct it, or leave it out: project({ ignore: ['py2.py'] })"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a target that names nothing",
    "plan": {
     "chain": [
@@ -1023,7 +1732,7 @@
       "line": 0,
       "says": [
        "modulesNamed('app.dbs') names no module",
-       "holds `app.dbs`"
+       "`app` has no module `dbs`"
       ]
      }
     ]
@@ -1497,7 +2206,8 @@
       "line": 0,
       "says": [
        "notCall('os.gettenv') names nothing",
-       "`os` binds no `gettenv`"
+       "`os` binds no `gettenv`",
+       "correct the name: `os` has `getenv`"
       ]
      }
     ]
@@ -1557,8 +2267,8 @@
       "file": "files/latin.py",
       "line": 1,
       "says": [
-       "`files/latin.py` has no facts",
-       "convert it, or leave it out"
+       "`files/latin.py` cannot be read",
+       "save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] })"
       ]
      }
     ]
@@ -1824,7 +2534,7 @@
       "line": 1,
       "says": [
        "what `import pkg.gone` imports is not known",
-       "and give the root that holds the module"
+       "and name the folder the module is imported from in project({ scriptDirs })"
       ]
      }
     ]
@@ -2041,6 +2751,1581 @@
      }
     ]
    }
+  },
+  {
+   "name": "a call of a function that a module of the project's does not define",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders.db.conect"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "its module is the project's, so the name is a mistake: declared missing, it would leave the rule green over the calls it was written for",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`orders.db` binds no `conect`",
+       "correct the name: `orders.db` has `connect` and `save`."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's whose name is misspelt",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "orders.modles"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the package is the project's, so its module's name is a mistake",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`orders` has no module `modles`",
+       "correct the name: `orders` has `models`, `codec` and `db`."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that nothing calls",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders.db"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`orders.db` is a module, which nothing calls",
+       "name what the module defines, such as `orders.db.connect`."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that nothing calls, with nothing of its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what it defines is in its modules",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`orders` is a module, which nothing calls",
+       "name what the module defines (`orders.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's whose name is misspelt, where a finder may serve it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "orders.modles"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the finder serves is not read, and the name is a mistake first",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target modulesNamed('orders.modles') names a module is not known",
+       "`EditableFinder`",
+       "correct the name: `orders` has `models`, `codec` and `db`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a module binds only on some ways",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders.codec.encode"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is the project's, so no other environment holds the name",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`orders.codec` binds `encode` only on some ways through it",
+       "correct the name, or bind it on every way."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of a package that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "yaml.safe_load"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "only here may the name be another environment's",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "names nothing: `yaml` is neither a module of the project nor installed in this environment",
+       "install the package that provides it in this environment, or correct the name. Where no environment is meant to hold it, declare it with .expectMissing('yaml.safe_load')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is not installed, named",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the environment lacks it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "names no module: `yaml` is neither a module of the project nor installed in this environment",
+       "install the package that provides it in this environment, or correct the name. Where no environment is meant to hold it, declare it with .expectMissing('yaml')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a namespace package that others may add to",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "space.two.deep"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "one package installs `space.one`, and another may install `space.two`",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "names no module: `space.two` is neither a module of the project nor installed in this environment",
+       "install the package that provides it in this environment, or correct the name. Where no environment is meant to hold it, declare it with .expectMissing('space.two.deep')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a namespace package of the project's own",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacks"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "room.gone"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacks"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "its one folder is the project's: what it has is there to read",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`room` has no module `gone`",
+       "correct the name: `room` has `one`."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of what no Python has",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "unicode"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "Python 2 had it: a rule may still forbid it, and says that it knows",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`unicode` is no builtin, and no module is named so",
+       "correct the name. Where it is meant to name nothing here, declare it with .expectMissing('unicode')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a folder scripts run from, which is not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/start.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "orders.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`settings` may be `orders.db` under another name, so what bears it is not why, and is not named",
+    "because": [
+     {
+      "file": "shop/web/start.py",
+      "line": 1,
+      "says": [
+       "`settings` is neither a module of the project nor installed in this environment",
+       "install the package that provides it in this environment, or correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a folder scripts run from, which is not given, forbidden by its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "settings"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the target is of a file that is there, in a folder that is not given",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`settings` is neither a module of the project nor installed in this environment, though the project's `shop/deploy/settings.py` bears the name",
+       "or, if the program runs with `deploy` on its path, add project({ scriptDirs: ['deploy'] })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file of a folder scripts run from, which is not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/start.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "deploy/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the file the rule forbids bears the name",
+    "because": [
+     {
+      "file": "shop/web/start.py",
+      "line": 1,
+      "says": [
+       "`settings` is neither a module of the project nor installed in this environment, though the project's `shop/deploy/settings.py` bears the name",
+       "or, if the program runs with `deploy` on its path, add project({ scriptDirs: ['deploy'] })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what an environment's own finder may serve",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/plugs.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an editable install's finder is not run",
+    "because": [
+     {
+      "file": "shop/web/plugs.py",
+      "line": 1,
+      "says": [
+       "`EditableFinder`",
+       "name the folder the finder serves in project({ scriptDirs })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file of a folder the walk leaves out, which the environment's path holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "{.gen,web}/tool*.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "shop/.gen"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the glob names the file by its path, and nothing of it is read",
+    "because": [
+     {
+      "file": "shop/web/tools.py",
+      "line": 1,
+      "says": [
+       "`tool` is `shop/.gen/tool.py`, which the walk leaves out and the environment's path holds",
+       "add project({ scriptDirs: ['.gen'] })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that is installed, and a file of the project's of its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/stored.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "lib/store.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two is meant, no folder that is given says",
+    "because": [
+     {
+      "file": "shop/web/stored.py",
+      "line": 1,
+      "says": [
+       "`store` is found outside the project, and the project's `shop/lib/store.py` is a module of that name too",
+       "give the project's another name, or, if the program runs with `lib` on its path, add project({ scriptDirs: ['lib'] })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file whose comment declares another codec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "codec"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "codec"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "eess reads UTF-8",
+    "because": [
+     {
+      "file": "codec/page.py",
+      "line": 1,
+      "says": [
+       "`codec/page.py` cannot be read: its `coding` comment declares `cp1252`, and eess reads UTF-8 only",
+       "save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['page.py'] })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a silent handler of a rule that has an id",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handlers"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "quiet.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "handlers/quiet"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "handlers"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the waiver it offers is the one that waives it",
+    "because": [
+     {
+      "file": "handlers/quiet.py",
+      "line": 6,
+      "says": [
+       "`except ValueError` is silent",
+       "it raises nothing, calls nothing and does not use the exception it catches"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of an installed package that nothing calls",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "yaml"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what an installed package defines is not listed",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`yaml` is a module, which nothing calls",
+       "name what the module defines (`yaml.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call of a function that an installed package does not define",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "yaml.safe_lod"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the package is installed, so its name is a mistake",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`yaml` binds no `safe_lod`",
+       "correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the standard library's whose name is misspelt",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os.pth"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "what a module binds is none of its modules",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`os` has no module `pth`",
+       "correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a package that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "yaml"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module may be read, so an environment may hold what it names",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`yaml` is no builtin, and no module is named so",
+       "install the package that provides it in this environment, or correct the name. Where no environment is meant to hold it, declare it with .expectMissing('yaml')."
+      ]
+     }
+    ]
+   }
   }
  ],
  "remedies": [
@@ -2094,7 +4379,7 @@
    "file": "handlers/told.py",
    "line": 18,
    "try": "log one that a caller names",
-   "says": "logs the exception",
+   "says": "log the exception",
    "edits": [
     [
      "handlers/told.py",
@@ -2109,7 +4394,7 @@
    "file": "handlers/told.py",
    "line": 18,
    "try": "raise one that a caller names",
-   "says": "raises it again",
+   "says": "raise it again",
    "edits": [
     [
      "handlers/told.py",
@@ -2160,7 +4445,7 @@
    "file": "handlers/starred.py",
    "line": 8,
    "try": "log it",
-   "says": "logs the exception",
+   "says": "log the exception",
    "edits": [
     [
      "handlers/starred.py",
@@ -2503,7 +4788,7 @@
    "file": "imports/app/broken.py",
    "line": 2,
    "try": "correct the name",
-   "says": "correct the name",
+   "says": "orrect the name",
    "edits": [
     [
      "imports/app/broken.py",
@@ -2518,7 +4803,7 @@
    "file": "imports/app/broken.py",
    "line": 2,
    "try": "install it",
-   "says": "install it where the rules run",
+   "says": "nstall the package that provides it in this environment",
    "edits": [],
    "clears": 1,
    "runs": false,
@@ -2532,28 +4817,11 @@
    }
   },
   {
-   "rule": "an import that nothing holds",
-   "file": "imports/app/broken.py",
-   "line": 2,
-   "try": "give its root",
-   "says": "give the root that holds it",
-   "edits": [],
-   "clears": 1,
-   "runs": false,
-   "roots": [
-    "imports",
-    "more"
-   ],
-   "write": {
-    "more/not_there.py": ""
-   }
-  },
-  {
    "rule": "a name that the module found does not have",
    "file": "lacks/takes.py",
    "line": 1,
    "try": "correct the name",
-   "says": "correct the name",
+   "says": "orrect the name",
    "edits": [
     [
      "lacks/takes.py",
@@ -2586,7 +4854,7 @@
    "file": "lacks/opens.py",
    "line": 1,
    "try": "correct the name",
-   "says": "correct the name",
+   "says": "orrect the name",
    "edits": [
     [
      "lacks/opens.py",
@@ -2601,7 +4869,7 @@
    "file": "lacks/opens.py",
    "line": 1,
    "try": "install it",
-   "says": "generate or install the package that holds it where the rules run",
+   "says": "enerate or install the package that holds it in this environment",
    "edits": [],
    "clears": 1,
    "runs": false,
@@ -2615,20 +4883,178 @@
    }
   },
   {
-   "rule": "a module that the folder found does not hold",
-   "file": "lacks/opens.py",
+   "rule": "a package that is not installed, a module of the project's forbidden",
+   "file": "uninstalled/app/a.py",
    "line": 1,
-   "try": "give its root",
-   "says": "give the root that holds it",
+   "try": "correct the name",
+   "says": "orrect the name",
+   "edits": [
+    [
+     "uninstalled/app/a.py",
+     "import yaml",
+     "import json as yaml"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a package that is not installed, a module of the project's forbidden",
+   "file": "uninstalled/app/a.py",
+   "line": 1,
+   "try": "install it",
+   "says": "nstall the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "rule": "a package that is not installed, another's module forbidden",
+   "file": "uninstalled/app/a.py",
+   "line": 1,
+   "try": "install it",
+   "says": "nstall the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "rule": "a package that is not installed, another's module forbidden",
+   "file": "uninstalled/app/a.py",
+   "line": 1,
+   "try": "give its folder",
+   "says": "add project({ scriptDirs: ['docs'] })",
    "edits": [],
    "clears": 1,
    "runs": false,
    "roots": [
-    "lacks",
-    "more"
+    "uninstalled",
+    "uninstalled/docs"
    ],
-   "write": {
-    "more/room/gone.py": ""
+   "project": {
+    "root": "uninstalled",
+    "scriptDirs": [
+     "docs"
+    ]
+   }
+  },
+  {
+   "rule": "a package that is not installed, what is third-party forbidden",
+   "file": "uninstalled/app/a.py",
+   "line": 1,
+   "try": "install it, and it is what the rule forbids",
+   "says": "nstall the package that provides it in this environment",
+   "edits": [],
+   "clears": 0,
+   "left": "violation",
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "rule": "a file that a rule forbids, under a root that is not given",
+   "file": "uninstalled/app/b.py",
+   "line": 1,
+   "try": "give its folder, and it is what the rule forbids",
+   "says": "add project({ scriptDirs: ['lib'] })",
+   "edits": [],
+   "clears": 0,
+   "left": "violation",
+   "runs": false,
+   "roots": [
+    "uninstalled",
+    "uninstalled/lib"
+   ],
+   "project": {
+    "root": "uninstalled",
+    "scriptDirs": [
+     "lib"
+    ]
+   }
+  },
+  {
+   "rule": "a module of a namespace package that a rule forbids, under a root that is not given",
+   "file": "spread/one/takes.py",
+   "line": 1,
+   "try": "give its folder, and it is what the rule forbids",
+   "says": "add project({ scriptDirs: ['two'] })",
+   "edits": [],
+   "clears": 0,
+   "left": "violation",
+   "runs": false,
+   "roots": [
+    "spread/one",
+    "spread/two"
+   ],
+   "project": {
+    "root": "spread",
+    "scriptDirs": [
+     "two"
+    ]
+   }
+  },
+  {
+   "rule": "a cycle through a module of a namespace package under a root that is not given",
+   "file": "spread/one/takes.py",
+   "line": 1,
+   "try": "give its folder, and it closes a cycle",
+   "says": "add project({ scriptDirs: ['two'] })",
+   "edits": [],
+   "clears": 0,
+   "left": "violation",
+   "runs": false,
+   "roots": [
+    "spread/one",
+    "spread/two"
+   ],
+   "project": {
+    "root": "spread",
+    "scriptDirs": [
+     "two"
+    ]
+   }
+  },
+  {
+   "rule": "a file of Python 2, whose parser's words hold a backtick",
+   "file": "old/py2.py",
+   "line": 2,
+   "try": "correct it",
+   "says": "Correct it, or leave",
+   "edits": [
+    [
+     "old/py2.py",
+     "`os.name`",
+     "repr(os.name)"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a file of Python 2, whose parser's words hold a backtick",
+   "file": "old/py2.py",
+   "line": 2,
+   "try": "leave it out",
+   "says": "or leave it out: project({ ignore: ['py2.py'] })",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "project": {
+    "root": "old",
+    "ignore": [
+     "py2.py"
+    ]
    }
   },
   {
@@ -2653,38 +5079,6 @@
         }
        ]
       }
-     ]
-    }
-   ]
-  },
-  {
-   "rule": "a target that names nothing",
-   "file": "",
-   "line": 0,
-   "try": "declare it",
-   "says": "declare it with .expectMissing('app.dbs')",
-   "edits": [],
-   "clears": 1,
-   "steps": [
-    {
-     "name": "notImport",
-     "args": [
-      {
-       "chain": [
-        {
-         "name": "modulesNamed",
-         "args": [
-          "app.dbs"
-         ]
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "name": "expectMissing",
-     "args": [
-      "app.dbs"
      ]
     }
    ]
@@ -2856,34 +5250,11 @@
    ]
   },
   {
-   "rule": "a name that names nothing",
-   "file": "",
-   "line": 0,
-   "try": "declare it",
-   "says": "declare it with .expectMissing('os.gettenv')",
-   "edits": [],
-   "clears": 1,
-   "steps": [
-    {
-     "name": "notCall",
-     "args": [
-      "os.gettenv"
-     ]
-    },
-    {
-     "name": "expectMissing",
-     "args": [
-      "os.gettenv"
-     ]
-    }
-   ]
-  },
-  {
    "rule": "a file that is not UTF-8",
    "file": "files/latin.py",
    "line": 1,
    "try": "convert it",
-   "says": "convert it",
+   "says": "Save it as UTF-8",
    "edits": [],
    "clears": 1,
    "write": {
@@ -2895,7 +5266,7 @@
    "file": "files/latin.py",
    "line": 1,
    "try": "leave it out",
-   "says": "leave it out of the project's files",
+   "says": "or leave it out: project({ ignore: ['latin.py'] })",
    "edits": [],
    "clears": 1,
    "runs": false,
@@ -2992,8 +5363,8 @@
    "rule": "a module that no folder holds, of a package that sets its path",
    "file": "paths/lost.py",
    "line": 1,
-   "try": "a namespace package, and the root that holds it",
-   "says": "make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+   "try": "a namespace package, and the folder it is imported from",
+   "says": "make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs })",
    "edits": [],
    "clears": 1,
    "runs": false,
@@ -3001,12 +5372,18 @@
     "paths/pkg/__init__.py"
    ],
    "write": {
-    "more/pkg/gone.py": ""
+    "paths/more/pkg/gone.py": ""
    },
    "roots": [
     "paths",
-    "more"
-   ]
+    "paths/more"
+   ],
+   "project": {
+    "root": "paths",
+    "scriptDirs": [
+     "more"
+    ]
+   }
   },
   {
    "rule": "a name that two roots hold",
@@ -3105,6 +5482,450 @@
      "above/top.py",
      "from ..other",
      "from other"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a call of a function that a module of the project's does not define",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule finds what it forbids",
+   "says": "Correct the name: `orders.db` has `connect` and `save`.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "orders.db.connect"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module of the project's whose name is misspelt",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule finds what it forbids",
+   "says": "Correct the name: `orders` has `models`, `codec` and `db`.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "orders.models"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that nothing calls",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, and the rule finds what it forbids",
+   "says": "Name what the module defines, such as `orders.db.connect`.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "orders.db.connect"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module of the project's whose name is misspelt, where a finder may serve it",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule finds what it forbids",
+   "says": "Correct the name: `orders` has `models`, `codec` and `db`",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "orders.models"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a name that a module binds only on some ways",
+   "file": "",
+   "line": 0,
+   "try": "bind it on every way",
+   "says": "bind it on every way",
+   "edits": [
+    [
+     "shop/orders/codec.py",
+     "    pass",
+     "    encode = None"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a call of a package that is not installed",
+   "file": "",
+   "line": 0,
+   "try": "install it",
+   "says": "Install the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "rule": "a call of a package that is not installed",
+   "file": "",
+   "line": 0,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "repr"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a call of a package that is not installed",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('yaml.safe_load')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "yaml.safe_load"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "yaml.safe_load"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a package that is not installed, named",
+   "file": "",
+   "line": 0,
+   "try": "install it",
+   "says": "Install the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "rule": "a package that is not installed, named",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('yaml')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "yaml"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "yaml"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a module of a namespace package that others may add to",
+   "file": "",
+   "line": 0,
+   "try": "install it",
+   "says": "Install the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "write": {
+    "site/space/two/deep.py": ""
+   }
+  },
+  {
+   "rule": "a call of what no Python has",
+   "file": "",
+   "line": 0,
+   "try": "correct the name",
+   "says": "Correct the name.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "repr"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a call of what no Python has",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('unicode')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "unicode"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "unicode"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a module of a folder scripts run from, which is not given, forbidden by its name",
+   "file": "",
+   "line": 0,
+   "try": "give the folder",
+   "says": "or, if the program runs with `deploy` on its path, add project({ scriptDirs: ['deploy'] }).",
+   "edits": [],
+   "clears": 1,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     "deploy"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/deploy"
+   ],
+   "runs": false
+  },
+  {
+   "rule": "a file of a folder scripts run from, which is not given",
+   "file": "shop/web/start.py",
+   "line": 1,
+   "try": "give the folder, and it is what the rule forbids",
+   "says": "or, if the program runs with `deploy` on its path, add project({ scriptDirs: ['deploy'] }).",
+   "edits": [],
+   "clears": 0,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     "deploy"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/deploy"
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "what an environment's own finder may serve",
+   "file": "shop/web/plugs.py",
+   "line": 1,
+   "try": "name the folder it serves",
+   "says": "name the folder the finder serves in project({ scriptDirs })",
+   "edits": [],
+   "clears": 1,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     "served"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/served"
+   ],
+   "runs": false
+  },
+  {
+   "rule": "a file of a folder the walk leaves out, which the environment's path holds",
+   "file": "shop/web/tools.py",
+   "line": 1,
+   "try": "give the folder, and it is what the rule forbids",
+   "says": "Add project({ scriptDirs: ['.gen'] })",
+   "edits": [],
+   "clears": 0,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     ".gen"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/.gen"
+   ],
+   "runs": false,
+   "left": "violation"
+  },
+  {
+   "rule": "a package that is installed, and a file of the project's of its name",
+   "file": "shop/web/stored.py",
+   "line": 1,
+   "try": "give the project's another name",
+   "says": "Give the project's another name",
+   "edits": [],
+   "clears": 1,
+   "remove": [
+    "shop/lib/store.py"
+   ],
+   "write": {
+    "shop/lib/shelf.py": "ROWS = [3]\n"
+   },
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "files",
+         "args": [
+          "lib/shelf.py"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "runs": false
+  },
+  {
+   "rule": "a package that is installed, and a file of the project's of its name",
+   "file": "shop/web/stored.py",
+   "line": 1,
+   "try": "give the folder, and it is what the rule forbids",
+   "says": "or, if the program runs with `lib` on its path, add project({ scriptDirs: ['lib'] }).",
+   "edits": [],
+   "clears": 0,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     "lib"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/lib"
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a file whose comment declares another codec",
+   "file": "codec/page.py",
+   "line": 1,
+   "try": "save it as UTF-8, with no comment",
+   "says": "Save it as UTF-8 and remove the `coding` comment",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "codec/page.py": "NAME = \"café\"\n"
+   },
+   "check": "import page; assert len(page.NAME) == 4"
+  },
+  {
+   "rule": "a file whose comment declares another codec",
+   "file": "codec/page.py",
+   "line": 1,
+   "try": "leave it out",
+   "says": "leave it out: project({ ignore: ['page.py'] })",
+   "edits": [],
+   "clears": 1,
+   "project": {
+    "root": "codec",
+    "ignore": [
+     "page.py"
+    ]
+   },
+   "runs": false
+  },
+  {
+   "rule": "a silent handler of a rule that has an id",
+   "file": "handlers/quiet.py",
+   "line": 6,
+   "try": "raise it again, beside the waiver by the rule's id",
+   "says": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude handlers/quiet: <why>` on the line above the `except`.",
+   "edits": [
+    [
+     "handlers/quiet.py",
+     "        return None",
+     "        raise"
     ]
    ],
    "clears": 1

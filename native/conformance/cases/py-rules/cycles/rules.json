@@ -1488,7 +1488,7 @@
       "line": 2,
       "says": [
        "`import pick.gone`",
-       "no root and no folder of the environment's path holds `pick.gone`"
+       "`pick.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -4622,7 +4622,7 @@
       "line": 1,
       "says": [
        "`import gone.version`",
-       "no root and no folder of the environment's path holds `gone.version`"
+       "`gone.version` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -4682,7 +4682,7 @@
       "line": 1,
       "says": [
        "`import gone.version`",
-       "no root and no folder of the environment's path holds `gone.version`"
+       "`gone.version` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -4750,7 +4750,7 @@
       "line": 1,
       "says": [
        "`import gone.version`",
-       "no root and no folder of the environment's path holds"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -4811,7 +4811,80 @@
       "says": [
        "`importlib.import_module` imports",
        "when it runs",
-       "a cycle goes through every module of the project, the rule's or not: write an import statement"
+       "a cycle goes through every module of the project, the rule's or not; write an import statement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by a computed name, which two conditions ask of",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/named/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoring": "deferred-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one cause, told once, with what helps the first that asks",
+    "because": [
+     {
+      "file": "open/src/named/a.py",
+      "line": 3,
+      "says": [
+       "`importlib.import_module` imports",
+       "when it runs",
+       "make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`"
       ]
      }
     ]
@@ -4927,7 +5000,7 @@
       "says": [
        "`import_module` imports",
        "when it runs",
-       "or ask with ignoring 'deferred-imports'"
+       "or ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`"
       ]
      }
     ]
@@ -5045,7 +5118,7 @@
       "file": "open/src/broken/bad.py",
       "line": 1,
       "says": [
-       "`open/src/broken/bad.py` has no facts",
+       "`open/src/broken/bad.py` cannot be parsed",
        "a syntax error"
       ]
      }
@@ -5105,7 +5178,7 @@
       "file": "open/src/broken/bad.py",
       "line": 1,
       "says": [
-       "`open/src/broken/bad.py` has no facts",
+       "`open/src/broken/bad.py` cannot be parsed",
        "a syntax error"
       ]
      }
@@ -5555,7 +5628,7 @@
       "line": 1,
       "says": [
        "`import mypkg.b`",
-       "no root and no folder of the environment's path holds `mypkg.b`"
+       "`mypkg.b` is neither a module of the project nor installed in this environment"
       ]
      },
      {
@@ -5563,7 +5636,7 @@
       "line": 1,
       "says": [
        "`from mypkg import a`",
-       "no root and no folder of the environment's path holds `mypkg`"
+       "`mypkg` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -5677,7 +5750,7 @@
       "line": 2,
       "says": [
        "`import app.gone`",
-       "no root and no folder of the environment's path holds `app.gone`"
+       "`app.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -5737,7 +5810,7 @@
       "line": 1,
       "says": [
        "`import legacy`",
-       "no root and no folder of the environment's path holds `legacy`"
+       "`legacy` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -5797,7 +5870,7 @@
       "line": 1,
       "says": [
        "`import tool.run`",
-       "no root and no folder of the environment's path holds `tool.run`"
+       "`tool.run` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -5908,7 +5981,7 @@
       "line": 1,
       "says": [
        "`import pack.more`",
-       "no root and no folder of the environment's path holds `pack.more`"
+       "`pack.more` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -6156,7 +6229,7 @@
       "line": 1,
       "says": [
        "`import lib.util`",
-       "sets, or may set, its own `__path__`"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -6221,7 +6294,7 @@
       "line": 1,
       "says": [
        "`import app.b`",
-       "give the root that holds it"
+       "give the project's another name"
       ]
      },
      {
@@ -6229,7 +6302,7 @@
       "line": 1,
       "says": [
        "`import app.a`",
-       "give the root that holds it"
+       "give the project's another name"
       ]
      }
     ]
@@ -6685,7 +6758,7 @@
       "file": "bound/from_broken/pkg/m.py",
       "line": 1,
       "says": [
-       "has no facts",
+       "cannot be parsed",
        "a syntax error"
       ]
      }
@@ -6937,7 +7010,7 @@
       "line": 1,
       "says": [
        "what `import pkg.gone` imports is not known",
-       "no root and no folder of the environment's path holds `pkg.gone`"
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7860,7 +7933,7 @@
       "line": 1,
       "says": [
        "what `import pkg.gone` imports is not known",
-       "no root and no folder of the environment's path holds `pkg.gone`"
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8002,7 +8075,7 @@
       "line": 1,
       "says": [
        "what `import pkg.gone` imports is not known",
-       "no root and no folder of the environment's path holds `pkg.gone`"
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8286,7 +8359,7 @@
       "line": 1,
       "says": [
        "what `import pkg.gone` imports is not known",
-       "no root and no folder of the environment's path holds `pkg.gone`"
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -9036,7 +9109,7 @@
       "file": "hidden_broken/app/b.py",
       "line": 1,
       "says": [
-       "`hidden_broken/app/b.py` has no facts",
+       "`hidden_broken/app/b.py` cannot be read or parsed",
        "cannot be read"
       ]
      }
@@ -9097,7 +9170,7 @@
       "line": 1,
       "says": [
        "`import other.gone` imports is not known",
-       "holds `other.gone`"
+       "`other.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -9242,7 +9315,7 @@
       "line": 1,
       "says": [
        "what `import xml.gone` imports is not known",
-       "holds `xml.gone`"
+       "`xml.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -9307,7 +9380,7 @@
       "line": 1,
       "says": [
        "`import kit.sub.leaf`",
-       "give the root that holds it"
+       "give the project's another name"
       ]
      }
     ]
