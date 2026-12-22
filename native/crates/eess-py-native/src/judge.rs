@@ -1758,8 +1758,9 @@ mod tests {
 
     /// Bug 0876: an import rule asks of a module, for each of its imports and for each name taken of it, whether it may give
     /// itself names (`globals()`, `exec`, …), and looking at every read the module has for each answer made most of the
-    /// rule's cost on a large project. A module's reads are looked at once for each time its text is read, whatever number of
-    /// imports and names a rule asks about, and never again by a later rule of the handle.
+    /// rule's cost on a large project. A module's reads are looked at once, as its text is read, whatever number of imports and
+    /// names a rule asks about, and never again by a later rule of the handle; and its text is read once, by the project and
+    /// for what its imports reach alike.
     #[test]
     fn what_a_module_may_give_itself_is_worked_out_once_for_its_text_and_not_for_each_import() {
         let dir = std::env::temp_dir().join(format!("eess-py-looked-at-{}", std::process::id()));
@@ -1792,11 +1793,7 @@ mod tests {
         let (first, again, another) = (ask("os"), ask("os"), ask("core"));
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!((first.0, again.0, another.0), (Some(1), Some(1), Some(40)));
-        assert!(
-            first.1 <= 4,
-            "two files, and {} looks at their reads",
-            first.1
-        );
+        assert_eq!(first.1, 2, "two files, each read and looked at once");
         assert_eq!(
             (again.1, another.1),
             (0, 0),

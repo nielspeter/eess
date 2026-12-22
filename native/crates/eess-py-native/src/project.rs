@@ -845,6 +845,11 @@ pub fn load(
         }
         let absolute = normal(&root_path.join(&path));
         let read = read_file(reading, &absolute, version);
+        // The read keeps them for whoever asks what the module at this path holds, so its text is not parsed again (bug 0876).
+        reading.facts(&absolute, version, || match &read {
+            Read::Facts(facts) => Some(std::sync::Arc::clone(facts)),
+            Read::Syntax { .. } | Read::Declined(_) => None,
+        });
         project.files.push(PyFile {
             file: from_cwd(&call.root, &path),
             absolute,
