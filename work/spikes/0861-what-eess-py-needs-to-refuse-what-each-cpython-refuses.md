@@ -49,7 +49,7 @@ comprehension inside a generator expression, by a fault of the spike's own conte
    declared `global` here, has it a binding in an enclosing function). It gives `return`, `yield` and `await` outside a function, `nonlocal` and
    `global` misused, names given twice, `__debug__`, patterns that hide the rest, future features and where they stand,
    walruses and annotations where neither may be, and `lazy` where it may not stand.
-3. **Tabs and spaces** ([bug 0870](../bugs/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md)), which neither has: Ruff compares an indentation by a tab of 2, CPython by a tab of 8 and by one of 1, and
+3. **Tabs and spaces** ([bug 0870](../bugs/fixed/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md)), which neither has: Ruff compares an indentation by a tab of 2, CPython by a tab of 8 and by one of 1, and
    refuses where the two disagree. About fifteen lines over the tokens, as CPython's tokenizer does it.
 
 What is left is a list, each a few lines over the tree with CPython's words: `break`, `continue` and `return` in an
@@ -86,13 +86,22 @@ passes a file by rules that Python never runs.
 
 Accepted as designed, 2026-12-22: (a), then (b), then (c), each on a branch from the last.
 
-- **(a)** takes [bug 0870](../bugs/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md) (tabs and spaces) with it, and the line of a bracket never closed ([bug 0860](../bugs/0860-eess-py-names-a-syntax-error-in-its-parsers-words-and-line.md)) if that stays small.
+- **(a)** takes [bug 0870](../bugs/fixed/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md) (tabs and spaces) with it, and the line of a bracket never closed ([bug 0860](../bugs/0860-eess-py-names-a-syntax-error-in-its-parsers-words-and-line.md)) if that stays small.
 - **(b)** answers the fourteen questions from `src/scopes.rs`. One that it cannot answer is added there and held to `symtable`; there is no second idea of a scope.
 - **(c)** is the list, each in CPython's words. A form that costs more than it is worth stays a known difference with its owner.
 - **The gate of each part:** no file of real code is refused that Python runs, and the known differences only shrink.
-- **CPython's own tests become a recorded set**, `py-parse/cpython`, with CPython's licence, in (a), and not a step of the wide comparison. They are
-  284 KB of source, so a set costs the repository about 1.4 MB of JSON (107 KB packed) and the runner a second or two, and every pull request is held to
-  them. The wide comparison is run by hand and takes a quarter of an hour. The 2,095 sources that every version runs stay in the set: they are what shows a false refusal.
+- **CPython's own tests become a recorded set**, `py-parse/cpython`, with CPython's licence, in (a), and not a step of the wide comparison. Measured as built: 284 KB of
+  source, whose cases with four answers each are 2.7 MB of JSON (170 KB gzipped) and whose known differences 350 KB more (9 KB); the runner replays all eight sets in some four
+  seconds, and every pull request is held to them. The wide comparison is run by hand and takes a quarter of an hour. The 2,095 sources that every version runs stay in the set:
+  they are what shows a false refusal.
+
+## Since the decision
+
+- **The review of tasks 6 to 10** (pull request #407) found two things the three sets do not show. A name in a Unicode newer than the version's own, which Ruff's lexer reads by its
+  own newest one, is in (a), as the table is recorded where the character names' is. A docstring that holds a surrogate, and an integer of more than 4,300 decimal digits, are in (c).
+- **(a) is built.** A generator of sources, held to the four interpreters, found more than the sets did: what it found is in `py-parse/forms` and `py-parse/grammar`, and
+  [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7 lists it. So (b) and (c) are held to a generator of their own beside the sets.
+- **The joke feature** has a record, [bug 0862](../bugs/0862-eess-py-reads-no-file-under-barry-as-flufl.md).
 
 [Bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md) (a chain of `elif` that
 CPython finds too complex) is outside it, a count of CPython's own stack that no part above gives.
