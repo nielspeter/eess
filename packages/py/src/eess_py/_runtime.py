@@ -25,7 +25,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path, PurePath, PurePosixPath
-from typing import Any, Literal, Self
+from typing import Any, Literal, NoReturn, Self
 
 import eess_binding
 
@@ -248,6 +248,10 @@ class Chain:
 
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
         return kind(self._project, (*self._steps, (name, args)))
+
+    def __bool__(self) -> NoReturn:
+        """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
+        raise TypeError("a rule is neither true nor false before it is judged: call its `.check()`, or `assert not rule.violations()`")
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({json.dumps({'chain': _steps(self._steps)})})"

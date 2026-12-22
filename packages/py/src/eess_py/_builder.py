@@ -6,7 +6,6 @@ and an editor know what may follow it."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Any, Literal, Self
 
 from eess_py._runtime import Chain, Made, Project, Terminals
@@ -115,9 +114,9 @@ class FunctionsFilters(Chain):
         """Keeps the `async def` functions."""
         return self._step("areAsync")
 
-    def have_decorator(self, *names: str) -> Self:
+    def have_decorator(self, name: str, /, *names: str) -> Self:
         """Keeps the functions decorated by one of these dotted names, each resolved to what it defines."""
-        return self._step("haveDecorator", *names)
+        return self._step("haveDecorator", name, *names)
 
     def and_(self) -> Self:
         """Another filter."""
@@ -163,9 +162,9 @@ class FunctionsRule(Rule):
         """Another condition they must meet as well."""
         return self._to(FunctionsConditions, "andShould")
 
-    def expect_missing(self, *names: str) -> Self:
+    def expect_missing(self, name: str, /, *names: str) -> Self:
         """Declares names the environment is meant not to hold, so that naming them is no finding."""
-        return self._step("expectMissing", *names)
+        return self._step("expectMissing", name, *names)
 
 
 class ModulesFilters(Chain):
@@ -199,13 +198,13 @@ class Modules(ModulesFilters):
 class ModulesConditions(Chain):
     """The conditions of `modules`."""
 
-    def not_import(self, *targets: Made) -> ModulesRule:
+    def not_import(self, target: Made, /, *targets: Made) -> ModulesRule:
         """Imports none of the targets: files of the project, modules by name, the standard library or third-party code."""
-        return self._to(ModulesRule, "notImport", *targets)
+        return self._to(ModulesRule, "notImport", target, *targets)
 
-    def only_import(self, *targets: Made) -> ModulesRule:
+    def only_import(self, target: Made, /, *targets: Made) -> ModulesRule:
         """Imports nothing but the targets."""
-        return self._to(ModulesRule, "onlyImport", *targets)
+        return self._to(ModulesRule, "onlyImport", target, *targets)
 
     def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] | None = None) -> ModulesRule:
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
@@ -227,9 +226,9 @@ class ModulesRule(Rule):
         """Another condition they must meet as well."""
         return self._to(ModulesConditions, "andShould")
 
-    def expect_missing(self, *names: str) -> Self:
+    def expect_missing(self, name: str, /, *names: str) -> Self:
         """Declares names the environment is meant not to hold, so that naming them is no finding."""
-        return self._step("expectMissing", *names)
+        return self._step("expectMissing", name, *names)
 
 
 class CallsFilters(Chain):
@@ -263,9 +262,9 @@ class Calls(CallsFilters):
 class CallsConditions(Chain):
     """The conditions of `calls`."""
 
-    def not_call(self, *names: str) -> CallsRule:
+    def not_call(self, name: str, /, *names: str) -> CallsRule:
         """Calls none of these dotted names, however the code names them."""
-        return self._to(CallsRule, "notCall", *names)
+        return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
@@ -283,9 +282,9 @@ class CallsRule(Rule):
         """Another condition they must meet as well."""
         return self._to(CallsConditions, "andShould")
 
-    def expect_missing(self, *names: str) -> Self:
+    def expect_missing(self, name: str, /, *names: str) -> Self:
         """Declares names the environment is meant not to hold, so that naming them is no finding."""
-        return self._step("expectMissing", *names)
+        return self._step("expectMissing", name, *names)
 
 
 class ReferencesFilters(Chain):
@@ -319,9 +318,9 @@ class References(ReferencesFilters):
 class ReferencesConditions(Chain):
     """The conditions of `references`."""
 
-    def not_read(self, *names: str) -> ReferencesRule:
+    def not_read(self, name: str, /, *names: str) -> ReferencesRule:
         """Reads none of these dotted names."""
-        return self._to(ReferencesRule, "notRead", *names)
+        return self._to(ReferencesRule, "notRead", name, *names)
 
     def expect_empty(self) -> ReferencesRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
@@ -339,9 +338,9 @@ class ReferencesRule(Rule):
         """Another condition they must meet as well."""
         return self._to(ReferencesConditions, "andShould")
 
-    def expect_missing(self, *names: str) -> Self:
+    def expect_missing(self, name: str, /, *names: str) -> Self:
         """Declares names the environment is meant not to hold, so that naming them is no finding."""
-        return self._step("expectMissing", *names)
+        return self._step("expectMissing", name, *names)
 
 
 class ExceptHandlersFilters(Chain):
@@ -520,7 +519,7 @@ class CommentsRule(Rule):
         return self._to(CommentsConditions, "andShould")
 
 
-def project(root: str | None = None, *, script_dirs: Sequence[str] | None = None, ignore: Sequence[str] | None = None, runs: Literal["members", "together"] | None = None) -> Project:
+def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, runs: Literal["members", "together"] | None = None) -> Project:
     """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
 
@@ -560,14 +559,14 @@ def comments(project: Project) -> Comments:
     return Comments._start("comments", project)
 
 
-def files(*globs: str) -> Made:
+def files(glob: str, /, *globs: str) -> Made:
     """The project's files these globs match."""
-    return Made("files", (*globs,))
+    return Made("files", (glob, *globs))
 
 
-def modules_named(*names: str) -> Made:
+def modules_named(name: str, /, *names: str) -> Made:
     """The modules of these dotted names, wherever they are found."""
-    return Made("modulesNamed", (*names,))
+    return Made("modulesNamed", (name, *names))
 
 
 def stdlib() -> Made:

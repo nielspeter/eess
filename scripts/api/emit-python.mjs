@@ -74,8 +74,9 @@ const SIMPLE = {
   folder: 'str',
   moduleName: 'str',
   name: 'str',
-  globs: 'Sequence[str]',
-  folders: 'Sequence[str]',
+  // Not `Sequence[str]`: a `str` is one, its letters the texts, so `ignore="*.py"` would type-check.
+  globs: 'list[str] | tuple[str, ...]',
+  folders: 'list[str] | tuple[str, ...]',
 }
 
 /** A vocabulary type in Python. */
@@ -115,8 +116,11 @@ function shapeOf(method, subject) {
   if (args !== undefined) {
     if (args === 'none') return { sig, call }
     if (args === 'glob') return { sig: [...sig, 'glob: str', '/'], call: ', glob' }
-    if (args.names) return { sig: [...sig, '*names: str'], call: ', *names' }
-    if (args.madeValues) return { sig: [...sig, '*targets: Made'], call: ', *targets' }
+    // At least one, as the engine reads both (`plan.rs`): with none, the call is a type error.
+    if (args.names)
+      return { sig: [...sig, 'name: str', '/', '*names: str'], call: ', name, *names' }
+    if (args.madeValues)
+      return { sig: [...sig, 'target: Made', '/', '*targets: Made'], call: ', target, *targets' }
     if (args.options) {
       const mine = args.options.filter((o) => !o.subjects || o.subjects.includes(subject))
       if (mine.length === 0) return { sig, call }
@@ -134,6 +138,7 @@ function shapeOf(method, subject) {
   }
   for (const p of params) {
     if (p.rest) {
+      if (sig.length > 1) sig.push('/')
       sig.push(`*${snake(p.name)}: ${pyType(p.type)}`)
       call += `, *${snake(p.name)}`
     } else {
@@ -237,7 +242,6 @@ and an editor know what may follow it."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Any, Literal, Self
 
 from eess_py._runtime import ${['Chain', 'Made', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
