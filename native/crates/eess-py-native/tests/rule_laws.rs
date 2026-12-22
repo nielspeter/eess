@@ -998,6 +998,33 @@ fn what_is_called_is_read() {
     report("what is called is read", asked, &broken);
 }
 
+/// The filter `call` keeps the calls that `notCall` of the same names finds, and no other: over what it keeps, `notCall` finds each,
+/// and nothing else is examined. Where `notCall` has a cause the filter has one, so no call is left out unsaid.
+#[test]
+fn what_the_call_filter_keeps_is_what_not_call_finds() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, names) in projects_with_names() {
+        let each = names.iter().map(std::slice::from_ref);
+        for names in each.chain([names.as_slice()]) {
+            asked += 1;
+            let forbidden = [forbids("notCall", names)];
+            let mut kept = context.clone();
+            kept.selection
+                .push(json!({ "name": "call", "args": names }));
+            let of_all = context.findings(&forbidden);
+            let answer = kept.answer(&kept.selection, &forbidden, false);
+            let found = answer["findings"].as_array().unwrap();
+            let sure = found.iter().filter(|f| f["bypassFilters"] != true);
+            if places(&findings(&answer)) != places(&of_all)
+                || answer["examined"].as_u64() != u64::try_from(sure.count()).ok()
+            {
+                broken.push(format!("{names:?}: {context:?}"));
+            }
+        }
+    }
+    report("what the call filter keeps", asked, &broken);
+}
+
 /// A condition of these arguments.
 fn condition(name: &str, args: Value) -> Condition {
     Condition {

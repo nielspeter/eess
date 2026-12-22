@@ -301,6 +301,11 @@ ROWS = [
     ("filters: the first decorator decides", JUDGE, "                Names::No => {}\n                Names::Open(why) => open", "                Names::No => return Names::No,\n                Names::Open(why) => open"),
     ("filters: a decorator that names nothing passed over", JUDGE, 'None => Names::Open(format!("`@{written}` is no name")),', "None => Names::No,"),
     ("filters: an undecided decorator passed over", JUDGE, "        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)", "        Names::No"),
+    ("call: a callee that is no dotted name kept", JUDGE, "        let Some(callee) = NameRead::of_call(call) else {\n            return Names::No;", "        let Some(callee) = NameRead::of_call(call) else {\n            return Names::Yes(String::new());"),
+    ("call: a call that may be of the name dropped", JUDGE, "            known => known,\n        }\n    }\n}\n\nimpl<'p> Predicate<Element<'p>> for Called", "            Names::Open(_) => Names::No,\n            known => known,\n        }\n    }\n}\n\nimpl<'p> Predicate<Element<'p>> for Called"),
+    ("call: a call asked of after running out dropped", JUDGE, "            Names::No => self.asked.ran_out().map_or(Names::No, Names::Open),\n", ""),
+    ("call: a decorator said as a call", JUDGE, "    if call.decorator {\n        format!(\"@{}\", call.callee)", "    if false {\n        format!(\"@{}\", call.callee)"),
+    ("call: every call kept", JUDGE, "            Names::No => self.asked.ran_out().map_or(Names::No, Names::Open),\n", "            Names::No if !self.names.is_empty() => Names::Yes(String::new()),\n            Names::No => self.asked.ran_out().map_or(Names::No, Names::Open),\n"),
     ('filters: `builtins.x` another name than `x`', NAMED, 'name.strip_prefix("builtins.").unwrap_or(name)\n}', 'name\n}'),
     ("filters: a name that is none taken", PLAN, ".filter(|text| is_dotted(text))", ".filter(|_| true)"),
     # The dead globs (task 35).
@@ -721,7 +726,7 @@ ROWS = [
     ('calls: what is in a name is called by it', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::It, modules))', '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))'),
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
     ('calls: a name that is not known passes', JUDGE, '            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what', '            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what'),
-    ('calls: a local of the module read as written', JUDGE, '        let own = OfItsOwn::ByItsModule;', '        let own = OfItsOwn::AsWritten;'),
+    ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
     ('dead names: none said', JUDGE, '            .filter_map(|wanted| defined::fault(wanted, modules))', '            .filter_map(|wanted| defined::fault(wanted, modules).filter(|_| false))'),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
@@ -1172,7 +1177,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 966
+FLOOR = 971
 
 
 def self_check() -> list[str]:

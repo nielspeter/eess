@@ -3,4 +3,4 @@
 what a module defines, for which the environment reads what the standard library's modules hold
 (`eess_py._environment`, ADR-026 clause 1)."""
 
-DEFINITION_STEPS: frozenset[str] = frozenset({"haveDecorator", "notCall", "notRead"})
+DEFINITION_STEPS: frozenset[str] = frozenset({"call", "haveDecorator", "notCall", "notRead"})

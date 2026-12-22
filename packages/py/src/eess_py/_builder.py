@@ -267,6 +267,10 @@ class CallsFilters(Chain):
         """Keeps the elements in files the glob does not match."""
         return self._step("doNotResideIn", glob)
 
+    def call(self, name: str, /, *names: str) -> Self:
+        """Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. A callee that is no dotted name (`f()()`, `names[0]()`) is not kept."""
+        return self._step("call", name, *names)
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")

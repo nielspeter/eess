@@ -262,7 +262,7 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
 
 def wanted_by(plans: list) -> tuple:
     """The dotted names that the steps of some rules ask for."""
-    steps = [step for plan in plans for step in plan["chain"] if step["name"] in ("haveDecorator", "notCall", "notRead")]
+    steps = [step for plan in plans for step in plan["chain"] if step["name"] in rules.DEFINED]
     return tuple(sorted({name for step in steps for name in step["args"]}))
 
 

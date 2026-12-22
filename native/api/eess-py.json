@@ -820,6 +820,31 @@
      }
     },
     {
+     "name": "call",
+     "doc": "Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. A callee that is no dotted name (`f()()`, `names[0]()`) is not kept.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "names": "definition"
+       },
+       "by": "position"
+      },
+      {
+       "name": "names",
+       "type": {
+        "names": "definition"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
      "name": "and",
      "doc": "Another filter.",
      "role": "step",

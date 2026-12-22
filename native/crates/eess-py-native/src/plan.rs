@@ -189,6 +189,12 @@ pub const STEPS: &[StepDef] = &[
         args: Args::Names(NameKind::Definition),
     },
     StepDef {
+        name: "call",
+        kind: Kind::Filter,
+        subjects: &["calls"],
+        args: Args::Names(NameKind::Definition),
+    },
+    StepDef {
         name: "areClassFields",
         kind: Kind::Filter,
         subjects: &["variables"],

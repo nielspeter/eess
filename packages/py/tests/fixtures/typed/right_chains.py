@@ -111,6 +111,7 @@ assert_type(functions(p).should().have_type_hints().expect_missing("a.b").and_sh
 # Calls.
 assert_type(calls(p), Calls)
 assert_type(calls(p).that().reside_in("app/**"), CallsFilters)
+assert_type(calls(p).that().call("subprocess.run", "subprocess.call"), CallsFilters)
 assert_type(calls(p).should(), CallsConditions)
 assert_type(calls(p).should().not_call("os.getenv", "os.putenv"), CallsRule)
 assert_type(calls(p).should().not_call("os.getenv").and_should(), CallsConditions)
