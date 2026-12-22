@@ -1015,7 +1015,9 @@ mark and a cookie together, a NUL byte, and bytes that are not UTF-8; `ruff` (ta
 parser is tested on, valid and not, at the commit the vendored crates are from; `grammar` (task 7;
 `record/py/grammar_inputs.py` writes its inputs), the forms one version has and another does not, tabs
 and spaces, a bracket never closed, a character no token starts with, a number and what stands right
-after it, and names of characters newer than a version's Unicode, each with valid forms beside it; `cpython` (task 7;
+after it, and names of characters newer than a version's Unicode, each with valid forms beside it; `compile` (task 7;
+`record/py/compile_inputs.py` writes its inputs), what CPython parses and its compiler refuses, each beside its
+nearest form that runs (`<name>.py`, `<name>-ok.py`); `cpython` (task 7;
 `record/py/cpython_sources.py` takes its sources), what 33 test files of CPython 3.15.0 give to its grammar
 and its compiler, valid and not, named by the file and line it stands at, with CPython's licence beside them. The other sets compare
 a syntax error by its message, line and column; `ruff` and `cpython` by its line, as the errors there are
