@@ -1494,6 +1494,21 @@ mod tests {
         facts(source, PyVersion::Py314).unwrap()
     }
 
+    /// What [`crate::defined::may_add`] says is worked out as the facts are read (bug 0876): of a name a module gives itself
+    /// others by, or a part of it, whether it is written under `builtins` or not; never of one that only begins as such a name.
+    #[test]
+    fn whether_a_module_may_give_itself_names_is_read_with_its_facts() {
+        for (source, may) in [
+            ("exec('x = 1')\n", true),
+            ("import builtins\nbuiltins.exec('x = 1')\n", true),
+            ("import sys\nsys.modules.get('m')\n", true),
+            ("import executor\nexecutor.run()\n", false),
+            ("import sys\nsys.modules_of()\n", false),
+        ] {
+            assert_eq!(crate::defined::may_add(&read(source)), may, "{source}");
+        }
+    }
+
     #[test]
     fn imports_carry_their_context() {
         let facts = read(
