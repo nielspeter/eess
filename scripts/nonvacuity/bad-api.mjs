@@ -6,8 +6,8 @@
  *
  * - a builder method, in TypeScript, that no description holds; a description edited by hand; one that is
  *   not there;
- * - what the extractor cannot read: a builder class with its `nativeSteps()` taken out, and a call
- *   recorded under a name no export carries;
+ * - what the extractor cannot read: a builder class with its `nativeSteps()` taken out, a call recorded
+ *   under a name no export carries, and a parameter whose type none of eess's words says;
  * - a method of a generated builder edited by hand;
  * - a dialect a host has no builders for with no record saying when, and a record of one it has.
  *
@@ -62,6 +62,11 @@ const SCENARIOS = {
     edited(DOCS, 'nativeSteps(DocsRuleBuilder)', "nativeSteps(DocsRuleBuilder)\nexport function planted(): unknown {\n  return nativeCalled('planted', '@nielspeter/eess-md', [], () => ({}))\n}\nimport { nativeCalled } from '@nielspeter/eess/internal'\n"),
     'api/not-read',
     'planted is recorded here and no export of eess-md carries it',
+  ],
+  'api/type-without-a-word': () => [
+    edited(DOCS, '  /** Assert each matched document contains', '  havePlanted(_when: Date): this {\n    return this.copy()\n  }\n\n  /** Assert each matched document contains'),
+    'api/not-read',
+    'no word of the vocabulary for Date:',
   ],
   'api/generated-method-edited': () => [
     edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "eess-api/1",
   "title": "eess-api/1: a dialect's rule-writing API, described once for every host language",
-  "description": "ADR-027 clauses 2 and 3 (plan 0686, task 75). One description per dialect, `native/api/<dialect>.json`: the kernel's and the five TypeScript dialects' are extracted from their TypeScript builders by TypeScript's checker (`scripts/api/extract.mjs`) and gated against them (`npm run check:api`); eess-py's, which has no TypeScript builder, is its own source. Each host's emitter writes its builders from it (`scripts/api/emit-python.mjs`). A description says what a host needs to write a rule whose plan (`eess-plan/1`) is the one TypeScript's builder would write: the step classes and their methods, the functions a rule starts from or passes as values, each callable's parameters and what it returns, the role of each callable in a rule, and, where the source says it, the kind of each step in the rule's sentence. A type is an object of named views, each optional: TypeScript's text (`ts`) as the checker prints it, and the words of eess's type vocabulary beside it; tasks 77 and 78 add vocabulary as further keys, which is not a new version. A change to what a key means, or a key removed, is a new version of this file.",
+  "description": "ADR-027 clauses 2 and 3 (plan 0686, task 75). One description per dialect, `native/api/<dialect>.json`: the kernel's and the five TypeScript dialects' are extracted from their TypeScript builders by TypeScript's checker (`scripts/api/extract.mjs`) and gated against them (`npm run check:api`); eess-py's, which has no TypeScript builder, is its own source. Each host's emitter writes its builders from it (`scripts/api/emit-python.mjs`). A description says what a host needs to write a rule whose plan (`eess-plan/1`) is the one TypeScript's builder would write: the step classes and their methods, the functions a rule starts from or passes as values, each callable's parameters and what it returns, the role of each callable in a rule, and, where the source says it, the kind of each step in the rule's sentence. A type is an object of named views: TypeScript's text (`ts`) as the checker prints it, and the words of eess's type vocabulary beside it (tasks 77 and 78). A further key is not a new version; a change to what a key means, or a key removed, is.",
   "$comment": "Read by native/crates/eess-seam/tests/seam/api_schema.rs with the seam's own validator (tests/seam/support/schema.rs), which refuses any keyword it does not read: every description under native/api validates as `description`.",
   "$defs": {
     "description": {
@@ -14,15 +14,7 @@
         "format": { "const": "eess-api/1" },
         "dialect": {
           "description": "The dialect this describes: `kernel` is `@nielspeter/eess`'s chain, which every dialect's builders stand on.",
-          "enum": [
-            "kernel",
-            "eess-ts",
-            "eess-md",
-            "eess-gherkin",
-            "eess-mermaid",
-            "eess-crossvalidate",
-            "eess-py"
-          ]
+          "enum": ["kernel", "eess-ts", "eess-md", "eess-gherkin", "eess-mermaid", "eess-crossvalidate", "eess-py"]
         },
         "package": { "description": "The npm package (or eess-py's Python distribution) whose API this is.", "type": "string" },
         "source": {
@@ -102,11 +94,7 @@
       "type": "object",
       "required": ["name"],
       "additionalProperties": false,
-      "properties": {
-        "name": { "type": "string" },
-        "constraint": { "$ref": "#/$defs/type" },
-        "default": { "$ref": "#/$defs/type" }
-      }
+      "properties": { "name": { "type": "string" }, "constraint": { "$ref": "#/$defs/type" }, "default": { "$ref": "#/$defs/type" } }
     },
     "method": {
       "description": "A method of a step class. `step`: a step of the plan, which returns its builder (`self`) or the builder of what may follow; `terminal`: runs the rule (the recorder's `TERMINALS`: `check`, `warn`, `violations`, `severity`) and is no step; `query`: answers the caller and writes no step.",
@@ -151,10 +139,7 @@
           "type": "object",
           "required": ["name"],
           "additionalProperties": false,
-          "properties": {
-            "name": { "type": "string" },
-            "from": { "type": "string" }
-          }
+          "properties": { "name": { "type": "string" }, "from": { "type": "string" } }
         },
         "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
         "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
@@ -186,7 +171,7 @@
       "additionalProperties": false,
       "properties": {
         "name": { "description": "As an author reads it: a TypeScript parameter's leading `_` is left out.", "type": "string" },
-        "type": { "$ref": "#/$defs/type" },
+        "type": { "$ref": "#/$defs/worded" },
         "optional": { "const": true },
         "rest": { "const": true },
         "default": { "description": "Its default, as the source writes it.", "type": "string" },
@@ -198,33 +183,118 @@
       }
     },
     "type": {
-      "description": "A type, by named views; at least one. `ts`: TypeScript's text, as the checker prints it. `self`: the builder the method is called on. `class`: a described step class. `runtime`: a class of the host's runtime, by name (eess-py's `Project`, `Made`). `options`: an option shape, named (one of `options`) or written out. And eess's vocabulary: `is`, a word of it; `oneOf`, one of these texts; `names`, names a rule resolves (`definition`: what a module defines; `missing`: names meant to be missing); `made`, a value made by one of these functions.",
+      "description": "A type, by named views, at least one: each says one way a value is given, and where several are there a value is any of them. TypeScript's text is `ts`, as the checker prints it: for a reader, never for a generator. A parameter, a field and a caller's function's answer have eess's words beside it; what a query answers, and a type parameter's bound, may have `ts` alone. How a plan writes a value of each word is `plan-value` in native/conformance/eess-plan-1.schema.json.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "ts": { "type": "string" },
-        "self": { "const": true },
-        "class": { "$ref": "#/$defs/classRef" },
-        "runtime": { "type": "string" },
+        "self": { "description": "The builder the method is called on.", "const": true },
+        "class": { "description": "A described step class: a rule's builder.", "$ref": "#/$defs/classRef" },
+        "runtime": { "description": "A class of the host's runtime, by name (eess-py's `Project`, `Made`).", "type": "string" },
+        "is": {
+          "description": "A word: `text`, and what a text names where the source says it (`glob`, `folder`, `moduleName`, `name`; `globs` and `folders` are lists of them); `number`; `flag`; `pattern`, an ECMAScript pattern and its flags; `rule`, a rule any builder of eess's wrote; `anything`; `nothing`, no value.",
+          "enum": ["text", "glob", "globs", "folder", "folders", "moduleName", "name", "number", "flag", "pattern", "rule", "anything", "nothing"]
+        },
+        "oneOf": { "description": "One of these texts.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "either": { "description": "A value of any of these types.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/type" } },
+        "list": { "description": "A list of values of this type; with `written: set`, a set of them.", "$ref": "#/$defs/type" },
+        "map": {
+          "description": "Values of one type by a text the author chooses, or by one of `keys`; with `written: map`, JavaScript's `Map`.",
+          "type": "object",
+          "required": ["values"],
+          "additionalProperties": false,
+          "properties": { "values": { "$ref": "#/$defs/type" }, "keys": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+        },
+        "written": { "description": "How a plan writes a `list` or a `map` that is no plain array or object.", "enum": ["set", "map"] },
         "options": {
+          "description": "An object, field by field: a named shape (one of `options`), or its fields written out.",
           "oneOf": [{ "type": "string" }, { "type": "array", "items": { "$ref": "#/$defs/field" } }]
         },
-        "is": { "enum": ["text", "glob", "globs", "folder", "folders", "moduleName", "name", "flag"] },
-        "oneOf": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "names": { "enum": ["definition", "missing"] },
-        "made": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        "function": {
+          "description": "A function the caller writes, which the engine calls back: what it is given, and what it answers.",
+          "type": "object",
+          "required": ["params", "returns"],
+          "additionalProperties": false,
+          "properties": { "params": { "type": "array", "items": { "$ref": "#/$defs/param" } }, "returns": { "$ref": "#/$defs/worded" } }
+        },
+        "promise": { "description": "A value of this type, later: JavaScript's `Promise`.", "$ref": "#/$defs/type" },
+        "value": {
+          "description": "A value a described function makes, or a builder answers with, by its type's name: a function whose `returns` names it makes one. A plan holds it as the chain that made it.",
+          "$ref": "#/$defs/named"
+        },
+        "element": { "description": "What the engine hands a caller's function: an element's view, by its type's name.", "$ref": "#/$defs/named" },
+        "typeParam": { "description": "A type parameter of the callable's, or of its class's.", "type": "string" },
+        "untyped": { "description": "A value no word is for, with why.", "type": "string" },
+        "names": {
+          "description": "Names a rule resolves: `definition`, what a module defines; `missing`, names meant to be missing.",
+          "enum": ["definition", "missing"]
+        },
+        "made": {
+          "description": "A value one of these functions makes, by name (eess-py's targets).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
       },
       "anyOf": [
         { "required": ["ts"] },
         { "required": ["self"] },
         { "required": ["class"] },
         { "required": ["runtime"] },
-        { "required": ["options"] },
         { "required": ["is"] },
         { "required": ["oneOf"] },
+        { "required": ["either"] },
+        { "required": ["list"] },
+        { "required": ["map"] },
+        { "required": ["options"] },
+        { "required": ["function"] },
+        { "required": ["promise"] },
+        { "required": ["value"] },
+        { "required": ["element"] },
+        { "required": ["typeParam"] },
+        { "required": ["untyped"] },
         { "required": ["names"] },
         { "required": ["made"] }
       ]
+    },
+    "worded": {
+      "description": "The type of a parameter or a field: at least one of eess's words, never TypeScript's text alone; where no word is, `untyped` says why.",
+      "allOf": [
+        { "$ref": "#/$defs/type" },
+        {
+          "anyOf": [
+            { "required": ["self"] },
+            { "required": ["class"] },
+            { "required": ["runtime"] },
+            { "required": ["is"] },
+            { "required": ["oneOf"] },
+            { "required": ["either"] },
+            { "required": ["list"] },
+            { "required": ["map"] },
+            { "required": ["options"] },
+            { "required": ["function"] },
+            { "required": ["promise"] },
+            { "required": ["value"] },
+            { "required": ["element"] },
+            { "required": ["typeParam"] },
+            { "required": ["untyped"] },
+            { "required": ["names"] },
+            { "required": ["made"] }
+          ]
+        }
+      ]
+    },
+    "named": {
+      "description": "A type by its name: `dialect` where another description's package declares it, `package` where it is another npm package's (ts-morph's `Node`, mdast's `Root`).",
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "dialect": { "type": "string" },
+        "package": { "type": "string" },
+        "typeArgs": { "type": "array", "items": { "$ref": "#/$defs/type" } }
+      }
     },
     "shape": {
       "description": "A named option shape: an object a parameter takes, field by field. A field whose key is a symbol (the brand a function of eess's puts on what it makes) is no option, and left out.",
@@ -246,7 +316,7 @@
       "properties": {
         "name": { "type": "string" },
         "doc": { "type": "string" },
-        "type": { "$ref": "#/$defs/type" },
+        "type": { "$ref": "#/$defs/worded" },
         "optional": { "const": true },
         "subjects": {
           "description": "The subjects whose step reads this option, where not every subject's does (eess-py's).",

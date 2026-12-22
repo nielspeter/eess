@@ -71,6 +71,17 @@ fn a_description_a_generator_could_not_read_is_refused() {
         }
         json!([p])
     };
+    // Each way a parameter's type is said (plan 0686, tasks 77 and 78).
+    for taken in [
+        json!({ "ts": "string | RegExp", "is": "text", "either": [{ "is": "text" }, { "is": "pattern" }] }),
+        json!({ "list": { "is": "number" }, "written": "set" }),
+        json!({ "map": { "values": { "is": "text" }, "keys": ["a"] } }),
+        json!({ "function": { "params": [{ "name": "e", "type": { "is": "anything" } }], "returns": { "is": "flag" } } }),
+    ] {
+        let mut method = step();
+        method["params"] = param(json!({ "type": taken }));
+        schema.check("description", &with_method(method)).unwrap();
+    }
     // What is changed in a step the schema takes, and why no generator could read it.
     let refused = [
         ("role", json!("helper"), "a role no generator knows"),
@@ -96,6 +107,38 @@ fn a_description_a_generator_could_not_read_is_refused() {
             "params",
             param(json!({ "type": { "oneOf": [] } })),
             "one of no texts",
+        ),
+        (
+            "params",
+            param(json!({ "type": { "ts": "string | RegExp" } })),
+            "a parameter TypeScript alone can read",
+        ),
+        (
+            "params",
+            param(json!({ "type": { "options": [{ "name": "f", "type": { "ts": "string" } }] } })),
+            "an option TypeScript alone can read",
+        ),
+        (
+            "params",
+            param(
+                json!({ "type": { "function": { "params": [], "returns": { "ts": "boolean" } } } }),
+            ),
+            "a caller's function whose answer TypeScript alone can read",
+        ),
+        (
+            "params",
+            param(json!({ "type": { "either": [{ "is": "text" }] } })),
+            "either of one type",
+        ),
+        (
+            "params",
+            param(json!({ "type": { "map": { "keys": ["a"] } } })),
+            "a map of no type",
+        ),
+        (
+            "params",
+            param(json!({ "type": { "list": { "is": "text" }, "written": "list" } })),
+            "a list written in a form no plan has",
         ),
         (
             "overloads",

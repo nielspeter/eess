@@ -31,7 +31,8 @@
       {
        "name": "tag",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -48,7 +49,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -94,7 +96,10 @@
     }
    ],
    "returns": {
-    "ts": "FeatureSet"
+    "ts": "FeatureSet",
+    "value": {
+     "name": "FeatureSet"
+    }
    }
   },
   {
@@ -113,7 +118,10 @@
     {
      "name": "set",
      "type": {
-      "ts": "FeatureSet"
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet"
+      }
      }
     }
    ],
@@ -163,14 +171,18 @@
      "name": "roots",
      "doc": "Globs (relative to `cwd`) selecting the `.feature` files to load.",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     },
     {
      "name": "cwd",
      "doc": "Root the globs resolve against. Defaults to `process.cwd()`.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }

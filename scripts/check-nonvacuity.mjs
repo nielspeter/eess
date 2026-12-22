@@ -101,8 +101,8 @@
  *                 parser over bad-code-block-parse/; each row asserts its own finding's
  *                 message — the instrument rows share one rule id.
  *   api/{builder-method-undescribed,description-edited,description-missing,
- *                 step-class-unrecorded,recorded-and-not-exported,generated-method-edited,
- *                 host-without-a-dialect,not-yet-stale}
+ *                 step-class-unrecorded,recorded-and-not-exported,type-without-a-word,
+ *                 generated-method-edited,host-without-a-dialect,not-yet-stale}
  *                 (plan 0686 task 76, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
  *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
  *                 its own finding's rule id and message.
@@ -6284,6 +6284,13 @@ const gates = [
       ]),
   ],
   [
+    'api/type-without-a-word',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/type-without-a-word reported', [
+        'api/type-without-a-word',
+      ]),
+  ],
+  [
     'api/generated-method-edited',
     () =>
       gateNode('bad-api.mjs', 'bad-api: api/generated-method-edited reported', [
@@ -6901,6 +6908,7 @@ const GATE_FOR = {
     'api/description-missing',
     'api/step-class-unrecorded',
     'api/recorded-and-not-exported',
+    'api/type-without-a-word',
     'api/generated-method-edited',
     'api/host-without-a-dialect',
     'api/not-yet-stale',

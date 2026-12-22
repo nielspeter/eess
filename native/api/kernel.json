@@ -52,7 +52,21 @@
       {
        "name": "opts",
        "type": {
-        "ts": "{ direction?: Direction; }"
+        "ts": "{ direction?: Direction; }",
+        "options": [
+         {
+          "name": "direction",
+          "type": {
+           "ts": "Direction | undefined",
+           "oneOf": [
+            "both",
+            "left-to-right",
+            "right-to-left"
+           ]
+          },
+          "optional": true
+         }
+        ]
        },
        "optional": true,
        "default": "{}"
@@ -71,7 +85,8 @@
       {
        "name": "spec",
        "type": {
-        "ts": "RelationSpec<L, R>"
+        "ts": "RelationSpec<L, R>",
+        "options": "RelationSpec"
        }
       }
      ],
@@ -157,7 +172,31 @@
       {
        "name": "custom",
        "type": {
-        "ts": "Condition<T> | Predicate<T>"
+        "ts": "Condition<T> | Predicate<T>",
+        "either": [
+         {
+          "value": {
+           "name": "Condition",
+           "typeArgs": [
+            {
+             "typeParam": "T"
+            }
+           ]
+          },
+          "options": "Condition"
+         },
+         {
+          "value": {
+           "name": "Predicate",
+           "typeArgs": [
+            {
+             "typeParam": "T"
+            }
+           ]
+          },
+          "options": "Predicate"
+         }
+        ]
        }
       }
      ],
@@ -174,12 +213,49 @@
       {
        "name": "opts",
        "type": {
-        "ts": "{ label: string; identify: (element: T) => ElementInfo; }"
+        "ts": "{ label: string; identify: (element: T) => ElementInfo; }",
+        "options": [
+         {
+          "name": "label",
+          "type": {
+           "ts": "string",
+           "is": "text"
+          }
+         },
+         {
+          "name": "identify",
+          "type": {
+           "ts": "(element: T) => ElementInfo",
+           "function": {
+            "params": [
+             {
+              "name": "element",
+              "type": {
+               "ts": "T",
+               "typeParam": "T"
+              }
+             }
+            ],
+            "returns": {
+             "options": "ElementInfo"
+            }
+           }
+          }
+         }
+        ]
        }
       }
      ],
      "returns": {
-      "ts": "Selection<T>"
+      "ts": "Selection<T>",
+      "value": {
+       "name": "Selection",
+       "typeArgs": [
+        {
+         "typeParam": "T"
+        }
+       ]
+      }
      }
     },
     {
@@ -189,7 +265,9 @@
      "params": [],
      "returns": {
       "ts": "RuleDescription",
-      "options": "RuleDescription"
+      "value": {
+       "name": "RuleDescription"
+      }
      }
     },
     {
@@ -260,7 +338,8 @@
       {
        "name": "reason",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -297,7 +376,22 @@
       {
        "name": "patterns",
        "type": {
-        "ts": "(string | RegExp | SilentExclusion)[]"
+        "ts": "(string | RegExp | SilentExclusion)[]",
+        "list": {
+         "either": [
+          {
+           "is": "text"
+          },
+          {
+           "is": "pattern"
+          },
+          {
+           "value": {
+            "name": "SilentExclusion"
+           }
+          }
+         ]
+        }
        },
        "rest": true
       }
@@ -314,7 +408,9 @@
      "params": [],
      "returns": {
       "ts": "RuleDescription",
-      "options": "RuleDescription"
+      "value": {
+       "name": "RuleDescription"
+      }
      }
     },
     {
@@ -323,7 +419,10 @@
      "role": "terminal",
      "params": [],
      "returns": {
-      "ts": "CollectResult"
+      "ts": "CollectResult",
+      "value": {
+       "name": "CollectResult"
+      }
      }
     },
     {
@@ -370,7 +469,11 @@
       {
        "name": "level",
        "type": {
-        "ts": "\"error\" | \"warn\""
+        "ts": "\"error\" | \"warn\"",
+        "oneOf": [
+         "error",
+         "warn"
+        ]
        }
       }
      ],
@@ -407,13 +510,32 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]"
+        "ts": "Predicate<T>[]",
+        "list": {
+         "value": {
+          "name": "Predicate",
+          "typeArgs": [
+           {
+            "typeParam": "T"
+           }
+          ]
+         },
+         "options": "Predicate"
+        }
        },
        "rest": true
       }
      ],
      "returns": {
-      "ts": "Predicate<T>"
+      "ts": "Predicate<T>",
+      "value": {
+       "name": "Predicate",
+       "typeArgs": [
+        {
+         "typeParam": "T"
+        }
+       ]
+      }
      }
     },
     {
@@ -426,13 +548,45 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "Matcher<V>[]"
+        "ts": "Matcher<V>[]",
+        "list": {
+         "value": {
+          "name": "Matcher",
+          "typeArgs": [
+           {
+            "typeParam": "V"
+           }
+          ]
+         },
+         "function": {
+          "params": [
+           {
+            "name": "value",
+            "type": {
+             "ts": "V",
+             "typeParam": "V"
+            }
+           }
+          ],
+          "returns": {
+           "is": "flag"
+          }
+         }
+        }
        },
        "rest": true
       }
      ],
      "returns": {
-      "ts": "Matcher<V>"
+      "ts": "Matcher<V>",
+      "value": {
+       "name": "Matcher",
+       "typeArgs": [
+        {
+         "typeParam": "V"
+        }
+       ]
+      }
      }
     }
    ]
@@ -453,7 +607,8 @@
     {
      "name": "condition",
      "type": {
-      "ts": "object"
+      "ts": "object",
+      "is": "anything"
      }
     }
    ],
@@ -477,7 +632,13 @@
     {
      "name": "violations",
      "type": {
-      "ts": "readonly ArchViolation[]"
+      "ts": "readonly ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
@@ -489,7 +650,10 @@
     }
    ],
    "returns": {
-    "ts": "CollectResult"
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult"
+    }
    }
   },
   {
@@ -508,7 +672,10 @@
     {
      "name": "builders",
      "type": {
-      "ts": "{ check: () => void; }[]"
+      "ts": "{ check: () => void; }[]",
+      "list": {
+       "is": "rule"
+      }
      },
      "rest": true
     }
@@ -541,7 +708,8 @@
     {
      "name": "opts",
      "type": {
-      "ts": "CorrespondenceOptions<L, R>"
+      "ts": "CorrespondenceOptions<L, R>",
+      "options": "CorrespondenceOptions"
      }
     }
    ],
@@ -581,26 +749,71 @@
     {
      "name": "description",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "evaluate",
      "type": {
-      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]"
+      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "elements",
+         "type": {
+          "ts": "T[]",
+          "list": {
+           "typeParam": "T"
+          }
+         }
+        },
+        {
+         "name": "context",
+         "type": {
+          "ts": "ConditionContext",
+          "options": "ConditionContext"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
      }
     },
     {
      "name": "globs",
      "type": {
       "ts": "DeclaredGlobs | undefined",
-      "options": "DeclaredGlobs"
+      "value": {
+       "name": "GlobTree",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
      },
      "optional": true
     }
    ],
    "returns": {
-    "ts": "Condition<T>"
+    "ts": "Condition<T>",
+    "value": {
+     "name": "Condition",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
    }
   },
   {
@@ -624,26 +837,57 @@
     {
      "name": "description",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "test",
      "type": {
-      "ts": "(element: T) => boolean"
+      "ts": "(element: T) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
      }
     },
     {
      "name": "globs",
      "type": {
       "ts": "DeclaredGlobs | undefined",
-      "options": "DeclaredGlobs"
+      "value": {
+       "name": "GlobTree",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
      },
      "optional": true
     }
    ],
    "returns": {
-    "ts": "Predicate<T>"
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
    }
   },
   {
@@ -679,13 +923,17 @@
     {
      "name": "baseBranch",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
    ],
    "returns": {
-    "ts": "DiffFilter"
+    "ts": "DiffFilter",
+    "value": {
+     "name": "DiffFilter"
+    }
    }
   },
   {
@@ -704,30 +952,110 @@
     {
      "name": "builder",
      "type": {
-      "ts": "Dispatchable"
+      "ts": "Dispatchable",
+      "is": "rule"
      }
     },
     {
      "name": "rule",
      "type": {
-      "ts": "string | (RuleMetadata & { id: string; })"
+      "ts": "string | (RuleMetadata & { id: string; })",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "options": [
+         {
+          "name": "id",
+          "doc": "Unique rule identifier, e.g. 'repo/typed-errors'",
+          "type": {
+           "ts": "string",
+           "is": "text"
+          }
+         },
+         {
+          "name": "because",
+          "doc": "Why this rule exists — the risk or impact",
+          "type": {
+           "ts": "string | undefined",
+           "is": "text"
+          },
+          "optional": true
+         },
+         {
+          "name": "suggestion",
+          "doc": "How to fix — actionable suggestion with code example",
+          "type": {
+           "ts": "string | undefined",
+           "is": "text"
+          },
+          "optional": true
+         },
+         {
+          "name": "docs",
+          "doc": "Link to documentation — ADR, wiki, style guide",
+          "type": {
+           "ts": "string | undefined",
+           "is": "text"
+          },
+          "optional": true
+         },
+         {
+          "name": "imperative",
+          "doc": "Imperative one-liner for AI-agent system prompts, e.g.\n\"Do NOT throw new Error() in repositories\". Surfaced by\n`explain --format agent`. When unset, a heuristic is derived from the\nrule's predicate/condition description.",
+          "type": {
+           "ts": "string | undefined",
+           "is": "text"
+          },
+          "optional": true
+         },
+         {
+          "name": "declarationSpelling",
+          "doc": "How the AUTHOR of this rule spells \"I declare this empty\" — plan 0099.\n\nSet by whoever constructs the rule, because only they know. A preset sets\n`expectEmpty: ['<id>']` because that is what its user can type; a builder\nauthor leaves it unset and gets `.expectEmpty()`.\n\nCore used to derive this from the rule id starting with `preset/`, which it\ncannot verify: that is false for a hand-written `.rule({ id: 'preset/...' })`,\nfor a third-party preset that never extended `PresetBaseOptions`, and for a\npreset that forwards `overrides` but not `expectEmpty`. A prefix is a naming\nconvention, not a capability, and the remedy has to name a call the reader\ncan actually make ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)\nrule 2).",
+          "type": {
+           "ts": "string | undefined",
+           "is": "text"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
      }
     },
     {
      "name": "defaultSeverity",
      "type": {
-      "ts": "RuleSeverity"
+      "ts": "RuleSeverity",
+      "oneOf": [
+       "error",
+       "off",
+       "warn"
+      ]
      }
     },
     {
      "name": "overrides",
      "type": {
-      "ts": "Record<string, RuleSeverity> | undefined"
+      "ts": "Record<string, RuleSeverity> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "error",
+         "off",
+         "warn"
+        ]
+       }
+      }
      }
     }
    ],
    "returns": {
-    "ts": "CollectResult"
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult"
+    }
    }
   },
   {
@@ -746,7 +1074,10 @@
     {
      "name": "violations",
      "type": {
-      "ts": "CollectResult"
+      "ts": "CollectResult",
+      "value": {
+       "name": "CollectResult"
+      }
      }
     },
     {
@@ -759,7 +1090,10 @@
     }
    ],
    "returns": {
-    "ts": "CollectResult"
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult"
+    }
    }
   },
   {
@@ -778,13 +1112,20 @@
     {
      "name": "violations",
      "type": {
-      "ts": "ArchViolation[]"
+      "ts": "ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
      "name": "reason",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -817,13 +1158,23 @@
     {
      "name": "violations",
      "type": {
-      "ts": "ArchViolation[]"
+      "ts": "ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
      "name": "severity",
      "type": {
-      "ts": "\"error\" | \"warning\" | undefined"
+      "ts": "\"error\" | \"warning\" | undefined",
+      "oneOf": [
+       "error",
+       "warning"
+      ]
      },
      "optional": true
     }
@@ -847,20 +1198,30 @@
     {
      "name": "violations",
      "type": {
-      "ts": "ArchViolation[]"
+      "ts": "ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
      "name": "reason",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
     {
      "name": "untested",
      "type": {
-      "ts": "readonly EdgeCoverage[] | undefined"
+      "ts": "readonly EdgeCoverage[] | undefined",
+      "list": {
+       "options": "EdgeCoverage"
+      }
      },
      "optional": true
     }
@@ -885,13 +1246,20 @@
     {
      "name": "violations",
      "type": {
-      "ts": "ArchViolation[]"
+      "ts": "ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
      "name": "reason",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
@@ -916,13 +1284,20 @@
     {
      "name": "violations",
      "type": {
-      "ts": "ArchViolation[]"
+      "ts": "ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     },
     {
      "name": "outputPath",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     }
    ],
@@ -946,13 +1321,15 @@
     {
      "name": "sourceText",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "targetLine",
      "type": {
-      "ts": "number"
+      "ts": "number",
+      "is": "number"
      }
     },
     {
@@ -984,26 +1361,48 @@
     {
      "name": "globs",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     },
     {
      "name": "kind",
      "type": {
-      "ts": "GlobKind"
+      "ts": "GlobKind",
+      "oneOf": [
+       "file-path",
+       "import-target",
+       "literal",
+       "parent-dir",
+       "specifier"
+      ]
      }
     },
     {
      "name": "base",
      "type": {
-      "ts": "GlobBase | undefined"
+      "ts": "GlobBase | undefined",
+      "oneOf": [
+       "absolute",
+       "normalized",
+       "tsconfig-relative"
+      ]
      },
      "optional": true
     }
    ],
    "returns": {
     "ts": "DeclaredGlobs",
-    "options": "DeclaredGlobs"
+    "value": {
+     "name": "GlobTree",
+     "typeArgs": [
+      {
+       "options": "DeclaredGlob"
+      }
+     ]
+    }
    }
   },
   {
@@ -1030,13 +1429,21 @@
     {
      "name": "leaf",
      "type": {
-      "ts": "L"
+      "ts": "L",
+      "typeParam": "L"
      }
     }
    ],
    "returns": {
     "ts": "GlobTree<L>",
-    "options": "GlobTree"
+    "value": {
+     "name": "GlobTree",
+     "typeArgs": [
+      {
+       "typeParam": "L"
+      }
+     ]
+    }
    }
   },
   {
@@ -1055,7 +1462,13 @@
     {
      "name": "value",
      "type": {
-      "ts": "readonly ArchViolation[]"
+      "ts": "readonly ArchViolation[]",
+      "list": {
+       "value": {
+        "name": "ArchViolation"
+       },
+       "options": "ArchViolation"
+      }
      }
     }
    ],
@@ -1079,7 +1492,8 @@
     {
      "name": "error",
      "type": {
-      "ts": "unknown"
+      "ts": "unknown",
+      "is": "anything"
      }
     }
    ],
@@ -1103,7 +1517,8 @@
     {
      "name": "error",
      "type": {
-      "ts": "unknown"
+      "ts": "unknown",
+      "is": "anything"
      }
     }
    ],
@@ -1144,13 +1559,19 @@
      "name": "violation",
      "type": {
       "ts": "ArchViolation",
+      "value": {
+       "name": "ArchViolation"
+      },
       "options": "ArchViolation"
      }
     },
     {
      "name": "comments",
      "type": {
-      "ts": "ExclusionComment[]"
+      "ts": "ExclusionComment[]",
+      "list": {
+       "options": "ExclusionComment"
+      }
      }
     }
    ],
@@ -1174,12 +1595,23 @@
     {
      "name": "parts",
      "type": {
-      "ts": "readonly (readonly ArchViolation[])[]"
+      "ts": "readonly (readonly ArchViolation[])[]",
+      "list": {
+       "list": {
+        "value": {
+         "name": "ArchViolation"
+        },
+        "options": "ArchViolation"
+       }
+      }
      }
     }
    ],
    "returns": {
-    "ts": "CollectResult"
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult"
+    }
    }
   },
   {
@@ -1206,12 +1638,29 @@
       {
        "name": "input",
        "type": {
-        "ts": "Predicate<T>"
+        "ts": "Predicate<T>",
+        "value": {
+         "name": "Predicate",
+         "typeArgs": [
+          {
+           "typeParam": "T"
+          }
+         ]
+        },
+        "options": "Predicate"
        }
       }
      ],
      "returns": {
-      "ts": "Predicate<T>"
+      "ts": "Predicate<T>",
+      "value": {
+       "name": "Predicate",
+       "typeArgs": [
+        {
+         "typeParam": "T"
+        }
+       ]
+      }
      }
     },
     {
@@ -1224,12 +1673,42 @@
       {
        "name": "input",
        "type": {
-        "ts": "Matcher<V>"
+        "ts": "Matcher<V>",
+        "value": {
+         "name": "Matcher",
+         "typeArgs": [
+          {
+           "typeParam": "V"
+          }
+         ]
+        },
+        "function": {
+         "params": [
+          {
+           "name": "value",
+           "type": {
+            "ts": "V",
+            "typeParam": "V"
+           }
+          }
+         ],
+         "returns": {
+          "is": "flag"
+         }
+        }
        }
       }
      ],
      "returns": {
-      "ts": "Matcher<V>"
+      "ts": "Matcher<V>",
+      "value": {
+       "name": "Matcher",
+       "typeArgs": [
+        {
+         "typeParam": "V"
+        }
+       ]
+      }
      }
     }
    ]
@@ -1258,13 +1737,32 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]"
+        "ts": "Predicate<T>[]",
+        "list": {
+         "value": {
+          "name": "Predicate",
+          "typeArgs": [
+           {
+            "typeParam": "T"
+           }
+          ]
+         },
+         "options": "Predicate"
+        }
        },
        "rest": true
       }
      ],
      "returns": {
-      "ts": "Predicate<T>"
+      "ts": "Predicate<T>",
+      "value": {
+       "name": "Predicate",
+       "typeArgs": [
+        {
+         "typeParam": "T"
+        }
+       ]
+      }
      }
     },
     {
@@ -1277,13 +1775,45 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "Matcher<V>[]"
+        "ts": "Matcher<V>[]",
+        "list": {
+         "value": {
+          "name": "Matcher",
+          "typeArgs": [
+           {
+            "typeParam": "V"
+           }
+          ]
+         },
+         "function": {
+          "params": [
+           {
+            "name": "value",
+            "type": {
+             "ts": "V",
+             "typeParam": "V"
+            }
+           }
+          ],
+          "returns": {
+           "is": "flag"
+          }
+         }
+        }
        },
        "rest": true
       }
      ],
      "returns": {
-      "ts": "Matcher<V>"
+      "ts": "Matcher<V>",
+      "value": {
+       "name": "Matcher",
+       "typeArgs": [
+        {
+         "typeParam": "V"
+        }
+       ]
+      }
      }
     }
    ]
@@ -1303,26 +1833,31 @@
     {
      "name": "sourceText",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "filePath",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "ParseExclusionOptions | undefined"
+      "ts": "ParseExclusionOptions | undefined",
+      "options": "ParseExclusionOptions"
      },
      "optional": true
     }
    ],
    "returns": {
     "ts": "ParseResult",
-    "options": "ParseResult"
+    "value": {
+     "name": "ParseResult"
+    }
    }
   },
   {
@@ -1341,7 +1876,10 @@
     {
      "name": "violations",
      "type": {
-      "ts": "CollectResult"
+      "ts": "CollectResult",
+      "value": {
+       "name": "CollectResult"
+      }
      }
     },
     {
@@ -1354,7 +1892,10 @@
     }
    ],
    "returns": {
-    "ts": "CollectResult"
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult"
+    }
    }
   },
   {
@@ -1373,19 +1914,27 @@
     {
      "name": "aKeys",
      "type": {
-      "ts": "Iterable<string>"
+      "ts": "Iterable<string>",
+      "list": {
+       "is": "text"
+      }
      }
     },
     {
      "name": "bKeys",
      "type": {
-      "ts": "Iterable<string>"
+      "ts": "Iterable<string>",
+      "list": {
+       "is": "text"
+      }
      }
     }
    ],
    "returns": {
     "ts": "CorrespondenceResult",
-    "options": "CorrespondenceResult"
+    "value": {
+     "name": "CorrespondenceResult"
+    }
    }
   },
   {
@@ -1404,13 +1953,23 @@
     {
      "name": "pattern",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     }
    ],
    "returns": {
     "ts": "SilentExclusion",
-    "options": "SilentExclusion"
+    "value": {
+     "name": "SilentExclusion"
+    }
    }
   },
   {
@@ -1429,13 +1988,25 @@
     {
      "name": "overrides",
      "type": {
-      "ts": "Partial<Record<string, RuleSeverity>> | undefined"
+      "ts": "Partial<Record<string, RuleSeverity>> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "error",
+         "off",
+         "warn"
+        ]
+       }
+      }
      }
     },
     {
      "name": "knownIds",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     }
    ],
@@ -1459,12 +2030,16 @@
     {
      "name": "baselinePath",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     }
    ],
    "returns": {
-    "ts": "Baseline"
+    "ts": "Baseline",
+    "value": {
+     "name": "Baseline"
+    }
    }
   }
  ],
@@ -1478,6 +2053,53 @@
  ],
  "options": [
   {
+   "name": "ArchFix",
+   "doc": "A deterministic, unique text edit that repairs a violation (plan 0066). Emitted\nby a condition ONLY when the fix is provably unambiguous (e.g. a broken link\nwhose target resolves to exactly one file); ambiguous or judgment cases carry\nno fix and are reported instead. `applyFixes` writes these.",
+   "file": "packages/core/src/violation.ts",
+   "fields": [
+    {
+     "name": "file",
+     "doc": "Absolute path of the file to edit.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "start",
+     "doc": "0-based character offset of the start of the span to replace.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "end",
+     "doc": "0-based character offset of the end of the span (exclusive).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "replacement",
+     "doc": "Replacement text for `[start, end)`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "describe",
+     "doc": "One-line human description, e.g. 'rewrite link → work/plans/completed/0009.md'.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
    "name": "ArchViolation",
    "file": "packages/core/src/violation.ts",
    "fields": [
@@ -1485,14 +2107,16 @@
      "name": "rule",
      "doc": "Human-readable rule description (from the fluent chain)",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "ruleId",
      "doc": "Unique rule identifier from .rule({ id })",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1500,28 +2124,34 @@
      "name": "element",
      "doc": "Element identifier, e.g. \"OrderService.getTotal()\" or \"parseConfig\"",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "file",
      "doc": "Absolute file path where the violation occurs",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "line",
      "doc": "Line number where the violating element starts",
      "type": {
-      "ts": "number"
+      "ts": "number",
+      "is": "number"
      }
     },
     {
      "name": "relatedFiles",
      "doc": "Other files this one finding concerns, when it concerns more than one.\n\nA finding carries a single `file`, which is where it is REPORTED. Some\nfindings are about a relationship — two bodies that duplicate each other,\na cluster of them — and for those, one path cannot say what the finding is\nabout. Anything that filters by file must see the rest, or it hides the\nfinding from the very person who caused it.\n\nBug 0239 is the measured case: a duplicate-body finding anchors on whichever\nmember the source walk reached first, so a developer who pasted a body into\na second file ran `--changed` and was told nothing — the finding sat on the\nfile they had not touched, and which file that was came down to how the OS\nenumerated a directory.\n\nOptional, and additive. A single-file finding omits it and every existing\nproducer keeps compiling; a consumer that ignores it behaves exactly as\nbefore. `file` remains where the finding is reported, so messages, editors\nand baselines are unaffected.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -1529,14 +2159,16 @@
      "name": "message",
      "doc": "Human-readable description of what went wrong",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "identity",
      "doc": "Stable identity for baseline matching, when the rendered message is not a\nsafe identifier.\n\nBy default a violation is identified by `rule::element::message`, which is\nright as long as the message says only what is wrong. It breaks when the\nmessage also encodes *circumstances*:\n\n- a derived population — `\"3 of 5 files … use X\"` becomes `\"4 of 6\"` when\n  an unrelated sibling is added, and every accepted finding in that folder\n  changes identity;\n- an ordering — a pairwise detector that reports `A → B` reports `B → A`\n  when the file walk runs in a different order, which is a property of the\n  filesystem, not of the code;\n- a coordinate — `\"at line 12\"` moves when anything above it is edited.\n\nSet this to a canonical form and identity survives all three. It replaces\nboth `element` and `message` in the hash, so it must be unique per finding\nwithin a rule: two distinct violations sharing one identity are one\nviolation to the baseline, and accepting either accepts both. Absolute\npaths inside it are fine — they are normalised away with the rest\n(`src/core/identity-root.ts`).\n\nThe rendered output is unaffected; this is identity only.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1544,7 +2176,8 @@
      "name": "measured",
      "doc": "The measurement this finding reports, for a metric condition — bug 0012.\n\nThe baseline stores it and compares rather than equates, so improving a\nmetric stays green while regressing past the accepted value fails. Absent\non every non-metric finding, where equality of identity is the right test.",
      "type": {
-      "ts": "number | undefined"
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     },
@@ -1552,7 +2185,8 @@
      "name": "measuredUnit",
      "doc": "What {@link measured} counts — `code-lines`, `methods`, `complexity`.\n\nThe baseline persists it and refuses to compare a stored measurement\nagainst a current one carrying a different unit\n([bug 0171](../../../work/bugs/fixed/0171-a-metric-unit-change-silently-loosens-every-baselined-ratchet.md)).\nWithout it, changing what a metric COUNTS silently moved every baselined\nceiling: `linesOfCode` went from span lines to code lines, entries kept\nmatching on identity, and a class could then grow to roughly three times\nits accepted size while the build stayed green.\n\nAbsent on findings from a producer that predates this, which the baseline\ntreats as \"unit unknown\" — comparable only for the metrics whose meaning\nhas never changed.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1560,7 +2194,8 @@
      "name": "because",
      "doc": "Optional rationale provided via .because()",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1568,7 +2203,8 @@
      "name": "codeFrame",
      "doc": "Source code snippet around the violation line",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1576,7 +2212,8 @@
      "name": "suggestion",
      "doc": "Actionable suggestion for fixing the violation (e.g. \"Replace parseInt() with this.extractCount()\")",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1584,7 +2221,8 @@
      "name": "docs",
      "doc": "Link to documentation — ADR, wiki, style guide",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1592,7 +2230,8 @@
      "name": "fix",
      "doc": "A deterministic, unique text edit that repairs this violation (plan 0066).",
      "type": {
-      "ts": "ArchFix | undefined"
+      "ts": "ArchFix | undefined",
+      "options": "ArchFix"
      },
      "optional": true
     },
@@ -1600,7 +2239,11 @@
      "name": "severity",
      "doc": "Severity of this violation. Absent means 'error' (the default).",
      "type": {
-      "ts": "\"error\" | \"warn\" | undefined"
+      "ts": "\"error\" | \"warn\" | undefined",
+      "oneOf": [
+       "error",
+       "warn"
+      ]
      },
      "optional": true
     },
@@ -1608,9 +2251,48 @@
      "name": "bypassFilters",
      "doc": "When true, this is a meta-finding about rule *configuration* (e.g. an empty\nselector or empty discovery), not about a source file. It has no changed\nfile to attribute to, so the diff-aware and baseline filters must NOT drop\nit — otherwise the guard silently re-greens under the standard CI mode\n(ADR-008; plan 0067).",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "BaselineFilter",
+   "doc": "A filter that removes known violations (e.g. from a baseline file).\nImplemented by `Baseline` in `../helpers/baseline.js`.",
+   "file": "packages/core/src/check-options.ts",
+   "fields": [
+    {
+     "name": "filterNew",
+     "doc": "Filter out known violations, returning only new ones.",
+     "type": {
+      "ts": "(violations: ArchViolation[]) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "violations",
+         "type": {
+          "ts": "ArchViolation[]",
+          "list": {
+           "value": {
+            "name": "ArchViolation"
+           },
+           "options": "ArchViolation"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
+     }
     }
    ]
   },
@@ -1623,7 +2305,8 @@
      "name": "baseline",
      "doc": "Filter out known violations from a baseline file",
      "type": {
-      "ts": "BaselineFilter | undefined"
+      "ts": "BaselineFilter | undefined",
+      "options": "BaselineFilter"
      },
      "optional": true
     },
@@ -1631,7 +2314,8 @@
      "name": "diff",
      "doc": "Filter to only violations in changed files",
      "type": {
-      "ts": "DiffFilterLike | undefined"
+      "ts": "DiffFilterLike | undefined",
+      "options": "DiffFilterLike"
      },
      "optional": true
     },
@@ -1639,7 +2323,12 @@
      "name": "format",
      "doc": "Output format for violations. Default: 'terminal'",
      "type": {
-      "ts": "OutputFormat | undefined"
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
      },
      "optional": true
     }
@@ -1654,63 +2343,551 @@
      "name": "contextLines",
      "doc": "Number of context lines before and after the target line. Default: 3",
      "type": {
-      "ts": "number | undefined"
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     }
    ]
   },
   {
-   "name": "CorrespondenceResult",
-   "doc": "The identity comparison of two key sets. No counts — sets of keys.",
-   "file": "packages/core/src/correspondence-core.ts",
+   "name": "Condition",
+   "doc": "A condition that evaluates filtered elements and returns violations.\n\nConditions receive the elements that passed predicate filtering.\nThey return violations for elements that DON'T satisfy the condition.\n\nMost conditions check each element individually. Some (like notExist)\ncheck the entire set.",
+   "file": "packages/core/src/condition.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
    "fields": [
     {
-     "name": "missing",
-     "doc": "Side-A keys with no match in side B — coverage gaps.",
+     "name": "description",
+     "doc": "Human-readable description of what this condition checks",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
-     "name": "orphans",
-     "doc": "Side-B keys with no match in side A — orphans.",
+     "name": "evaluate",
+     "doc": "Evaluate elements against this condition.",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "elements",
+         "type": {
+          "ts": "T[]",
+          "list": {
+           "typeParam": "T"
+          }
+         }
+        },
+        {
+         "name": "context",
+         "type": {
+          "ts": "ConditionContext",
+          "options": "ConditionContext"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
      }
     },
     {
-     "name": "aEmpty",
-     "doc": "True when side A contributed zero keys (non-vacuity signal).",
+     "name": "globs",
+     "doc": "The path globs this condition matches against, if any. See\n`Predicate.globs` — same contract, stamped with `position: 'condition'`.",
      "type": {
-      "ts": "boolean"
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ConditionContext",
+   "doc": "Context passed to conditions during evaluation.\n\nProvides the rule description and optional rationale so that\nviolations can include meaningful error messages.",
+   "file": "packages/core/src/condition.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "Human-readable rule description assembled from the fluent chain",
+     "type": {
+      "ts": "string",
+      "is": "text"
      }
     },
     {
-     "name": "bEmpty",
-     "doc": "True when side B contributed zero keys (non-vacuity signal).",
+     "name": "because",
+     "doc": "Optional rationale provided via .because()",
      "type": {
-      "ts": "boolean"
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "ruleId",
+     "doc": "Unique rule identifier from .rule({ id })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "suggestion",
+     "doc": "Actionable fix suggestion from .rule({ suggestion })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "docs",
+     "doc": "Link to documentation from .rule({ docs })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "identifyByArgument",
+     "doc": "Index of the call argument to fold into the violation element/message.\n\nRead by `calls()` conditions in `src/conditions/call.ts` when building\nviolations — threaded into `archCall.getName({ withArgument: ... })`\nso identity-keyed registrations (HTTP routes, event handlers,\nregistry entries, etc.) can be excluded individually rather than\nonly by file. See proposal 011 / plan 0057.\n\nConditions for other builder types (class, function, module, JSX,\netc.) simply ignore this field — it's a `calls()`-specific concern\nplaced on the shared context because abstraction cost would exceed\nthe leak for one optional primitive.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CorrespondenceOptions",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "L"
+    },
+    {
+     "name": "R"
+    }
+   ],
+   "fields": [
+    {
+     "name": "left",
+     "type": {
+      "ts": "Selection<L>",
+      "value": {
+       "name": "Selection",
+       "typeArgs": [
+        {
+         "typeParam": "L"
+        }
+       ]
+      },
+      "options": "Selection"
+     }
+    },
+    {
+     "name": "right",
+     "type": {
+      "ts": "Selection<R>",
+      "value": {
+       "name": "Selection",
+       "typeArgs": [
+        {
+         "typeParam": "R"
+        }
+       ]
+      },
+      "options": "Selection"
+     }
+    },
+    {
+     "name": "keyBy",
+     "doc": "Fast path: extract a join key per element (O(n+m)). Defaults to `identify().name`.",
+     "type": {
+      "ts": "KeyBy<L, R> | undefined",
+      "either": [
+       {
+        "function": {
+         "params": [
+          {
+           "name": "element",
+           "type": {
+            "ts": "L | R",
+            "either": [
+             {
+              "typeParam": "L"
+             },
+             {
+              "typeParam": "R"
+             }
+            ]
+           }
+          }
+         ],
+         "returns": {
+          "is": "text"
+         }
+        }
+       },
+       {
+        "options": [
+         {
+          "name": "left",
+          "type": {
+           "ts": "(l: L) => string",
+           "function": {
+            "params": [
+             {
+              "name": "l",
+              "type": {
+               "ts": "L",
+               "typeParam": "L"
+              }
+             }
+            ],
+            "returns": {
+             "is": "text"
+            }
+           }
+          }
+         },
+         {
+          "name": "right",
+          "type": {
+           "ts": "(r: R) => string",
+           "function": {
+            "params": [
+             {
+              "name": "r",
+              "type": {
+               "ts": "R",
+               "typeParam": "R"
+              }
+             }
+            ],
+            "returns": {
+             "is": "text"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "matchBy",
+     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists.",
+     "type": {
+      "ts": "((left: L, right: R) => boolean) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "left",
+         "type": {
+          "ts": "L",
+          "typeParam": "L"
+         }
+        },
+        {
+         "name": "right",
+         "type": {
+          "ts": "R",
+          "typeParam": "R"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "suggest",
+     "doc": "Optional per-side fix suggestions for the two-sided message.",
+     "type": {
+      "ts": "{ readonly left?: (info: ElementInfo, right: Selection<R>) => string; readonly right?: (info: ElementInfo, left: Selection<L>) => string; } | undefined",
+      "options": [
+       {
+        "name": "left",
+        "type": {
+         "ts": "((info: ElementInfo, right: Selection<R>) => string) | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "info",
+            "type": {
+             "ts": "ElementInfo",
+             "options": "ElementInfo"
+            }
+           },
+           {
+            "name": "right",
+            "type": {
+             "ts": "Selection<R>",
+             "value": {
+              "name": "Selection",
+              "typeArgs": [
+               {
+                "typeParam": "R"
+               }
+              ]
+             },
+             "options": "Selection"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "right",
+        "type": {
+         "ts": "((info: ElementInfo, left: Selection<L>) => string) | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "info",
+            "type": {
+             "ts": "ElementInfo",
+             "options": "ElementInfo"
+            }
+           },
+           {
+            "name": "left",
+            "type": {
+             "ts": "Selection<L>",
+             "value": {
+              "name": "Selection",
+              "typeArgs": [
+               {
+                "typeParam": "L"
+               }
+              ]
+             },
+             "options": "Selection"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "DeclaredGlob",
+   "doc": "A glob as a predicate, condition or builder declares it.\n\nThis is the author-facing half. `position` and `origin` are deliberately\nabsent: the code that mints a site — inside `resideInFolder()`, several\nframes below any builder — cannot know either, and the builder stamps them\non. Exposing them here would also let a rule author write\n`position: 'exclusion'` and permanently exempt their own predicate from the\ncheck, with no signal that they had.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": {
+      "ts": "GlobKind",
+      "oneOf": [
+       "file-path",
+       "import-target",
+       "literal",
+       "parent-dir",
+       "specifier"
+      ]
+     }
+    },
+    {
+     "name": "polarity",
+     "doc": "Defaults to `'positive'`. A negative site can never be dead — see `GlobNode`.",
+     "type": {
+      "ts": "\"positive\" | \"negative\" | undefined",
+      "oneOf": [
+       "negative",
+       "positive"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "base",
+     "doc": "Defaults to `'absolute'`. **Affects the verdict** — see `GlobBase`. An\nunanchored glob is dead for `'absolute'` and correct for a base whose\nentry point rewrites or relativises it.",
+     "type": {
+      "ts": "GlobBase | undefined",
+      "oneOf": [
+       "absolute",
+       "normalized",
+       "tsconfig-relative"
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "DiffFilterLike",
+   "doc": "A filter that restricts violations to changed files (e.g. from git diff).\nImplemented by `DiffFilter` in `../helpers/diff-aware.js`.",
+   "file": "packages/core/src/check-options.ts",
+   "fields": [
+    {
+     "name": "filterToChanged",
+     "doc": "Filter violations to only those in changed files.",
+     "type": {
+      "ts": "(violations: ArchViolation[]) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "violations",
+         "type": {
+          "ts": "ArchViolation[]",
+          "list": {
+           "value": {
+            "name": "ArchViolation"
+           },
+           "options": "ArchViolation"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "size",
+     "doc": "How many files this filter considers changed, or a negative number when it\ncould not tell (`DiffFilter` returns -1 when git was unavailable).\n\n**Optional, and the disclosure degrades rather than guesses.** This is a\nstructural interface, so a consumer may pass any object with\n`filterToChanged`; when `size` is absent the suppression notice omits the\nfile count instead of inventing one. What it never omits is the suppressed\ncount itself, because the caller derives that by subtraction rather than\nasking the filter (see `core/diff-disclosure.ts`).",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "baseBranch",
+     "doc": "The branch diffed against, when the filter knows it. Optional, as `size`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "EdgeCoverage",
+   "doc": "One rule's evidence: how many subjects it saw and how many edges it tested.",
+   "file": "packages/core/src/edge-coverage.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "subjects",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "edges",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "UntestedReason",
+      "oneOf": [
+       "all-filtered",
+       "no-edges",
+       "none-matched"
+      ]
      }
     }
    ]
   },
   {
-   "name": "DeclaredGlobs",
-   "doc": "What a predicate, condition or builder method declares.\n\nIts leaves are `DeclaredGlob`, which has no `position` and no `origin`, so\na rule author **cannot** express \"this is an exclusion\" and thereby exempt\ntheir own predicate from the check. That is a type-level guarantee rather\nthan a convention.",
-   "file": "packages/core/src/glob-site.ts",
+   "name": "ElementInfo",
+   "doc": "How to identify an element for a two-sided violation message.",
+   "file": "packages/core/src/correspondence.ts",
    "fields": [
     {
-     "name": "op",
+     "name": "name",
      "type": {
-      "ts": "\"any\" | \"all\""
+      "ts": "string",
+      "is": "text"
      }
     },
     {
-     "name": "children",
+     "name": "file",
      "type": {
-      "ts": "readonly (GlobTree<DeclaredGlob> | GlobLeaf<DeclaredGlob>)[]"
-     }
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
     }
    ]
   },
@@ -1722,41 +2899,103 @@
     {
      "name": "examined",
      "type": {
-      "ts": "number"
+      "ts": "number",
+      "is": "number"
      }
     },
     {
      "name": "sourceEmpty",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
     {
      "name": "declaredEmpty",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
     {
      "name": "notRun",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
     {
      "name": "deadGlob",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
     {
      "name": "undecided",
      "type": {
-      "ts": "number | undefined"
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ExclusionComment",
+   "doc": "Exclusion comment parsed from source code.",
+   "file": "packages/core/src/exclusion-comments.ts",
+   "fields": [
+    {
+     "name": "ruleId",
+     "doc": "Rule ID being excluded",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "reason",
+     "doc": "Required reason for the exclusion",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "doc": "File path where the comment was found",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "Line number of the comment",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "isBlock",
+     "doc": "Whether this is a block exclusion (start/end)",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "endLine",
+     "doc": "End line for block exclusions",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     }
@@ -1771,7 +3010,8 @@
      "name": "cwd",
      "doc": "Working directory for relative path display. Default: process.cwd()",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1779,7 +3019,8 @@
      "name": "codeFrames",
      "doc": "Whether to include code frames in output. Default: true",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     }
@@ -1798,35 +3039,179 @@
     {
      "name": "op",
      "type": {
-      "ts": "\"any\" | \"all\""
+      "ts": "\"any\" | \"all\"",
+      "oneOf": [
+       "all",
+       "any"
+      ]
      }
     },
     {
      "name": "children",
      "type": {
-      "ts": "readonly (GlobTree<L> | GlobLeaf<L>)[]"
+      "ts": "readonly (GlobTree<L> | GlobLeaf<L>)[]",
+      "list": {
+       "either": [
+        {
+         "value": {
+          "name": "GlobTree",
+          "typeArgs": [
+           {
+            "typeParam": "L"
+           }
+          ]
+         },
+         "options": "GlobTree"
+        },
+        {
+         "typeParam": "L"
+        },
+        {
+         "options": "OpaqueGlob"
+        }
+       ]
+      }
      }
     }
    ]
   },
   {
-   "name": "ParseResult",
-   "doc": "Result of parsing exclusion comments from a source file.",
+   "name": "OpaqueGlob",
+   "doc": "A predicate or condition that declares no globs.\n\nRetained in the tree rather than dropped, and never dead. Dropping is safe\nunder `all` — `some(dead)` is monotone — but `not()` turns an `all` into an\n`any`, and under `any` dropping an opaque child is what makes\n`or(deadGlob, exportSymbolNamed('Foo'))` red a working rule. Since most\npredicates declare no globs, that would have been the commonest failure of\nthe whole mechanism.\n\nRetaining it costs no detection, removes the need for a separate `or()`\npropagation rule, and makes an empty node unreachable — which matters\nbecause `[].every()` is `true` and would otherwise fault a rule containing\nno globs at all. Verified exhaustively by\n`spikes/0069-tree-model-check.mjs`: 0 false reds and 0 missed emptiness\nacross every expression of at most three combinator nodes.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "opaque",
+     "type": {
+      "ts": "true",
+      "is": "flag"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ParseExclusionOptions",
    "file": "packages/core/src/exclusion-comments.ts",
    "fields": [
     {
-     "name": "exclusions",
-     "doc": "Successfully parsed exclusion comments",
+     "name": "mask",
+     "doc": "A dialect's own masker, applied BEFORE the kernel's default.\n\nComposition, not replacement (ADR-012 clause 3). An injected masker can only\nblank MORE than the default, never less, so the worst a bad one can do is\nhide a directive (loud) rather than expose one written inside a string\nliteral (silent, and bug 0154).",
      "type": {
-      "ts": "ExclusionComment[]"
+      "ts": "MaskNonComment | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "sourceText",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "filePath",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Predicate",
+   "doc": "A predicate that tests whether an architectural element matches a condition.\nUsed in `.that()` clauses to filter elements before rule evaluation.",
+   "file": "packages/core/src/predicate.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "description",
+     "doc": "Human-readable description for violation messages, e.g. \"have name matching /^parse/\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
      }
     },
     {
-     "name": "warnings",
-     "doc": "Warnings about malformed comments",
+     "name": "test",
+     "doc": "Returns true if the element matches this predicate.\n\nA dialect whose engine judges its own predicates may answer only the elements it can name, and\nrefuses any other by name, saying what to write instead (`.that().satisfy(p)` in a rule); its\ndocumentation says which elements those are (bug 0696).",
      "type": {
-      "ts": "ExclusionWarning[]"
+      "ts": "(element: T) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
      }
+    },
+    {
+     "name": "globs",
+     "doc": "The path globs this predicate matches against, if any.\n\nDeclaring them lets the builder answer \"can this rule ever have subjects?\"\nwithout running it (plan 0069). Optional: a predicate that matches on\nsomething other than a path — a name, a decorator, a type — declares\nnothing and is treated as opaque, which is never a fault.\n\nLeaves are `DeclaredGlob`, so a predicate cannot claim a `position`; the\nbuilder stamps that on according to where the predicate was registered.",
+     "type": {
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    },
+    {
+     "name": "originLabel",
+     "doc": "What to call this predicate's globs in a **configuration finding**, when\nthe call the user made is not the call the predicate makes.\n\nPlan 0074, the second consequence of 0069's appendix item 4: presets must\nthread the option name into the site's origin (`shared: \"…\"`, not\n`resideInFolder(\"…\")`), or the message names a call the user never made.\n\nA preset option is one name that expands to several predicates —\n`shared: ['…']` becomes `atPath()`, which is `or(resideInFile,\nresideInFolder)`. Measured before this existed, the finding read \"This\nrule's selector reside in file matching … or reside in folder matching …\ncan never match anything\", naming two calls the author never wrote and\nomitting the option they did.\n\nDeliberately **not** `description`, which is overloaded: that renders the\nhuman-readable rule text, and rewriting it would change every violation\nmessage the preset produces, not just the configuration finding.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "undecided",
+     "doc": "Why this predicate cannot judge `element`, or nothing when it can (ADR-021).\n\nOptional, and declared only by a predicate that can fail to judge: a value read from a document\nthat gives it twice, for instance. A non-empty result makes the subject **undecided**: the kernel\nneither selects it nor drops it, but reports each cause as an unsuppressable finding wherever the\nrule's verdict depends on it, and a door that hands no findings back (`matchingElements`,\n`.select()`) refuses. The combinators carry it in strong Kleene logic.\n\n**The contract for a predicate that declares it:** `test` is never called by the kernel on a\nsubject this reports, and a `test` called directly on one must throw rather than answer, so a\nwrapper written by hand around `test` cannot drop it silently.\n\nMethod syntax, as `test` is, on purpose: a function-typed property would make `Predicate<T>`\ninvariant in `T`, and builders that widen their predicates would stop compiling (measured in\nspike 0485), with `this: void` so it can be passed around unbound. It takes no rule context, so a\nproducer can memoize it per subject.",
+     "type": {
+      "ts": "((this: void, element: T) => readonly Undecided[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "options": "Undecided"
+        }
+       }
+      }
+     },
+     "optional": true
     }
    ]
   },
@@ -1839,7 +3224,12 @@
      "name": "report",
      "doc": "Delivery mode. Default `throw`.",
      "type": {
-      "ts": "ReportMode | undefined"
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
      },
      "optional": true
     },
@@ -1847,7 +3237,8 @@
      "name": "expectEmpty",
      "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -1855,7 +3246,12 @@
      "name": "format",
      "doc": "Output format. Default `terminal` (rich text to stderr).",
      "type": {
-      "ts": "OutputFormat | undefined"
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
      },
      "optional": true
     },
@@ -1863,7 +3259,79 @@
      "name": "reason",
      "doc": "Rationale threaded into the emitted output.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "RelationSpec",
+   "doc": "Extract related endpoints from an element (for `preserveRelations`).",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "L"
+    },
+    {
+     "name": "R"
+    }
+   ],
+   "fields": [
+    {
+     "name": "left",
+     "type": {
+      "ts": "(element: L) => readonly string[]",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "L",
+          "typeParam": "L"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "right",
+     "type": {
+      "ts": "(element: R) => readonly string[]",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "R",
+          "typeParam": "R"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "direction",
+     "type": {
+      "ts": "Direction | undefined",
+      "oneOf": [
+       "both",
+       "left-to-right",
+       "right-to-left"
+      ]
      },
      "optional": true
     }
@@ -1878,7 +3346,12 @@
      "name": "format",
      "doc": "Output format. Default `terminal` (rich text to stderr).",
      "type": {
-      "ts": "OutputFormat | undefined"
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
      },
      "optional": true
     },
@@ -1886,56 +3359,8 @@
      "name": "reason",
      "doc": "Rationale threaded into the emitted output.",
      "type": {
-      "ts": "string | undefined"
-     },
-     "optional": true
-    }
-   ]
-  },
-  {
-   "name": "RuleDescription",
-   "doc": "Structured description of a rule, returned by `.describe()`.\nUsed by the `explain` CLI subcommand to dump active rules as JSON.",
-   "file": "packages/core/src/rule-description.ts",
-   "fields": [
-    {
-     "name": "rule",
-     "type": {
-      "ts": "string"
-     }
-    },
-    {
-     "name": "id",
-     "type": {
-      "ts": "string | undefined"
-     },
-     "optional": true
-    },
-    {
-     "name": "because",
-     "type": {
-      "ts": "string | undefined"
-     },
-     "optional": true
-    },
-    {
-     "name": "suggestion",
-     "type": {
-      "ts": "string | undefined"
-     },
-     "optional": true
-    },
-    {
-     "name": "docs",
-     "type": {
-      "ts": "string | undefined"
-     },
-     "optional": true
-    },
-    {
-     "name": "imperative",
-     "doc": "Imperative \"Do NOT … / MUST …\" sentence for agent system prompts.",
-     "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
@@ -1950,7 +3375,8 @@
      "name": "id",
      "doc": "Unique rule identifier, e.g. 'repo/typed-errors'",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1958,7 +3384,8 @@
      "name": "because",
      "doc": "Why this rule exists — the risk or impact",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1966,7 +3393,8 @@
      "name": "suggestion",
      "doc": "How to fix — actionable suggestion with code example",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1974,7 +3402,8 @@
      "name": "docs",
      "doc": "Link to documentation — ADR, wiki, style guide",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1982,7 +3411,8 @@
      "name": "imperative",
      "doc": "Imperative one-liner for AI-agent system prompts, e.g.\n\"Do NOT throw new Error() in repositories\". Surfaced by\n`explain --format agent`. When unset, a heuristic is derived from the\nrule's predicate/condition description.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -1990,21 +3420,102 @@
      "name": "declarationSpelling",
      "doc": "How the AUTHOR of this rule spells \"I declare this empty\" — plan 0099.\n\nSet by whoever constructs the rule, because only they know. A preset sets\n`expectEmpty: ['<id>']` because that is what its user can type; a builder\nauthor leaves it unset and gets `.expectEmpty()`.\n\nCore used to derive this from the rule id starting with `preset/`, which it\ncannot verify: that is false for a hand-written `.rule({ id: 'preset/...' })`,\nfor a third-party preset that never extended `PresetBaseOptions`, and for a\npreset that forwards `overrides` but not `expectEmpty`. A prefix is a naming\nconvention, not a capability, and the remedy has to name a call the reader\ncan actually make ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)\nrule 2).",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
    ]
   },
   {
-   "name": "SilentExclusion",
-   "doc": "A wrapped exclusion pattern that suppresses the \"unused exclusion\" warning.\n\nUse `silent()` to wrap patterns that intentionally match zero violations in\nsome configurations — for example, shared exclusions across monorepo workspaces\nwhere not every workspace triggers every pattern.",
-   "file": "packages/core/src/silent-exclusion.ts",
+   "name": "Selection",
+   "doc": "A labelled set of elements produced by a dialect's `.select()` terminal.\nEngine-neutral: `T` is opaque; `identify` yields message metadata.",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
    "fields": [
     {
-     "name": "pattern",
+     "name": "elements",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "readonly T[]",
+      "list": {
+       "typeParam": "T"
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identify",
+     "type": {
+      "ts": "(element: T) => ElementInfo",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ElementInfo"
+       }
+      }
+     }
+    },
+    {
+     "name": "sourceEmpty",
+     "doc": "The source this side was selected from loaded nothing at all: an empty project or corpus, as the\ndialect that built the selection knows it (ADR-013). Not an empty selection: two loaded sides\nthat select nothing can be the right answer (a release gate's empty diff). A correspondence over\na side that carries it reports the empty source once (spike 0640): under the rule when the join\nexamined nothing, as `emitter/source-empty` beside what it did examine.",
+     "type": {
+      "ts": "true | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Undecided",
+   "doc": "Why a predicate cannot judge one subject (ADR-021): where the cause is, and what it is. The builder\nthat applies the predicate makes it a finding with the rule's context.",
+   "file": "packages/core/src/predicate.ts",
+   "fields": [
+    {
+     "name": "file",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "element",
+     "doc": "What the finding names, e.g. `work/bugs/b.md:3,4`. Also the key `.excluding()` would match.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "ts": "string",
+      "is": "text"
      }
     }
    ]

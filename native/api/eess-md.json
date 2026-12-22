@@ -31,7 +31,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -48,7 +49,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -140,7 +142,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -157,7 +160,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -174,7 +178,8 @@
       {
        "name": "re",
        "type": {
-        "ts": "RegExp"
+        "ts": "RegExp",
+        "is": "pattern"
        }
       }
      ],
@@ -191,7 +196,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp"
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        }
       },
       {
@@ -217,7 +230,8 @@
       {
        "name": "spec",
        "type": {
-        "ts": "HaveFieldOptions"
+        "ts": "HaveFieldOptions",
+        "options": "HaveFieldOptions"
        }
       }
      ],
@@ -234,7 +248,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp | undefined"
+        "ts": "string | RegExp | undefined",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        },
        "optional": true
       }
@@ -270,13 +292,30 @@
       {
        "name": "key",
        "type": {
-        "ts": "(d: MdDocument) => string"
+        "ts": "(d: MdDocument) => string",
+        "function": {
+         "params": [
+          {
+           "name": "d",
+           "type": {
+            "ts": "MdDocument",
+            "element": {
+             "name": "MdDocument"
+            }
+           }
+          }
+         ],
+         "returns": {
+          "is": "text"
+         }
+        }
        }
       },
       {
        "name": "what",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -293,7 +332,8 @@
       {
        "name": "options",
        "type": {
-        "ts": "AgreeWithFolderOptions"
+        "ts": "AgreeWithFolderOptions",
+        "options": "AgreeWithFolderOptions"
        }
       }
      ],
@@ -310,7 +350,8 @@
       {
        "name": "options",
        "type": {
-        "ts": "AgreeWithPathOptions"
+        "ts": "AgreeWithPathOptions",
+        "options": "AgreeWithPathOptions"
        }
       }
      ],
@@ -364,7 +405,8 @@
       {
        "name": "label",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -381,7 +423,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp"
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        }
       }
      ],
@@ -472,7 +522,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -489,7 +540,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -630,7 +682,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp"
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        }
       }
      ],
@@ -647,7 +707,8 @@
       {
        "name": "depth",
        "type": {
-        "ts": "number"
+        "ts": "number",
+        "is": "number"
        }
       }
      ],
@@ -664,7 +725,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp"
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        }
       }
      ],
@@ -681,7 +750,15 @@
       {
        "name": "name",
        "type": {
-        "ts": "string | RegExp"
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        }
       },
       {
@@ -822,7 +899,8 @@
       {
        "name": "re",
        "type": {
-        "ts": "RegExp"
+        "ts": "RegExp",
+        "is": "pattern"
        }
       }
      ],
@@ -856,7 +934,8 @@
       {
        "name": "glob",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -873,7 +952,17 @@
       {
        "name": "allowed",
        "type": {
-        "ts": "RegExp | Vocabulary"
+        "ts": "RegExp | Vocabulary",
+        "either": [
+         {
+          "is": "pattern"
+         },
+         {
+          "value": {
+           "name": "Vocabulary"
+          }
+         }
+        ]
        }
       }
      ],
@@ -890,13 +979,30 @@
       {
        "name": "key",
        "type": {
-        "ts": "(t: MdTerm) => string"
+        "ts": "(t: MdTerm) => string",
+        "function": {
+         "params": [
+          {
+           "name": "t",
+           "type": {
+            "ts": "MdTerm",
+            "element": {
+             "name": "MdTerm"
+            }
+           }
+          }
+         ],
+         "returns": {
+          "is": "text"
+         }
+        }
        }
       },
       {
        "name": "what",
        "type": {
-        "ts": "string"
+        "ts": "string",
+        "is": "text"
        }
       }
      ],
@@ -925,7 +1031,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -955,7 +1064,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -982,7 +1102,18 @@
     }
    ],
    "returns": {
-    "ts": "Predicate<MdMention>"
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -999,7 +1130,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdMention>"
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1016,7 +1158,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1035,12 +1188,24 @@
     {
      "name": "keys",
      "type": {
-      "ts": "SelfMentionKeys"
+      "ts": "SelfMentionKeys",
+      "options": "SelfMentionKeys"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdMention>"
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1059,7 +1224,8 @@
     {
      "name": "raw",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     }
    ],
@@ -1083,7 +1249,10 @@
     {
      "name": "parsed",
      "type": {
-      "ts": "ParsedCodeBlocks"
+      "ts": "ParsedCodeBlocks",
+      "value": {
+       "name": "ParsedCodeBlocks"
+      }
      }
     }
    ],
@@ -1110,13 +1279,18 @@
     {
      "name": "root",
      "type": {
-      "ts": "Root"
+      "ts": "Root",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
      }
     },
     {
      "name": "pattern",
      "type": {
-      "ts": "RegExp"
+      "ts": "RegExp",
+      "is": "pattern"
      }
     },
     {
@@ -1149,13 +1323,43 @@
     {
      "name": "root",
      "type": {
-      "ts": "Root"
+      "ts": "Root",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "TaskItemOptions & { readonly source: string; }"
+      "ts": "TaskItemOptions & { readonly source: string; }",
+      "options": [
+       {
+        "name": "marks",
+        "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or\nunjudged (no close rule judges it).",
+        "type": {
+         "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+         "map": {
+          "values": {
+           "oneOf": [
+            "done",
+            "open",
+            "unjudged"
+           ]
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "source",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       }
+      ]
      }
     }
    ],
@@ -1185,7 +1389,10 @@
     }
    ],
    "returns": {
-    "ts": "Corpus"
+    "ts": "Corpus",
+    "value": {
+     "name": "Corpus"
+    }
    }
   },
   {
@@ -1204,7 +1411,12 @@
     {
      "name": "files",
      "type": {
-      "ts": "Readonly<Record<string, string>>"
+      "ts": "Readonly<Record<string, string>>",
+      "map": {
+       "values": {
+        "is": "text"
+       }
+      }
      }
     },
     {
@@ -1217,7 +1429,10 @@
     }
    ],
    "returns": {
-    "ts": "Corpus"
+    "ts": "Corpus",
+    "value": {
+     "name": "Corpus"
+    }
    }
   },
   {
@@ -1236,7 +1451,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     }
    ],
@@ -1263,13 +1481,17 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "FieldOptions"
+      "ts": "FieldOptions",
+      "options": "FieldOptions"
      }
     }
    ],
@@ -1296,26 +1518,37 @@
     {
      "name": "text",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "vocabulary",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     },
     {
      "name": "root",
      "type": {
-      "ts": "Root | undefined"
+      "ts": "Root | undefined",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
      },
      "optional": true
     },
     {
      "name": "labels",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     }
@@ -1338,7 +1571,10 @@
    },
    "params": [],
    "returns": {
-    "ts": "AnchorRule"
+    "ts": "AnchorRule",
+    "value": {
+     "name": "AnchorRule"
+    }
    }
   },
   {
@@ -1357,12 +1593,24 @@
     {
      "name": "re",
      "type": {
-      "ts": "RegExp"
+      "ts": "RegExp",
+      "is": "pattern"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1381,7 +1629,15 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     },
     {
@@ -1395,7 +1651,18 @@
     }
    ],
    "returns": {
-    "ts": "Condition<MdDocument>"
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1420,7 +1687,18 @@
     }
    ],
    "returns": {
-    "ts": "Condition<MdDocument>"
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1439,12 +1717,24 @@
     {
      "name": "opts",
      "type": {
-      "ts": "HaveTableRowsOptions"
+      "ts": "HaveTableRowsOptions",
+      "options": "HaveTableRowsOptions"
      }
     }
    ],
    "returns": {
-    "ts": "Condition<MdDocument>"
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1463,13 +1753,32 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp | undefined"
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      },
      "optional": true
     }
    ],
    "returns": {
-    "ts": "Condition<MdDocument>"
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1488,7 +1797,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -1528,12 +1840,33 @@
     {
      "name": "p",
      "type": {
-      "ts": "Predicate<MdDocument>"
+      "ts": "Predicate<MdDocument>",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdDocument"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<T>"
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
    }
   },
   {
@@ -1560,12 +1893,33 @@
     {
      "name": "p",
      "type": {
-      "ts": "Predicate<MdSectionElement>"
+      "ts": "Predicate<MdSectionElement>",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdSectionElement"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<T>"
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
    }
   },
   {
@@ -1584,7 +1938,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -1598,7 +1955,9 @@
    ],
    "returns": {
     "ts": "LedgerStats",
-    "options": "LedgerStats"
+    "value": {
+     "name": "LedgerStats"
+    }
    }
   },
   {
@@ -1617,7 +1976,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     }
    ],
@@ -1644,7 +2006,10 @@
     {
      "name": "allowed",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     }
    ],
@@ -1669,7 +2034,9 @@
      "name": "doc",
      "type": {
       "ts": "MdDocument",
-      "options": "MdDocument"
+      "element": {
+       "name": "MdDocument"
+      }
      }
     },
     {
@@ -1682,7 +2049,11 @@
     {
      "name": "mode",
      "type": {
-      "ts": "RowMatchMode"
+      "ts": "RowMatchMode",
+      "oneOf": [
+       "all",
+       "first"
+      ]
      },
      "optional": true,
      "default": "'all'"
@@ -1708,7 +2079,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -1742,7 +2116,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -1754,7 +2131,12 @@
     }
    ],
    "returns": {
-    "ts": "Promise<ParsedCodeBlocks>"
+    "ts": "Promise<ParsedCodeBlocks>",
+    "promise": {
+     "value": {
+      "name": "ParsedCodeBlocks"
+     }
+    }
    }
   },
   {
@@ -1773,7 +2155,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     }
    ],
@@ -1800,12 +2185,24 @@
     {
      "name": "spec",
      "type": {
-      "ts": "HaveFieldOptions"
+      "ts": "HaveFieldOptions",
+      "options": "HaveFieldOptions"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1824,7 +2221,15 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     },
     {
@@ -1838,7 +2243,18 @@
     }
    ],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1865,12 +2281,22 @@
     {
      "name": "re",
      "type": {
-      "ts": "RegExp"
+      "ts": "RegExp",
+      "is": "pattern"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<T>"
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
    }
   },
   {
@@ -1889,7 +2315,10 @@
     {
      "name": "roots",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     }
    ],
@@ -1913,12 +2342,24 @@
     {
      "name": "glob",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1937,12 +2378,24 @@
     {
      "name": "glob",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdDocument>"
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -1962,13 +2415,16 @@
      "name": "doc",
      "type": {
       "ts": "MdDocument",
-      "options": "MdDocument"
+      "element": {
+       "name": "MdDocument"
+      }
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "FieldReadingOptions"
+      "ts": "FieldReadingOptions",
+      "options": "FieldReadingOptions"
      }
     }
    ],
@@ -1999,7 +2455,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -2032,7 +2491,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -2066,7 +2528,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     }
    ],
@@ -2093,12 +2558,24 @@
     {
      "name": "depth",
      "type": {
-      "ts": "number"
+      "ts": "number",
+      "is": "number"
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2117,12 +2594,31 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2141,12 +2637,31 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     }
    ],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2173,7 +2688,18 @@
     }
    ],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2190,7 +2716,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2207,7 +2744,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2224,7 +2772,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2241,7 +2800,18 @@
    },
    "params": [],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2260,7 +2830,15 @@
     {
      "name": "name",
      "type": {
-      "ts": "string | RegExp"
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      }
     },
     {
@@ -2274,7 +2852,18 @@
     }
    ],
    "returns": {
-    "ts": "Predicate<MdSectionElement>"
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
    }
   },
   {
@@ -2293,7 +2882,10 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
@@ -2329,13 +2921,17 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "TermsOptions"
+      "ts": "TermsOptions",
+      "options": "TermsOptions"
      }
     }
    ],
@@ -2362,7 +2958,10 @@
     {
      "name": "chars",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     }
    ],
@@ -2386,18 +2985,25 @@
     {
      "name": "corpus",
      "type": {
-      "ts": "Corpus"
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
      }
     },
     {
      "name": "options",
      "type": {
-      "ts": "VocabularyOptions"
+      "ts": "VocabularyOptions",
+      "options": "VocabularyOptions"
      }
     }
    ],
    "returns": {
-    "ts": "Vocabulary"
+    "ts": "Vocabulary",
+    "value": {
+     "name": "Vocabulary"
+    }
    }
   }
  ],
@@ -2484,7 +3090,8 @@
      "name": "dir",
      "doc": "Glob selecting ADR files. Default `docs/adr/**`.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -2492,7 +3099,15 @@
      "name": "section",
      "doc": "Heading of the enforcement section. Default `/^enforcement$/i`.",
      "type": {
-      "ts": "string | RegExp | undefined"
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      },
      "optional": true
     },
@@ -2500,7 +3115,30 @@
      "name": "columns",
      "doc": "Header patterns locating the tier/mechanism/status columns.",
      "type": {
-      "ts": "{ tier: RegExp; mechanism: RegExp; status: RegExp; } | undefined"
+      "ts": "{ tier: RegExp; mechanism: RegExp; status: RegExp; } | undefined",
+      "options": [
+       {
+        "name": "tier",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "mechanism",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "status",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       }
+      ]
      },
      "optional": true
     },
@@ -2508,7 +3146,10 @@
      "name": "tiers",
      "doc": "Valid tier numbers. Default `[1,2,3,4,5]`.",
      "type": {
-      "ts": "readonly number[] | undefined"
+      "ts": "readonly number[] | undefined",
+      "list": {
+       "is": "number"
+      }
      },
      "optional": true
     },
@@ -2516,14 +3157,24 @@
      "name": "verifyCitations",
      "doc": "Verify that the file paths a Mechanism cell cites exist. Default `true`.\n\nA cited `it('…')` **title** is not resolved here. Whether it names a real test is\n`eess-crossvalidate`'s `adrCitationsResolve`, which reads the test AST: a markdown\ndialect reading test files as text matched `it('r')` against any test beginning with\n`r`, and could not tell a commented-out test from a live one (bug 0111). Run that\ncheck too if your ADRs cite test titles.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
     {
      "name": "overrides",
      "type": {
-      "ts": "Record<string, RuleSeverity> | undefined"
+      "ts": "Record<string, RuleSeverity> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "error",
+         "off",
+         "warn"
+        ]
+       }
+      }
      },
      "optional": true
     },
@@ -2531,7 +3182,12 @@
      "name": "report",
      "doc": "Delivery mode. Default `throw`.",
      "type": {
-      "ts": "ReportMode | undefined"
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
      },
      "optional": true
     },
@@ -2539,7 +3195,8 @@
      "name": "expectEmpty",
      "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -2547,7 +3204,12 @@
      "name": "format",
      "doc": "Output format. Default `terminal` (rich text to stderr).",
      "type": {
-      "ts": "OutputFormat | undefined"
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
      },
      "optional": true
     },
@@ -2555,7 +3217,518 @@
      "name": "reason",
      "doc": "Rationale threaded into the emitted output.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AgreeWithFolderOptions",
+   "doc": "What `agreeWithFolder` asks of a document (plan 0495, proposal 017 block 5).",
+   "file": "packages/md/src/conditions/agree-with-folder.ts",
+   "fields": [
+    {
+     "name": "field",
+     "doc": "Read as `fields()` reads it and resolved as `haveField` resolves it. One value per document.",
+     "type": {
+      "ts": "Omit<FieldOptions, \"split\">",
+      "options": [
+       {
+        "name": "label",
+        "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       },
+       {
+        "name": "aliases",
+        "doc": "Other spellings of the same label, each reported under its own name.",
+        "type": {
+         "ts": "readonly string[] | undefined",
+         "list": {
+          "is": "text"
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "forms",
+        "doc": "The forms to read. Required: eess-md has no default form.",
+        "type": {
+         "ts": "readonly FieldForm[]",
+         "list": {
+          "oneOf": [
+           "bold",
+           "bold-line",
+           "heading",
+           "plain"
+          ]
+         }
+        }
+       },
+       {
+        "name": "value",
+        "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+        "type": {
+         "ts": "((raw: string) => string) | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "raw",
+            "type": {
+             "ts": "string",
+             "is": "text"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "region",
+        "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+        "type": {
+         "ts": "FieldRegion | undefined",
+         "either": [
+          {
+           "oneOf": [
+            "header"
+           ]
+          },
+          {
+           "options": [
+            {
+             "name": "section",
+             "type": {
+              "ts": "string | RegExp",
+              "either": [
+               {
+                "is": "text"
+               },
+               {
+                "is": "pattern"
+               }
+              ]
+             }
+            },
+            {
+             "name": "depth",
+             "type": {
+              "ts": "number | undefined",
+              "is": "number"
+             },
+             "optional": true
+            }
+           ]
+          }
+         ]
+        },
+        "optional": true
+       }
+      ]
+     }
+    },
+    {
+     "name": "groups",
+     "type": {
+      "ts": "readonly FolderGroup[]",
+      "list": {
+       "options": "FolderGroup"
+      }
+     }
+    },
+    {
+     "name": "direction",
+     "doc": "The kernel's `Direction`. Left is the value, right is the folder:\n- `'left-to-right'` (value → folder): a document whose value is in a group sits in one of that\n  group's folders;\n- `'right-to-left'` (folder → value): a document in a group's folders carries one of that\n  group's values;\n- `'both'`.",
+     "type": {
+      "ts": "Direction",
+      "oneOf": [
+       "both",
+       "left-to-right",
+       "right-to-left"
+      ]
+     }
+    },
+    {
+     "name": "normalize",
+     "doc": "Applied to the value read and to every declared value before they are compared. Default: none.",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AgreeWithPathOptions",
+   "doc": "What `agreeWithPath` asks of a document (plan 0556, proposal 017 block 16).",
+   "file": "packages/md/src/conditions/agree-with-path.ts",
+   "fields": [
+    {
+     "name": "path",
+     "doc": "Matched against the document's path relative to the corpus's `cwd`; its named group `value` is\nthe path's value, as `mentions()` reads its pattern's named groups.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "title",
+     "doc": "Matched against the title as `haveTitle()` reads it; its named group `value` is the title's value.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "normalize",
+     "doc": "Applied to both values before they are compared. Default: none (exact strings).",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AnchorRule",
+   "doc": "How a renderer turns a document into the anchors a link's fragment can reach (bug 0136, spike\n0574 decision 1). The rule is the **linking** document's renderer's, since a reader stays in one\nrenderer. eess-md names one renderer, as the default: {@link githubAnchors }, github.com's. Any\nother is the caller's to pass, through `LinkResolveOptions.anchors`.",
+   "file": "packages/md/src/model/anchors.ts",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "The renderer's name, as a finding names the rule that judged a fragment.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "ids",
+     "doc": "Each heading's id, from every heading's text in document order, at any depth: list in, list\nout, so the renderer's numbering of a repeated heading and an explicit `{#id}` live here. A\nresult of another length is a configuration error. It must give the same ids for the same\nheadings: a document's anchors are cached per rule. The text is eess-md's reading of the\nheading: its text and inline code, without raw HTML, an image's alt or a break.",
+     "type": {
+      "ts": "(headings: readonly string[]) => readonly string[]",
+      "function": {
+       "params": [
+        {
+         "name": "headings",
+         "type": {
+          "ts": "readonly string[]",
+          "list": {
+           "is": "text"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other fragments an anchor also answers to (GitHub's `user-content-` form); none if absent.",
+     "type": {
+      "ts": "((id: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "id",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "keepsHtmlAnchor",
+     "doc": "Whether the renderer keeps attribute `attribute` of HTML element `element` as an anchor.",
+     "type": {
+      "ts": "(element: string, attribute: string) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "attribute",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "directoryPages",
+     "doc": "The pages the host shows for a directory, by file name, tried in order (GitHub's:\n`README.md`), against the first that exists of which a fragment on a directory link is judged\n(bug 0575). Absent or empty: such a fragment is not judged.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ArchFix",
+   "doc": "A deterministic, unique text edit that repairs a violation (plan 0066). Emitted\nby a condition ONLY when the fix is provably unambiguous (e.g. a broken link\nwhose target resolves to exactly one file); ambiguous or judgment cases carry\nno fix and are reported instead. `applyFixes` writes these.",
+   "file": "packages/core/src/violation.ts",
+   "fields": [
+    {
+     "name": "file",
+     "doc": "Absolute path of the file to edit.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "start",
+     "doc": "0-based character offset of the start of the span to replace.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "end",
+     "doc": "0-based character offset of the end of the span (exclusive).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "replacement",
+     "doc": "Replacement text for `[start, end)`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "describe",
+     "doc": "One-line human description, e.g. 'rewrite link → work/plans/completed/0009.md'.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ArchViolation",
+   "file": "packages/core/src/violation.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "Human-readable rule description (from the fluent chain)",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "ruleId",
+     "doc": "Unique rule identifier from .rule({ id })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "element",
+     "doc": "Element identifier, e.g. \"OrderService.getTotal()\" or \"parseConfig\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "doc": "Absolute file path where the violation occurs",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "Line number where the violating element starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "relatedFiles",
+     "doc": "Other files this one finding concerns, when it concerns more than one.\n\nA finding carries a single `file`, which is where it is REPORTED. Some\nfindings are about a relationship — two bodies that duplicate each other,\na cluster of them — and for those, one path cannot say what the finding is\nabout. Anything that filters by file must see the rest, or it hides the\nfinding from the very person who caused it.\n\nBug 0239 is the measured case: a duplicate-body finding anchors on whichever\nmember the source walk reached first, so a developer who pasted a body into\na second file ran `--changed` and was told nothing — the finding sat on the\nfile they had not touched, and which file that was came down to how the OS\nenumerated a directory.\n\nOptional, and additive. A single-file finding omits it and every existing\nproducer keeps compiling; a consumer that ignores it behaves exactly as\nbefore. `file` remains where the finding is reported, so messages, editors\nand baselines are unaffected.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "message",
+     "doc": "Human-readable description of what went wrong",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identity",
+     "doc": "Stable identity for baseline matching, when the rendered message is not a\nsafe identifier.\n\nBy default a violation is identified by `rule::element::message`, which is\nright as long as the message says only what is wrong. It breaks when the\nmessage also encodes *circumstances*:\n\n- a derived population — `\"3 of 5 files … use X\"` becomes `\"4 of 6\"` when\n  an unrelated sibling is added, and every accepted finding in that folder\n  changes identity;\n- an ordering — a pairwise detector that reports `A → B` reports `B → A`\n  when the file walk runs in a different order, which is a property of the\n  filesystem, not of the code;\n- a coordinate — `\"at line 12\"` moves when anything above it is edited.\n\nSet this to a canonical form and identity survives all three. It replaces\nboth `element` and `message` in the hash, so it must be unique per finding\nwithin a rule: two distinct violations sharing one identity are one\nviolation to the baseline, and accepting either accepts both. Absolute\npaths inside it are fine — they are normalised away with the rest\n(`src/core/identity-root.ts`).\n\nThe rendered output is unaffected; this is identity only.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "measured",
+     "doc": "The measurement this finding reports, for a metric condition — bug 0012.\n\nThe baseline stores it and compares rather than equates, so improving a\nmetric stays green while regressing past the accepted value fails. Absent\non every non-metric finding, where equality of identity is the right test.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "measuredUnit",
+     "doc": "What {@link measured} counts — `code-lines`, `methods`, `complexity`.\n\nThe baseline persists it and refuses to compare a stored measurement\nagainst a current one carrying a different unit\n([bug 0171](../../../work/bugs/fixed/0171-a-metric-unit-change-silently-loosens-every-baselined-ratchet.md)).\nWithout it, changing what a metric COUNTS silently moved every baselined\nceiling: `linesOfCode` went from span lines to code lines, entries kept\nmatching on identity, and a class could then grow to roughly three times\nits accepted size while the build stayed green.\n\nAbsent on findings from a producer that predates this, which the baseline\ntreats as \"unit unknown\" — comparable only for the metrics whose meaning\nhas never changed.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "because",
+     "doc": "Optional rationale provided via .because()",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "codeFrame",
+     "doc": "Source code snippet around the violation line",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "suggestion",
+     "doc": "Actionable suggestion for fixing the violation (e.g. \"Replace parseInt() with this.extractCount()\")",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "docs",
+     "doc": "Link to documentation — ADR, wiki, style guide",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "fix",
+     "doc": "A deterministic, unique text edit that repairs this violation (plan 0066).",
+     "type": {
+      "ts": "ArchFix | undefined",
+      "options": "ArchFix"
+     },
+     "optional": true
+    },
+    {
+     "name": "severity",
+     "doc": "Severity of this violation. Absent means 'error' (the default).",
+     "type": {
+      "ts": "\"error\" | \"warn\" | undefined",
+      "oneOf": [
+       "error",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "bypassFilters",
+     "doc": "When true, this is a meta-finding about rule *configuration* (e.g. an empty\nselector or empty discovery), not about a source file. It has no changed\nfile to attribute to, so the diff-aware and baseline filters must NOT drop\nit — otherwise the guard silently re-greens under the standard CI mode\n(ADR-008; plan 0067).",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     }
@@ -2575,7 +3748,278 @@
      "name": "fix",
      "doc": "A fix for a plain mention, when exactly one record holds its key (plan 0550).",
      "type": {
-      "ts": "MentionFix<R> | undefined"
+      "ts": "MentionFix<R> | undefined",
+      "options": "MentionFix"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockBudget",
+   "doc": "The time a parse may take: a start-up allowance plus an allowance per text.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "startUpMs",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "perBlockMs",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockCanary",
+   "doc": "A block the parser must reject, with the outcome it must give.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "text",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "expect",
+     "type": {
+      "ts": "\"invalid\" | \"unrecognised\"",
+      "oneOf": [
+       "invalid",
+       "unrecognised"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockParser",
+   "doc": "A parser, named. eess-md never loads one itself.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "version",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "canaries",
+     "doc": "At least one. eess-md parses them in the same batch and checks their verdicts.",
+     "type": {
+      "ts": "readonly CodeBlockCanary[]",
+      "list": {
+       "options": "CodeBlockCanary"
+      }
+     }
+    },
+    {
+     "name": "parse",
+     "doc": "One `CodeBlockVerdict` per text, in order. May be synchronous. Must stop when `signal` aborts.\n\nTyped `unknown` on purpose: a parser is code eess-md does not own (a JavaScript parser, a\nworker's message), so eess-md checks the shape of every verdict it is handed and reports one\nthat is not a verdict as the instrument. It never reads one as `valid`.\n\n`texts` holds the canaries first, in declared order, then the blocks in document order.\n\nA parser that knows why it failed rejects with an error carrying `remedy: string` and\n`blockIndex: number | null` (an index into `texts`). eess-md reads both by shape.\n\n`signal` is aborted only when the budget runs out. A parser that holds a resource (a worker,\na process) releases it itself once it has answered.",
+     "type": {
+      "ts": "(texts: readonly string[], options: { readonly signal: AbortSignal; readonly budgetMs: number; }) => readonly unknown[] | PromiseLike<readonly unknown[]>",
+      "function": {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "readonly string[]",
+          "list": {
+           "is": "text"
+          }
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "{ readonly signal: AbortSignal; readonly budgetMs: number; }",
+          "options": [
+           {
+            "name": "signal",
+            "type": {
+             "ts": "AbortSignal",
+             "untyped": "JavaScript's own way to stop a call that ran over its budget: a host gives its language's"
+            }
+           },
+           {
+            "name": "budgetMs",
+            "type": {
+             "ts": "number",
+             "is": "number"
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "returns": {
+        "either": [
+         {
+          "list": {
+           "is": "anything"
+          }
+         },
+         {
+          "promise": {
+           "list": {
+            "is": "anything"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Condition",
+   "doc": "A condition that evaluates filtered elements and returns violations.\n\nConditions receive the elements that passed predicate filtering.\nThey return violations for elements that DON'T satisfy the condition.\n\nMost conditions check each element individually. Some (like notExist)\ncheck the entire set.",
+   "file": "packages/core/src/condition.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "description",
+     "doc": "Human-readable description of what this condition checks",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "evaluate",
+     "doc": "Evaluate elements against this condition.",
+     "type": {
+      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "elements",
+         "type": {
+          "ts": "T[]",
+          "list": {
+           "typeParam": "T"
+          }
+         }
+        },
+        {
+         "name": "context",
+         "type": {
+          "ts": "ConditionContext",
+          "options": "ConditionContext"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation",
+          "dialect": "kernel"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The path globs this condition matches against, if any. See\n`Predicate.globs` — same contract, stamped with `position: 'condition'`.",
+     "type": {
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ConditionContext",
+   "doc": "Context passed to conditions during evaluation.\n\nProvides the rule description and optional rationale so that\nviolations can include meaningful error messages.",
+   "file": "packages/core/src/condition.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "Human-readable rule description assembled from the fluent chain",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "because",
+     "doc": "Optional rationale provided via .because()",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "ruleId",
+     "doc": "Unique rule identifier from .rule({ id })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "suggestion",
+     "doc": "Actionable fix suggestion from .rule({ suggestion })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "docs",
+     "doc": "Link to documentation from .rule({ docs })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "identifyByArgument",
+     "doc": "Index of the call argument to fold into the violation element/message.\n\nRead by `calls()` conditions in `src/conditions/call.ts` when building\nviolations — threaded into `archCall.getName({ withArgument: ... })`\nso identity-keyed registrations (HTTP routes, event handlers,\nregistry entries, etc.) can be excluded individually rather than\nonly by file. See proposal 011 / plan 0057.\n\nConditions for other builder types (class, function, module, JSX,\netc.) simply ignore this field — it's a `calls()`-specific concern\nplaced on the shared context because abstraction cost would exceed\nthe leak for one optional primitive.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     }
@@ -2590,14 +4034,20 @@
      "name": "roots",
      "doc": "Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`.",
      "type": {
-      "ts": "readonly string[]"
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
      }
     },
     {
      "name": "frozen",
      "doc": "Globs marking frozen folders — historical records held to their own time\nrather than to today's code.\n\nWhat this actually does, stated after the previous wording was measured\nfalse (bug 0253): a frozen document's LINKS are still checked, and its code\npointers are excluded from `pointers().areLive()` — so they are not examined\nat all. They are not \"reported but never failed\"; nothing reports them.\nA frozen record also cannot answer a declared relation: `links().haveLiveTargets()`\ndrops a link into one, and `beLinkedBack()` reports it as frozen without it\n(plan 0406).\n\nOmitted, no document is frozen (bug 0497, ADR-022 clause 1): which folders hold\nhistory is the caller's to say, so name your project's lifecycle folders, e.g.\n`frozen: ['**\\/completed/**', '**\\/archived/**']` (`delivered`, `wont-do`, …).\n\nGlobs you pass are judged at load (bug 0499): one that can never match a\npath under `cwd` (a leading `/`, a `../`), or that marks none of the\ndocuments the corpus loaded, is refused with an `ArchConfigError`. A folder\nthat holds no record yet is declared in `expectEmptyFrozen`, not removed:\nremoved, a record that lands there later is read as live, and an absence\nrule over the frozen documents never sees it.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2605,7 +4055,10 @@
      "name": "ignore",
      "doc": "Globs of files that are not loaded as documents (bug 0673). A matching path stays in\n`fileIndex`: a link into it resolves, and a fragment on it is reported as not judged,\nbecause the corpus did not read it (plan 0404). The only folders never walked are the\nbuilt-in ones (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`, `.vercel`):\na link into one does not resolve.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2613,7 +4066,8 @@
      "name": "cwd",
      "doc": "Repo root the globs and pointers resolve against. Defaults to `process.cwd()`.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -2621,7 +4075,10 @@
      "name": "expectEmptyRoots",
      "doc": "Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code\nrather than documents (`'src/**'`), or a test fixture that writes only the folder its rule\nreads. Beside a root that loads, a root that matches no file, or files but no Markdown\ndocument (bug 0478), is refused unless it is named here. The declaration expires (ADR-010 §3):\na named root that loads a document is refused, so the folder is never silently unexamined once\nit fills. Each name must be one of `roots`.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2629,7 +4086,588 @@
      "name": "expectEmptyFrozen",
      "doc": "Frozen globs that mark no document on purpose: a lifecycle folder with no record yet\n(`'**\\/wont-do/**'` before anything is filed there). A named glob may mark nothing without being\nrefused. The declaration expires (ADR-010 §3): a named glob that marks a document is refused, so\nthe declaration is dropped once the folder fills. Each name must be one of `frozen` (bug 0499).",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "DeclaredGlob",
+   "doc": "A glob as a predicate, condition or builder declares it.\n\nThis is the author-facing half. `position` and `origin` are deliberately\nabsent: the code that mints a site — inside `resideInFolder()`, several\nframes below any builder — cannot know either, and the builder stamps them\non. Exposing them here would also let a rule author write\n`position: 'exclusion'` and permanently exempt their own predicate from the\ncheck, with no signal that they had.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": {
+      "ts": "GlobKind",
+      "oneOf": [
+       "file-path",
+       "import-target",
+       "literal",
+       "parent-dir",
+       "specifier"
+      ]
+     }
+    },
+    {
+     "name": "polarity",
+     "doc": "Defaults to `'positive'`. A negative site can never be dead — see `GlobNode`.",
+     "type": {
+      "ts": "\"positive\" | \"negative\" | undefined",
+      "oneOf": [
+       "negative",
+       "positive"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "base",
+     "doc": "Defaults to `'absolute'`. **Affects the verdict** — see `GlobBase`. An\nunanchored glob is dead for `'absolute'` and correct for a base whose\nentry point rewrites or relativises it.",
+     "type": {
+      "ts": "GlobBase | undefined",
+      "oneOf": [
+       "absolute",
+       "normalized",
+       "tsconfig-relative"
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ElementInfo",
+   "doc": "How to identify an element for a two-sided violation message.",
+   "file": "packages/core/src/correspondence.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FieldOptions",
+   "doc": "What `fields()` reads: one label (and its aliases) in the forms the caller names.",
+   "file": "packages/md/src/model/fields.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FieldReadingOptions",
+   "doc": "The options `resolveFieldValue` takes: a field's, without `haveField`'s `oneOf`.",
+   "file": "packages/md/src/model/field-verdict.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "oneOf",
+     "type": {
+      "ts": "undefined",
+      "is": "nothing"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FolderGroup",
+   "doc": "One group: the values that belong in its folders (plan 0495).",
+   "file": "packages/md/src/conditions/agree-with-folder.ts",
+   "fields": [
+    {
+     "name": "values",
+     "doc": "Compared with the document's value after `normalize`.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "folders",
+     "doc": "Globs relative to the corpus's `cwd`, as `resideInFolder` takes them; or `'rest'`: every\nselected document that is in no other group's folders. At most one group per rule is `'rest'`.",
+     "type": {
+      "ts": "readonly string[] | \"rest\"",
+      "either": [
+       {
+        "oneOf": [
+         "rest"
+        ]
+       },
+       {
+        "list": {
+         "is": "text"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GlobTree",
+   "doc": "How a set of globs combines.\n\n- `all` — every child must match for the whole to match, so the whole is\n  dead if **any** child is dead. `and()`.\n- `any` — one child matching is enough, so the whole is dead only if\n  **every** child is dead. `or()`, a variadic predicate\n  (`importFrom(...globs)` is `matchers.some`), repeated `.inFolder()` calls.\n\nA preset's option list is **not** an `any` node: both shipped presets fan\nout one rule per glob (`src/presets/layered.ts`, `src/presets/boundaries.ts`),\nso one dead layer glob is one vacuous rule, and `any` would say \"no fault\nunless every layer is dead\" — a false green inside a preset. Each generated\nbuilder declares its own root instead.",
+   "file": "packages/core/src/glob-site.ts",
+   "typeParams": [
+    {
+     "name": "L"
+    }
+   ],
+   "fields": [
+    {
+     "name": "op",
+     "type": {
+      "ts": "\"any\" | \"all\"",
+      "oneOf": [
+       "all",
+       "any"
+      ]
+     }
+    },
+    {
+     "name": "children",
+     "type": {
+      "ts": "readonly (GlobTree<L> | GlobLeaf<L>)[]",
+      "list": {
+       "either": [
+        {
+         "value": {
+          "name": "GlobTree",
+          "dialect": "kernel",
+          "typeArgs": [
+           {
+            "typeParam": "L"
+           }
+          ]
+         },
+         "options": "GlobTree"
+        },
+        {
+         "typeParam": "L"
+        },
+        {
+         "options": "OpaqueGlob"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HaveFieldOptions",
+   "doc": "What `haveField` asks of a document (plan 0469).",
+   "file": "packages/md/src/builders/have-field.ts",
+   "fields": [
+    {
+     "name": "oneOf",
+     "doc": "The allowed values, after the caller's `value`: what `resolveAgainst` takes.",
+     "type": {
+      "ts": "Allowed | undefined",
+      "either": [
+       {
+        "is": "pattern"
+       },
+       {
+        "value": {
+         "name": "Vocabulary"
+        }
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
      },
      "optional": true
     }
@@ -2644,7 +4682,8 @@
      "name": "depth",
      "doc": "The heading level the section must have (1 to 6). Without it, any level counts.",
      "type": {
-      "ts": "number | undefined"
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     },
@@ -2652,7 +4691,19 @@
      "name": "satisfying",
      "doc": "A section predicate at least one of the matching sections must satisfy (plan 0582), such as\n`sectionsWithCodePointer()`. A section it cannot judge leaves the document undecided (ADR-021):\nreported where the verdict depends on it, never a pass and never dropped.",
      "type": {
-      "ts": "Predicate<MdSectionElement> | undefined"
+      "ts": "Predicate<MdSectionElement> | undefined",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdSectionElement"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
      },
      "optional": true
     }
@@ -2666,7 +4717,15 @@
      "name": "section",
      "doc": "Restrict to a table under this heading.",
      "type": {
-      "ts": "string | RegExp | undefined"
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      },
      "optional": true
     },
@@ -2674,7 +4733,69 @@
      "name": "columns",
      "doc": "Each regex must match at least one header cell.",
      "type": {
-      "ts": "readonly RegExp[]"
+      "ts": "readonly RegExp[]",
+      "list": {
+       "is": "pattern"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HaveTableRowsOptions",
+   "file": "packages/md/src/conditions/table-rows.ts",
+   "fields": [
+    {
+     "name": "section",
+     "doc": "Restrict to a table under this heading.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "columns",
+     "doc": "role → header pattern. The table must have all of these columns; the row\nvalidator reads cells via `ctx.get(role)`.",
+     "type": {
+      "ts": "Readonly<Record<string, RegExp>>",
+      "map": {
+       "values": {
+        "is": "pattern"
+       }
+      }
+     }
+    },
+    {
+     "name": "row",
+     "doc": "Return violation messages for a data row (empty = row is fine).",
+     "type": {
+      "ts": "(ctx: MdRow) => string[]",
+      "function": {
+       "params": [
+        {
+         "name": "ctx",
+         "type": {
+          "ts": "MdRow",
+          "element": {
+           "name": "MdRow"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
      }
     }
    ]
@@ -2688,7 +4809,10 @@
      "name": "doneFolders",
      "doc": "Path segments that mark a document as *done* (in addition to a terminal\n`State:` token in its header). Default: the common terminal folders.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2696,7 +4820,10 @@
      "name": "boardFiles",
      "doc": "Board/index basenames that are not items and are never scanned.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2704,7 +4831,8 @@
      "name": "closeInPlace",
      "doc": "When `true`, items close *in place* rather than moving to a done-folder, so\nthe \"a `State: Done` item must sit in a done-folder\" half of the placement\ncheck is disabled. Default `false`.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -2712,7 +4840,10 @@
      "name": "states",
      "doc": "The full `State:` vocabulary this corpus uses. A token outside it is\n**reported** (`ledger/unknown-state`), not ignored. A bug-shaped lane passes its own,\ne.g. `['Draft', 'Ready', 'Fixed', 'Rejected', 'Parked']`.\n\n**Declare it together with {@link terminalStates}, or omit both** for the plan lane's\ndefaults. One alone throws an `ArchConfigError` (bug 0284).",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2720,7 +4851,10 @@
      "name": "terminalStates",
      "doc": "Which of {@link states} mean *closed*; a bug lane passes `['Fixed', 'Rejected']`.\nMembers are treated as known states whether or not they also appear in {@link states}.\n\n**Declare it together with {@link states}, or omit both** for the defaults\n(`['Done', \"Won't-do\"]`). One alone throws an `ArchConfigError` (bug 0284).",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2728,7 +4862,8 @@
      "name": "expectEmptyHeaders",
      "doc": "Declare that this corpus may legitimately hold zero non-board documents\nright now — a freshly-bootstrapped lane before its first real item is\nauthored (e.g. a `kit/`-seeded `work/plans/` containing only\n`ROADMAP.md`). Default `false`: an empty non-board selection is treated\nas a dead selector (wrong glob, broken `boardFiles`) and reported.\n\nThis is a genuine, caller-declared claim, not something `honestyAtClose`\ncan infer — nothing else in the corpus distinguishes \"nothing authored\nyet\" from \"the selector broke.\" Per ADR-010 it **expires**: the day a\nreal document appears, `examined > 0` while this is still declared `true`\nis itself reported (\"the declaration has expired\"), so remove it once\nthe lane has real content.\n\nIt does not cover a corpus that loaded no document at all: that is an\nempty source, which outranks every declaration (ADR-010 §3, plan 0456). A\nlane needs at least its board file on disk.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -2736,7 +4871,16 @@
      "name": "marks",
      "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged (plan 0454, bug\n0525): a declared open mark is an open box and needs a disposition like `[ ]`; a declared done\nmark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An\nundeclared mark in a done record is a finding. Pass the same object you pass to `taskItems()`.",
      "type": {
-      "ts": "Readonly<Record<string, BoxMarkState>> | undefined"
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "done",
+         "open",
+         "unjudged"
+        ]
+       }
+      }
      },
      "optional": true
     },
@@ -2744,7 +4888,8 @@
      "name": "label",
      "doc": "The label a record's state is written under. Default `State`. A corpus that\nwrites `**Status:** Done` passes `label: 'Status'` (bug 0444).",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -2752,7 +4897,10 @@
      "name": "aliases",
      "doc": "Other labels read as the state, beside {@link label}: `aliases: ['Status']`.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2760,7 +4908,12 @@
      "name": "report",
      "doc": "Delivery mode. Default `throw`.",
      "type": {
-      "ts": "ReportMode | undefined"
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
      },
      "optional": true
     },
@@ -2768,7 +4921,8 @@
      "name": "expectEmpty",
      "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -2776,7 +4930,12 @@
      "name": "format",
      "doc": "Output format. Default `terminal` (rich text to stderr).",
      "type": {
-      "ts": "OutputFormat | undefined"
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
      },
      "optional": true
     },
@@ -2784,44 +4943,10 @@
      "name": "reason",
      "doc": "Rationale threaded into the emitted output.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
-    }
-   ]
-  },
-  {
-   "name": "LedgerStats",
-   "doc": "What a {@link honestyAtClose} run actually examined.",
-   "file": "packages/md/src/rules/ledger.ts",
-   "fields": [
-    {
-     "name": "scanned",
-     "doc": "Documents considered (board files excluded).",
-     "type": {
-      "ts": "number"
-     }
-    },
-    {
-     "name": "withReadableState",
-     "doc": "…of which carry a `State:` line the declared vocabulary can read: the first, so a record whose\nstate lines disagree (`ledger/states-disagree`) is counted here too, by its first line.",
-     "type": {
-      "ts": "number"
-     }
-    },
-    {
-     "name": "unreadableState",
-     "doc": "…of which carry a `State:` line whose value is not in the vocabulary.",
-     "type": {
-      "ts": "number"
-     }
-    },
-    {
-     "name": "doneItems",
-     "doc": "…of which are *done* — by folder or by terminal state — and so ledger-checked.",
-     "type": {
-      "ts": "number"
-     }
     }
    ]
   },
@@ -2834,7 +4959,10 @@
      "name": "tryExtensions",
      "doc": "Extensions to try when the URL as written doesn't resolve, e.g. `['.md']`\nfor sites that link `./guide` meaning `./guide.md`. Tried in order.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -2842,7 +4970,8 @@
      "name": "tryIndex",
      "doc": "Directory index filename to try, e.g. `'index.md'` for sites where\n`./guide/` (or `./guide`) means `./guide/index.md`.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -2850,7 +4979,8 @@
      "name": "rootDir",
      "doc": "Content root for site-absolute links (leading `/`). Static-site generators\nresolve `/page` against the site's content root, not the repo root — e.g.\n`rootDir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root\nresolution is still tried first, so plain repo-absolute links keep working.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     },
@@ -2858,7 +4988,8 @@
      "name": "resolveDirectories",
      "doc": "Resolve a link naming a real directory (`./fixed/` or `./fixed`, with or\nwithout the trailing slash — both forms occur in this repo's own corpus)\neven when it has no index file. Correct for a repo-hosted corpus (GitHub,\nGitLab render a directory link as its listing); wrong for a static-site\ncorpus where a bare directory is not itself a page — there, reach for\n{@link tryIndex} instead. Off by default: this widens what \"resolves\"\nmeans, and a link resolving that shouldn't is a false green, not a\nconvenience. Default `false`.\n\nA link naming a real directory always wins over an unrelated typo — if\n`./foo` was meant as a deleted `foo.md` but a directory `foo/` happens to\nexist at that path, it resolves as the directory. Not a new failure mode:\nGitHub renders that link as the directory listing too, so this only\ncloses the gap between the gate and what the link actually does when\nfollowed, it doesn't introduce a new way to be surprised by it.\n\n`resolveLink` reports a directory as its own case whatever this says; the\noption decides whether `resolve()` accepts that case.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     },
@@ -2866,7 +4997,11 @@
      "name": "anchorRule",
      "doc": "The renderer's anchor rule, which judges a link's `#fragment` against the headings and HTML\nanchors of its target (bug 0136). The linking document's renderer's, since a reader stays in\none. Default {@link githubAnchors }, github.com's renderer's; pass another for a corpus a\ndifferent renderer publishes. A fragment is judged on any Markdown file (one the corpus did\nnot load is read for its anchors alone), on a directory's page (`AnchorRule.directoryPages`),\nand as a line (`#L5`, `#L5-L9`, `#L5C3`) on a file that is not Markdown or after `?plain=1`;\nanything else is not judged, which `resolve()` reports (bug 0575).",
      "type": {
-      "ts": "AnchorRule | undefined"
+      "ts": "AnchorRule | undefined",
+      "value": {
+       "name": "AnchorRule"
+      },
+      "options": "AnchorRule"
      },
      "optional": true
     }
@@ -2880,80 +5015,139 @@
     {
      "name": "url",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "external",
      "type": {
-      "ts": "boolean"
+      "ts": "boolean",
+      "is": "flag"
      }
     },
     {
      "name": "doc",
      "type": {
-      "ts": "{ readonly relPath: string; }"
+      "ts": "{ readonly relPath: string; }",
+      "options": [
+       {
+        "name": "relPath",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       }
+      ]
      }
     }
    ]
   },
   {
-   "name": "MdDocument",
-   "doc": "One markdown document in the corpus — the element type of `docs()`.\n\nThe underlying mdast `Root` is exposed for advanced use, but the dialect's\nown abstractions (`sections`, `tables`, and — in later phases — links and\npointers) are the intended surface.",
-   "file": "packages/md/src/model/document.ts",
+   "name": "MentionFix",
+   "doc": "How `beLinked()` fixes a plain mention (plan 0550): link it to the one record that holds its key.\nEvery part is the caller's (ADR-022): the records, from every source the corpus names, and how a\nmention and a record are keyed.",
+   "file": "packages/md/src/conditions/be-linked.ts",
+   "typeParams": [
+    {
+     "name": "R"
+    }
+   ],
    "fields": [
     {
-     "name": "file",
-     "doc": "Absolute file path",
+     "name": "records",
+     "doc": "Every record a mention could name, from every source, as one selection.",
      "type": {
-      "ts": "string"
+      "ts": "Selection<R>",
+      "value": {
+       "name": "Selection",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "typeParam": "R"
+        }
+       ]
+      },
+      "options": "Selection"
      }
     },
     {
-     "name": "relPath",
-     "doc": "Repo-relative path (POSIX separators), e.g. `docs/adr/0001-x.md`",
+     "name": "key",
+     "doc": "The key a mention names (`undefined` for none) and the key a record is. Keep digits as written.",
      "type": {
-      "ts": "string"
+      "ts": "{ readonly mention: (m: MdMention) => string | undefined; readonly record: (r: R) => string; }",
+      "options": [
+       {
+        "name": "mention",
+        "type": {
+         "ts": "(m: MdMention) => string | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "m",
+            "type": {
+             "ts": "MdMention",
+             "element": {
+              "name": "MdMention"
+             }
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        }
+       },
+       {
+        "name": "record",
+        "type": {
+         "ts": "(r: R) => string",
+         "function": {
+          "params": [
+           {
+            "name": "r",
+            "type": {
+             "ts": "R",
+             "typeParam": "R"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        }
+       }
+      ]
      }
     },
     {
-     "name": "frozen",
-     "doc": "In a frozen folder — historical record; links still checked, pointers not examined (bug 0253)",
+     "name": "target",
+     "doc": "Where a record lives: a repository path, written relative to the mention, or an absolute URL.",
      "type": {
-      "ts": "boolean"
+      "ts": "(r: R) => string",
+      "function": {
+       "params": [
+        {
+         "name": "r",
+         "type": {
+          "ts": "R",
+          "typeParam": "R"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
      }
     },
     {
-     "name": "text",
-     "doc": "Raw source text",
+     "name": "foreign",
+     "doc": "How this corpus names another project, read in the text around a mention: a match refuses the\nfix. Required: a corpus that names no other project passes a pattern that matches nothing, `/(?!)/`.",
      "type": {
-      "ts": "string"
-     }
-    },
-    {
-     "name": "sections",
-     "type": {
-      "ts": "readonly MdSection[]"
-     }
-    },
-    {
-     "name": "tables",
-     "type": {
-      "ts": "readonly MdTable[]"
-     }
-    },
-    {
-     "name": "codeBlocks",
-     "doc": "Code blocks (e.g. embedded `mermaid` diagrams) at any depth, in document order — including one\nin a list item or a blockquote, whose `value` has the container's markers removed.",
-     "type": {
-      "ts": "readonly MdCodeBlock[]"
-     }
-    },
-    {
-     "name": "root",
-     "doc": "mdast root (internal / advanced): read-only. Deep-frozen, so a write throws `TypeError` in strict\ncode, and it may be the same object as another document's of the same text, so key per-document\nstate by the document, never by its `root` (bug 0657).",
-     "type": {
-      "ts": "Root"
+      "ts": "RegExp",
+      "is": "pattern"
      }
     }
    ]
@@ -2966,14 +5160,16 @@
     {
      "name": "pattern",
      "type": {
-      "ts": "RegExp"
+      "ts": "RegExp",
+      "is": "pattern"
      }
     },
     {
      "name": "resolve",
      "doc": "How a mention's `link.target` resolves (plan 0549): the options a `links().resolve()` rule takes,\nso a corpus with extensionless links does not read every link as `missing`.",
      "type": {
-      "ts": "LinkResolveOptions | undefined"
+      "ts": "LinkResolveOptions | undefined",
+      "options": "LinkResolveOptions"
      },
      "optional": true
     },
@@ -2981,7 +5177,8 @@
      "name": "keepBackticks",
      "doc": "Run the pattern over the text with inline code's backticks kept, as `MdMentionLink.text` reads a\nlink's text, and give each mention `codeGroups`: the pattern's named groups that lie wholly\ninside one inline-code span (plan 0647). Off by default, so every existing rule reads as before.",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
     }
@@ -2996,9 +5193,24 @@
      "name": "keepBackticks",
      "doc": "Run the pattern over the text with inline code's backticks kept, as `MdMentionLink.text` reads\na link's text, and say which groups lie wholly inside one code span (`codeGroups`).",
      "type": {
-      "ts": "boolean | undefined"
+      "ts": "boolean | undefined",
+      "is": "flag"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "OpaqueGlob",
+   "doc": "A predicate or condition that declares no globs.\n\nRetained in the tree rather than dropped, and never dead. Dropping is safe\nunder `all` — `some(dead)` is monotone — but `not()` turns an `all` into an\n`any`, and under `any` dropping an opaque child is what makes\n`or(deadGlob, exportSymbolNamed('Foo'))` red a working rule. Since most\npredicates declare no globs, that would have been the commonest failure of\nthe whole mechanism.\n\nRetaining it costs no detection, removes the need for a separate `or()`\npropagation rule, and makes an empty node unreachable — which matters\nbecause `[].every()` is `true` and would otherwise fault a rule containing\nno globs at all. Verified exhaustively by\n`spikes/0069-tree-model-check.mjs`: 0 false reds and 0 missed emptiness\nacross every expression of at most three combinator nodes.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "opaque",
+     "type": {
+      "ts": "true",
+      "is": "flag"
+     }
     }
    ]
   },
@@ -3010,19 +5222,22 @@
      "name": "language",
      "doc": "The info-string language, matched exactly: `mermaid` does not read a `Mermaid` block.",
      "type": {
-      "ts": "string"
+      "ts": "string",
+      "is": "text"
      }
     },
     {
      "name": "parser",
      "type": {
-      "ts": "CodeBlockParser"
+      "ts": "CodeBlockParser",
+      "options": "CodeBlockParser"
      }
     },
     {
      "name": "budget",
      "type": {
-      "ts": "CodeBlockBudget | undefined"
+      "ts": "CodeBlockBudget | undefined",
+      "options": "CodeBlockBudget"
      },
      "optional": true
     }
@@ -3037,7 +5252,11 @@
      "name": "paths",
      "doc": "- `suffix` (default) — a pointer resolves to the one file whose repo-relative\n  path *ends with* the pointer path on a `/` boundary. Bare basenames are the\n  single-segment case, so `index.vue` and `admin/index.vue` resolve by the\n  same rule. Multiple matches → ambiguous, which is a violation naming the\n  candidates (bug 0254). `externalRoots` are tried first and win if the\n  pointer grounds there; if they do not resolve it — including when none is\n  present on disk — the ambiguity is reported rather than skipped.\n- `exact` — a pointer must be the exact repo-relative path; no suffix or\n  basename leniency. Choose this when pointers are required to carry full\n  paths (e.g. the external repo's `spec-check.ts` strictness).",
      "type": {
-      "ts": "\"suffix\" | \"exact\" | undefined"
+      "ts": "\"suffix\" | \"exact\" | undefined",
+      "oneOf": [
+       "exact",
+       "suffix"
+      ]
      },
      "optional": true
     },
@@ -3045,7 +5264,102 @@
      "name": "externalRoots",
      "doc": "Additional absolute roots to try when a pointer does not resolve in-repo —\ne.g. a sibling checkout of the legacy system a traceability matrix cites\n(plan 0069 Phase 5). Resolution under an external root is by exact\nrelative path (no suffix leniency; no tree walk). Semantics when a pointer\nfails in-repo:\n - some listed root exists → the pointer must ground there (broken/stale\n   violations name the roots searched);\n - **no listed root exists** → the pointer is **skipped, not passed** — it\n   yields no violation, and the calling gate must say so out loud (use\n   `presentExternalRoots` to report the skipped scope in its summary line;\n   a skip that reads as a pass is the vacuity this option must not create).",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Predicate",
+   "doc": "A predicate that tests whether an architectural element matches a condition.\nUsed in `.that()` clauses to filter elements before rule evaluation.",
+   "file": "packages/core/src/predicate.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "description",
+     "doc": "Human-readable description for violation messages, e.g. \"have name matching /^parse/\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "test",
+     "doc": "Returns true if the element matches this predicate.\n\nA dialect whose engine judges its own predicates may answer only the elements it can name, and\nrefuses any other by name, saying what to write instead (`.that().satisfy(p)` in a rule); its\ndocumentation says which elements those are (bug 0696).",
+     "type": {
+      "ts": "(element: T) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The path globs this predicate matches against, if any.\n\nDeclaring them lets the builder answer \"can this rule ever have subjects?\"\nwithout running it (plan 0069). Optional: a predicate that matches on\nsomething other than a path — a name, a decorator, a type — declares\nnothing and is treated as opaque, which is never a fault.\n\nLeaves are `DeclaredGlob`, so a predicate cannot claim a `position`; the\nbuilder stamps that on according to where the predicate was registered.",
+     "type": {
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    },
+    {
+     "name": "originLabel",
+     "doc": "What to call this predicate's globs in a **configuration finding**, when\nthe call the user made is not the call the predicate makes.\n\nPlan 0074, the second consequence of 0069's appendix item 4: presets must\nthread the option name into the site's origin (`shared: \"…\"`, not\n`resideInFolder(\"…\")`), or the message names a call the user never made.\n\nA preset option is one name that expands to several predicates —\n`shared: ['…']` becomes `atPath()`, which is `or(resideInFile,\nresideInFolder)`. Measured before this existed, the finding read \"This\nrule's selector reside in file matching … or reside in folder matching …\ncan never match anything\", naming two calls the author never wrote and\nomitting the option they did.\n\nDeliberately **not** `description`, which is overloaded: that renders the\nhuman-readable rule text, and rewriting it would change every violation\nmessage the preset produces, not just the configuration finding.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "undecided",
+     "doc": "Why this predicate cannot judge `element`, or nothing when it can (ADR-021).\n\nOptional, and declared only by a predicate that can fail to judge: a value read from a document\nthat gives it twice, for instance. A non-empty result makes the subject **undecided**: the kernel\nneither selects it nor drops it, but reports each cause as an unsuppressable finding wherever the\nrule's verdict depends on it, and a door that hands no findings back (`matchingElements`,\n`.select()`) refuses. The combinators carry it in strong Kleene logic.\n\n**The contract for a predicate that declares it:** `test` is never called by the kernel on a\nsubject this reports, and a `test` called directly on one must throw rather than answer, so a\nwrapper written by hand around `test` cannot drop it silently.\n\nMethod syntax, as `test` is, on purpose: a function-typed property would make `Predicate<T>`\ninvariant in `T`, and builders that widen their predicates would stop compiling (measured in\nspike 0485), with `this: void` so it can be passed around unbound. It takes no rule context, so a\nproducer can memoize it per subject.",
+     "type": {
+      "ts": "((this: void, element: T) => readonly Undecided[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "options": "Undecided"
+        }
+       }
+      }
      },
      "optional": true
     }
@@ -3060,7 +5374,15 @@
      "name": "section",
      "doc": "Restrict to tables under a heading matching this.",
      "type": {
-      "ts": "string | RegExp | undefined"
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
      },
      "optional": true
     },
@@ -3068,7 +5390,12 @@
      "name": "columns",
      "doc": "role → header pattern. A table participates only if its header matches\nevery pattern; the row's `get(role)` then reads the located cell.",
      "type": {
-      "ts": "Readonly<Record<string, RegExp>>"
+      "ts": "Readonly<Record<string, RegExp>>",
+      "map": {
+       "values": {
+        "is": "pattern"
+       }
+      }
      }
     }
    ]
@@ -3081,7 +5408,8 @@
     {
      "name": "lang",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
@@ -3096,7 +5424,120 @@
      "name": "columns",
      "doc": "Each regex must match at least one header cell.",
      "type": {
-      "ts": "readonly RegExp[]"
+      "ts": "readonly RegExp[]",
+      "list": {
+       "is": "pattern"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Selection",
+   "doc": "A labelled set of elements produced by a dialect's `.select()` terminal.\nEngine-neutral: `T` is opaque; `identify` yields message metadata.",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "elements",
+     "type": {
+      "ts": "readonly T[]",
+      "list": {
+       "typeParam": "T"
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identify",
+     "type": {
+      "ts": "(element: T) => ElementInfo",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ElementInfo"
+       }
+      }
+     }
+    },
+    {
+     "name": "sourceEmpty",
+     "doc": "The source this side was selected from loaded nothing at all: an empty project or corpus, as the\ndialect that built the selection knows it (ADR-013). Not an empty selection: two loaded sides\nthat select nothing can be the right answer (a release gate's empty diff). A correspondence over\na side that carries it reports the empty source once (spike 0640): under the rule when the join\nexamined nothing, as `emitter/source-empty` beside what it did examine.",
+     "type": {
+      "ts": "true | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "SelfMentionKeys",
+   "doc": "The two keys a self-mention compares, both the caller's (ADR-022).",
+   "file": "packages/md/src/predicates/mentions.ts",
+   "fields": [
+    {
+     "name": "mention",
+     "doc": "The key a mention names, or `undefined` when it names none.",
+     "type": {
+      "ts": "(m: MdMention) => string | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "m",
+         "type": {
+          "ts": "MdMention",
+          "element": {
+           "name": "MdMention"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "document",
+     "doc": "The key a document is, or `undefined` when it is not a record.",
+     "type": {
+      "ts": "(d: MdDocument) => string | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "d",
+         "type": {
+          "ts": "MdDocument",
+          "element": {
+           "name": "MdDocument"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
      }
     }
    ]
@@ -3110,7 +5551,8 @@
      "name": "depth",
      "doc": "The subsection's heading level (1 to 6). Without it, any depth below the section counts.",
      "type": {
-      "ts": "number | undefined"
+      "ts": "number | undefined",
+      "is": "number"
      },
      "optional": true
     }
@@ -3125,7 +5567,52 @@
      "name": "marks",
      "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or\nunjudged (no close rule judges it).",
      "type": {
-      "ts": "Readonly<Record<string, BoxMarkState>> | undefined"
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "done",
+         "open",
+         "unjudged"
+        ]
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TermsOptions",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "Pattern locating a labeled reference on a line — e.g. `/Bounded Context:/`.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Extract the referenced value from the text following the label match.\nDefault: strip markdown emphasis characters and trim.",
+     "type": {
+      "ts": "((rest: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "rest",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
      },
      "optional": true
     }
@@ -3140,7 +5627,10 @@
      "name": "roots",
      "doc": "Globs selecting the documents. Defaults to every `.md` path in `files`.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -3148,7 +5638,10 @@
      "name": "frozen",
      "doc": "As `corpus()`'s `frozen`: no document is frozen unless its folder is named (bug 0497).",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -3156,7 +5649,10 @@
      "name": "ignore",
      "doc": "As `corpus()`'s `ignore`: matching paths stay in the index and are not loaded.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -3164,7 +5660,10 @@
      "name": "expectEmptyRoots",
      "doc": "As `corpus()`'s `expectEmptyRoots`.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -3172,7 +5671,10 @@
      "name": "expectEmptyFrozen",
      "doc": "As `corpus()`'s `expectEmptyFrozen` (bug 0499): frozen globs that may mark no document yet.",
      "type": {
-      "ts": "readonly string[] | undefined"
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
      },
      "optional": true
     },
@@ -3180,7 +5682,8 @@
      "name": "root",
      "doc": "The absolute root documents report in `file`. It must not exist on disk, and it names one text\nper path for the process: the kernel reads a violating document's waivers from the texts this\ncorpus registers under it (ADR-024). Defaults to `/__eess_text_corpus__/<hash>`, named by the\nmap's content, so equal maps share a root and different maps never collide. Leave it unset unless\na test asserts on `file`; a root under or above `/__eess_text_corpus__` is refused.",
      "type": {
-      "ts": "string | undefined"
+      "ts": "string | undefined",
+      "is": "text"
      },
      "optional": true
     }
@@ -3195,7 +5698,8 @@
      "name": "linkPrefix",
      "doc": "Stripped once from the start of the link's text before it is compared, such as `/^\\d{4} — /`.",
      "type": {
-      "ts": "RegExp | undefined"
+      "ts": "RegExp | undefined",
+      "is": "pattern"
      },
      "optional": true
     },
@@ -3203,7 +5707,118 @@
      "name": "titlePrefix",
      "doc": "Stripped once from the start of the target's title before it is compared, such as `/^Bug \\d{4}: /`.",
      "type": {
-      "ts": "RegExp | undefined"
+      "ts": "RegExp | undefined",
+      "is": "pattern"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Undecided",
+   "doc": "Why a predicate cannot judge one subject (ADR-021): where the cause is, and what it is. The builder\nthat applies the predicate makes it a finding with the rule's context.",
+   "file": "packages/core/src/predicate.ts",
+   "fields": [
+    {
+     "name": "file",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "element",
+     "doc": "What the finding names, e.g. `work/bugs/b.md:3,4`. Also the key `.excluding()` would match.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "VocabularyOptions",
+   "doc": "Controlled-vocabulary primitive (plan 0069 Phase 4): derive a term set from\nthe corpus, then assert that named references in prose resolve against it.\n\nBoth halves are consumer parameters — where the terms come from\n(`fromFolders` / `fromHeadings` / explicit `terms`) and what a reference\nlooks like (the `label` pattern). Nothing domain-shaped lives here.",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "fields": [
+    {
+     "name": "fromFolders",
+     "doc": "Glob over directory paths (repo-relative, POSIX); each matched\ndirectory's basename becomes a term — e.g. folders-as-canonical-names.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "fromHeadings",
+     "doc": "Glob over documents; every heading whose depth matches becomes a term.",
+     "type": {
+      "ts": "{ readonly files: string; readonly depth?: number; } | undefined",
+      "options": [
+       {
+        "name": "files",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       },
+       {
+        "name": "depth",
+        "type": {
+         "ts": "number | undefined",
+         "is": "number"
+        },
+        "optional": true
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "terms",
+     "doc": "Explicit terms, unioned with the derived ones.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "normalize",
+     "doc": "Normalization applied to terms AND references before comparing. Default: trim.",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
      },
      "optional": true
     }
