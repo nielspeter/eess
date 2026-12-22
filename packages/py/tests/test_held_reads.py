@@ -12,11 +12,13 @@ from __future__ import annotations
 import errno
 import faulthandler
 import json
+import multiprocessing
 import os
 import pathlib
 import site
 import threading
 import time
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -565,3 +567,24 @@ def test_a_project_is_judged_from_inside_a_function_its_engine_calls(app: pathli
     assert json.loads(answer["stdout"])["judged"] is True
     assert "lib" in outside
     assert inside == [outside, outside]
+
+
+@pytest.mark.skipif("fork" not in multiprocessing.get_all_start_methods(), reason="no fork here")
+def test_a_forked_child_judges_the_project_its_parent_judged(app: pathlib.Path) -> None:
+    """A fork copies no thread but its own, so a rule leaves none of the library's running that a rule in the child
+    would wait for (the review of task 84): `multiprocessing` forks by default on Linux up to Python 3.13."""
+    held = project()
+    outside = [verdict(held) for _ in range(3)][-1]
+
+    def judges() -> None:
+        faulthandler.dump_traceback_later(30, exit=True)
+        os._exit(0 if verdict(held) == outside else 3)
+
+    child = multiprocessing.get_context("fork").Process(target=judges)
+    with warnings.catch_warnings():
+        # Python 3.12 and later warn of a fork beside any thread: another test's, or the last rule's as it ends.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        child.start()
+    child.join()
+    assert "lib" in outside
+    assert child.exitcode == 0

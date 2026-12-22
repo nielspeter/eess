@@ -10,16 +10,40 @@
 //! eess's Node host keeps a handle for each depth of host calls (`packages/core/src/native-seam.ts`),
 //! which is enough on one thread. Here is the same for every thread of a process: a request is
 //! judged on the first handle that is free, and where each one is inside a function of the host, on
-//! one more. It waits only while a handle is judging outside any function, which ends, or comes to
-//! one, by itself. So a thread that was already waiting when the function that waits for it began is
-//! judged too.
+//! one more. While a handle is judging outside any function, a request waits for it. That one goes
+//! on by itself, to its end or to a function, for nothing is judged on top of it: a request with a
+//! host is judged on no thread of the pool here ([`Waits::Apart`]). So a thread that was already
+//! waiting when the function that waits for it began is judged too.
+//!
+//! One thread's requests are at most [`DEEPEST`] deep inside one another's functions, and one more is
+//! refused by name: each takes of that thread's stack, which a recursion without an end would run
+//! through, and the process would end.
 //!
 //! The price is that each handle keeps its own: the second reads a project the first has read. The
-//! handles are kept, as the depths' are, so it is paid once. What a request loads by name (eess-md's
-//! `corpus`) is held by the handle that answered it: a request made inside a function loads it again.
+//! handles are kept, as the depths' are, so it is paid once a handle.
+//!
+//! What it cannot do, and Node's host can, since a caller here does not say which handle it means:
+//!
+//! 1. Keep what belongs together on one handle. What a request loads by name (eess-md's `corpus`) is
+//!    held by the handle that answered it. A request that names it and reaches another is refused by
+//!    name where that one never held it, and judged on what it held then where it did, which may be
+//!    older than what was loaded last. Node's host reads a corpus with the handle that holds it.
+//! 2. Keep the run's reporting state on a handle of its own, as `reporterHandle()` does there: what
+//!    is recorded while a function runs is not in the state read outside it.
+//! 3. Drop a handle that faulted: it stays, first in line (bug 0886).
+//!
+//! Each is owed to the first task that needs it (plan 0686: 82, 99 and 58). With the three, these
+//! handles do all that Node's do, and one of the two ways should go.
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
-use crate::{Engine, HostFn};
+use crate::{Declined, Engine, HostFn, Judging, Waits};
+
+/// How deep one thread's requests may be inside one another's functions. Each takes of the thread's
+/// stack: at most 34 kB, a rule of eess-md's judged on it and a Python function of one line (release,
+/// 2026-12-22). The smallest stack known of a host's threads is 1 MB (Python's in its Alpine images,
+/// which no library is built for yet): 31 such requests ran through one, and so many leave the last
+/// half of it.
+const DEEPEST: usize = 16;
 
 /// What a handle is doing.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -49,7 +73,8 @@ impl Handle {
     }
 }
 
-/// The handles a host has as one: [`Engine`]'s doors, none of which waits for itself.
+/// The handles a host has as one: [`Engine`]'s doors, a request that a function of the host makes
+/// judged on a handle of its own.
 pub struct Handles {
     /// Never empty: the first is made with it.
     handles: Mutex<Vec<Handle>>,
@@ -81,20 +106,27 @@ impl Handles {
         texts: Option<Vec<String>>,
         host: Option<&mut HostFn<'_>>,
     ) -> String {
+        if Judging::depth() >= DEEPEST {
+            return Declined::HandleAlreadyJudging.answer(format!(
+                "this thread's requests are {DEEPEST} deep inside one another's functions, the most \
+                 that are judged: a function that judges the rule it is a function of never ends"
+            ));
+        }
         let held = self.held();
         let Some(host) = host else {
-            return held.engine.judged(request, texts, None);
+            return held.engine.judged(request, texts, None, Waits::Apart);
         };
         let mut asked = |call: String| {
             let _asking = held.asking();
             host(call)
         };
-        held.engine.judged(request, texts, Some(&mut asked))
+        held.engine
+            .judged(request, texts, Some(&mut asked), Waits::Apart)
     }
 
     /// Every handle forgets what it keeps ([`Engine::clear`]): one that a request holds, when that
-    /// is judged, and before another has it. So it never waits, and may be asked by a function of
-    /// the host.
+    /// is judged, and before another has it. So it waits for no request, and may be asked by a
+    /// function of the host.
     pub fn clear(&self) {
         let free: Vec<Held<'_>> = {
             let mut handles = self.lock();
@@ -180,6 +212,7 @@ impl Drop for Held<'_> {
         while !self.of.freed(self.at) {
             // Refused only from inside a request of this handle, and that is judged.
             let _ = self.engine.clear();
+            crate::trim::give_back();
         }
     }
 }
@@ -195,8 +228,9 @@ impl Drop for Asking<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{Kept, Lazy};
     use serde_json::{Value, json};
-    use std::sync::mpsc;
+    use std::sync::{OnceLock, mpsc};
     use std::time::Duration;
 
     /// What `work` answers, or a failure where it does not within a bound of time: a request that
@@ -244,8 +278,25 @@ mod tests {
         said
     }
 
-    fn handles() -> Arc<Handles> {
-        Arc::new(Handles::new(Engine::new()))
+    /// Handles that judge in a pool of `threads` threads, no other test's, which is built already or
+    /// not: a request of eess-md's has its place in the pool once it is, and on the calling thread
+    /// until then.
+    fn handles_of(threads: usize, built: bool) -> Arc<Handles> {
+        let pool: &'static Lazy = Box::leak(Box::new(Lazy {
+            threads,
+            built: OnceLock::new(),
+        }));
+        assert!(!built || pool.get().is_some());
+        Arc::new(Handles::new(Engine {
+            kept: Mutex::new(Kept::default()),
+            own: Some(pool),
+        }))
+    }
+
+    /// Handles whose pool is not built, and handles whose pool is: which of the two a test has must
+    /// not turn on what the tests before it asked.
+    fn both() -> [Arc<Handles>; 2] {
+        [handles_of(2, false), handles_of(2, true)]
     }
 
     /// The corpus loaded and its rule judged, `meanwhile` run inside the host's function.
@@ -263,41 +314,152 @@ mod tests {
     }
 
     /// A function that judges is answered on another handle, at each depth, and those are kept for
-    /// the next that does.
+    /// the next that does, each judging in the pool of the first.
     #[test]
     fn a_request_inside_a_function_is_judged_on_another_handle() {
-        let (alone, nested, kept) = within(|| {
-            let handles = handles();
-            let alone = rule(&handles, &mut || {});
-            let mut nested = Vec::new();
-            for _ in 0..2 {
-                nested.push(rule(&handles, &mut || {
-                    let inner = rule(&handles, &mut || {
-                        rule(&handles, &mut || {});
-                    });
-                    assert_eq!(inner["judged"], true, "{inner}");
-                }));
-            }
-            let kept = handles.lock().len();
-            (alone, nested, kept)
-        });
-        assert_eq!(alone["judged"], true, "{alone}");
-        assert_eq!(nested, [alone.clone(), alone]);
-        assert_eq!(kept, 3);
+        for handles in [handles_of(3, false), handles_of(3, true)] {
+            let (alone, nested, threads) = within(move || {
+                let alone = rule(&handles, &mut || {});
+                let mut nested = Vec::new();
+                for _ in 0..2 {
+                    nested.push(rule(&handles, &mut || {
+                        let inner = rule(&handles, &mut || {
+                            rule(&handles, &mut || {});
+                        });
+                        assert_eq!(inner["judged"], true, "{inner}");
+                    }));
+                }
+                let threads: Vec<usize> =
+                    handles.lock().iter().map(|h| h.engine.threads()).collect();
+                (alone, nested, threads)
+            });
+            assert_eq!(alone["judged"], true, "{alone}");
+            assert_eq!(nested, [alone.clone(), alone]);
+            assert_eq!(threads, [3, 3, 3]);
+        }
     }
 
     /// A function that starts a thread which judges, and waits for it, is answered.
     #[test]
     fn a_thread_a_function_waits_for_is_judged_on_another_handle() {
-        let said = within(|| {
-            let handles = handles();
-            rule(&handles, &mut || {
-                let started = Arc::clone(&handles);
-                let inner = std::thread::spawn(move || rule(&started, &mut || {}));
-                assert_eq!(inner.join().unwrap()["judged"], true);
-            })
+        for handles in both() {
+            let said = within(move || {
+                rule(&handles, &mut || {
+                    let started = Arc::clone(&handles);
+                    let inner = std::thread::spawn(move || rule(&started, &mut || {}));
+                    assert_eq!(inner.join().unwrap()["judged"], true);
+                })
+            });
+            assert_eq!(said["judged"], true, "{said}");
+        }
+    }
+
+    /// Two threads whose functions each judge are both answered, where the second is asked while the
+    /// first waits for its function, in a pool of one thread: were it judged on top of the first, on
+    /// that thread, the first could not go on, and the second's function would wait for its handle.
+    #[test]
+    fn two_threads_whose_functions_judge_are_both_answered() {
+        let handles = handles_of(1, true);
+        let (first, second) = (Arc::clone(&handles), Arc::clone(&handles));
+        let (begun, began) = mpsc::channel();
+        let (go, gone) = mpsc::channel();
+        let (done, ended) = mpsc::channel();
+        let also = done.clone();
+        std::thread::spawn(move || {
+            also.send(rule(&first, &mut || {
+                go.send(()).unwrap();
+                began.recv().unwrap();
+            }))
         });
-        assert_eq!(said["judged"], true, "{said}");
+        std::thread::spawn(move || {
+            gone.recv().unwrap();
+            done.send(rule(&second, &mut || {
+                begun.send(()).unwrap();
+                // The first's function has answered.
+                while second.lock()[0].doing == Doing::Asking {
+                    std::thread::yield_now();
+                }
+                assert_eq!(rule(&second, &mut || {})["judged"], true);
+            }))
+        });
+        goes_on(&ended);
+        goes_on(&ended);
+    }
+
+    /// A function that judges its own rule without an end is refused by name at [`DEEPEST`], and the
+    /// handles answer after.
+    #[test]
+    fn a_recursion_without_an_end_is_refused_by_name() {
+        /// What the innermost request is answered, where each function asks for one more; ended by
+        /// itself where nothing refuses it.
+        fn innermost(handles: &Handles, asked: &mut usize) -> Value {
+            *asked += 1;
+            if *asked > 2 * DEEPEST {
+                return Value::Null;
+            }
+            let mut inner = None;
+            let said = rule(handles, &mut || inner = Some(innermost(handles, asked)));
+            inner.unwrap_or(said)
+        }
+        for handles in both() {
+            let mut asked = 0;
+            // With the room a debug build's frames take.
+            let (said, asked, after) = std::thread::scope(|scope| {
+                let roomy = std::thread::Builder::new().stack_size(16 << 20);
+                let asking = roomy.spawn_scoped(scope, || {
+                    let said = innermost(&handles, &mut asked);
+                    (said, asked, rule(&handles, &mut || {}))
+                });
+                asking.unwrap().join().unwrap()
+            });
+            assert_eq!(said["declined"], "handle-already-judging", "{said}");
+            assert_eq!((asked, handles.lock().len()), (DEEPEST + 1, DEEPEST));
+            assert_eq!(after["judged"], true, "{after}");
+        }
+    }
+
+    /// How deep a request is asked is its own thread's: more threads than [`DEEPEST`], all inside
+    /// functions at once, are each judged.
+    #[test]
+    fn threads_inside_functions_at_once_are_each_judged() {
+        let request = json!({
+            "version": "eess-plan/1", "dialect": "eess", "op": "rule", "cwd": "/", "plan": {
+                "kind": "rule", "class": "Rules", "describe": { "rule": "r", "id": "r" }, "id": "r",
+                "hooks": [], "elements": 1, "predicates": [], "misplaced": [], "reachedShould": true,
+                "conditions": [{ "description": "not exist", "cardinality": true }],
+            },
+        })
+        .to_string();
+        let handles = handles_of(2, true);
+        let all = Arc::new(std::sync::Barrier::new(DEEPEST + 4));
+        let (done, ended) = mpsc::channel();
+        for _ in 0..DEEPEST + 4 {
+            let (request, handles) = (request.clone(), Arc::clone(&handles));
+            let (all, done) = (Arc::clone(&all), done.clone());
+            std::thread::spawn(move || {
+                let mut asked = |_: String| {
+                    all.wait();
+                    Ok(json!({ "admitted": [], "undecided": [] }).to_string())
+                };
+                done.send(judged(&handles.judge(&request, None, Some(&mut asked))))
+            });
+        }
+        (0..DEEPEST + 4).for_each(|_| goes_on(&ended));
+    }
+
+    /// A request of an engine that never judges in parallel asks for no pool, however it is written:
+    /// Python's `json.dumps` writes a space where Node's `JSON.stringify` writes none.
+    #[test]
+    fn a_request_of_an_engine_of_one_thread_builds_no_pool() {
+        for dialect in ["eess", "eess-gherkin", "eess-mermaid", "eess-py"] {
+            let handles = handles_of(2, false);
+            let written = format!(
+                r#"{{"version": "eess-plan/1", "dialect": "{dialect}", "op": "call", "cwd": "/"}}"#
+            );
+            let said = handles.judge(&written, None, None);
+            let pool = handles.lock()[0].engine.own.unwrap();
+            assert!(pool.built.get().is_none(), "{dialect}: {said}");
+        }
     }
 
     /// The rule asked of `handles` on another thread, which waits, no handle made for it.
@@ -321,59 +483,63 @@ mod tests {
     /// function of the host: the function may be waiting for it.
     #[test]
     fn a_request_already_waiting_goes_on_when_the_handle_comes_to_a_function() {
-        let handles = handles();
-        let first = handles.held();
-        let ended = waiting(&handles);
-        let asking = first.asking();
-        goes_on(&ended);
-        drop(asking);
+        for handles in both() {
+            let first = handles.held();
+            let ended = waiting(&handles);
+            let asking = first.asking();
+            goes_on(&ended);
+            drop(asking);
+        }
     }
 
     /// A handle whose function has answered is judging again: a request waits for it, and goes on when
     /// it is free.
     #[test]
     fn a_request_waits_for_a_handle_that_judges_and_goes_on_when_it_is_free() {
-        let handles = handles();
-        let first = handles.held();
-        drop(first.asking());
-        let ended = waiting(&handles);
-        drop(first);
-        goes_on(&ended);
-        assert_eq!(handles.lock().len(), 1, "no handle was made for it");
+        for handles in both() {
+            let first = handles.held();
+            drop(first.asking());
+            let ended = waiting(&handles);
+            drop(first);
+            goes_on(&ended);
+            assert_eq!(handles.lock().len(), 1, "no handle was made for it");
+        }
     }
 
     /// A handle asked to forget inside a function of the request it judges answers that request, and
     /// has forgotten before the next; a free one has at once.
     #[test]
     fn a_handle_asked_to_forget_while_it_judges_forgets_before_the_next_request() {
-        let (during, after, free) = within(|| {
-            let handles = handles();
-            let during = rule(&handles, &mut || handles.clear());
-            let (corpus, rule) = requests();
-            let again = || judged(&handles.judge(&rule, None, Some(&mut |c: String| notes(&c))));
-            let after = again();
-            handles.judge(&corpus, None, None);
-            assert_eq!(again()["judged"], true, "held again");
-            handles.clear();
-            (during, after, again())
-        });
-        assert_eq!(during["judged"], true, "{during}");
-        assert_eq!(after["judged"], false, "{after}");
-        assert_eq!(free, after);
+        for handles in both() {
+            let (during, after, free) = within(move || {
+                let during = rule(&handles, &mut || handles.clear());
+                let (corpus, rule) = requests();
+                let again =
+                    || judged(&handles.judge(&rule, None, Some(&mut |c: String| notes(&c))));
+                let after = again();
+                handles.judge(&corpus, None, None);
+                assert_eq!(again()["judged"], true, "held again");
+                handles.clear();
+                (during, after, again())
+            });
+            assert_eq!(during["judged"], true, "{during}");
+            assert_eq!(after["judged"], false, "{after}");
+            assert_eq!(free, after);
+        }
     }
 
     /// A function that panics leaves its handle free: the next request is answered, by the fault that
     /// handle now has.
     #[test]
     fn a_function_that_panics_frees_its_handle() {
-        let (said, kept) = within(|| {
-            let handles = handles();
-            rule(&handles, &mut || panic!("the function broke"));
-            let said = judged(&handles.judge(&requests().1, None, None));
-            let kept = handles.lock().len();
-            (said, kept)
-        });
-        assert!(said.to_string().contains("the function broke"), "{said}");
-        assert_eq!(kept, 1);
+        for handles in both() {
+            let (said, kept) = within(move || {
+                rule(&handles, &mut || panic!("the function broke"));
+                let said = judged(&handles.judge(&requests().1, None, None));
+                (said, handles.lock().len())
+            });
+            assert!(said.to_string().contains("the function broke"), "{said}");
+            assert_eq!(kept, 1);
+        }
     }
 }

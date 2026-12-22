@@ -5,14 +5,17 @@
 //! the seam. A request is judged on another for one of two reasons: its parallel loops belong in the
 //! handle's pool, where judged on the calling thread they ran in rayon's global pool, whose size is
 //! the host's (the machine's cores), and the project read pool took that size too ([`judged_in`]);
-//! or its engine needs a stack of a size it knows, whatever thread the host calls from
-//! ([`judged_on`]: eess-py's). Each call the request makes to the host is handed to the calling
+//! or its thread must take no other request while it waits, or needs a stack of a size its engine
+//! knows ([`judged_on`]: Python's requests, and eess-py's from any host). Each call the request makes to the host is handed to the calling
 //! thread, which answers it and hands the answer back. The calling thread does nothing else
 //! meanwhile, as before.
 //!
 //! While a thread of the pool waits for an answer it takes the pool's other work: a host function
 //! may judge on another handle meanwhile (eess does, a handle per depth), and that request is
-//! judged in the same pool, whose every thread may be waiting for an answer.
+//! judged in the same pool, whose every thread may be waiting for an answer. The request it takes
+//! runs on top of the one that waits, which goes on only when that has ended, its host's answer there
+//! or not: so a host whose threads wait for each other is judged on a thread of its own
+//! (`Waits::Apart`).
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, TryRecvError};
 use std::time::Duration;
 
