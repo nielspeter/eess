@@ -155,9 +155,10 @@ def pytest_run(folder: pathlib.Path, test: str) -> subprocess.CompletedProcess[s
 
 
 def test_a_misspelt_step_or_name_is_told_of_with_pythons_own_suggestion(app: pathlib.Path) -> None:
-    # Python adds it as it prints an error, and not to the error's own words.
+    # Python adds it as it prints an error, and not to the error's own words; 3.15 words the first otherwise.
+    step = "Did you mean '.not_import' instead of '.not_imports'?" if sys.version_info >= (3, 15) else "Did you mean: 'not_import'?"
     for body, says in (
-        ("RULES = [modules(p).should().not_imports(stdlib())]\n", "has no attribute 'not_imports'. Did you mean: 'not_import'? (at "),
+        ("RULES = [modules(p).should().not_imports(stdlib())]\n", f"has no attribute 'not_imports'. {step} (at "),
         ("RULES = [module(p).should().not_import(stdlib())]\n", "NameError: name 'module' is not defined. Did you mean: 'modules'? (at "),
         ("from eess_py import rule_of\nRULES = []\n", "cannot import name 'rule_of' from 'eess_py'"),
         ("raise AttributeError('said: with a colon')\n", "AttributeError: said: with a colon (at "),
