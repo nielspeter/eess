@@ -2,6 +2,182 @@
 //! is JavaScript's own since the workspace's regress is patched (`vendor/regress/src/js_canon.rs`).
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use serde_json::Value;
+
+/// A rule file's pattern compiled, for each of the family's matchers ([`JsRegex`], [`crate::jsre16::Re`] and eess-md's
+/// mentions): `source` with its `flags`, or why it is refused, naming the pattern. What `RegExp` refuses of the flags is
+/// refused here (one that ECMAScript lacks, one written twice, `u` with `v`), for the reader beneath skips what it does
+/// not know and would judge another pattern (bug 0865). `read` is what is compiled where a matcher wrote the source
+/// again; `g`, `y` and `d` say where a search goes on, which is the matcher's.
+pub fn compiled(source: &str, flags: &str, read: Option<&str>) -> Result<regress::Regex, String> {
+    let refused = |why: String| format!("pattern {}: {why}", JsRegex::display(source, flags));
+    for (at, flag) in flags.char_indices() {
+        if !"dgimsuvy".contains(flag) {
+            return Err(refused(format!(
+                "ECMAScript has no flag `{flag}`; its flags are d, g, i, m, s, u, v and y"
+            )));
+        }
+        if flags[..at].contains(flag) {
+            return Err(refused(format!("the flag `{flag}` is written twice")));
+        }
+    }
+    if flags.contains('u') && flags.contains('v') {
+        return Err(refused("the flags `u` and `v` exclude each other".into()));
+    }
+    let kept: String = flags.chars().filter(|c| !"gyd".contains(*c)).collect();
+    regress::Regex::with_flags(read.unwrap_or(source), kept.as_str())
+        .map_err(|e| refused(format!("not read by the native engine: {e}")))
+}
+
+/// Why a plan was refused, as a dialect says it: where the plan holds a pattern that is refused, that one and the step it
+/// was given to (bug 0866); else `why`, the reader's own reason. A reader that takes a text or a pattern says of one it
+/// could not compile that it is neither, or says the compiler's words alone, in a rule that may hold several.
+pub fn why_refused(plan: &Value, why: String) -> String {
+    refused_pattern(plan, None).unwrap_or(why)
+}
+
+/// The first pattern of a plan (`{ regex, flags }`) that is refused, with the innermost step it was given to.
+fn refused_pattern(value: &Value, step: Option<&str>) -> Option<String> {
+    match value {
+        Value::Array(items) => items.iter().find_map(|v| refused_pattern(v, step)),
+        Value::Object(fields) => {
+            if let Some(source) = fields.get("regex").and_then(Value::as_str) {
+                let flags = fields.get("flags").and_then(Value::as_str);
+                let why = compiled(source, flags.unwrap_or_default(), None).err()?;
+                return Some(step.map_or_else(|| why.clone(), |step| format!("{step}(): {why}")));
+            }
+            let named = fields.get("args").and(fields.get("name"));
+            let step = named.and_then(Value::as_str).or(step);
+            fields.values().find_map(|v| refused_pattern(v, step))
+        }
+        _ => None,
+    }
+}
+
+/// What is wrong with a pattern an author wrote in a language whose patterns are not ECMAScript's, with what to write;
+/// `None` for one ECMAScript reads as that author does. Its host asks at the call (ADR-027 clause 4).
+///
+/// Refused beside what [`compiled`] refuses: what both languages take and read otherwise, over texts of ASCII. A waiver
+/// that means another pattern waives another finding, or none, and nothing says so. Which forms those are was measured,
+/// Python's `re` against `RegExp` (`jsre/python.rs`).
+pub fn pattern_fault(source: &str, flags: &str) -> Option<String> {
+    let why = read_otherwise(source, flags)
+        .or_else(|| {
+            let place = flags.chars().find(|c| "dgy".contains(*c))?;
+            Some(format!(
+                "the flag `{place}` says where a search goes on, and a rule asks only whether a text holds the pattern: leave it out"
+            ))
+        });
+    match why {
+        Some(why) => Some(format!(
+            "pattern {}: {why}",
+            JsRegex::display(source, flags)
+        )),
+        None => compiled(source, flags, None).err(),
+    }
+}
+
+/// The first form of `source` that another language reads and ECMAScript does not, or reads otherwise.
+fn read_otherwise(source: &str, flags: &str) -> Option<String> {
+    if let Some(c) = source.chars().find(|c| ('\u{1}'..='\u{8}').contains(c)) {
+        return Some(format!(
+            "it holds the character U+{:04X}, which a text that is not raw makes of a backslash and what follows it: write the pattern as a raw text",
+            u32::from(c)
+        ));
+    }
+    let by_property = flags.contains(['u', 'v']);
+    let mut in_class = false;
+    let mut rest = source;
+    while let Some(c) = rest.chars().next() {
+        let after = &rest[c.len_utf8()..];
+        let found = match c {
+            '\\' => foreign_escape(after, by_property, source.contains("(?<")),
+            '[' if !in_class && after.starts_with(']') => {
+                Some("`[]` is a class of no character in ECMAScript: write `[\\]` for one that begins with `]`".into())
+            }
+            '[' if !in_class && after.starts_with("^]") => {
+                Some("`[^]` is a class of every character in ECMAScript: write `[^\\]` for one that leaves `]` out".into())
+            }
+            '{' if !in_class => open_repeat(after),
+            '(' if !in_class => foreign_group(after),
+            _ => None,
+        };
+        if found.is_some() {
+            return found;
+        }
+        match c {
+            '[' => in_class = true,
+            ']' => in_class = false,
+            _ => {}
+        }
+        // An escape is read with what it escapes.
+        let escaped = after.chars().next().filter(|_| c == '\\');
+        rest = &after[escaped.map_or(0, char::len_utf8)..];
+    }
+    None
+}
+
+/// `\Z` and its like: a letter after a backslash that is no escape of ECMAScript's, which reads it as the letter.
+fn foreign_escape(after: &str, by_property: bool, names_groups: bool) -> Option<String> {
+    let letter = after.chars().next().filter(char::is_ascii_alphabetic)?;
+    let hex =
+        |n: usize| after.len() > n && after.bytes().skip(1).take(n).all(|b| b.is_ascii_hexdigit());
+    let known = match letter {
+        'b' | 'B' | 'd' | 'D' | 'w' | 'W' | 's' | 'S' | 'n' | 'r' | 't' | 'f' | 'v' => true,
+        'x' => hex(2),
+        'u' => hex(4) || (by_property && after[1..].starts_with('{')),
+        'p' | 'P' => by_property,
+        'k' => names_groups,
+        'c' => after[1..].starts_with(|c: char| c.is_ascii_alphabetic()),
+        _ => false,
+    };
+    if known {
+        return None;
+    }
+    let write = match letter {
+        'A' => ": write `^` for the start of the text",
+        'Z' | 'z' => ": write `$` for the end of the text",
+        'p' | 'P' => " without the flag `u`: give it",
+        _ => ": write the character itself, or `\\u` and its four digits",
+    };
+    Some(format!(
+        "`\\{letter}` is no escape of ECMAScript's, which reads it as the letter{write}"
+    ))
+}
+
+/// `{,3}`: at most three in another language, and those four characters in ECMAScript.
+fn open_repeat(after: &str) -> Option<String> {
+    let most = after.strip_prefix(',')?.split_once('}')?.0;
+    most.bytes().all(|b| b.is_ascii_digit()).then(|| {
+        format!("`{{,{most}}}` repeats nothing in ECMAScript, which reads it as text: write `{{0,{most}}}`")
+    })
+}
+
+/// `(?P<name>…)`, `(?P=name)`, `(?i)` and `(?#…)`: groups of another language's, each with ECMAScript's.
+fn foreign_group(after: &str) -> Option<String> {
+    let inner = after.strip_prefix('?')?;
+    if let Some(name) = inner.strip_prefix("P<") {
+        let name = name.split('>').next().unwrap_or_default();
+        return Some(format!(
+            "ECMAScript has no `(?P<{name}>`: write `(?<{name}>`"
+        ));
+    }
+    if let Some(name) = inner.strip_prefix("P=") {
+        let name = name.split(')').next().unwrap_or_default();
+        return Some(format!(
+            "ECMAScript has no `(?P={name})`: write `\\k<{name}>`"
+        ));
+    }
+    if inner.starts_with('#') {
+        return Some("ECMAScript has no comment within a pattern: leave it out".into());
+    }
+    let (letters, _) = inner.split_once(')')?;
+    (!letters.is_empty() && letters.bytes().all(|b| b.is_ascii_alphabetic())).then(|| {
+        format!("ECMAScript has no `(?{letters})`: its flags stand beside the text, `i`, `m` and `s` among them")
+    })
+}
+
+#[derive(Debug)]
 pub struct JsRegex {
     regex: regress::Regex,
     /// The `g` or `y` flag: `test` then starts where the last match ended.
@@ -28,12 +204,8 @@ impl Clone for JsRegex {
 impl JsRegex {
     pub fn new(source: &str, flags: &str) -> Result<Self, String> {
         let (global, sticky) = (flags.contains('g'), flags.contains('y'));
-        let flags: String = flags
-            .chars()
-            .filter(|c| !matches!(c, 'g' | 'y' | 'd'))
-            .collect();
         Ok(Self {
-            regex: regress::Regex::with_flags(source, flags.as_str()).map_err(|e| e.to_string())?,
+            regex: compiled(source, flags, None)?,
             keeps_place: global || sticky,
             sticky,
             pairs: source.chars().any(|c| c.len_utf16() == 2),
@@ -96,6 +268,9 @@ impl JsRegex {
         format!("/{source}/{flags}")
     }
 }
+
+#[cfg(test)]
+mod python;
 
 #[cfg(test)]
 mod tests {

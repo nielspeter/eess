@@ -30,6 +30,11 @@ And the assertion gate (no condition, a misplaced filter, no `.should()`: `asser
 with its advice) is written three times: `native/crates/eess-gherkin-native/src/builder.rs`,
 `native/crates/eess-mermaid-native/src/rules.rs` and `native/crates/eess-py-native/src/plan.rs`.
 
+**Since 2026-12-22** ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112) the first of
+these is closed for four of the six: the kernel's `read_exclusion` reads a text, a pattern and `silent()` into
+`filters::Exclusion`, for `read_rule_steps` and so eess-py, and for eess-mermaid and eess-gherkin, whose twins are gone.
+eess-ts, eess-md (which refuses `silent()`) and eess-crossvalidate read theirs still.
+
 ## Reproduction
 
 By reading the readers above. A red test is owed with the fix: one plan, read by each dialect, gives
@@ -37,8 +42,8 @@ the same `RuleSteps`.
 
 ## Root cause
 
-The kernel's reader was written for its first user, with that user's current limits (eess-py takes
-`excluding()` texts until [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 80), and no record held the migration of the
+The kernel's reader was written for its first user, with that user's current limits (eess-py took
+`excluding()` texts until [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 112), and no record held the migration of the
 others, which [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) names as "its own work".
 
 ## Fix

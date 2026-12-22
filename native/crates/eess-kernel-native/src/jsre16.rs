@@ -82,10 +82,8 @@ impl Re {
     /// A pattern this reader does not compile is an error naming it.
     pub fn new(source: &str, flags: &str) -> Result<Self, String> {
         // `g` and `y` are dropped, as `stateless()` drops them.
-        let kept: String = flags.chars().filter(|c| "imsuv".contains(*c)).collect();
-        let re = regress::Regex::with_flags(source, kept.as_str())
-            .map_err(|e| format!("pattern /{source}/{flags}: {e}"))?;
-        let unicode = kept.contains('u') || kept.contains('v');
+        let re = crate::jsre::compiled(source, flags, None)?;
+        let unicode = flags.contains(['u', 'v']);
         Ok(Self {
             re,
             unicode,

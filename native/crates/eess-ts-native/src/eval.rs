@@ -5,6 +5,7 @@ use std::path::Path;
 use eess_kernel::Session;
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
+use eess_kernel::jsre::why_refused;
 use eess_kernel::violation::{Severity, Violation, stamp_severity};
 use serde_json::Value;
 
@@ -1197,6 +1198,16 @@ fn names_a_glob(value: &Value) -> bool {
 
 /// Read one recorded rule. `Err` says why this engine does not judge it.
 pub fn rule_of(
+    id: &str,
+    plan: &Value,
+    sidecar: &HashMap<String, usize>,
+    registry: &mut Registry,
+) -> Result<Rule, String> {
+    read_plan(id, plan, sidecar, registry).map_err(|why| why_refused(plan, why))
+}
+
+/// [`rule_of`], by its reader's own reason.
+fn read_plan(
     id: &str,
     plan: &Value,
     sidecar: &HashMap<String, usize>,
@@ -3756,11 +3767,7 @@ fn filtered(
             because: None,
             suggestion: rule.suggestion.clone(),
             docs: rule.docs.clone(),
-            exclusions: rule
-                .exclusions
-                .iter()
-                .map(eess_kernel::filters::Exclusion::share)
-                .collect(),
+            exclusions: rule.exclusions.clone(),
             expect_all_excluded: rule.expect_all_excluded,
             silent: rule.silent.clone(),
         },

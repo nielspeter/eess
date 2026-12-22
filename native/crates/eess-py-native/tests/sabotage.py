@@ -5,13 +5,13 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs` or `src/disk.rs`, or of the kernel's walk, rule reader, terminal,
-filters, exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+filters, patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments` and `derived` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived` and `jsre` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -81,6 +81,7 @@ FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
+PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 
@@ -1022,6 +1023,26 @@ ROWS = [
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
+    # A waiver by a pattern (task 112): read, by its flags, and refused where ECMAScript does not read it as Python does.
+    ("pattern: a rule's exclusions not handed to the filters", JUDGE, "terminal::filter_context(&facts, rule.steps.exclusions.clone())", "terminal::filter_context(&facts, Vec::new())"),
+    ("pattern: a refusal that names no step", JUDGE, "said: stopped_answer(Stopped::Refused(why_refused(plan, why))),", "said: stopped_answer(Stopped::Refused(why)),"),
+    ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
+    ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
+    ("pattern: any call read as `silent()`", READER, 'Some([made]) if made["name"] == "silent" =>', "Some([made]) =>"),
+    ("pattern: a flag ECMAScript lacks passed over", PATTERNS, 'if !"dgimsuvy".contains(flag) {', "if false {"),
+    ("pattern: a flag written twice taken", PATTERNS, "if flags[..at].contains(flag) {", "if false {"),
+    ("pattern: `u` and `v` together taken", PATTERNS, "if flags.contains('u') && flags.contains('v') {", "if false {"),
+    ("pattern: what Python reads otherwise taken", PATTERNS, 'let why = read_otherwise(source, flags)', "let why = read_otherwise(source, flags).filter(|_| false)"),
+    ("pattern: a flag of a search that goes on taken", PATTERNS, '.find(|c| "dgy".contains(*c))?;', ".find(|_| false)?;"),
+    ("pattern: a backslash a text that is not raw ate taken", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{1}'..='\\u{8}').contains(c) && false"),
+    ("pattern: a class of nothing taken", PATTERNS, "'[' if !in_class && after.starts_with(']') =>", "'[' if false =>"),
+    ("pattern: a class of everything taken", PATTERNS, "'[' if !in_class && after.starts_with(\"^]\") =>", "'[' if false =>"),
+    ("pattern: `{,2}` taken", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' if false => open_repeat(after),"),
+    ("pattern: `{,2}` in a class refused", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' => open_repeat(after),"),
+    ("pattern: a group in a class refused", PATTERNS, "'(' if !in_class => foreign_group(after),", "'(' => foreign_group(after),"),
+    ("pattern: a class never left", PATTERNS, "']' => in_class = false,", "']' => {}"),
+    ("pattern: an escape read apart from its backslash", PATTERNS, ".filter(|_| c == '\\\\');", ".filter(|_| false);"),
+    ("pattern: `\\Z` taken", PATTERNS, "    if known {\n        return None;", "    if true {\n        return None;"),
     ("runs: a run of no folder read", JUDGE, "        if !reading.is_dir(&run.folder) {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
@@ -1049,7 +1070,7 @@ def copy_tree(into: pathlib.Path) -> None:
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
     for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve",
-                 "conformance/cases/py-rules"):
+                 "conformance/cases/py-rules", "conformance/cases/py-patterns"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
     # The one recorded file the kernel's unit tests build in (`report.rs`).
@@ -1081,7 +1102,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
         return laws
     return subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::"],
+         "exclusion_comments", "derived::", "jsre::"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
 
@@ -1094,7 +1115,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 905
+FLOOR = 924
 
 
 def self_check() -> list[str]:

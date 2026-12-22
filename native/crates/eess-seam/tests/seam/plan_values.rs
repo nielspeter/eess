@@ -172,10 +172,9 @@ fn an_argument_left_out_is_absent_and_never_null() {
     );
 }
 
-/// The answer of a rule's request, which the schema takes: the refusal is the engine's.
-fn answered(schema: &Schema, request: &Value) -> Value {
-    schema.check("request", request).unwrap();
-    let answer: Value = serde_json::from_str(&Engine::new().judge(&request.to_string())).unwrap();
+/// What `engine` answers a request.
+fn said_by(engine: &Engine, request: &Value) -> Value {
+    let answer: Value = serde_json::from_str(&engine.judge(&request.to_string())).unwrap();
     serde_json::from_str(
         answer["stdout"]
             .as_str()
@@ -184,8 +183,18 @@ fn answered(schema: &Schema, request: &Value) -> Value {
     .unwrap()
 }
 
-/// A request of each dialect whose chain the caller ends with `steps`: what each engine says of it.
-fn by_each_engine(schema: &Schema, dir: &Path, steps: &Value) -> Vec<(&'static str, Value)> {
+/// What each dialect's engine says of a rule whose chain ends with `steps`: the refusal is the engine's, `steps` taken
+/// by the schema or not (`written`).
+fn by_each_engine(dir: &Path, steps: &Value, written: bool) -> Vec<(&'static str, Value)> {
+    let schema = schema();
+    let answered = |engine: &Engine, request: &Value| {
+        assert_eq!(
+            schema.check("request", request).is_ok(),
+            written,
+            "{request}"
+        );
+        said_by(engine, request)
+    };
     ts_project(dir, 1, true);
     std::fs::write(dir.join("d.mmd"), "classDiagram\n  class Foo\n").unwrap();
     let chain = |first: Value| {
@@ -212,7 +221,7 @@ fn by_each_engine(schema: &Schema, dir: &Path, steps: &Value) -> Vec<(&'static s
         (
             "eess-ts",
             answered(
-                schema,
+                &Engine::new(),
                 &request(
                     "eess-ts",
                     "rule",
@@ -224,7 +233,7 @@ fn by_each_engine(schema: &Schema, dir: &Path, steps: &Value) -> Vec<(&'static s
         (
             "eess-mermaid",
             answered(
-                schema,
+                &Engine::new(),
                 &request(
                     "eess-mermaid",
                     "rule",
@@ -233,25 +242,101 @@ fn by_each_engine(schema: &Schema, dir: &Path, steps: &Value) -> Vec<(&'static s
                 ),
             ),
         ),
+        ("eess-md", {
+            let engine = Engine::new();
+            let corpus = json!({ "id": "c", "root": "/__eess_text_corpus__/c", "documents": [["Foo.md", false, "# Foo\n"]],
+                "fileIndex": ["Foo.md"], "roots": ["*.md"], "ignore": [], "texts": { "Foo.md": "# Foo\n" } });
+            let held = said_by(&engine, &request("eess-md", "corpus", None, corpus));
+            assert_eq!(held["ok"], true, "{held}");
+            let docs = chain(
+                json!({ "name": "docs", "from": "@nielspeter/eess-md", "args": [{ "corpus": "c" }] }),
+            );
+            answered(
+                &engine,
+                &request(
+                    "eess-md",
+                    "judge",
+                    None,
+                    json!({ "kind": "rule", "plan": docs }),
+                ),
+            )
+        }),
     ]
 }
 
-/// What only an engine can say of a pattern: that its text is not ECMAScript's. The schema takes the
-/// request, and the rule is not judged, for a reason that is about the pattern.
+/// A pattern `RegExp` refuses is refused by every engine, and by its text and its step: the text only an engine can
+/// judge, the schema taking the request; the flags the schema turns down too, which no engine reads (bugs 0865 and
+/// 0866).
 #[test]
 fn a_pattern_no_engine_can_read_is_refused_and_never_read_as_another_languages() {
-    let schema = schema();
     let dir = scratch("plan-values-pattern");
-    let named = |regex: &str| json!([{ "name": "haveNameMatching", "args": [{ "regex": regex, "flags": "" }] }]);
-    for (dialect, said) in by_each_engine(&schema, &dir, &named("^Foo$")) {
+    let named = |regex: &str, flags: &str| json!([{ "name": "haveNameMatching", "args": [{ "regex": regex, "flags": flags }] }]);
+    for (dialect, said) in by_each_engine(&dir, &named("^Foo$", "dgimsuy"), true) {
         assert_eq!(said["judged"], true, "{dialect}: {said}");
+        assert!(said["refused"].is_null(), "{dialect}: {said}");
     }
-    // Python's named group, its flags inside the text, a possessive quantifier, an open group.
-    for regex in ["(?P<x>Foo)", "(?i)foo", "Fo++", "(Foo"] {
-        for (dialect, said) in by_each_engine(&schema, &dir, &named(regex)) {
+    for (regex, flags, written, why) in [
+        // Python's named group, its flags inside the text, a possessive quantifier, an open group.
+        ("(?P<x>Foo)", "", true, "not read by the native engine: "),
+        ("(?i)foo", "", true, "not read by the native engine: "),
+        ("Fo++", "", true, "not read by the native engine: "),
+        ("(Foo", "i", true, "not read by the native engine: "),
+        // Python's verbose flag, a flag twice, and the two that exclude each other.
+        ("Foo", "x", false, "ECMAScript has no flag `x`"),
+        ("Foo", "ii", false, "the flag `i` is written twice"),
+        (
+            "Foo",
+            "uv",
+            false,
+            "the flags `u` and `v` exclude each other",
+        ),
+    ] {
+        for (dialect, said) in by_each_engine(&dir, &named(regex, flags), written) {
             assert_eq!(said["judged"], false, "{dialect} judged {regex}: {said}");
-            assert!(said["reason"].is_string(), "{dialect}, {regex}: {said}");
+            let reason = said["reason"].as_str().unwrap();
+            let start = format!("haveNameMatching(): pattern /{regex}/{flags}: {why}");
+            assert!(reason.starts_with(&start), "{dialect}: {reason}");
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Every pattern of every recorded case, with its flags.
+fn patterns(value: &Value, found: &mut Vec<(String, String)>) {
+    match value {
+        Value::Array(items) => items.iter().for_each(|v| patterns(v, found)),
+        Value::Object(fields) => {
+            if let (Some(Value::String(regex)), Some(Value::String(flags))) =
+                (fields.get("regex"), fields.get("flags"))
+            {
+                found.push((regex.clone(), flags.clone()));
+            }
+            fields.values().for_each(|v| patterns(v, found));
+        }
+        _ => {}
+    }
+}
+
+/// What the kernel refuses of a pattern, TypeScript's own `RegExp` refused before it: every pattern the recorded cases
+/// hold, as eess-ts, eess-md and eess-mermaid were given it, is read (bug 0865 changes no rule written in TypeScript).
+#[test]
+fn every_recorded_pattern_is_read() {
+    let mut files = Vec::new();
+    json_files(&conformance().join("cases"), &mut files);
+    let mut found = Vec::new();
+    for file in &files {
+        patterns(
+            &serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap(),
+            &mut found,
+        );
+    }
+    let flagged = found.iter().filter(|(_, flags)| !flags.is_empty()).count();
+    assert!(
+        found.len() > 1700 && flagged > 250,
+        "{} patterns, {flagged} with flags",
+        found.len()
+    );
+    for (regex, flags) in found {
+        eess_kernel::jsre::compiled(&regex, &flags, None).unwrap();
+    }
 }

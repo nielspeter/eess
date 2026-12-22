@@ -5,10 +5,12 @@
 //! this crate does not read is refused by name; nothing is guessed.
 use serde_json::Value;
 
-use crate::builder::{Excluded, ScenarioRule, Step};
+use crate::builder::{ScenarioRule, Step};
 use crate::load::{self, FeatureSet};
+use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{
-    Host, Stopped, described_answer, receipt_answer, selection_answer, stopped_answer,
+    Host, Stopped, described_answer, read_exclusion, receipt_answer, selection_answer,
+    stopped_answer,
 };
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
@@ -95,27 +97,6 @@ fn metadata(arg: &Value) -> Result<Metadata, String> {
     Ok(m)
 }
 
-/// What `.excluding(…)` was given, one argument: a text, a pattern, or either in `silent()`.
-fn excluded(a: &Value) -> Result<(Excluded, bool), String> {
-    let (value, silent) = match a["chain"].as_array().map(Vec::as_slice) {
-        Some([s]) if s["name"] == "silent" => (&s["args"][0], true),
-        _ => (a, false),
-    };
-    let excluded = match value {
-        Value::String(t) => Excluded::Text(t.clone()),
-        v if v.get("regex").is_some() => match (v["regex"].as_str(), v["flags"].as_str()) {
-            (Some(source), Some(flags)) => Excluded::pattern(source, flags)?,
-            _ => {
-                return Err(format!(
-                    "excluding() was given a pattern that is not text: {v}"
-                ));
-            }
-        },
-        other => return Err(format!("excluding() was given {other}")),
-    };
-    Ok((excluded, silent))
-}
-
 /// The rule the steps after `scenarios(set)` write, read as `TerminalBuilder` and `RuleBuilder`
 /// keep it: `.because(r)` sets the reason; `.rule(m)` replaces the metadata and sets the reason
 /// when `m.because` is a non-empty text; `.should()` takes `m.because` as the reason when it is
@@ -170,7 +151,7 @@ pub fn read_steps(steps: &[Value]) -> Result<ScenarioRule, String> {
             "expectAllExcluded" => rule.expect_all_excluded = true,
             "excluding" => {
                 for a in step["args"].as_array().into_iter().flatten() {
-                    rule.exclusions.push(excluded(a)?);
+                    rule.exclusions.push(read_exclusion(a)?);
                 }
             }
             other => return Err(format!("the builder step `{other}()` is not read natively")),
@@ -210,7 +191,7 @@ pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>
         let chain = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?;
-        let (rule, call) = read(chain).map_err(Stopped::Refused)?;
+        let (rule, call) = read(chain).map_err(|why| Stopped::Refused(why_refused(plan, why)))?;
         let set = load_call(&call, from).map_err(Stopped::Refused)?;
         if select {
             let elements = rule.selected_with(&set, &mut host)?;

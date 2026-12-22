@@ -8,8 +8,8 @@ dialect of [eess](../../README.md), built by
 
 - The builder: `project()`, the subjects (`functions`, `modules`, `calls`, `references`,
   `except_handlers`, `variables`, `comments`), `that()`, the filters, `should()`, the conditions,
-  `because()`, `rule(id=…)`, `excluding()`, and what a target is made of (`files`, `modules_named`,
-  `stdlib`, `third_party`). It is generated from eess-py's description
+  `because()`, `rule(id=…)`, `excluding()`, what a target is made of (`files`, `modules_named`,
+  `stdlib`, `third_party`), and what a waiver may match (`pattern`). It is generated from eess-py's description
   (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal, and
   mypy `--strict` or pyright refuses a chain written in the wrong order, or a step given nothing where it
   takes a name.
@@ -106,10 +106,13 @@ What else to know:
   bound (`site`, `sitecustomize.py`, what a `.pth` import line imports, the standard library), so it is read
   again for each rule, but once in a run of `eess check`. `project.clear()` forgets all of it.
 - `.excluding("…")` waives the findings whose element, file or message is exactly that text, as
-  eess-ts's does: a module by its dotted name (`app.db`), a file by the absolute path a finding names
-  (patterns are task 80 of [plan 0686](../../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)),
+  eess-ts's does: a module by its dotted name (`app.db`), a file by the absolute path a finding names,
   or an element that is a path, which is written from the folder the rules run in, so it holds only when
-  they are run from there. A line eess-py cannot judge is no finding to waive: nothing suppresses it. An
+  they are run from there. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those whose element, file or
+  message holds the pattern: an ECMAScript regular expression with its flags, as in every language a rule
+  is written in, so not a compiled `re.Pattern`. What Python's `re` reads otherwise (`(?P<name>…)`, `(?i)`,
+  `\A`, `\Z`, `{,2}`, `[]a]`, a string that is not raw) is refused where it is written, with what to write;
+  `\d`, `\w` and `\b` know ASCII alone, and `$` is the end of the text. A line eess-py cannot judge is no finding to waive: nothing suppresses it. An
   exclusion that waives nothing is the kernel's notice, `[eess] Unused exclusion …`, and the rule's
   verdict stands, as in every dialect: in pytest an `ArchWarning`, which its warnings summary shows
   beside a passing test, and in `eess check` a line on stderr. Whether it should fail is a question for

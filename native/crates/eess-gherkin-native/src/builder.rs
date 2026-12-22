@@ -62,37 +62,6 @@ impl Step {
     }
 }
 
-/// What `.excluding(…)` was given: a text, or a pattern that compiles (make it with
-/// [`Excluded::pattern`]); wrapped in `silent()`, it gives no advice when it matches nothing.
-#[derive(Clone)]
-pub enum Excluded {
-    Text(String),
-    Pattern { source: String, flags: String },
-}
-
-impl Excluded {
-    /// A pattern exclusion, or the reason the kernel's matcher cannot compile it.
-    pub fn pattern(source: &str, flags: &str) -> Result<Excluded, String> {
-        Exclusion::pattern(source, flags)?;
-        Ok(Excluded::Pattern {
-            source: source.to_string(),
-            flags: flags.to_string(),
-        })
-    }
-    fn exclusion(&self) -> Exclusion {
-        match self {
-            Excluded::Text(t) => Exclusion::Text(t.clone()),
-            #[expect(
-                clippy::expect_used,
-                reason = "the pattern was made by Excluded::pattern, which compiled it"
-            )]
-            Excluded::Pattern { source, flags } => {
-                Exclusion::pattern(source, flags).expect("a compiled pattern")
-            }
-        }
-    }
-}
-
 /// A chain as it was written: `scenarios(set).that().haveTag('x').should().haveUniqueTitles()`.
 #[derive(Clone, Default)]
 pub struct ScenarioRule {
@@ -107,7 +76,7 @@ pub struct ScenarioRule {
     /// `.expectAllExcluded()` (eess bug 0233).
     pub expect_all_excluded: bool,
     /// `.excluding(…)`, in the order written; `true` for one wrapped in `silent()`.
-    pub exclusions: Vec<(Excluded, bool)>,
+    pub exclusions: Vec<(Exclusion, bool)>,
 }
 
 impl ScenarioRule {
@@ -381,13 +350,7 @@ impl ScenarioRule {
     /// The context the filters run in (`ApplyFiltersContext`): the rule's metadata and its
     /// `.excluding(…)`.
     fn context(&self, rule: &TerminalRule) -> RuleContext {
-        terminal::filter_context(
-            rule,
-            self.exclusions
-                .iter()
-                .map(|(x, silent)| (x.exclusion(), *silent))
-                .collect(),
-        )
+        terminal::filter_context(rule, self.exclusions.clone())
     }
 
     /// `.violations()`: the evidenced receipt through `applyFilters` (waiver comments read from
@@ -465,7 +428,7 @@ mod tests {
         };
         let said = |silent: bool| {
             let rule = ScenarioRule {
-                exclusions: vec![(Excluded::Text("no such finding".to_string()), silent)],
+                exclusions: vec![(Exclusion::Text("no such finding".to_string()), silent)],
                 ..ScenarioRule::unique_titles()
             };
             let mut session = Session::new("/".to_string());

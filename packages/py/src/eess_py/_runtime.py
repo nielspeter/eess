@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import posixpath
+import re
 import sys
 import warnings
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -32,7 +33,7 @@ import eess_binding
 from eess_py import _environment, _roots
 from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
-__all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "one_run", "rules_of"]
+__all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Pattern", "Project", "Step", "Terminals", "one_run", "rules_of"]
 
 class _Run:
     """One run of `eess check`: the environments it read, by the names asked, while it is open."""
@@ -88,6 +89,10 @@ def _value(value: object) -> Any:
     """A value as the plan writes it."""
     if isinstance(value, (Made, Project)):
         return {"chain": value.chain()}
+    if isinstance(value, Pattern):
+        return value.written()
+    if isinstance(value, re.Pattern):
+        raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
         return {str(k): _value(v) for k, v in value.items() if v is not None}
     if isinstance(value, (list, tuple)):
@@ -238,9 +243,59 @@ class Made:
         return f"Made({json.dumps(self.chain())})"
 
 
+def _of_python(text: object, flags: int) -> str:
+    """Why a pattern of `re`'s, or its flags, is refused, with the pattern to write."""
+    if not isinstance(text, str):
+        return "a pattern of bytes: an element, a file and a message are texts"
+    letters = "".join(letter for flag, letter in ((re.I, "i"), (re.M, "m"), (re.S, "s")) if flags & flag)
+    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
+    write = f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
+    verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
+    return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
+            f"write `{write}`{verbose}")
+
+
+class Pattern:
+    """A pattern of a rule (`pattern()`): the text and the flags of an ECMAScript regular expression, in every language a rule
+    is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
+    so one that would waive another finding, or none, is refused at the author's line and never held."""
+
+    def __init__(self, text: str, flags: str | None = None) -> None:
+        if isinstance(text, re.Pattern):
+            raise TypeError(_of_python(text.pattern, text.flags))
+        if isinstance(flags, int):
+            raise TypeError(_of_python(text, flags))
+        if not isinstance(text, str) or not isinstance(flags, (str, type(None))):
+            given = text if not isinstance(text, str) else flags
+            raise TypeError(f"pattern() takes a text and its flags as a text, and was given {type(given).__name__}")
+        self._written = {"regex": text, "flags": flags or ""}
+        fault = _kernel("patternFault", text, flags or "")
+        if fault is not None:
+            raise ArchConfigError(str(fault), reason="pattern-not-read", subject=repr(self))
+
+    def written(self) -> dict[str, str]:
+        """The pattern as the plan writes it."""
+        return dict(self._written)
+
+    def __repr__(self) -> str:
+        return f"pattern({self._written['regex']!r}, {self._written['flags']!r})"
+
+
+def _kernel(function: str, *args: object) -> Any:
+    """What the kernel's `function` answers of `args`. Anything but its answer (a binding without the function, a fault) is
+    raised: a check that could not be made is not one that passed."""
+    request = {"version": "eess-plan/1", "dialect": "eess", "op": "call", "cwd": os.getcwd(), "function": function, "args": list(args)}
+    answer = eess_binding.answered(eess_binding.judge(json.dumps(request)))
+    said = json.loads(answer["stdout"]) if "stdout" in answer else {}
+    if "value" not in said:
+        raise EngineFault(function, str(answer.get("detail", said or answer)))
+    return said["value"]
+
+
 class Chain:
     """A rule as it is written, step by step: each step makes a new chain, so a chain written once can
-    start several rules. Only a rule (`Terminals`) is judged."""
+    start several rules. What a step is given is written as the plan writes it at once, so what no plan writes is refused
+    at the author's line. Only a rule (`Terminals`) is judged."""
 
     def __init__(self, project: Project, steps: tuple[Step, ...]) -> None:
         self._project = project
@@ -251,10 +306,10 @@ class Chain:
         return cls(project, ((subject, (project,)),))
 
     def _step(self, name: str, *args: Any) -> Self:
-        return type(self)(self._project, (*self._steps, (name, args)))
+        return type(self)(self._project, (*self._steps, (name, tuple(_value(a) for a in args))))
 
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
-        return kind(self._project, (*self._steps, (name, args)))
+        return kind(self._project, (*self._steps, (name, tuple(_value(a) for a in args))))
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""

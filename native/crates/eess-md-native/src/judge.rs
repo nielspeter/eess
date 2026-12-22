@@ -43,6 +43,7 @@ use crate::terms_rule::{
     self, Allowed as TermAllowed, Source as TermSource, TermCond, TermLeaf, TermRule,
     VocabularyOptions,
 };
+use eess_kernel::jsre::why_refused;
 use eess_kernel::report::ReportMode;
 
 /// A corpus as the caller loaded it: its documents and index, the globs it was loaded with, and,
@@ -317,6 +318,8 @@ pub fn judge_with(
                     .into(),
             })
         }
+        Judgement::Declined(why) => Judgement::Declined(why_refused(plan, why)),
+        Judgement::Refused(why) => Judgement::Refused(why_refused(plan, why)),
         other => other,
     }
 }

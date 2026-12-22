@@ -1,6 +1,6 @@
 //! The kernel's functions a host exports under eess's name that read or judge, answered by the
 //! kernel library (finding 5209): the baseline, the diff filter, the identity root, the violation
-//! helpers, the configuration-finding dedupe, the glob-text faults, a path universe's views, the
+//! helpers, the configuration-finding dedupe, the glob-text and pattern faults, a path universe's views, the
 //! assertion advice, the findings and refusal for subjects a predicate cannot judge, and the
 //! receipt's evidence gate (`mergeCollectResults` and the emitter's `noReceiptViolation`), and
 //! the two sentences a host keeps as its own text (`UNSUPPRESSABLE`, `DECLARE_INSTEAD`). Each is
@@ -22,6 +22,7 @@ use eess_kernel::baseline::{
     normalize_identity_text, portable_subject_of, portable_tokens, to_portable_path,
 };
 use eess_kernel::diff_aware::{DiffFilter, diff_aware};
+use eess_kernel::jsre::pattern_fault;
 use eess_kernel::session::Session;
 use serde_json::{Map, Value, json};
 
@@ -47,6 +48,9 @@ pub(super) fn called(
         | "isEmitterFinding"
         | "dedupeConfigFindings" => violations(function, args),
         "globTextFault" | "repoRelativeCorrection" | "viewsFor" => globs(function, args),
+        // Asked at the call by a host whose own patterns are not ECMAScript's (ADR-027 clause 4).
+        "patternFault" => text(function, args, 0)
+            .and_then(|source| Ok(json!(pattern_fault(source, text(function, args, 1)?)))),
         "assertionAdviceFor" | "undecidedViolations" | "refuseUndecided" => rules(function, args),
         "mergeCollectResults" | "noReceiptViolation" => receipts(function, args),
         // The two sentences the host keeps as its own text (finding 5291), answered so a test pins

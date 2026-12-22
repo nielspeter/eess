@@ -13,7 +13,9 @@
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::CollectResult;
+use crate::filters::Exclusion;
 pub use crate::host_rule::{Host, Stopped};
+use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
 
 /// One call to `host`: its answer, or what the function threw (`Err`: the host could not answer,
@@ -162,7 +164,7 @@ pub fn described_answer(
     };
     match describe(chain) {
         Ok(described) => json!({ "judged": true, "described": described }),
-        Err(why) => stopped_answer(Stopped::Refused(why)),
+        Err(why) => stopped_answer(Stopped::Refused(why_refused(plan, why))),
     }
 }
 
@@ -181,7 +183,7 @@ pub enum RuleStep<T> {
 /// The steps every builder of the family shares, read once for every dialect that reads its rule
 /// with [`read_rule_steps`] (spike 0695, point 5): the phases, the rule's metadata and reason as
 /// `TerminalBuilder` keeps them, its exclusions and its declarations.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct RuleSteps<T> {
     pub steps: Vec<RuleStep<T>>,
     pub id: Option<String>,
@@ -189,8 +191,8 @@ pub struct RuleSteps<T> {
     pub suggestion: Option<String>,
     pub docs: Option<String>,
     pub imperative: Option<String>,
-    /// `.excluding(…)`'s texts, in order.
-    pub exclusions: Vec<String>,
+    /// What `.excluding(…)` was given, in order, each `true` in `silent()` ([`read_exclusion`]).
+    pub exclusions: Vec<(Exclusion, bool)>,
     /// `.expectEmpty()` is `Some(true)`, `.expectNonEmpty()` is `Some(false)`.
     pub expect_empty: Option<bool>,
     pub expect_all_excluded: bool,
@@ -251,6 +253,30 @@ fn rule_metadata<T>(
     Ok(because)
 }
 
+/// One argument of `.excluding(…)`: the element, file or message it waives, as a text or as a pattern; `true` where it
+/// is wrapped in `silent()`, which gives no advice where it waives nothing.
+pub fn read_exclusion(arg: &Value) -> Result<(Exclusion, bool), String> {
+    let (given, silent) = match arg["chain"].as_array().map(Vec::as_slice) {
+        Some([made]) if made["name"] == "silent" => (&made["args"][0], true),
+        _ => (arg, false),
+    };
+    let exclusion = match (given, given["regex"].as_str(), given["flags"].as_str()) {
+        (Value::String(text), ..) => Exclusion::Text(text.clone()),
+        (_, Some(source), Some(flags)) => Exclusion::pattern(source, flags)?,
+        _ if given.get("regex").is_some() => {
+            return Err(format!(
+                "excluding() was given a pattern that is not text: {given}"
+            ));
+        }
+        _ => {
+            return Err(format!(
+                "excluding() was given {arg}: it takes texts and patterns, each an element, a file or a message it waives"
+            ));
+        }
+    };
+    Ok((exclusion, silent))
+}
+
 /// How a dialect reads one of its own steps, given its name and its arguments, or refuses it by name.
 pub type DialectStep<'a, T> = dyn FnMut(&str, &[Value]) -> Result<T, String> + 'a;
 
@@ -260,13 +286,10 @@ pub type DialectStep<'a, T> = dyn FnMut(&str, &[Value]) -> Result<T, String> + '
 /// by `dialect`, given its name and its arguments, which reads it or refuses it by name. The reason
 /// is `TerminalBuilder`'s: `.because(r)` sets it; `.rule(m)` replaces the metadata and sets it from a
 /// non-empty `m.because`; `.should()` takes `m.because` when the metadata gives one (`fork()`).
-/// `.excluding()` takes texts only (a pattern waits on ADR-027 clause 4's settlement of how a plan
-/// writes one).
 ///
 /// This is eess-py's subset of what the family reads, eess-py its one user: eess-gherkin,
 /// eess-mermaid, eess-md, eess-ts and eess-crossvalidate read these steps their own way, wider here
-/// (`excluding()` patterns, `null` read as absent, `satisfy()`), and moving them onto one reader is
-/// bug 0738's.
+/// (`null` read as absent, `satisfy()`), and moving them onto one reader is bug 0738's.
 pub fn read_rule_steps<T>(
     steps: &[Value],
     dialect: &mut DialectStep<'_, T>,
@@ -314,14 +337,7 @@ pub fn read_rule_steps<T>(
             }
             "excluding" => {
                 for arg in args {
-                    match arg {
-                        Value::String(text) => rule.exclusions.push(text.clone()),
-                        other => {
-                            return Err(format!(
-                                "excluding() was given {other}: it takes texts, the elements, files or messages it waives"
-                            ));
-                        }
-                    }
+                    rule.exclusions.push(read_exclusion(arg)?);
                 }
             }
             "expectEmpty" => rule.expect_empty = Some(true),
@@ -411,7 +427,11 @@ mod tests {
             step("should", json!([])),
             step("known", json!([])),
             step("that", json!([])),
-            step("excluding", json!(["a", "b"])),
+            step("excluding", json!(["a", { "regex": "^b", "flags": "i" }])),
+            step(
+                "excluding",
+                json!([{ "chain": [{ "name": "silent", "args": ["c"] }] }])
+            ),
             step("expectNonEmpty", json!([])),
             step("expectAllExcluded", json!([])),
         ]))
@@ -425,15 +445,22 @@ mod tests {
                 RuleStep::That
             ]
         );
-        assert_eq!(
-            (r.exclusions, r.expect_empty, r.expect_all_excluded),
-            (vec!["a".to_string(), "b".to_string()], Some(false), true)
-        );
+        let excluded: Vec<(String, bool)> = r
+            .exclusions
+            .iter()
+            .map(|(e, silent)| match e {
+                Exclusion::Text(text) => (text.clone(), *silent),
+                Exclusion::Pattern { display, .. } => (display.clone(), *silent),
+            })
+            .collect();
+        let written = [("a", false), ("/^b/i", false), ("c", true)];
+        assert_eq!(excluded, written.map(|(e, silent)| (e.to_string(), silent)));
+        assert_eq!((r.expect_empty, r.expect_all_excluded), (Some(false), true));
     }
 
     /// What the shared reader does not read is refused by name: an unknown step (by the dialect), a
-    /// `null` where a plan leaves a value out (ADR-027 clause 4), an unknown `rule()` field, a pattern
-    /// in `excluding()`, a step with no name.
+    /// `null` where a plan leaves a value out (ADR-027 clause 4), an unknown `rule()` field, what is
+    /// neither a text nor a pattern in `excluding()`, a step with no name.
     #[test]
     fn what_the_shared_reader_does_not_read_is_refused_by_name() {
         let refused = |steps: Value| read(steps).unwrap_err();
@@ -443,13 +470,28 @@ mod tests {
         assert!(refused(json!([step("known", json!([null]))])).contains("null"));
         assert!(refused(json!([step("rule", json!([{ "id": null }]))])).contains("null"));
         assert!(refused(json!([step("rule", json!([{ "owner": "x" }]))])).contains("`owner`"));
+        for given in [
+            json!(5),
+            json!({ "chain": [{ "name": "files", "args": ["a"] }] }),
+        ] {
+            let said = refused(json!([step("excluding", json!([given]))]));
+            assert!(said.contains("texts and patterns"), "{said}");
+        }
+        // No flags is not "no flag": a plan writes them, so the reader guesses none.
         assert!(
-            refused(json!([step(
-                "excluding",
-                json!([{ "regex": "a", "flags": "" }])
-            )]))
-            .contains("texts")
+            refused(json!([step("excluding", json!([{ "regex": "a" }]))])).contains("not text")
         );
+        // Python's own group, and its verbose flag: another pattern's, or none (bug 0865).
+        for (source, flags) in [("(?P<x>a)", ""), ("a", "x")] {
+            let said = refused(json!([step(
+                "excluding",
+                json!([{ "regex": source, "flags": flags }])
+            )]));
+            assert!(
+                said.starts_with(&format!("pattern /{source}/{flags}: ")),
+                "{said}"
+            );
+        }
         assert!(refused(json!([{ "args": [] }])).contains("no name"));
         assert!(refused(json!([step("because", json!([]))])).contains("without a reason"));
     }
