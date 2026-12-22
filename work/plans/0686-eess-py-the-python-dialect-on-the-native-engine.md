@@ -108,7 +108,7 @@ is a defect, this is drafted as [ADR-026](../../adr/026-eess-py-reads-its-enviro
 
 **Decided: decline.** UTF-8 (with or without a byte-order mark or a UTF-8 cookie) is read, and so is
 an ASCII cookie over an ASCII body. Any other cookie declines the file as `encoding: <codec>` with
-its remedy (convert the file to UTF-8, or leave it out of the project's files). A declined file is a
+its remedy (save the file as UTF-8 and remove the cookie, or leave it out of the project's files). A declined file is a
 cause of every rule whose verdict it could change
 ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), never examined as a
 pass. Finding 4128 suggested decoding latin-1 too; that is not taken.

@@ -3039,7 +3039,7 @@ def admitted_path(rule, path: str) -> bool:
 # parser's, which the runner does not compare.
 NO_FACTS = {
     "not-utf-8": "its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
-    "encoding": "its cookie names `{}`, a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+    "encoding": "its cookie names `{}`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
     "nested-too-deeply": "nested too deeply (simplify the nesting, or leave the file out of the project's files)",
     "not-read": "it cannot be read",
 }

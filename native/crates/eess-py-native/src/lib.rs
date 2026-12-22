@@ -116,7 +116,7 @@ impl Declined {
     pub fn message(&self) -> String {
         match self {
             Declined::NestedTooDeeply => "nested too deeply (simplify the nesting, or leave the file out of the project's files)".to_owned(),
-            Declined::Encoding(codec) => format!("its cookie names `{codec}`, a codec other than UTF-8 (convert it, or leave it out of the project's files)"),
+            Declined::Encoding(codec) => format!("its cookie names `{codec}`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)"),
             Declined::NotUtf8 => "its bytes are not UTF-8 (convert it, or leave it out of the project's files)".to_owned(),
             Declined::NotRead => "it cannot be read".to_owned(),
         }
@@ -244,7 +244,7 @@ mod tests {
             declines.map(|declined| (declined.code(), declined.message())),
             [
                 ("nested-too-deeply", "nested too deeply (simplify the nesting, or leave the file out of the project's files)".to_owned()),
-                ("encoding", "its cookie names `latin-1`, a codec other than UTF-8 (convert it, or leave it out of the project's files)".to_owned()),
+                ("encoding", "its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)".to_owned()),
                 ("not-utf-8", "its bytes are not UTF-8 (convert it, or leave it out of the project's files)".to_owned()),
                 ("not-read", "it cannot be read".to_owned()),
             ]

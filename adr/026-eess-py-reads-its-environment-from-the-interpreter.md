@@ -139,7 +139,9 @@ name, and a decline is never a pass.**
 5. **eess-py reads UTF-8 sources and declines the rest by name.** A file in UTF-8 (with or without a
    byte-order mark, with or without a cookie naming UTF-8), or with an ASCII cookie over a body that
    is ASCII, is read. A cookie naming any other codec declines the file with that codec's name and
-   the remedy (convert the file to UTF-8, or leave it out of the project's files). A declined file
+   the remedy (save the file as UTF-8 and remove the cookie, or leave it out of the project's files).
+   A file whose bytes are not UTF-8 and whose cookie does not say so is declined as such, with the
+   same remedy but for the cookie. A declined file
    is a cause of every rule whose verdict it could change
    ([ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)): never examined as a pass,
    never read by a guess.

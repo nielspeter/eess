@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d35d502d88650e6a05ee6cbefe61f1e25bb1eaaf89362ac19f9cf3c2b1c18094",
-  "fixture": "9d15341bae57959a0c26d350df1b74c45787da615a498098c2a293e394990657"
+  "rules.json": "8db85ad1036cc90f095467fc552d3ccbc8575a748772047aab0645aba821f0c4",
+  "fixture": "885a52fe5e733d324557a3353fa06e1c655a5802f9110cb45ade2850bd269527"
  },
  "rules": [
   "a silent broad handler",
@@ -36,6 +36,7 @@
   "a forbidden read",
   "a name that names nothing",
   "a file that is not UTF-8",
+  "a file whose cookie names another codec",
   "a computed import that may close a cycle",
   "a computed import that may close a cycle, deferred imports left out",
   "a module of a package that sets its path",
@@ -1679,6 +1680,40 @@
        "element": "files/latin.py",
        "line": 1,
        "message": "`files/latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3482,6 +3517,40 @@
        "element": "files/latin.py",
        "line": 1,
        "message": "`files/latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5302,6 +5371,40 @@
        "element": "files/latin.py",
        "line": 1,
        "message": "`files/latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7133,6 +7236,40 @@
        "element": "files/latin.py",
        "line": 1,
        "message": "`files/latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
