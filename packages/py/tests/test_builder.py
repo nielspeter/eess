@@ -231,7 +231,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     no_condition = sorted(n for n in written_plans if not any(s["name"] in asserting for s in plans[n]["chain"]))
     assert sorted(no_terminal) == no_condition
     selections = recorded_selections()
-    assert len([n for n in no_terminal if selections[n]]) == 17 and len(no_terminal) == 53, len(no_terminal)
+    assert len([n for n in no_terminal if selections[n]]) == 17 and len(no_terminal) == 58, len(no_terminal)
     print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
 
 
