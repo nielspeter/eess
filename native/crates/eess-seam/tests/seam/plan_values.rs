@@ -327,8 +327,10 @@ fn every_recorded_pattern_is_read() {
     json_files(&conformance().join("cases"), &mut files);
     let mut found = Vec::new();
     for file in &files {
-        // Of the others, some hold half a surrogate pair, which serde_json reads as no text.
-        let text = std::fs::read_to_string(file).unwrap();
+        // One recorded text holds half a surrogate pair, which serde_json refuses; no pattern does.
+        let text = std::fs::read_to_string(file)
+            .unwrap()
+            .replace("\\udc28", "\\ufffd");
         if text.contains("\"regex\"") {
             patterns(&serde_json::from_str(&text).unwrap(), &mut found);
         }
