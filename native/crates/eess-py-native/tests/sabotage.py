@@ -79,6 +79,13 @@ WAIVERS = f"{CRATE}/src/waivers.rs"
 CHARACTERS = f"{CRATE}/src/characters.rs"
 ESCAPES = f"{CRATE}/src/escapes.rs"
 TEXT = f"{CRATE}/src/text.rs"
+CHECKS = f"{CRATE}/src/checks.rs"
+GRAMMAR = f"{CRATE}/src/grammar.rs"
+TOKENIZER = f"{CRATE}/src/tokenizer.rs"
+PARSER = f"{CRATE}/vendor/ruff/ruff_python_parser/src"
+LEXER = f"{PARSER}/lexer.rs"
+INDENTATION = f"{PARSER}/lexer/indentation.rs"
+EXPRESSION = f"{PARSER}/parser/expression.rs"
 LIB = f"{CRATE}/src/lib.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
@@ -1072,6 +1079,96 @@ ROWS = [
     ("escapes: Ruff's error of an escape not found dropped", LIB, "escape.is_none() || !escapes::is_escape(error)", "!escapes::is_escape(error)"),
     ("escapes: a string's escape hides an earlier error", LIB, ".min_by_key(|refused| refused.offset)\n        .filter(", ".min_by_key(|refused| std::cmp::Reverse(refused.offset))\n        .filter("),
     # What a source's bytes are in (task 8, decision 3).
+    # The grammar of each version (plan 0686, task 7a).
+    ("grammar: every version reads the newest's", LIB, "parse_unchecked_source_as(source, PySourceType::Python, version.grammar())", "parse_unchecked_source_as(source, PySourceType::Python, PythonVersion::PY315)"),
+    ("grammar: what a version has not is read", LIB, "        .chain(grammar::first_refused(&parsed))\n", ""),
+    ("grammar: `lazy` reported at itself", GRAMMAR, "(INVALID_SYNTAX, past(tokens, start, TokenKind::Lazy))", "(INVALID_SYNTAX, start)"),
+    ("grammar: a t-string reported at its letters", GRAMMAR, "start + prefix.unwrap_or_default()", "start + prefix.map(|_| TextSize::default()).unwrap_or_default()"),
+    ("grammar: an unpacking of a dict worded as a list's", GRAMMAR, "let of_a_dict = stars == Some(TokenKind::DoubleStar);", "let of_a_dict = false && stars == Some(TokenKind::DoubleStar);"),
+    ("grammar: one type and a comma worded as many", GRAMMAR, "match one_and_a_comma(tokens, error.range) {", "match one_and_a_comma(tokens, error.range).filter(|_| false) {"),
+    ("grammar: two types stopped at their comma", GRAMMAR, "        if comma.is_some() {\n            return None;\n        }\n", ""),
+    ("grammar: a comma in brackets taken for the tuple's", GRAMMAR, "TokenKind::Comma if nested == 0 =>", "TokenKind::Comma =>"),
+    ("grammar: a keyword in parentheses reported at them", GRAMMAR, "(KEYWORD_IN_PARENTHESES, past(tokens, start, TokenKind::Lpar))", "(KEYWORD_IN_PARENTHESES, start)"),
+    ("grammar: a type parameter's default read by 3.12", CHECKS, "let has_defaults = self.version >= PyVersion::Py313;", "let has_defaults = true;"),
+    ("grammar: a type parameter's default read by no version", CHECKS, "let has_defaults = self.version >= PyVersion::Py313;", "let has_defaults = false;"),
+    ("grammar: a function's type parameters reported at the default", CHECKS, "                Stmt::FunctionDef(_) => Some(Refused {\n                    message: \"expected '('\".into(),\n                    offset: params.start(),\n                }),\n", ""),
+    ("grammar: a type's parameters no subscript", CHECKS, "Stmt::TypeAlias(_) => as_a_subscript(self.tokens, params),", "Stmt::TypeAlias(_) => as_a_subscript(self.tokens, params).filter(|_| false),"),
+    ("grammar: a subscript read past a `**P`", CHECKS, "(TypeParam::ParamSpec(_), _) | (_, Some(TokenKind::Star)) => return None,", "(_, Some(TokenKind::Star)) => return None,\n            (TypeParam::ParamSpec(_), _) => continue,"),
+    ("grammar: a bound before the default an assignment", CHECKS, "if param.bound.is_some() || matches!(value, TokenKind::Not | TokenKind::Lambda) {", "if matches!(value, TokenKind::Not | TokenKind::Lambda) {"),
+    ("grammar: a `lambda` in a subscript an assignment", CHECKS, "if param.bound.is_some() || matches!(value, TokenKind::Not | TokenKind::Lambda) {", "if param.bound.is_some() {"),
+    # The forms Ruff's parser reads and no version does.
+    ("forms: a `yield` a part of what follows", CHECKS, "next(expr.end()).filter(|next| continues_an_expression(next.kind()))", "next(expr.end()).filter(|_| false)"),
+    ("forms: a `yield` before a sign no value", CHECKS, "TokenKind::Star | TokenKind::Plus | TokenKind::Minus => false,", "TokenKind::Star | TokenKind::Plus | TokenKind::Minus => true,"),
+    ("forms: a source with a `:=` and no `yield` not walked", CHECKS, '[b"yield".as_slice(), b":="]', '[b"yield".as_slice(), b"yield"]'),
+    ("forms: the target of a `:=` in parentheses", CHECKS, "Expr::Named(named) => next(named.target.end())\n                .filter(|next| next.kind() == TokenKind::Rpar)", "Expr::Named(named) => next(named.target.end())\n                .filter(|_| false)"),
+    ("forms: an attribute of a name in parentheses annotated", CHECKS, "            Stmt::AnnAssign(stmt) => self.annotated(stmt),\n", ""),
+    ("forms: an attribute of a call in parentheses not annotated", CHECKS, "if is_a_target && part.range()", "if part.range()"),
+    ("forms: a name in parentheses not annotated", CHECKS, "if is_a_target && part.range() != stmt.target.range() {", "if is_a_target {"),
+    ("forms: an item of a call not looked into", CHECKS, "                Expr::Call(call) => &call.func,\n", ""),
+    ("forms: two patterns with no comma between", CHECKS, ".filter(|token| token.kind() != TokenKind::Comma);", ".filter(|_| false);"),
+    ("forms: the class of a pattern in parentheses", CHECKS, "                self.in_parentheses(class.cls.end());\n", ""),
+    ("forms: a class pattern of a wildcard", CHECKS, "                self.name(&class.cls);\n", ""),
+    ("forms: a value pattern of a wildcard", CHECKS, "name @ Expr::Attribute(_) => self.name(name),", "Expr::Attribute(_) => {}"),
+    ("forms: `_` for a class pattern's first keyword", CHECKS, '&& keyword.attr.id == "_"', '&& keyword.attr.id == "__"'),
+    ("forms: `_` for no class pattern's keyword", CHECKS, "(arguments.patterns.last(), arguments.keywords.first())", "(Some(()), arguments.keywords.first())"),
+    ("forms: a class pattern's keyword in parentheses", CHECKS, "                    self.in_parentheses(keyword.attr.end());\n", ""),
+    ("forms: a complex number's real part in parentheses", CHECKS, "        self.in_parentheses(number.left.end());\n", ""),
+    ("forms: a complex number's imaginary part in parentheses", CHECKS, ".filter(|token| token.kind() == TokenKind::Lpar);", ".filter(|_| false);"),
+    ("forms: a mapping's key not looked at", CHECKS, "                    self.complex(key);\n", "                    let _ = key;\n"),
+    # What CPython's tokenizer says.
+    ("tokenizer: its own error in Ruff's words", LIB, "if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version) {", "if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version).filter(|_| false) {"),
+    ("tokenizer: a parser's error not held back", LIB, "Err(held_back.unwrap_or(refused).into())", "Err(held_back.filter(|_| false).unwrap_or(refused).into())"),
+    ("tokenizer: a form no version has not held back", LIB, "        (Some(refused), _) => refused,\n", "        (Some(refused), _) => return Err(refused.into()),\n"),
+    ("tokenizer: a character handed on is its own error", TOKENIZER, "LexicalErrorType::UnrecognizedToken { tok } if tok.is_ascii_graphic() => return None,", "LexicalErrorType::UnrecognizedToken { tok } if tok.is_ascii_graphic() && false => return None,"),
+    ("tokenizer: a string in triple quotes said to be in one", TOKENIZER, ".is_some_and(StringFlags::is_triple_quoted);", ".is_some_and(|_| false);"),
+    ("tokenizer: a string's last line one below", TOKENIZER, "read.strip_suffix(['\\n', '\\r']).unwrap_or(read);", "read;"),
+    ("tokenizer: tabs reported at the line's end", TOKENIZER, "source.line_start(range.end())),\n", "source.line_end(range.end())),\n"),
+    ("tokenizer: an unindent reported at the line's start", TOKENIZER, "(lexical.to_string(), source.line_end(range.end())),", "(lexical.to_string(), source.line_start(range.end())),"),
+    ("tokenizer: a number's error at its start", TOKENIZER, "(words.to_string(), range.end() - TextSize::new(1))", "(words.to_string(), range.start())"),
+    ("tokenizer: a break in a spec at the spec's start", TOKENIZER, "            range.end(),\n        )),", "            range.start(),\n        )),"),
+    ("tokenizer: a break after a field of a spec one in the spec", TOKENIZER, "NewlineInFormatSpec if !after_a_field =>", "NewlineInFormatSpec if true || !after_a_field =>"),
+    ("tokenizer: a field the source ends in an unterminated string", TOKENIZER, "if in_a_field && !triple && range.end() == source.text_len() {", "if false {"),
+    ("tokenizer: an unterminated f-string at its end", TOKENIZER, ".map_or(range.start(), |token| token.start());\n            Some(", ".map_or(range.start(), |_| range.start());\n            Some("),
+    ("tokenizer: a bracket closed by another", TOKENIZER, "if opened.is_none_or(|bracket| bracket.kind() != kind) {", "if opened.is_none() {"),
+    ("tokenizer: a bracket that closes none", TOKENIZER, "if opened.is_none_or(|bracket| bracket.kind() != kind) {", "if opened.is_some_and(|bracket| bracket.kind() != kind) {"),
+    ("tokenizer: a bracket closed on a line below with no line", TOKENIZER, "if line(opened) != line(closing) {", "if false {"),
+    ("tokenizer: a line in a bracket indented", TOKENIZER, "Some((_, Held::Indentation)) if !open.is_empty() => {}", "Some((_, Held::Indentation)) if false => {}"),
+    ("tokenizer: an error it does not say said", TOKENIZER, "            _ => Held::Unsaid,", "            _ => Held::Said(own),"),
+    ("tokenizer: an indentation's error said", TOKENIZER, "            ) => Held::Indentation,", "            ) => Held::Said(own),"),
+    ("tokenizer: an error on the bracket's line below it", TOKENIZER, "    below.then(|| Refused {", "    (below || true).then(|| Refused {"),
+    ("tokenizer: no bracket never closed", TOKENIZER, "    below.then(|| Refused {", "    (below && false).then(|| Refused {"),
+    ("tokenizer: the line's end a token below the bracket", TOKENIZER, ".find(|token| !ends_a_line(token.kind()))", ".find(|_| true)"),
+    # The characters of a name, and those printed.
+    ("characters: a name of the newest Unicode", LIB, "let newer = characters::first_refused(source, parsed.tokens(), version);", "let newer = characters::first_refused(source, parsed.tokens(), version).filter(|_| false);"),
+    ("characters: a name's character below an error not held back", LIB, "refused.offset, newer, version)", "refused.offset, newer.filter(|_| false), version)"),
+    ("characters: a name's character above an error passed", LIB, "if first.is_none_or(|first| newer.offset < first) =>", "if first.is_none() =>"),
+    ("characters: a name reported at its start", CHARACTERS, "offset: token.start() + name[..at].text_len(),", "offset: token.start() + name[..at].text_len() * 0,"),
+    ("characters: one a version has not printed", CHARACTERS, "since(&PRINTED_SINCE, character).is_some_and(|since| since <= version)", "since(&PRINTED_SINCE, character).is_some()"),
+    ("characters: a control character printed", CHARACTERS, "        character.is_ascii_graphic()\n", "        true\n"),
+    # The lexer as CPython's (patches 6 to 9).
+    ("lexer: a tab of two columns", INDENTATION, "const TAB_SIZE: u32 = 8;", "const TAB_SIZE: u32 = 2;"),
+    ("lexer: tabs and spaces an unindent", INDENTATION, "            LexicalErrorType::TabError\n", "            LexicalErrorType::IndentationError\n"),
+    ("lexer: an unindent that matches none tabs and spaces", INDENTATION, "if closes && level.column < indentation.column {", "if false {"),
+    ("lexer: a level closed before not counted", LEXER, "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        self.indentations.mismatch(indentation, true),", "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        self.indentations.mismatch(indentation, false),"),
+    ("lexer: tabs before a backslash counted", INDENTATION, "character: Character(self.column.0),", "character: self.character,"),
+    ("lexer: the last backslash's indentation", LEXER, "before_a_backslash.get_or_insert(indentation.before_a_backslash());", "before_a_backslash = Some(indentation.before_a_backslash());"),
+    ("lexer: a break in a spec an error in 3.12", LEXER, "self.line_break_ends_format_spec = version < PythonVersion::PY313;", "self.line_break_ends_format_spec = false;"),
+    ("lexer: a break ends a spec in every version", LEXER, "self.line_break_ends_format_spec = version < PythonVersion::PY313;", "self.line_break_ends_format_spec = true;"),
+    ("lexer: a break ends a spec after a field in it", LEXER, "&& !self.source[..start.to_usize()].ends_with('}') =>", "=>"),
+    ("lexer: a name right after a number", LEXER, "[next, ..] => !(next.is_ascii_alphanumeric() || *next == b'_'),", "[_, ..] => true,"),
+    ("lexer: no keyword right after a number", LEXER, "            | [b'i', b'f' | b'n' | b's', ..]\n", ""),
+    ("lexer: a digit of another radix", LEXER, "[digit @ b'0'..=b'9', ..] if kind != \"decimal\" && kind != \"imaginary\" => {", "[digit @ b'0'..=b'9', ..] if false => {"),
+    ("lexer: a `_` after a point one after a digit", LEXER, "!number_so_far.ends_with(['.', 'j', 'J']);", "!number_so_far.ends_with(['j', 'J']);"),
+    ("lexer: a `_` that no digit follows", LEXER, "            _ if goes_on => false,\n", ""),
+    ("lexer: digits after a point and a `_`", LEXER, "            if self.cursor.first() != '_' {\n                self.radix_run(Radix::Decimal);\n            }\n", "            self.radix_run(Radix::Decimal);\n"),
+    ("lexer: an exponent with a sign and no digits", LEXER, "            [b'e' | b'E', b'-' | b'+', ..] => {", "            [b'e' | b'E', b'-' | b'+', ..] if false => {"),
+    ("lexer: a leading zero before a `_`", LEXER, "            && self.cursor.first() != '_'\n", ""),
+    ("lexer: a class pattern's keyword named `_`", f"{PARSER}/parser/pattern.rs", 'id: Name::new_static("_"),', 'id: Name::empty(),'),
+    ("parser: an operation after parentheses not in them", EXPRESSION, "            left.is_parenthesized = false;\n", ""),
+    ("parser: any expression after a generator's `*`", EXPRESSION, "\n                .with_any_starred_before_for(),", ","),
+    ("parser: any expression after a comprehension's `**`", EXPRESSION, "self.parse_expression_with_bitwise_or_precedence_unless_for(true);", "self.parse_expression_with_bitwise_or_precedence();"),
+    ("parser: any expression after a `*` only before a `for`", EXPRESSION, "        if any_before_for && matches!(self.current_token_kind(), TokenKind::Async | TokenKind::For)\n", "        if any_before_for\n"),
+    ("parser: any expression after a `*` in every display", EXPRESSION, "        if any_before_for && matches!(self.current_token_kind(), TokenKind::Async | TokenKind::For)\n", "        if matches!(self.current_token_kind(), TokenKind::Async | TokenKind::For)\n"),
     ("text: a NUL byte read", TEXT, "if memchr::memchr(0, bytes).is_some() {", "if false {"),
     ("text: a byte-order mark kept in the text", TEXT, "Some(rest) => (true, rest),", "Some(_) => (true, bytes),"),
     ("text: a second byte-order mark taken off too", TEXT, "if text.starts_with('\\u{feff}') {", "if false {"),
@@ -1154,7 +1251,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 959
+FLOOR = 1044
 
 
 def self_check() -> list[str]:
