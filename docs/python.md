@@ -68,6 +68,7 @@ In the environment your code runs in: eess-py looks up each import where that in
 - A package a rule names and nothing installs fails the rule. Where that is meant, say so: `.expect_missing("psycopg")`. It is about the environment, so a rule may need it on one machine and not on another.
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
+- Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
 
 ## What each rule finds
 
