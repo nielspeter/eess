@@ -3,7 +3,7 @@
 # `ruff_unicode_names2` and its generator are MIT OR Apache-2.0, and the generator's Unicode data
 # Unicode-3.0, each with its licence files. Only the sources are copied (`src/`, and for
 # `ruff_unicode_names2` its `build.rs` and `data/`), as they are at that commit, with these changes,
-# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1, 2 and 4):
+# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1, 2, 4 and 6):
 #
 # 1. Every `Cargo.toml` is a standalone manifest: concrete versions instead of Ruff's workspace
 #    inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out and
@@ -41,6 +41,12 @@
 #    the parse as patch 3 does. The recovery of an invalid or-pattern (`src/parser/recovery.rs`)
 #    folds a balanced tree instead. Bug 0688 lists how these loops were found, which a Ruff upgrade
 #    repeats.
+# 5. The Tangut ideographs' names (`TANGUT IDEOGRAPH-17000`), which CPython reads in a string's
+#    `\N{…}` from 3.13 on and Ruff refused: the generator (`ruff_unicode_names2_generator/src/lib.rs`)
+#    keeps the ranges the vendored `UnicodeData.txt` gives them, and `character`
+#    (`ruff_unicode_names2/src/lib.rs`) reads such a name as it reads a CJK ideograph's. `name` does
+#    not give them (nothing here asks). Which version reads which name is eess-py's
+#    (`src/characters.rs`), checked after the parse.
 # The vendoring brings ten third-party crates into the lock: bstr, char_str, drop_bomb, is-macro,
 # phf_codegen, thin-vec, and rand, rand_core, chacha20 and cpufeatures 0.3, the last four used only
 # while building `ruff_unicode_names2`'s tables, from a fixed seed.
@@ -63,6 +69,8 @@ ruff_python_parser = { path = "vendor/ruff/ruff_python_parser" }
 # The tree's types and its offsets (Ruff's, vendored with the parser).
 ruff_python_ast = { path = "vendor/ruff/ruff_python_ast" }
 ruff_text_size = { path = "vendor/ruff/ruff_text_size" }
+# The character names a `\N{…}` reads (vendored with the parser, which brings it already).
+ruff_unicode_names2 = { path = "vendor/ruff/ruff_unicode_names2" }
 # Lines from offsets, for the facts (vendored with the parser, which brings it already).
 ruff_source_file = { path = "vendor/ruff/ruff_source_file" }
 # The facts serialised, in the shape the CPython recorder writes (already in the workspace's lock).

@@ -127,6 +127,166 @@
      }
     ]
    }
+  },
+  {
+   "name": "a cookie naming UTF-8 by another of its names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "cookie_alias.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an ASCII cookie over a body that is not ASCII",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "cookie_ascii_not.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cookie that contradicts the byte-order mark",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "mark_and_cookie.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "bytes that are not UTF-8",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "latin.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file with a NUL byte",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "nul.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
   }
  ]
 }

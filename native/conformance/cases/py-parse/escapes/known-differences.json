@@ -1,0 +1,7 @@
+{
+ "about": "The escape cases eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs). The verdict is the same (a syntax error, in the same words) and the place differs.",
+ "cases": {
+  "tstring-name.py · 3.12": "plan 0686, task 7: before 3.14 a t-string is not Python, so CPython reads a string after a name `t` and reports it at its start; until the grammar of each version is built, eess-py reads t-strings on every version",
+  "tstring-name.py · 3.13": "plan 0686, task 7: before 3.14 a t-string is not Python, so CPython reads a string after a name `t` and reports it at its start; until the grammar of each version is built, eess-py reads t-strings on every version"
+ }
+}

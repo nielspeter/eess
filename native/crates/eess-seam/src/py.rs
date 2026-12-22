@@ -3,7 +3,8 @@
 //!
 //! - `{"op":"facts","cwd","environment","files"}`: each file's facts, read as the environment's
 //!   Python reads it (`eess_py_native::facts`): `{"judged":true,"files":[{"file","facts"}|{"file",
-//!   "syntax":{"message","offset"}}|{"file","declined":<why>}…]}`.
+//!   "syntax":{"message","offset"}}|{"file","declined":<why>,"detail":<in words>}…]}`; an offset counts
+//!   in the source's text, a byte-order mark no part of it.
 //! - `{"op":"rule","cwd","plan","environment","roots","runs"?,"declared"?,"select"?,"terminal"?,
 //!   "format"?}`: the rule judged ([`eess_py_native::judge`]), each file with the roots of the run of
 //!   pytest that holds it (plan 0686, task 97); with `terminal` (`check`, `warn` or `violations`),
@@ -25,7 +26,7 @@ use std::path::Path;
 
 use eess_kernel::Invocation;
 use eess_py_native::resolve::{Environment, Resolver, Root, dynamic_imports, qualify_relative};
-use eess_py_native::{Parse, PyVersion, request};
+use eess_py_native::{Declined, Parse, PyVersion, request};
 use serde_json::{Map, Value, json};
 
 use crate::{Refused, Said, needed};
@@ -123,17 +124,21 @@ fn judge(
     Ok(json!({ "judged": true, "files": read }))
 }
 
-/// A file's source, or why it is not read.
-fn source_of(file: &str, path: &Path) -> Result<String, Value> {
-    let bytes = std::fs::read(path).map_err(
-        |error| json!({ "file": file, "declined": "not-read", "detail": error.to_string() }),
-    )?;
-    // Other encodings are task 8's: until then, declined by name.
-    String::from_utf8(bytes).map_err(|_| json!({ "file": file, "declined": "not-utf-8" }))
+/// A file's source, as `version` reads its bytes, or why it is not read.
+fn source_of(file: &str, path: &Path, version: PyVersion) -> Result<String, Value> {
+    let bytes = std::fs::read(path)
+        .map_err(|error| declined(file, &Declined::NotRead, &error.to_string()))?;
+    eess_py_native::text(&bytes, version)
+        .map(str::to_owned)
+        .map_err(|answer| not_parsed(file, answer))
+}
+
+fn declined(file: &str, reason: &Declined, detail: &str) -> Value {
+    json!({ "file": file, "declined": reason.code(), "detail": detail })
 }
 
 fn facts_of(file: &str, path: &Path, version: PyVersion) -> Value {
-    let source = match source_of(file, path) {
+    let source = match source_of(file, path, version) {
         Ok(source) => source,
         Err(declined) => return declined,
     };
@@ -148,13 +153,13 @@ fn not_parsed(file: &str, answer: Parse) -> Value {
         Parse::SyntaxError { message, offset } => {
             json!({ "file": file, "syntax": { "message": message, "offset": offset } })
         }
-        Parse::Declined { reason } => json!({ "file": file, "declined": reason.code() }),
-        Parse::Module { .. } => json!({ "file": file, "declined": "not-read" }),
+        Parse::Declined { reason } => declined(file, &reason, &reason.message()),
+        Parse::Module { .. } => declined(file, &Declined::NotRead, &Declined::NotRead.message()),
     }
 }
 
 fn resolved(file: &str, path: &Path, version: PyVersion, resolver: &Resolver) -> Value {
-    let source = match source_of(file, path) {
+    let source = match source_of(file, path, version) {
         Ok(source) => source,
         Err(declined) => return declined,
     };

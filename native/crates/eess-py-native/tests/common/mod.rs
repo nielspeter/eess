@@ -47,8 +47,8 @@ impl Kind {
         sets
     }
 
-    /// The input of `case` in the set `dir`, checked against the bytes it was recorded on.
-    pub fn input(&self, dir: &Path, case: &Value) -> String {
+    /// The bytes of the input of `case` in the set `dir`, checked against those it was recorded on.
+    pub fn input(&self, dir: &Path, case: &Value) -> Vec<u8> {
         let file = case["file"].as_str().unwrap();
         let bytes = fs::read(dir.join("inputs").join(file)).unwrap();
         let sha256: String = Sha256::digest(&bytes)
@@ -64,7 +64,7 @@ impl Kind {
             "{file}: not the input its answers were recorded on: record it again ({})",
             self.recorder
         );
-        String::from_utf8(bytes).unwrap()
+        bytes
     }
 
     /// The set's inputs and its cases name the same files, each once, and there is at least one;
@@ -73,10 +73,7 @@ impl Kind {
     /// the replay rather than shrink it.
     pub fn check_the_set_is_whole(&self, name: &str, dir: &Path, doc: &Value) {
         let set = format!("{}/{name}", self.folder);
-        let mut inputs: Vec<String> = fs::read_dir(dir.join("inputs"))
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-            .collect();
+        let mut inputs = files_under(&dir.join("inputs"), "");
         inputs.sort();
         let mut files: Vec<String> = doc["cases"]
             .as_array()
@@ -121,6 +118,21 @@ impl Kind {
             );
         }
     }
+}
+
+/// Every file under `folder`, by its path from it with `/` between its parts, after `prefix`.
+fn files_under(folder: &Path, prefix: &str) -> Vec<String> {
+    let mut files = Vec::new();
+    for entry in fs::read_dir(folder).unwrap() {
+        let entry = entry.unwrap();
+        let name = format!("{prefix}{}", entry.file_name().into_string().unwrap());
+        if entry.path().is_dir() {
+            files.extend(files_under(&entry.path(), &format!("{name}/")));
+        } else {
+            files.push(name);
+        }
+    }
+    files
 }
 
 pub fn json_file(path: &Path) -> Value {

@@ -10,7 +10,7 @@
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
-use eess_py_native::{PyVersion, facts};
+use eess_py_native::{PyVersion, facts, text};
 use serde_json::{Value, json};
 
 /// The known list (finding 0014) and decided answers, shared with the other crates' case runners.
@@ -51,13 +51,15 @@ const LISTS: [&str; 13] = [
 
 /// The facts of `source`, read on a thread of [`STACK`], as compared: the lists and the scopes, or
 /// why there are none.
-fn facts_on_small_stack(source: String, version: PyVersion) -> Value {
+fn facts_on_small_stack(source: Vec<u8>, version: PyVersion) -> Value {
     std::thread::Builder::new()
         .stack_size(STACK)
-        .spawn(move || match facts(&source, version) {
-            Ok(facts) => serde_json::to_value(facts).unwrap(),
-            Err(answer) => json!({ "not read": format!("{answer:?}") }),
-        })
+        .spawn(
+            move || match text(&source, version).and_then(|source| facts(source, version)) {
+                Ok(facts) => serde_json::to_value(facts).unwrap(),
+                Err(answer) => json!({ "not read": format!("{answer:?}") }),
+            },
+        )
         .unwrap()
         .join()
         .unwrap()

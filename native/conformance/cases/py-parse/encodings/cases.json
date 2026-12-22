@@ -1,0 +1,2568 @@
+{
+ "schema": "eess-py-parse/1",
+ "oracle": "ast.parse(source bytes, path), then compile() of what it parses, each file in its own process",
+ "recorder": "native/conformance/record/py/parse.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
+ },
+ "cases": [
+  {
+   "file": "cookie--utf-8.py",
+   "bytes": 26,
+   "sha256": "4c79ad4d127441c69560c631dbc0cad868023f606bffea82f42287826836eeee",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-646.py",
+   "bytes": 20,
+   "sha256": "a218392d65e8a9e3e527c36d3e41ae5c7f6d64b68c72f96b4ab02cf4afe3bf4d",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-ansi-x3.4-1968.py",
+   "bytes": 31,
+   "sha256": "915e4fe34c3da5863f0f004a60d4bbf76ec6fa132c9dde4a44f6d24d118529db",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-ascii-over-utf-8-crlf.py",
+   "bytes": 34,
+   "sha256": "af7cc5248de613b49e8996d3489a8f3f3e9b85e1157bb031eb027f46e5bf8d2d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 27: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 27: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 27: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 27: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-ascii-over-utf-8.py",
+   "bytes": 25,
+   "sha256": "8344420ff690657eec1c54b74794b003793ec64921c62c91a87ade8d37a8ee51",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 21: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 21: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 21: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'ascii' codec can't decode byte 0xc3 in position 21: ordinal not in range(128)",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-ascii.py",
+   "bytes": 22,
+   "sha256": "592c88c52c75cbab47b9d3f209d0fd439898507697850f64d3a36fed179f30ab",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-capitals-latin_1-unix.py",
+   "bytes": 29,
+   "sha256": "7da3aad8ddce943b8481470532452632f9ade65b2ab6cd658bcfa457da2422fa",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "iso8859-1"
+    }
+   }
+  },
+  {
+   "file": "cookie-capitals-u8.py",
+   "bytes": 22,
+   "sha256": "a802727651ccd843b375f796b20938053ca41651f9bf4e9349d4b6fae38d8153",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-capitals-us.ascii.py",
+   "bytes": 25,
+   "sha256": "445ae48565def631e03457759db0c1a916ae711a4aefdd842e63fefb9a881119",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-capitals-utf-8.py",
+   "bytes": 25,
+   "sha256": "7992546761658e6f40c61b90ef18e7a2027d18f2365c60aa37f0958e1b73e983",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-capitals-utf8.py",
+   "bytes": 24,
+   "sha256": "f4293be751c38fff46eae2627db5f70e97f3cafbcfc042b0b9e0465868621648",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-cp1252.py",
+   "bytes": 23,
+   "sha256": "79c6200009244a04a555fb76da1fe21576622b52ac849971515ffa757e5d3055",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "cp1252"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "cp1252"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "cp1252"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "cp1252"
+    }
+   }
+  },
+  {
+   "file": "cookie-cp65001.py",
+   "bytes": 27,
+   "sha256": "01471bab9e437e07455a68101ad603364ea9c6a71c86773e61e036a4b74b4272",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-csutf8.py",
+   "bytes": 26,
+   "sha256": "658da6f6f8931e4645652a45dedc2bb673d3c03cf75ff1c4a673516b5174f887",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: csutf8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "csutf8"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: csutf8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "csutf8"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: csutf8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "csutf8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-iso-8859-15.py",
+   "bytes": 28,
+   "sha256": "06961f791a9776b825df9a06508283a41ff9df4eb6c0ad2df499b79ed9d92e1d",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "iso8859-15"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "iso8859-15"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "iso8859-15"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "iso8859-15"
+    }
+   }
+  },
+  {
+   "file": "cookie-iso_646.irv-1991.py",
+   "bytes": 33,
+   "sha256": "e65fb4e49bc8b89be266e711c4a3396be6863c58d9cba28574adfe303a24aa3d",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-latin-1-over-latin-1.py",
+   "bytes": 26,
+   "sha256": "043764c7ee10b391b5d7a568aa40a61aa4f06e768c0c3cdbb9e58c4d570c8aa6",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "iso8859-1"
+    }
+   }
+  },
+  {
+   "file": "cookie-latin-1.py",
+   "bytes": 24,
+   "sha256": "6bb4c795f185f174d2f7fbc0353f75500dbfc1592480a430eae3186f580d246d",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "iso8859-1"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "iso8859-1"
+    }
+   }
+  },
+  {
+   "file": "cookie-nope.py",
+   "bytes": 21,
+   "sha256": "ae45fbae37ef01d5c28da08673f06ddddf045645c3f88ed741b681ab7eb3406c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "cookie-rot13.py",
+   "bytes": 22,
+   "sha256": "559a058b4b88f6f0e4b3e3c952951a9f0956f022bbbaf4c6f28966c7984ad65f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'rot13' is not a text encoding; use codecs.decode() to handle arbitrary codecs",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "rot-13"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'rot13' is not a text encoding; use codecs.decode() to handle arbitrary codecs",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "rot-13"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'rot13' is not a text encoding; use codecs.decode() to handle arbitrary codecs",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "rot-13"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'rot13' is not a text encoding; use codecs.decode() to handle arbitrary codecs",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "rot-13"
+    }
+   }
+  },
+  {
+   "file": "cookie-us-ascii.py",
+   "bytes": 25,
+   "sha256": "4994568d612f09f7311a852e32b28e22f90180ce90073bfb1721ffc055f641be",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf--8--sig.py",
+   "bytes": 31,
+   "sha256": "c27eb16b919150e7e875157c39901ad3e643c55e8673a9558b72fca4bc3ad24e",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8-sig"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8-sig"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8-sig"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8-sig"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf--8.py",
+   "bytes": 26,
+   "sha256": "9deedf3c1724320caf0c6ec51914e561ec921783ff011506b4f62e70c662511a",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-16.py",
+   "bytes": 23,
+   "sha256": "5889686603721c563e54b840d162d5da56dc3101b1c965d253757fd679dc0133",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'utf-16-le' codec can't decode byte 0x0a in position 22: truncated data",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-16"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'utf-16-le' codec can't decode byte 0x0a in position 22: truncated data",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-16"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'utf-16-le' codec can't decode byte 0x0a in position 22: truncated data",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-16"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'utf-16-le' codec can't decode byte 0x0a in position 22: truncated data",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-16"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-7.py",
+   "bytes": 22,
+   "sha256": "52d22f679b6685194bc6c013f23de5f28d7114a51f003b66e43f31a241db6787",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-7"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-7"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-7"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-7"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-8-sig.py",
+   "bytes": 29,
+   "sha256": "8f9e354299948d037cac05476bf7d5b4c8fcf71934de44abb938653acb6b0f45",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-8-unix.py",
+   "bytes": 30,
+   "sha256": "1c000dbc8046ffb599fb1b6129727f562de80f986af05d1a48fbcbe8d62436f4",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-8..py",
+   "bytes": 23,
+   "sha256": "1e9d347daff02f8c5c74ddda682bbfff2bfc55d3e7714a6d4b28616002e63e8e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-8.",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8."
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-8.",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8."
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-8.",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8."
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-8.",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8."
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-8.py",
+   "bytes": 25,
+   "sha256": "8f0f9c7b13e81018aff5da82d2b86aa2e781834d782457271eeb3e4b03007a64",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf-88.py",
+   "bytes": 23,
+   "sha256": "5bfa0f56345715969f0e29d724c92a39e1fb06eed1c62fc5b997aab5c69d1c9a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-88",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-88"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-88",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-88"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-88",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-88"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf-88",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-88"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf.8.py",
+   "bytes": 22,
+   "sha256": "3ea4644993f6c168f9342f2f0ed43688032e3952821de37ffe57e726204453e6",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf.8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf.8"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf.8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf.8"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf.8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf.8"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf.8",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf.8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf.py",
+   "bytes": 23,
+   "sha256": "3f174499df40b5554af0be1cc3b4fe40c5828f1cacc29ab745f1c79c212684c2",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf8-sig.py",
+   "bytes": 28,
+   "sha256": "4f161b6cf7ff0104bfd3965788a6a60f8015f0312d0854e33aff68e87a56e49f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf8-sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf8-sig"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf8-sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf8-sig"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf8-sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf8-sig"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8-sig"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf8-ucs2.py",
+   "bytes": 29,
+   "sha256": "e357035dd76822e4f6d55819229b4d5f3c0861c4b018ca5ac4d5d945b97c7fc9",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf8.py",
+   "bytes": 24,
+   "sha256": "6b81cea728bfe19441c00e12070b3bfec403195bff006859fbdb1a16ff2f6f5c",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf_8.py",
+   "bytes": 25,
+   "sha256": "54fc3772a2f124c10f716461a5f6d7fd89310fffe332afbf7d6edaf2fe748a86",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf_8.sig.py",
+   "bytes": 26,
+   "sha256": "08c2e01d7d952ae64666f5b4abe2364f3cfa3d09c605d3e3642e65d8497ba671",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf_8.sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf_8.sig"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf_8.sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf_8.sig"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf_8.sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf_8.sig"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: utf_8.sig",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf_8.sig"
+    }
+   }
+  },
+  {
+   "file": "cookie-utf_8_sig.py",
+   "bytes": 29,
+   "sha256": "f253bd0cc6afab6cd7b20ea62321744843c7cb91eb34679c8d96a5f8b7c927f0",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "latin-1-in-a-comment.py",
+   "bytes": 12,
+   "sha256": "6c66759c7dd6806a14d016a004d9870dea1d7058a9de15238f8ae60afbe817c1",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 4, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": 3
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 4, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": 3
+    }
+   }
+  },
+  {
+   "file": "latin-1-in-a-string.py",
+   "bytes": 16,
+   "sha256": "09c0ec6b8c0ea0da9e7567c5339b7481a5f303b9c583d1c0da7830360b3d6ad7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xe6 in position 0: unexpected end of data",
+     "lineno": 4,
+     "offset": 5,
+     "end_lineno": 4,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xe6 in position 0: unexpected end of data",
+     "lineno": 4,
+     "offset": 5,
+     "end_lineno": 4,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 4, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 4, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "latin-1-under-a-utf-8-cookie.py",
+   "bytes": 24,
+   "sha256": "17f81f0e6ec614617b7d0b136eb0b7bcf6d22d4bcbe4029b7b3d31ccc6222b28",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xe6 in position 0: unexpected end of data",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xe6 in position 0: unexpected end of data",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 2, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xe6' on line 2, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "mark-alone.py",
+   "bytes": 3,
+   "sha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-ascii.py",
+   "bytes": 25,
+   "sha256": "c4f6e6439d47b720190fc4b9d42ab755317e7c1499754a2488590c64daed093c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "encoding problem: ascii with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "encoding problem: ascii with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "ascii"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "encoding problem: ascii with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 15,
+     "codec": "ascii"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "encoding problem: ascii with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 15,
+     "codec": "ascii"
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-latin-1.py",
+   "bytes": 32,
+   "sha256": "9ac147c6a38af9f482725fb59759149a89d579cafb2e3451e58f68c20f5b7f03",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "encoding problem: iso-8859-1 with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "iso8859-1"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "encoding problem: iso-8859-1 with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "iso8859-1"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "encoding problem: iso-8859-1 with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 22,
+     "codec": "iso8859-1"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "encoding problem: iso-8859-1 with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 22,
+     "codec": "iso8859-1"
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-nope.py",
+   "bytes": 24,
+   "sha256": "977b7318029a3c288a5a08bfbedb17d47e151b6dd677f484683ab1e46931985e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "encoding problem: nope with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "encoding problem: nope with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "encoding problem: nope with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 14,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "encoding problem: nope with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 14,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-utf-8-sig.py",
+   "bytes": 32,
+   "sha256": "a6c6af44998bffd910c45a0b1b628ead4229118a628a20b5c93114d79acc4d65",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-utf-8.py",
+   "bytes": 28,
+   "sha256": "467d441fa76e64cb71230b13fce00572c1f4fc0753729396d85b3f8010555f0a",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "mark-and-cookie-utf8.py",
+   "bytes": 24,
+   "sha256": "55dbb2d91f1f0b785230acd69dbf0e6256df3d1b0bf1acab850a61b4fbed08f2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "encoding problem: utf8 with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "encoding problem: utf8 with BOM",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "encoding problem: utf8 with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 14,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "encoding problem: utf8 with BOM",
+     "lineno": 1,
+     "offset": 0,
+     "end_lineno": 1,
+     "end_offset": 14,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "mark-then-syntax-error.py",
+   "bytes": 13,
+   "sha256": "13435f4795cfdbd5093e98904cfe606cef349c12fc545255f7c952fe5103ae65",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: truncated \\xXX escape",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 10
+    }
+   }
+  },
+  {
+   "file": "mark-twice.py",
+   "bytes": 12,
+   "sha256": "5fbc1737477df9ab2c235c77cda64696b50d5a8a241f18826965f7b62503ed22",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    }
+   }
+  },
+  {
+   "file": "mark.py",
+   "bytes": 12,
+   "sha256": "d58c414f6ece0899443298b0527c064f50697b42c373d688a61efa9dafe1c287",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "nul-after-a-syntax-error.py",
+   "bytes": 9,
+   "sha256": "ee75f3c2f7fa90fdf4cfd83a412beecbdddcaa096fbc5b3c27a83b570e3f9c04",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-at-the-end.py",
+   "bytes": 7,
+   "sha256": "c1a3b94ec19178d1f593483ffd89ea10e8680eda58c911cdcab32049d1e7b7bf",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-in-a-comment.py",
+   "bytes": 13,
+   "sha256": "67d31fc31094d553ed21c3122350e2674ffd56de705b9c6fbc554ded72e22d0a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-in-a-string.py",
+   "bytes": 10,
+   "sha256": "74c5ac7e03d2c62a5c486db3cdc6e7d3b20a420e45050c47876be39dd2cc415a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-in-code.py",
+   "bytes": 13,
+   "sha256": "43d731fae873cd5d216633fbe14bfd3ff6c0aaca9db9de4bdcd54593793f095b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-over-latin-1.py",
+   "bytes": 9,
+   "sha256": "31d4396460ebf5e64b55012089447f3b2fbdb2ee4a3ceb078b0cd61442ceb0ea",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null
+    }
+   }
+  },
+  {
+   "file": "nul-under-an-unknown-cookie.py",
+   "bytes": 16,
+   "sha256": "98255b8879eec34d9dfa9e8cf950c36e19e46bfcddb6c2b51fa204c6d67515e7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "source code string cannot contain null bytes",
+     "lineno": null,
+     "offset": null,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-after-code.py",
+   "bytes": 22,
+   "sha256": "42753fb5575d62ca17be24b172f5d0b9018e670cfb4c2868a75371ec4c31fe4e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-blank-before-the-colon.py",
+   "bytes": 22,
+   "sha256": "f431d9d8097cec679f4e4758cfb55b0c9aa95dbed220a3f232809615af138051",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-blanks.py",
+   "bytes": 23,
+   "sha256": "3f7daa5b31270e3de092be46260d16e8de880194cec3212f47578b08f21bf146",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-carriage-returns.py",
+   "bytes": 25,
+   "sha256": "97be43778fad3b9ec468a100d325df48ecd93d5fb48c42fa9e0af48cf4b9e753",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-equals.py",
+   "bytes": 20,
+   "sha256": "59ea56a0d5337d8d134268b862248d80e75d8b035531bae92f755cac7ea5b856",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-first-of-two.py",
+   "bytes": 37,
+   "sha256": "29f4492a01404535e6d36b5ff5f06306f6c50f31eaeb9c5108baa6c20db869dc",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.13": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.14": {
+     "valid": true,
+     "codec": "utf-8"
+    },
+    "3.15": {
+     "valid": true,
+     "codec": "utf-8"
+    }
+   }
+  },
+  {
+   "file": "place-indented.py",
+   "bytes": 24,
+   "sha256": "15a7aefca1ab9df0ba75799f81bb756252d2da0869d2f4227acd3226301b051d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-line-2-after-a-backslash.py",
+   "bytes": 23,
+   "sha256": "1b4074838d3f0c91e63d4394a38226d075aced6e75c1787bdc0dd7d9a9176c31",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-line-2-after-a-blank-line.py",
+   "bytes": 24,
+   "sha256": "9e82560b635030222661c3faa8721d9347257723cc791908905b55fe8c1717a1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-line-2-after-code.py",
+   "bytes": 21,
+   "sha256": "e655262f4d616e5d0982fd00e396c2068e97a79d9dfd8e97fbd950f847636fee",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-line-2-crlf.py",
+   "bytes": 28,
+   "sha256": "3fe700877ff896dbaf0e7c6612488b708d14d4ec10a1009d551a7ce107e41e05",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-line-2-of-a-docstring.py",
+   "bytes": 23,
+   "sha256": "1990deb29012f28da386f98d3d96b16bfc28645da958644f3a92a50b09fda439",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-line-2.py",
+   "bytes": 43,
+   "sha256": "e534a604d0458ae8c04a40f1e13e556b7e6bc3d6c8f1c69b9471fa5387c9ebab",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-line-3-carriage-returns.py",
+   "bytes": 29,
+   "sha256": "8b9f722a80430f77817b36ed69fbe44a834bd11d7cfa52a458973237baf3586e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-line-3.py",
+   "bytes": 23,
+   "sha256": "06e69854dcf16b61c6330e9f697c6ab46d40e249b3e0e76fc2a56d8c9aac00b5",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-name-cut-at-a-byte.py",
+   "bytes": 22,
+   "sha256": "4f2d508bf12fd83d3e90b3a760a647f5d19f9a9eb5c0aef16a09aa2ad18b2d47",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-no-line-break.py",
+   "bytes": 14,
+   "sha256": "e80b63bb7cc5620595a98d718a21cb7c73a0cf8cfacd877a3e4012857b93dd83",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-no-name-then-one.py",
+   "bytes": 31,
+   "sha256": "84a4d8fef483d1dd9e1a6225b6b1999a37f69bfdf3de5b62861009349638f36f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-no-name.py",
+   "bytes": 17,
+   "sha256": "6a126aaecae4222980489634215ac422ceaf3b5f3a62cf8b420f739ef63285d0",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "place-second-coding.py",
+   "bytes": 28,
+   "sha256": "517bd0f4002dd0c99d5a8501c730ff0bc75567c9f20e62e1585a26613d267917",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "place-vim.py",
+   "bytes": 37,
+   "sha256": "95e23e2657b8da02b72fcef491fc0db7f1e51b6a94a72728e83a81e957bfb4e4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unknown encoding: nope",
+     "lineno": 0,
+     "offset": -1,
+     "end_lineno": null,
+     "end_offset": null,
+     "codec": "nope"
+    }
+   }
+  },
+  {
+   "file": "surrogate.py",
+   "bytes": 10,
+   "sha256": "d7799e03f6b62cb6f5019366b8f275342577b5f0c869155ae568c463ceb0670b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xed' on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Non-UTF-8 code starting with '\\xed' on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "utf-8.py",
+   "bytes": 9,
+   "sha256": "6adba16ec19dafb3ee2d790e616c3f2fea86e1e26ecc8310900ea912e4c798e7",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  }
+ ]
+}

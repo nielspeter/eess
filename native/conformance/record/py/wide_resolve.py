@@ -269,7 +269,7 @@ KNOWN = {
     "executing oracle: a parent raises Exception": RAISES,
     "executing oracle: os.path, which os puts in sys.modules":
         "the module a standard-library parent puts in sys.modules, the standard library's by its name (decision 1)",
-    "not UTF-8 (task 8)": "an encoding other than UTF-8, declined until task 8 reads it",
+    wide.DECLINED: wide.KNOWN[wide.DECLINED],
 }
 for _kind in list(KNOWN):
     if _kind.startswith("executing oracle: a parent raises"):
@@ -339,14 +339,6 @@ def native(requests: list[dict], kept: bool = False) -> list[dict]:
             sys.exit(f"eess-py did not judge a request: {line[:2000]}")
         answers.append(as_the_report_writes(json.loads(answer["stdout"]), request["cwd"]))
     return answers
-
-
-def utf8(file: str) -> bool:
-    try:
-        pathlib.Path(file).read_bytes().decode("utf-8")
-        return True
-    except UnicodeDecodeError:
-        return False
 
 
 # GeoDjango's error without its system libraries, by the first line of its message.
@@ -443,7 +435,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
                 if isinstance(want, dict) or "imports" not in got:
                     counts["files not parsed by both"] += isinstance(want, dict) and "imports" not in got
                     if isinstance(want, dict) != ("imports" not in got):
-                        kinds["not UTF-8 (task 8)" if got.get("declined") == "not-utf-8" and not utf8(file) else "parsed by one only"].append((file, f"CPython {want if isinstance(want, dict) else 'parsed'}, eess-py {dict((k, v) for k, v in got.items() if k != 'file')}"))
+                        kinds[wide.DECLINED if got.get("declined") in ("encoding", "not-utf-8") else "parsed by one only"].append((file, f"CPython {want if isinstance(want, dict) else 'parsed'}, eess-py {dict((k, v) for k, v in got.items() if k != 'file')}"))
                     continue
                 counts["files"] += 1
                 counts["files no root names (a part of the path is not a name)"] += got["module"] is None

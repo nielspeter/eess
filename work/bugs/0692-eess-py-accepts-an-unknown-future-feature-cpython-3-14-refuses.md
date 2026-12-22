@@ -34,6 +34,9 @@ In task 7: a module's leading future imports (after an optional docstring) check
 features of the version that reads it, with CPython's message and place, recorded as parse cases on
 3.12, 3.13 and 3.14.
 
+The design is [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md)'s: Ruff's own checker, already vendored, over
+eess-py's scopes.
+
 ## Verification
 
 - [ ] Parse cases for an unknown feature, `braces`, and a future import after another statement, on
