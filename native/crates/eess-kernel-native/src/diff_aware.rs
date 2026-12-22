@@ -137,6 +137,13 @@ impl Located {
         }
         git
     }
+
+    /// What that command printed and how it ended, or why it could not start.
+    fn ran(&self, cwd: &str, args: &[&str]) -> Result<std::process::Output, String> {
+        self.git(cwd, args)
+            .output()
+            .map_err(|error| could_not_start(&error))
+    }
 }
 
 /// [`diff_aware`], git told where the repository is as `located` says.
@@ -146,22 +153,14 @@ pub fn diff_aware_located(
     located: &Located,
 ) -> DiffFilter {
     let range = format!("{base_branch}...HEAD");
-    let ran = located
-        .git(
-            &session.cwd,
-            &["-c", "diff.relative=false", "diff", "--name-only", &range],
-        )
-        .output();
-    let ran = match ran {
-        Err(error) => Err(could_not_start(&error)),
-        Ok(output) if !output.status.success() => {
-            Err(format!("Command failed: git diff --name-only {range}"))
-        }
-        Ok(output) => Ok(output),
-    };
-    let ran = match ran {
-        Ok(output) => output,
+    let args = ["-c", "diff.relative=false", "diff", "--name-only", &range];
+    let ran = match located.ran(&session.cwd, &args) {
         Err(failure) => return could_not_say(session, base_branch, &failure),
+        Ok(output) if !output.status.success() => {
+            let failure = format!("Command failed: git diff --name-only {range}");
+            return could_not_say(session, base_branch, &failure);
+        }
+        Ok(output) => output,
     };
     let output = String::from_utf8_lossy(&ran.stdout).into_owned();
     let output = crate::js::trim(&output);
@@ -237,10 +236,7 @@ fn way_up(cwd: &str, located: &Located) -> Result<(String, String), String> {
         "--is-inside-work-tree",
         "--show-cdup",
     ];
-    let ran = located
-        .git(cwd, &args)
-        .output()
-        .map_err(|error| could_not_start(&error))?;
+    let ran = located.ran(cwd, &args)?;
     if !ran.status.success() {
         return Err(format!("Command failed: git {}", args.join(" ")));
     }
@@ -494,6 +490,24 @@ mod tests {
         assert_eq!(changed_from(&sm.join("packages/app")), (json!([b]), vec![]));
 
         for dir in [&outer, &tree, &top] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    /// `GIT_DIR` of another repository, with no `GIT_WORK_TREE`: what changed there says nothing of the working directory, so the
+    /// filter filters nothing and says why.
+    #[test]
+    fn a_git_dir_of_another_repository_filters_nothing_and_says_why() {
+        let (top, other) = (a_workspace("own"), a_workspace("other"));
+        let located = Located {
+            git_dir: Some(other.join(".git").into()),
+            work_tree: None,
+        };
+        assert_refused(
+            changed_located(&top.join("packages/app"), &located),
+            "the repository found from it is not GIT_DIR's",
+        );
+        for dir in [&top, &other] {
             std::fs::remove_dir_all(dir).unwrap();
         }
     }
