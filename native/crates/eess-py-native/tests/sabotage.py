@@ -1,14 +1,14 @@
-"""The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
+"""The sabotage matrix of eess-py's reading, scopes, names, resolution and rules (plan 0686, tasks 6, 8, 17 to 19,
 24 to 27, 30 to 41 and 93; spikes 0693, 0695 and 0759).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs`, `src/waivers.rs`, `src/targets.rs` or `src/disk.rs`, or of the kernel's walk, rule reader, terminal,
+`src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
 filters, exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
-replacement, and the crate's unit tests, its facts, resolution and rule cases
-(`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
+replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
+(`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments` and `derived` tests must go red under it: a row that
@@ -76,6 +76,10 @@ COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
 DISK = f"{CRATE}/src/disk.rs"
 WAIVERS = f"{CRATE}/src/waivers.rs"
+CHARACTERS = f"{CRATE}/src/characters.rs"
+ESCAPES = f"{CRATE}/src/escapes.rs"
+TEXT = f"{CRATE}/src/text.rs"
+LIB = f"{CRATE}/src/lib.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
@@ -1044,6 +1048,58 @@ ROWS = [
     ("read once: what a module may give itself is not read with its facts", FACTS, "    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);\n", ""),
     ("read once: a name that begins as one a module gives itself names by is that one", DEFINED, "rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", "rest.is_some()"),
     ("read once: the project's own files are parsed again for what an import reaches", PROJECT, "        reading.facts(&absolute, version, || match &read {", "        Reading::new().facts(&absolute, version, || match &read {"),
+    # The character names of each version's Unicode, and the escapes a string may hold (task 6).
+    ("characters: a name newer than the version's Unicode read", CHARACTERS, "newer.max().is_none_or(|since| since <= version)", "newer.max().is_none_or(|_| true)"),
+    ("characters: a new alias of an old character read by an older version", CHARACTERS, ".find(|&&(alias, _)| alias == name_in_capitals)", ".find(|&&(alias, _)| alias.is_empty())"),
+    ("characters: a made name in small letters read by 3.12", CHARACTERS, "            name == name_in_capitals\n", "            true\n"),
+    ("characters: a made name in small letters refused after 3.12", CHARACTERS, "let as_written = if version == PyVersion::Py312 {", "let as_written = if version >= PyVersion::Py312 {"),
+    ("characters: a code point's leading zero read after 3.12", CHARACTERS, "            !rest.starts_with('0')\n", "            true\n"),
+    ("escapes: a name asked of the newest Unicode", ESCAPES, "characters::reads(name, version)", "characters::reads(name, PyVersion::Py315)"),
+    ("escapes: a raw string's format spec left to 3.13's reading by 3.12", ESCAPES, 'b"NxuU"', 'b"N"'),
+    ("escapes: a raw string's format spec decoded after 3.12", ESCAPES, "            if !raw || version == PyVersion::Py312 =>", "            if true =>"),
+    ("escapes: a raw f-string's own text decoded", ESCAPES, "Some(bad)) if !is_raw(*token) => {", "Some(bad)) => {"),
+    ("escapes: a raw string decoded", ESCAPES, "TokenKind::String if !raw => {", "TokenKind::String => {"),
+    ("escapes: a string found by the end of Ruff's error", ESCAPES, "error.location.start().to_usize().checked_sub(1)", "error.location.start().to_usize().checked_sub(0)"),
+    ("escapes: a format spec's text reported as the string's own", ESCAPES, "message: bad.why.clone().into(),", "message: bad.refused(token.start()).message,"),
+    ("escapes: the last of a string's texts reported", ESCAPES, "first.get_or_insert(bad);", "*first = Some(bad);"),
+    ("escapes: a field never closed", ESCAPES, "open.pop_if(|open| matches!(open, Open::Brace));", ""),
+    ("escapes: a string in a field closes the one around it", ESCAPES, "Open::String(None) => break,", "Open::String(None) => {}"),
+    ("escapes: a doubled brace counted as two", ESCAPES, "chars.next_if(|(_, next)| *next == c)", "chars.next_if(|_| false)"),
+    ("escapes: a brace after a backslash no brace", ESCAPES, "'\\\\' if !matches!(chars.peek(), Some((_, '{' | '}'))) => {", "'\\\\' => {"),
+    ("escapes: a text not cut after a name", ESCAPES, "if named && let Some((close, _))", "if false && let Some((close, _))"),
+    ("escapes: a character outside ASCII counted as one", ESCAPES, 'buffer.push_str(&format!("{:08x}", u32::from(c)));', ""),
+    ("escapes: a backslash before one written as it is", ESCAPES, 'None => buffer.push_str("u005c"),', "None => {}"),
+    ("escapes: a line break of two characters counted as two", ESCAPES, "chars.next_if_eq(&'\\n');", ""),
+    ("escapes: a code point past Unicode's last read", ESCAPES, "if code > u32::from(char::MAX) {", "if false {"),
+    ("escapes: a bytes literal's words those of a string", ESCAPES, 'kind: "value error",', 'kind: "unicode error",'),
+    ("escapes: Ruff's error of an escape answered at its own place", LIB, "escape.is_none() || !escapes::is_escape(error)", "true"),
+    ("escapes: Ruff's error of an escape not found dropped", LIB, "escape.is_none() || !escapes::is_escape(error)", "!escapes::is_escape(error)"),
+    ("escapes: a string's escape hides an earlier error", LIB, ".min_by_key(|refused| refused.offset)\n        .filter(", ".min_by_key(|refused| std::cmp::Reverse(refused.offset))\n        .filter("),
+    # What a source's bytes are in (task 8, decision 3).
+    ("text: a NUL byte read", TEXT, "if memchr::memchr(0, bytes).is_some() {", "if false {"),
+    ("text: a byte-order mark kept in the text", TEXT, "Some(rest) => (true, rest),", "Some(_) => (true, bytes),"),
+    ("text: a second byte-order mark taken off too", TEXT, "if text.starts_with('\\u{feff}') {", "if false {"),
+    ("text: a cookie that contradicts the byte-order mark obeyed", TEXT, 'if marked && normal != "utf-8" {', "if false {"),
+    ("text: a cookie of another codec read as ASCII's", TEXT, 'if !finds(&["ascii"], &ASCII, name, version) {', "if false {"),
+    ("text: an ASCII cookie declined as another codec", TEXT, 'if !finds(&["ascii"], &ASCII, name, version) {', "if true {"),
+    ("text: an ASCII cookie over any body read", TEXT, "if let Some(message) = not_ascii(bytes) {", "if let Some(message) = not_ascii(bytes).filter(|_| false) {"),
+    ("text: a line break of two bytes counted as two", TEXT, 'find_iter(before, b"\\r\\n")', 'find_iter(before, b"\\0")'),
+    ("text: a cookie on the second line after code", TEXT, 'if !first.is_empty() && !first.starts_with(b"#") {', "if false {"),
+    ("text: no cookie on the second line", TEXT, "    named(first_line(rest).0)\n", "    None\n"),
+    ("text: no cookie on the second line after a blank one", TEXT, "if !first.is_empty() && !first.starts_with", "if !first.starts_with"),
+    ("text: a line ended by a line feed alone", TEXT, "matches!(byte, b'\\n' | b'\\r')", "matches!(byte, b'\\n')"),
+    ("text: a form feed no blank", TEXT, "b' ' | b'\\t' | b'\\x0c'", "b' ' | b'\\t'"),
+    ("text: no cookie after an equals sign", TEXT, '.or_else(|| after.strip_prefix(b"="))?', '?'),
+    ("text: a cookie's blanks part of its name", TEXT, "let name = after.get(blanks.count()..)?;", "let name = after.get(blanks.count().min(0)..)?;"),
+    ("text: a cookie with no name", TEXT, "            .filter(|name| !name.is_empty())\n    })", "    })"),
+    ("text: a cookie in code", TEXT, '    comment.strip_prefix(b"#")?;\n', ""),
+    ("text: `utf-88` read as UTF-8", TEXT, "rest.is_empty() || rest.starts_with('-')", "true"),
+    ("text: what follows UTF-8's name after a dash not read off", TEXT, "rest.is_empty() || rest.starts_with('-')", "rest.is_empty()"),
+    ("text: Latin-1 named as it is written", TEXT, '["latin-1", "iso-8859-1", "iso-latin-1"].into_iter().any(is)', "false"),
+    ("text: an alias read by a version before it", TEXT, "alias == name && since <= version", "alias == name"),
+    ("text: an alias with a dot not found", TEXT, """ || known(&spelled.replace('.', "_"))""", ""),
+    ("text: a codec's own name found with a dot in it", TEXT, "modules.contains(&spelled.as_str())", """modules.contains(&spelled.replace('.', "_").as_str())"""),
+    ("text: two dashes in a codec's name not read as one", TEXT, ".filter(|part| !part.is_empty())", ".filter(|_| true)"),
 ]
 
 
@@ -1052,8 +1108,8 @@ def copy_tree(into: pathlib.Path) -> None:
     # than the last run's sabotaged build in the target folder, and Cargo would take that build.
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
-    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve",
-                 "conformance/cases/py-rules"):
+    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-names",
+                 "conformance/cases/py-parse", "conformance/cases/py-resolve", "conformance/cases/py-rules"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
     # The one recorded file the kernel's unit tests build in (`report.rs`).
@@ -1070,8 +1126,8 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     either is."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     crate = subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
-         "--test", "resolve_limits", "--test", "rule_cases", "--test", "reads_once"],
+        ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "reads_once"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
     if crate.returncode != 0:
@@ -1098,7 +1154,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 909
+FLOOR = 959
 
 
 def self_check() -> list[str]:

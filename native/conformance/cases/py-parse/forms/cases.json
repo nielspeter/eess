@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-parse/1",
- "oracle": "ast.parse(source bytes, path), each file in its own process",
+ "oracle": "ast.parse(source bytes, path), then compile() of what it parses, each file in its own process",
  "recorder": "native/conformance/record/py/parse.py",
  "pythons": {
   "3.12": "3.12.15",

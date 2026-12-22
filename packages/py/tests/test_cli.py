@@ -154,6 +154,20 @@ def pytest_run(folder: pathlib.Path, test: str) -> subprocess.CompletedProcess[s
                           cwd=folder, capture_output=True, text=True)
 
 
+def test_a_misspelt_step_or_name_is_told_of_with_pythons_own_suggestion(app: pathlib.Path) -> None:
+    # Python adds it as it prints an error, and not to the error's own words.
+    for body, says in (
+        ("RULES = [modules(p).should().not_imports(stdlib())]\n", "has no attribute 'not_imports'. Did you mean: 'not_import'? (at "),
+        ("RULES = [module(p).should().not_import(stdlib())]\n", "NameError: name 'module' is not defined. Did you mean: 'modules'? (at "),
+        ("from eess_py import rule_of\nRULES = []\n", "cannot import name 'rule_of' from 'eess_py'"),
+        ("raise AttributeError('said: with a colon')\n", "AttributeError: said: with a colon (at "),
+        ("raise LookupError('no such table')\n", "LookupError: no such table (at "),
+    ):
+        ran = eess(app, "check", rules(app, body))
+        said = ran.stdout + ran.stderr
+        assert ran.returncode == 1 and says in said and "Traceback" not in said, (body, said)
+
+
 def test_no_way_of_collecting_rules_passes_when_it_collected_none(app: pathlib.Path) -> None:
     # The enforcement review's B2: pytest passes a parametrize over an empty list (one skipped test, exit 0).
     rules(app, "RULES = []\n")

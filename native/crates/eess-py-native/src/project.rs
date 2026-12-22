@@ -16,7 +16,7 @@ use crate::disk::Reading;
 use crate::facts::Facts;
 use crate::plan::PROJECT_OPTIONS;
 use crate::resolve::Root;
-use crate::{Parse, PyVersion};
+use crate::{Declined, Parse, PyVersion};
 
 /// `project({ root, scriptDirs, ignore })` as the caller wrote it, each key absent when not given.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -104,8 +104,8 @@ pub enum Read {
         message: String,
         line: usize,
     },
-    /// Declined by this code: `not-utf-8`, `not-read`, or the parser's (`nested-too-deeply`, …).
-    Declined(String),
+    /// Declined, for this reason.
+    Declined(Declined),
 }
 
 impl Read {
@@ -114,19 +114,7 @@ impl Read {
         match self {
             Read::Facts(_) => None,
             Read::Syntax { message, .. } => Some(format!("a syntax error ({message})")),
-            Read::Declined(code) => Some(
-                match code.as_str() {
-                    "not-utf-8" => {
-                        "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"
-                    }
-                    "nested-too-deeply" => {
-                        "nested too deeply (simplify the nesting, or leave the file out of the project's files)"
-                    }
-                    "not-read" => "it cannot be read",
-                    other => other,
-                }
-                .to_owned(),
-            ),
+            Read::Declined(reason) => Some(reason.message()),
         }
     }
 
@@ -872,23 +860,24 @@ pub fn load(
 /// One file read as Python `version` reads it.
 pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> Read {
     let Some(bytes) = reading.bytes(path) else {
-        return Read::Declined("not-read".to_owned());
+        return Read::Declined(Declined::NotRead);
     };
-    let bytes = bytes.to_vec();
-    // Other encodings are task 8's: until then, declined by name (decision 3).
-    let Ok(source) = String::from_utf8(bytes) else {
-        return Read::Declined("not-utf-8".to_owned());
+    let source = crate::text(&bytes, version);
+    let facts = match &source {
+        Ok(source) => crate::facts(source, version),
+        Err(answer) => Err(answer.clone()),
     };
-    match crate::facts(&source, version) {
+    match facts {
         Ok(facts) => Read::Facts(std::sync::Arc::new(facts)),
         Err(Parse::SyntaxError { message, offset }) => Read::Syntax {
             message,
-            line: LineIndex::from_source_text(&source)
+            // A source with no text is refused as a whole, at its start.
+            line: LineIndex::from_source_text(source.unwrap_or_default())
                 .line_index(TextSize::from(offset))
                 .get(),
         },
-        Err(Parse::Declined { reason }) => Read::Declined(reason.code().to_owned()),
-        Err(Parse::Module { .. }) => Read::Declined("not-read".to_owned()),
+        Err(Parse::Declined { reason }) => Read::Declined(reason),
+        Err(Parse::Module { .. }) => Read::Declined(Declined::NotRead),
     }
 }
 
