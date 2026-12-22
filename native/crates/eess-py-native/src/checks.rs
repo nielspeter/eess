@@ -107,11 +107,10 @@ fn keep_the_first(first: &mut Option<Refused>, refused: Option<Refused>) {
         .min_by_key(|refused| refused.offset);
 }
 
-/// Whether a token of `kind` goes on with the expression before it and starts none itself, as `*`,
-/// `+`, `-` and `not` may.
+/// Whether a token of `kind` goes on with the expression before it. One that may start an expression
+/// too, as `*`, `+` and `-`, is in the `yield`'s own value and never after it.
 fn continues_an_expression(kind: TokenKind) -> bool {
     match kind {
-        TokenKind::Star | TokenKind::Plus | TokenKind::Minus => false,
         TokenKind::Comma
         | TokenKind::If
         | TokenKind::For
