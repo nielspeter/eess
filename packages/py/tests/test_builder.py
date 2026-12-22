@@ -48,34 +48,50 @@ def snake(name: str) -> str:
 # ---- the description is the engine's step list ----------------------------------------------------------------------
 
 
+def args_of(params: list[dict[str, Any]]) -> Any:
+    """A step's parameters in `steps.json`'s words for the arguments it takes."""
+    if not params:
+        return "none"
+    *first, param = params
+    kind = param["type"]
+    # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).
+    assert [p["type"] for p in first] == ([kind] if param.get("rest") else []) and "rest" not in str(first), params
+    if "options" in kind:
+        assert (param["by"], param["optional"]) == ("keyword", True) and all(o["optional"] for o in kind["options"]), param
+        subjects = [{"subjects": o["subjects"]} if "subjects" in o else {} for o in kind["options"]]
+        return {"options": [{"name": o["name"], "takes": takes_of(o["type"]), **s} for o, s in zip(kind["options"], subjects)]}
+    if "names" in kind or "made" in kind:
+        assert param["rest"] is True, param
+        return {"names": kind["names"]} if "names" in kind else {"madeValues": kind["made"]}
+    return takes_of(kind)
+
+
+def takes_of(kind: dict[str, Any]) -> Any:
+    return kind["is"] if set(kind) == {"is"} else kind
+
+
 def test_the_description_is_plan_rs_step_list() -> None:
     # `steps.json` is `plan.rs`'s `STEPS` as data, held equal by the crate's own test; this holds the description to it.
     described: dict[str, dict[str, Any]] = {}
+    shared, _ = kernel_steps()
     for cls in API["classes"]:
         for method in cls["methods"]:
-            if "kind" not in method:
+            if method["name"] in shared:
                 continue
-            seen = described.setdefault(method["name"], {"kind": method["kind"], "args": method["args"], "subjects": []})
-            assert (seen["kind"], canonical(seen["args"])) == (method["kind"], canonical(method["args"])), method["name"]
+            args = args_of(method["params"])
+            seen = described.setdefault(method["name"], {"kind": method["kind"], "args": args, "subjects": []})
+            assert (seen["kind"], canonical(seen["args"])) == (method["kind"], canonical(args)), method["name"]
             if cls["subject"] not in seen["subjects"]:
                 seen["subjects"].append(cls["subject"])
     engine = {s["name"]: {"kind": s["kind"], "args": s["args"], "subjects": sorted(s["subjects"])} for s in STEPS["steps"]}
     assert {k: {**v, "subjects": sorted(v["subjects"])} for k, v in described.items()} == engine
-    assert API["subjects"] == STEPS["subjects"]
-    takes = {"globs": "glob", "moduleNames": "moduleName"}
-    values = [{"name": r["name"], "args": takes_of(r, takes)} for r in API["recorded"]]
+    assert API["subjects"] == STEPS["subjects"] == [f["name"] for f in API["functions"] if f["role"] == "entry"]
+    takes = {"glob": "globs", "moduleName": "moduleNames", "none": "none"}
+    made = [f for f in API["functions"] if f["returns"] == {"runtime": "Made"}]
+    values = [{"name": f["name"], "args": takes[args_of(f["params"])]} for f in made]
     assert values == STEPS["values"]
-    (entry,) = [e for e in API["entries"] if e["name"] == "project"]
+    (entry,) = [f for f in API["functions"] if f["name"] == "project"]
     assert [p["name"] for p in entry["params"] if p.get("inPlan", True)] == [o["name"] for o in STEPS["project"]["args"]["options"]]
-
-
-def takes_of(recorded: dict[str, Any], takes: dict[str, str]) -> str:
-    if not recorded["params"]:
-        return "none"
-    # One and then the rest of them: at least one, as the engine reads each (`plan.rs`; plan 0686, task 60).
-    first, rest = recorded["params"]
-    assert first["type"] == rest["type"] and rest["rest"] is True and "rest" not in first
-    return next(k for k, v in takes.items() if v == first["type"])
 
 
 def test_every_step_has_its_method_on_each_subject_it_applies_to() -> None:
@@ -260,13 +276,15 @@ def kernel_steps() -> tuple[set[str], set[str]]:
 def test_the_steps_every_builder_shares_are_the_kernels() -> None:
     steps, keys = kernel_steps()
     assert steps == {"that", "and", "andShould", "should", "because", "rule", "excluding", "expectEmpty", "expectNonEmpty", "expectAllExcluded"}
-    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if "kind" not in m}
+    own = {s["name"] for s in STEPS["steps"]}
+    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if m["name"] not in own}
     assert set(shared) == steps, "a step of the description's own that the kernel does not read, or one it does not offer"
-    arity = {name: [(p.get("rest", False), p.get("keyword", False)) for p in m.get("params", [])] for name, m in shared.items()}
-    assert arity["because"] == [(False, False)] and arity["excluding"] == [(True, False)]
+    arity = {name: [(p.get("rest", False), p.get("by")) for p in m["params"]] for name, m in shared.items()}
+    assert arity["because"] == [(False, None)] and arity["excluding"] == [(True, None)]
     assert all(arity[n] == [] for n in ("that", "and", "andShould", "should", "expectEmpty", "expectNonEmpty", "expectAllExcluded"))
     (rule,) = [m for c in API["classes"] for m in c["methods"] if m["name"] == "rule"]
-    assert {p["name"] for p in rule["params"]} == keys and all(p.get("keyword") for p in rule["params"])
+    (options,) = rule["params"]
+    assert options["by"] == "keyword" and {o["name"] for o in options["type"]["options"]} == keys
 
 
 # ---- rules 1 to 9 of the plan's "Done" ----------------------------------------------------------------------------

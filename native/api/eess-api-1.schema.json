@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eess-api/1",
+  "title": "eess-api/1: a dialect's rule-writing API, described once for every host language",
+  "description": "ADR-027 clauses 2 and 3 (plan 0686, task 75). One description per dialect, `native/api/<dialect>.json`: the kernel's and the five TypeScript dialects' are extracted from their TypeScript builders by TypeScript's checker (`scripts/api/extract.mjs`) and gated against them (`npm run check:api`); eess-py's, which has no TypeScript builder, is its own source. Each host's emitter writes its builders from it (`scripts/api/emit-python.mjs`). A description says what a host needs to write a rule whose plan (`eess-plan/1`) is the one TypeScript's builder would write: the step classes and their methods, the functions a rule starts from or passes as values, each callable's parameters and what it returns, the role of each callable in a rule, and, where the source says it, the kind of each step in the rule's sentence. A type is an object of named views, each optional: TypeScript's text (`ts`) as the checker prints it, and the words of eess's type vocabulary beside it; tasks 77 and 78 add vocabulary as further keys, which is not a new version. A change to what a key means, or a key removed, is a new version of this file.",
+  "$comment": "Read by native/crates/eess-seam/tests/seam/api_schema.rs with the seam's own validator (tests/seam/support/schema.rs), which refuses any keyword it does not read: every description under native/api validates as `description`.",
+  "$defs": {
+    "description": {
+      "description": "One dialect's description.",
+      "type": "object",
+      "required": ["format", "dialect", "package", "source", "classes", "functions", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "const": "eess-api/1" },
+        "dialect": {
+          "description": "The dialect this describes: `kernel` is `@nielspeter/eess`'s chain, which every dialect's builders stand on.",
+          "enum": [
+            "kernel",
+            "eess-ts",
+            "eess-md",
+            "eess-gherkin",
+            "eess-mermaid",
+            "eess-crossvalidate",
+            "eess-py"
+          ]
+        },
+        "package": { "description": "The npm package (or eess-py's Python distribution) whose API this is.", "type": "string" },
+        "source": {
+          "description": "How this description is made: extracted (and by what), or authored here and what it is held to.",
+          "type": "string"
+        },
+        "subjects": {
+          "description": "The subjects of the dialect's steps, as its engine names them (eess-py's `steps.json`), where a class's `subject` names one.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "classes": { "type": "array", "items": { "$ref": "#/$defs/class" } },
+        "functions": {
+          "description": "The functions a package's entry points export that a rule is written with, each with its role.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/function" }
+        },
+        "reExports": {
+          "description": "The functions of another description's that this package's entry points export too (eess-md's `not`, the kernel's), so that one package is all a rule file imports: a host's module for this dialect exports them from that description's.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "dialect"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "dialect": { "type": "string" } }
+          }
+        },
+        "unrecorded": {
+          "description": "The values an entry point exports that no plan holds, by name (a message's text, a parser a caller runs): no emitter writes one; a host that needs one writes it in its runtime. Listed so that a function the extractor cannot see as recorded is seen in the diff.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "options": {
+          "description": "The named option shapes a parameter takes (`{ ts, options: <name> }`).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/shape" }
+        }
+      }
+    },
+    "class": {
+      "description": "A step class: each call of one of its methods is a step of the rule's plan (the recorder's `nativeSteps(Class)`, or a class of eess-py's description).",
+      "type": "object",
+      "required": ["name", "methods"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "file": { "description": "Where the class is declared, from the repository's root (extracted descriptions).", "type": "string" },
+        "subject": { "description": "The subject (one of `subjects`) whose steps this class offers.", "type": "string" },
+        "runtime": {
+          "description": "A class of the host's runtime this class stands on, by its role there, whose methods are the runtime's and not described (eess-py's `Terminals`: `check()`, `warn()`, `violations()`).",
+          "type": "string"
+        },
+        "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
+        "extends": { "type": "array", "items": { "$ref": "#/$defs/classRef" } },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/method" } },
+        "hiddenMethods": {
+          "description": "How many of its methods are private, protected or static, and so not described.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "classRef": {
+      "description": "A class by its description and name: `dialect` left out is this description's own; a class no description holds is named with `described: false`.",
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "dialect": { "type": "string" },
+        "name": { "type": "string" },
+        "typeArgs": { "type": "array", "items": { "$ref": "#/$defs/type" } },
+        "described": { "const": false }
+      }
+    },
+    "typeParam": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "constraint": { "$ref": "#/$defs/type" },
+        "default": { "$ref": "#/$defs/type" }
+      }
+    },
+    "method": {
+      "description": "A method of a step class. `step`: a step of the plan, which returns its builder (`self`) or the builder of what may follow; `terminal`: runs the rule (the recorder's `TERMINALS`: `check`, `warn`, `violations`, `severity`) and is no step; `query`: answers the caller and writes no step.",
+      "type": "object",
+      "required": ["name", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "role": { "enum": ["step", "terminal", "query"] },
+        "kind": { "$ref": "#/$defs/kind" },
+        "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "returns": { "$ref": "#/$defs/type" },
+        "overloads": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/signature" } }
+      },
+      "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }]
+    },
+    "kind": {
+      "description": "Where a step stands in the rule's sentence. The kernel's (its `read_rule_steps`, the steps every builder shares): `phase` (`that`, `and`, `should`, `andShould`, the words that move the sentence between what is selected and what it must meet), `metadata` (`because`, `rule`), `exclusion` (`excluding`), `declaration` (`expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). A dialect's own: `filter` (it selects), `condition` (what is selected must meet it), `dual` (a filter before `should()` and a condition after it, or either by what it is given, as `satisfy()`), `declaration`. eess-py's are its engine's step table's; a TypeScript builder's are what the step's body adds (`addPredicate`, `addCondition`, `dualUse`), and left out where the body says neither (a step whose engine alone knows it): plan 0686's task 87 joins those from the engine.",
+      "enum": ["phase", "metadata", "exclusion", "declaration", "filter", "condition", "dual"]
+    },
+    "function": {
+      "description": "A function an entry point exports. `entry`: starts a rule (it returns a step class's instance); `value`: what it makes is a value of a plan, written `{ name, from, args }` (a predicate, a condition, a matcher, a set of files); `preset`: a rule set the engine expands or judges whole; `judge`: judged by the engine at the call, its answer handed back (eess-crossvalidate's); `query`: recorded, yet what it returns is no object, so it is never in a plan (a report's text, a flag).",
+      "type": "object",
+      "required": ["name", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The name the entry point exports it under.", "type": "string" },
+        "doc": { "type": "string" },
+        "role": { "enum": ["entry", "value", "preset", "judge", "query"] },
+        "entryPoints": {
+          "description": "The package's entry points that export it, by export key (`.`, `./rules/metrics`): where an author imports it from. Two functions of one name are told apart by it (eess-crossvalidate's `defaultExtract`). Extracted descriptions.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "constant": { "description": "An exported value, not a function: written in a plan with no arguments (`named(…)`).", "const": true },
+        "file": { "type": "string" },
+        "plan": {
+          "description": "What the recorder writes into the plan for it: the step's `name` and `from`, as literals of the source (`nativeCalled('not', '@nielspeter/eess', …)`). Left out where the plan writes no `from` (a step class's constructor records the entry; eess-crossvalidate's functions are called by name).",
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "from": { "type": "string" }
+          }
+        },
+        "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "returns": { "$ref": "#/$defs/type" },
+        "overloads": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/signature" } },
+        "members": {
+          "description": "Where what it is, or returns, is an object of no step class: its methods, each starting a rule (eess-ts's `smells.duplicateBodies(p)`, `within(s).functions()`); each is the step after it in the plan.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/method" }
+        }
+      },
+      "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }]
+    },
+    "signature": {
+      "type": "object",
+      "required": ["params", "returns"],
+      "additionalProperties": false,
+      "properties": {
+        "doc": { "type": "string" },
+        "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "returns": { "$ref": "#/$defs/type" }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "As an author reads it: a TypeScript parameter's leading `_` is left out.", "type": "string" },
+        "type": { "$ref": "#/$defs/type" },
+        "optional": { "const": true },
+        "rest": { "const": true },
+        "default": { "description": "Its default, as the source writes it.", "type": "string" },
+        "by": {
+          "description": "How a host passes it, where the description fixes it: by position only, or by keyword only (eess-py's); an `options` parameter by keyword is its fields, each a keyword, given to the plan as one object: where it is `optional`, left out where none is given, and where it is not, at least one is given.",
+          "enum": ["position", "keyword"]
+        },
+        "inPlan": { "description": "`false`: the host reads it and the plan does not hold it (eess-py's `project(runs=…)`).", "const": false }
+      }
+    },
+    "type": {
+      "description": "A type, by named views; at least one. `ts`: TypeScript's text, as the checker prints it. `self`: the builder the method is called on. `class`: a described step class. `runtime`: a class of the host's runtime, by name (eess-py's `Project`, `Made`). `options`: an option shape, named (one of `options`) or written out. And eess's vocabulary: `is`, a word of it; `oneOf`, one of these texts; `names`, names a rule resolves (`definition`: what a module defines; `missing`: names meant to be missing); `made`, a value made by one of these functions.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ts": { "type": "string" },
+        "self": { "const": true },
+        "class": { "$ref": "#/$defs/classRef" },
+        "runtime": { "type": "string" },
+        "options": {
+          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "$ref": "#/$defs/field" } }]
+        },
+        "is": { "enum": ["text", "glob", "globs", "folder", "folders", "moduleName", "name", "flag"] },
+        "oneOf": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "names": { "enum": ["definition", "missing"] },
+        "made": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "anyOf": [
+        { "required": ["ts"] },
+        { "required": ["self"] },
+        { "required": ["class"] },
+        { "required": ["runtime"] },
+        { "required": ["options"] },
+        { "required": ["is"] },
+        { "required": ["oneOf"] },
+        { "required": ["names"] },
+        { "required": ["made"] }
+      ]
+    },
+    "shape": {
+      "description": "A named option shape: an object a parameter takes, field by field. A field whose key is a symbol (the brand a function of eess's puts on what it makes) is no option, and left out.",
+      "type": "object",
+      "required": ["name", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "file": { "type": "string" },
+        "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "type": { "$ref": "#/$defs/type" },
+        "optional": { "const": true },
+        "subjects": {
+          "description": "The subjects whose step reads this option, where not every subject's does (eess-py's).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

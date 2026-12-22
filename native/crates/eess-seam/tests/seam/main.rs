@@ -1,4 +1,4 @@
-//! The seam's integration tests: the plan schema (finding 4161), handles judging side by side
+//! The seam's integration tests: the plan schema (finding 4161), the API schema, handles judging side by side
 //! (finding 4175), and the host callbacks (eess-md's, eess-ts's views) driven from Rust. One test
 //! program, so the support module is all used.
 #![expect(
@@ -6,6 +6,7 @@
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
+mod api_schema;
 mod diagnose;
 mod disk_sets;
 mod elements;
