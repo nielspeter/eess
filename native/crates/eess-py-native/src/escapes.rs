@@ -9,8 +9,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use ruff_python_ast::StringFlags;
 use ruff_python_ast::token::{Token, TokenKind, Tokens};
+use ruff_python_ast::{AnyStringFlags, StringFlags};
 use ruff_python_parser::{LexicalErrorType, ParseError, ParseErrorType};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
@@ -184,7 +184,7 @@ fn placed(tokens: &Tokens, bad: &BTreeMap<usize, Bad>) -> Option<Refused> {
 fn is_raw(token: Token) -> bool {
     token
         .string_flags()
-        .is_some_and(|flags| flags.is_raw_string())
+        .is_some_and(AnyStringFlags::is_raw_string)
 }
 
 /// The pieces CPython's tokenizer cuts the text of an f-string into: after the first of a doubled

@@ -745,7 +745,7 @@ Every expected answer is recorded from Python (The proof). By kind:
         in capitals only and takes a code point's leading zero, 3.13 the other way round; Tangut ideographs are read from
         3.13 (patch 5, Ruff read none); 3.12 decodes the format spec of a raw f-string. **Every escape a string may not hold** is now said in
         CPython's words and place (`src/escapes.rs`), Ruff's own errors of escapes with it, as one string can hold both:
-        `py-parse/escapes`, 50 inputs, 200 comparisons, 2 known (a t-string on 3.12 and 3.13, task 7's), and 20,000 made
+        `py-parse/escapes`, 51 inputs, 204 comparisons, 2 known (a t-string on 3.12 and 3.13, task 7's), and 20,000 made
         strings compared with the four interpreters without a verdict that differs (scratch; a broken f-string's words
         differ in some 60 of a version's).
   - [ ] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design comes back for a decision before it is

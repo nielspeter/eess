@@ -1,5 +1,6 @@
 ---
 '@nielspeter/eess-binding': none
+'eess-py': none
 ---
 
 eess-py reads a source's bytes as each Python reads them (plan 0686, tasks 6 and 8): UTF-8, with a byte-order mark or a

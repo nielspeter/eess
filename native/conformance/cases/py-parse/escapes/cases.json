@@ -335,6 +335,45 @@
    }
   },
   {
+   "file": "fstring-around-another.py",
+   "bytes": 30,
+   "sha256": "4266050cd30acb63adaaad54b535c547c0b3dd44f42dfb73d5d689b48f4d6e47",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "(unicode error) 'unicodeescape' codec can't decode bytes in position 0-15: unknown Unicode character name",
+     "lineno": 1,
+     "offset": 29,
+     "end_lineno": 1,
+     "end_offset": 30
+    }
+   }
+  },
+  {
    "file": "fstring-inner-first.py",
    "bytes": 24,
    "sha256": "ec62a83e7e26f58b0807814d069d89b7e992e3cd7d2d36809d556d067fad1b30",
