@@ -14,10 +14,16 @@
      "dialect": "kernel",
      "typeArgs": [
       {
-       "ts": "ParsedCodeBlock"
+       "ts": "ParsedCodeBlock",
+       "element": {
+        "name": "ParsedCodeBlock"
+       }
       },
       {
-       "ts": "ParsedCodeBlocks"
+       "ts": "ParsedCodeBlocks",
+       "value": {
+        "name": "ParsedCodeBlocks"
+       }
       }
      ]
     }
@@ -97,10 +103,14 @@
      "dialect": "kernel",
      "typeArgs": [
       {
-       "ts": "T"
+       "ts": "T",
+       "typeParam": "T"
       },
       {
-       "ts": "Corpus"
+       "ts": "Corpus",
+       "value": {
+        "name": "Corpus"
+       }
       }
      ]
     }
@@ -128,7 +138,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdDocument"
+       "ts": "MdDocument",
+       "element": {
+        "name": "MdDocument"
+       }
       }
      ]
     }
@@ -371,7 +384,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdLink"
+       "ts": "MdLink",
+       "element": {
+        "name": "MdLink"
+       }
       }
      ]
     }
@@ -508,7 +524,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdMention"
+       "ts": "MdMention",
+       "element": {
+        "name": "MdMention"
+       }
       }
      ]
     }
@@ -596,7 +615,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdPointer"
+       "ts": "MdPointer",
+       "element": {
+        "name": "MdPointer"
+       }
       }
      ]
     }
@@ -652,7 +674,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdRow"
+       "ts": "MdRow",
+       "element": {
+        "name": "MdRow"
+       }
       }
      ]
     }
@@ -668,7 +693,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdSectionElement"
+       "ts": "MdSectionElement",
+       "element": {
+        "name": "MdSectionElement"
+       }
       }
      ]
     }
@@ -865,7 +893,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "ReadBox"
+       "ts": "ReadBox",
+       "element": {
+        "name": "ReadBox"
+       }
       }
      ]
     }
@@ -920,7 +951,10 @@
      "name": "CorpusRuleBuilder",
      "typeArgs": [
       {
-       "ts": "MdTerm"
+       "ts": "MdTerm",
+       "element": {
+        "name": "MdTerm"
+       }
       }
      ]
     }
@@ -1266,7 +1300,7 @@
   {
    "name": "collectMentions",
    "doc": "`collectMentions(root, pattern, reading)`: every mention of `pattern` in one document, read and unread.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -1310,7 +1344,7 @@
   {
    "name": "collectTaskItems",
    "doc": "`collectTaskItems(root, { marks, source })`: the boxes of the document `root` is the parse of.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -1505,7 +1539,7 @@
   {
    "name": "findState",
    "doc": "The `State:` token in the header region, with its line — one scan, shared by\nthe done-item test and the placement check so the two cannot disagree about\nwhat a document says it is.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/rules/ledger.ts",
    "entryPoints": [
     "./rules/ledger"
@@ -1925,7 +1959,7 @@
   {
    "name": "ledgerStats",
    "doc": "The denominator, computed by the preset itself.\n\n`withReadableState` is the number nobody could see when bug 0119 happened: the\nplacement check had never examined a document, and every summary line in the\nrepo reported a healthy done-count derived purely from folder membership. A\ncaller that prints this cannot be blind and green at the same time — if the\nregion assumption drifts from the corpus again, this drops and says so.\n\nCallers must not re-derive it. `check-ledger.mjs` did, with a copy of the very\nexpression 0119 removed, and its copy disagreed with the preset on 56 of 56\nrecords while heading a section captioned \"so a green is provably non-vacuous\".\n\nPure read-only counting, not a rule — no evidence gate applies here.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/rules/ledger.ts",
    "entryPoints": [
     "./rules/ledger"
@@ -1954,10 +1988,7 @@
     }
    ],
    "returns": {
-    "ts": "LedgerStats",
-    "value": {
-     "name": "LedgerStats"
-    }
+    "ts": "LedgerStats"
    }
   },
   {
@@ -2020,7 +2051,7 @@
   {
    "name": "matchTableRows",
    "doc": "`matchTableRows(doc, opts, mode)`: the rows of the document's tables that carry every column.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2302,7 +2333,7 @@
   {
    "name": "presentExternalRoots",
    "doc": "`presentExternalRoots(roots)`: the roots that are a folder on this disk.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2401,7 +2432,7 @@
   {
    "name": "resolveFieldValue",
    "doc": "`resolveFieldValue(doc, options)`: one document's field as `haveField` decides it.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2435,7 +2466,7 @@
   {
    "name": "resolveLink",
    "doc": "`resolveLink(link, corpus, options)`: where a link points, its fragment judged.",
-   "role": "value",
+   "role": "query",
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -3008,6 +3039,18 @@
   }
  ],
  "reExports": [
+  {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "CorrespondenceBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "RuleBuilder",
+   "dialect": "kernel"
+  },
   {
    "name": "and",
    "dialect": "kernel"

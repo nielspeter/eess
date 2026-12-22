@@ -33,7 +33,7 @@
           "items": { "$ref": "#/$defs/function" }
         },
         "reExports": {
-          "description": "The functions of another description's that this package's entry points export too (eess-md's `not`, the kernel's), so that one package is all a rule file imports: a host's module for this dialect exports them from that description's.",
+          "description": "What another package's entry points export and this one's export too (eess-md's `not`, the kernel's): the functions, constants and classes of `dialect`'s, so that one package is all a rule file imports. A host's module for this dialect exports what that description has from that description's.",
           "type": "array",
           "items": {
             "type": "object",
@@ -43,12 +43,12 @@
           }
         },
         "unrecorded": {
-          "description": "The values an entry point exports that no plan holds, by name (a message's text, a parser a caller runs): no emitter writes one; a host that needs one writes it in its runtime. Listed so that a function the extractor cannot see as recorded is seen in the diff.",
+          "description": "What an entry point exports that no plan holds, by name (a message's text, a parser a caller runs, an error's class): no emitter writes one; a host that needs one writes it in its runtime. Listed so that a function the extractor cannot see as recorded is seen in the diff, and so that every key of every entry point is in one of the lists.",
           "type": "array",
           "items": { "type": "string" }
         },
         "options": {
-          "description": "The named option shapes a parameter takes (`{ ts, options: <name> }`).",
+          "description": "The named option shapes: what a parameter takes, or a function judged at the call answers (`{ ts, options: <name> }`).",
           "type": "array",
           "items": { "$ref": "#/$defs/shape" }
         }
@@ -65,7 +65,7 @@
         "file": { "description": "Where the class is declared, from the repository's root (extracted descriptions).", "type": "string" },
         "subject": { "description": "The subject (one of `subjects`) whose steps this class offers.", "type": "string" },
         "runtime": {
-          "description": "A class of the host's runtime this class stands on, by its role there, whose methods are the runtime's and not described (eess-py's `Terminals`: `check()`, `warn()`, `violations()`).",
+          "description": "A class of the host's runtime this class stands on, by its name there (eess-py's `Terminals`): what of it an author calls is listed among the methods, each with `runtime`.",
           "type": "string"
         },
         "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
@@ -79,14 +79,14 @@
       }
     },
     "classRef": {
-      "description": "A class by its description and name: `dialect` left out is this description's own; a class no description holds is named with `described: false`.",
+      "description": "A class by its description and name: `dialect` left out is this description's own; a class no description holds is named with `described: false`. A type argument has eess's words, as a parameter has: what a rule selects (`CorpusRuleBuilder<MdDocument>`) is what its `satisfy()` hands a caller's function.",
       "type": "object",
       "required": ["name"],
       "additionalProperties": false,
       "properties": {
         "dialect": { "type": "string" },
         "name": { "type": "string" },
-        "typeArgs": { "type": "array", "items": { "$ref": "#/$defs/type" } },
+        "typeArgs": { "type": "array", "items": { "$ref": "#/$defs/worded" } },
         "described": { "const": false }
       }
     },
@@ -97,15 +97,19 @@
       "properties": { "name": { "type": "string" }, "constraint": { "$ref": "#/$defs/type" }, "default": { "$ref": "#/$defs/type" } }
     },
     "method": {
-      "description": "A method of a step class. `step`: a step of the plan, which returns its builder (`self`) or the builder of what may follow; `terminal`: runs the rule (the recorder's `TERMINALS`: `check`, `warn`, `violations`, `severity`) and is no step; `query`: answers the caller and writes no step.",
+      "description": "A method of a step class. `step`: a step of the plan, which returns its builder (`self`) or the builder of what may follow; `value`: the last step of a chain that is then a value of another plan (`select()`, whose selection is a side of `correspondence()`); `terminal`: runs the rule (the recorder's `TERMINALS`: `check`, `warn`, `violations`, `severity`) and is no step; `query`: answers the caller and writes no step.",
       "type": "object",
       "required": ["name", "role"],
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string" },
         "doc": { "type": "string" },
-        "role": { "enum": ["step", "terminal", "query"] },
+        "role": { "enum": ["step", "value", "terminal", "query"] },
         "kind": { "$ref": "#/$defs/kind" },
+        "runtime": {
+          "description": "The host's runtime has it, written by hand once, so no emitter writes it: listed for a reader, and for the test that holds the list to the runtime (eess-py's `check()`, `warn()` and `violations()`).",
+          "const": true
+        },
         "typeParams": { "type": "array", "items": { "$ref": "#/$defs/typeParam" } },
         "params": { "type": "array", "items": { "$ref": "#/$defs/param" } },
         "returns": { "$ref": "#/$defs/type" },
@@ -114,11 +118,11 @@
       "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }]
     },
     "kind": {
-      "description": "Where a step stands in the rule's sentence. The kernel's (its `read_rule_steps`, the steps every builder shares): `phase` (`that`, `and`, `should`, `andShould`, the words that move the sentence between what is selected and what it must meet), `metadata` (`because`, `rule`), `exclusion` (`excluding`), `declaration` (`expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). A dialect's own: `filter` (it selects), `condition` (what is selected must meet it), `dual` (a filter before `should()` and a condition after it, or either by what it is given, as `satisfy()`), `declaration`. eess-py's are its engine's step table's; a TypeScript builder's are what the step's body adds (`addPredicate`, `addCondition`, `dualUse`), and left out where the body says neither (a step whose engine alone knows it): plan 0686's task 87 joins those from the engine.",
-      "enum": ["phase", "metadata", "exclusion", "declaration", "filter", "condition", "dual"]
+      "description": "Where a step stands in the rule's sentence. The kernel's (its `read_rule_steps`, the steps every builder shares): `phase` (`that`, `and`, `should`, `andShould`, the words that move the sentence between what is selected and what it must meet), `metadata` (`because`, `rule`), `exclusion` (`excluding`), `declaration` (`expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). A dialect's own: `filter` (it selects), `condition` (what is selected must meet it), `dual` (a filter before `should()` and a condition after it, or either by what it is given, as `satisfy()`), `declaration`, and `setup`: it sets the rule up, and neither selects nor asks (what is compared, `side`; how strictly, `minLines`; how a finding is shown, `groupByFolder`). eess-py's are its engine's step table's; a TypeScript builder's are what the step's body adds (`addPredicate`, `addCondition`, `dualUse`), and left out where the source says none (a step whose engine alone knows it), so a generator that needs a kind stops there: plan 0686's task 87 joins those from the engine, and `check:api` lets their number only fall.",
+      "enum": ["phase", "metadata", "exclusion", "declaration", "filter", "condition", "dual", "setup"]
     },
     "function": {
-      "description": "A function an entry point exports. `entry`: starts a rule (it returns a step class's instance); `value`: what it makes is a value of a plan, written `{ name, from, args }` (a predicate, a condition, a matcher, a set of files); `preset`: a rule set the engine expands or judges whole; `judge`: judged by the engine at the call, its answer handed back (eess-crossvalidate's); `query`: recorded, yet what it returns is no object, so it is never in a plan (a report's text, a flag).",
+      "description": "A function an entry point exports. `entry`: starts a rule (it returns a step class's instance); `value`: something (a parameter, a field) takes what it makes, and a plan holds it as its call, written `{ name, from, args }` (a predicate, a condition, a matcher, a set of files); `preset`: a rule set the engine expands or judges whole; `judge`: judged by the engine at the call, its answer handed back in the words of its `returns` (eess-crossvalidate's), and where that is a `value` a plan may hold the call too (its `files()`); `query`: it answers its caller, with a text, a flag, a list or an object nothing takes, so a plan never holds the call, only, where a caller hands it on, the data.",
       "type": "object",
       "required": ["name", "role"],
       "additionalProperties": false,
@@ -152,7 +156,17 @@
           "items": { "$ref": "#/$defs/method" }
         }
       },
-      "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }]
+      "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }],
+      "anyOf": [
+        { "properties": { "role": { "enum": ["entry", "value", "preset", "query"] } } },
+        {
+          "description": "`judge`: its answer has eess's words, for no other thing says what a host hands back.",
+          "properties": {
+            "returns": { "$ref": "#/$defs/worded" },
+            "overloads": { "type": "array", "items": { "type": "object", "properties": { "returns": { "$ref": "#/$defs/worded" } } } }
+          }
+        }
+      ]
     },
     "signature": {
       "type": "object",
@@ -173,7 +187,7 @@
         "name": { "description": "As an author reads it: a TypeScript parameter's leading `_` is left out.", "type": "string" },
         "type": { "$ref": "#/$defs/worded" },
         "optional": { "const": true },
-        "rest": { "const": true },
+        "rest": { "description": "Any number of arguments, one after another, each of `type`: `type` is one argument's, never their list's. A plan writes each as an argument of its own.", "const": true },
         "default": { "description": "Its default, as the source writes it.", "type": "string" },
         "by": {
           "description": "How a host passes it, where the description fixes it: by position only, or by keyword only (eess-py's); an `options` parameter by keyword is its fields, each a keyword, given to the plan as one object: where it is `optional`, left out where none is given, and where it is not, at least one is given.",
@@ -183,7 +197,7 @@
       }
     },
     "type": {
-      "description": "A type, by named views, at least one: each says one way a value is given, and where several are there a value is any of them. TypeScript's text is `ts`, as the checker prints it: for a reader, never for a generator. A parameter, a field and a caller's function's answer have eess's words beside it; what a query answers, and a type parameter's bound, may have `ts` alone. How a plan writes a value of each word is `plan-value` in native/conformance/eess-plan-1.schema.json.",
+      "description": "A type, by named views, at least one: each says one way a value is given, and where several are there a value is any of them. TypeScript's text is `ts`, as the checker prints it: for a reader, never for a generator. A parameter, a field, a class's type argument, a caller's function's answer and what a function judged at the call answers have eess's words beside it; what a query answers, and a type parameter's bound, may have `ts` alone. How a plan writes a value of each word is `plan-value` in native/conformance/eess-plan-1.schema.json.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -192,8 +206,8 @@
         "class": { "description": "A described step class: a rule's builder.", "$ref": "#/$defs/classRef" },
         "runtime": { "description": "A class of the host's runtime, by name (eess-py's `Project`, `Made`).", "type": "string" },
         "is": {
-          "description": "A word: `text`, and what a text names where the source says it (`glob`, `folder`, `moduleName`, `name`; `globs` and `folders` are lists of them); `number`; `flag`; `pattern`, an ECMAScript pattern and its flags; `rule`, a rule any builder of eess's wrote; `anything`; `nothing`, no value.",
-          "enum": ["text", "glob", "globs", "folder", "folders", "moduleName", "name", "number", "flag", "pattern", "rule", "anything", "nothing"]
+          "description": "A word: `text`, and what a text names where the source says it (`glob`, `folder`, `moduleName`; `globs` and `folders` are lists of them); `number`; `flag`; `pattern`, an ECMAScript pattern and its flags; `rule`, a rule any builder of eess's wrote; `anything`; `nothing`, no value.",
+          "enum": ["text", "glob", "globs", "folder", "folders", "moduleName", "number", "flag", "pattern", "rule", "anything", "nothing"]
         },
         "oneOf": { "description": "One of these texts.", "type": "array", "minItems": 1, "items": { "type": "string" } },
         "either": { "description": "A value of any of these types.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/type" } },
@@ -258,7 +272,7 @@
       ]
     },
     "worded": {
-      "description": "The type of a parameter or a field: at least one of eess's words, never TypeScript's text alone; where no word is, `untyped` says why.",
+      "description": "The type of a parameter or a field, or of what else a host reads: at least one of eess's words, never TypeScript's text alone; where no word is, `untyped` says why.",
       "allOf": [
         { "$ref": "#/$defs/type" },
         {
@@ -285,7 +299,7 @@
       ]
     },
     "named": {
-      "description": "A type by its name: `dialect` where another description's package declares it, `package` where it is another npm package's (ts-morph's `Node`, mdast's `Root`).",
+      "description": "A type by its name: `dialect` where another description's package declares it, `package` where a package that is not eess's does, by its name in the dialect's own language (ts-morph's `Node`, mdast's `Root`).",
       "type": "object",
       "required": ["name"],
       "additionalProperties": false,

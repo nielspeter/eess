@@ -4,6 +4,7 @@ engine's step list, it writes every plan the recorded rule cases hold, and the n
 
 from __future__ import annotations
 
+import inspect
 import json
 import pathlib
 from collections.abc import Callable
@@ -76,7 +77,7 @@ def test_the_description_is_plan_rs_step_list() -> None:
     shared, _ = kernel_steps()
     for cls in API["classes"]:
         for method in cls["methods"]:
-            if method["name"] in shared:
+            if method["name"] in shared or method.get("runtime"):
                 continue
             args = args_of(method["params"])
             seen = described.setdefault(method["name"], {"kind": method["kind"], "args": args, "subjects": []})
@@ -92,6 +93,25 @@ def test_the_description_is_plan_rs_step_list() -> None:
     assert values == STEPS["values"]
     (entry,) = [f for f in API["functions"] if f["name"] == "project"]
     assert [p["name"] for p in entry["params"] if p.get("inPlan", True)] == [o["name"] for o in STEPS["project"]["args"]["options"]]
+
+
+def test_what_the_runtime_writes_by_hand_is_in_the_description() -> None:
+    # ADR-027 clause 2: a shape written in the runtime is still listed in the description, under its name.
+    (rule,) = [cls for cls in API["classes"] if cls.get("runtime") == "Terminals"]
+    listed = {m["name"]: (m["role"], [p["name"] for p in m["params"]], m["returns"]) for m in rule["methods"] if m.get("runtime")}
+    written = {
+        name: ("terminal", [p for p in inspect.signature(f).parameters if p != "self"], returns_of(f))
+        for name, f in vars(Terminals).items()
+        # What the runner and the pytest plugin ask of a rule, which no author calls.
+        if inspect.isfunction(f) and not name.startswith("_") and name not in ("plan", "request")
+    }
+    assert listed == written
+    assert not [m["name"] for cls in API["classes"] if cls is not rule for m in cls["methods"] if m.get("runtime")]
+
+
+def returns_of(f: Callable[..., Any]) -> dict[str, str]:
+    returns = inspect.signature(f).return_annotation
+    return {"is": "nothing"} if returns == "None" else {"runtime": returns}
 
 
 def test_every_step_has_its_method_on_each_subject_it_applies_to() -> None:
@@ -277,7 +297,7 @@ def test_the_steps_every_builder_shares_are_the_kernels() -> None:
     steps, keys = kernel_steps()
     assert steps == {"that", "and", "andShould", "should", "because", "rule", "excluding", "expectEmpty", "expectNonEmpty", "expectAllExcluded"}
     own = {s["name"] for s in STEPS["steps"]}
-    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if m["name"] not in own}
+    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if m["name"] not in own and not m.get("runtime")}
     assert set(shared) == steps, "a step of the description's own that the kernel does not read, or one it does not offer"
     arity = {name: [(p.get("rest", False), p.get("by")) for p in m["params"]] for name, m in shared.items()}
     assert arity["because"] == [(False, None)] and arity["excluding"] == [(True, None)]

@@ -75,22 +75,38 @@ function recordedFiles(folder = join(ROOT, 'native/conformance/cases')) {
   })
 }
 
-/** Every chain of steps a recorded value holds, at any depth. */
+/** Every chain of steps a recorded value holds, at any depth, `{ chain, inside }`: `inside` another. */
 function chainsIn(value) {
   const out = []
-  const left = [value]
+  const left = [[value, false]]
   while (left.length) {
-    const v = left.pop()
+    const [v, inside] = left.pop()
     if (typeof v !== 'object' || v === null) continue
-    if (
+    const isChain =
       Array.isArray(v.chain) &&
       v.chain.length > 0 &&
       v.chain.every((s) => typeof s?.name === 'string')
-    )
-      out.push(v.chain)
-    for (const inner of Object.values(v)) left.push(inner)
+    if (isChain) out.push({ chain: v.chain, inside })
+    for (const inner of Object.values(v)) left.push([inner, inside || isChain])
   }
   return out
+}
+
+const described = () =>
+  new Descriptions(
+    new Map(PACKAGES.map(([, dialect]) => [dialect, json(`native/api/${dialect}.json`)])),
+  )
+
+/** Every recorded plan a description is asked of, `{ chain, inside, file }`. */
+function recordedPlans() {
+  // What the native release took out (finding 6072), its recorded cases retired by name.
+  const removed = json('native/conformance/cases/removed-api.json')
+  const gone = new Set([...Object.keys(removed.aliases), ...Object.keys(removed.functions)])
+  return recordedFiles().flatMap((file) =>
+    chainsIn(JSON.parse(readFileSync(file, 'utf8')))
+      .filter(({ chain }) => !isOutside(chain[0]) && !chain.some((s) => gone.has(s.name)))
+      .map((found) => ({ ...found, file: file.slice(ROOT.length + 1) })),
+  )
 }
 
 /** What a case records on purpose: a value the description's types do not have, refused at the call. */
@@ -131,31 +147,25 @@ const NOT_AS_DESCRIBED = new Map([
   ],
   ['generateBaseline(): violations: no list', 'a receipt, which is a list of violations'],
   [
+    'collectViolations(): a query, given as a value',
+    'its answer, handed to generateBaseline() by the case: two queries, and no rule',
+  ],
+  [
     'inDocuments()….test(): no step of what it makes',
     "a predicate's own method, called by the recorded test",
   ],
 ])
 
 test('a recorded plan is one its description lets an author write', () => {
-  const descriptions = new Descriptions(
-    new Map(PACKAGES.map(([, dialect]) => [dialect, json(`native/api/${dialect}.json`)])),
-  )
-  // What the native release took out (finding 6072), its recorded cases retired by name.
-  const removed = json('native/conformance/cases/removed-api.json')
-  const gone = new Set([...Object.keys(removed.aliases), ...Object.keys(removed.functions)])
+  const descriptions = described()
   const differs = new Map()
-  let plans = 0
-  for (const file of recordedFiles()) {
-    for (const chain of chainsIn(JSON.parse(readFileSync(file, 'utf8')))) {
-      if (isOutside(chain[0]) || chain.some((s) => gone.has(s.name))) continue
-      plans++
-      for (const { step, why } of unwritten(descriptions, chain))
-        differs.set(`${step}: ${why}`, file.slice(ROOT.length + 1))
-    }
-  }
+  const plans = recordedPlans()
+  for (const { chain, inside, file } of plans)
+    for (const { step, why } of unwritten(descriptions, chain, inside))
+      differs.set(`${step}: ${why}`, file)
   assert.ok(
-    plans > 13_000,
-    `${plans} recorded plans read: the cases are not where this test reads them`,
+    plans.length > 13_000,
+    `${plans.length} recorded plans read: the cases are not where this test reads them`,
   )
   assert.deepEqual(
     [...differs].filter(([what]) => !NOT_AS_DESCRIBED.has(what)),
@@ -171,4 +181,107 @@ test('a recorded plan is one its description lets an author write', () => {
     [...WRITTEN_BY_HAND].filter(([, inAPlan]) => inAPlan).map(([name]) => name),
     'the types an author writes out',
   )
+})
+
+test('a role that stands nowhere in a plan is seen', () => {
+  const plans = recordedPlans()
+  const seen = (change) => {
+    const descriptions = described()
+    change(descriptions.apis.get('eess-md'))
+    return new Set(
+      plans.flatMap(({ chain, inside }) =>
+        unwritten(descriptions, chain, inside)
+          .map(({ step, why }) => `${step}: ${why}`)
+          .filter((what) => !NOT_AS_DESCRIBED.has(what)),
+      ),
+    )
+  }
+  const docs = (md) => md.classes.find((c) => c.name === 'DocsRuleBuilder')
+  assert.deepEqual(
+    [...seen((md) => (docs(md).methods.find((m) => m.name === 'haveSection').role = 'query'))],
+    ['DocsRuleBuilder.haveSection(): a query, where a step stands'],
+  )
+  assert.deepEqual(
+    [...seen((md) => (md.functions.find((f) => f.name === 'corpus').role = 'query'))],
+    ['corpus(): a query, given as a value'],
+  )
+  assert.deepEqual(
+    [...seen((md) => (md.functions.find((f) => f.name === 'docs').role = 'value'))],
+    ['docs(): a value, which starts no rule'],
+  )
+})
+
+/** The recorded heads whose `from` is not the description's, and why: a new one is a name the recorder no longer writes. */
+const FROM_ELSEWHERE = [
+  [
+    "the module's own name, as those cases' own recorder wrote it",
+    [
+      'adrCitationStats from crossvalidate:md-ts',
+      'adrCitationsResolve from crossvalidate:md-ts',
+      'and from core:combinators',
+      'citedScenarioSites from crossvalidate:gherkin-ts',
+      'classes from mermaid:builders/class-rule-builder',
+      'codeBlocks from md:builders/code-blocks',
+      'corpus from md:corpus',
+      'corpusFromText from md:corpus',
+      'correspondence from core:correspondence',
+      'diagram from mermaid:core/diagram',
+      'diagramMatchesCode from crossvalidate:mermaid-ts',
+      'embeddedDiagramStats from crossvalidate:md-mermaid',
+      'embeddedDiagramsMatchCode from crossvalidate:md-mermaid',
+      'features from gherkin:load',
+      'files from crossvalidate:files',
+      'not from core:combinators',
+      'or from core:combinators',
+      'project from ts:core/project',
+      'scenarioExemptionsCurrent from crossvalidate:gherkin-ts',
+      'scenarioTestStats from crossvalidate:gherkin-ts',
+      'scenarioTestsResolve from crossvalidate:gherkin-ts',
+      'scenarios from gherkin:builder',
+      'scenariosCovered from crossvalidate:gherkin-ts',
+    ],
+  ],
+  [
+    'the cases of the host calls (`cases/host/eess-md.json`), which name none',
+    [
+      'docs from nowhere',
+      'fields from nowhere',
+      'pointers from nowhere',
+      'predicateHaveField from nowhere',
+      'vocabulary from nowhere',
+    ],
+  ],
+  [
+    "the kernel's function, from the package that exports it again (`reExports`)",
+    [
+      'defineCondition from @nielspeter/eess-ts',
+      'definePredicate from @nielspeter/eess-ts',
+      'silent from @nielspeter/eess-ts',
+    ],
+  ],
+  [
+    'the file `rules/metrics` exports them from, as the recorder of the element cases named it',
+    [
+      'maxFunctionComplexity from @nielspeter/eess-ts/rules/metrics-function',
+      'maxFunctionLines from @nielspeter/eess-ts/rules/metrics-function',
+      'maxFunctionParameters from @nielspeter/eess-ts/rules/metrics-function',
+    ],
+  ],
+].flatMap(([, pairs]) => pairs)
+
+test("a recorded plan's head is of the entry point its description says", () => {
+  const descriptions = described()
+  const heads = new Map(
+    recordedPlans().map(({ chain: [head], file }) => [
+      `${head.name} from ${head.from ?? 'nowhere'}`,
+      { head, file },
+    ]),
+  )
+  const differs = [...heads]
+    .filter(([, { head }]) =>
+      descriptions.functionsNamed(head.name).every(({ function: f }) => f.plan?.from !== head.from),
+    )
+    .map(([pair]) => pair)
+  assert.ok(heads.size > 250, `${heads.size} pairs of a name and an entry point read`)
+  assert.deepEqual(differs.sort(), [...FROM_ELSEWHERE].sort())
 })

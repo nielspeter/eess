@@ -13,10 +13,16 @@
      "dialect": "kernel",
      "typeArgs": [
       {
-       "ts": "ArchClass"
+       "ts": "ArchClass",
+       "element": {
+        "name": "ArchClass"
+       }
       },
       {
-       "ts": "ArchProject"
+       "ts": "ArchProject",
+       "value": {
+        "name": "ArchProject"
+       }
       }
      ]
     }
@@ -360,6 +366,22 @@
  ],
  "reExports": [
   {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "ArchRuleError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "RuleBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "TerminalBuilder",
+   "dialect": "kernel"
+  },
+  {
    "name": "and",
    "dialect": "kernel"
   },
@@ -453,6 +475,7 @@
   }
  ],
  "unrecorded": [
+  "MermaidParseError",
   "collectClasses",
   "collectEntities",
   "collectErRelationships",

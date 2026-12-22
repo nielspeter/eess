@@ -53,12 +53,11 @@ export class Descriptions {
   signatureRefuses(dialect, { params }, args) {
     for (const [i, param] of params.entries()) {
       const given = param.rest ? args.slice(i) : args.slice(i, i + 1)
-      const type = param.rest ? param.type.list : param.type
       if (given.length === 0 && !param.optional && !param.rest) return `${param.name} is not given`
       for (const value of given) {
         // `null`: an argument JavaScript was given as `undefined`, which TypeScript's host writes so.
         if (value === null && param.optional) continue
-        const why = this.valueRefuses(dialect, type, value)
+        const why = this.valueRefuses(dialect, param.type, value)
         if (why) return `${param.name}: ${why}`
       }
       if (param.rest) return undefined
@@ -196,17 +195,21 @@ const WORDS = {
 
 /**
  * Every step of a chain its description does not let an author write, `{ step, why }`: walked from the
- * function that starts it, each step's builder the one before it returned.
+ * function that starts it, each step's builder the one before it returned, each in a role that stands
+ * there. `inside`: the chain is an argument of another; the whole of what was asked, it may be a query's
+ * call, and may end in the terminal that ran it.
  */
-export function unwritten(descriptions, chain) {
+export function unwritten(descriptions, chain, inside = false) {
   const [head, ...rest] = chain
   const starts = descriptions.functionsNamed(head.name)
   if (starts.length === 0) return [{ step: head.name, why: 'no description has it' }]
   const answers = starts.map(({ dialect, function: f }) => {
     const why = head.args ? descriptions.refuses(dialect, f, head.args) : undefined
     const out = why ? [{ step: `${head.name}()`, why }] : []
+    if (inside && !isGiven(f))
+      out.push({ step: `${head.name}()`, why: `a ${f.role}, given as a value` })
     let at = builderAfter(descriptions, dialect, f)
-    for (const s of rest) {
+    for (const [i, s] of rest.entries()) {
       const member = f.members?.find((m) => m.name === s.name)
       const own = member ? { dialect, method: member } : at && descriptions.methodOf(at, s.name)
       if (!own)
@@ -217,8 +220,13 @@ export function unwritten(descriptions, chain) {
             why: `no step of ${at?.class.name ?? 'what it makes'}`,
           },
         ]
+      if (i === 0 && f.role !== 'entry')
+        out.push({ step: `${head.name}()`, why: `a ${f.role}, which starts no rule` })
+      const step = `${at?.class.name ?? head.name}.${s.name}()`
       const refused = descriptions.refuses(own.dialect, own.method, s.args ?? [])
-      if (refused) out.push({ step: `${at?.class.name ?? head.name}.${s.name}()`, why: refused })
+      if (refused) out.push({ step, why: refused })
+      if (!stands(own.method.role, i === rest.length - 1, inside))
+        out.push({ step, why: `a ${own.method.role}, where a step stands` })
       at = builderAfter(descriptions, own.dialect, own.method) ?? at
     }
     return out
@@ -226,6 +234,14 @@ export function unwritten(descriptions, chain) {
   // Two dialects have a function of this name (`classes()`): the one that fits the chain best is its own.
   return answers.sort((a, b) => a.length - b.length || depth(b) - depth(a))[0]
 }
+
+/** Whether a function's call may be an argument: a value, a rule, or what the engine judged and answers as one. */
+const isGiven = (f) =>
+  f.role === 'value' || f.role === 'entry' || (f.role === 'judge' && Boolean(f.returns?.value))
+
+/** Whether a method of a role stands where it does: a step anywhere, a value or a terminal at the end. */
+const stands = (role, last, inside) =>
+  role === 'step' || (last && (role === 'value' || (role === 'terminal' && !inside)))
 
 /** How far a chain was walked before a step was found to be no step. */
 const depth = (answer) => (answer.some((a) => a.why.startsWith('no step')) ? 0 : 1)

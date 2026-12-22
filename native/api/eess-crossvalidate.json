@@ -38,7 +38,23 @@
     }
    ],
    "returns": {
-    "ts": "{ citations: number; adrs: number; }"
+    "ts": "{ citations: number; adrs: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "adrs",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
    }
   },
   {
@@ -145,7 +161,13 @@
     }
    ],
    "returns": {
-    "ts": "Map<string, TestCitationSite>"
+    "ts": "Map<string, TestCitationSite>",
+    "map": {
+     "values": {
+      "options": "TestCitationSite"
+     }
+    },
+    "written": "map"
    }
   },
   {
@@ -169,7 +191,8 @@
     }
    ],
    "returns": {
-    "ts": "ExtractedTestCitation | undefined"
+    "ts": "ExtractedTestCitation | undefined",
+    "options": "ExtractedTestCitation"
    }
   },
   {
@@ -192,7 +215,10 @@
     }
    ],
    "returns": {
-    "ts": "ExtractedCitation[]"
+    "ts": "ExtractedCitation[]",
+    "list": {
+     "options": "ExtractedCitation"
+    }
    }
   },
   {
@@ -269,7 +295,8 @@
     }
    ],
    "returns": {
-    "ts": "EmbeddedDiagramStats"
+    "ts": "EmbeddedDiagramStats",
+    "options": "EmbeddedDiagramStats"
    }
   },
   {
@@ -352,7 +379,8 @@
        "options": "FileEntry"
       }
      ]
-    }
+    },
+    "options": "Selection"
    }
   },
   {
@@ -398,7 +426,30 @@
     }
    ],
    "returns": {
-    "ts": "{ citations: number; features: number; scenarios: number; }"
+    "ts": "{ citations: number; features: number; scenarios: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "features",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "scenarios",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
    }
   },
   {
@@ -542,7 +593,23 @@
     }
    ],
    "returns": {
-    "ts": "{ citations: number; scenarios: number; }"
+    "ts": "{ citations: number; scenarios: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "scenarios",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
    }
   },
   {
@@ -714,11 +781,38 @@
     }
    ],
    "returns": {
-    "ts": "{ docs: number; entities: number; attributes: number; }"
+    "ts": "{ docs: number; entities: number; attributes: number; }",
+    "options": [
+     {
+      "name": "docs",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "entities",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "attributes",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
    }
   }
  ],
  "reExports": [
+  {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
   {
    "name": "collectResult",
    "dialect": "kernel"
@@ -926,6 +1020,37 @@
       "is": "number"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "EmbeddedDiagramStats",
+   "doc": "What a run examined — a caller's non-vacuity evidence (ADR-010).",
+   "file": "packages/crossvalidate/src/md-mermaid.ts",
+   "fields": [
+    {
+     "name": "documents",
+     "doc": "Documents holding at least one fence this binding selects.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "diagrams",
+     "doc": "Fences selected for comparison. A fence that turns out not to parse is\nselected and then reported, not compared — so this is the size of the\nattempted set, not of the succeeded one.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "skipped",
+     "doc": "Mermaid fences skipped as another diagram kind. A selector that silently\ndrops units is the failure this binding already shipped once, so the count\nis reported rather than left implicit (bug 0209).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
     }
    ]
   },
@@ -1658,6 +1783,34 @@
       "is": "text"
      },
      "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TestCitationSite",
+   "doc": "Where one `it('…')` citation lives — exported (plan 0145) so a consumer\ncan report a citation's own location, not just that one exists.",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "title",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
     }
    ]
   }

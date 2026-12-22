@@ -191,7 +191,7 @@ function calleeKey(checker, call) {
 /**
  * The seam's own recorders, by function key: where in a call of each the name, and the `from`, of what
  * it records is (an argument's index, or a `from` the recorder fixes), and what it records: a plan
- * `value`, a `preset`, or a call the engine `judge`s.
+ * `value`, a `preset`, or a call the engine `judge`s, which its `request` says (its argument's index).
  */
 const SEAM_RECORDERS = [
   [`${SEAM}#called`, { name: 0, from: 1, records: 'value' }],
@@ -199,6 +199,7 @@ const SEAM_RECORDERS = [
   [`${SEAM}#named`, { name: 0, from: 1, records: 'value', constant: true }],
   [`${SEAM}#registerNativePreset`, { name: 1, from: 0, records: 'preset' }],
   [`${SEAM}#registerPresetRules`, { name: 1, from: 0, records: 'preset' }],
+  [`${SEAM}#askWithHost`, { request: 2 }],
 ]
 
 /** The expression an object literal gives a property, written out or as a shorthand (`{ name }`). */
@@ -229,6 +230,21 @@ function stepLiteral(node) {
   return fromExpr ? { nameExpr, fromExpr, records: 'value' } : undefined
 }
 
+/**
+ * What a request to the engine records, `{ op: 'call', function: fn, … }`: a function judged at the call. One
+ * a function was itself given is its callers'; one written in neither place may be a call's, so its name is
+ * none that can be read, and it is refused.
+ */
+function judgedCall(checker, recorders, request) {
+  const passed = parameterOf(checker, request)
+  if (passed && recorders.has(functionKey(passed.fn) ?? '')) return undefined
+  const op = request && ts.isObjectLiteralExpression(request) ? property(request, 'op') : undefined
+  if (!op || !ts.isStringLiteral(op)) return { nameExpr: undefined, records: 'judge' }
+  return op.text === 'call'
+    ? { nameExpr: property(request, 'function'), fromExpr: undefined, records: 'judge' }
+    : undefined
+}
+
 /** What a call records, where it is a recorder's: where its name and `from` are, and what it records. */
 function recorderCall(checker, recorders, call) {
   const key = calleeKey(checker, call)
@@ -239,16 +255,9 @@ function recorderCall(checker, recorders, call) {
     const first = steps && ts.isArrayLiteralExpression(steps) ? steps.elements[0] : undefined
     return first ? stepLiteral(first) : undefined
   }
-  // `askWithHost(dialect, subject, { op: 'call', function: fn, … })`: judged at the call.
-  if (key === `${SEAM}#askWithHost`) {
-    const req = call.arguments[2]
-    if (!req || !ts.isObjectLiteralExpression(req)) return undefined
-    const op = property(req, 'op')
-    if (!op || !ts.isStringLiteral(op) || op.text !== 'call') return undefined
-    return { nameExpr: property(req, 'function'), fromExpr: undefined, records: 'judge' }
-  }
   const r = recorders.get(key)
   if (!r) return undefined
+  if (r.request !== undefined) return judgedCall(checker, recorders, call.arguments[r.request])
   const fromExpr = typeof r.from === 'number' ? call.arguments[r.from] : undefined
   return {
     nameExpr: call.arguments[r.name],
@@ -279,6 +288,13 @@ export function recordingSites(checker, files) {
   for (let added = 1; added > 0; ) {
     added = 0
     for (const node of nodes) {
+      const { request } = recorders.get(ts.isCallExpression(node) && calleeKey(checker, node)) ?? {}
+      const passed = request !== undefined && parameterOf(checker, node.arguments[request])
+      const by = passed && functionKey(passed.fn)
+      if (by && !recorders.has(by)) {
+        recorders.set(by, { request: passed.index })
+        added++
+      }
       const r = read(node)
       const name = r && parameterOf(checker, r.nameExpr)
       const key = name && functionKey(name.fn)

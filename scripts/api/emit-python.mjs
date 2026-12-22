@@ -6,7 +6,7 @@
  * source; no builder method is written by hand. The emitter owns Python's spelling (`snake`):
  * `snake_case`, a trailing `_` on a keyword (`and_`), keyword-only options, typed for mypy `--strict`;
  * the plan keeps the description's names. What it stands on is the runtime, written by hand once
- * (`eess_py._runtime`).
+ * (`eess_py._runtime`): a method the description marks `runtime` is there, listed and not written.
  *
  *   npm run generate:api        write each description, then each builder from it
  *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
@@ -87,7 +87,6 @@ const WORDS = {
   glob: 'str',
   folder: 'str',
   moduleName: 'str',
-  name: 'str',
   // Not `Sequence[str]`: a `str` is one, its letters the texts, so `ignore="*.py"` would type-check.
   globs: 'list[str] | tuple[str, ...]',
   folders: 'list[str] | tuple[str, ...]',
@@ -175,9 +174,9 @@ function emitMethod(c, m, names) {
 }
 
 function emitClass(c, names) {
-  // A class of the description's, or the runtime's (`runtime`): the rules' terminals are the runtime's.
+  // A class of the description's, or the runtime's (`runtime`), which has the methods marked so: the terminals.
   const base = c.extends?.length ? c.extends.map((b) => b.name).join(', ') : (c.runtime ?? 'Chain')
-  const methods = c.methods.map((m) => emitMethod(c, m, names))
+  const methods = c.methods.filter((m) => !m.runtime).map((m) => emitMethod(c, m, names))
   return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 

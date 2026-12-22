@@ -7,7 +7,8 @@
  * The words are derived from the type by the checker, never from a list of eess's types: a value a
  * described function makes (`value`) is a type one of them returns, a rule (`is: "rule"`) one that every
  * builder with a terminal is assignable to, an element (`element`) one the engine hands a caller's
- * function. A type with no word is refused, unless `UNTYPED` names it with why.
+ * function. A type with no word is refused, unless `UNTYPED` names it with why; so is one whose word
+ * would say less than the type does (a tuple of two types, a closed set of numbers).
  */
 import ts from 'typescript'
 import { byText, moduleKey } from './recorders.mjs'
@@ -16,6 +17,10 @@ import { byText, moduleKey } from './recorders.mjs'
 export const UNTYPED = new Map([
   ['CompilerOptions', "TypeScript's own compiler options, by their names in a tsconfig.json"],
   ['GraphQLSchemaLike', "the `graphql` package's own schema object"],
+  [
+    'SyntaxKind',
+    "ts-morph's own numbering of TypeScript's syntax kinds, another in each of its versions: no other host can give one",
+  ],
   [
     'AbortSignal',
     "JavaScript's own way to stop a call that ran over its budget: a host gives its language's",
@@ -66,7 +71,8 @@ export class Vocabulary {
    * `checker`; `made`: the symbols of the types a described function returns; `elements`: of those the step classes
    * select; `rules`: the types every rule is an instance of one of; `ref`: a symbol's name, and its
    * dialect where it is another's; `step`: the step class a type is an instance of; `shape` and `param`: an
-   * object of data, and a parameter, as the description writes them.
+   * object of data, and a parameter, as the description writes them; `takes`: told each type met, and
+   * `handed`: reads what a caller's function is handed, which nothing takes.
    */
   constructor(given) {
     Object.assign(this, given)
@@ -76,12 +82,14 @@ export class Vocabulary {
   words(type, node) {
     const step = this.step(type, node)
     if (step) return { class: step }
+    if (UNTYPED.has(nameOf(type))) return { untyped: UNTYPED.get(nameOf(type)) }
     if (type.isUnion()) return this.union(type, node)
     if (type.flags & TypeFlags.TypeParameter) return { typeParam: type.getSymbol().getName() }
     const word = primitive(type)
     if (word) return { is: word }
     if (type.isStringLiteral()) return { oneOf: [type.value] }
-    if (type.flags & TypeFlags.NumberLike) return { is: 'number' }
+    if (type.flags & TypeFlags.Number) return { is: 'number' }
+    if (type.flags & TypeFlags.NumberLike) throw this.noWord(type, node, 'one of some numbers')
     if (type.flags & TypeFlags.BooleanLike) return { is: 'flag' }
     return this.object(type, node)
   }
@@ -101,25 +109,43 @@ export class Vocabulary {
     return words.length === 1 ? words[0] : { either: words }
   }
 
+  /** The refusal of a type: `why`, where a word would say less than it does. */
+  noWord(type, node, why) {
+    const said = this.checker.typeToString(type, node)
+    return new Error(`no word of the vocabulary for ${said}${why ? ` (${why})` : ''}`)
+  }
+
+  /** The type of each of a list's values: an array's, or a tuple's where they are all of one. */
+  each(type, node) {
+    const items = this.checker.getTypeArguments(type)
+    if (new Set(items).size > 1) throw this.noWord(type, node, 'a list of several types, by place')
+    if (items.length === 0) throw this.noWord(type, node, 'a list of nothing')
+    return items[0]
+  }
+
   object(type, node) {
     const { checker } = this
+    this.takes(type)
     const symbol = symbolOf(type)
     const name = nameOf(type)
     if (name === 'RegExp' && !isOurs(symbol)) return { is: 'pattern' }
-    if (checker.isArrayType(type) || checker.isTupleType(type) || name === 'Iterable')
-      return { list: this.words(checker.getTypeArguments(type)[0], node) }
+    if (checker.isArrayType(type) || checker.isTupleType(type))
+      return { list: this.words(this.each(type, node), node) }
+    if (name === 'Iterable') return { list: this.words(checker.getTypeArguments(type)[0], node) }
     if (name === 'ReadonlySet' || name === 'Set')
       return { list: this.words(checker.getTypeArguments(type)[0], node), written: 'set' }
     if (name === 'Promise' || name === 'PromiseLike')
       return { promise: this.words(checker.getTypeArguments(type)[0], node) }
     if (name === 'ReadonlyMap' || name === 'Map') {
-      const [, values] = checker.getTypeArguments(type)
+      const [keys, values] = checker.getTypeArguments(type)
+      if (!(keys.flags & TypeFlags.String)) throw this.noWord(type, node, 'a map by no text')
       return { map: { values: this.words(values, node) }, written: 'map' }
     }
-    if (UNTYPED.has(name)) return { untyped: UNTYPED.get(name) }
     const partial = name === 'Partial' ? type.aliasTypeArguments?.[0] : undefined
     if (partial && UNTYPED.has(nameOf(partial))) return { untyped: UNTYPED.get(nameOf(partial)) }
-    const [signature] = type.getCallSignatures()
+    if (type.getConstructSignatures().length > 0) throw this.noWord(type, node, 'a constructor')
+    const [signature, another] = type.getCallSignatures()
+    if (another) throw this.noWord(type, node, 'a function of several signatures')
     const callback = signature && { function: this.callback(signature, node) }
     // A type a function of eess's makes; where it is a function, an author may write one too (`KeyFn`).
     if (symbol && this.made.has(symbol)) {
@@ -134,6 +160,8 @@ export class Vocabulary {
     }
     if (callback) return callback
     if (isRecord(type, checker)) return this.record(type, node)
+    if (checker.getIndexInfosOfType(type).length > 0)
+      throw this.noWord(type, node, 'names of its own beside any other')
     const from = packageOf(symbol)
     if (from) return { element: { name, package: from } }
     if (symbol && this.elements.has(symbol)) return { element: this.ref(symbol) }
@@ -147,7 +175,7 @@ export class Vocabulary {
       symbol && symbol.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Interface) && !isOurs(symbol)
     const shape = theirs ? undefined : this.shape(type, node)
     if (shape) return { options: shape }
-    throw new Error(`no word of the vocabulary for ${checker.typeToString(type, node)}`)
+    throw this.noWord(type, node)
   }
 
   /** `Record<string, X>`, or a record of named keys that all hold an X (`Partial<Record<'a' | 'b', X>>`). */
@@ -162,7 +190,7 @@ export class Vocabulary {
 
   /** A function the caller writes: what it is given, and what it answers. */
   callback(signature, node) {
-    const params = signature.getParameters().map((p) => this.param(p, node))
+    const params = this.handed(() => signature.getParameters().map((p) => this.param(p, node)))
     return { params, returns: this.words(signature.getReturnType(), node) }
   }
 }

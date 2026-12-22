@@ -13,7 +13,10 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "ArchCall"
+       "ts": "ArchCall",
+       "element": {
+        "name": "ArchCall"
+       }
       }
      ]
     }
@@ -229,6 +232,7 @@
      "name": "identifiedByArg",
      "doc": "Fold the indexed argument's source text into the violation\n`element` and `message`, so identity-keyed registrations (HTTP\nroutes, event handlers, registry entries, etc.) can be excluded\nindividually rather than only by file.\n\nWhen the indexed argument is a `StringLiteral` or\n`NoSubstitutionTemplateLiteral`, the violation reads\n`` `${callee}(${rawText})` `` (e.g. `app.post(\"/auth/token\")`).\nOtherwise (template with substitutions, `as const`, parenthesized,\nidentifier, spread, out-of-bounds, non-string literal) it degrades\ngracefully to the bare `${callee}` form.\n\n**Identity scope — predicates see the bare callee.** This method\naffects violation output and `.excluding()` matching only;\npredicates that read `archCall.getName()` (e.g. `haveNameMatching`,\n`haveNameStartingWith`) continue to see the bare `app.post`. To\nfilter by argument value, use `.withStringArg(i, glob)` or\n`.withArgMatching(i, pattern)`.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "index",
@@ -307,10 +311,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -329,10 +331,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -406,7 +406,11 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "ClassDeclaration"
+       "ts": "ClassDeclaration",
+       "element": {
+        "name": "ClassDeclaration",
+        "package": "ts-morph"
+       }
       }
      ]
     }
@@ -730,10 +734,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -752,10 +754,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -1008,6 +1008,7 @@
      "name": "layer",
      "doc": "Define a layer by name and glob pattern.\nAt least two layers must be defined before calling `.mapping()`.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "name",
@@ -1033,6 +1034,7 @@
      "name": "mapping",
      "doc": "Provide a mapping function that determines which elements form pairs.\nThe function receives one element from each layer and returns `true` if they should be paired.\n\nRequires at least 2 layers to have been defined.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "fn",
@@ -1092,6 +1094,7 @@
      "name": "side",
      "doc": "Add a side from a selection, keyed by `keyFn`.\nAdd a side from an already-derived key set (pre-normalized).\nDeclare one side of the pairing.\n\n`source` is either a `RuleBuilder` selection — in which case `keyFn` is\nREQUIRED, because a subject has no inherent key and guessing one silently\nmis-joins the two sides — or a ready-made key source.\n\nCall it twice; a builder with fewer than two sides has compared nothing,\nwhich `examinedUnits()` reports as zero rather than passing vacuously.",
      "role": "step",
+     "kind": "setup",
      "overloads": [
       {
        "doc": "Add a side from a selection, keyed by `keyFn`.",
@@ -1116,7 +1119,8 @@
            "name": "RuleBuilder",
            "typeArgs": [
             {
-             "ts": "T"
+             "ts": "T",
+             "typeParam": "T"
             }
            ]
           }
@@ -1305,6 +1309,7 @@
      "name": "distinctKeysOn",
      "doc": "Fail if a side maps two distinct subjects to one key (over-normalization guard).",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "sideName",
@@ -1343,11 +1348,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     }
    ],
@@ -1366,6 +1367,7 @@
      "name": "withMinSimilarity",
      "doc": "Set the AST similarity threshold. Default: 0.85.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "threshold",
@@ -1384,6 +1386,7 @@
      "name": "minDistinctVocabulary",
      "doc": "Minimum count of distinct identifier/literal text either body must carry\nbefore a pair is even compared — not raw line count, and not similarity.\nTwo bodies can share a syntactic shape for no reason other than the shape\nbeing mandated (a wither, a getter, a boilerplate skeleton); below this\nthreshold a \"match\" carries no information about what the code actually\ndoes. Default: 8 — see plan 0103's Phase 0 triage for how it was chosen.\nTune down for a codebase with terser naming than this default assumes;\ntune up if short, low-vocabulary bodies keep surfacing as noise.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "n",
@@ -1404,11 +1407,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -1432,7 +1431,10 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "ArchFunction"
+       "ts": "ArchFunction",
+       "element": {
+        "name": "ArchFunction"
+       }
       }
      ]
     }
@@ -1626,17 +1628,15 @@
       {
        "name": "kinds",
        "type": {
-        "ts": "FunctionKind[]",
-        "list": {
-         "oneOf": [
-          "constructor",
-          "function",
-          "getter",
-          "method",
-          "property",
-          "setter"
-         ]
-        }
+        "ts": "FunctionKind",
+        "oneOf": [
+         "constructor",
+         "function",
+         "getter",
+         "method",
+         "property",
+         "setter"
+        ]
        },
        "rest": true
       }
@@ -1655,17 +1655,15 @@
       {
        "name": "kinds",
        "type": {
-        "ts": "FunctionKind[]",
-        "list": {
-         "oneOf": [
-          "constructor",
-          "function",
-          "getter",
-          "method",
-          "property",
-          "setter"
-         ]
-        }
+        "ts": "FunctionKind",
+        "oneOf": [
+         "constructor",
+         "function",
+         "getter",
+         "method",
+         "property",
+         "setter"
+        ]
        },
        "rest": true
       }
@@ -2234,11 +2232,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -2266,6 +2260,7 @@
      "name": "forPattern",
      "doc": "The pattern that most siblings should follow.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "matcher",
@@ -2307,11 +2302,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -2344,7 +2335,10 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "ArchJsxElement"
+       "ts": "ArchJsxElement",
+       "element": {
+        "name": "ArchJsxElement"
+       }
       }
      ]
     }
@@ -2461,10 +2455,8 @@
       {
        "name": "tags",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -2483,10 +2475,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -2675,6 +2665,7 @@
      "name": "forEachPair",
      "doc": "Iterate over each matched pair. Returns a builder for attaching conditions.",
      "role": "step",
+     "kind": "setup",
      "params": [],
      "returns": {
       "ts": "PairConditionBuilder",
@@ -2694,7 +2685,11 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "SourceFile"
+       "ts": "SourceFile",
+       "element": {
+        "name": "SourceFile",
+        "package": "ts-morph"
+       }
       }
      ]
     }
@@ -2773,10 +2768,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -2823,10 +2816,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -2911,10 +2902,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -2972,10 +2961,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -3146,10 +3133,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -3245,10 +3230,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject | undefined",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject | undefined"
      }
     },
     {
@@ -3281,7 +3263,10 @@
      "name": "GraphqlRuleBuilder",
      "typeArgs": [
       {
-       "ts": "ArchFunction"
+       "ts": "ArchFunction",
+       "element": {
+        "name": "ArchFunction"
+       }
       }
      ]
     }
@@ -3293,10 +3278,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject | undefined",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject | undefined"
      }
     },
     {
@@ -3515,7 +3497,7 @@
     {
      "name": "select",
      "doc": "Return the predicate-filtered elements as a labelled `Selection<T>` for\ncross-validation (`crossProject()`). The set is exactly the elements this\nrule would evaluate — the same filtering `.check()` applies.\n\n**Restored in plan 0165 Phase 2.** `select()` is eess's, not upstream's: it\nis the side of the kernel's two-sided join, and `@nielspeter/eess-crossvalidate`\nis built entirely on it — four of its five source files failed `tsc` and 33 of\nits tests failed without it. The wholesale engine copy of plan 0165 dropped it\nalong with the rest of eess's `RuleBuilder`.\n\nStateless by construction, which is why it can live here while the kernel keeps\nits own copy: it reads `getElements()` and `_predicates` and returns a plain\nobject. The duplication that matters — and that Phase 1 measured breaking — is\nmodule-level STATE, not a pure method.",
-     "role": "query",
+     "role": "value",
      "params": [
       {
        "name": "opts",
@@ -3572,11 +3554,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -3612,10 +3590,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject"
      }
     },
     {
@@ -3751,23 +3726,21 @@
       {
        "name": "patterns",
        "type": {
-        "ts": "(string | RegExp | SilentExclusion)[]",
-        "list": {
-         "either": [
-          {
-           "is": "text"
-          },
-          {
-           "is": "pattern"
-          },
-          {
-           "value": {
-            "name": "SilentExclusion",
-            "dialect": "kernel"
-           }
+        "ts": "string | RegExp | SilentExclusion",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         },
+         {
+          "value": {
+           "name": "SilentExclusion",
+           "dialect": "kernel"
           }
-         ]
-        }
+         }
+        ]
        },
        "rest": true
       }
@@ -3783,17 +3756,14 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
      "name": "asSeverity",
      "doc": "Set the severity this rule reports at WITHOUT executing it (non-terminal).\nReturns `this` so the builder can be collected into a rule array and run by\nthe CLI pipeline; its `.violations()` stamp each result with this severity.\nDistinct from the terminal `.severity()` below, which executes immediately.\n\n`'warn'` alone is an ADVISORY warning — permanent, unchanged from every\nrelease before plan 0090, for a finding ADR-009 rule 1 says the reader must\njudge. `'warn'` with `accepted` is a DEFERRED warning — debt, with a\nceiling: any violation whose `subjectOf()` is not in `accepted` escalates to\n`error`. The overloads make `accepted` a compile error on a literal\n`'error'`, where it would mean nothing — every violation already fails\nthere. The third overload (no `options`) is for a caller dispatching on a\nruntime-computed `'error' | 'warn'` — several presets do — which cannot\nsatisfy either literal overload; it still cannot pair a dynamic level with\n`accepted` in the same call, which is not a real use case today.\nSet this rule's severity, returning a COPY — the held builder is never\nmutated.\n\n`options.accepted` applies only to `'warn'` and names the violations already\naccepted at that level; it is cleared when the level is `'error'`, so a rule\nescalated back to error cannot carry a stale allowlist that would silently\nexcuse the very findings the escalation was for.\n\nA configuration finding ignores this entirely (`severityFor`): its severity\nis not the author's to lower.",
      "role": "step",
+     "kind": "setup",
      "overloads": [
       {
        "doc": "Set the severity this rule reports at WITHOUT executing it (non-terminal).\nReturns `this` so the builder can be collected into a rule array and run by\nthe CLI pipeline; its `.violations()` stamp each result with this severity.\nDistinct from the terminal `.severity()` below, which executes immediately.\n\n`'warn'` alone is an ADVISORY warning — permanent, unchanged from every\nrelease before plan 0090, for a finding ADR-009 rule 1 says the reader must\njudge. `'warn'` with `accepted` is a DEFERRED warning — debt, with a\nceiling: any violation whose `subjectOf()` is not in `accepted` escalates to\n`error`. The overloads make `accepted` a compile error on a literal\n`'error'`, where it would mean nothing — every violation already fails\nthere. The third overload (no `options`) is for a caller dispatching on a\nruntime-computed `'error' | 'warn'` — several presets do — which cannot\nsatisfy either literal overload; it still cannot pair a dynamic level with\n`accepted` in the same call, which is not a real use case today.",
@@ -3902,10 +3872,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject | undefined",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject | undefined"
      }
     },
     {
@@ -3929,7 +3896,10 @@
      "name": "GraphqlRuleBuilder",
      "typeArgs": [
       {
-       "ts": "SchemaElement"
+       "ts": "SchemaElement",
+       "element": {
+        "name": "SchemaElement"
+       }
       }
      ]
     }
@@ -4013,10 +3983,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -4034,10 +4002,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -4109,6 +4075,7 @@
      "name": "matching",
      "doc": "Define slices by glob matching. Each directory matching the glob\nbecomes a slice named after that directory.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "glob",
@@ -4127,6 +4094,7 @@
      "name": "assignedFrom",
      "doc": "Define slices from an explicit name-to-glob mapping.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "definition",
@@ -4151,10 +4119,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject"
      }
     },
     {
@@ -4241,10 +4206,8 @@
         {
          "name": "layers",
          "type": {
-          "ts": "string[]",
-          "list": {
-           "is": "text"
-          }
+          "ts": "string",
+          "is": "text"
          },
          "rest": true
         }
@@ -4291,10 +4254,8 @@
         {
          "name": "sliceNames",
          "type": {
-          "ts": "string[]",
-          "list": {
-           "is": "text"
-          }
+          "ts": "string",
+          "is": "text"
          },
          "rest": true
         }
@@ -4330,11 +4291,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -4362,6 +4319,7 @@
      "name": "inFolder",
      "doc": "Scope detection to files matching the glob pattern.\n\nNote the name: this matches the **whole file path**, not the directory\nportion (`passesFileFilters` applies the matcher to `sf.getFilePath()`).\nSo its declared kind is `file-path`, which is why plan 0069 derives `kind`\nfrom the string a matcher is applied to rather than from the method name.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "glob",
@@ -4380,6 +4338,7 @@
      "name": "minLines",
      "doc": "Ignore functions/files shorter than N lines. Default: 5.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "n",
@@ -4398,6 +4357,7 @@
      "name": "ignoreTests",
      "doc": "Exclude test files (*.test.ts, *.spec.ts, __tests__/**).",
      "role": "step",
+     "kind": "setup",
      "params": [],
      "returns": {
       "ts": "this",
@@ -4408,14 +4368,13 @@
      "name": "ignorePaths",
      "doc": "Exclude files matching the given glob patterns.",
      "role": "step",
+     "kind": "setup",
      "params": [
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -4431,10 +4390,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "ArchProject",
-      "value": {
-       "name": "ArchProject"
-      }
+      "ts": "ArchProject"
      }
     },
     {
@@ -4450,6 +4406,7 @@
      "name": "groupByFolder",
      "doc": "Group violation output by directory.",
      "role": "step",
+     "kind": "setup",
      "params": [],
      "returns": {
       "ts": "this",
@@ -4611,11 +4568,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription",
-       "dialect": "kernel"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -4639,7 +4592,21 @@
      "name": "RuleBuilder",
      "typeArgs": [
       {
-       "ts": "TypeDeclaration"
+       "ts": "TypeDeclaration",
+       "either": [
+        {
+         "element": {
+          "name": "InterfaceDeclaration",
+          "package": "ts-morph"
+         }
+        },
+        {
+         "element": {
+          "name": "TypeAliasDeclaration",
+          "package": "ts-morph"
+         }
+        }
+       ]
       }
      ]
     }
@@ -4826,10 +4793,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -4848,10 +4813,8 @@
       {
        "name": "names",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -5036,10 +4999,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -5335,19 +5296,17 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]",
-        "list": {
-         "value": {
-          "name": "Predicate",
-          "dialect": "kernel",
-          "typeArgs": [
-           {
-            "typeParam": "T"
-           }
-          ]
-         },
-         "options": "Predicate"
-        }
+        "ts": "Predicate<T>",
+        "value": {
+         "name": "Predicate",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "typeParam": "T"
+          }
+         ]
+        },
+        "options": "Predicate"
        },
        "rest": true
       }
@@ -5370,27 +5329,25 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "TypeMatcher[]",
-        "list": {
-         "value": {
-          "name": "TypeMatcher"
-         },
-         "function": {
-          "params": [
-           {
-            "name": "type",
-            "type": {
-             "ts": "Type<ts.Type>",
-             "element": {
-              "name": "Type",
-              "package": "ts-morph"
-             }
+        "ts": "TypeMatcher",
+        "value": {
+         "name": "TypeMatcher"
+        },
+        "function": {
+         "params": [
+          {
+           "name": "type",
+           "type": {
+            "ts": "Type<ts.Type>",
+            "element": {
+             "name": "Type",
+             "package": "ts-morph"
             }
            }
-          ],
-          "returns": {
-           "is": "flag"
           }
+         ],
+         "returns": {
+          "is": "flag"
          }
         }
        },
@@ -5479,10 +5436,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -5552,10 +5507,8 @@
     {
      "name": "tags",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -5692,17 +5645,15 @@
     {
      "name": "kinds",
      "type": {
-      "ts": "FunctionKind[]",
-      "list": {
-       "oneOf": [
-        "constructor",
-        "function",
-        "getter",
-        "method",
-        "property",
-        "setter"
-       ]
-      }
+      "ts": "FunctionKind",
+      "oneOf": [
+       "constructor",
+       "function",
+       "getter",
+       "method",
+       "property",
+       "setter"
+      ]
      },
      "rest": true
     }
@@ -5738,17 +5689,15 @@
     {
      "name": "kinds",
      "type": {
-      "ts": "FunctionKind[]",
-      "list": {
-       "oneOf": [
-        "constructor",
-        "function",
-        "getter",
-        "method",
-        "property",
-        "setter"
-       ]
-      }
+      "ts": "FunctionKind",
+      "oneOf": [
+       "constructor",
+       "function",
+       "getter",
+       "method",
+       "property",
+       "setter"
+      ]
      },
      "rest": true
     }
@@ -6835,7 +6784,7 @@
   {
    "name": "collectFunctions",
    "doc": "Scan a source file for functions.\n\nReturns ArchFunction wrappers for these *named* shapes by default:\n1. FunctionDeclarations — `function foo() {}`\n2. VariableDeclarations whose initializer is a function — `const foo = () => {}`, also behind\n   parentheses, `as`, `<T>`, `satisfies` or `!`\n3. Class members, when includeMethods is true — methods (`Foo.bar`), the constructor\n   (`Foo.constructor`), accessors (`Foo.get x`, `Foo.set x`) and function-valued properties\n   (`Foo.handler`)\n\nPlus, when `includeObjectLiteralFunctions` is set (default off):\n4. Object-literal function property values (arrows / function expressions /\n   method shorthand), named by their qualified property-key path.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/models/arch-function.ts",
    "entryPoints": [
     "."
@@ -6871,7 +6820,7 @@
   {
    "name": "collectJsxElements",
    "doc": "Scan a source file for all JSX elements.\n\nShort-circuits on non-.tsx/.jsx files. Uses single-pass traversal.\nCollects both JsxElement (has children) and JsxSelfClosingElement (no children).\nJsxFragment nodes are intentionally excluded — they have no tag name or attributes.\nNested JSX elements ARE collected (consistent with collectCalls).\n\nWhich elements, their tags, whether each is HTML and their named attributes are the engine's\nreading of the file (finding 5320); each node is the caller's own, found by its span.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/models/arch-jsx-element.ts",
    "entryPoints": [
     "."
@@ -6899,7 +6848,7 @@
   {
    "name": "collectViolations",
    "doc": "Collect violations from rules WITHOUT throwing.\n\nUsed to generate a baseline: run all rules via their non-throwing\n`.violations()` terminal (severity-stamped), and write them to a baseline\nfile.\n\n**This bypasses the evidence gate, deliberately and knowingly.** ADR-014\nrequires every emitter to refuse a verdict it has no evidence for, and\n`eess-ts check` / `--fix` / `baseline` / `checkAll()` all do. This helper does\nnot: it is typed to accept a bare array and documented as not throwing, so\n`collectViolations(...) + generateBaseline(...)` still mints a baseline from\nbuilders that certified nothing. **Prefer `eess-ts baseline`**, which gates\nper rule file and refuses. Closing this is a public-API decision — see\nproposal 011 ask C — not a wiring one.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/helpers/baseline-generator.ts",
    "entryPoints": [
     "."
@@ -6912,10 +6861,8 @@
     {
      "name": "builders",
      "type": {
-      "ts": "{ violations: () => ArchViolation[]; }[]",
-      "list": {
-       "is": "rule"
-      }
+      "ts": "{ violations: () => ArchViolation[]; }",
+      "is": "rule"
      },
      "rest": true
     }
@@ -7106,10 +7053,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -7215,10 +7160,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -7309,10 +7252,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -7755,7 +7696,7 @@
   {
    "name": "defineConfig",
    "doc": "Define a CLI configuration with type safety.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/cli/config.ts",
    "entryPoints": [
     "."
@@ -7904,10 +7845,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -7933,7 +7872,7 @@
   {
    "name": "diagnose",
    "doc": "Report what each rule cannot enforce, without evaluating their conditions.\n\nIt DOES materialize each rule's selection, as of plan 0096 — \"this rule\nexamined nothing\" is a fact about the selection. The docstring said \"without\nrunning any of them\" and that stopped being true; it is the IDE-hover contract\nfor an exported function, so it is corrected here and not only in `docs/`.\n\nAs of plan 0102, one family's `inertAdvice?()` goes further than selection:\n`inconsistentSiblings` walks every sibling body's AST to answer it (the same\nwork `check()` does), so for that one family this IS evaluating the\ncondition, not just counting what would be handed to it (review: architect).\nStill no `Condition.evaluate()` call — the boundary this docstring's\npredecessor drew — but \"without evaluating\" is no longer exactly right for\nevery family, and is corrected here rather than left for the next reader to\ndiscover by profiling `doctor`.\n\nThe in-process half of `doctor`. It exists because rules written inside\nvitest are a co-equal documented path (`docs/running-in-tests.md`), and a\nCLI-only diagnostic would leave half the users unable to measure before R3\nflips anything — which is the one job R2a has.\n\nReports **identities, never totals**: which glob, in which rule, at which\nposition. A count is a snapshot, and under ADR-009 rule 4 a snapshot is the\nthing that rots. Callers who want a number can take `.length`.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/diagnose.ts",
    "entryPoints": [
     "."
@@ -7970,7 +7909,7 @@
   {
    "name": "diskSet",
    "doc": "The disk set of a project, each answer once per glob.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/disk-set.ts",
    "entryPoints": [
     "."
@@ -7991,10 +7930,7 @@
     }
    ],
    "returns": {
-    "ts": "DiskSet",
-    "value": {
-     "name": "DiskSet"
-    }
+    "ts": "DiskSet"
    }
   },
   {
@@ -8184,7 +8120,7 @@
   {
    "name": "extractCallbacks",
    "doc": "The functions handed to a call as arguments, or held by an object literal handed to it, each\nwith its argument's index; those reached through a value wrapper after the others. Which they\nare is the engine's reading of the call (`eess_ts_native::called`, finding 5209); each is handed\nback as the caller's own node in an `ArchFunction`.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/helpers/callback-extractor.ts",
    "entryPoints": [
     "."
@@ -9036,7 +8972,7 @@
   {
    "name": "generateBaseline",
    "doc": "Generate a baseline file from a list of violations.\n\nCall this to create/update the baseline:\n```typescript\nconst violations = collectAllViolations(rules)\ngenerateBaseline(violations, 'arch-baseline.json')\n```",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/helpers/baseline.ts",
    "entryPoints": [
     "."
@@ -9076,10 +9012,7 @@
     }
    ],
    "returns": {
-    "ts": "BaselineDelta",
-    "value": {
-     "name": "BaselineDelta"
-    }
+    "ts": "BaselineDelta"
    }
   },
   {
@@ -9182,10 +9115,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -9498,10 +9429,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -10695,10 +10624,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -11544,7 +11471,7 @@
   {
    "name": "loadSchemaFromGlob",
    "doc": "Load and parse .graphql files matching a glob pattern relative to a root directory.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/graphql/schema-loader.ts",
    "entryPoints": [
     "./graphql"
@@ -11570,16 +11497,13 @@
     }
    ],
    "returns": {
-    "ts": "LoadedSchema",
-    "value": {
-     "name": "LoadedSchema"
-    }
+    "ts": "LoadedSchema"
    }
   },
   {
    "name": "loadSchemaFromSDL",
    "doc": "Load a schema from a raw SDL string.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/graphql/schema-loader.ts",
    "entryPoints": [
     "./graphql"
@@ -11606,10 +11530,7 @@
     }
    ],
    "returns": {
-    "ts": "LoadedSchema",
-    "value": {
-     "name": "LoadedSchema"
-    }
+    "ts": "LoadedSchema"
    }
   },
   {
@@ -12494,10 +12415,8 @@
     {
      "name": "globs",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -13341,10 +13260,8 @@
       {
        "name": "forbiddenSlices",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -13443,10 +13360,8 @@
     {
      "name": "names",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -13547,10 +13462,8 @@
     {
      "name": "globs",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -13587,10 +13500,8 @@
     {
      "name": "globs",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -13627,10 +13538,8 @@
     {
      "name": "globs",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -13705,10 +13614,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -13755,19 +13662,17 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]",
-        "list": {
-         "value": {
-          "name": "Predicate",
-          "dialect": "kernel",
-          "typeArgs": [
-           {
-            "typeParam": "T"
-           }
-          ]
-         },
-         "options": "Predicate"
-        }
+        "ts": "Predicate<T>",
+        "value": {
+         "name": "Predicate",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "typeParam": "T"
+          }
+         ]
+        },
+        "options": "Predicate"
        },
        "rest": true
       }
@@ -13790,27 +13695,25 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "TypeMatcher[]",
-        "list": {
-         "value": {
-          "name": "TypeMatcher"
-         },
-         "function": {
-          "params": [
-           {
-            "name": "type",
-            "type": {
-             "ts": "Type<ts.Type>",
-             "element": {
-              "name": "Type",
-              "package": "ts-morph"
-             }
+        "ts": "TypeMatcher",
+        "value": {
+         "name": "TypeMatcher"
+        },
+        "function": {
+         "params": [
+          {
+           "name": "type",
+           "type": {
+            "ts": "Type<ts.Type>",
+            "element": {
+             "name": "Type",
+             "package": "ts-morph"
             }
            }
-          ],
-          "returns": {
-           "is": "flag"
           }
+         ],
+         "returns": {
+          "is": "flag"
          }
         }
        },
@@ -13829,7 +13732,7 @@
   {
    "name": "orphanExclusions",
    "doc": "Every exclusion comment in the project naming a rule id no rule declares.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/orphan-exclusions.ts",
    "entryPoints": [
     "."
@@ -13864,7 +13767,7 @@
   {
    "name": "parseExclusionComments",
    "doc": "The `eess-exclude` directives of a TypeScript source file, read behind the TypeScript scanner's\nmask so a directive in a string or a template is not read (ADR-012): the engine's reading\n(`eess_ts_native::called`, finding 5209), the kernel's parser behind this dialect's mask.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/exclusion-comments.ts",
    "entryPoints": [
     "."
@@ -13890,17 +13793,13 @@
     }
    ],
    "returns": {
-    "ts": "ParseResult",
-    "value": {
-     "name": "ParseResult",
-     "dialect": "kernel"
-    }
+    "ts": "ParseResult"
    }
   },
   {
    "name": "pathUniverse",
    "doc": "The project's path universe, computed once per project.\n\nMemoized on the project identity, so a rule file with fifty rules pays for\none traversal rather than fifty.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/path-universe.ts",
    "entryPoints": [
     "."
@@ -13921,11 +13820,7 @@
     }
    ],
    "returns": {
-    "ts": "PathUniverse",
-    "value": {
-     "name": "PathUniverse",
-     "dialect": "kernel"
-    }
+    "ts": "PathUniverse"
    }
   },
   {
@@ -13982,10 +13877,8 @@
       {
        "name": "globs",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -14269,7 +14162,7 @@
   {
    "name": "relativeToRoot",
    "doc": "`absolutePath` named from the file's project root; `undefined` above the root or with none.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/project-relative.ts",
    "entryPoints": [
     "."
@@ -14612,10 +14505,8 @@
       {
        "name": "layers",
        "type": {
-        "ts": "string[]",
-        "list": {
-         "is": "text"
-        }
+        "ts": "string",
+        "is": "text"
        },
        "rest": true
       }
@@ -14681,7 +14572,7 @@
   {
    "name": "rootFromTsConfigPath",
    "doc": "The folder of a tsconfig path, `/` for one at the top; `undefined` for an empty or bare name.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/project-relative.ts",
    "entryPoints": [
     "."
@@ -14706,7 +14597,7 @@
   {
    "name": "rootOf",
    "doc": "The project root a source file lies under.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/project-relative.ts",
    "entryPoints": [
     "."
@@ -15322,7 +15213,7 @@
   {
    "name": "syntacticFault",
    "doc": "The faults decidable from the glob string alone, with no project to compare\nagainst.\n\nSplit out because two callers need exactly this and nothing more: the\n`assignedFrom()` message, which groups entries by cause before any universe\nis available, and `diagnoseGlob` below. One source of truth for the syntax\nrules, so the two can never drift into disagreeing about what `./src/**` is.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/core/glob-diagnosis.ts",
    "entryPoints": [
     "."
@@ -15444,10 +15335,8 @@
     {
      "name": "globs",
      "type": {
-      "ts": "string[]",
-      "list": {
-       "is": "text"
-      }
+      "ts": "string",
+      "is": "text"
      },
      "rest": true
     }
@@ -15544,7 +15433,7 @@
   {
    "name": "variationBetween",
    "doc": "The texts that differ where `a`'s and `b`'s kinds align.",
-   "role": "value",
+   "role": "query",
    "file": "packages/ts/src/smells/variation.ts",
    "entryPoints": [
     "."
@@ -15574,10 +15463,7 @@
     }
    ],
    "returns": {
-    "ts": "Variation",
-    "value": {
-     "name": "Variation"
-    }
+    "ts": "Variation"
    }
   },
   {
@@ -15829,6 +15715,18 @@
  ],
  "reExports": [
   {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "ArchRuleError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "DiffFilter",
+   "dialect": "kernel"
+  },
+  {
    "name": "EMITTER_CONTRADICTORY_EVIDENCE",
    "dialect": "kernel"
   },
@@ -15946,6 +15844,7 @@
   }
  ],
  "unrecorded": [
+  "Baseline",
   "STANDARD_HTML_TAGS",
   "STRICT_FAMILY_SIZE",
   "STUB_PATTERNS",
@@ -16925,1085 +16824,7 @@
      "type": {
       "ts": "ts.SyntaxKind[] | undefined",
       "list": {
-       "either": [
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        },
-        {
-         "is": "number"
-        }
-       ]
+       "untyped": "ts-morph's own numbering of TypeScript's syntax kinds, another in each of its versions: no other host can give one"
       }
      },
      "optional": true

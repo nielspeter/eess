@@ -77,6 +77,7 @@ fn a_description_a_generator_could_not_read_is_refused() {
         json!({ "list": { "is": "number" }, "written": "set" }),
         json!({ "map": { "values": { "is": "text" }, "keys": ["a"] } }),
         json!({ "function": { "params": [{ "name": "e", "type": { "is": "anything" } }], "returns": { "is": "flag" } } }),
+        json!({ "value": { "name": "Predicate", "typeArgs": [{ "element": { "name": "MdLink" } }] } }),
     ] {
         let mut method = step();
         method["params"] = param(json!({ "type": taken }));
@@ -102,6 +103,11 @@ fn a_description_a_generator_could_not_read_is_refused() {
             "params",
             param(json!({ "optional": false })),
             "an optional said to be none",
+        ),
+        (
+            "params",
+            param(json!({ "rest": "list" })),
+            "a rest parameter said to be its list",
         ),
         (
             "params",
@@ -154,6 +160,12 @@ fn a_description_a_generator_could_not_read_is_refused() {
             "taken: {why}"
         );
     }
+    // What the host's runtime has is listed, and a step that sets the rule up has a kind of its own.
+    for (key, value) in [("runtime", json!(true)), ("kind", json!("setup"))] {
+        let mut method = step();
+        method[key] = value;
+        schema.check("description", &with_method(method)).unwrap();
+    }
     let mut no_signature = step();
     no_signature.as_object_mut().unwrap().remove("returns");
     assert!(
@@ -161,4 +173,41 @@ fn a_description_a_generator_could_not_read_is_refused() {
             .check("description", &with_method(no_signature))
             .is_err()
     );
+}
+
+/// A description of one class and one function, `function`, the class extending another with `argument`.
+fn with_function(function: Value, argument: Value) -> Value {
+    json!({
+        "format": "eess-api/1", "dialect": "eess-py", "package": "p", "source": "s",
+        "classes": [{ "name": "C", "extends": [{ "name": "B", "typeArgs": [argument] }], "methods": [] }],
+        "functions": [function], "options": [],
+    })
+}
+
+/// What TypeScript's text alone says nothing of to a generator: what a class selects, and what a function
+/// judged at the call answers. A query's answer no generator hands on.
+#[test]
+fn what_a_rule_selects_and_a_judged_answer_have_eesss_words() {
+    let schema = schema();
+    let function = |role: &str, returns: Value| json!({ "name": "f", "role": role, "params": [], "returns": returns });
+    let words = || json!({ "ts": "MdLink", "element": { "name": "MdLink" } });
+    let text = || json!({ "ts": "MdLink" });
+    let check =
+        |f: Value, argument: Value| schema.check("description", &with_function(f, argument));
+    check(function("judge", words()), words()).unwrap();
+    check(function("query", text()), words()).unwrap();
+    assert!(
+        check(function("judge", text()), words()).is_err(),
+        "a judged answer TypeScript alone can read"
+    );
+    assert!(
+        check(function("query", text()), text()).is_err(),
+        "a class whose element TypeScript alone can read"
+    );
+    let overloaded = |returns: Value| {
+        let signature = json!({ "params": [], "returns": returns });
+        json!({ "name": "f", "role": "judge", "overloads": [signature, signature] })
+    };
+    check(overloaded(words()), words()).unwrap();
+    assert!(check(overloaded(text()), words()).is_err());
 }

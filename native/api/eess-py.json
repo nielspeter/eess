@@ -136,6 +136,62 @@
      "returns": {
       "self": true
      }
+    },
+    {
+     "name": "check",
+     "doc": "Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails; a pass returns. `format` is the report's (`terminal` where it is left out).",
+     "role": "terminal",
+     "runtime": true,
+     "params": [
+      {
+       "name": "format",
+       "type": {
+        "oneOf": [
+         "terminal",
+         "json",
+         "github"
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "is": "nothing"
+     }
+    },
+    {
+     "name": "warn",
+     "doc": "Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`.",
+     "role": "terminal",
+     "runtime": true,
+     "params": [
+      {
+       "name": "format",
+       "type": {
+        "oneOf": [
+         "terminal",
+         "json",
+         "github"
+        ]
+       },
+       "optional": true,
+       "by": "keyword"
+      }
+     ],
+     "returns": {
+      "is": "nothing"
+     }
+    },
+    {
+     "name": "violations",
+     "doc": "Judges the rule and returns its findings, the filters applied, with what it examined beside them (ADR-014): a rule that examined nothing returns the kernel's finding that says so.",
+     "role": "terminal",
+     "runtime": true,
+     "params": [],
+     "returns": {
+      "runtime": "Receipt"
+     }
     }
    ]
   },

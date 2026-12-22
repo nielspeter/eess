@@ -208,7 +208,7 @@
     {
      "name": "select",
      "doc": "Return the predicate-filtered elements as a labelled `Selection<T>` for\ncross-validation (`correspondence()`). The set is exactly the elements this\nrule would evaluate — the same filtering `.check()` applies.",
-     "role": "query",
+     "role": "value",
      "params": [
       {
        "name": "opts",
@@ -264,10 +264,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -376,22 +373,20 @@
       {
        "name": "patterns",
        "type": {
-        "ts": "(string | RegExp | SilentExclusion)[]",
-        "list": {
-         "either": [
-          {
-           "is": "text"
-          },
-          {
-           "is": "pattern"
-          },
-          {
-           "value": {
-            "name": "SilentExclusion"
-           }
+        "ts": "string | RegExp | SilentExclusion",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         },
+         {
+          "value": {
+           "name": "SilentExclusion"
           }
-         ]
-        }
+         }
+        ]
        },
        "rest": true
       }
@@ -407,10 +402,7 @@
      "role": "query",
      "params": [],
      "returns": {
-      "ts": "RuleDescription",
-      "value": {
-       "name": "RuleDescription"
-      }
+      "ts": "RuleDescription"
      }
     },
     {
@@ -510,18 +502,16 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]",
-        "list": {
-         "value": {
-          "name": "Predicate",
-          "typeArgs": [
-           {
-            "typeParam": "T"
-           }
-          ]
-         },
-         "options": "Predicate"
-        }
+        "ts": "Predicate<T>",
+        "value": {
+         "name": "Predicate",
+         "typeArgs": [
+          {
+           "typeParam": "T"
+          }
+         ]
+        },
+        "options": "Predicate"
        },
        "rest": true
       }
@@ -548,29 +538,27 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "Matcher<V>[]",
-        "list": {
-         "value": {
-          "name": "Matcher",
-          "typeArgs": [
-           {
+        "ts": "Matcher<V>",
+        "value": {
+         "name": "Matcher",
+         "typeArgs": [
+          {
+           "typeParam": "V"
+          }
+         ]
+        },
+        "function": {
+         "params": [
+          {
+           "name": "value",
+           "type": {
+            "ts": "V",
             "typeParam": "V"
            }
-          ]
-         },
-         "function": {
-          "params": [
-           {
-            "name": "value",
-            "type": {
-             "ts": "V",
-             "typeParam": "V"
-            }
-           }
-          ],
-          "returns": {
-           "is": "flag"
           }
+         ],
+         "returns": {
+          "is": "flag"
          }
         }
        },
@@ -659,7 +647,7 @@
   {
    "name": "collectViolations",
    "doc": "Collect the violations rules report, for a baseline. A rule's violations do not throw out of it;\nanything else its `check()` throws does (bug 0586).\n\nUsed to generate a baseline: run all rules, collect violations,\nwrite them to a baseline file.\n\n**This bypasses the evidence gate, deliberately and knowingly** — see ADR-014\nand proposal 011 ask C. Prefer a dialect's `baseline` command, which gates per\nrule file and refuses a builder that certified nothing.\n\nIt harvests only the violations a rule's `check()` throws as an\n`ArchRuleError`, recognised by its structure (`isArchRuleError`), so one a\nsecond kernel copy throws is harvested too. Anything else a `check()` throws, a configuration error\nor a bug in the rule, is rethrown: a rule that refused to run is not a rule\nwith no violations (bug 0586).\n\n**Not the same function as `eess-ts`'s `collectViolations`.** This one takes\nbuilders with a throwing `check()` and harvests the `ArchRuleError`; the\ndialect's takes builders with a non-throwing `violations()`. Same name, same\n`@example`, different contract.",
-   "role": "value",
+   "role": "query",
    "file": "packages/core/src/baseline-generator.ts",
    "entryPoints": [
     "."
@@ -672,10 +660,8 @@
     {
      "name": "builders",
      "type": {
-      "ts": "{ check: () => void; }[]",
-      "list": {
-       "is": "rule"
-      }
+      "ts": "{ check: () => void; }",
+      "is": "rule"
      },
      "rest": true
     }
@@ -719,10 +705,12 @@
      "name": "CorrespondenceBuilder",
      "typeArgs": [
       {
-       "ts": "L"
+       "ts": "L",
+       "typeParam": "L"
       },
       {
-       "ts": "R"
+       "ts": "R",
+       "typeParam": "R"
       }
      ]
     }
@@ -893,7 +881,7 @@
   {
    "name": "detectFormat",
    "doc": "Detect the current CI environment and return the appropriate output format: the kernel's reading\nof the environment as it is now (finding 5956).\n\n- GitHub Actions: detected via GITHUB_ACTIONS env var\n- Other CI: detected via CI env var (falls back to terminal)\n- Local: terminal",
-   "role": "value",
+   "role": "query",
    "file": "packages/core/src/environment.ts",
    "entryPoints": [
     "."
@@ -1737,18 +1725,16 @@
       {
        "name": "predicates",
        "type": {
-        "ts": "Predicate<T>[]",
-        "list": {
-         "value": {
-          "name": "Predicate",
-          "typeArgs": [
-           {
-            "typeParam": "T"
-           }
-          ]
-         },
-         "options": "Predicate"
-        }
+        "ts": "Predicate<T>",
+        "value": {
+         "name": "Predicate",
+         "typeArgs": [
+          {
+           "typeParam": "T"
+          }
+         ]
+        },
+        "options": "Predicate"
        },
        "rest": true
       }
@@ -1775,29 +1761,27 @@
       {
        "name": "matchers",
        "type": {
-        "ts": "Matcher<V>[]",
-        "list": {
-         "value": {
-          "name": "Matcher",
-          "typeArgs": [
-           {
+        "ts": "Matcher<V>",
+        "value": {
+         "name": "Matcher",
+         "typeArgs": [
+          {
+           "typeParam": "V"
+          }
+         ]
+        },
+        "function": {
+         "params": [
+          {
+           "name": "value",
+           "type": {
+            "ts": "V",
             "typeParam": "V"
            }
-          ]
-         },
-         "function": {
-          "params": [
-           {
-            "name": "value",
-            "type": {
-             "ts": "V",
-             "typeParam": "V"
-            }
-           }
-          ],
-          "returns": {
-           "is": "flag"
           }
+         ],
+         "returns": {
+          "is": "flag"
          }
         }
        },
@@ -1820,7 +1804,7 @@
   },
   {
    "name": "parseExclusionComments",
-   "role": "value",
+   "role": "query",
    "file": "packages/core/src/exclusion-comments.ts",
    "entryPoints": [
     "."
@@ -1854,10 +1838,7 @@
     }
    ],
    "returns": {
-    "ts": "ParseResult",
-    "value": {
-     "name": "ParseResult"
-    }
+    "ts": "ParseResult"
    }
   },
   {
@@ -1901,7 +1882,7 @@
   {
    "name": "setCorrespondence",
    "doc": "Compare two key sets by identity.\n\n`missing` = A \\ B (every A-key must have a B match for coverage).\n`orphans` = B \\ A (every B-key must have an A source for no-orphans).\nBijection holds iff both are empty. Duplicate keys within a side collapse\n(set semantics); order of `missing`/`orphans` follows first appearance in\nthe respective input for stable, readable output.",
-   "role": "value",
+   "role": "query",
    "file": "packages/core/src/correspondence-core.ts",
    "entryPoints": [
     "."
@@ -1931,10 +1912,7 @@
     }
    ],
    "returns": {
-    "ts": "CorrespondenceResult",
-    "value": {
-     "name": "CorrespondenceResult"
-    }
+    "ts": "CorrespondenceResult"
    }
   },
   {
@@ -2045,6 +2023,10 @@
  ],
  "reExports": [],
  "unrecorded": [
+  "ArchConfigError",
+  "ArchRuleError",
+  "Baseline",
+  "DiffFilter",
   "EMITTER_CONTRADICTORY_EVIDENCE",
   "EMITTER_EXPIRED_DECLARATION",
   "EMITTER_NO_RECEIPT",

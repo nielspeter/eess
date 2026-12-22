@@ -11,9 +11,10 @@
  * `crossvalidate`) as one program (`recorders.mjs`), each package's name resolved to its `src`: what
  * it writes depends on no build, so a stale `dist` cannot hide a change. Per package:
  * - **step classes**: each class declared with the recorder's `steps` (`nativeSteps(Class)`), each of
- *   its public methods, its role (`step`, `terminal`, `query`) and, where the source says it, its
- *   kind: the steps every builder shares, in the kernel's reading (`read_rule_steps`), and those whose
- *   body adds a predicate, a condition or either (`addPredicate`, `addCondition`, `dualUse`);
+ *   its public methods, its role (`step`, `value`, `terminal`, `query`) and, where the source says it, its
+ *   kind: the steps every builder shares, in the kernel's reading (`read_rule_steps`), those that set the
+ *   rule up (`SETUP`), and those whose body adds a predicate, a condition or either (`addPredicate`,
+ *   `addCondition`, `dualUse`);
  * - **functions**: each function or value a package entry point exports (its `exports`, less
  *   `./internal` and `./cli`) that the recorder writes into a plan, with the `name` and `from` the
  *   recorder writes, as literals of the source, and the entry points that export it. A function
@@ -21,14 +22,18 @@
  *   `DOWN` calls down, or as the wrapper its value is made by;
  * - **re-exports** (another package's functions, described there) and **unrecorded** exports (what no
  *   plan holds), by name;
- * - **option shapes**: each named object type of data a described parameter takes.
+ * - **option shapes**: each named object type of data a described parameter takes, or a function judged at
+ *   the call answers.
  * Each callable has its parameters (each type as TypeScript's text and in eess's words,
  * `vocabulary.mjs`; optional, rest, default), what it returns, its type parameters, overloads and doc
  * comment.
  *
- * **What it cannot read it refuses**, and never leaves out: an entry point with no source, a class that
- * extends a step class and records no step, a recorded name that is no literal, a recorded name no
- * described callable carries. The gate fails on a refusal, and nothing is written.
+ * **What it knows it cannot read it refuses**: an entry point with no source, a namespace one exports, a
+ * class that extends a step class and records no step, a public member of a step class that is no method,
+ * a method that says nothing of what it returns, a recorded name that is no literal, a recorded name no
+ * described callable carries, a type no word says. The gate fails on a refusal, and nothing is written.
+ * What it passes over without knowing is for the two tests that read no TypeScript: `api.test.mjs`, over
+ * the recorded plans, and `built.test.mjs`, over the built packages.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -70,11 +75,36 @@ export const SHARED_KINDS = {
   expectAllExcluded: 'declaration',
 }
 
+/**
+ * The steps that set a rule up, `<dialect> <class>.<step>`: what it compares, how strictly, how its subjects
+ * are told apart or shown. They select nothing, and a rule of these alone asserts nothing, so no engine
+ * can give them another kind. A name here that is no step is itself a refusal.
+ */
+export const SETUP = new Set([
+  'eess-ts CallRuleBuilder.identifiedByArg',
+  'eess-ts CrossLayerBuilder.layer',
+  'eess-ts CrossLayerBuilder.mapping',
+  'eess-ts CrossProjectBuilder.distinctKeysOn',
+  'eess-ts CrossProjectBuilder.side',
+  'eess-ts DuplicateBodiesBuilder.minDistinctVocabulary',
+  'eess-ts DuplicateBodiesBuilder.withMinSimilarity',
+  'eess-ts InconsistentSiblingsBuilder.forPattern',
+  'eess-ts MappedCrossLayerBuilder.forEachPair',
+  'eess-ts RuleDeclaration.asSeverity',
+  'eess-ts SliceRuleBuilder.assignedFrom',
+  'eess-ts SliceRuleBuilder.matching',
+  'eess-ts SmellBuilder.groupByFolder',
+  'eess-ts SmellBuilder.ignorePaths',
+  'eess-ts SmellBuilder.ignoreTests',
+  'eess-ts SmellBuilder.inFolder',
+  'eess-ts SmellBuilder.minLines',
+])
+
 /** What a step is, by the builder's method its body calls to add it (each `RuleBuilder`'s own). */
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
 /** The entry points no rule is written from: the family's own plumbing, and a command. */
-const NOT_AN_API = new Set(['./internal', './cli'])
+export const NOT_AN_API = new Set(['./internal', './cli'])
 
 /**
  * The names the recorder writes that no entry point exports, each with why: what eess's own code asks
@@ -113,6 +143,7 @@ const without = (o, ...keys) =>
 const parts = (type) =>
   type.isUnion() ? type.types.filter((t) => !(t.flags & ts.TypeFlags.Undefined)) : [type]
 
+/** The types whose values a plan writes as they are, whatever made them. */
 const PRIMITIVE =
   ts.TypeFlags.StringLike |
   ts.TypeFlags.NumberLike |
@@ -121,6 +152,10 @@ const PRIMITIVE =
   ts.TypeFlags.Undefined |
   ts.TypeFlags.Null |
   ts.TypeFlags.Never
+
+/** Whether a value of a type is plain data, or a list of it: a plan holds it, never the call that made it. */
+const isData = (checker, type) =>
+  Boolean(type.flags & PRIMITIVE) || checker.isArrayType(type) || checker.isTupleType(type)
 
 /** The extraction of one package, on the shared program. */
 class Package {
@@ -138,10 +173,32 @@ class Package {
       },
       shape: (type, node) => this.shapeOf(type, node),
       param: (p, node) => this.paramOf(p, node),
+      takes: (type) => this.takes(type),
+      handed: (read) => this.takenBy(undefined, read),
     })
     this.files = shared.sources.filter((f) =>
       f.fileName.startsWith(join(ROOT, 'packages', pkg, 'src/')),
     )
+  }
+
+  /**
+   * Runs `read` with `taker` (a method, a function, an option shape) as what takes each type it meets
+   * (`taken`); with none, nothing does: what a callable answers, and what a caller's function is handed.
+   */
+  takenBy(taker, read) {
+    const before = this.taker
+    this.taker = taker
+    try {
+      return read()
+    } finally {
+      this.taker = before
+    }
+  }
+
+  takes(type) {
+    if (!this.taker) return
+    const takers = this.taken.get(type) ?? new Set()
+    this.taken.set(type, takers.add(`${this.dialect} ${this.taker}`))
   }
 
   /** A type or class by its name, and its dialect where another package declares it. */
@@ -223,15 +280,17 @@ class Package {
     const args = type.aliasTypeArguments ?? this.checker.getTypeArguments(parts(type)[0])
     return this.classRef(
       cls,
-      args.map((a) => this.written(a, node, {})),
+      this.takenBy(undefined, () => args.map((a) => this.typeOf(a, node))),
     )
   }
 
   /**
    * What a callable returns: the builder it is called on, a step class, or what a plan holds the call's
-   * answer as (`value`); TypeScript's text alone where a rule holds none of it (a query's answer).
+   * answer as (`value`); TypeScript's text alone where a rule holds none of it (a query's answer). What the
+   * engine `judged` at the call has the words of any type: they are all a host has to hand it back by.
    */
-  returnOf(type, node, self) {
+  returnOf(type, node, { self = false, judged = false }) {
+    if (judged) return this.takenBy(undefined, () => this.typeOf(type, node))
     const out = this.written(type, node, {})
     if (self && (type.isThisType === true || out.ts === 'this')) return { ...out, self: true }
     const cls = this.stepClassOf(type)
@@ -239,7 +298,7 @@ class Package {
     const [made, more] = parts(type)
     const symbol = made && !more && symbolOf(this.checker.getAwaitedType(made) ?? made)
     if (!symbol || !this.made.has(symbol)) return out
-    const { value, promise } = this.wordsOf(made, node)
+    const { value, promise } = this.takenBy(undefined, () => this.wordsOf(made, node))
     return { ...out, ...(promise ? { promise } : { value }) }
   }
 
@@ -293,7 +352,9 @@ class Package {
         ...this.typeParamsOf(decl.typeParameters),
       }
       this.shapes.set(name, shape)
-      shape.fields = fieldsOf(checker.getDeclaredTypeOfSymbol(named))
+      shape.fields = this.takenBy(`the shape ${name}`, () =>
+        fieldsOf(checker.getDeclaredTypeOfSymbol(named)),
+      )
     }
     return name
   }
@@ -302,17 +363,36 @@ class Package {
     this.refusals.push(`${at(node)}: ${why}`)
   }
 
-  /** A parameter, its name as an author reads it: a leading `_` says only that the body does not read it. */
+  /**
+   * A parameter, its name as an author reads it (a leading `_` says only that the body does not read it).
+   * A rest parameter's type is that of each argument: a host has its own word for the list.
+   */
   paramOf(p, node) {
     const decl = p.valueDeclaration
     const param = decl && ts.isParameter(decl) ? decl : undefined
+    if (param && !ts.isIdentifier(param.name))
+      this.refuse(
+        param,
+        'a parameter is taken apart where it is declared, so it has no name for a host: name it, and take it apart in the body',
+      )
+    const type = this.checker.getTypeOfSymbolAtLocation(p, node)
     return {
       name: p.getName().replace(/^_(?=[a-z])/, ''),
-      type: this.typeOf(this.checker.getTypeOfSymbolAtLocation(p, node), node),
+      type: this.typeOf(param?.dotDotDotToken ? this.eachOf(type, param) : type, node),
       ...(param && (param.questionToken || param.initializer) ? { optional: true } : {}),
       ...(param?.dotDotDotToken ? { rest: true } : {}),
       ...(param?.initializer ? { default: param.initializer.getText() } : {}),
     }
+  }
+
+  /** The type of each argument of a rest parameter, whose own type is their list. */
+  eachOf(type, param) {
+    if (this.checker.isArrayType(type)) return this.checker.getTypeArguments(type)[0]
+    this.refuse(
+      param,
+      'a rest parameter is no list of one type, so no word says what an argument is',
+    )
+    return type
   }
 
   /** What each signature of a callable returns. */
@@ -324,7 +404,7 @@ class Package {
   }
 
   /** A callable's signatures: one is written inline, several as overloads. */
-  callable(symbol, node, self) {
+  callable(symbol, node, how = {}) {
     const checker = this.checker
     const signatures = checker
       .getTypeOfSymbolAtLocation(symbol, node)
@@ -333,7 +413,7 @@ class Package {
         ...withDoc(ts.displayPartsToString(s.getDocumentationComment(checker)).trim()),
         ...this.typeParamsOf(s.getDeclaration()?.typeParameters),
         params: s.getParameters().map((p) => this.paramOf(p, node)),
-        returns: this.returnOf(s.getReturnType(), node, self),
+        returns: this.returnOf(s.getReturnType(), node, how),
       }))
     const own = doc(checker, symbol)
     if (signatures.length !== 1)
@@ -364,9 +444,13 @@ function isHidden(member) {
   return (mods & hidden) !== 0 || ts.isPrivateIdentifier(member.name)
 }
 
-/** A step's kind: a shared step's, or what its body adds; none where the body says neither. */
-function kindOf(name, body) {
+/**
+ * A step's kind: a shared step's, `setup` (`SETUP`), or what its body adds; none where the source says
+ * none of these.
+ */
+function kindOf(p, cls, name, body) {
   if (Object.hasOwn(SHARED_KINDS, name)) return SHARED_KINDS[name]
+  if (SETUP.has(`${p.dialect} ${cls}.${name}`)) return 'setup'
   const adds = new Set(
     callsUnder(body)
       .map((c) => c.expression)
@@ -378,45 +462,72 @@ function kindOf(name, body) {
   return adds.size > 1 ? 'dual' : [...adds][0]
 }
 
+/**
+ * The public members of a class, its constructor aside, that are no method: a property (an arrow, say),
+ * a getter, an index signature, a property the constructor declares. A builder's step is a method, which
+ * alone the recorder wraps, so the first of these on a step class is a mistake or a gap.
+ */
+const membersNoMethod = (decl) =>
+  decl.members.flatMap((m) => {
+    if (ts.isConstructorDeclaration(m))
+      return m.parameters.filter((q) => ts.isParameterPropertyDeclaration(q, m) && !isHidden(q))
+    if (ts.isMethodDeclaration(m) || ts.isClassStaticBlockDeclaration(m)) return []
+    if (ts.isSemicolonClassElement(m)) return []
+    return ts.isIndexSignatureDeclaration(m) || !isHidden(m) ? [m] : []
+  })
+
+const publicMethods = (decl) =>
+  decl.members.filter((m) => ts.isMethodDeclaration(m) && m.body && !isHidden(m))
+
 function describeClass(p, symbol, decl) {
   const checker = p.checker
+  const cls = symbol.getName()
+  for (const m of membersNoMethod(decl))
+    p.refuse(
+      m,
+      `${cls}'s ${m.name?.getText() ?? 'index signature'} is public and no method, and only a method is a step: write it as one, or hide it`,
+    )
   const methods = []
-  let hidden = 0
-  for (const member of decl.members) {
-    if (!ts.isMethodDeclaration(member) || member.body === undefined) continue
-    if (isHidden(member)) {
-      hidden++
-      continue
-    }
+  for (const member of publicMethods(decl)) {
     const method = checker.getSymbolAtLocation(member.name)
     const name = method.getName()
-    const c = p.callable(method, member, true)
-    const returnsStep = p
-      .returnTypes(method, member)
-      .every((t) => t.isThisType === true || p.isStepInstance(t))
+    const by = `${cls}.${name}`
+    const c = p.takenBy(by, () => p.callable(method, member, { self: true }))
+    const returns = p.returnTypes(method, member)
+    if (returns.some((t) => t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)))
+      p.refuse(
+        member,
+        `${by}() says nothing of what it returns, so it may be a step or an answer: declare its return type`,
+      )
+    const returnsStep = returns.every((t) => t.isThisType === true || p.isStepInstance(t))
     const role = p.terminals.has(name) ? 'terminal' : returnsStep ? 'step' : 'query'
-    const kind = role === 'step' ? kindOf(name, member.body) : undefined
-    methods.push({
+    const kind = role === 'step' ? kindOf(p, cls, name, member.body) : undefined
+    const described = {
       name,
       ...withDoc(c.doc),
       role,
       ...(kind ? { kind } : {}),
       ...without(c, 'doc'),
-    })
+    }
+    methods.push(described)
+    if (role === 'query') p.unsettled.push({ described, by: `${p.dialect} ${by}`, returns })
   }
+  const hidden = decl.members.filter(
+    (m) => ts.isMethodDeclaration(m) && m.body && isHidden(m),
+  ).length
   const bases = (decl.heritageClauses ?? [])
     .filter((h) => h.token === ts.SyntaxKind.ExtendsKeyword)
     .flatMap((h) => h.types)
     .map((t) =>
       p.classRef(
         resolved(checker, checker.getSymbolAtLocation(t.expression)),
-        (t.typeArguments ?? []).map((a) => ({
-          ts: text(checker, checker.getTypeAtLocation(a), a),
-        })),
+        p.takenBy(undefined, () =>
+          (t.typeArguments ?? []).map((a) => p.typeOf(checker.getTypeAtLocation(a), a)),
+        ),
       ),
     )
   return {
-    name: symbol.getName(),
+    name: cls,
     ...withDoc(doc(checker, symbol)),
     file: relative(ROOT, decl.getSourceFile().fileName),
     ...p.typeParamsOf(decl.typeParameters),
@@ -426,21 +537,21 @@ function describeClass(p, symbol, decl) {
   }
 }
 
-/** Every class that extends a step class and is not declared one: its own methods write no step. */
+/** Every class that extends a step class and is not declared one: what it adds writes no step. */
 function refuseUnrecordedClasses(p) {
   for (const file of p.files) {
     const walk = (n) => {
-      if (ts.isClassDeclaration(n) && n.name) {
-        const s = p.checker.getSymbolAtLocation(n.name)
-        const methods = n.members.filter((m) => ts.isMethodDeclaration(m) && m.body && !isHidden(m))
-        if (
-          methods.length &&
-          !p.stepClasses.has(s) &&
-          p.isStepInstance(p.checker.getTypeAtLocation(n))
-        )
+      if (ts.isClassLike(n)) {
+        const s = n.name
+          ? p.checker.getSymbolAtLocation(n.name)
+          : p.checker.getTypeAtLocation(n).getSymbol()
+        const adds = publicMethods(n).length + membersNoMethod(n).length > 0
+        if (adds && !p.stepClasses.has(s) && p.isStepInstance(p.checker.getDeclaredTypeOfSymbol(s)))
           p.refuse(
             n,
-            `${n.name.text} extends a step class and is not declared one: write nativeSteps(${n.name.text}) after it`,
+            ts.isClassDeclaration(n) && n.name
+              ? `${n.name.text} extends a step class and is not declared one: write nativeSteps(${n.name.text}) after it`
+              : 'a class written as an expression extends a step class, and nativeSteps() is given none: declare it by name, then write nativeSteps() after it',
           )
       }
       ts.forEachChild(n, walk)
@@ -512,7 +623,10 @@ function reExportedFrom(p, decl) {
   return pkg && pkg !== p.pkg ? DIALECT_OF.get(pkg) : undefined
 }
 
-/** Every value a package's entry points export, `{ name, symbol, decl, entryPoints }`, each once. */
+/**
+ * Every value a package's entry points export, `{ name, symbol, decl, entryPoints }`, each once: a
+ * function, a constant, a class, an enum.
+ */
 function exportsOf(p) {
   const found = new Map()
   for (const [key, file] of entryPoints(p.pkg)) {
@@ -527,11 +641,19 @@ function exportsOf(p) {
     }
     for (const exported of p.checker.getExportsOfModule(module)) {
       const symbol = resolved(p.checker, exported)
-      if (!(symbol.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Variable))) continue
       const name = exported.getName()
+      const callable = symbol.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Variable)
+      const other = symbol.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Enum)
+      if (!callable && !other && symbol.flags & ts.SymbolFlags.ValueModule)
+        p.refuse(
+          exported.declarations?.[0] ?? source,
+          `${key} exports the namespace ${name}, whose members no description holds: export them by name`,
+        )
+      if (!callable && !other) continue
       const decl =
         symbol.declarations?.find((d) => ts.isFunctionDeclaration(d) && d.body) ??
-        symbol.declarations?.find((d) => ts.isVariableDeclaration(d))
+        symbol.declarations?.find((d) => ts.isVariableDeclaration(d)) ??
+        symbol.declarations?.find((d) => ts.isClassDeclaration(d) || ts.isEnumDeclaration(d))
       if (!decl) {
         p.refusals.push(
           `packages/${p.pkg}/package.json: ${key} exports ${name}, declared nowhere it is read`,
@@ -564,14 +686,20 @@ function roleOf(p, site, returns, members) {
   if (members || (returns.length > 0 && returns.every((t) => p.isStepInstance(t)))) return 'entry'
   if (!site) return undefined
   if (site.records === 'preset' || p.presets.has(`${site.from}#${site.name}`)) return 'preset'
-  return returns.length > 0 && returns.every((t) => t.flags & PRIMITIVE) ? 'query' : 'value'
+  // Until every parameter is read, what is no data may be a value: `settleRoles` says.
+  return returns.length > 0 && returns.flatMap(parts).every((t) => isData(p.checker, t))
+    ? 'query'
+    : 'value'
 }
+
+const isCallable = (decl) => ts.isFunctionDeclaration(decl) || ts.isVariableDeclaration(decl)
 
 /** Each export of a package and what it is to a rule, before any is described. */
 function readExports(p) {
   return exportsOf(p).map((e) => {
     const origin = reExportedFrom(p, e.decl)
     if (origin) return { ...e, origin }
+    if (!isCallable(e.decl)) return { ...e, isClass: true }
     const site = siteOf(p, e.name, e.decl)
     const own = p.checker.getTypeOfSymbolAtLocation(e.symbol, e.decl)
     const returns = p.returnTypes(e.symbol, e.decl)
@@ -642,6 +770,7 @@ function describeFunctions(p, exported) {
     // Another package's, re-exported (eess-md's `not`, `and`, `or`, `correspondence`, plan 0089): its
     // own description holds it.
     if (e.origin) reExports.push({ name: e.name, dialect: e.origin })
+    else if (e.isClass && p.stepClasses.has(e.symbol)) continue
     else if (!e.role) unrecorded.push(e.name)
     else functions.push(describeFunction(p, e))
   }
@@ -652,10 +781,10 @@ function describeFunctions(p, exported) {
 
 function describeFunction(
   p,
-  { name, symbol, decl, entryPoints: from, site, own, constant, members, role },
+  { name, symbol, decl, entryPoints: from, site, own, constant, members, returns, role },
 ) {
-  const c = p.callable(symbol, decl, false)
-  return {
+  const c = p.takenBy(name, () => p.callable(symbol, decl, { judged: role === 'judge' }))
+  const described = {
     name,
     ...withDoc(c.doc),
     role,
@@ -664,15 +793,57 @@ function describeFunction(
     entryPoints: from,
     ...(site ? { plan: { name: site.name, ...(site.from ? { from: site.from } : {}) } } : {}),
     ...without(c, 'doc'),
-    ...(constant ? { params: [], returns: p.returnOf(own, decl, false) } : {}),
+    ...(constant ? { params: [], returns: p.returnOf(own, decl, {}) } : {}),
     ...(members ? { members: members.map((m) => describeMember(p, m, decl)) } : {}),
   }
+  if (role === 'value')
+    p.unsettled.push({ described, by: `${p.dialect} ${name}`, returns: constant ? [own] : returns })
+  return described
 }
 
 /** A method of an object that starts a rule and is no class (`smells.duplicateBodies(p)`). */
 function describeMember(p, member, node) {
-  const c = p.callable(member, node, false)
+  const c = p.takenBy(member.getName(), () => p.callable(member, node))
   return { name: member.getName(), ...withDoc(c.doc), role: 'step', ...without(c, 'doc') }
+}
+
+/**
+ * What answers its caller, and what makes a value of a plan, once every parameter and field has been read.
+ *
+ * - **A function** makes a `value` (its call is what a plan holds) where something takes its answer:
+ *   a parameter or a field, of another callable's, of the answer's own type (`Condition`, whatever it is
+ *   a condition over), or of one the answer is assignable to and that asks for something (a type whose
+ *   every field is optional would take any object). Where nothing does, it is a `query`.
+ * - **A builder's method** that is no step makes one where something takes a type of its answer's name and
+ *   no function makes it (`select()`): `getProject()` hands back what `project()` made.
+ */
+function settleRoles({ checker, taken, unsettled, madeByFunction }) {
+  const takers = [...taken].map(([type, by]) => ({
+    type,
+    by: [...by],
+    asks:
+      type.getCallSignatures().length > 0 ||
+      checker.getPropertiesOfType(type).some((f) => !(f.flags & ts.SymbolFlags.Optional)),
+  }))
+  const takenFrom = (by, takes) =>
+    takers.some((taker) => taker.by.some((other) => other !== by) && takes(taker))
+  for (const { described, by, returns } of unsettled) {
+    const answers = returns
+      .flatMap(parts)
+      .map((t) => checker.getAwaitedType(t) ?? t)
+      .filter((t) => isNamedByEess(symbolOf(t)) || t.getCallSignatures().length > 0)
+    const byName = (t) => takenFrom(by, ({ type }) => symbolOf(t) && symbolOf(t) === symbolOf(type))
+    const byShape = (t) =>
+      takenFrom(by, ({ type, asks }) => asks && checker.isTypeAssignableTo(t, type))
+    const isValue =
+      described.role === 'value'
+        ? answers.some((t) => byName(t) || byShape(t))
+        : answers.some((t) => byName(t) && !madeByFunction.has(symbolOf(t)))
+    described.role = isValue ? 'value' : 'query'
+    if (isValue) continue
+    // No plan holds what a query answers: TypeScript's text is all that is said of it.
+    for (const s of described.overloads ?? [described]) s.returns = { ts: s.returns.ts }
+  }
 }
 
 /** Every name the recorder writes that nothing described carries, and every stale exception. */
@@ -714,7 +885,7 @@ export function extractAll(overlay) {
     refusals.push(`${at(call)}: nativeSteps() is given no class of eess's that can be read`)
   for (const call of recorded.unread)
     refusals.push(
-      `${at(call)}: what is recorded here has no name that can be read: give it a literal`,
+      `${at(call)}: what is recorded here has no name that can be read: give it a literal, in the call itself`,
     )
   const presets = new Set(
     recorded.sites.filter((s) => s.records === 'preset').map((s) => `${s.from}#${s.name}`),
@@ -726,6 +897,9 @@ export function extractAll(overlay) {
     refusals,
     presets,
     stepClasses: classes.found,
+    taken: new Map(),
+    unsettled: [],
+    madeByFunction: new Set(),
     terminals: terminals(program),
     made: new Set(typesAnswered(checker, classes.found)),
     elements: new Set(typesSelected(checker, classes.found)),
@@ -739,9 +913,10 @@ export function extractAll(overlay) {
     p.sites = recorded.sites.filter((s) => p.files.includes(s.call.getSourceFile()))
     refuseUnrecordedClasses(p)
     const exported = readExports(p)
-    for (const s of typesMade(p, exported)) shared.made.add(s)
+    for (const s of typesMade(p, exported)) shared.madeByFunction.add(s)
     return [p, exported]
   })
+  for (const s of shared.madeByFunction) shared.made.add(s)
   const descriptions = packages.map(([p, exported]) => {
     const { pkg, dialect } = p
     const own = [...classes.found].filter(([, c]) => c.pkg === pkg)
@@ -761,7 +936,20 @@ export function extractAll(overlay) {
       options: [...p.shapes.values()].sort((a, b) => byText(a.name, b.name)),
     }
   })
+  settleRoles(shared)
+  for (const key of SETUP)
+    if (!descriptions.some((d) => hasStep(d, key)))
+      refusals.push(
+        `scripts/api/extract.mjs: SETUP names ${key}, which is no step now: take it out`,
+      )
   return { descriptions, refusals }
+}
+
+/** Whether a description has the step `<dialect> <class>.<step>`. */
+function hasStep({ dialect, classes }, key) {
+  const [of, cls, name] = key.split(/[ .]/)
+  const own = of === dialect && classes.find((c) => c.name === cls)
+  return Boolean(own && own.methods.some((m) => m.name === name && m.role === 'step'))
 }
 
 /** The text a description is written as. */
