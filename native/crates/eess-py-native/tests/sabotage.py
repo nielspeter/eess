@@ -392,6 +392,8 @@ ROWS = [
     ('itself: an else has not what its try bound', BINDINGS, '                        &tried.orelse,\n                        self.in_try(tried).on_every_way(&tried.body, bound),\n', '                        &tried.orelse,\n                        bound,\n'),
     ('itself: a for keeps what the round before took away', BINDINGS, '                    let bound = again || target_binds(&looped.target, self.name);', '                    let bound = bound || target_binds(&looped.target, self.name);'),
     ('itself: a for has not its target', BINDINGS, '                    let bound = again || target_binds(&looped.target, self.name);', '                    let bound = again;'),
+    ("itself: a loop's else keeps what the loop took away", BINDINGS, 'self.on_every_way(&looped.orelse, again)', 'self.on_every_way(&looped.orelse, bound)'),
+    ('itself: an except of several classes catches no import', BINDINGS, 'return classes.elts.iter().any(is_over)', 'return false'),
     ('itself: a while keeps what the round before took away', BINDINGS, '                body.map_or(again, |body| self.on_every_way(body, again))', '                body.map_or(again, |body| self.on_every_way(body, bound))'),
     ('itself: a with has not its target in its body', BINDINGS, '                let bound = bound || self.binds_whichever_way(statement);\n', ''),
     ('itself: a class has what its own body binds', BINDINGS, '            Stmt::ClassDef(_) => bound && !self.unbinds(statement),', '            Stmt::ClassDef(class) => self.on_every_way(&class.body, bound),'),
@@ -1089,7 +1091,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 900
+FLOOR = 902
 
 
 def self_check() -> list[str]:

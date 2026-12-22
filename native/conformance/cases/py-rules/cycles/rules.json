@@ -12697,7 +12697,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a module has, as it runs an import of itself, what it bound on every way to that line (bug 0851): Python raises ImportError in each of these but `type_checking`, `set_by_a_function`, `handler_as` and `handler_as_cond`, where whether the name is bound turns on a condition, a call or a handler's name, and the guarded ones (`bound_after`, `asked_twice`, `guarded`, `guarded_wide`), whose handler catches what this import raises; and binds in every other module of the package, which is green",
+    "note": "a module has, as it runs an import of itself, what it bound on every way to that line (bug 0851): Python raises ImportError in each of these but `type_checking`, `set_by_a_function`, `handler_as` and `handler_as_cond`, where whether the name is bound turns on a condition, a call or a handler's name, and the guarded ones (`bound_after`, `asked_twice` and those named so but `guarded_not`), whose handler catches what this import raises; and binds in every other module of the package, which is green",
     "because": [
      {
       "file": "known/src/selfs/alias_cond.py",
@@ -12788,6 +12788,14 @@
       ]
      },
      {
+      "file": "known/src/selfs/for_else_del.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.for_else_del` binds `X` is not read"
+      ]
+     },
+     {
       "file": "known/src/selfs/guarded.py",
       "line": 2,
       "says": [
@@ -12796,11 +12804,35 @@
       ]
      },
      {
+      "file": "known/src/selfs/guarded_attribute.py",
+      "line": 5,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_attribute` binds `X` is not read"
+      ]
+     },
+     {
       "file": "known/src/selfs/guarded_not.py",
       "line": 4,
       "says": [
        "imports is not known",
        "whether `selfs.guarded_not` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_tuple.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_tuple` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/guarded_unread.py",
+      "line": 6,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_unread` binds `X` is not read"
       ]
      },
      {
@@ -13008,7 +13040,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "an import a module makes of its own name binds nothing that was not bound (bug 0851): Python raises ImportError in the takers of the modules that raise, and binds in those whose module binds the name only in a branch, a `with`, a loop, a `try` or a `case`, or may take it away in a handler that did not run, which is not read as every way (bug 0840)",
+    "note": "an import a module makes of its own name binds nothing that was not bound (bug 0851): Python raises ImportError in the takers of the modules that raise, and binds in those whose module binds the name only in a branch, a `with`, a loop, a `try` or a `case`, or may take it away in a handler that did not run, or catches the import by what is not a class's name (`guarded_unread`), which is not read as every way (bug 0840)",
     "because": [
      {
       "file": "known/src/takes_selfs/alias_cond.py",
@@ -13091,6 +13123,14 @@
       ]
      },
      {
+      "file": "known/src/takes_selfs/for_else_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.for_else_del` binds `X` is not read"
+      ]
+     },
+     {
       "file": "known/src/takes_selfs/for_target.py",
       "line": 1,
       "says": [
@@ -13104,6 +13144,14 @@
       "says": [
        "imports is not known",
        "whether `selfs.guarded_not` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/guarded_unread.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.guarded_unread` binds `X` is not read"
       ]
      },
      {

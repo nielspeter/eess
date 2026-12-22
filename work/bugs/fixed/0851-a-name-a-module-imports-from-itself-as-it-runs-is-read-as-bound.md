@@ -44,7 +44,7 @@ not hold.
 
 ## Fix
 
-Decided by Python first: 49 shapes of a module that imports a name from itself, each run by CPython 3.12 to 3.15, which agree on every
+Decided by Python first: 54 shapes of a module that imports a name from itself, each run by CPython 3.12 to 3.15, which agree on every
 one. Before, 26 of the 72 readings asked of the first 36 passed where Python raises; now none does, and the two sides agree on all.
 
 **The module running the import** is asked whether it bound the name on every way _to the import's line_ (`Ways::reached`; the
@@ -75,7 +75,7 @@ that may set its own `__package__` ([bug 0846](./0846-a-package-a-module-sets-th
 **The law of the rules** (`two_imports_of_one_file_are_answered_alike`) leaves out a module's import of its own name: it has what it bound
 above, and whoever imports it what it ends with, which are two questions.
 
-**Sabotage rows:** 23, "itself: …". The row "binds: a with binds on every way by its body" named a function that is gone, and would have
+**Sabotage rows:** 25, "itself: …". The row "binds: a with binds on every way by its body" named a function that is gone, and would have
 gone red by not compiling: it names the new one.
 
 ## Not in this fix

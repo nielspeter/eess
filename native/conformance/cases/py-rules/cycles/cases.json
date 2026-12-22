@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5988254256446bdd543916fc1028a24355ce40010ffc14f0b4a63f477571461f",
-  "fixture": "66d5e26beac80861d139d6d947f655c3365070f0f176213fdb61078cf34b2edd"
+  "rules.json": "70cccac083e5ada27991aed721592ce8013f0b7a161728a3afc27c6a7be17eff",
+  "fixture": "f65a8198b7c98aad88374f294e97170293da4c2f4d0844ff5be8fdeb290e72cd"
  },
  "rules": [
   "two modules",
@@ -5605,7 +5605,7 @@
      ]
     },
     "what a module imports from itself as it runs, their own files allowed": {
-     "examined": 51,
+     "examined": 56,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -5745,6 +5745,18 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/for_else_del.py",
+       "element": "selfs.for_else_del",
+       "line": 5,
+       "message": "what `from .for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded.py",
        "element": "selfs.guarded",
        "line": 2,
@@ -5757,10 +5769,46 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/guarded_attribute.py",
+       "element": "selfs.guarded_attribute",
+       "line": 5,
+       "message": "what `from .guarded_attribute import X` imports is not known: no folder holds `selfs.guarded_attribute.X`, and whether `selfs.guarded_attribute` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded_not.py",
        "element": "selfs.guarded_not",
        "line": 4,
        "message": "what `from .guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_tuple.py",
+       "element": "selfs.guarded_tuple",
+       "line": 4,
+       "message": "what `from .guarded_tuple import X` imports is not known: no folder holds `selfs.guarded_tuple.X`, and whether `selfs.guarded_tuple` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_unread.py",
+       "element": "selfs.guarded_unread",
+       "line": 6,
+       "message": "what `from .guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5980,7 +6028,7 @@
      ]
     },
     "what is imported from a module that imports from itself, their files allowed": {
-     "examined": 49,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6108,6 +6156,18 @@
       {
        "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/takes_selfs/for_else_del.py",
+       "element": "takes_selfs.for_else_del",
+       "line": 1,
+       "message": "what `from selfs.for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/takes_selfs/for_target.py",
        "element": "takes_selfs.for_target",
        "line": 1,
@@ -6124,6 +6184,18 @@
        "element": "takes_selfs.guarded_not",
        "line": 1,
        "message": "what `from selfs.guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_selfs/guarded_unread.py",
+       "element": "takes_selfs.guarded_unread",
+       "line": 1,
+       "message": "what `from selfs.guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11779,7 +11851,7 @@
      ]
     },
     "what a module imports from itself as it runs, their own files allowed": {
-     "examined": 51,
+     "examined": 56,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -11919,6 +11991,18 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/for_else_del.py",
+       "element": "selfs.for_else_del",
+       "line": 5,
+       "message": "what `from .for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded.py",
        "element": "selfs.guarded",
        "line": 2,
@@ -11931,10 +12015,46 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/guarded_attribute.py",
+       "element": "selfs.guarded_attribute",
+       "line": 5,
+       "message": "what `from .guarded_attribute import X` imports is not known: no folder holds `selfs.guarded_attribute.X`, and whether `selfs.guarded_attribute` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded_not.py",
        "element": "selfs.guarded_not",
        "line": 4,
        "message": "what `from .guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_tuple.py",
+       "element": "selfs.guarded_tuple",
+       "line": 4,
+       "message": "what `from .guarded_tuple import X` imports is not known: no folder holds `selfs.guarded_tuple.X`, and whether `selfs.guarded_tuple` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_unread.py",
+       "element": "selfs.guarded_unread",
+       "line": 6,
+       "message": "what `from .guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -12154,7 +12274,7 @@
      ]
     },
     "what is imported from a module that imports from itself, their files allowed": {
-     "examined": 49,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -12282,6 +12402,18 @@
       {
        "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/takes_selfs/for_else_del.py",
+       "element": "takes_selfs.for_else_del",
+       "line": 1,
+       "message": "what `from selfs.for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/takes_selfs/for_target.py",
        "element": "takes_selfs.for_target",
        "line": 1,
@@ -12298,6 +12430,18 @@
        "element": "takes_selfs.guarded_not",
        "line": 1,
        "message": "what `from selfs.guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_selfs/guarded_unread.py",
+       "element": "takes_selfs.guarded_unread",
+       "line": 1,
+       "message": "what `from selfs.guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -17963,7 +18107,7 @@
      ]
     },
     "what a module imports from itself as it runs, their own files allowed": {
-     "examined": 51,
+     "examined": 56,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18103,6 +18247,18 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/for_else_del.py",
+       "element": "selfs.for_else_del",
+       "line": 5,
+       "message": "what `from .for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded.py",
        "element": "selfs.guarded",
        "line": 2,
@@ -18115,10 +18271,46 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/guarded_attribute.py",
+       "element": "selfs.guarded_attribute",
+       "line": 5,
+       "message": "what `from .guarded_attribute import X` imports is not known: no folder holds `selfs.guarded_attribute.X`, and whether `selfs.guarded_attribute` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded_not.py",
        "element": "selfs.guarded_not",
        "line": 4,
        "message": "what `from .guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_tuple.py",
+       "element": "selfs.guarded_tuple",
+       "line": 4,
+       "message": "what `from .guarded_tuple import X` imports is not known: no folder holds `selfs.guarded_tuple.X`, and whether `selfs.guarded_tuple` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_unread.py",
+       "element": "selfs.guarded_unread",
+       "line": 6,
+       "message": "what `from .guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -18338,7 +18530,7 @@
      ]
     },
     "what is imported from a module that imports from itself, their files allowed": {
-     "examined": 49,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -18466,6 +18658,18 @@
       {
        "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/takes_selfs/for_else_del.py",
+       "element": "takes_selfs.for_else_del",
+       "line": 1,
+       "message": "what `from selfs.for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/takes_selfs/for_target.py",
        "element": "takes_selfs.for_target",
        "line": 1,
@@ -18482,6 +18686,18 @@
        "element": "takes_selfs.guarded_not",
        "line": 1,
        "message": "what `from selfs.guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_selfs/guarded_unread.py",
+       "element": "takes_selfs.guarded_unread",
+       "line": 1,
+       "message": "what `from selfs.guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24152,7 +24368,7 @@
      ]
     },
     "what a module imports from itself as it runs, their own files allowed": {
-     "examined": 51,
+     "examined": 56,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -24292,6 +24508,18 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/for_else_del.py",
+       "element": "selfs.for_else_del",
+       "line": 5,
+       "message": "what `from .for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded.py",
        "element": "selfs.guarded",
        "line": 2,
@@ -24304,10 +24532,46 @@
       {
        "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/selfs/guarded_attribute.py",
+       "element": "selfs.guarded_attribute",
+       "line": 5,
+       "message": "what `from .guarded_attribute import X` imports is not known: no folder holds `selfs.guarded_attribute.X`, and whether `selfs.guarded_attribute` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/selfs/guarded_not.py",
        "element": "selfs.guarded_not",
        "line": 4,
        "message": "what `from .guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_tuple.py",
+       "element": "selfs.guarded_tuple",
+       "line": 4,
+       "message": "what `from .guarded_tuple import X` imports is not known: no folder holds `selfs.guarded_tuple.X`, and whether `selfs.guarded_tuple` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/selfs/guarded_unread.py",
+       "element": "selfs.guarded_unread",
+       "line": 6,
+       "message": "what `from .guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24527,7 +24791,7 @@
      ]
     },
     "what is imported from a module that imports from itself, their files allowed": {
-     "examined": 49,
+     "examined": 54,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -24655,6 +24919,18 @@
       {
        "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
        "ruleId": null,
+       "file": "known/src/takes_selfs/for_else_del.py",
+       "element": "takes_selfs.for_else_del",
+       "line": 1,
+       "message": "what `from selfs.for_else_del import X` imports is not known: no folder holds `selfs.for_else_del.X`, and whether `selfs.for_else_del` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
        "file": "known/src/takes_selfs/for_target.py",
        "element": "takes_selfs.for_target",
        "line": 1,
@@ -24671,6 +24947,18 @@
        "element": "takes_selfs.guarded_not",
        "line": 1,
        "message": "what `from selfs.guarded_not import X` imports is not known: no folder holds `selfs.guarded_not.X`, and whether `selfs.guarded_not` binds `X` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_selfs/*.py' should only import files 'src/selfs/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_selfs/guarded_unread.py",
+       "element": "takes_selfs.guarded_unread",
+       "line": 1,
+       "message": "what `from selfs.guarded_unread import X` imports is not known: no folder holds `selfs.guarded_unread.X`, and whether `selfs.guarded_unread` binds `X` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
