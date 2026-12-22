@@ -212,9 +212,13 @@ impl Reading {
         })
     }
 
-    /// The file at `path`'s text, `None` where it cannot be read or is not UTF-8.
+    /// The file at `path`'s text ([`crate::text`]), `None` where it cannot be read or is one eess-py
+    /// does not read. No version is given, so it is read as the oldest reads it, whose names of UTF-8
+    /// each later one has.
     pub fn text(&self, path: &Path) -> Option<String> {
-        String::from_utf8(self.bytes(path)?.to_vec()).ok()
+        let bytes = self.bytes(path)?;
+        let text = crate::text(&bytes, PyVersion::Py312).ok()?;
+        Some(text.to_owned())
     }
 
     /// The facts of the source at `path` as Python `version` reads it, made once by `make`: a file's
