@@ -111,7 +111,8 @@ pub(super) struct Ground {
     pub modules: BTreeMap<Word, Stand>,
     /// Whether it may be anything but a module that is found.
     pub other: bool,
-    /// The same, and by what an import of the name overrules too, which `other` leaves out.
+    /// Whether it may be anything else than `modules` say, or is one of them only by a way that is doubted: what an import of the name
+    /// overrules counts here, which `other` leaves out.
     pub besides: bool,
     /// Shared between the names that have the same, for one may reach thousands of names (`a1 = a0`, `a2 = a1`, …).
     pub gaps: Arc<BTreeSet<Gap>>,
@@ -152,7 +153,7 @@ impl Ground {
             *known = known.or(held);
         }
         self.other |= other.other && stand.counts;
-        self.besides |= other.besides && (stand.counts || stand.doubted);
+        self.besides |= stand.doubted || other.besides && stand.counts;
         self.take_gaps(&other.gaps);
         self.value |= other.value;
         self.defined.extend(other.defined.iter().cloned());
@@ -170,12 +171,12 @@ impl Ground {
         }
     }
 
-    /// The one module it is, whichever way gives it: where it may be another, a value or what is not known, none.
+    /// The one module it is, whichever way gives it: none where it may be another, a value, a definition, or what is not known.
     fn is_the_module(&self) -> Option<&Word> {
-        let mut modules = self.modules.iter();
-        let (module, stand) = modules.next()?;
+        let mut modules = self.modules.keys();
+        let module = modules.next()?;
         let alone = modules.next().is_none() && !self.besides && !self.value;
-        (alone && !stand.doubted && self.gaps.is_empty()).then_some(module)
+        (alone && self.defined.is_empty() && self.gaps.is_empty()).then_some(module)
     }
 
     fn is_called(&mut self, name: &str) {
@@ -239,7 +240,7 @@ pub(super) struct Everywhere {
     pub gaps: Vec<Arc<BTreeSet<Gap>>>,
     pub value: bool,
     pub defined: BTreeSet<(PathBuf, Word)>,
-    /// The one module that it is under each ([`Ground::is_the_module`]).
+    /// The one module that it is under each ([`Ground::is_the_module`]), or under each that was tried, where there are too many to try.
     pub module: Option<Word>,
     /// The last parts and the parts of its names, where every order was tried.
     ends: Option<(Few, Few)>,
@@ -276,7 +277,7 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
         defined.extend(each);
     }
     let first = all.first().and_then(|ground| ground.is_the_module());
-    let module = first.filter(|_| every && all.iter().all(|each| each.is_the_module() == first));
+    let module = first.filter(|_| all.iter().all(|each| each.is_the_module() == first));
     let module = module.cloned();
     let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
@@ -536,8 +537,9 @@ impl Grounds<'_, '_> {
             }
             Node::Part(of, part) => {
                 let held = known(of);
-                // What is taken of a value is another, whatever the module that it may be gives.
-                (ground.other, ground.besides) = (held.other, held.besides || held.value);
+                // What is taken of a value or a definition is another, whatever the module that it may be gives.
+                let otherwise = held.value || !held.defined.is_empty();
+                (ground.other, ground.besides) = (held.other, held.besides || otherwise);
                 ground.parts = held.parts.clone();
                 ground.is_called(part);
                 ground.tops.extend(held.tops.iter().cloned());
@@ -572,7 +574,6 @@ impl Grounds<'_, '_> {
                     ground.take(&known(to), way.stand);
                 }
                 ground.other |= leads.rest;
-                ground.besides |= leads.rest;
                 ground.value |= leads.value;
                 for gap in &leads.gaps {
                     if let Some(part) = &gap.part {

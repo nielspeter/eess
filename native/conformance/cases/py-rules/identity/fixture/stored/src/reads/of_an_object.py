@@ -5,5 +5,10 @@ class Held:
         self.__package__ = 'elsewhere'
 
 
+class Globals:
+    __globals__ = {}
+
+
 Held(more=1)
+Globals.__globals__['__package__'] = 'elsewhere'
 from .util import x

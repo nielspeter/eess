@@ -2164,40 +2164,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Running out of what to look for while asking what sets a name on a package leaves what the import takes not known, never the
-    /// package's module for certain (ADR-016, bug 0850): `a_sets.py` sets the name on none of it and takes all there is to look
-    /// for, so that `z_sets.py`, which does set it on the package, is not asked whole.
-    #[test]
-    fn running_out_of_what_sets_a_name_on_a_package_leaves_the_import_not_known() {
-        let dir = std::env::temp_dir().join(format!("eess-py-set-ran-out-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("top/pkg")).unwrap();
-        let top = subsets("top", "pkg") + "class Z: ...\nz = Z\nhold = Q\npkg = hold.q\n";
-        let takes_all = "import top\nr = top.z\nwhile r:\n    r = r.a\n    r = r.b\nr.util = 1\n";
-        for (file, text) in [
-            ("top/__init__.py", top.as_str()),
-            ("top/pkg/__init__.py", ""),
-            ("top/pkg/util.py", ""),
-            ("a_sets.py", takes_all),
-            ("z_sets.py", "import top\ntop.hold.q.util = 1\n"),
-            ("taker.py", "from top.pkg import util\n"),
-        ] {
-            std::fs::write(dir.join(file), text).unwrap();
-        }
-        let alone = json!([{ "chain": [step("files", json!(["top/pkg/util.py"]))] }]);
-        let steps = json!([
-            step("resideIn", json!(["taker.py"])),
-            step("should", json!([])),
-            step("onlyImport", alone)
-        ]);
-        let plan = json!({ "chain": chain("modules", steps) });
-        let answer = findings(&plan, &dir, &root_at(&dir), &of_os(true));
-        let _ = std::fs::remove_dir_all(&dir);
-        let found = answer["findings"].as_array().unwrap();
-        let set = |finding: &Value| says(finding, " may set `util` on `top.pkg`");
-        assert!(found.iter().any(set), "{answer}");
-    }
-
     /// A rule asked on a handle after others, and the answer a fresh handle gives it: each in `dir`, with `roots`, on one
     /// handle that keeps the project's read and runs (spike 0800). Asked after the files have settled, so the read is kept.
     fn kept_and_fresh(

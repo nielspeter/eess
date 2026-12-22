@@ -24337,7 +24337,8 @@
           "args": [
            "src/*/util.py",
            "src/*/_set.py",
-           "src/*/app/util.py"
+           "src/*/app/util.py",
+           "src/*/sub/util.py"
           ]
          }
         ]
@@ -24548,6 +24549,15 @@
       ]
      },
      {
+      "file": "stored/src/takes/by_two.py",
+      "line": 1,
+      "says": [
+       "`from by_two import util` imports `by_two` (`stored/src/by_two/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_two/_later.py:2` sets `util` on `by_two`, so this import may take that and not the module `by_two.util`; import the module as `by_two.util`"
+      ]
+     },
+     {
       "file": "stored/src/takes/by_update.py",
       "line": 1,
       "says": [
@@ -24608,6 +24618,15 @@
        "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`; import the module as `on_a_starred.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/on_both.py",
+      "line": 1,
+      "says": [
+       "`from on_both import util` imports `on_both` (`stored/src/on_both/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/on_both/_also.py:2` sets `util` on `on_both._other`, so this import may take that and not the module `on_both.util`; import the module as `on_both.util`"
       ]
      },
      {
@@ -24704,6 +24723,7 @@
            "src/*/util.py",
            "src/*/_set.py",
            "src/*/app/util.py",
+           "src/*/sub/util.py",
            "src/*/__init__.py",
            "src/in_a_namespace/**"
           ]
@@ -25194,6 +25214,77 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "a name set on what is a package only where one root comes first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/by_order/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/by_order/util.py",
+           "src/by_order/_set.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src",
+    "stored/two",
+    "stored/one"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`where` gives the package where `one` comes first, and an object where `two` does, as it does here: what it is set on is not known to be the package, so the import takes the module (bugs 0850 and 0853)",
+    "leftOut": 0
    }
   }
  ]

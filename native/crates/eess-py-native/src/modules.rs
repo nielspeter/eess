@@ -1341,7 +1341,7 @@ impl<'p> Modules<'p> {
             return settings.clone();
         }
         // Which root comes first is asked of each of these reads on its own, and says nothing of the import that is asked about.
-        let (set, _) = self.resolver.turning_on(|| {
+        let (set, _tops) = self.resolver.turning_on(|| {
             let stores = self.stores().get(name).into_iter().flatten();
             stores
                 .flat_map(|store| self.set_by(store))

@@ -34,6 +34,9 @@ pkg.__dict__["valued"]: int = 1
 
 pkg.__dict__.setdefault("by_default", 1)
 vars(pkg).setdefault("by_its_vars_default", 1)
+pkg.__dict__.update(updated=1, twice=2)
+pkg.inner.__dict__.update({"updated": 1, "half \ud800": 2, 0: 3, **{}, "in" "parts": 4}, named=5, **{})
+vars(pkg).update({"updated_its_vars": 1})
 
 # A name that is not written out.
 name = "computed"
@@ -45,25 +48,23 @@ setattr(pkg, "half \ud800", 1)
 setattr(pkg, "replaced \ufffd", 1)
 pkg.__dict__[0] = 1
 pkg.__dict__[name] = 1
-pkg.__dict__.update(updated=1)
-pkg.inner.__dict__.update({"updated": 1})
-vars(pkg).update([("updated", 1)])
+pkg.__dict__.update(ALL)
+pkg.__dict__.update({name: 1})
+vars(pkg).update([("updated", 1)], **ALL)
 pkg.__dict__.setdefault(name)
 pkg.__dict__ |= {"merged": 1}
 
-# The module's own names, by a function's or a frame's globals.
+# In the globals of a function that a name gives, and of what no name does.
 contextlib.nullcontext.__globals__["by_globals"] = 1
+contextlib.nullcontext.__globals__.update(by_an_update=1)
+contextlib.nullcontext.__globals__.setdefault("by_default", 1)
+contextlib.nullcontext.__globals__["counted"] += 1
+contextlib.nullcontext.__globals__["annotated"]: int
 (lambda: 0).__globals__["by_a_lambda"], other = 1, 2
-print().f_globals["by_a_frame"] = 1
-print().tb_frame.f_locals[name] = 1
-print().__globals__.update(other=1)
-print().__globals__.setdefault("by_default", 1)
-print().__globals__ |= {"merged": 1}
-name.__globals__ |= {"merged": 1}
-print().__globals__["counted"] += 1
-print().__globals__["counted"] |= 1
-print().__globals__["annotated"]: int
-print(print().__globals__["read"], print().f_globals.get("got"))
+print().__globals__["by_a_call"] = 1
+other.f_globals["by_a_frame"] = 1
+other.f_locals["by_a_frame"] = 1
+print(name.__globals__["read"], other.f_globals.get("got"))
 
 # What sets no name that is read here.
 setattr(pkg, "two")
@@ -73,6 +74,8 @@ setattr(pkg, name="keyword", value=1)
 pkg.setattr(pkg, "by_a_method", 1)
 pkg.items["not_its_dict"] = 1
 pkg.items.update(not_its_dict=1)
+pkg.items.setdefault("not_its_dict", 1)
+pkg.__dict__.pop(popped=1)
 pkg.__dict__.pop("popped")
 pkg.__dict__ += {}
 pkg.items |= {"merged": 1}

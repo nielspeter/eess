@@ -165307,8 +165307,8 @@
   },
   {
    "file": "stores.py",
-   "bytes": 2925,
-   "sha256": "04cd95fe6f0fc38b42c9bc0c0e89417569d108a0478445a0db30f21373c2f471",
+   "bytes": 3167,
+   "sha256": "4bf3b991378e5a66475a77fb895154009e78cc1a655f95f7b393ea1377e60d58",
    "answers": {
     "3.12": {
      "imports": [
@@ -165365,7 +165365,7 @@
        "function": false
       },
       {
-       "line": 115,
+       "line": 118,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -165380,13 +165380,13 @@
      ],
      "defs": [
       {
-       "line": 90,
+       "line": 93,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 90,
+       "first_line": 93,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165394,26 +165394,26 @@
        "returns": null
       },
       {
-       "line": 96,
+       "line": 99,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 96,
+       "first_line": 99,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 100,
+       "line": 103,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 103,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165428,13 +165428,13 @@
        "returns": null
       },
       {
-       "line": 109,
+       "line": 112,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 109,
+       "first_line": 112,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165455,13 +165455,13 @@
        "returns": null
       },
       {
-       "line": 114,
+       "line": 117,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 114,
+       "first_line": 117,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165498,7 +165498,7 @@
        "first": true
       },
       {
-       "line": 39,
+       "line": 42,
        "col": 0,
        "name": "name",
        "qualname": "name",
@@ -165511,7 +165511,7 @@
        "first": true
       },
       {
-       "line": 56,
+       "line": 63,
        "col": 40,
        "name": "other",
        "qualname": "other",
@@ -165672,47 +165672,69 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 37,
        "col": 0,
-       "callee": "setattr",
+       "callee": "pkg.__dict__.update",
        "parts": [
-        "setattr"
+        "pkg",
+        "__dict__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "callee": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "callee": "vars(pkg).update",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 41,
+       "line": 39,
        "col": 0,
-       "callee": "setattr",
+       "callee": "vars",
        "parts": [
-        "setattr"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -165762,7 +165784,52 @@
        "imports": []
       },
       {
+       "line": 46,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 48,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
        "col": 0,
        "callee": "pkg.__dict__.update",
        "parts": [
@@ -165781,12 +165848,11 @@
        ]
       },
       {
-       "line": 49,
+       "line": 52,
        "col": 0,
-       "callee": "pkg.inner.__dict__.update",
+       "callee": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
@@ -165794,14 +165860,14 @@
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars(pkg).update",
        "parts": null,
@@ -165814,7 +165880,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars",
        "parts": [
@@ -165829,7 +165895,7 @@
        "imports": []
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 0,
        "callee": "pkg.__dict__.setdefault",
        "parts": [
@@ -165848,120 +165914,44 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "callee": "print().__globals__.update",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 59,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "callee": "print().__globals__.setdefault",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 60,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
-      },
-      {
-       "line": 61,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 63,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 64,
@@ -165979,7 +165969,7 @@
        "imports": []
       },
       {
-       "line": 65,
+       "line": 67,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -165994,75 +165984,19 @@
        "imports": []
       },
       {
-       "line": 66,
-       "col": 0,
-       "callee": "print",
+       "line": 67,
+       "col": 32,
+       "callee": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 6,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print().f_globals.get",
-       "parts": null,
        "text": "got",
        "scope": "top",
-       "lookup": null,
-       "bound": null,
+       "lookup": "global",
+       "bound": "local",
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
        "declined": null,
        "imports": []
       },
@@ -166114,6 +166048,21 @@
       {
        "line": 73,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 74,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -166130,7 +166079,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -166149,7 +166098,45 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "callee": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "callee": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -166168,7 +166155,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -166177,51 +166164,6 @@
        "lookup": null,
        "bound": null,
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 79,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -166243,6 +166185,36 @@
       {
        "line": 83,
        "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 0,
        "callee": "print",
        "parts": [
         "print"
@@ -166258,6 +166230,21 @@
       {
        "line": 86,
        "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 89,
+       "col": 0,
        "callee": "\"\".join",
        "parts": null,
        "text": null,
@@ -166269,7 +166256,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -166284,7 +166271,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -166299,7 +166286,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -166314,7 +166301,7 @@
        "imports": []
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -166330,7 +166317,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -166346,7 +166333,7 @@
        "value": true
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -166971,7 +166958,74 @@
        ]
       },
       {
-       "line": 40,
+       "line": 37,
+       "col": 0,
+       "name": "pkg.__dict__.update",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 43,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -166985,7 +167039,7 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -167001,7 +167055,7 @@
        ]
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 13,
        "name": "name",
        "parts": [
@@ -167015,7 +167069,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -167029,7 +167083,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -167045,7 +167099,7 @@
        ]
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 18,
        "name": "name",
        "parts": [
@@ -167057,96 +167111,6 @@
        "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 43,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 43,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 44,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 44,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 45,
@@ -167181,15 +167145,28 @@
       {
        "line": 46,
        "col": 0,
-       "name": "pkg.__dict__",
+       "name": "setattr",
        "parts": [
-        "pkg",
-        "__dict__"
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.__dict__",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -167197,6 +167174,66 @@
       },
       {
        "line": 47,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 48,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 49,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -167213,7 +167250,24 @@
        ]
       },
       {
-       "line": 47,
+       "line": 50,
+       "col": 0,
+       "name": "pkg.__dict__",
+       "parts": [
+        "pkg",
+        "__dict__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 50,
        "col": 13,
        "name": "name",
        "parts": [
@@ -167227,7 +167281,7 @@
        "imports": []
       },
       {
-       "line": 48,
+       "line": 51,
        "col": 0,
        "name": "pkg.__dict__.update",
        "parts": [
@@ -167245,26 +167299,53 @@
        ]
       },
       {
-       "line": 49,
+       "line": 51,
+       "col": 20,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 52,
        "col": 0,
-       "name": "pkg.inner.__dict__.update",
+       "name": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 52,
+       "col": 21,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 53,
        "col": 0,
        "name": "vars",
        "parts": [
@@ -167278,7 +167359,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 5,
        "name": "pkg",
        "parts": [
@@ -167294,7 +167375,21 @@
        ]
       },
       {
-       "line": 51,
+       "line": 53,
+       "col": 37,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 54,
        "col": 0,
        "name": "pkg.__dict__.setdefault",
        "parts": [
@@ -167312,7 +167407,7 @@
        ]
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 24,
        "name": "name",
        "parts": [
@@ -167326,7 +167421,7 @@
        "imports": []
       },
       {
-       "line": 52,
+       "line": 55,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -167343,7 +167438,7 @@
        ]
       },
       {
-       "line": 55,
+       "line": 58,
        "col": 0,
        "name": "contextlib.nullcontext.__globals__",
        "parts": [
@@ -167361,115 +167456,90 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 26,
-       "name": "name",
-       "parts": [
-        "name"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 61,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 62,
-       "col": 0,
-       "name": "name.__globals__",
-       "parts": [
-        "name",
+        "contextlib",
+        "nullcontext",
         "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "local",
-       "qualified": null,
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
-       "line": 63,
+       "line": 62,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 49,
+       "name": "int",
+       "parts": [
+        "int"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "int",
        "declined": null,
        "imports": []
       },
@@ -167490,33 +167560,35 @@
       {
        "line": 65,
        "col": 0,
-       "name": "print",
+       "name": "other.f_globals",
        "parts": [
-        "print"
+        "other",
+        "f_globals"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 65,
-       "col": 34,
-       "name": "int",
-       "parts": [
-        "int"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "int",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
        "line": 66,
+       "col": 0,
+       "name": "other.f_locals",
+       "parts": [
+        "other",
+        "f_locals"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 67,
        "col": 0,
        "name": "print",
        "parts": [
@@ -167530,62 +167602,35 @@
        "imports": []
       },
       {
-       "line": 66,
+       "line": 67,
        "col": 6,
-       "name": "print",
+       "name": "name.__globals__",
        "parts": [
-        "print"
+        "name",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 66,
-       "col": 35,
-       "name": "print",
+       "line": 67,
+       "col": 32,
+       "name": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 70,
@@ -167602,51 +167647,7 @@
        "imports": []
       },
       {
-       "line": 71,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 71,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 72,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 72,
+       "line": 70,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -167662,17 +167663,44 @@
        ]
       },
       {
-       "line": 73,
+       "line": 71,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -167680,7 +167708,21 @@
       },
       {
        "line": 73,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 73,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -167697,6 +167739,39 @@
       {
        "line": 74,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 74,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 75,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -167712,7 +167787,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -167730,7 +167805,25 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "name": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
        "col": 0,
        "name": "pkg.__dict__.pop",
        "parts": [
@@ -167748,7 +167841,25 @@
        ]
       },
       {
-       "line": 77,
+       "line": 79,
+       "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 80,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -167765,7 +167876,7 @@
        ]
       },
       {
-       "line": 78,
+       "line": 81,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -167782,7 +167893,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "name": "print",
        "parts": [
@@ -167796,82 +167907,8 @@
        "imports": []
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 13,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 82,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 82,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -167888,20 +167925,34 @@
       {
        "line": 83,
        "col": 0,
-       "name": "print",
+       "name": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
       {
        "line": 84,
-       "col": 1,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 5,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -167917,6 +167968,50 @@
       },
       {
        "line": 85,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 6,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 86,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 87,
        "col": 1,
        "name": "pkg",
        "parts": [
@@ -167932,7 +168027,23 @@
        ]
       },
       {
-       "line": 87,
+       "line": 88,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 90,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -167946,7 +168057,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "name": "print",
        "parts": [
@@ -167960,7 +168071,7 @@
        "imports": []
       },
       {
-       "line": 91,
+       "line": 94,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -167976,7 +168087,7 @@
        ]
       },
       {
-       "line": 93,
+       "line": 96,
        "col": 4,
        "name": "other",
        "parts": [
@@ -167990,7 +168101,7 @@
        "imports": []
       },
       {
-       "line": 97,
+       "line": 100,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -168006,7 +168117,7 @@
        ]
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -168020,7 +168131,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -168036,7 +168147,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 104,
        "col": 8,
        "name": "self",
        "parts": [
@@ -168051,7 +168162,7 @@
        "value": true
       },
       {
-       "line": 102,
+       "line": 105,
        "col": 8,
        "name": "self",
        "parts": [
@@ -168066,7 +168177,7 @@
        "value": true
       },
       {
-       "line": 106,
+       "line": 109,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -168082,7 +168193,7 @@
        ]
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -168097,7 +168208,7 @@
        "value": true
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -168113,7 +168224,7 @@
        ]
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -168128,7 +168239,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -168144,7 +168255,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "name": "put",
        "parts": [
@@ -168160,7 +168271,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -168292,148 +168403,93 @@
        "name": "by_its_vars_default"
       },
       {
-       "line": 40,
+       "line": 37,
+       "reference": 38,
+       "name": "twice"
+      },
+      {
+       "line": 37,
+       "reference": 38,
+       "name": "updated"
+      },
+      {
+       "line": 38,
        "reference": 39,
-       "name": null
+       "name": "inparts"
       },
       {
-       "line": 41,
-       "reference": 42,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "named"
       },
       {
-       "line": 42,
-       "reference": 45,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "updated"
       },
       {
-       "line": 43,
-       "reference": 47,
-       "name": "written"
-      },
-      {
-       "line": 44,
-       "reference": 49,
-       "name": null
-      },
-      {
-       "line": 45,
-       "reference": 51,
-       "name": null
+       "line": 39,
+       "reference": 41,
+       "name": "updated_its_vars"
       },
       {
        "line": 46,
-       "reference": 52,
-       "name": null
-      },
-      {
-       "line": 47,
-       "reference": 53,
-       "name": null
-      },
-      {
-       "line": 48,
-       "reference": 55,
-       "name": null
-      },
-      {
-       "line": 49,
-       "reference": 56,
-       "name": null
-      },
-      {
-       "line": 50,
-       "reference": 58,
-       "name": null
-      },
-      {
-       "line": 51,
-       "reference": 59,
-       "name": null
-      },
-      {
-       "line": 52,
-       "reference": 61,
-       "name": null
-      },
-      {
-       "line": 55,
-       "reference": null,
-       "name": "by_globals"
-      },
-      {
-       "line": 56,
-       "reference": null,
-       "name": "by_a_lambda"
-      },
-      {
-       "line": 57,
-       "reference": null,
-       "name": "by_a_frame"
+       "reference": 51,
+       "name": "written"
       },
       {
        "line": 58,
-       "reference": null,
-       "name": null
+       "reference": 69,
+       "name": "by_globals"
       },
       {
        "line": 59,
-       "reference": null,
-       "name": null
+       "reference": 70,
+       "name": "by_an_update"
       },
       {
        "line": 60,
-       "reference": null,
+       "reference": 71,
        "name": "by_default"
       },
       {
-       "line": 61,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 62,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 91,
-       "reference": 103,
+       "line": 94,
+       "reference": 109,
        "name": "in_a_function"
       },
       {
-       "line": 93,
-       "reference": 104,
+       "line": 96,
+       "reference": 110,
        "name": "on_a_global"
       },
       {
-       "line": 97,
-       "reference": 105,
+       "line": 100,
+       "reference": 111,
        "name": "in_a_class"
       },
       {
-       "line": 98,
-       "reference": 107,
+       "line": 101,
+       "reference": 113,
        "name": "in_a_lambda"
       },
       {
-       "line": 101,
-       "reference": 108,
+       "line": 104,
+       "reference": 114,
        "name": "of_itself"
       },
       {
-       "line": 102,
-       "reference": 109,
+       "line": 105,
+       "reference": 115,
        "name": "__private"
       },
       {
-       "line": 106,
-       "reference": 110,
+       "line": 109,
+       "reference": 116,
        "name": "in_dead_code"
       },
       {
-       "line": 117,
-       "reference": 116,
+       "line": 120,
+       "reference": 122,
        "name": "by_an_alias"
       }
      ],
@@ -168465,6 +168521,7 @@
         "name": "ALL",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global"
         ]
@@ -168540,6 +168597,7 @@
         "name": "other",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global",
          "declared_global"
@@ -168588,14 +168646,14 @@
        {
         "kind": "function",
         "name": "lambda",
-        "line": 56,
+        "line": 63,
         "symbols": [],
         "children": []
        },
        {
         "kind": "function",
         "name": "late",
-        "line": 90,
+        "line": 93,
         "symbols": [
          {
           "name": "other",
@@ -168618,7 +168676,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 96,
+        "line": 99,
         "symbols": [
          {
           "name": "method",
@@ -168639,7 +168697,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 98,
+          "line": 101,
           "symbols": [
            {
             "name": "pkg",
@@ -168661,7 +168719,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 100,
+          "line": 103,
           "symbols": [
            {
             "name": "self",
@@ -168679,7 +168737,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 109,
+        "line": 112,
         "symbols": [
          {
           "name": "pkg",
@@ -168710,7 +168768,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 114,
+        "line": 117,
         "symbols": [
          {
           "name": "pkg",
@@ -168735,7 +168793,7 @@
      "comments": [],
      "removed": [
       [
-       106,
+       109,
        4
       ]
      ]
@@ -168795,7 +168853,7 @@
        "function": false
       },
       {
-       "line": 115,
+       "line": 118,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -168810,13 +168868,13 @@
      ],
      "defs": [
       {
-       "line": 90,
+       "line": 93,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 90,
+       "first_line": 93,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -168824,26 +168882,26 @@
        "returns": null
       },
       {
-       "line": 96,
+       "line": 99,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 96,
+       "first_line": 99,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 100,
+       "line": 103,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 103,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -168858,13 +168916,13 @@
        "returns": null
       },
       {
-       "line": 109,
+       "line": 112,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 109,
+       "first_line": 112,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -168885,13 +168943,13 @@
        "returns": null
       },
       {
-       "line": 114,
+       "line": 117,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 114,
+       "first_line": 117,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -168928,7 +168986,7 @@
        "first": true
       },
       {
-       "line": 39,
+       "line": 42,
        "col": 0,
        "name": "name",
        "qualname": "name",
@@ -168941,7 +168999,7 @@
        "first": true
       },
       {
-       "line": 56,
+       "line": 63,
        "col": 40,
        "name": "other",
        "qualname": "other",
@@ -169102,47 +169160,69 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 37,
        "col": 0,
-       "callee": "setattr",
+       "callee": "pkg.__dict__.update",
        "parts": [
-        "setattr"
+        "pkg",
+        "__dict__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "callee": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "callee": "vars(pkg).update",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 41,
+       "line": 39,
        "col": 0,
-       "callee": "setattr",
+       "callee": "vars",
        "parts": [
-        "setattr"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -169192,7 +169272,52 @@
        "imports": []
       },
       {
+       "line": 46,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 48,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
        "col": 0,
        "callee": "pkg.__dict__.update",
        "parts": [
@@ -169211,12 +169336,11 @@
        ]
       },
       {
-       "line": 49,
+       "line": 52,
        "col": 0,
-       "callee": "pkg.inner.__dict__.update",
+       "callee": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
@@ -169224,14 +169348,14 @@
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars(pkg).update",
        "parts": null,
@@ -169244,7 +169368,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars",
        "parts": [
@@ -169259,7 +169383,7 @@
        "imports": []
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 0,
        "callee": "pkg.__dict__.setdefault",
        "parts": [
@@ -169278,120 +169402,44 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "callee": "print().__globals__.update",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 59,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "callee": "print().__globals__.setdefault",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 60,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
-      },
-      {
-       "line": 61,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 63,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 64,
@@ -169409,7 +169457,7 @@
        "imports": []
       },
       {
-       "line": 65,
+       "line": 67,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -169424,75 +169472,19 @@
        "imports": []
       },
       {
-       "line": 66,
-       "col": 0,
-       "callee": "print",
+       "line": 67,
+       "col": 32,
+       "callee": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 6,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print().f_globals.get",
-       "parts": null,
        "text": "got",
        "scope": "top",
-       "lookup": null,
-       "bound": null,
+       "lookup": "global",
+       "bound": "local",
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
        "declined": null,
        "imports": []
       },
@@ -169544,6 +169536,21 @@
       {
        "line": 73,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 74,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -169560,7 +169567,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -169579,7 +169586,45 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "callee": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "callee": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -169598,7 +169643,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -169607,51 +169652,6 @@
        "lookup": null,
        "bound": null,
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 79,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -169673,6 +169673,36 @@
       {
        "line": 83,
        "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 0,
        "callee": "print",
        "parts": [
         "print"
@@ -169688,6 +169718,21 @@
       {
        "line": 86,
        "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 89,
+       "col": 0,
        "callee": "\"\".join",
        "parts": null,
        "text": null,
@@ -169699,7 +169744,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -169714,7 +169759,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -169729,7 +169774,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -169744,7 +169789,7 @@
        "imports": []
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -169760,7 +169805,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -169776,7 +169821,7 @@
        "value": true
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -170401,7 +170446,74 @@
        ]
       },
       {
-       "line": 40,
+       "line": 37,
+       "col": 0,
+       "name": "pkg.__dict__.update",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 43,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -170415,7 +170527,7 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -170431,7 +170543,7 @@
        ]
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 13,
        "name": "name",
        "parts": [
@@ -170445,7 +170557,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -170459,7 +170571,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -170475,7 +170587,7 @@
        ]
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 18,
        "name": "name",
        "parts": [
@@ -170487,96 +170599,6 @@
        "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 43,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 43,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 44,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 44,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 45,
@@ -170611,15 +170633,28 @@
       {
        "line": 46,
        "col": 0,
-       "name": "pkg.__dict__",
+       "name": "setattr",
        "parts": [
-        "pkg",
-        "__dict__"
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.__dict__",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -170627,6 +170662,66 @@
       },
       {
        "line": 47,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 48,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 49,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -170643,7 +170738,24 @@
        ]
       },
       {
-       "line": 47,
+       "line": 50,
+       "col": 0,
+       "name": "pkg.__dict__",
+       "parts": [
+        "pkg",
+        "__dict__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 50,
        "col": 13,
        "name": "name",
        "parts": [
@@ -170657,7 +170769,7 @@
        "imports": []
       },
       {
-       "line": 48,
+       "line": 51,
        "col": 0,
        "name": "pkg.__dict__.update",
        "parts": [
@@ -170675,26 +170787,53 @@
        ]
       },
       {
-       "line": 49,
+       "line": 51,
+       "col": 20,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 52,
        "col": 0,
-       "name": "pkg.inner.__dict__.update",
+       "name": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 52,
+       "col": 21,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 53,
        "col": 0,
        "name": "vars",
        "parts": [
@@ -170708,7 +170847,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 5,
        "name": "pkg",
        "parts": [
@@ -170724,7 +170863,21 @@
        ]
       },
       {
-       "line": 51,
+       "line": 53,
+       "col": 37,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 54,
        "col": 0,
        "name": "pkg.__dict__.setdefault",
        "parts": [
@@ -170742,7 +170895,7 @@
        ]
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 24,
        "name": "name",
        "parts": [
@@ -170756,7 +170909,7 @@
        "imports": []
       },
       {
-       "line": 52,
+       "line": 55,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -170773,7 +170926,7 @@
        ]
       },
       {
-       "line": 55,
+       "line": 58,
        "col": 0,
        "name": "contextlib.nullcontext.__globals__",
        "parts": [
@@ -170791,115 +170944,90 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 26,
-       "name": "name",
-       "parts": [
-        "name"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 61,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 62,
-       "col": 0,
-       "name": "name.__globals__",
-       "parts": [
-        "name",
+        "contextlib",
+        "nullcontext",
         "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "local",
-       "qualified": null,
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
-       "line": 63,
+       "line": 62,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 49,
+       "name": "int",
+       "parts": [
+        "int"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "int",
        "declined": null,
        "imports": []
       },
@@ -170920,33 +171048,35 @@
       {
        "line": 65,
        "col": 0,
-       "name": "print",
+       "name": "other.f_globals",
        "parts": [
-        "print"
+        "other",
+        "f_globals"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 65,
-       "col": 34,
-       "name": "int",
-       "parts": [
-        "int"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "int",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
        "line": 66,
+       "col": 0,
+       "name": "other.f_locals",
+       "parts": [
+        "other",
+        "f_locals"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 67,
        "col": 0,
        "name": "print",
        "parts": [
@@ -170960,62 +171090,35 @@
        "imports": []
       },
       {
-       "line": 66,
+       "line": 67,
        "col": 6,
-       "name": "print",
+       "name": "name.__globals__",
        "parts": [
-        "print"
+        "name",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 66,
-       "col": 35,
-       "name": "print",
+       "line": 67,
+       "col": 32,
+       "name": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 70,
@@ -171032,51 +171135,7 @@
        "imports": []
       },
       {
-       "line": 71,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 71,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 72,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 72,
+       "line": 70,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -171092,17 +171151,44 @@
        ]
       },
       {
-       "line": 73,
+       "line": 71,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -171110,7 +171196,21 @@
       },
       {
        "line": 73,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 73,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -171127,6 +171227,39 @@
       {
        "line": 74,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 74,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 75,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -171142,7 +171275,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -171160,7 +171293,25 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "name": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
        "col": 0,
        "name": "pkg.__dict__.pop",
        "parts": [
@@ -171178,7 +171329,25 @@
        ]
       },
       {
-       "line": 77,
+       "line": 79,
+       "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 80,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -171195,7 +171364,7 @@
        ]
       },
       {
-       "line": 78,
+       "line": 81,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -171212,7 +171381,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "name": "print",
        "parts": [
@@ -171226,82 +171395,8 @@
        "imports": []
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 13,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 82,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 82,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -171318,20 +171413,34 @@
       {
        "line": 83,
        "col": 0,
-       "name": "print",
+       "name": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
       {
        "line": 84,
-       "col": 1,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 5,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -171347,6 +171456,50 @@
       },
       {
        "line": 85,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 6,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 86,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 87,
        "col": 1,
        "name": "pkg",
        "parts": [
@@ -171362,7 +171515,23 @@
        ]
       },
       {
-       "line": 87,
+       "line": 88,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 90,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -171376,7 +171545,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "name": "print",
        "parts": [
@@ -171390,7 +171559,7 @@
        "imports": []
       },
       {
-       "line": 91,
+       "line": 94,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -171406,7 +171575,7 @@
        ]
       },
       {
-       "line": 93,
+       "line": 96,
        "col": 4,
        "name": "other",
        "parts": [
@@ -171420,7 +171589,7 @@
        "imports": []
       },
       {
-       "line": 97,
+       "line": 100,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -171436,7 +171605,7 @@
        ]
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -171450,7 +171619,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -171466,7 +171635,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 104,
        "col": 8,
        "name": "self",
        "parts": [
@@ -171481,7 +171650,7 @@
        "value": true
       },
       {
-       "line": 102,
+       "line": 105,
        "col": 8,
        "name": "self",
        "parts": [
@@ -171496,7 +171665,7 @@
        "value": true
       },
       {
-       "line": 106,
+       "line": 109,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -171512,7 +171681,7 @@
        ]
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -171527,7 +171696,7 @@
        "value": true
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -171543,7 +171712,7 @@
        ]
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -171558,7 +171727,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -171574,7 +171743,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "name": "put",
        "parts": [
@@ -171590,7 +171759,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -171722,148 +171891,93 @@
        "name": "by_its_vars_default"
       },
       {
-       "line": 40,
+       "line": 37,
+       "reference": 38,
+       "name": "twice"
+      },
+      {
+       "line": 37,
+       "reference": 38,
+       "name": "updated"
+      },
+      {
+       "line": 38,
        "reference": 39,
-       "name": null
+       "name": "inparts"
       },
       {
-       "line": 41,
-       "reference": 42,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "named"
       },
       {
-       "line": 42,
-       "reference": 45,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "updated"
       },
       {
-       "line": 43,
-       "reference": 47,
-       "name": "written"
-      },
-      {
-       "line": 44,
-       "reference": 49,
-       "name": null
-      },
-      {
-       "line": 45,
-       "reference": 51,
-       "name": null
+       "line": 39,
+       "reference": 41,
+       "name": "updated_its_vars"
       },
       {
        "line": 46,
-       "reference": 52,
-       "name": null
-      },
-      {
-       "line": 47,
-       "reference": 53,
-       "name": null
-      },
-      {
-       "line": 48,
-       "reference": 55,
-       "name": null
-      },
-      {
-       "line": 49,
-       "reference": 56,
-       "name": null
-      },
-      {
-       "line": 50,
-       "reference": 58,
-       "name": null
-      },
-      {
-       "line": 51,
-       "reference": 59,
-       "name": null
-      },
-      {
-       "line": 52,
-       "reference": 61,
-       "name": null
-      },
-      {
-       "line": 55,
-       "reference": null,
-       "name": "by_globals"
-      },
-      {
-       "line": 56,
-       "reference": null,
-       "name": "by_a_lambda"
-      },
-      {
-       "line": 57,
-       "reference": null,
-       "name": "by_a_frame"
+       "reference": 51,
+       "name": "written"
       },
       {
        "line": 58,
-       "reference": null,
-       "name": null
+       "reference": 69,
+       "name": "by_globals"
       },
       {
        "line": 59,
-       "reference": null,
-       "name": null
+       "reference": 70,
+       "name": "by_an_update"
       },
       {
        "line": 60,
-       "reference": null,
+       "reference": 71,
        "name": "by_default"
       },
       {
-       "line": 61,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 62,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 91,
-       "reference": 103,
+       "line": 94,
+       "reference": 109,
        "name": "in_a_function"
       },
       {
-       "line": 93,
-       "reference": 104,
+       "line": 96,
+       "reference": 110,
        "name": "on_a_global"
       },
       {
-       "line": 97,
-       "reference": 105,
+       "line": 100,
+       "reference": 111,
        "name": "in_a_class"
       },
       {
-       "line": 98,
-       "reference": 107,
+       "line": 101,
+       "reference": 113,
        "name": "in_a_lambda"
       },
       {
-       "line": 101,
-       "reference": 108,
+       "line": 104,
+       "reference": 114,
        "name": "of_itself"
       },
       {
-       "line": 102,
-       "reference": 109,
+       "line": 105,
+       "reference": 115,
        "name": "__private"
       },
       {
-       "line": 106,
-       "reference": 110,
+       "line": 109,
+       "reference": 116,
        "name": "in_dead_code"
       },
       {
-       "line": 117,
-       "reference": 116,
+       "line": 120,
+       "reference": 122,
        "name": "by_an_alias"
       }
      ],
@@ -171895,6 +172009,7 @@
         "name": "ALL",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global"
         ]
@@ -171970,6 +172085,7 @@
         "name": "other",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global",
          "declared_global"
@@ -172018,14 +172134,14 @@
        {
         "kind": "function",
         "name": "lambda",
-        "line": 56,
+        "line": 63,
         "symbols": [],
         "children": []
        },
        {
         "kind": "function",
         "name": "late",
-        "line": 90,
+        "line": 93,
         "symbols": [
          {
           "name": "other",
@@ -172048,7 +172164,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 96,
+        "line": 99,
         "symbols": [
          {
           "name": "method",
@@ -172069,7 +172185,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 98,
+          "line": 101,
           "symbols": [
            {
             "name": "pkg",
@@ -172091,7 +172207,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 100,
+          "line": 103,
           "symbols": [
            {
             "name": "self",
@@ -172109,7 +172225,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 109,
+        "line": 112,
         "symbols": [
          {
           "name": "pkg",
@@ -172140,7 +172256,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 114,
+        "line": 117,
         "symbols": [
          {
           "name": "pkg",
@@ -172165,7 +172281,7 @@
      "comments": [],
      "removed": [
       [
-       106,
+       109,
        4
       ]
      ]
@@ -172225,7 +172341,7 @@
        "function": false
       },
       {
-       "line": 115,
+       "line": 118,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -172240,13 +172356,13 @@
      ],
      "defs": [
       {
-       "line": 90,
+       "line": 93,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 90,
+       "first_line": 93,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -172254,26 +172370,26 @@
        "returns": null
       },
       {
-       "line": 96,
+       "line": 99,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 96,
+       "first_line": 99,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 100,
+       "line": 103,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 103,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -172288,13 +172404,13 @@
        "returns": null
       },
       {
-       "line": 109,
+       "line": 112,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 109,
+       "first_line": 112,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -172315,13 +172431,13 @@
        "returns": null
       },
       {
-       "line": 114,
+       "line": 117,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 114,
+       "first_line": 117,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -172358,7 +172474,7 @@
        "first": true
       },
       {
-       "line": 39,
+       "line": 42,
        "col": 0,
        "name": "name",
        "qualname": "name",
@@ -172371,7 +172487,7 @@
        "first": true
       },
       {
-       "line": 56,
+       "line": 63,
        "col": 40,
        "name": "other",
        "qualname": "other",
@@ -172532,47 +172648,69 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 37,
        "col": 0,
-       "callee": "setattr",
+       "callee": "pkg.__dict__.update",
        "parts": [
-        "setattr"
+        "pkg",
+        "__dict__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "callee": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "callee": "vars(pkg).update",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 41,
+       "line": 39,
        "col": 0,
-       "callee": "setattr",
+       "callee": "vars",
        "parts": [
-        "setattr"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -172622,7 +172760,52 @@
        "imports": []
       },
       {
+       "line": 46,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 48,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
        "col": 0,
        "callee": "pkg.__dict__.update",
        "parts": [
@@ -172641,12 +172824,11 @@
        ]
       },
       {
-       "line": 49,
+       "line": 52,
        "col": 0,
-       "callee": "pkg.inner.__dict__.update",
+       "callee": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
@@ -172654,14 +172836,14 @@
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars(pkg).update",
        "parts": null,
@@ -172674,7 +172856,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars",
        "parts": [
@@ -172689,7 +172871,7 @@
        "imports": []
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 0,
        "callee": "pkg.__dict__.setdefault",
        "parts": [
@@ -172708,120 +172890,44 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "callee": "print().__globals__.update",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 59,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "callee": "print().__globals__.setdefault",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 60,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
-      },
-      {
-       "line": 61,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 63,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 64,
@@ -172839,7 +172945,7 @@
        "imports": []
       },
       {
-       "line": 65,
+       "line": 67,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -172854,75 +172960,19 @@
        "imports": []
       },
       {
-       "line": 66,
-       "col": 0,
-       "callee": "print",
+       "line": 67,
+       "col": 32,
+       "callee": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 6,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print().f_globals.get",
-       "parts": null,
        "text": "got",
        "scope": "top",
-       "lookup": null,
-       "bound": null,
+       "lookup": "global",
+       "bound": "local",
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
        "declined": null,
        "imports": []
       },
@@ -172974,6 +173024,21 @@
       {
        "line": 73,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 74,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -172990,7 +173055,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -173009,7 +173074,45 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "callee": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "callee": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -173028,7 +173131,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -173037,51 +173140,6 @@
        "lookup": null,
        "bound": null,
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 79,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -173103,6 +173161,36 @@
       {
        "line": 83,
        "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 0,
        "callee": "print",
        "parts": [
         "print"
@@ -173118,6 +173206,21 @@
       {
        "line": 86,
        "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 89,
+       "col": 0,
        "callee": "\"\".join",
        "parts": null,
        "text": null,
@@ -173129,7 +173232,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -173144,7 +173247,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -173159,7 +173262,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -173174,7 +173277,7 @@
        "imports": []
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -173190,7 +173293,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -173206,7 +173309,7 @@
        "value": true
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -173831,7 +173934,74 @@
        ]
       },
       {
-       "line": 40,
+       "line": 37,
+       "col": 0,
+       "name": "pkg.__dict__.update",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 43,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -173845,7 +174015,7 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -173861,7 +174031,7 @@
        ]
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 13,
        "name": "name",
        "parts": [
@@ -173875,7 +174045,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -173889,7 +174059,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -173905,7 +174075,7 @@
        ]
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 18,
        "name": "name",
        "parts": [
@@ -173917,96 +174087,6 @@
        "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 43,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 43,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 44,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 44,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 45,
@@ -174041,15 +174121,28 @@
       {
        "line": 46,
        "col": 0,
-       "name": "pkg.__dict__",
+       "name": "setattr",
        "parts": [
-        "pkg",
-        "__dict__"
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.__dict__",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -174057,6 +174150,66 @@
       },
       {
        "line": 47,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 48,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 49,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -174073,7 +174226,24 @@
        ]
       },
       {
-       "line": 47,
+       "line": 50,
+       "col": 0,
+       "name": "pkg.__dict__",
+       "parts": [
+        "pkg",
+        "__dict__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 50,
        "col": 13,
        "name": "name",
        "parts": [
@@ -174087,7 +174257,7 @@
        "imports": []
       },
       {
-       "line": 48,
+       "line": 51,
        "col": 0,
        "name": "pkg.__dict__.update",
        "parts": [
@@ -174105,26 +174275,53 @@
        ]
       },
       {
-       "line": 49,
+       "line": 51,
+       "col": 20,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 52,
        "col": 0,
-       "name": "pkg.inner.__dict__.update",
+       "name": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 52,
+       "col": 21,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 53,
        "col": 0,
        "name": "vars",
        "parts": [
@@ -174138,7 +174335,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 5,
        "name": "pkg",
        "parts": [
@@ -174154,7 +174351,21 @@
        ]
       },
       {
-       "line": 51,
+       "line": 53,
+       "col": 37,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 54,
        "col": 0,
        "name": "pkg.__dict__.setdefault",
        "parts": [
@@ -174172,7 +174383,7 @@
        ]
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 24,
        "name": "name",
        "parts": [
@@ -174186,7 +174397,7 @@
        "imports": []
       },
       {
-       "line": 52,
+       "line": 55,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -174203,7 +174414,7 @@
        ]
       },
       {
-       "line": 55,
+       "line": 58,
        "col": 0,
        "name": "contextlib.nullcontext.__globals__",
        "parts": [
@@ -174221,115 +174432,90 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 26,
-       "name": "name",
-       "parts": [
-        "name"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 61,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 62,
-       "col": 0,
-       "name": "name.__globals__",
-       "parts": [
-        "name",
+        "contextlib",
+        "nullcontext",
         "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "local",
-       "qualified": null,
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
-       "line": 63,
+       "line": 62,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 49,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
        "bound": "none",
-       "qualified": "print",
+       "qualified": "int",
        "declined": null,
        "imports": []
       },
@@ -174350,33 +174536,35 @@
       {
        "line": 65,
        "col": 0,
-       "name": "print",
+       "name": "other.f_globals",
        "parts": [
-        "print"
+        "other",
+        "f_globals"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 65,
-       "col": 34,
-       "name": "int",
-       "parts": [
-        "int"
-       ],
-       "scope": "top",
-       "lookup": null,
-       "bound": "none",
-       "qualified": "int",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
        "line": 66,
+       "col": 0,
+       "name": "other.f_locals",
+       "parts": [
+        "other",
+        "f_locals"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 67,
        "col": 0,
        "name": "print",
        "parts": [
@@ -174390,62 +174578,35 @@
        "imports": []
       },
       {
-       "line": 66,
+       "line": 67,
        "col": 6,
-       "name": "print",
+       "name": "name.__globals__",
        "parts": [
-        "print"
+        "name",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 66,
-       "col": 35,
-       "name": "print",
+       "line": 67,
+       "col": 32,
+       "name": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 70,
@@ -174462,51 +174623,7 @@
        "imports": []
       },
       {
-       "line": 71,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 71,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 72,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 72,
+       "line": 70,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -174522,17 +174639,44 @@
        ]
       },
       {
-       "line": 73,
+       "line": 71,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -174540,7 +174684,21 @@
       },
       {
        "line": 73,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 73,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -174557,6 +174715,39 @@
       {
        "line": 74,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 74,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 75,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -174572,7 +174763,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -174590,7 +174781,25 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "name": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
        "col": 0,
        "name": "pkg.__dict__.pop",
        "parts": [
@@ -174608,7 +174817,25 @@
        ]
       },
       {
-       "line": 77,
+       "line": 79,
+       "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 80,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -174625,7 +174852,7 @@
        ]
       },
       {
-       "line": 78,
+       "line": 81,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -174642,7 +174869,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "name": "print",
        "parts": [
@@ -174656,82 +174883,8 @@
        "imports": []
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 13,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 82,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 82,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -174748,20 +174901,34 @@
       {
        "line": 83,
        "col": 0,
-       "name": "print",
+       "name": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
       {
        "line": 84,
-       "col": 1,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 5,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -174777,6 +174944,50 @@
       },
       {
        "line": 85,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 6,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 86,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 87,
        "col": 1,
        "name": "pkg",
        "parts": [
@@ -174792,7 +175003,23 @@
        ]
       },
       {
-       "line": 87,
+       "line": 88,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 90,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -174806,7 +175033,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "name": "print",
        "parts": [
@@ -174820,7 +175047,7 @@
        "imports": []
       },
       {
-       "line": 91,
+       "line": 94,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174836,7 +175063,7 @@
        ]
       },
       {
-       "line": 93,
+       "line": 96,
        "col": 4,
        "name": "other",
        "parts": [
@@ -174850,7 +175077,7 @@
        "imports": []
       },
       {
-       "line": 97,
+       "line": 100,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174866,7 +175093,7 @@
        ]
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -174880,7 +175107,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -174896,7 +175123,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 104,
        "col": 8,
        "name": "self",
        "parts": [
@@ -174911,7 +175138,7 @@
        "value": true
       },
       {
-       "line": 102,
+       "line": 105,
        "col": 8,
        "name": "self",
        "parts": [
@@ -174926,7 +175153,7 @@
        "value": true
       },
       {
-       "line": 106,
+       "line": 109,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174942,7 +175169,7 @@
        ]
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -174957,7 +175184,7 @@
        "value": true
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -174973,7 +175200,7 @@
        ]
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -174988,7 +175215,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -175004,7 +175231,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "name": "put",
        "parts": [
@@ -175020,7 +175247,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -175152,148 +175379,93 @@
        "name": "by_its_vars_default"
       },
       {
-       "line": 40,
+       "line": 37,
+       "reference": 38,
+       "name": "twice"
+      },
+      {
+       "line": 37,
+       "reference": 38,
+       "name": "updated"
+      },
+      {
+       "line": 38,
        "reference": 39,
-       "name": null
+       "name": "inparts"
       },
       {
-       "line": 41,
-       "reference": 42,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "named"
       },
       {
-       "line": 42,
-       "reference": 45,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "updated"
       },
       {
-       "line": 43,
-       "reference": 47,
-       "name": "written"
-      },
-      {
-       "line": 44,
-       "reference": 49,
-       "name": null
-      },
-      {
-       "line": 45,
-       "reference": 51,
-       "name": null
+       "line": 39,
+       "reference": 41,
+       "name": "updated_its_vars"
       },
       {
        "line": 46,
-       "reference": 52,
-       "name": null
-      },
-      {
-       "line": 47,
-       "reference": 53,
-       "name": null
-      },
-      {
-       "line": 48,
-       "reference": 55,
-       "name": null
-      },
-      {
-       "line": 49,
-       "reference": 56,
-       "name": null
-      },
-      {
-       "line": 50,
-       "reference": 58,
-       "name": null
-      },
-      {
-       "line": 51,
-       "reference": 59,
-       "name": null
-      },
-      {
-       "line": 52,
-       "reference": 61,
-       "name": null
-      },
-      {
-       "line": 55,
-       "reference": null,
-       "name": "by_globals"
-      },
-      {
-       "line": 56,
-       "reference": null,
-       "name": "by_a_lambda"
-      },
-      {
-       "line": 57,
-       "reference": null,
-       "name": "by_a_frame"
+       "reference": 51,
+       "name": "written"
       },
       {
        "line": 58,
-       "reference": null,
-       "name": null
+       "reference": 69,
+       "name": "by_globals"
       },
       {
        "line": 59,
-       "reference": null,
-       "name": null
+       "reference": 70,
+       "name": "by_an_update"
       },
       {
        "line": 60,
-       "reference": null,
+       "reference": 71,
        "name": "by_default"
       },
       {
-       "line": 61,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 62,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 91,
-       "reference": 103,
+       "line": 94,
+       "reference": 109,
        "name": "in_a_function"
       },
       {
-       "line": 93,
-       "reference": 104,
+       "line": 96,
+       "reference": 110,
        "name": "on_a_global"
       },
       {
-       "line": 97,
-       "reference": 105,
+       "line": 100,
+       "reference": 111,
        "name": "in_a_class"
       },
       {
-       "line": 98,
-       "reference": 107,
+       "line": 101,
+       "reference": 113,
        "name": "in_a_lambda"
       },
       {
-       "line": 101,
-       "reference": 108,
+       "line": 104,
+       "reference": 114,
        "name": "of_itself"
       },
       {
-       "line": 102,
-       "reference": 109,
+       "line": 105,
+       "reference": 115,
        "name": "__private"
       },
       {
-       "line": 106,
-       "reference": 110,
+       "line": 109,
+       "reference": 116,
        "name": "in_dead_code"
       },
       {
-       "line": 117,
-       "reference": 116,
+       "line": 120,
+       "reference": 122,
        "name": "by_an_alias"
       }
      ],
@@ -175325,6 +175497,7 @@
         "name": "ALL",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global"
         ]
@@ -175393,6 +175566,7 @@
         "name": "other",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global",
          "declared_global"
@@ -175441,14 +175615,14 @@
        {
         "kind": "function",
         "name": "lambda",
-        "line": 56,
+        "line": 63,
         "symbols": [],
         "children": []
        },
        {
         "kind": "function",
         "name": "late",
-        "line": 90,
+        "line": 93,
         "symbols": [
          {
           "name": "other",
@@ -175471,7 +175645,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 96,
+        "line": 99,
         "symbols": [
          {
           "name": "method",
@@ -175492,7 +175666,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 98,
+          "line": 101,
           "symbols": [
            {
             "name": "pkg",
@@ -175514,7 +175688,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 100,
+          "line": 103,
           "symbols": [
            {
             "name": "self",
@@ -175532,7 +175706,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 109,
+        "line": 112,
         "symbols": [
          {
           "name": "pkg",
@@ -175563,7 +175737,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 114,
+        "line": 117,
         "symbols": [
          {
           "name": "pkg",
@@ -175588,7 +175762,7 @@
      "comments": [],
      "removed": [
       [
-       106,
+       109,
        4
       ]
      ]
@@ -175648,7 +175822,7 @@
        "function": false
       },
       {
-       "line": 115,
+       "line": 118,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -175663,13 +175837,13 @@
      ],
      "defs": [
       {
-       "line": 90,
+       "line": 93,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 90,
+       "first_line": 93,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175677,26 +175851,26 @@
        "returns": null
       },
       {
-       "line": 96,
+       "line": 99,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 96,
+       "first_line": 99,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 100,
+       "line": 103,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 100,
+       "first_line": 103,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175711,13 +175885,13 @@
        "returns": null
       },
       {
-       "line": 109,
+       "line": 112,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 109,
+       "first_line": 112,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175738,13 +175912,13 @@
        "returns": null
       },
       {
-       "line": 114,
+       "line": 117,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 114,
+       "first_line": 117,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175781,7 +175955,7 @@
        "first": true
       },
       {
-       "line": 39,
+       "line": 42,
        "col": 0,
        "name": "name",
        "qualname": "name",
@@ -175794,7 +175968,7 @@
        "first": true
       },
       {
-       "line": 56,
+       "line": 63,
        "col": 40,
        "name": "other",
        "qualname": "other",
@@ -175955,47 +176129,69 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 37,
        "col": 0,
-       "callee": "setattr",
+       "callee": "pkg.__dict__.update",
        "parts": [
-        "setattr"
+        "pkg",
+        "__dict__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "callee": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "callee": "vars(pkg).update",
+       "parts": null,
+       "text": null,
+       "scope": "top",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 41,
+       "line": 39,
        "col": 0,
-       "callee": "setattr",
+       "callee": "vars",
        "parts": [
-        "setattr"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -176045,7 +176241,52 @@
        "imports": []
       },
       {
+       "line": 46,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 48,
+       "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
        "col": 0,
        "callee": "pkg.__dict__.update",
        "parts": [
@@ -176064,12 +176305,11 @@
        ]
       },
       {
-       "line": 49,
+       "line": 52,
        "col": 0,
-       "callee": "pkg.inner.__dict__.update",
+       "callee": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
@@ -176077,14 +176317,14 @@
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars(pkg).update",
        "parts": null,
@@ -176097,7 +176337,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 0,
        "callee": "vars",
        "parts": [
@@ -176112,7 +176352,7 @@
        "imports": []
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 0,
        "callee": "pkg.__dict__.setdefault",
        "parts": [
@@ -176131,120 +176371,44 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "callee": "print().__globals__.update",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 59,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "callee": "print().__globals__.setdefault",
-       "parts": null,
-       "text": null,
-       "scope": "top",
-       "lookup": null,
-       "bound": null,
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 60,
-       "col": 0,
-       "callee": "print",
+       "callee": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
-      },
-      {
-       "line": 61,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 63,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 64,
@@ -176262,7 +176426,7 @@
        "imports": []
       },
       {
-       "line": 65,
+       "line": 67,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -176277,75 +176441,19 @@
        "imports": []
       },
       {
-       "line": 66,
-       "col": 0,
-       "callee": "print",
+       "line": 67,
+       "col": 32,
+       "callee": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 6,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print().f_globals.get",
-       "parts": null,
        "text": "got",
        "scope": "top",
-       "lookup": null,
-       "bound": null,
+       "lookup": "global",
+       "bound": "local",
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 66,
-       "col": 35,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "callee": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
        "declined": null,
        "imports": []
       },
@@ -176397,6 +176505,21 @@
       {
        "line": 73,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 74,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -176413,7 +176536,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -176432,7 +176555,45 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "callee": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
+       "col": 0,
+       "callee": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 79,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -176451,7 +176612,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -176460,51 +176621,6 @@
        "lookup": null,
        "bound": null,
        "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 79,
-       "col": 0,
-       "callee": "print",
-       "parts": [
-        "print"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -176526,6 +176642,36 @@
       {
        "line": 83,
        "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 0,
+       "callee": "vars",
+       "parts": [
+        "vars"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 0,
        "callee": "print",
        "parts": [
         "print"
@@ -176541,6 +176687,21 @@
       {
        "line": 86,
        "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 89,
+       "col": 0,
        "callee": "\"\".join",
        "parts": null,
        "text": null,
@@ -176552,7 +176713,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -176567,7 +176728,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -176582,7 +176743,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -176597,7 +176758,7 @@
        "imports": []
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -176613,7 +176774,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -176629,7 +176790,7 @@
        "value": true
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -177254,7 +177415,74 @@
        ]
       },
       {
-       "line": 40,
+       "line": 37,
+       "col": 0,
+       "name": "pkg.__dict__.update",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 38,
+       "col": 0,
+       "name": "pkg.inner.__dict__.update",
+       "parts": [
+        "pkg",
+        "inner",
+        "__dict__",
+        "update"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.inner.__dict__.update",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 39,
+       "col": 5,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 43,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -177268,7 +177496,7 @@
        "imports": []
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -177284,7 +177512,7 @@
        ]
       },
       {
-       "line": 40,
+       "line": 43,
        "col": 13,
        "name": "name",
        "parts": [
@@ -177298,7 +177526,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -177312,7 +177540,7 @@
        "imports": []
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -177328,7 +177556,7 @@
        ]
       },
       {
-       "line": 41,
+       "line": 44,
        "col": 18,
        "name": "name",
        "parts": [
@@ -177340,96 +177568,6 @@
        "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 42,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 42,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 43,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 43,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 44,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 44,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 45,
@@ -177464,15 +177602,28 @@
       {
        "line": 46,
        "col": 0,
-       "name": "pkg.__dict__",
+       "name": "setattr",
        "parts": [
-        "pkg",
-        "__dict__"
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 46,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.__dict__",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -177480,6 +177631,66 @@
       },
       {
        "line": 47,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 48,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 48,
+       "col": 8,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 49,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -177496,7 +177707,24 @@
        ]
       },
       {
-       "line": 47,
+       "line": 50,
+       "col": 0,
+       "name": "pkg.__dict__",
+       "parts": [
+        "pkg",
+        "__dict__"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 50,
        "col": 13,
        "name": "name",
        "parts": [
@@ -177510,7 +177738,7 @@
        "imports": []
       },
       {
-       "line": 48,
+       "line": 51,
        "col": 0,
        "name": "pkg.__dict__.update",
        "parts": [
@@ -177528,26 +177756,53 @@
        ]
       },
       {
-       "line": 49,
+       "line": 51,
+       "col": 20,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 52,
        "col": 0,
-       "name": "pkg.inner.__dict__.update",
+       "name": "pkg.__dict__.update",
        "parts": [
         "pkg",
-        "inner",
         "__dict__",
         "update"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.inner.__dict__.update",
+       "qualified": "pkg.__dict__.update",
        "declined": null,
        "imports": [
         2
        ]
       },
       {
-       "line": 50,
+       "line": 52,
+       "col": 21,
+       "name": "name",
+       "parts": [
+        "name"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 53,
        "col": 0,
        "name": "vars",
        "parts": [
@@ -177561,7 +177816,7 @@
        "imports": []
       },
       {
-       "line": 50,
+       "line": 53,
        "col": 5,
        "name": "pkg",
        "parts": [
@@ -177577,7 +177832,21 @@
        ]
       },
       {
-       "line": 51,
+       "line": 53,
+       "col": 37,
+       "name": "ALL",
+       "parts": [
+        "ALL"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 54,
        "col": 0,
        "name": "pkg.__dict__.setdefault",
        "parts": [
@@ -177595,7 +177864,7 @@
        ]
       },
       {
-       "line": 51,
+       "line": 54,
        "col": 24,
        "name": "name",
        "parts": [
@@ -177609,7 +177878,7 @@
        "imports": []
       },
       {
-       "line": 52,
+       "line": 55,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -177626,7 +177895,7 @@
        ]
       },
       {
-       "line": 55,
+       "line": 58,
        "col": 0,
        "name": "contextlib.nullcontext.__globals__",
        "parts": [
@@ -177644,115 +177913,90 @@
        ]
       },
       {
-       "line": 57,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 58,
-       "col": 26,
-       "name": "name",
-       "parts": [
-        "name"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 59,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.update",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "update"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.update",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 60,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__.setdefault",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__",
+        "setdefault"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__.setdefault",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
        "line": 61,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 62,
-       "col": 0,
-       "name": "name.__globals__",
-       "parts": [
-        "name",
+        "contextlib",
+        "nullcontext",
         "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "local",
-       "qualified": null,
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
        "declined": null,
-       "imports": []
+       "imports": [
+        1
+       ]
       },
       {
-       "line": 63,
+       "line": 62,
        "col": 0,
-       "name": "print",
+       "name": "contextlib.nullcontext.__globals__",
        "parts": [
-        "print"
+        "contextlib",
+        "nullcontext",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "import",
+       "qualified": "contextlib.nullcontext.__globals__",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 62,
+       "col": 49,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
        "bound": "none",
-       "qualified": "print",
+       "qualified": "int",
        "declined": null,
        "imports": []
       },
@@ -177773,33 +178017,35 @@
       {
        "line": 65,
        "col": 0,
-       "name": "print",
+       "name": "other.f_globals",
        "parts": [
-        "print"
+        "other",
+        "f_globals"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 65,
-       "col": 34,
-       "name": "int",
-       "parts": [
-        "int"
-       ],
-       "scope": "top",
-       "lookup": null,
-       "bound": "none",
-       "qualified": "int",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
        "line": 66,
+       "col": 0,
+       "name": "other.f_locals",
+       "parts": [
+        "other",
+        "f_locals"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 67,
        "col": 0,
        "name": "print",
        "parts": [
@@ -177813,62 +178059,35 @@
        "imports": []
       },
       {
-       "line": 66,
+       "line": 67,
        "col": 6,
-       "name": "print",
+       "name": "name.__globals__",
        "parts": [
-        "print"
+        "name",
+        "__globals__"
        ],
        "scope": "top",
        "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
       },
       {
-       "line": 66,
-       "col": 35,
-       "name": "print",
+       "line": 67,
+       "col": 32,
+       "name": "other.f_globals.get",
        "parts": [
-        "print"
+        "other",
+        "f_globals",
+        "get"
        ],
        "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
+       "lookup": "global",
+       "bound": "local",
+       "qualified": null,
        "declined": null,
        "imports": []
-      },
-      {
-       "line": 69,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 69,
-       "col": 8,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
       },
       {
        "line": 70,
@@ -177885,51 +178104,7 @@
        "imports": []
       },
       {
-       "line": 71,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 71,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 72,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 72,
+       "line": 70,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -177945,17 +178120,44 @@
        ]
       },
       {
-       "line": 73,
+       "line": 71,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 72,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -177963,7 +178165,21 @@
       },
       {
        "line": 73,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 73,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -177980,6 +178196,39 @@
       {
        "line": 74,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 74,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 75,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -177995,7 +178244,7 @@
        ]
       },
       {
-       "line": 75,
+       "line": 76,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -178013,7 +178262,25 @@
        ]
       },
       {
-       "line": 76,
+       "line": 77,
+       "col": 0,
+       "name": "pkg.items.setdefault",
+       "parts": [
+        "pkg",
+        "items",
+        "setdefault"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.items.setdefault",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 78,
        "col": 0,
        "name": "pkg.__dict__.pop",
        "parts": [
@@ -178031,7 +178298,25 @@
        ]
       },
       {
-       "line": 77,
+       "line": 79,
+       "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 80,
        "col": 0,
        "name": "pkg.__dict__",
        "parts": [
@@ -178048,7 +178333,7 @@
        ]
       },
       {
-       "line": 78,
+       "line": 81,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -178065,7 +178350,7 @@
        ]
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 0,
        "name": "print",
        "parts": [
@@ -178079,82 +178364,8 @@
        "imports": []
       },
       {
-       "line": 79,
+       "line": 82,
        "col": 13,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 80,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 81,
-       "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 82,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 82,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -178171,20 +178382,34 @@
       {
        "line": 83,
        "col": 0,
-       "name": "print",
+       "name": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
       {
        "line": 84,
-       "col": 1,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 84,
+       "col": 5,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -178200,6 +178425,50 @@
       },
       {
        "line": 85,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 85,
+       "col": 6,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 86,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 87,
        "col": 1,
        "name": "pkg",
        "parts": [
@@ -178215,7 +178484,23 @@
        ]
       },
       {
-       "line": 87,
+       "line": 88,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 90,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -178229,7 +178514,7 @@
        "imports": []
       },
       {
-       "line": 87,
+       "line": 90,
        "col": 8,
        "name": "print",
        "parts": [
@@ -178243,7 +178528,7 @@
        "imports": []
       },
       {
-       "line": 91,
+       "line": 94,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -178259,7 +178544,7 @@
        ]
       },
       {
-       "line": 93,
+       "line": 96,
        "col": 4,
        "name": "other",
        "parts": [
@@ -178273,7 +178558,7 @@
        "imports": []
       },
       {
-       "line": 97,
+       "line": 100,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -178289,7 +178574,7 @@
        ]
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -178303,7 +178588,7 @@
        "imports": []
       },
       {
-       "line": 98,
+       "line": 101,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -178319,7 +178604,7 @@
        ]
       },
       {
-       "line": 101,
+       "line": 104,
        "col": 8,
        "name": "self",
        "parts": [
@@ -178334,7 +178619,7 @@
        "value": true
       },
       {
-       "line": 102,
+       "line": 105,
        "col": 8,
        "name": "self",
        "parts": [
@@ -178349,7 +178634,7 @@
        "value": true
       },
       {
-       "line": 106,
+       "line": 109,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -178365,7 +178650,7 @@
        ]
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -178380,7 +178665,7 @@
        "value": true
       },
       {
-       "line": 110,
+       "line": 113,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -178396,7 +178681,7 @@
        ]
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -178411,7 +178696,7 @@
        "value": true
       },
       {
-       "line": 111,
+       "line": 114,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -178427,7 +178712,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 4,
        "name": "put",
        "parts": [
@@ -178443,7 +178728,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 120,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -178575,148 +178860,93 @@
        "name": "by_its_vars_default"
       },
       {
-       "line": 40,
+       "line": 37,
+       "reference": 38,
+       "name": "twice"
+      },
+      {
+       "line": 37,
+       "reference": 38,
+       "name": "updated"
+      },
+      {
+       "line": 38,
        "reference": 39,
-       "name": null
+       "name": "inparts"
       },
       {
-       "line": 41,
-       "reference": 42,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "named"
       },
       {
-       "line": 42,
-       "reference": 45,
-       "name": null
+       "line": 38,
+       "reference": 39,
+       "name": "updated"
       },
       {
-       "line": 43,
-       "reference": 47,
-       "name": "written"
-      },
-      {
-       "line": 44,
-       "reference": 49,
-       "name": null
-      },
-      {
-       "line": 45,
-       "reference": 51,
-       "name": null
+       "line": 39,
+       "reference": 41,
+       "name": "updated_its_vars"
       },
       {
        "line": 46,
-       "reference": 52,
-       "name": null
-      },
-      {
-       "line": 47,
-       "reference": 53,
-       "name": null
-      },
-      {
-       "line": 48,
-       "reference": 55,
-       "name": null
-      },
-      {
-       "line": 49,
-       "reference": 56,
-       "name": null
-      },
-      {
-       "line": 50,
-       "reference": 58,
-       "name": null
-      },
-      {
-       "line": 51,
-       "reference": 59,
-       "name": null
-      },
-      {
-       "line": 52,
-       "reference": 61,
-       "name": null
-      },
-      {
-       "line": 55,
-       "reference": null,
-       "name": "by_globals"
-      },
-      {
-       "line": 56,
-       "reference": null,
-       "name": "by_a_lambda"
-      },
-      {
-       "line": 57,
-       "reference": null,
-       "name": "by_a_frame"
+       "reference": 51,
+       "name": "written"
       },
       {
        "line": 58,
-       "reference": null,
-       "name": null
+       "reference": 69,
+       "name": "by_globals"
       },
       {
        "line": 59,
-       "reference": null,
-       "name": null
+       "reference": 70,
+       "name": "by_an_update"
       },
       {
        "line": 60,
-       "reference": null,
+       "reference": 71,
        "name": "by_default"
       },
       {
-       "line": 61,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 62,
-       "reference": null,
-       "name": null
-      },
-      {
-       "line": 91,
-       "reference": 103,
+       "line": 94,
+       "reference": 109,
        "name": "in_a_function"
       },
       {
-       "line": 93,
-       "reference": 104,
+       "line": 96,
+       "reference": 110,
        "name": "on_a_global"
       },
       {
-       "line": 97,
-       "reference": 105,
+       "line": 100,
+       "reference": 111,
        "name": "in_a_class"
       },
       {
-       "line": 98,
-       "reference": 107,
+       "line": 101,
+       "reference": 113,
        "name": "in_a_lambda"
       },
       {
-       "line": 101,
-       "reference": 108,
+       "line": 104,
+       "reference": 114,
        "name": "of_itself"
       },
       {
-       "line": 102,
-       "reference": 109,
+       "line": 105,
+       "reference": 115,
        "name": "__private"
       },
       {
-       "line": 106,
-       "reference": 110,
+       "line": 109,
+       "reference": 116,
        "name": "in_dead_code"
       },
       {
-       "line": 117,
-       "reference": 116,
+       "line": 120,
+       "reference": 122,
        "name": "by_an_alias"
       }
      ],
@@ -178748,6 +178978,7 @@
         "name": "ALL",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global"
         ]
@@ -178816,6 +179047,7 @@
         "name": "other",
         "flags": [
          "assigned",
+         "referenced",
          "local",
          "global",
          "declared_global"
@@ -178864,14 +179096,14 @@
        {
         "kind": "function",
         "name": "<lambda>",
-        "line": 56,
+        "line": 63,
         "symbols": [],
         "children": []
        },
        {
         "kind": "function",
         "name": "late",
-        "line": 90,
+        "line": 93,
         "symbols": [
          {
           "name": "other",
@@ -178894,7 +179126,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 96,
+        "line": 99,
         "symbols": [
          {
           "name": "method",
@@ -178915,7 +179147,7 @@
          {
           "kind": "function",
           "name": "<lambda>",
-          "line": 98,
+          "line": 101,
           "symbols": [
            {
             "name": "pkg",
@@ -178937,7 +179169,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 100,
+          "line": 103,
           "symbols": [
            {
             "name": "self",
@@ -178955,7 +179187,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 109,
+        "line": 112,
         "symbols": [
          {
           "name": "pkg",
@@ -178986,7 +179218,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 114,
+        "line": 117,
         "symbols": [
          {
           "name": "pkg",
@@ -179011,7 +179243,7 @@
      "comments": [],
      "removed": [
       [
-       106,
+       109,
        4
       ]
      ]
