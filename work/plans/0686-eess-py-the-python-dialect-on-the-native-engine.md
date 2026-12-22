@@ -257,48 +257,21 @@ one required check covers them. Times are estimates from the spike's builds and 
 2026-12-12 on this repository (`native-test` groups 4 to 8 min, `native-platforms` builds 7 to 13 min,
 smoke jobs under a minute).
 
-| job                                  | runs when        | what                                                                                                                                                                                                                     | estimate                               |
-| ------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| `native-test (py)`                   | `native`         | a fourth matrix group, `cargo test -p eess-py-native`: the parse, fact, scope, resolution and rule cases (no stock checkout needed)                                                                                      | 4 to 6 min                             |
-| `native-lint`, `coverage`            | `native`         | unchanged; the new crate joins clippy, the quality ratchet, cargo-deny, the notices check and the coverage baseline                                                                                                      | + about 1 min each                     |
-| `py-tests (3.12)`, `py-tests (3.15)` | `native` or `py` | `eess-binding` built for linux-x64 (`binding-quick`), `eess-py` installed beside it, pytest over `packages/py/tests` (builder, plan schema, environment, roots against pytest, terminals, command line), mypy `--strict` | 6 to 8 min each                        |
-| `py-wide`                            | `py`             | the wide comparison: validity, facts and both resolution oracles over the six pinned corpora                                                                                                                             | 10 to 15 min (clones and venvs cached) |
-| `py-no-node`                         | `native` or `py` | no Node on the image: the wheels installed from files into a venv; a Markdown, a Gherkin and a Mermaid rule in Python, and eess-py's dogfood rule, judged; fails if `node` is found                                      | 6 to 8 min                             |
-| `native-platforms` build             | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                | + about 1 min                          |
-| `native-platforms` smoke             | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.15, one rule judged; the fallback wheel installed and its refusal read                      | + under 1 min each                     |
+| job                       | runs when        | what                                                                                                                                                                                                                                                                 | estimate                               |
+| ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `native-test (py)`        | `native`         | a fourth matrix group, `cargo test -p eess-py-native`: the parse, fact, scope, resolution and rule cases (no stock checkout needed)                                                                                                                                  | 4 to 6 min                             |
+| `native-lint`, `coverage` | `native`         | unchanged; the new crate joins clippy, the quality ratchet, cargo-deny, the notices check and the coverage baseline                                                                                                                                                  | + about 1 min each                     |
+| `py-tests (3.12, 3.15)`   | `native` or `py` | one job for both: `eess-binding` built once for linux-x64 (`binding-quick`), `eess-py` installed beside it in a venv for each Python, pytest over `packages/py/tests`, mypy `--strict`, `eess check arch_rules.py`; the wheels' own tests, the fallback's among them | about 8.5 min                          |
+| `py-wide`                 | `py`             | the wide comparison: validity, facts and both resolution oracles over the six pinned corpora                                                                                                                                                                         | 10 to 15 min (clones and venvs cached) |
+| `py-no-node`              | `native` or `py` | no Node on the image: the wheels installed from files into a venv; a Markdown, a Gherkin and a Mermaid rule in Python, and eess-py's dogfood rule, judged; fails if `node` is found                                                                                  | 6 to 8 min                             |
+| `native-platforms` build  | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                                                            | + about 1 min                          |
+| `native-platforms` smoke  | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.15, one rule judged; the fallback wheel installed and its refusal read                                                                  | + under 1 min each                     |
 
 The longest job of a pull request stays `coverage` (26 min on 2026-12-12), so eess-py adds no wall
 time to a pull request that touches `native/`; a pull request that touches only `packages/py/` runs
 `py-tests` and `py-wide` (about 15 min).
 
-```yaml
-py-tests:
-  needs: changes
-  if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
-  name: py-tests (${{ matrix.python }})
-  runs-on: ubuntu-latest
-  timeout-minutes: 30
-  strategy:
-    fail-fast: false
-    matrix:
-      python: ['3.12', '3.15'] # the claim's floor and its highest (ADR-020 rule 5's reading)
-  steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-python@v6
-      with:
-        python-version: ${{ matrix.python }}
-    - uses: ./.github/actions/rust
-      with:
-        cache-key: py-tests
-    - run: pipx run 'maturin==1.16.0' build --profile binding-quick -o "$RUNNER_TEMP/wheel"
-      working-directory: native/crates/eess-seam-python
-    - run: |
-        python -m venv "$RUNNER_TEMP/venv"
-        "$RUNNER_TEMP/venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheel/*.whl
-        "$RUNNER_TEMP/venv/bin/pip" install -e 'packages/py[test]'
-        "$RUNNER_TEMP/venv/bin/python" -m pytest packages/py/tests
-        "$RUNNER_TEMP/venv/bin/python" -m mypy --strict packages/py/src packages/py/tests/typing
-```
+`py-tests` is built (tasks 63 and 64, below): `.github/workflows/ci.yml` has it.
 
 ## Publishing
 
