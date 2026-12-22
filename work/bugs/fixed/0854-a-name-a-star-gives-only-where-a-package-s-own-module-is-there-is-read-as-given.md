@@ -67,7 +67,7 @@ The evaluator read the first form as an import of a name the package lacks, and 
 - **The evaluator** asks whether the package's path may hold the module (`takes_a_declined`) before it reads the import as one of the
   package from itself. That settles the seed's project and the `__all__` one.
 
-An answer moves only toward not known. A package that cannot be loaded at all still gives its importers no finding of their own.
+The engine's answers move only from a pass to a finding. A package that cannot be loaded at all still gives its importers no finding of their own.
 
 ## Verification
 
