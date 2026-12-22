@@ -750,10 +750,11 @@ Every expected answer is recorded from Python (The proof). By kind:
         strings compared with the four interpreters without a verdict that differs (scratch; a broken f-string's words
         differ in some 60 of a version's).
   - [ ] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design is
-        [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md), for a decision before it is built: Ruff's own two answers, the target
+        [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md), accepted 2026-12-22 and built in three parts, (a), (b) and (c): Ruff's own two answers, the target
         version's errors and its semantic checker, both in the vendored crate and unused, take the sources of the corpus that CPython
         refuses and eess-py reads from 107, 97, 95 and 85 to 5, 3, 3 and 3, and refuse no file of the wide comparison that Python
-        runs. A file whose tabs and spaces CPython refuses is part of it.
+        runs. (a) is the version's grammar with [bug 0870](../bugs/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md), and CPython's own tests as a recorded set; (b) is what is
+        refused after the parse, on eess-py's own scopes; (c) is the list of what Ruff lacks.
   - [x] Task 8: a source's bytes become text in one place, `src/text.rs`, for the facts, the rules and the kept project
         alike, in CPython's order: a NUL byte (its syntax error), a byte-order mark, the cookie as CPython's tokenizer finds it, the
         bytes. UTF-8 is read, and ASCII under an ASCII cookie, by every alias of the two that the version's `encodings` has (recorded:
