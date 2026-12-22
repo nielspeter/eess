@@ -5,6 +5,8 @@
 //! where nothing it runs raises, calls, or reads the exception it caught: what went wrong is then known to nobody.
 use std::path::Path;
 
+use eess_kernel::words::Words;
+
 use crate::facts::{Facts, Handler, Reference};
 use crate::hints::reference_at;
 use crate::modules::Modules;
@@ -90,6 +92,19 @@ pub(crate) fn silent(handler: &Handler) -> Option<String> {
             shown(handler)
         )
     })
+}
+
+/// What to do about a silent handler. A waiver is offered by the id of the rule, for one that has none it waives nothing.
+pub(crate) fn fix(id: Option<&str>, words: &Words) -> String {
+    let raise = "Log the exception or raise it again";
+    let narrow = "catch only the exceptions the code has an answer to";
+    match id {
+        Some(id) => format!(
+            "{raise}, {narrow}, or waive it and say why: `{} {id}: <why>` on the line above the `except`.",
+            words.waiver()
+        ),
+        None => format!("{raise}, or {narrow}."),
+    }
 }
 
 /// A handler as a finding writes it: its first line, of a type written over several.

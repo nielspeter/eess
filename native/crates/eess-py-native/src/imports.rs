@@ -8,14 +8,20 @@ use std::path::Path;
 use std::sync::Arc;
 
 use eess_kernel::glob::Glob;
+use eess_kernel::words::Words;
 
+use crate::defined::{no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
-use crate::modules::{Asked, Dependency, Module, Modules, Named, Place, Thing};
+use crate::modules::{
+    Asked, Borne, Dependency, Module, Modules, Named, Place, Settled, Thing, WhereBorne,
+    folder_over,
+};
 use crate::names::{self, Meant, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin, is_dotted};
+use crate::resolve::{Found, ModuleOrigin, first_name, is_dotted};
 use crate::targets::Target;
+use crate::words::{on_its_path, on_one_line, or_its_folder, parted, scripts_in};
 
 /// What a condition says of one import, or of one call that imports.
 #[derive(Debug, PartialEq, Eq)]
@@ -255,12 +261,13 @@ pub(crate) fn importing<'f>(
             return None;
         }
         let named = called_with(read, facts).filter(|name| is_dotted(name) && sure);
+        let written = on_one_line(&read.name, &read.parts);
         Some(Importing {
             line: read.line,
-            written: named.map_or_else(
-                || read.name.clone(),
-                |name| format!("{}(\"{name}\")", read.name),
-            ),
+            written: match named {
+                Some(name) => format!("{written}(\"{name}\")"),
+                None => written,
+            },
             import: named.map(|name| Cow::Owned(import_of(name, read.line))),
             scope: Some(&read.resolved.scope),
         })
@@ -352,7 +359,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                 if self.only {
                     self.allowed(written, import, named)
                 } else {
-                    self.forbidden(written, named)
+                    self.forbidden(file, written, named)
                 }
             })
             .collect();
@@ -383,13 +390,14 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
     /// it is imported from; or why that is not known.
-    fn forbidden(&self, written: &str, named: &Named) -> Option<(String, bool)> {
+    fn forbidden(&self, file: &Path, written: &str, named: &Named) -> Option<(String, bool)> {
         let depends = named.depends_on();
         let (module, others) = depends.split_first()?;
         let holds_one = others
             .iter()
             .any(|other| matches!(other.thing, Thing::Module(_)));
-        let mut open = None;
+        // The first of them that is not known, and each target that leaves it so.
+        let mut open: Option<(&Thing, Vec<&Compared<'_>>)> = None;
         for Dependency { thing, .. } in others.iter().chain([module]) {
             // A namespace package holds no code: whose a module of it is, the module says.
             let passed_through = holds_one
@@ -411,12 +419,55 @@ impl<'r, 'p> Condition<'r, 'p> {
                         );
                         return Some((message, false));
                     }
-                    Answer::Unknown => open = open.or(Some(*thing)),
+                    Answer::Unknown => match &mut open {
+                        None => open = Some((thing, vec![target])),
+                        Some((first, by)) if std::ptr::eq(*first, *thing) => by.push(target),
+                        Some(_) => {}
+                    },
                     Answer::No => {}
                 }
             }
         }
-        open.map(|thing| (cause(self.modules, written, thing), true))
+        open.map(|(thing, by)| {
+            let bearer = self.bearer(file, thing, &by);
+            let said = cause(self.modules, written, thing, bearer.as_ref());
+            (said, true)
+        })
+    }
+
+    /// What of the project's bears the name of `thing`, which nothing holds, by its path, where that is why each of `by`, the
+    /// targets that leave the import open, cannot say that it is none of theirs. Whose a package is that is not installed
+    /// (`thirdParty()`) no name says, so there it is not why, and no root is spoken of: over `docs/yaml/` one would make
+    /// `import yaml` the project's, and the rule green.
+    fn bearer(&self, file: &Path, thing: &Thing, by: &[&Compared<'_>]) -> Option<Borne> {
+        let Thing::Unplaced {
+            names,
+            missing: true,
+            where_borne: Some(_),
+            ..
+        } = thing
+        else {
+            return None;
+        };
+        let each = by.iter().map(|target| self.bears(file, names, target));
+        let each: Option<Vec<Borne>> = each.collect();
+        each?.into_iter().next()
+    }
+
+    /// What of the project's bears one of `names` and keeps `target` from saying that it is none of its own: the very file that
+    /// the target forbids, by a root nobody gave; or, where the target's modules are all another's, what has only the name.
+    fn bears(&self, file: &Path, names: &[String], target: &Compared<'_>) -> Option<Borne> {
+        for name in names {
+            let mut rivals = self.modules.bearing(name, file, &[]).into_iter();
+            let forbidden = rivals.find(|rival| names_rival(&target.asks, rival) == Answer::Yes);
+            if let Some(path) = forbidden.as_ref().and_then(|rival| rival.paths.first()) {
+                return Some(Borne::of(path, name));
+            }
+        }
+        let first = names.first()?;
+        let turns_on_it = self.settles(target.target, first) == Settled::ButForTheProject;
+        let bearer = self.modules.bears(&first_name(first));
+        bearer.filter(|_| turns_on_it)
     }
 
     /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
@@ -449,7 +500,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                 }
             }
         }
-        open.map(|thing| (cause(self.modules, written, thing), true))
+        open.map(|thing| (cause(self.modules, written, thing, None), true))
     }
 
     /// A target that names `thing`, as the finding says it: whole where it has a few names, and else the first that does.
@@ -500,7 +551,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                 let first = names.first().map(String::as_str).unwrap_or_default();
                 if asked.holds(first) {
                     Answer::Yes
-                } else if *missing && self.settles(target.target, first) {
+                } else if *missing && self.settles(target.target, first) == Settled::Yes {
                     Answer::No
                 } else {
                     Answer::Unknown
@@ -511,13 +562,12 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// Whether the name `name`, which nothing holds, is certainly none of what `target` names.
-    fn settles(&self, target: &Target, name: &str) -> bool {
+    fn settles(&self, target: &Target, name: &str) -> Settled {
         let Target::ModulesNamed(names) = target else {
-            return false;
+            return Settled::No;
         };
-        let first = name.split('.').next().unwrap_or_default();
         let declared = |name: &str| self.missing.iter().any(|missing| *missing == name);
-        self.modules.settles(names, first, &declared)
+        self.modules.settles(names, &first_name(name), &declared)
     }
 
     /// Whether some target names each file `thing` is. `optional`: the code handles its absence.
@@ -702,13 +752,36 @@ fn lying(modules: &Modules<'_>, module: &Module) -> String {
     }
 }
 
-/// Why what an import names by `thing` is not known.
-pub(crate) fn cause(modules: &Modules<'_>, written: &str, thing: &Thing) -> String {
-    let why = match thing {
-        Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. } => {
+/// Why what an import names by `thing` is not known. `bearer`: what of the project's bears a name that nothing holds, where that is
+/// why, which the import does not show its author: it is named, and the folder it would be imported from is among what to do.
+pub(crate) fn cause(
+    modules: &Modules<'_>,
+    written: &str,
+    thing: &Thing,
+    bearer: Option<&Borne>,
+) -> String {
+    let why = match (thing, bearer) {
+        (
+            Thing::Unplaced {
+                why,
+                where_borne: Some(where_borne),
+                ..
+            },
+            Some(bearer),
+        ) => {
+            let (why, as_said) = parted(why);
+            let advice = match where_borne {
+                WhereBorne::AsSaid => as_said.unwrap_or_default().to_owned(),
+                WhereBorne::OrItsFolder(actions) => {
+                    or_its_folder(*actions, bearer.folder.as_deref(), modules.words)
+                }
+            };
+            format!("{why}, {}; {advice}", bearer.said(modules))
+        }
+        (Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. }, _) => {
             why.clone()
         }
-        Thing::Module(module) => why_open(modules, module),
+        (Thing::Module(module), _) => why_open(modules, module),
     };
     format!("what `{written}` imports is not known: {why}")
 }
@@ -723,8 +796,12 @@ fn why_open(modules: &Modules<'_>, module: &Module) -> String {
     }
     let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
     if let Some(rival) = rival {
+        let folder = folder_over(rival, name);
+        let or = folder.map_or_else(String::new, |folder| {
+            format!(", or, {}", on_its_path(&folder, modules.words))
+        });
         return format!(
-            "`{name}` is found outside the project, and the project's `{}` is a module of that name too, under a root that is not given; give the root that holds it",
+            "`{name}` is found outside the project, and the project's `{}` is a module of that name too, in a folder that is not given as one modules are imported from; give the project's another name{or}",
             shown_path(modules, rival)
         );
     }
@@ -736,8 +813,16 @@ fn why_open(modules: &Modules<'_>, module: &Module) -> String {
             );
         }
         if let Some(unread) = &place.unread {
+            let folder = folder_over(unread, name);
+            let give = folder.map_or_else(
+                || {
+                    let option = modules.words.option_of("project", "scriptDirs");
+                    format!("name the folder it is imported from in {option}")
+                },
+                |folder| format!("add {}", scripts_in(&folder, modules.words)),
+            );
             return format!(
-                "`{name}` is `{}`, which the walk leaves out and the environment's path holds; give its folder as a root, or leave it out of the environment",
+                "`{name}` is `{}`, which the walk leaves out and the environment's path holds; {give}",
                 shown_path(modules, unread)
             );
         }
@@ -834,6 +919,7 @@ pub(crate) fn faults<'t>(
     targets: impl Iterator<Item = &'t Target>,
     missing: &BTreeSet<&String>,
     modules: &Modules<'_>,
+    words: &Words,
 ) -> Result<Vec<Fault>, String> {
     let mut faults = Vec::new();
     for target in targets {
@@ -842,7 +928,8 @@ pub(crate) fn faults<'t>(
                 for glob in globs {
                     if globs::may_match_unread(glob, modules.project)? {
                         faults.push(Fault::Open(format!(
-                            "what the target files('{glob}') names is not known: it may name a file in a folder that cannot be read"
+                            "what the target {} names is not known: it may name a file in a folder that cannot be read; make the folder readable, or leave it out of what the target names",
+                            words.called("files", &[glob])
                         )));
                         continue;
                     }
@@ -850,7 +937,10 @@ pub(crate) fn faults<'t>(
                         globs::names_nothing(modules.resolver.reading(), glob, modules.project)?
                     {
                         faults.push(Fault::Dead {
-                            message: format!("files('{glob}') names no file: {why}"),
+                            message: format!(
+                                "{} names no file: {why}",
+                                words.called("files", &[glob])
+                            ),
                             fix: "Correct the glob.".to_owned(),
                         });
                     }
@@ -860,7 +950,7 @@ pub(crate) fn faults<'t>(
                 faults.extend(
                     names
                         .iter()
-                        .filter_map(|name| fault(name, missing, modules)),
+                        .filter_map(|name| fault(name, missing, modules, words)),
                 );
             }
             Target::Stdlib | Target::ThirdParty => {}
@@ -870,30 +960,33 @@ pub(crate) fn faults<'t>(
 }
 
 /// What is wrong with the `modulesNamed` name `name`, if anything.
-fn fault(name: &String, missing: &BTreeSet<&String>, modules: &Modules<'_>) -> Option<Fault> {
+fn fault(
+    name: &String,
+    missing: &BTreeSet<&String>,
+    modules: &Modules<'_>,
+    words: &Words,
+) -> Option<Fault> {
+    let target = words.called("modulesNamed", &[name]);
+    let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
         (Found::NotFound | Found::Declined { .. }, true) => None,
-        (Found::NotFound, false) => Some(Fault::Dead {
-            message: format!(
-                "modulesNamed('{name}') names no module: {}",
-                match modules.empty_in_any(name) {
-                    Some(folder) =>
-                        format!("the folder `{}` holds no Python", modules.shown(&folder)),
-                    None =>
-                        format!("no root and no folder of the environment's path holds `{name}`"),
-                }
-            ),
-            fix: format!(
-                "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}')."
-            ),
-        }),
-        (Found::Declined { reason, by }, false) => Some(Fault::Open(format!(
-            "whether the target modulesNamed('{name}') names a module is not known: {}, or declare it with .expectMissing('{name}')",
-            reason.why(name, &by)
-        ))),
+        (Found::NotFound, false) => {
+            let (why, fix) = no_module(name, modules, &declared);
+            Some(Fault::Dead {
+                message: format!("{target} names no module: {why}"),
+                fix,
+            })
+        }
+        (Found::Declined { reason, by }, false) => {
+            let why = reason.why(name, &by, words);
+            Some(Fault::Open(format!(
+                "whether the target {target} names a module is not known: {}",
+                perhaps_a_module(name, &why, modules, &declared)
+            )))
+        }
         (_, false) => None,
         (found, true) => Some(Fault::Expired(format!(
-            ".expectMissing('{name}') has expired: `{name}` is {}.",
+            ".{declared} has expired: `{name}` is {}.",
             resolved_to(&found, modules)
         ))),
     }
