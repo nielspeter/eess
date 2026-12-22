@@ -98,16 +98,16 @@ def test_each_way_of_forgetting_it_fails_on_the_authors_line_and_its_remedy_judg
     assert {form: raised.get(n) for n, form in enumerate(FORGOTTEN)} == {form: others.get(form, "ArchRuleError") for form in FORGOTTEN}, said
 
 
-#: `rule.check` of a rule made elsewhere, as a test of its own.
+#: `rule.check` of a rule made elsewhere, as a test of its own. `rules_test(RULES)` has no `.check` to leave uncalled (bug 0891).
 ELSEWHERE = {
-    "as the README runs RULES": "@pytest.mark.parametrize('rule', rules_of([RULE]), ids=repr)\ndef test(rule):\n    rule.check\n",
+    "RULES, parametrized by hand": "@pytest.mark.parametrize('rule', rules_of([RULE]), ids=repr)\ndef test(rule):\n    rule.check\n",
     "a fixture's": "@pytest.fixture\ndef rule():\n    return RULE\n\n\ndef test(rule):\n    rule.check\n",
     "each of a loop": "def test():\n    for rule in rules_of([RULE]):\n        rule.check\n",
     "a helper's": "def layer():\n    return RULE\n\n\ndef test():\n    layer().check\n",
 }
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="bug 0891: `rule.check`, not called, passes where the rule was made elsewhere")
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="bug 0872: `rule.check`, not called, passes where the rule was made elsewhere")
 @pytest.mark.parametrize("form", ELSEWHERE)
 def test_a_terminal_not_called_of_a_rule_made_elsewhere(folder: pathlib.Path, form: str) -> None:
     (folder / "test_arch.py").write_text(f"{HEAD}\n\n" + ELSEWHERE[form].replace("RULE", "modules(p).should().not_import(stdlib())"), encoding="utf-8")

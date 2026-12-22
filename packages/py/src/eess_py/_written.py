@@ -5,8 +5,9 @@ anything (an exception in `__del__` is ignored), and is said of rules rightly he
 returns several. The text is certain instead: where the statement ends with the rule, or gives it a name the function
 never reads, nothing can judge it, whatever runs. A rule handed to anything (a call, a list, a `return`, an attribute, a
 module's name) is not told of, nor is `rule.check` where the rule was made elsewhere: the text is then the same as that of a
-program that only asks whether the terminal is there (bug 0891). Read with Python's own parser, once for each file and
-state of it; a text that cannot be read (typed at a prompt, made by `exec`) tells nothing. Standard library only."""
+program that only asks whether the terminal is there (bug 0872). Read with Python's own parser, once for each file and
+state of it; a text that cannot be read (typed at a prompt, made by `exec`) tells nothing. `rules_test(RULES)` asks the same of the
+test it makes (bug 0891). Standard library only."""
 
 from __future__ import annotations
 
@@ -25,12 +26,16 @@ Site = tuple[str, int | None, int | None]
 
 TERMINALS = frozenset({"check", "violations", "warn"})
 
+#: The function that is asked of beside the steps, by its own name or as an attribute of its module. No other bare call is listed:
+#: none is asked of, and a file that lists nothing costs nothing.
+MAKES_A_TEST = "rules_test"
+
 #: What reads a function's names without writing them, itself or as an attribute (`pdb.set_trace`, `frame.f_locals`).
 READS_ALL = frozenset({"breakpoint", "dir", "eval", "exec", "f_locals", "locals", "set_trace", "vars"})
 
 
 def left(author: FrameType, name: str) -> str | None:
-    """Whether the call of the step `name` that `author` is making is left to nothing: `None` where it may not be, and else
+    """Whether the call of the step (or of `rules_test`) `name` that `author` is making is left to nothing: `None` where it may not be, and else
     the terminal that is looked up on it and not called (`.check` on line 3), or nothing, where there is none."""
     code = author.f_code
     try:
@@ -55,15 +60,24 @@ def _sites(file: str, _changed: int, _size: int) -> dict[int, dict[Site, str]]:
         tree = ast.parse(source.read())
     taker = {value: node for node in ast.walk(tree) for value in ast.iter_child_nodes(node)}
 
+    def called(value: ast.AST) -> str | None:
+        """The step, or `rules_test`, that `value` calls."""
+        by = value.func if isinstance(value, ast.Call) else None
+        if isinstance(by, ast.Name) and by.id == MAKES_A_TEST:
+            return MAKES_A_TEST
+        return by.attr if isinstance(by, ast.Attribute) else None
+
     def looked_up(value: ast.AST) -> ast.AST:
         """The terminal of `value` that is written after it, or `value`, where none is."""
         by = taker[value]
         return by if isinstance(by, ast.Attribute) and by.attr in TERMINALS else value
 
     def ends(last: ast.AST) -> bool:
-        """Whether a statement is `last` alone, or asserts a terminal that is not called."""
+        """Whether a statement is `last` alone, or asserts what is true whatever a rule finds: a terminal that is not called, or
+        the test `rules_test` makes. (A rule that is asserted raises by itself.)"""
         by = taker[last]
-        return isinstance(by, ast.Expr) or (isinstance(by, ast.Assert) and by.test is last and isinstance(last, ast.Attribute))
+        true = isinstance(last, ast.Attribute) or called(last) == MAKES_A_TEST
+        return isinstance(by, ast.Expr) or (isinstance(by, ast.Assert) and by.test is last and true)
 
     def uses(value: ast.AST) -> list[ast.AST] | None:
         """What a function does with the name of its own it gives `value`; `None` where it gives none, or where something
@@ -92,7 +106,8 @@ def _sites(file: str, _changed: int, _size: int) -> dict[int, dict[Site, str]]:
 
     sites: dict[int, dict[Site, str]] = {}
     for node in taker:
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+        name = called(node)
+        if name is None or not isinstance(node, ast.Call):
             continue
         last = looked_up(node)
         after = [] if ends(last) else uses(last)
@@ -100,5 +115,5 @@ def _sites(file: str, _changed: int, _size: int) -> dict[int, dict[Site, str]]:
             continue
         uncalled = next((f"`.{end.attr}` on line {end.end_lineno}" for end in (last, *after) if isinstance(end, ast.Attribute)), "")
         for line in range(node.lineno, (node.end_lineno or node.lineno) + 1):
-            sites.setdefault(line, {})[node.func.attr, node.end_lineno, node.end_col_offset] = uncalled
+            sites.setdefault(line, {})[name, node.end_lineno, node.end_col_offset] = uncalled
     return sites
