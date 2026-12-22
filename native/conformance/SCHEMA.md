@@ -976,12 +976,13 @@ intended ones into `decided.json`.
 
 # Python validity — schema `eess-py-parse/1`
 
-`cases/py-parse/<set>/` (plan 0686): the Python sources (`inputs/*.py`) and CPython's answer for
+`cases/py-parse/<set>/` (plan 0686): the Python sources (`inputs/**/*.py`) and CPython's answer for
 each (`cases.json`), recorded by `record/py/parse.py` with each interpreter it is given:
-`ast.parse` on the source's bytes, each file in its own process. The oracle is CPython at the
+`ast.parse` on the source's bytes, then `compile` of what it parses, each file in its own process. The oracle is CPython at the
 versions `pythons` names (`major.minor`: the full version). A case is the input's `file`, the
 `bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), and its
-`answers` by `major.minor`: `{ "valid": true }`; a syntax error, `{ "error", "message", "lineno",
+`answers` by `major.minor`: `{ "valid": true }`, with `compiled`, the error of a source that parses
+and does not compile, where CPython's symbol table or compiler refuses it (bug 0694); a syntax error, `{ "error", "message", "lineno",
 "offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
 column 1-based and in characters; an error of the source as a whole has no place, or line 0);
 `{ "error": "UnicodeDecodeError", "message" }`, a format spec's text the decoder refuses, which the
@@ -1002,7 +1003,11 @@ loop, whose links count toward the depth guard; `escapes` (task 6), the escapes 
 refuses, a `\N{…}` that names no character of the version's Unicode among them, and where it reports
 each; `encodings` (task 8; `record/py/encoding_inputs.py` writes its inputs, which are bytes), what a
 source says its bytes are in: each spelling of UTF-8 and of ASCII, where a cookie is one, a byte-order
-mark and a cookie together, a NUL byte, and bytes that are not UTF-8.
+mark and a cookie together, a NUL byte, and bytes that are not UTF-8; `ruff` (tasks 9 and 10;
+`record/py/ruff_inputs.py` copies its inputs, with Ruff's licence beside them), the sources Ruff's own
+parser is tested on, valid and not, at the commit the vendored crates are from. The other sets compare
+a syntax error by its message, line and column; `ruff` by its line, as the errors there are the
+parser's, in its own words (bug 0860).
 
 # Python character names — schema `eess-py-names/1`
 

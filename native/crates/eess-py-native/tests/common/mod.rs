@@ -73,10 +73,7 @@ impl Kind {
     /// the replay rather than shrink it.
     pub fn check_the_set_is_whole(&self, name: &str, dir: &Path, doc: &Value) {
         let set = format!("{}/{name}", self.folder);
-        let mut inputs: Vec<String> = fs::read_dir(dir.join("inputs"))
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-            .collect();
+        let mut inputs = files_under(&dir.join("inputs"), "");
         inputs.sort();
         let mut files: Vec<String> = doc["cases"]
             .as_array()
@@ -121,6 +118,21 @@ impl Kind {
             );
         }
     }
+}
+
+/// Every file under `folder`, by its path from it with `/` between its parts, after `prefix`.
+fn files_under(folder: &Path, prefix: &str) -> Vec<String> {
+    let mut files = Vec::new();
+    for entry in fs::read_dir(folder).unwrap() {
+        let entry = entry.unwrap();
+        let name = format!("{prefix}{}", entry.file_name().into_string().unwrap());
+        if entry.path().is_dir() {
+            files.extend(files_under(&entry.path(), &format!("{name}/")));
+        } else {
+            files.push(name);
+        }
+    }
+    files
 }
 
 pub fn json_file(path: &Path) -> Value {
