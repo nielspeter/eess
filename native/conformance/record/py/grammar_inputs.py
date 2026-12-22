@@ -207,6 +207,8 @@ CHARACTERS = {
 
 # An error of the tokenizer below the parser's, which CPython reports in its place, or does not.
 LATER = {
+    "string-after-a-lazy-import": "lazy import a\nb = 'c\n",
+    "bracket-after-a-starred-value": "print((*a))\nb = )\n",
     "string": "a $\ny = 'a\n",
     "string-in-triple-quotes": 'a $\ny = """a\n\n',
     "number": "a $\ny = 0b2\n",

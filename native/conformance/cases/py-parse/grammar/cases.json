@@ -2800,6 +2800,45 @@
    }
   },
   {
+   "file": "later-bracket-after-a-starred-value.py",
+   "bytes": 18,
+   "sha256": "218f5674bcab2816860f180c631b881a32342cf9f4a2693a71e5d02a60642c56",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
    "file": "later-character.py",
    "bytes": 12,
    "sha256": "5c41032c5106645e3ce2d3a1c90f7ebcd7ecee3556ce29cb9a6b893b8e8f7eb2",
@@ -3030,6 +3069,45 @@
      "offset": 7,
      "end_lineno": 2,
      "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "later-string-after-a-lazy-import.py",
+   "bytes": 21,
+   "sha256": "67bbfd3ad15839ba57da276682ff5fb6f81a9230b3553ee03b06539b972d86b7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
     }
    }
   },
