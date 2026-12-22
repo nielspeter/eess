@@ -15,7 +15,10 @@ on this process's stderr, and gives the rest back (finding 4178). A request that
 `"framed": true` has its judged answer framed (finding 4546): `parse()` and `answered()` read both
 forms. `environment()` is what of an environment a request carries: the variables the library's
 engines read (finding 4545). Every judging call releases the interpreter; `judge_async` runs one on a
-worker thread, for asyncio (finding 4162)."""
+worker thread, for asyncio (finding 4162).
+
+`Engine.judge_with(request, host)` judges a rule that has functions of its caller's (plan 0686, task
+84): the engine calls `host` with one JSON text and is answered with one, on the thread that asked."""
 
 from __future__ import annotations
 
@@ -218,7 +221,16 @@ class Engine:
     """A handle that keeps loaded projects and corpora between requests, until `clear()` or
     collection. `Engine(threads=n)` judges on a pool of its own of `n` threads (1 to the machine's
     cores; any other number raises `ValueError`); left out, on the library's shared pool. Where no
-    library is used, every request it is given is declined."""
+    library is used, every request it is given is declined.
+
+    Any thread may use it. A request waits for one that is being judged, but not for one that is
+    inside a function of its caller's (`judge_with`), which may itself be waiting for it: a request
+    made then, by the function or by any other thread, is judged on a second handle, which is kept.
+    So a rule judged from inside a rule's function reads the project a second time and holds it
+    twice; and what a request loaded by name (eess-md's `corpus`) is loaded again there.
+
+    `clear()` drops what every handle keeps, one that is judging as soon as it is done, and waits
+    for none."""
 
     def __init__(self, threads: int | None = None) -> None:
         self._inner = _native.Engine(threads) if available else None
@@ -231,6 +243,23 @@ class Engine:
 
     def judge(self, request: str) -> str:
         return _declined if self._inner is None else self._inner.judge(request)
+
+    def judge_with(self, request: str, host: Callable[[str], str]) -> str:
+        """`judge`, for a rule with functions of its caller's: `host` is called with each call the
+        engine makes, one JSON text, and answers one. It runs on this thread, in this context. What it
+        raises is raised here, the same object, `KeyboardInterrupt` too: nothing more is asked of it,
+        and there is no answer. The words an author reads for a function that failed are the
+        caller's to add."""
+        return _declined if self._inner is None else self._inner.judge_with(request, host)
+
+    def judge_texts(self, request: str, texts: Sequence[str]) -> str:
+        """`judge`, for a request that names its files' texts, `{"$text": i}` for `texts[i]`, and does
+        not hold them (finding 5725)."""
+        return _declined if self._inner is None else self._inner.judge_texts(request, texts)
+
+    def judge_texts_with(self, request: str, texts: Sequence[str], host: Callable[[str], str]) -> str:
+        """`judge_with`, the texts handed as `judge_texts` takes them."""
+        return _declined if self._inner is None else self._inner.judge_texts_with(request, texts, host)
 
     async def judge_async(self, request: str) -> str:
         return await asyncio.to_thread(self.judge, request)

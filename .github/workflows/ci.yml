@@ -404,6 +404,8 @@ jobs:
       - name: eess-py's tests
         working-directory: packages/py
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: The engine's calls back to a caller's functions
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
       - name: mypy --strict
         run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/py/src packages/py/tests arch_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).

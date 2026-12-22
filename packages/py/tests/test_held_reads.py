@@ -10,10 +10,12 @@ by the stamps, not by the read being too new to keep."""
 from __future__ import annotations
 
 import errno
+import faulthandler
 import json
 import os
 import pathlib
 import site
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -521,3 +523,45 @@ def test_a_context_copied_from_a_run_that_ended_reads_the_environment_afresh(mon
     inherited.run(held.environment, plan)
     inherited.run(held.environment, plan)
     assert counted["environment"] == 3, "afresh, each time, once the run ended"
+
+
+#: A rule of the kernel's whose predicate is the caller's, for a project's engine to call back: eess-py's own
+#: hand-written functions come with plan 0686's task 58.
+CALLS_BACK = {
+    "kind": "rule",
+    "class": "Rules",
+    "describe": {"rule": "mine should not exist", "id": "t/mine"},
+    "id": "t/mine",
+    "hooks": [],
+    "elements": 1,
+    "predicates": [{"description": "mine"}],
+    "conditions": [{"description": "not exist", "cardinality": True}],
+    "reachedShould": True,
+    "misplaced": [],
+}
+
+
+def test_a_project_is_judged_from_inside_a_function_its_engine_calls(app: pathlib.Path) -> None:
+    """A function may judge the project whose rule it is part of, on its own thread and on one it starts and waits
+    for (plan 0686, task 84): each is answered as outside it. A request that waited for itself would never end, so
+    the process does after a minute, saying where each thread was."""
+    held = project()
+    outside = verdict(held)
+    inside: list[str] = []
+
+    def host(_: str) -> str:
+        inside.append(verdict(held))
+        thread = threading.Thread(target=lambda: inside.append(verdict(held)), daemon=True)
+        thread.start()
+        thread.join()
+        return json.dumps({"admitted": [], "undecided": []})
+
+    request = {"version": "eess-plan/1", "dialect": "eess", "op": "rule", "cwd": str(app), "plan": CALLS_BACK}
+    faulthandler.dump_traceback_later(60, exit=True)
+    try:
+        answer = eess_binding.parse(held.engine.judge_with(json.dumps(request), host))
+    finally:
+        faulthandler.cancel_dump_traceback_later()
+    assert json.loads(answer["stdout"])["judged"] is True
+    assert "lib" in outside
+    assert inside == [outside, outside]

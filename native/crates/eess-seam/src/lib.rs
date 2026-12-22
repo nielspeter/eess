@@ -45,6 +45,7 @@ pub mod counts;
 mod crossvalidate;
 #[cfg(feature = "gherkin")]
 mod gherkin;
+mod handles;
 mod kernel;
 #[cfg(feature = "md")]
 mod md;
@@ -63,6 +64,8 @@ mod ts;
 /// A caller's combinations, compiled by the kernel into the instruction list every host runs
 /// (ADR-025 amendment 3): Node's `predicatesSource` and Python's `judge_predicates`.
 pub use kernel::predicates;
+
+pub use handles::Handles;
 
 /// The plan formats this library reads (ADR-025 clause 3). `eess-plan/0`, the spike's unversioned
 /// format, is no longer read: its answers had no place for stderr.
@@ -504,6 +507,14 @@ impl Engine {
         }
     }
 
+    /// A fresh handle that judges in this one's pool: it keeps nothing of what this one does.
+    pub(crate) fn beside(&self) -> Engine {
+        Engine {
+            kept: Mutex::default(),
+            own: self.own,
+        }
+    }
+
     /// How many threads this handle judges on: its own pool's, or the library's, built or not.
     pub fn threads(&self) -> usize {
         self.pool().threads
@@ -524,7 +535,9 @@ impl Engine {
     /// starts the pool's threads only where a part has work for them; the same for eess-md's and
     /// eess-crossvalidate's until a part had work for the pool's threads, then in the pool as
     /// before (finding 6036: judged on the calling thread throughout, eess's `check:crossval`
-    /// peaked 12 MB higher); else in the handle's pool.
+    /// peaked 12 MB higher); handed over by the calling thread where it is eess-py's, whose engine
+    /// judges on a thread of its own and never in parallel, so that its calls to a host cross once
+    /// ([`relay::judged_on`]); else in the handle's pool.
     fn place(&self, envelope: &Map<String, Value>) -> Place<'_> {
         if on_one_thread_read(envelope) {
             return Place::HereAsking(self.pool());
@@ -536,6 +549,7 @@ impl Engine {
                 Some(Some(pool)) => Place::Pool(pool),
                 _ => Place::HereAsking(self.pool()),
             },
+            Some("eess-py") => Place::Here,
             _ => self.pool().get().map_or(Place::Here, Place::Pool),
         }
     }
@@ -580,7 +594,7 @@ impl Engine {
     /// functions (decision 4200 item 3). The request is judged in the handle's pool and the calls
     /// are made on the calling thread, while the handle is held: a host function may judge on
     /// another handle; one that judges on this one is declined `handle-already-judging` (finding
-    /// 5048), where it would wait for itself.
+    /// 5048), where it would wait for itself. [`Handles`] gives it another by itself.
     pub fn judge_with(&self, request: &str, host: &mut HostFn<'_>) -> String {
         self.judged(request, None, Some(host))
     }
@@ -956,7 +970,7 @@ impl Kept {
                 crossvalidate::answer(op, &envelope, &mut self.crossvalidate, run, host)
             }
             #[cfg(feature = "py")]
-            "eess-py" => py::answer(op, &envelope, run, &mut self.py),
+            "eess-py" => py::answer(op, &envelope, run, host, &mut self.py),
             #[cfg(feature = "planted-panic")]
             "eess-seam" => planted::answer(op),
             _ => {
@@ -1641,6 +1655,10 @@ mod tests {
             assert_eq!(place(&engine, &of("eess-ts")), "asking", "{n} documents");
         }
         assert_eq!(place(&lone(), &of("eess-gherkin")), "pool");
+        // eess-py's is handed to its own thread from here, and starts none of the pool's.
+        let engine = lone();
+        assert_eq!(place(&engine, &of("eess-py")), "here");
+        assert!(engine.pool().built.get().is_none(), "no thread started");
     }
 
     #[test]

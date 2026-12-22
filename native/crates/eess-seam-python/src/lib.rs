@@ -12,9 +12,9 @@
 //! `#[pyfunction]`, `#[pyclass]` and `#[pymodule]` generate the CPython glue, which is `unsafe` of
 //! PyO3's, not ours.
 use eess_seam::predicates::{Asked, Host, Ran, Stop, compile, run};
-use pyo3::exceptions::{PyAttributeError, PyRuntimeError, PyValueError};
+use pyo3::exceptions::{PyAttributeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyBool, PyList, PyTuple};
+use pyo3::types::{PyBool, PyList, PyString, PyTuple};
 
 /// One request on a fresh engine: nothing is kept. Other Python threads run meanwhile.
 #[pyfunction]
@@ -31,14 +31,63 @@ fn version() -> String {
 
 /// A handle: projects and corpora stay loaded between its requests until `clear()` or collection.
 /// Any Python thread may use it, and other Python threads run while it judges (finding 4154); a
-/// call made while another judges waits for it. The loader wraps it to add `judge_async`.
+/// call made while another judges waits for it, except where that one is inside a function of its
+/// caller's: it is then judged on a second handle, which reads the project a second time
+/// ([`eess_seam::Handles`]). The loader wraps it to add `judge_async`.
+///
+/// The functions of `judge_with` and `judge_texts_with` run on the thread that asked, in its
+/// context: one text in, one text out. What one raises is raised by the call as it was raised, and
+/// no function is asked after it; the answer is dropped.
 ///
 /// `Engine(threads=n)` gives the handle a pool of its own of `n` threads (1 to the machine's cores;
 /// any other number raises `ValueError`); left out, it judges in the library's pool of at most two
 /// threads, shared by every handle (finding 4286).
 #[pyclass(frozen, subclass)]
 struct Engine {
-    inner: eess_seam::Engine,
+    inner: eess_seam::Handles,
+}
+
+/// What the engine is told of a function that raised, or answered no text: the caller is given what
+/// was raised, never an answer that holds this.
+const RAISED: &str = "the caller's function raised";
+
+impl Engine {
+    /// A request whose functions are `host`'s.
+    fn asking(
+        &self,
+        py: Python<'_>,
+        request: &str,
+        texts: Option<Vec<String>>,
+        host: &Bound<'_, PyAny>,
+    ) -> PyResult<String> {
+        let host = host.as_unbound();
+        let mut raised: Option<PyErr> = None;
+        let mut asked = |call: String| {
+            if raised.is_some() {
+                return Err(RAISED.to_owned());
+            }
+            Python::attach(|py| answered_by(host.bind(py), call)).map_err(|error| {
+                raised = Some(error);
+                RAISED.to_owned()
+            })
+        };
+        let answer = py.detach(|| self.inner.judge(request, texts, Some(&mut asked)));
+        raised.map_or(Ok(answer), Err)
+    }
+}
+
+/// What the caller's function answers `call` with: a text, or what it raised.
+fn answered_by(host: &Bound<'_, PyAny>, call: String) -> PyResult<String> {
+    let said = host.call1((call,))?;
+    let said = said.cast::<PyString>().map_err(|_| {
+        PyTypeError::new_err(format!(
+            "a function the engine calls answers a text, and answered {}",
+            said.get_type()
+                .name()
+                .map_or_else(|_| "something else".to_owned(), |name| name.to_string())
+        ))
+    })?;
+    said.extract()
 }
 
 #[pymethods]
@@ -50,7 +99,9 @@ impl Engine {
             None => eess_seam::Engine::new(),
             Some(n) => eess_seam::Engine::with_threads(n).map_err(PyValueError::new_err)?,
         };
-        Ok(Engine { inner })
+        Ok(Engine {
+            inner: eess_seam::Handles::new(inner),
+        })
     }
 
     /// How many threads the handle judges on.
@@ -60,12 +111,37 @@ impl Engine {
     }
 
     fn judge(&self, py: Python<'_>, request: &str) -> String {
-        py.detach(|| self.inner.judge(request))
+        py.detach(|| self.inner.judge(request, None, None))
     }
 
-    fn clear(&self, py: Python<'_>) -> PyResult<()> {
-        py.detach(|| self.inner.clear())
-            .map_err(PyRuntimeError::new_err)
+    /// `judge`, `host(text) -> text` called for each of the rule's functions.
+    fn judge_with(
+        &self,
+        py: Python<'_>,
+        request: &str,
+        host: &Bound<'_, PyAny>,
+    ) -> PyResult<String> {
+        self.asking(py, request, None, host)
+    }
+
+    /// `judge`, the texts the request names (`{"$text": i}`) handed beside it.
+    fn judge_texts(&self, py: Python<'_>, request: &str, texts: Vec<String>) -> String {
+        py.detach(|| self.inner.judge(request, Some(texts), None))
+    }
+
+    /// `judge_with`, the texts handed as `judge_texts` takes them.
+    fn judge_texts_with(
+        &self,
+        py: Python<'_>,
+        request: &str,
+        texts: Vec<String>,
+        host: &Bound<'_, PyAny>,
+    ) -> PyResult<String> {
+        self.asking(py, request, Some(texts), host)
+    }
+
+    fn clear(&self, py: Python<'_>) {
+        py.detach(|| self.inner.clear());
     }
 }
 
