@@ -117,6 +117,14 @@ ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n
 OF_ITSELF = ("{one}\n", "try:\n    {one}\nexcept ImportError:\n    pass\n", "try:\n    1 / 0\n    X = 3\nexcept ZeroDivisionError:\n    {one}\n",
              "import contextlib\nwith contextlib.suppress(ImportError):\n    {one}\n", "for _ in [1, 2]:\n    {one}\n", "class Own:\n    X = 4\n    {one}\n",
              "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {one}\n")
+# The `__init__` of the package `{t}` that binds `{m}` by an import of its own module of the name, which is not in its folder: that module
+# may be where `{path}` leads, or is nowhere. What a `*` of it gives is then not known, or nothing, but where a statement binds the name
+# whichever way the import went (bug 0854).
+ABSENT = ("import contextlib\n{path}with contextlib.suppress(ImportError):\n    from . import {m}\n", "{path}try:\n    from . import {m}\nexcept ImportError:\n    pass\n",
+          "import contextlib\n{path}with contextlib.suppress(ImportError):\n    import {t}.{m} as {m}\n", "{path}from . import {m}\n",
+          "import contextlib\n{path}with contextlib.suppress(ImportError):\n    from {t} import {m}\n__all__ = ['{m}']\n",
+          "{path}if not __name__:\n    from . import {m}\n", "{path}from . import {m}\nif not {m}:\n    {m} = 1\n",
+          "import contextlib\n{path}with contextlib.suppress(ImportError):\n    from . import {m}\n{m} = 1\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -256,6 +264,14 @@ class Made:
         rnd = self.rnd
         # An extension or a compiled file is found and never read; a stub is neither.
         modules = rnd.sample(MODULES, rnd.choice((1, 2, 2)))
+        # A package that binds a name by a module of its own that is not there, what a `*` takes of it, and what takes the name of that
+        # (bug 0854). One in twenty: seldom met by chance.
+        if at.startswith("proj/") and rnd.random() < 0.05:
+            name, full = rnd.choice([each for each in MODULES if each not in modules]), ".".join(at.split("/")[-(depth + 1):])
+            path = rnd.choice(("__path__.append('x')\n", "__path__ += ['x']\n", ""))
+            self.add(f"{at}/__init__.py", rnd.choice(ABSENT).format(t=full, m=name, path=path))
+            self.add(f"{at}/stars.py", f"from {full} import *\n")
+            self.add(f"{at}/through.py", f"from {full}.stars import {name}\n")
         for module in modules:
             # One in sixteen imports a name from itself, bound above on every way to it or only on some (bug 0851).
             says = rnd.choice(("X = 1\n",) * 8 + ANY) if rnd.random() > 0.06 else rnd.choice(ABOVE) + rnd.choice(OF_ITSELF).format(

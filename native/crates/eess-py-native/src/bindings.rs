@@ -407,6 +407,7 @@ impl Modules<'_> {
                 stars,
                 next: 0,
                 as_star,
+                taking,
             })
         };
         if OF_EVERY_MODULE.contains(&name) {
@@ -494,7 +495,9 @@ impl Modules<'_> {
                 (ImportKind::Import, Some(_)) => resolution.module.clone(),
                 (ImportKind::Import, None) => None,
             };
-            if names.as_deref() == Some(&submodule) {
+            // `import m.x as x`, where no finder finds `m.x`, raises and binds nothing (bug 0854); the names walk asks what it names.
+            let lacks = taking && matches!(resolution.found, Found::NotFound);
+            if names.as_deref() == Some(&submodule) && !lacks {
                 by.itself = true;
             } else if (import.name.as_deref() == Some(name)
                 && resolution.module.as_deref() == Some(module))
@@ -604,10 +607,22 @@ impl Modules<'_> {
             return held;
         }
         match held.bound() {
+            // Its import of its own module of the name binds it where that is there and raises where it is not: which of the two is
+            // not known of one that is declined, its package setting its own path (bug 0854). The names walk asks what the name is
+            // where the import has run.
+            Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {
+                Binds::Unknown
+            }
             Binds::Itself => Binds::Yes,
             Binds::No if self.may_be_loaded(&starring.module, name, order) => Binds::Unknown,
             held => held,
         }
+    }
+
+    /// Whether the module `name` of `module` is declined: no folder holds it, and it may be there.
+    fn is_declined(&self, module: &str, name: &str, order: Order) -> bool {
+        let found = self.resolver.find_in(&format!("{module}.{name}"), order);
+        matches!(found, Found::Declined { .. })
     }
 
     /// Whether the package `module` holds a module `name`: Python binds it in the package once anything loads
@@ -646,6 +661,8 @@ struct Starring {
     next: usize,
     /// Whether it is asked as a `*` import of it.
     as_star: bool,
+    /// Whether it is asked for what an import takes ([`Modules::binds_past`]).
+    taking: bool,
 }
 
 /// What a module's imports that bind a name say of it ([`Modules::by_its_imports`]).

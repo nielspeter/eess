@@ -428,6 +428,11 @@ ROWS = [
     ("binds: a `*` import that is not read binds nothing", BINDINGS, "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::Unknown);", "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::No);"),
     ('binds: a `*` import gives no module its package may hold', BINDINGS, 'matches!(found, Found::File { .. } | Found::Namespace { .. })\n    }\n\n    /// Whether `from module import *` binds', 'matches!(found, Found::Frozen)\n    }\n\n    /// Whether `from module import *` binds'),
     ("binds: a module's `__getattr__` gives nothing", BINDINGS, "            None => is_symbol(facts, \"__getattr__\"),", "            None => false,"),
+    # Bug 0854: a package's import of its own module of a name binds it where that module is there.
+    ('binds: a module of its own that may not be there is there', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if false && starring.taking && self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a name is not known of a module that may not be there, to the names walk too', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a module of its own that is not there is bound by another name', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = false && taking && matches!(resolution.found, Found::NotFound);'),
+    ('binds: a module that is not there names nothing, to the names walk too', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = matches!(resolution.found, Found::NotFound);'),
     ('binds: an import of the submodule itself is another name', BINDINGS, '                by.itself = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),
     ('imports: a package asked for beside its submodule alone', IMPORTS, 'asked.filter(|named| !named.runs_only)', 'asked'),
@@ -1154,7 +1159,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 959
+FLOOR = 963
 
 
 def self_check() -> list[str]:
