@@ -1,6 +1,6 @@
 # eess-py
 
-Rules about Python code, written in Python and judged by [eess](../../README.md)'s native engine: which module may
+Rules about Python code, written in Python and judged by [eess](https://github.com/NielsPeter/eess)'s native engine: which module may
 import what, what a function must have, what nobody may call. A broken rule fails with the file, the line and what to do.
 
 **In the making, and not on PyPI yet.** It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and
@@ -104,7 +104,8 @@ test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULE
 Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
 folder's rules twice and the second's never.
 
-That is all you need. The rest is what else there is.
+That is all you need. The rest is what else there is, and the
+[Python page](https://github.com/NielsPeter/eess/blob/main/docs/python.md) has a set of rules to start from, with what each finds and does not see.
 
 ## What a rule is made of
 
