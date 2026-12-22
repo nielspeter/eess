@@ -1037,8 +1037,16 @@ ROWS = [
     ("pattern: a flag written twice taken", PATTERNS, "if flags[..at].contains(flag) {", "if false {"),
     ("pattern: `u` and `v` together taken", PATTERNS, "if flags.contains('u') && flags.contains('v') {", "if false {"),
     ("pattern: what Python reads otherwise taken", PATTERNS, 'let why = read_otherwise(source, flags)', "let why = read_otherwise(source, flags).filter(|_| false)"),
-    ("pattern: a flag of a search that goes on taken", PATTERNS, '.find(|c| "dgy".contains(*c))?;', ".find(|_| false)?;"),
+    ("pattern: a flag of a search that goes on taken", PATTERNS, 'flags.chars().find(|c| !"imsuv".contains(*c))?;', 'flags.chars().find(|c| !"imsuvdgy".contains(*c))?;'),
+    ("pattern: a flag refused with flags no rule takes", PATTERNS, 'Some(if "dgy".contains(flag) {', 'Some(if "dgyx".contains(flag) {'),
+    ("pattern: a backreference by number taken", PATTERNS, "b'1'..=b'9' => after.find(", "b'1'..=b'9' if false => after.find("),
+    ("pattern: a backreference by name taken", PATTERNS, """b'k' if after.starts_with("k<") =>""", "b'k' if false =>"),
+    ("pattern: an octal escape in a class refused", PATTERNS, ".filter(|_| !in_class)", ".filter(|_| true)"),
+    ("pattern: `\\A` advised as `^` beside `m`", PATTERNS, "'A' if by_line =>", "'A' if false =>"),
+    ("pattern: `\\Z` advised as `$` beside `m`", PATTERNS, "'Z' | 'z' if by_line =>", "'Z' | 'z' if false =>"),
+    ("pattern: the outermost step named", PATTERNS, "named.and_then(Value::as_str).or(step);", "step.or(named.and_then(Value::as_str));"),
     ("pattern: a backslash a text that is not raw ate taken", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{1}'..='\\u{8}').contains(c) && false"),
+    ("pattern: only `\\b` seen of what a text that is not raw ate", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{8}'..='\\u{8}').contains(c)"),
     ("pattern: a class of nothing taken", PATTERNS, "'[' if !in_class && after.starts_with(']') =>", "'[' if false =>"),
     ("pattern: a class of everything taken", PATTERNS, "'[' if !in_class && after.starts_with(\"^]\") =>", "'[' if false =>"),
     ("pattern: `{,2}` taken", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' if false => open_repeat(after),"),
@@ -1171,7 +1179,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 974
+FLOOR = 982
 
 
 def self_check() -> list[str]:
