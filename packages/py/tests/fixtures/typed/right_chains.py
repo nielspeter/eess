@@ -1,0 +1,144 @@
+"""What each step of the builder gives, in types (plan 0686, task 60): `tests/test_types.py` holds mypy `--strict` to
+no error here, and each `assert_type` fails it where the step gives another type. One chain per subject, from its
+entry to its terminal, with the shared steps on the first."""
+
+from __future__ import annotations
+
+from typing import assert_type
+
+from eess_py import (
+    Calls,
+    CallsConditions,
+    CallsFilters,
+    CallsRule,
+    Comments,
+    CommentsConditions,
+    CommentsFilters,
+    CommentsRule,
+    ExceptHandlers,
+    ExceptHandlersConditions,
+    ExceptHandlersFilters,
+    ExceptHandlersRule,
+    Finding,
+    Functions,
+    FunctionsConditions,
+    FunctionsFilters,
+    FunctionsRule,
+    Made,
+    Modules,
+    ModulesConditions,
+    ModulesFilters,
+    ModulesRule,
+    Project,
+    Receipt,
+    References,
+    ReferencesConditions,
+    ReferencesFilters,
+    ReferencesRule,
+    Terminals,
+    Variables,
+    VariablesConditions,
+    VariablesFilters,
+    VariablesRule,
+    calls,
+    comments,
+    except_handlers,
+    files,
+    functions,
+    modules,
+    modules_named,
+    project,
+    references,
+    rules_of,
+    stdlib,
+    third_party,
+    variables,
+)
+
+p = project(".", script_dirs=["scripts"], ignore=("build/**",), runs="members")
+assert_type(p, Project)
+
+# What a target is made of; a list of names is given with `*`, as anywhere in Python.
+assert_type(files("app/**", "lib/**"), Made)
+assert_type(modules_named("psycopg"), Made)
+assert_type(modules_named(*["psycopg", "openai"]), Made)
+assert_type(stdlib(), Made)
+assert_type(third_party(), Made)
+
+# Modules, with every shared step.
+assert_type(modules(p), Modules)
+assert_type(modules(p).that(), ModulesFilters)
+some = modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+assert_type(some, ModulesFilters)
+assert_type(modules(p).reside_in("app/**"), Modules)
+assert_type(some.should(), ModulesConditions)
+assert_type(some.should().not_import(stdlib(), files("x/**")), ModulesRule)
+assert_type(some.should().only_import(stdlib()), ModulesRule)
+assert_type(some.should().be_free_of_cycles(ignoring="deferred-imports"), ModulesRule)
+assert_type(some.should().expect_empty(), ModulesRule)
+assert_type(some.should().expect_non_empty(), ModulesRule)
+rule = some.should().not_import(third_party())
+assert_type(rule.because("why"), ModulesRule)
+assert_type(rule.rule(id="a/b", because="why", suggestion="do", docs="where", imperative="Do."), ModulesRule)
+assert_type(rule.excluding("app.db"), ModulesRule)
+assert_type(rule.expect_empty().expect_non_empty().expect_all_excluded(), ModulesRule)
+assert_type(rule.expect_missing("psycopg"), ModulesRule)
+assert_type(rule.because("why").and_should(), ModulesConditions)
+assert_type(rule.and_should().be_free_of_cycles(), ModulesRule)
+
+# The terminals, and what `RULES` holds.
+assert_type(rule.check(), None)
+assert_type(rule.check(format="github"), None)
+assert_type(rule.warn(), None)
+assert_type(rule.violations(), Receipt)
+assert_type(rule.violations()[0], Finding)
+assert_type(rule.violations().examined, int)
+RULES = [rule, functions(p).should().have_type_hints()]
+assert_type(rules_of(RULES), list[Terminals])
+
+# Functions.
+assert_type(functions(p), Functions)
+assert_type(functions(p).that(), FunctionsFilters)
+assert_type(functions(p).that().are_public().and_().are_methods().are_async(), FunctionsFilters)
+assert_type(functions(p).that().have_decorator("a.b", "c.d"), FunctionsFilters)
+assert_type(functions(p).should(), FunctionsConditions)
+assert_type(functions(p).should().not_have_type_hints(), FunctionsRule)
+assert_type(
+    functions(p).should().have_type_hints(ignore_star_args=True, ignore_init_return=True, refuse_any=True), FunctionsRule
+)
+assert_type(functions(p).should().have_type_hints().expect_missing("a.b").and_should(), FunctionsConditions)
+
+# Calls.
+assert_type(calls(p), Calls)
+assert_type(calls(p).that().reside_in("app/**"), CallsFilters)
+assert_type(calls(p).should(), CallsConditions)
+assert_type(calls(p).should().not_call("os.getenv", "os.putenv"), CallsRule)
+assert_type(calls(p).should().not_call("os.getenv").and_should(), CallsConditions)
+
+# References.
+assert_type(references(p), References)
+assert_type(references(p).that().reside_in("app/**"), ReferencesFilters)
+assert_type(references(p).should(), ReferencesConditions)
+assert_type(references(p).should().not_read("os.environ"), ReferencesRule)
+assert_type(references(p).should().not_read("os.environ").and_should(), ReferencesConditions)
+
+# Except handlers.
+assert_type(except_handlers(p), ExceptHandlers)
+assert_type(except_handlers(p).that().catch_broadly(), ExceptHandlersFilters)
+assert_type(except_handlers(p).should(), ExceptHandlersConditions)
+assert_type(except_handlers(p).should().not_be_silent(), ExceptHandlersRule)
+assert_type(except_handlers(p).should().not_be_silent().and_should(), ExceptHandlersConditions)
+
+# Variables.
+assert_type(variables(p), Variables)
+assert_type(variables(p).that().are_public().are_class_fields(), VariablesFilters)
+assert_type(variables(p).should(), VariablesConditions)
+assert_type(variables(p).should().have_type_hints(refuse_any=True), VariablesRule)
+assert_type(variables(p).should().not_have_type_hints().and_should(), VariablesConditions)
+
+# Comments.
+assert_type(comments(p), Comments)
+assert_type(comments(p).that().are_type_ignores(), CommentsFilters)
+assert_type(comments(p).should(), CommentsConditions)
+assert_type(comments(p).should().have_a_reason(), CommentsRule)
+assert_type(comments(p).should().have_a_reason().and_should(), CommentsConditions)

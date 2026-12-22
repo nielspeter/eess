@@ -1,0 +1,257 @@
+"""The fail-closed criteria of proposal 016 that still apply (plan 0686, task 61, whose entry lists every criterion, with
+the test that holds it or why it no longer applies): each red through `rule.check()` on a fixture of its own. An import, a
+file with no facts and a rule that names nothing are each the one finding, in its words, and green with the fault mended,
+so the red is of the fault. What more there is to each (every form of an import, links, namespace packages, orders of the roots) is in the recorded cases, `native/conformance/cases/py-rules`."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import subprocess
+import sys
+from collections.abc import Callable, Mapping
+from typing import NamedTuple
+
+import eess_binding
+import pytest
+
+from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, modules, modules_named, project, third_party
+from eess_py._runtime import Project
+
+Rule = Callable[[Project], ModulesRule]
+
+#: The project of every criterion: a domain, which may not import the infrastructure, and what it may.
+APP = {"app/__init__.py": "", "app/core.py": "X = 1\n", "app/infra/__init__.py": "", "app/infra/db.py": "Y = 1\n",
+       "app/infrared.py": "", "app/domain/__init__.py": ""}
+USER = "app/domain/user.py"
+MENDED = "from app.core import X\n"
+TYPING = "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    "
+OPTIONAL = "try:\n    {}\nexcept ImportError:\n    pass\n"
+
+
+def not_infra(p: Project) -> ModulesRule:
+    return modules(p).that().reside_in("app/domain/**").should().not_import(files("app/infra/**"))
+
+
+def not_infra_by_name(p: Project) -> ModulesRule:
+    return modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infra"))
+
+
+class Criterion(NamedTuple):
+    """One criterion: the module written, the rule, the line and the words of its one finding, and the module mended."""
+
+    name: str
+    written: str | bytes
+    line: int
+    says: str
+    rule: Rule = not_infra
+    mended: str = MENDED
+
+
+FORBIDS = "which the rule forbids"
+NOWHERE = ("no root and no folder of the environment's path holds `{}`; "
+           "correct the name, install it where the rules run, or give the root that holds it")
+WHEN_IT_RUNS = "it imports a module by name when it runs; write an import statement"
+
+CRITERIA = [
+    # The rule: each way of writing the forbidden import, mended in the same form.
+    Criterion("an absolute import", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="import app.core\n"),
+    Criterion("a relative import", "from ..infra import db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="from ..core import X\n"),
+    Criterion("an aliased import", "import app.infra.db as store\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="import app.core as store\n"),
+    Criterion("a submodule taken from its package", "from app import infra\n", 1,
+              "imports `app.infra` (`app/infra/__init__.py`), " + FORBIDS, mended="from app import core\n"),
+    Criterion("an import by a literal name", "import importlib\nimportlib.import_module('app.infra.db')\n", 2,
+              '`importlib.import_module("app.infra.db")` imports `app.infra.db`',
+              mended="import importlib\nimportlib.import_module('app.core')\n"),
+    Criterion("__import__ of a literal name", "__import__('app.infra.db')\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              mended="__import__('app.core')\n"),
+    Criterion("an import for type checking", TYPING + "from app.infra import db\n", 3,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=TYPING + MENDED),
+    Criterion("an optional import", OPTIONAL.format("from app.infra import db"), 2,
+              "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS, mended=OPTIONAL.format("from app.core import X")),
+    # A name covers its module and every one under it, and no other that starts as it does.
+    Criterion("a module under the name", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
+              not_infra_by_name, "import app.infrared\n"),
+    # Resolution: what is not found is said, with what to do, and never passed.
+    Criterion("an import of the project that no file is", "import app.infrastucture.db\n", 1, NOWHERE.format("app.infrastucture.db")),
+    Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db")),
+    # That the code handles its absence says nothing of what it is: no exception to the rule above (the reviews of task 37).
+    Criterion("an optional import of what no file is", OPTIONAL.format("import gone"), 2, NOWHERE.format("gone"),
+              mended=OPTIONAL.format("import app.core")),
+    Criterion("a name its module does not hold", "from app.core import gone\n", 1,
+              "`app.core` is `app/core.py`, which binds no `gone` that can be read"),
+    Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package",
+              mended="from ..core import X\n"),
+    # What runs decides: said, never skipped.
+    Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS),
+    Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS),
+    # A file with no facts; the ones Python rejects are below.
+    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` has no facts: a syntax error"),
+    Criterion("a file in another encoding", "# -*- coding: latin-1 -*-\nX = '\xe9'\n".encode("latin-1"), 1,
+              "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"),
+]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def library() -> None:
+    assert eess_binding.available, eess_binding.why
+
+
+@pytest.fixture
+def at(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[Mapping[str, str | bytes]], Project]:
+    """Writes a project of the files given, in a folder of its own, and stands in it."""
+    made = 0
+
+    def write(texts: Mapping[str, str | bytes]) -> Project:
+        nonlocal made
+        made += 1
+        folder = tmp_path / f"p{made}"
+        for name, text in texts.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+        monkeypatch.chdir(folder)
+        return project()
+
+    return write
+
+
+Write = Callable[[Mapping[str, str | bytes]], Project]
+
+
+@pytest.mark.parametrize("criterion", CRITERIA, ids=lambda c: c.name)
+def test_a_criterion_is_red_on_its_fixture_and_green_with_its_fault_mended(at: Write, criterion: Criterion) -> None:
+    with pytest.raises(ArchRuleError) as failed:
+        criterion.rule(at({**APP, USER: criterion.written})).check()
+    found = [(os.path.relpath(f.file), f.line, f.message) for f in failed.value.violations]
+    assert [(file, line) for file, line, _ in found] == [(USER, criterion.line)] and criterion.says in found[0][2], found
+    mended = criterion.rule(at({**APP, USER: criterion.mended})).violations()
+    assert list(mended) == [] and mended.examined == 2
+
+
+def passes(bug: str) -> pytest.MarkDecorator:
+    """A file that passes today, though Python rejects it: its row turns red the day `bug` is mended, and is then a plain one."""
+    return pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason=bug)
+
+
+#: The nine files of spike 0417's Result 3, which CPython 3.12 to 3.15 reject, and the line of each finding.
+REJECTED = [
+    pytest.param("x = 1\n1syntax_error\n", 2, id="a name that starts with a digit"),
+    pytest.param("def f(:\n    pass\n", 1, id="a broken signature"),
+    pytest.param("x = = 1\n", 1, id="two equals signs"),
+    pytest.param("x = (1,\ny = 2\n", 2, id="a parenthesis never closed"),
+    pytest.param('print "hello"\n', 1, id="a print statement"),
+    pytest.param("def f():\n\tif x:\n        return 1\n", 3, id="a tab, then spaces", marks=passes("bug 0870")),
+    pytest.param("return 1\n", 1, id="return outside a function", marks=passes("bug 0694")),
+    pytest.param("class = 1\n", 1, id="a keyword as a name"),
+    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice", marks=passes("bug 0694")),
+]
+
+
+@pytest.mark.parametrize(("written", "line"), REJECTED)
+def test_a_file_python_rejects_has_no_facts_and_is_a_finding(at: Write, written: str, line: int) -> None:
+    with pytest.raises(SyntaxError):
+        compile(written, USER, "exec")
+    p = at({**APP, USER: written})
+    with pytest.raises(ArchRuleError) as failed:
+        not_infra(p).check()
+    (found,) = failed.value.violations
+    assert (os.path.relpath(found.file), found.line) == (USER, line) and "`app/domain/user.py` has no facts: a syntax error" in found.message
+
+
+#: A rule that names nothing: what it says, with the rule as it was meant as its twin.
+NAMES_NOTHING: list[tuple[str, Rule, str]] = [
+    ("a selector that matches nothing",
+     lambda p: modules(p).that().reside_in("app/domian/**").should().not_import(files("app/infra/**")),
+     "this rule examined zero units — reside_in('app/domian/**') matches no file"),
+    ("a target of files that names none",
+     lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(files("app/infrastucture/**")),
+     "this rule's target files('app/infrastucture/**') names no file"),
+    ("a target by name that names no module",
+     lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infrastucture")),
+     "this rule's target modules_named('app.infrastucture') names no module"),
+]
+
+
+@pytest.mark.parametrize(("rule", "says"), [row[1:] for row in NAMES_NOTHING], ids=[row[0] for row in NAMES_NOTHING])
+def test_a_rule_that_names_nothing_is_a_finding(at: Write, rule: Rule, says: str) -> None:
+    p = at({**APP, USER: MENDED})
+    with pytest.raises(ArchRuleError) as failed:
+        rule(p).check()
+    assert [says in f.message for f in failed.value.violations] == [True], failed.value
+    not_infra(p).check()
+
+
+def test_a_path_where_a_module_name_is_meant_is_refused_with_the_form_to_write(at: Write) -> None:
+    with pytest.raises(Refused, match=r"takes module names \(`app.db`\), each with every module under it; 'app/infra' is none"):
+        modules(at({**APP, USER: MENDED})).should().not_import(modules_named("app/infra")).check()
+
+
+def test_a_module_under_no_declared_root_is_a_finding_and_an_installed_copy_does_not_hide_it(
+    at: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `src` is no root: nothing in the project says it is one, so `app` is not found, whatever the file beside it.
+    layout = {"src/app/__init__.py": "", "src/app/a.py": "import app.b\n", "src/app/b.py": ""}
+
+    def rule(p: Project) -> ModulesRule:
+        return modules(p).that().reside_in("src/app/a.py").should().not_import(files("src/app/b.py"))
+
+    with pytest.raises(ArchRuleError) as undeclared:
+        rule(at(layout)).check()
+    assert [f.line for f in undeclared.value.violations] == [1] and "give the root that holds it" in str(undeclared.value)
+    # An editable install puts it on the interpreter's path: the module is the project's file still, and never "installed".
+    installed = at(layout)
+    environment = installed.environment(rule(installed).plan())
+    held = {**environment, "sys_path": [*environment["sys_path"], os.path.join(os.getcwd(), "src")]}
+    monkeypatch.setattr(installed, "environment", lambda plan: held)
+    with pytest.raises(ArchRuleError, match=r"imports `app.b` \(`src/app/b.py`\), which the rule forbids"):
+        rule(installed).check()
+    modules(installed).that().reside_in("src/app/a.py").should().not_import(third_party()).check()
+
+
+def test_a_project_with_no_python_is_red_whatever_the_rule_declares(at: Write) -> None:
+    rule = modules(at({"readme.md": "no Python"})).should().expect_empty().excluding("modules")
+    for judge in (rule.check, rule.warn):
+        with pytest.raises(ArchRuleError, match="loaded zero units"):
+            judge()
+    with pytest.warns(ArchWarning, match="Unused exclusion"):
+        found = rule.violations()
+    assert found.examined == 0 and len(found) == 1
+
+
+def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
+    for written in ("def f(:\n", "import app.gone\n", "import importlib\nimportlib.import_module(NAME)\n"):
+        rule = not_infra(at({**APP, USER: written})).excluding("app.domain.user", USER, os.path.abspath(USER))
+        for judge in (rule.check, rule.warn):
+            with pytest.raises(ArchRuleError, match="cannot be suppressed"):
+                judge()
+
+
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="a file no one may read, as a user other than root")
+def test_a_file_that_cannot_be_read_is_a_finding(at: Write) -> None:
+    p = at({**APP, USER: MENDED})
+    os.chmod(USER, 0)
+    with pytest.raises(ArchRuleError, match="`app/domain/user.py` has no facts: it cannot be read"):
+        not_infra(p).check()
+
+
+def test_what_the_walk_leaves_out_is_said_beside_the_verdict(at: Write) -> None:
+    # A venv in the project holds other people's code: not judged, and named, never silently absent.
+    found = modules(at({**APP, USER: MENDED, ".venv/pyvenv.cfg": "", ".venv/lib/x.py": "import app.infra.db\n"})).should().not_import(
+        files("app/infra/**")).violations()
+    assert list(found) == [] and [(e["path"], e["files"]) for e in found.left_out] == [(".venv", 1)], found.left_out
+
+
+def test_judging_a_project_runs_none_of_it(at: Write) -> None:
+    # Each file writes where it runs. One has the name of a module of the standard library that the rule asks about, which
+    # eess-py does import, and two are pytest's.
+    ran = "import pathlib\npathlib.Path(__file__).with_suffix('.ran').write_text('')\n"
+    p = at({**APP, USER: ran, "app/__init__.py": ran, "json.py": ran, "conftest.py": ran, "tests/conftest.py": ran, "tests/test_a.py": ran})
+    assert calls(p).should().not_call("json.dumps").violations().examined > 0
+    assert modules(p).should().not_import(files("app/infra/**")).violations().examined > 0
+    assert list(pathlib.Path().rglob("*.ran")) == []
+    # Run as the project is, from its folder, it does write.
+    subprocess.run([sys.executable, "-B", "-c", "import json"], check=True)
+    assert list(pathlib.Path().rglob("*.ran")) == [pathlib.Path("json.ran")]

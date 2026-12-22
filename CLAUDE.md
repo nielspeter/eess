@@ -131,6 +131,7 @@ eess/
 ├── family.rules.ts         # dogfood: sibling dialects re-export what they need (plan 0089)
 ├── spec.rules.ts           # dogfood: bind README/ADR-index specs to code
 ├── mermaid.rules.ts        # dogfood: diagram ↔ code correspondence
+├── arch_rules.py           # dogfood: eess-py judges its own package, a rule file in Python (CI's py-tests)
 ├── docs/architecture.mmd   # the kernel diagram (cross-validated)
 ├── tsconfig.json
 └── package.json
