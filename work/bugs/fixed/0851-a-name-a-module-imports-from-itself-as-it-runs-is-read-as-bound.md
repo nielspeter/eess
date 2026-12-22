@@ -81,7 +81,7 @@ gone red by not compiling: it names the new one.
 ## Not in this fix
 
 - `from .m import *` of the module itself, where its `__all__` lists a name it has not bound yet: a `*` of a plain module names the module
-  alone, a limit plan 0686 states.
+  alone, a limit [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) states.
 - A name bound only by a function or a class that says it is `global` is read as bound, whether or not that runs, or takes it away again:
   [bug 0852](../0852-a-name-set-only-through-global-is-read-as-bound.md).
 
