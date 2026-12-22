@@ -1270,6 +1270,7 @@ fn call(
                         line: u["line"].as_u64().ok_or("no line")? as u32,
                         element: u["element"].as_str().ok_or("no element")?.into(),
                         message: u["message"].as_str().ok_or("no message")?.into(),
+                        advice: None,
                     })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
@@ -1285,7 +1286,7 @@ fn call(
                 };
             }
             let context = arg(input, 1);
-            let rule = eess_kernel::undecided::RuleOf {
+            let rule = eess_kernel::undecided::RuleOf { words: &eess_kernel::words::TYPESCRIPT,
                 rule: context["rule"].as_str().ok_or("a context with no rule")?,
                 rule_id: context["ruleId"].as_str(),
                 because: context["because"].as_str(),
@@ -1760,6 +1761,7 @@ fn rule_context(ctx: &Value) -> Result<RuleContext, String> {
         .unwrap_or_default();
     let meta = &ctx["metadata"];
     Ok(RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: None,
         id: text(&meta["id"]),

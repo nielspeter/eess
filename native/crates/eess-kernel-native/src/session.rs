@@ -4,13 +4,21 @@
 use crate::source_roots::SourceText;
 use crate::violation::Collision;
 
-/// One finding a comment waived; written as the run state answers it, `{"ruleId", "file"}`.
+/// One finding a comment waived; written as the run state answers it, `{"ruleId", "file"}`, and
+/// `"comment"` where the waiver's comment opens with other than `//` (plan 0686, task 43).
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Suppression {
     pub rule_id: String,
     /// The waived finding's `file`, or for one the host holds, [`kept_file_name`] of its number.
     pub file: String,
+    /// What opens the comment that waived it (`#` in Python): what the run's notice names.
+    #[serde(skip_serializing_if = "is_slashes")]
+    pub comment: &'static str,
+}
+
+fn is_slashes(comment: &&'static str) -> bool {
+    *comment == crate::exclusion_comments::SLASHES
 }
 
 /// What the run's comment suppression of a `file` the host holds names as its file (finding 5887):
@@ -70,6 +78,9 @@ pub struct Session {
     /// What writing a report's member the host holds threw (finding 5759): the report is not
     /// written, and the host throws it after what was written before ([`Session::take_raised`]).
     raised: Option<crate::violation::Thrown>,
+    /// The words of the rule whose terminal this session is (plan 0686, task 43): what opens the
+    /// comments its waivers are written in, which each suppression it records names.
+    pub words: crate::words::Words,
     /// Whether each write is also kept in its stream's whole text (`stdout`, `stderr`): not where
     /// the session's writes are all that is read of it ([`Session::writes_only`]).
     streams: bool,
@@ -95,6 +106,7 @@ impl Session {
             source_text: SourceText::default(),
             carrying: false,
             raised: None,
+            words: crate::words::TYPESCRIPT,
             streams: true,
         }
     }
@@ -306,9 +318,21 @@ impl Session {
     // ---- comment-suppression.ts ----
 
     pub fn record_comment_suppression(&mut self, rule_id: &str, file: &str) {
+        let comment = self.words.comment();
+        self.record_comment_suppression_in(rule_id, file, comment);
+    }
+
+    /// [`Session::record_comment_suppression`] of a waiver in a comment opened by `comment`.
+    pub fn record_comment_suppression_in(
+        &mut self,
+        rule_id: &str,
+        file: &str,
+        comment: &'static str,
+    ) {
         self.suppressions.push(Suppression {
             rule_id: rule_id.to_string(),
             file: file.to_string(),
+            comment,
         });
     }
 
@@ -350,9 +374,17 @@ impl Session {
             return Ok(None);
         }
         let total = self.suppressions.len();
+        // Each kind of comment the waivers were written in, in the order first met.
+        let mut comments: Vec<&str> = Vec::new();
+        for s in &self.suppressions {
+            if !comments.contains(&s.comment) {
+                comments.push(s.comment);
+            }
+        }
         let mut lines = vec![format!(
-            "[eess] {total} {} suppressed by inline // eess-exclude comments. They are exemptions, not passes:",
-            if total == 1 { "finding" } else { "findings" }
+            "[eess] {total} {} suppressed by inline {} eess-exclude comments. They are exemptions, not passes:",
+            if total == 1 { "finding" } else { "findings" },
+            comments.join(" and ")
         )];
         let mut by_identity: Vec<(String, usize)> = Vec::new();
         for s in &self.suppressions {
@@ -648,6 +680,37 @@ mod tests {
                 "{case}"
             );
         }
+    }
+
+    /// The notice names what opens the comments that waived, each kind once: `//` alone reads as it did before a dialect
+    /// lent comments of another (plan 0686, task 43).
+    #[test]
+    fn the_suppression_notice_names_the_comments_that_waived() {
+        let said = |comments: &[&'static str]| {
+            let mut session = Session::new("/r");
+            for comment in comments {
+                session.record_comment_suppression_in("r", "a", comment);
+            }
+            let notice = session.comment_suppression_notice().unwrap();
+            notice.lines().next().unwrap_or_default().to_owned()
+        };
+        assert_eq!(
+            said(&["//"]),
+            "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:"
+        );
+        assert!(
+            said(&["#", "#"]).contains("2 findings suppressed by inline # eess-exclude comments")
+        );
+        assert!(said(&["#", "//", "#"]).contains("inline # and // eess-exclude comments"));
+        // What a terminal records is written as its rule's files write a comment, and `//` is not said.
+        let mut session = Session::new("/r");
+        session.record_comment_suppression("r", "a.ts");
+        session.words = crate::words::TYPESCRIPT.commenting("#");
+        session.record_comment_suppression("r", "a.py");
+        assert_eq!(
+            serde_json::to_value(session.comment_suppressions()).unwrap(),
+            serde_json::json!([{ "ruleId": "r", "file": "a.ts" }, { "ruleId": "r", "file": "a.py", "comment": "#" }])
+        );
     }
 
     /// `untestedRules` and `edgeCoverageNotice` after each list of `recordEdgeCoverage` calls eess

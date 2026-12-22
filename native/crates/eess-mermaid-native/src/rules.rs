@@ -466,6 +466,7 @@ impl Rule {
     fn terminal(&self) -> TerminalRule {
         let meta = self.metadata.as_ref();
         TerminalRule {
+            words: eess_kernel::words::TYPESCRIPT,
             description: self.description(),
             id: self.id().cloned(),
             reason: self.reason.clone(),

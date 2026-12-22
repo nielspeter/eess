@@ -347,6 +347,7 @@ fn apply_filters_with(
     let text = |v: &Value| v.as_str().map(str::to_string);
     let meta = &ctx["metadata"];
     let context = RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: None,
         id: text(&meta["id"]),
