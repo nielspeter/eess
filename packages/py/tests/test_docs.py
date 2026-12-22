@@ -70,7 +70,9 @@ def report(folder: pathlib.Path) -> str:
     for name, text in {"tools/eess/arch_rules.py": file, "app/api.py": "import sqlite3\n", "app/db.py": "import sqlite3\n"}.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
-    ran = subprocess.run([sys.executable, "-m", "eess_py", "check", "tools/eess/arch_rules.py"], cwd=folder, capture_output=True, text=True)
+    # The format of a terminal, said: on GitHub's runners the report is annotations where no format is given.
+    check = [sys.executable, "-m", "eess_py", "check", "tools/eess/arch_rules.py", "--format", "terminal"]
+    ran = subprocess.run(check, cwd=folder, capture_output=True, text=True)
     said, _, summary = ran.stderr.partition("\n✗ eess")
     assert said.startswith("Architecture Violation [1 of 1]\n") and summary, ran.stderr
     return said.strip("\n") + "\n"
