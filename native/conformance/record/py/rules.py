@@ -1022,7 +1022,11 @@ class Project:
         path = package["path"]
         if path not in self.path_uses:
             source = beside(pathlib.Path(path), self.environment["extension_suffixes"]) or path
-            self.path_uses[path] = own_path.Reading(str(source), self.facts_by_file.get(os.path.realpath(source)))
+            real = os.path.realpath(source)
+            facts = self.facts_by_file.get(real)
+            # A file of the project with no facts is one the interpreter asked refuses, or eess-py declines.
+            unread = facts is None and real in self.kept
+            self.path_uses[path] = own_path.Reading(None if unread else str(source), facts)
         read = self.path_uses[path]
         if read.use == own_path.REPLACES or self.is_installed(path):
             return read.use

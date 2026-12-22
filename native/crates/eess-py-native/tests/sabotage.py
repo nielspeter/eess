@@ -1087,8 +1087,12 @@ ROWS = [
     ("text: a form feed no blank", TEXT, "b' ' | b'\\t' | b'\\x0c'", "b' ' | b'\\t'"),
     ("text: no cookie after an equals sign", TEXT, '.or_else(|| after.strip_prefix(b"="))?', '?'),
     ("text: a cookie's blanks part of its name", TEXT, "let name = after.get(blanks.count()..)?;", "let name = after.get(blanks.count().min(0)..)?;"),
-    ("text: a cookie with no name", TEXT, "            .filter(|name| !name.is_empty())\n    })", "    })"),
+    ("text: a cookie with no name", TEXT, "utf_8(name.get(..length.count())?).filter(|name| !name.is_empty())", "utf_8(name.get(..length.count())?)"),
     ("text: a cookie in code", TEXT, '    comment.strip_prefix(b"#")?;\n', ""),
+    ("text: a package's list read past its cookie", DISK, "let text = crate::text(&bytes, version).ok()?;", "let text = std::str::from_utf8(&bytes).ok()?;"),
+    ("text: a package's list read as 3.12 reads it", DISK, "let text = crate::text(&bytes, version).ok()?;", "let text = crate::text(&bytes, PyVersion::Py312).ok()?;"),
+    ("text: a package in another codec read as what it is in UTF-8", RESOLVE, "let source = self.reading.text(at, self.version);", "let source = self.reading.bytes(at).map(|source| String::from_utf8_lossy(&source).into_owned());"),
+    ("escapes: `\\\\u` in a raw format spec read by 3.12", ESCAPES, 'b"NxuU"', 'b"Nx"'),
     ("text: `utf-88` read as UTF-8", TEXT, "rest.is_empty() || rest.starts_with('-')", "true"),
     ("text: what follows UTF-8's name after a dash not read off", TEXT, "rest.is_empty() || rest.starts_with('-')", "rest.is_empty()"),
     ("text: Latin-1 named as it is written", TEXT, '["latin-1", "iso-8859-1", "iso-latin-1"].into_iter().any(is)', "false"),
@@ -1150,7 +1154,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 955
+FLOOR = 959
 
 
 def self_check() -> list[str]:

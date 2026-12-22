@@ -68,7 +68,7 @@ impl Resolver {
             return PathUse::Reads;
         }
         let at = self.source_beside(&path).unwrap_or(path);
-        let Some(source) = self.reading.text(&at) else {
+        let Some(source) = self.reading.text(&at, self.version) else {
             return PathUse::Adds;
         };
         let Ok(parsed) = crate::module(&source, self.version) else {

@@ -842,7 +842,7 @@ pub(crate) fn binds_on_every_way(
     version: PyVersion,
     asked: &Asked,
 ) -> bool {
-    let source = reading.text(path).unwrap_or_default();
+    let source = reading.text(path, version).unwrap_or_default();
     let index = LineIndex::from_source_text(&source);
     crate::module(&source, version).is_ok_and(|parsed| {
         let body = &parsed.syntax().body;
@@ -865,7 +865,7 @@ fn of_its_body(
     version: PyVersion,
     judge: impl FnOnce(&[Stmt]) -> bool,
 ) -> bool {
-    let source = reading.text(path).unwrap_or_default();
+    let source = reading.text(path, version).unwrap_or_default();
     crate::module(&source, version).is_ok_and(|parsed| judge(&parsed.syntax().body))
 }
 

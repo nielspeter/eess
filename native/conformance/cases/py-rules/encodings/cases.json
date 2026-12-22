@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "87f71ec85e41490cbe311584922565663a176a3795fc43c907dadd36158e3a57",
-  "fixture": "7ffd0e133cbc5e1b0136d202c7b0a272657440c354730a7cfb4f7494eead13d8"
+  "rules.json": "b7bf287bed9b03f0bf3452dec51e506eedd041e5d901f1a983aa499a15de9b5e",
+  "fixture": "f26b83f1b0033b5d5924a5bfaaee61903c4b157f2aa6eca14616bb813b0e7876"
  },
  "rules": [
   "a file with a byte-order mark",
@@ -21,7 +21,10 @@
   "an ASCII cookie over a body that is not ASCII",
   "a cookie that contradicts the byte-order mark",
   "bytes that are not UTF-8",
-  "a file with a NUL byte"
+  "a file with a NUL byte",
+  "an import of a package whose list is in a file of another codec",
+  "an import of a package that is in another codec",
+  "an import of a package whose list is in UTF-8, by a name that 3.15 gave it"
  ],
  "answers": {
   "3.12": {
@@ -791,6 +794,72 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import of a package whose list is in a file of another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_starred.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_starred.py",
+       "element": "imports_starred",
+       "line": 1,
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package that is in another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_named.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_named.py",
+       "element": "imports_named",
+       "line": 1,
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in UTF-8, by a name that 3.15 gave it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_newer.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_newer.py",
+       "element": "imports_newer",
+       "line": 1,
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1544,6 +1613,72 @@
        "element": "nul.py",
        "line": 1,
        "message": "`nul.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in a file of another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_starred.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_starred.py",
+       "element": "imports_starred",
+       "line": 1,
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package that is in another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_named.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_named.py",
+       "element": "imports_named",
+       "line": 1,
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in UTF-8, by a name that 3.15 gave it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_newer.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_newer.py",
+       "element": "imports_newer",
+       "line": 1,
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2323,6 +2458,72 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import of a package whose list is in a file of another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_starred.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_starred.py",
+       "element": "imports_starred",
+       "line": 1,
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package that is in another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_named.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_named.py",
+       "element": "imports_named",
+       "line": 1,
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in UTF-8, by a name that 3.15 gave it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_newer.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_newer.py",
+       "element": "imports_newer",
+       "line": 1,
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -3094,6 +3295,72 @@
        "element": "nul.py",
        "line": 1,
        "message": "`nul.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in a file of another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_starred.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_starred.py",
+       "element": "imports_starred",
+       "line": 1,
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package that is in another codec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_named.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_named.py",
+       "element": "imports_named",
+       "line": 1,
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of a package whose list is in UTF-8, by a name that 3.15 gave it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'imports_newer.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "packages/imports_newer.py",
+       "element": "imports_newer",
+       "line": 1,
+       "message": "what `import newer.gone` imports is not known: no root and no folder of the environment's path holds `newer.gone`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

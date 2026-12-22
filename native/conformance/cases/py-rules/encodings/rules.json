@@ -287,6 +287,219 @@
      }
     ]
    }
+  },
+  {
+   "name": "an import of a package whose list is in a file of another codec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "packages"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "imports_starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "packages"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the list is not read, so it may hold `__path__`",
+    "because": [
+     {
+      "file": "packages/imports_starred.py",
+      "line": 1,
+      "says": [
+       "what `import starred.gone` imports is not known",
+       "the package `starred` sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import of a package that is in another codec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "packages"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "imports_named.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "packages"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package is not read, so it may set its path",
+    "because": [
+     {
+      "file": "packages/imports_named.py",
+      "line": 1,
+      "says": [
+       "what `import named.gone` imports is not known",
+       "the package `named` sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import of a package whose list is in UTF-8, by a name that 3.15 gave it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "packages"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "imports_newer.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "packages"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "3.15 reads the list, which holds no `__path__`; the others do not know",
+    "because": [
+     {
+      "file": "packages/imports_newer.py",
+      "line": 1,
+      "says": [
+       "what `import newer.gone` imports is not known",
+       "holds `newer.gone`"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
