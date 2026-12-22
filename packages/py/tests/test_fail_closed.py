@@ -89,8 +89,10 @@ CRITERIA = [
     Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS),
     Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS),
     # A file with no facts; the ones Python rejects are below.
-    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` has no facts: a syntax error"),
+    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` has no facts: a syntax error (source code string cannot contain null bytes)"),
     Criterion("a file in another encoding", "# -*- coding: latin-1 -*-\nX = '\xe9'\n".encode("latin-1"), 1,
+              "its cookie names `latin-1`, a codec other than UTF-8 (convert it, or leave it out of the project's files)"),
+    Criterion("a file that is not UTF-8 and does not say so", "X = '\xe9'\n".encode("latin-1"), 1,
               "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"),
 ]
 

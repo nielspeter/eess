@@ -3,9 +3,9 @@
   "facts": 1509235,
   "files": 10405,
   "kinds": {
-   "CPython refuses, eess-py reads": 295,
-   "both refuse": 356,
-   "not UTF-8 (task 8)": 1,
+   "CPython refuses, eess-py reads": 292,
+   "both refuse": 358,
+   "declined for its encoding": 2,
    "same": 9753
   },
   "not compared": {
@@ -17,9 +17,9 @@
   "facts": 1514706,
   "files": 10405,
   "kinds": {
-   "CPython refuses, eess-py reads": 209,
-   "both refuse": 356,
-   "not UTF-8 (task 8)": 1,
+   "CPython refuses, eess-py reads": 207,
+   "both refuse": 357,
+   "declined for its encoding": 2,
    "same": 9839
   },
   "not compared": {
@@ -165,11 +165,11 @@
     "pydantic": []
    },
    "kinds": {
+    "declined for its encoding": 1,
     "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
     "executing oracle: a parent raises Exception": 4,
     "executing oracle: a parent raises ImportError": 15,
-    "executing oracle: a parent raises ModuleNotFoundError": 71,
-    "not UTF-8 (task 8)": 1
+    "executing oracle: a parent raises ModuleNotFoundError": 71
    }
   },
   "3.15": {
@@ -225,11 +225,11 @@
    "kinds": {
     "bare venv: executing oracle: a parent raises ImportError": 2429,
     "bare venv: executing oracle: a parent raises ModuleNotFoundError": 5886,
+    "declined for its encoding": 1,
     "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
     "executing oracle: a parent raises Exception": 4,
     "executing oracle: a parent raises ImportError": 13,
-    "executing oracle: os.path, which os puts in sys.modules": 17,
-    "not UTF-8 (task 8)": 1
+    "executing oracle: os.path, which os puts in sys.modules": 17
    }
   }
  },

@@ -738,11 +738,43 @@ Every expected answer is recorded from Python (The proof). By kind:
         [bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md), open.
   - [x] Task 5: the three forms of lab finding 4127 refused after the parse, as CPython words and
         places them, the forms cases recorded on CPython 3.12, 3.13 and 3.14.
-  - [ ] Tasks 6 to 8: `\N{…}` names, the grammar of each version, encodings.
-  - [ ] Task 9, partly built ahead: `record/py/parse.py` records the nesting, forms and chains
-        sets; the corpus of Ruff's parser resources is not recorded yet.
-  - [ ] Task 10, partly built ahead: the runner is `tests/parse_cases.rs`, with the known-differences ratchet and a check that a set's
-        inputs and cases match one to one; it replays the corpus once task 9 records it.
+  - [x] Task 6: a string's `\N{…}` is read as the version's own Unicode reads it (3.12 has 15.0, 3.13 15.1, 3.14
+        16.0, 3.15 17.0). `record/py/tables.py` asks each interpreter to compile each of the 160,282 names there are and
+        writes `src/tables.rs`, the 99 ranges of code points and the 8 aliases newer than 3.12, with the version that
+        added each; the crate's test asks every name again and holds count and hash against the interpreters'
+        (`cases/py-names`). Three forms the names alone do not show, each measured: 3.12 reads a made name (CJK, Hangul)
+        in capitals only and takes a code point's leading zero, 3.13 the other way round; Tangut ideographs are read from
+        3.13 (patch 5, Ruff read none); 3.12 decodes the format spec of a raw f-string. **Every escape a string may not hold** is now said in
+        CPython's words and place (`src/escapes.rs`), Ruff's own errors of escapes with it, as one string can hold both:
+        `py-parse/escapes`, 51 inputs, 204 comparisons, 2 known (a t-string on 3.12 and 3.13, task 7's), and 20,000 made
+        strings compared with the four interpreters without a verdict that differs (scratch; a broken f-string's words
+        differ in some 60 of a version's).
+  - [ ] Task 7: the grammar of each version, and what CPython refuses after the parse. Its design is
+        [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md), accepted 2026-12-22 and built in three parts, (a), (b) and (c): Ruff's own two answers, the target
+        version's errors and its semantic checker, both in the vendored crate and unused, take the sources of the corpus that CPython
+        refuses and eess-py reads from 107, 97, 95 and 85 to 5, 3, 3 and 3, and refuse no file of the wide comparison that Python
+        runs. (a) is the version's grammar with [bug 0870](../bugs/0870-eess-py-judges-a-file-whose-tabs-and-spaces-python-refuses.md), and CPython's own tests as a recorded set; (b) is what is
+        refused after the parse, on eess-py's own scopes; (c) is the list of what Ruff lacks.
+  - [x] Task 8: a source's bytes become text in one place, `src/text.rs`, for the facts, the rules and the kept project
+        alike, in CPython's order: a NUL byte (its syntax error), a byte-order mark, the cookie as CPython's tokenizer finds it, the
+        bytes. UTF-8 is read, and ASCII under an ASCII cookie, by every alias of the two that the version's `encodings` has (recorded:
+        `utf8_sig` and `csutf8` are 3.15's); a cookie of any other codec declines the file with the codec as it is written, and bytes that are not
+        UTF-8 decline it as that; an ASCII cookie over other bytes, and a mark that a cookie contradicts, are CPython's syntax
+        errors, in its words. `py-parse/encodings`, 81 inputs, 324 comparisons, none known; the recorder writes the codec
+        beside CPython's answer, and the runner applies decision 3 to it, so the record stays CPython's. The four known
+        differences of the rule set `encodings` and of the facts' byte-order mark are gone, and five more rules are recorded (an
+        alias, a mark and a cookie at odds, bytes that are not UTF-8, a NUL byte). A decline says what to do about it in the answer to `facts` too.
+        On the 10,405 files of the wide comparison no file differs but for task 7's (292 on 3.12, 207 on 3.15), and two are declined, both rightly.
+  - [x] Task 9: the recorder and the corpus. `record/py/ruff_inputs.py` copies the 565 sources Ruff's parser is tested on, valid and
+        not, from Ruff's own commit, the one the vendored crates name, into `py-parse/ruff`, with Ruff's licence. `record/py/parse.py`
+        says of a source that parses whether it compiles too (`compiled`), as [bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)'s errors come after the
+        parse; the five sets of before are recorded again and only their `oracle` line changed. Recorded twice on the four
+        interpreters, the same bytes. The facts of these sources are the wide comparison's, which reads them all (its `ruff`), not a second committed set.
+  - [x] Task 10: the runner replays the corpus, 2,260 comparisons, by the verdict and the line; the sets eess-py's own refusals are
+        recorded in stay compared by words and column. 1,796 agree and 464 are known, each citing its owner: 72 the grammar of a
+        version (task 7), 306 [bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md), 6 [bug 0692](../bugs/0692-eess-py-accepts-an-unknown-future-feature-cpython-3-14-refuses.md) and 80 the line of [bug 0860](../bugs/0860-eess-py-names-a-syntax-error-in-its-parsers-words-and-line.md); none is a source that CPython runs and eess-py refuses. An
+        entry that hides nothing any more fails the runner, so the list only shrinks. **Left:** a chosen difference pinned in `decided.json`
+        waits for [bug 0691](../bugs/0691-a-decided-answer-cannot-cite-this-repositorys-records.md), as the row says.
   - Built ahead of section F: task 63's `native-test (py)` group (no `py` path filter yet) and
     task 70's baselines for the new crate.
 - [ ] B. The facts (tasks 11 to 21).
