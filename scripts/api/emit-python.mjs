@@ -1,23 +1,26 @@
 #!/usr/bin/env node
 /**
  * The Python emitter of ADR-027 clause 2 (plan 0686, task 81): a dialect's Python builder, written
- * from its description, `native/api/<dialect>.json`. Its first output is eess-py's
- * (`packages/py/src/eess_py/_builder.py`), whose description is its source; no builder method is
- * written by hand. The emitter owns Python's spelling: `snake_case`, a trailing `_` on a keyword
- * (`and_`), keyword-only options, typed for mypy `--strict`; the plan keeps the description's names.
- * What it stands on is the runtime, written by hand once (`eess_py._runtime`).
+ * from its description, `native/api/<dialect>.json` (`eess-api/1`, `native/api/eess-api-1.schema.json`).
+ * Its first output is eess-py's (`packages/py/src/eess_py/_builder.py`), whose description is its
+ * source; no builder method is written by hand. The emitter owns Python's spelling (`snake`):
+ * `snake_case`, a trailing `_` on a keyword (`and_`), keyword-only options, typed for mypy `--strict`;
+ * the plan keeps the description's names. What it stands on is the runtime, written by hand once
+ * (`eess_py._runtime`): a method the description marks `runtime` is there, listed and not written.
  *
- *   node scripts/api/emit-python.mjs [--check]
+ *   npm run generate:api        write each description, then each builder from it
+ *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
  *
- * `--check` writes nothing and exits 1 where the checked-in builder differs from what it writes
- * (task 76 makes it a gate).
+ * **What Python calls each step** is `spellings(api)`: the name in the plan → the name in Python, for
+ * every step, function and subject of a description.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const TARGETS = [
+/** What is generated: `[dialect, the file, its writer]`. */
+export const TARGETS = [
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
   ['eess-py', 'packages/py/src/eess_py/_steps.py', (api, from) => emitSteps(api, from)],
 ]
@@ -68,146 +71,152 @@ export function snake(name) {
   return KEYWORDS.has(s) || KEYWORDS.has(name) ? `${s}_` : s
 }
 
-const SIMPLE = {
+/** Every name of a description a plan spells, and how Python spells it: `resideIn` → `reside_in`. */
+export function spellings(api) {
+  const names = [
+    ...(api.subjects ?? []),
+    ...api.classes.flatMap((c) => c.methods.map((m) => m.name)),
+    ...api.functions.map((f) => f.name),
+  ]
+  return new Map(names.map((name) => [name, snake(name)]))
+}
+
+/** The vocabulary's words in Python. */
+const WORDS = {
   text: 'str',
   glob: 'str',
   folder: 'str',
   moduleName: 'str',
-  name: 'str',
   // Not `Sequence[str]`: a `str` is one, its letters the texts, so `ignore="*.py"` would type-check.
   globs: 'list[str] | tuple[str, ...]',
   folders: 'list[str] | tuple[str, ...]',
+  flag: 'bool',
 }
 
-/** A vocabulary type in Python. */
+/** A type of the description's vocabulary in Python. */
 function pyType(type) {
-  if (typeof type === 'object' && type !== null && Array.isArray(type.oneOf)) {
-    return `Literal[${type.oneOf.map((v) => JSON.stringify(v)).join(', ')}]`
-  }
-  if (typeof type === 'string' && SIMPLE[type]) return SIMPLE[type]
-  if (typeof type === 'string' && /^[A-Z]/.test(type)) return type
+  if (type.self) return 'Self'
+  if (type.class) return type.class.name
+  if (type.runtime) return type.runtime
+  if (type.oneOf) return `Literal[${type.oneOf.map((v) => JSON.stringify(v)).join(', ')}]`
+  if (type.names) return 'str'
+  if (type.made) return 'Made'
+  if (type.is && WORDS[type.is]) return WORDS[type.is]
   throw new Error(`emit-python: no Python type for ${JSON.stringify(type)}`)
 }
 
-/** An option of a step in steps.json's vocabulary, in Python. */
-function optionType(takes) {
-  if (takes === 'flag') return 'bool'
-  if (typeof takes === 'object' && Array.isArray(takes.oneOf)) return pyType(takes)
-  throw new Error(`emit-python: no Python type for the option ${JSON.stringify(takes)}`)
-}
-
-/** The description's names a docstring may quote, written as Python spells them (set by `emit`). */
-let NAMED = new Set()
+/** The description's names a docstring may quote, as Python spells them (set by `emit`). */
+let NAMED = new Map()
 
 const docstring = (doc, indent) => {
   if (!doc) return ''
   const spelt = doc.replace(/`([A-Za-z]+)`/g, (whole, name) =>
-    NAMED.has(name) ? `\`${snake(name)}\`` : whole,
+    NAMED.has(name) ? `\`${NAMED.get(name)}\`` : whole,
   )
   const lines = spelt.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"').split('\n')
   return `${indent}"""${lines.join(`\n${indent}`)}"""\n`
 }
 
-/** A method's parameters, its plan arguments, and its signature, from steps.json's `args` or the vocabulary's `params`. */
-function shapeOf(method, subject) {
-  const sig = ['self']
-  let call = ''
-  const args = method.args
-  if (args !== undefined) {
-    if (args === 'none') return { sig, call }
-    if (args === 'glob') return { sig: [...sig, 'glob: str', '/'], call: ', glob' }
-    // At least one, as the engine reads both (`plan.rs`): with none, the call is a type error.
-    if (args.names)
-      return { sig: [...sig, 'name: str', '/', '*names: str'], call: ', name, *names' }
-    if (args.madeValues)
-      return { sig: [...sig, 'target: Made', '/', '*targets: Made'], call: ', target, *targets' }
-    if (args.options) {
-      const mine = args.options.filter((o) => !o.subjects || o.subjects.includes(subject))
-      if (mine.length === 0) return { sig, call }
-      const params = mine.map((o) => `${snake(o.name)}: ${optionType(o.takes)} | None = None`)
-      const dict = mine.map((o) => `${JSON.stringify(o.name)}: ${snake(o.name)}`).join(', ')
-      return { sig: [...sig, '*', ...params], call: `, *_given({${dict}})` }
-    }
-    throw new Error(`emit-python: no shape for the arguments ${JSON.stringify(args)}`)
-  }
-  const params = method.params ?? []
-  if (method.options) {
-    // One object, which the engine wants given: at least one of its keywords, so an overload for each, which requires it.
-    const optional = (p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`
-    const overloads = params.map((one) => [
-      ...sig,
-      '*',
-      ...params.map((p) => (p === one ? `${snake(p.name)}: ${pyType(p.type)}` : optional(p))),
-    ])
-    const dict = params.map((p) => `${JSON.stringify(p.name)}: ${snake(p.name)}`).join(', ')
-    return {
-      sig: [...sig, '*', ...params.map(optional)],
-      call: `, _some(${JSON.stringify(snake(method.name))}, {${dict}})`,
-      overloads,
-    }
-  }
+/** A keyword-only parameter, absent where it is not given. */
+const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`
+
+/**
+ * A callable's signature, and what it writes into the plan: `sig`, its parameters, and `args`, the
+ * plan's arguments. An `options` parameter is its fields, each a keyword, given as one object; one that
+ * is not optional takes at least one of them, so it has an overload for each field, which requires it.
+ */
+function shapeOf({ name, params }, subject) {
+  const sig = []
+  const args = []
+  let overloads = []
   for (const p of params) {
-    if (p.rest) {
-      if (sig.length > 1) sig.push('/')
+    const fields = p.type.options
+    if (fields) {
+      if (!Array.isArray(fields) || p.by !== 'keyword')
+        throw new Error(`emit-python: no shape for the options ${JSON.stringify(p)}`)
+      const mine = fields.filter((o) => !o.subjects || o.subjects.includes(subject))
+      if (mine.length === 0) continue
+      const given = mine.map((o) => `${JSON.stringify(o.name)}: ${snake(o.name)}`).join(', ')
+      if (p.optional) args.push(`*_given({${given}})`)
+      else {
+        args.push(`_some(${JSON.stringify(snake(name))}, {${given}})`)
+        const required = (o) => `${snake(o.name)}: ${pyType(o.type)}`
+        overloads = mine.map((one) => [
+          ...sig,
+          '*',
+          ...mine.map((o) => (o === one ? required(o) : keyword(o))),
+        ])
+      }
+      sig.push('*', ...mine.map(keyword))
+    } else if (p.rest) {
       sig.push(`*${snake(p.name)}: ${pyType(p.type)}`)
-      call += `, *${snake(p.name)}`
+      args.push(`*${snake(p.name)}`)
+    } else if (p.optional || p.by === 'keyword') {
+      throw new Error(`emit-python: no shape for the parameter ${JSON.stringify(p)}`)
     } else {
-      sig.push(`${snake(p.name)}: ${pyType(p.type)}`)
-      call += `, ${snake(p.name)}`
+      sig.push(`${snake(p.name)}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
+      args.push(snake(p.name))
     }
   }
-  return { sig, call }
+  return { sig, args, overloads }
+}
+
+function emitMethod(c, m, names) {
+  const { sig, args, overloads } = shapeOf(m, c.subject)
+  const returns = pyType(m.returns)
+  if (!m.returns.self && !names.has(returns))
+    throw new Error(`emit-python: ${c.name}.${m.name} returns ${returns}, which no class is`)
+  const step = [JSON.stringify(m.name), ...args].join(', ')
+  const body = m.returns.self ? `self._step(${step})` : `self._to(${returns}, ${step})`
+  const def = (given) => `def ${snake(m.name)}(${['self', ...given].join(', ')}) -> ${returns}:`
+  const each = overloads.map((given) => `\n    @overload\n    ${def(given)} ...\n`)
+  return `${each.join('')}\n    ${def(sig)}\n${docstring(m.doc, '        ')}        return ${body}\n`
 }
 
 function emitClass(c, names) {
-  // A class of the description's, or the runtime's (`runtime`): the rules' terminals are the runtime's.
-  const base = c.extends?.length ? c.extends.join(', ') : (c.runtime ?? 'Chain')
-  let out = `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}`
-  for (const m of c.methods) {
-    const { sig, call, overloads = [] } = shapeOf(m, c.subject)
-    const returns = m.returns === 'Self' ? 'Self' : m.returns
-    if (m.returns !== 'Self' && !names.has(m.returns))
-      throw new Error(`emit-python: ${c.name}.${m.name} returns ${m.returns}, which no class is`)
-    const body =
-      m.returns === 'Self'
-        ? `return self._step(${JSON.stringify(m.name)}${call})`
-        : `return self._to(${m.returns}, ${JSON.stringify(m.name)}${call})`
-    for (const o of overloads)
-      out += `\n    @overload\n    def ${snake(m.name)}(${o.join(', ')}) -> ${returns}: ...\n`
-    out += `\n    def ${snake(m.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(m.doc, '        ')}        ${body}\n`
-  }
-  return out
+  // A class of the description's, or the runtime's (`runtime`), which has the methods marked so: the terminals.
+  const base = c.extends?.length ? c.extends.map((b) => b.name).join(', ') : (c.runtime ?? 'Chain')
+  const methods = c.methods.filter((m) => !m.runtime).map((m) => emitMethod(c, m, names))
+  return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 
-function emitEntry(e, subjects) {
-  if (e.returns === 'Project') {
-    const params = e.params.map((p, i) => {
-      const t = `${pyType(p.type)} | None = None`
-      return { text: `${snake(p.name)}: ${t}`, keyword: p.keyword, name: snake(p.name), i }
-    })
-    const positional = params.filter((p) => !p.keyword).map((p) => p.text)
-    const keyword = params.filter((p) => p.keyword).map((p) => p.text)
-    const sig = [...positional, ...(keyword.length ? ['*', ...keyword] : [])]
-    const call = params.map((p) => `${p.name}=${p.name}`).join(', ')
-    return `def ${snake(e.name)}(${sig.join(', ')}) -> Project:\n${docstring(e.doc, '    ')}    return Project(${call})\n`
-  }
-  if (subjects.has(e.name)) {
-    return `def ${snake(e.name)}(project: Project) -> ${e.returns}:\n${docstring(e.doc, '    ')}    return ${e.returns}._start(${JSON.stringify(e.name)}, project)\n`
-  }
-  throw new Error(`emit-python: no shape for the entry ${e.name}`)
+/** The runtime's hook, `project(…)`: its parameters are the hook's own, each given to it by name. */
+function emitHook(f) {
+  const of = (by) => f.params.filter((p) => (p.by === 'keyword') === by).map(keyword)
+  const keywords = of(true)
+  const sig = [...of(false), ...(keywords.length ? ['*', ...keywords] : [])]
+  const call = f.params.map((p) => `${snake(p.name)}=${snake(p.name)}`).join(', ')
+  const { runtime } = f.returns
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${runtime}:\n${docstring(f.doc, '    ')}    return ${runtime}(${call})\n`
 }
 
-function emitRecorded(r) {
-  const { sig, call } = shapeOf({ params: r.params }, undefined)
-  const params = sig.slice(1).join(', ')
-  return `def ${snake(r.name)}(${params}) -> Made:\n${docstring(r.doc, '    ')}    return Made(${JSON.stringify(r.name)}, (${call.slice(2)}${call.split(',').length === 2 ? ',' : ''}))\n`
+/** A function that starts a rule: the first step of its class, on the project. */
+function emitEntry(f) {
+  const { sig, args } = shapeOf(f)
+  const returns = pyType(f.returns)
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(${[JSON.stringify(f.name), ...args].join(', ')})\n`
+}
+
+/** A function whose call is a value of a plan, `{ name, args }`. */
+function emitMade(f) {
+  const { sig, args } = shapeOf(f)
+  const given = args.length === 1 ? `${args[0]},` : args.join(', ')
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> Made:\n${docstring(f.doc, '    ')}    return Made(${JSON.stringify(f.name)}, (${given}))\n`
+}
+
+function emitFunction(f) {
+  if (f.role === 'entry' && f.returns?.class) return emitEntry(f)
+  if (f.role === 'value' && f.returns?.runtime === 'Made') return emitMade(f)
+  if (f.role === 'value' && f.returns?.runtime) return emitHook(f)
+  throw new Error(`emit-python: no shape for the function ${f.name} (${f.role})`)
 }
 
 /** The steps whose arguments name what a module defines (`names: "definition"`): `eess_py._steps`. */
 export function emitSteps(api, from) {
   const names = new Set()
   for (const c of api.classes)
-    for (const m of c.methods) if (m.args?.names === 'definition') names.add(m.name)
+    for (const m of c.methods)
+      if (m.params.some((p) => p.type.names === 'definition')) names.add(m.name)
   return `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
 """What eess-py's description says of its steps that the runtime reads: the steps whose arguments name
 what a module defines, for which the environment reads what the standard library's modules hold
@@ -221,27 +230,20 @@ DEFINITION_STEPS: frozenset[str] = frozenset({${[...names]
 }
 
 export function emit(api, from) {
-  NAMED = new Set([
-    ...(api.subjects ?? []),
-    ...api.classes.flatMap((c) => c.methods.map((m) => m.name)),
-    ...api.entries.map((e) => e.name),
-    ...api.recorded.map((r) => r.name),
-  ])
+  NAMED = spellings(api)
   const names = new Set(api.classes.map((c) => c.name))
-  const subjects = new Set(api.subjects ?? [])
   // A class's bases first, then the classes each returns from its methods: Python reads the annotations late.
   const ordered = []
   const placed = new Set()
   const place = (c) => {
     if (placed.has(c.name)) return
-    for (const b of c.extends ?? []) place(api.classes.find((x) => x.name === b))
+    for (const b of c.extends ?? []) place(api.classes.find((x) => x.name === b.name))
     placed.add(c.name)
     ordered.push(c)
   }
   api.classes.forEach(place)
   const exported = [
-    ...api.entries.map((e) => snake(e.name)),
-    ...api.recorded.map((r) => snake(r.name)),
+    ...api.functions.map((f) => snake(f.name)),
     ...ordered.map((c) => c.name),
     'Made',
     'Project',
@@ -284,29 +286,25 @@ def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}
 
-${api.entries.map((e) => emitEntry(e, subjects)).join('\n\n')}
-
-${api.recorded.map((r) => emitRecorded(r)).join('\n\n')}
+${api.functions.map((f) => emitFunction(f)).join('\n\n')}
 `
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const check = process.argv.includes('--check')
-  let differs = 0
-  for (const [dialect, target, write] of TARGETS) {
-    const started = Date.now()
+/** What each generated file should hold: `[{ target, from, text }]`, from the checked-in descriptions. */
+export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8')) {
+  return TARGETS.map(([dialect, target, write]) => {
     const from = `native/api/${dialect}.json`
-    const api = JSON.parse(readFileSync(join(ROOT, from), 'utf8'))
-    const text = write(api, from)
+    return { target, from, text: write(JSON.parse(read(from)), from) }
+  })
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const started = Date.now()
+  for (const { target, from, text } of generated()) {
     const out = join(ROOT, target)
-    const before = existsSync(out) ? readFileSync(out, 'utf8') : ''
-    if (before !== text) {
-      differs++
-      if (!check) writeFileSync(out, text)
-    }
-    console.log(
-      `emit-python: ${target} from ${from}: ${api.classes.length} classes, ${api.classes.reduce((n, c) => n + c.methods.length, 0)} methods, ${api.entries.length + api.recorded.length} functions in ${Date.now() - started} ms${before !== text ? (check ? ' DIFFERS' : ' written') : ''}`,
-    )
+    const changed = !existsSync(out) || readFileSync(out, 'utf8') !== text
+    if (changed) writeFileSync(out, text)
+    console.log(`emit-python: ${target} from ${from}${changed ? ' written' : ''}`)
   }
-  if (check && differs) process.exit(1)
+  console.log(`emit-python: ${Date.now() - started} ms`)
 }
