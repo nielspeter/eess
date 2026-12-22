@@ -59,4 +59,5 @@ rule's function as the process exits, so the way out is the author's, and `judge
 
 ## Verification
 
+- [ ] If it is reopened: the reproduction on 3.12, 20 times, ends with 0 each time.
 - [x] The limit is said in `judge_with`'s documentation, with the Python it holds for and that `Predicates.run` is the same.
