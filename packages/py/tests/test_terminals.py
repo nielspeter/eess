@@ -85,7 +85,7 @@ def test_a_failing_check_reads_as_a_failed_pytest_test_with_the_report(app: path
     ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py"],
                          cwd=app, capture_output=True, text=True)
     assert ran.returncode == 1, ran.stdout + ran.stderr
-    assert "FAILED test_arch.py::test_no_stdlib - eess_py._refusals.ArchRuleError" in ran.stdout, ran.stdout
+    assert "FAILED test_arch.py::test_no_stdlib - eess.ArchRuleError" in ran.stdout, ran.stdout
     assert "app/a.py:1" in ran.stdout and "`import os` imports `os`, which the rule forbids" in ran.stdout, ran.stdout
 
 

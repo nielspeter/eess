@@ -11,13 +11,18 @@ import sys
 import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-PLANTED = "packages/py/src/eess_py/_cli.py"
+#: Each rule of the file: the folder it judges, and a module of it to plant an import in.
+JUDGED = {
+    "py/the-kernel-knows-no-dialect": ("packages/core/python/src/eess", "_written.py"),
+    "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_cli.py"),
+}
 
 
 @pytest.fixture
 def copy(tmp_path: pathlib.Path) -> pathlib.Path:
     shutil.copy(REPO / "arch_rules.py", tmp_path)
-    shutil.copytree(REPO / "packages/py", tmp_path / "packages/py", ignore=shutil.ignore_patterns("tests", "__pycache__", ".*_cache"))
+    for package in ("packages/core/python", "packages/py"):
+        shutil.copytree(REPO / package, tmp_path / package, ignore=shutil.ignore_patterns("tests", "__pycache__", ".*_cache"))
     return tmp_path
 
 
@@ -28,23 +33,26 @@ def eess(folder: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 def test_the_package_as_it_is_passes_and_each_of_its_modules_is_examined(copy: pathlib.Path) -> None:
     ran = eess(copy)
-    assert ran.returncode == 0 and "1 rule across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
-    judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(RULES[0].violations().examined)"],
+    assert ran.returncode == 0 and "2 rules across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
+    judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(*(rule.violations().examined for rule in RULES))"],
                             cwd=copy, capture_output=True, text=True, check=True)
-    assert int(judged.stdout) == len(list((REPO / "packages/py/src/eess_py").rglob("*.py"))) > 5
+    there = [len(list((REPO / folder).rglob("*.py"))) for folder, _ in JUDGED.values()]
+    assert [int(examined) for examined in judged.stdout.split()] == there and min(there) > 4
 
 
+@pytest.mark.parametrize("rule", JUDGED)
 @pytest.mark.parametrize(("planted", "says"), [
     # `requests` is installed nowhere here, so what it imports is not known, which nothing suppresses; `pytest` is.
     ("import requests", "what `import requests` imports is not known"),
     ("def later() -> None:\n    import requests", "what `import requests` imports is not known"),
     ("import pytest", "`import pytest` imports `pytest`, which is none of what the rule allows"),
 ])
-def test_a_planted_import_fails_it(copy: pathlib.Path, planted: str, says: str) -> None:
-    with (copy / PLANTED).open("a", encoding="utf-8") as module:
+def test_a_planted_import_fails_it(copy: pathlib.Path, rule: str, planted: str, says: str) -> None:
+    where = "/".join(JUDGED[rule])
+    with (copy / where).open("a", encoding="utf-8") as module:
         module.write(f"\n{planted}\n")
-    line = len((copy / PLANTED).read_text(encoding="utf-8").splitlines())
+    line = len((copy / where).read_text(encoding="utf-8").splitlines())
     ran = eess(copy)
     said = ran.stdout + ran.stderr
-    assert ran.returncode == 1 and "1 of 1 rule failing · 1 violation" in said, said
-    assert "Rule: py/stdlib-and-the-binding-only — " in said and says in said and f"{PLANTED}:{line} " in said, said
+    assert ran.returncode == 1 and "1 of 2 rules failing · 1 violation" in said, said
+    assert f"Rule: {rule} — " in said and says in said and f"{where}:{line} " in said, said

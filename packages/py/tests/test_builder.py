@@ -15,6 +15,7 @@ import jsonschema
 import pytest
 
 import eess_py
+from eess import internal
 from eess_py import (
     calls,
     comments,
@@ -101,7 +102,7 @@ def test_what_the_runtime_writes_by_hand_is_in_the_description() -> None:
     listed = {m["name"]: (m["role"], [p["name"] for p in m["params"]], m["returns"]) for m in rule["methods"] if m.get("runtime")}
     written = {
         name: ("terminal", [p for p in inspect.signature(f).parameters if p != "self"], returns_of(f))
-        for name, f in vars(Terminals).items()
+        for name, f in {**vars(internal.Terminals), **vars(Terminals)}.items()
         # What the runner and the pytest plugin ask of a rule, which no author calls.
         if inspect.isfunction(f) and not name.startswith("_") and name not in ("plan", "request")
     }
@@ -247,7 +248,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
         if not isinstance(chain, Terminals):
             # A chain with no condition has no terminal (plan 0686, task 56): its steps are still the plan's.
             no_terminal.append(name)
-        if canonical({"chain": _runtime._steps(chain._steps)}) != canonical(plan):
+        if canonical({"chain": _runtime.steps_of(chain._steps)}) != canonical(plan):
             differ.append(name)
             continue
         written += 1

@@ -16,6 +16,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
+from eess import internal
 from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, stdlib
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
@@ -51,7 +52,7 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     # `Any` would let every mistake after it through, and the wrong chains above are not one of each step and subject.
     offered = [f for f in vars(_builder).values() if getattr(f, "__module__", "") == _builder.__name__]
-    owners = [c for c in [*offered, Terminals] if inspect.isclass(c)]
+    owners = [c for c in [*offered, Terminals, internal.Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
     typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of]
@@ -96,7 +97,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
          Refused, "`ignoring` is \"deferred_imports\", not one of 'deferred-imports'"),
         (lambda: modules(p).should().not_import(stdlib()).check(format="xml"),  # type: ignore[arg-type]
          Refused, 'a `format` that is not .*: "xml"'),
-        (lambda: rules_of([modules(p)]),  # type: ignore[list-item]
+        (lambda: rules_of([modules(p)]),  # type: ignore[type-var]
          ArchConfigError, r"RULES\[0\] is not a rule \(got Modules\)"),
     ]
     for judge, raised, says in wrong:

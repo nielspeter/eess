@@ -146,6 +146,9 @@ What else to know:
   rules share one engine handle, whose read of the project is checked against the disk before each rule;
   `project.clear()` forgets it, and the roots and environment eess-py derived.
 
+- Its pin on `eess`, the kernel of eess for Python, whose runtime holds a rule, encodes it and judges it by its
+  terminals, for every dialect: eess-py's builder and `_runtime` stand on it.
+
 The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
 and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.
@@ -157,7 +160,7 @@ any script that syncs) and `uv run` keep eess installed:
 
 1. **Get the wheels.** A pull request into eess's `eess-py` branch builds them in CI: the workflow run's
    artifacts `native-linux-x64-gnu`, `native-linux-arm64-gnu` and `native-darwin-arm64` each hold the
-   platform's `eess_binding` wheel (`out/wheel/`) and `eess_py`'s (`out/py/`), built as a release builds
+   platform's `eess_binding` wheel (`out/wheel/`) and `eess`'s and `eess_py`'s (`out/py/`), built as a release builds
    them (glibc 2.28, macOS 11). `gh run download <run id> --repo nielspeter/eess -n native-darwin-arm64 -D eess-wheels` fetches
    one platform's (`-n` again for each other); the `-D` folder is needed, for `gh` refuses to unpack an artifact
    that holds two folders into the current one ("would result in path traversal"). The wheels are then under
@@ -169,7 +172,7 @@ any script that syncs) and `uv run` keep eess installed:
    python3 native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --preview --out dist/py
    ```
 
-   A wheel built so is for this machine's glibc only. Either way the build is a preview: both wheels'
+   A wheel built so is for this machine's glibc only. Either way the build is a preview: the wheels'
    versions end in `+<commit time>.g<commit>` (`eess_py-1.0.0+1797595091.g06dbded7-py3-none-any.whl`), so
    a newer build is a newer version, and `uv run eess --version` says which build runs.
 
@@ -191,7 +194,7 @@ Then, from the workspace's root: `uv sync --all-packages` (the rules need every 
 **Taking a newer build.** Put its wheels in the folder in place of the old ones, then
 
 ```sh
-uv lock --upgrade-package eess-py --upgrade-package eess-binding
+uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding
 uv sync --all-packages
 uv run eess --version   # eess-py 1.0.0+<the new build>, eess-binding 1.0.3+<the new build>
 ```
@@ -200,7 +203,7 @@ Without the first line every `uv sync` keeps the build the lock names, even with
 the folder, and a teammate's `uv sync --locked` then fails, naming the missing file. A wheel built
 without `--preview` has the same version as the one before it, and uv takes that version from its cache
 whatever the folder holds: after replacing such wheels, run
-`uv sync --all-packages --reinstall-package eess-py --reinstall-package eess-binding`.
+`uv sync --all-packages --reinstall-package eess-py --reinstall-package eess --reinstall-package eess-binding`.
 
 ## License
 

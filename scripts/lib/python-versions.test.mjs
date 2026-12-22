@@ -17,7 +17,7 @@ const manifest = [
   '',
 ].join('\n')
 
-test("every Python manifest says its npm package's version, and pins the binding's", () => {
+test("every Python manifest says its npm package's version, and pins each it stands on at its", () => {
   const versions = new Map(
     readdirSync(join(root, 'packages'))
       .map((d) => join(root, 'packages', d, 'package.json'))
@@ -25,7 +25,7 @@ test("every Python manifest says its npm package's version, and pins the binding
       .map((f) => JSON.parse(readFileSync(f, 'utf8')))
       .map((p) => [p.name, p.version]),
   )
-  assert.equal(PYTHON_MANIFESTS.length, 3)
+  assert.equal(PYTHON_MANIFESTS.length, 4)
   for (const m of PYTHON_MANIFESTS) {
     const pins = Object.fromEntries(
       Object.entries(m.pins).map(([py, npm]) => [py, versions.get(npm)]),
@@ -57,7 +57,7 @@ test("a pin is a dependency changesets knows, so a binding release moves eess-py
       )
     }
   }
-  assert.equal(pins, 1)
+  assert.equal(pins, 3)
 })
 
 test('a release writes the version and the pin, and nothing else', () => {

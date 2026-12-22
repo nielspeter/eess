@@ -29,8 +29,10 @@ from typing import Any
 
 import eess_binding
 
-from eess_py._refusals import ArchConfigError, EngineFault
-from eess_py._runtime import DeclarationContradicted, Terminals, one_run, rules_of
+from eess import ArchConfigError, EngineFault, Terminals, rules_of
+from eess.internal import one_run
+
+from eess_py._runtime import DeclarationContradicted
 
 __all__ = ["main"]
 

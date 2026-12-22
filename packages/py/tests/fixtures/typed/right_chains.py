@@ -93,8 +93,9 @@ assert_type(rule.warn(), None)
 assert_type(rule.violations(), Receipt)
 assert_type(rule.violations()[0], Finding)
 assert_type(rule.violations().examined, int)
-RULES = [rule, functions(p).should().have_type_hints()]
+RULES: list[Terminals] = [rule, functions(p).should().have_type_hints()]
 assert_type(rules_of(RULES), list[Terminals])
+assert_type(rules_of([rule]), list[ModulesRule])
 
 # Functions.
 assert_type(functions(p), Functions)

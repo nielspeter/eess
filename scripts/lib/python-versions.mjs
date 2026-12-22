@@ -1,7 +1,7 @@
 /**
  * The versions the Python distributions' `pyproject.toml`s say (plan 0686, tasks 46 and 48): each
- * takes its npm package's `package.json` version, and eess-py pins `eess-binding` at the binding
- * package's, so a package has one version in both registries (plan 0686, "Versions and
+ * takes its npm package's `package.json` version, and pins each distribution of the family it stands on
+ * at that one's npm package's, so a package has one version in both registries (plan 0686, "Versions and
  * changesets"). `changeset version` moves the `package.json`s; `version-packages` then writes the
  * manifests (`scripts/write-python-versions.mjs`), and `check:release` holds them equal
  * (`python-versions.test.mjs`).
@@ -23,9 +23,14 @@ export const PYTHON_MANIFESTS = [
     pins: {},
   },
   {
+    file: 'packages/core/python/pyproject.toml',
+    version: '@nielspeter/eess',
+    pins: { 'eess-binding': '@nielspeter/eess-binding' },
+  },
+  {
     file: 'packages/py/pyproject.toml',
     version: 'eess-py',
-    pins: { 'eess-binding': '@nielspeter/eess-binding' },
+    pins: { eess: '@nielspeter/eess', 'eess-binding': '@nielspeter/eess-binding' },
   },
 ]
 

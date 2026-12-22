@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Run by `npm run version-packages` after `changeset version`: each Python distribution's
- * `pyproject.toml` says its npm package's new version, and eess-py's pin on `eess-binding` the
- * binding's (plan 0686; `scripts/lib/python-versions.mjs`). Prints each value it wrote; exits 1,
- * writing nothing, on a manifest it cannot read as one.
+ * `pyproject.toml` says its npm package's new version, and its pins those of the packages it stands on
+ * (plan 0686; `scripts/lib/python-versions.mjs`). Prints each value it wrote; exits 1, writing nothing, on a
+ * manifest it cannot read as one.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -121,6 +121,16 @@ class Wheels(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 wheels.restamped(stamped, "13.gabcdef02", {"eess-binding": "1.0.3+13.gabcdef02"})
 
+    def test_a_package_that_pins_another_version_than_this_build_makes_is_refused_before_it_is_built(self) -> None:
+        # eess-py stands on eess, so it is built after it, and against the version of it that this build made.
+        self.assertEqual([p.relative_to(wheels.REPO).as_posix() for p in wheels.PACKAGES], ["packages/core/python", "packages/py"])
+        binding = wheels.the_version()
+        with tempfile.TemporaryDirectory() as folder:
+            for built in ({"eess-binding": binding, "eess": "0.0.1"}, {"eess-binding": "0.0.1"}, {"eess-binding": binding}):
+                with self.assertRaises(SystemExit):
+                    wheels.py_wheel(wheels.PACKAGES[1], built, pathlib.Path(folder), None)
+            self.assertEqual(list(pathlib.Path(folder).iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

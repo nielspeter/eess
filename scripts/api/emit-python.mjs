@@ -5,8 +5,10 @@
  * Its first output is eess-py's (`packages/py/src/eess_py/_builder.py`), whose description is its
  * source; no builder method is written by hand. The emitter owns Python's spelling (`snake`):
  * `snake_case`, a trailing `_` on a keyword (`and_`), keyword-only options, typed for mypy `--strict`;
- * the plan keeps the description's names. What it stands on is the runtime, written by hand once
- * (`eess_py._runtime`): a method the description marks `runtime` is there, listed and not written.
+ * the plan keeps the description's names. What it stands on is written by hand once: eess's runtime for
+ * Python, which knows no dialect (`eess.internal`, `packages/core/python`), and the dialect's hook into it
+ * (`eess_py._runtime`), which hands both on. A method the description marks `runtime` is there, listed and
+ * not written.
  *
  *   npm run generate:api        write each description, then each builder from it
  *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
@@ -194,11 +196,15 @@ function emitHook(f) {
   return `def ${snake(f.name)}(${sig.join(', ')}) -> ${runtime}:\n${docstring(f.doc, '    ')}    return ${runtime}(${call})\n`
 }
 
-/** A function that starts a rule: the first step of its class, on the project. */
+/**
+ * A function that starts a rule: the first step of its class, judged by the hook, which eess-py's project is. It is
+ * asked for its own part of the plan here, so that what is no project (`modules(project)`) fails as Python says it.
+ */
 function emitEntry(f) {
-  const { sig, args } = shapeOf(f)
+  const { sig, args: given } = shapeOf(f)
+  const args = given.map((a) => (a === 'project' ? 'project.in_plan()' : a))
   const returns = pyType(f.returns)
-  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(${[JSON.stringify(f.name), ...args].join(', ')})\n`
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(project, ${[JSON.stringify(f.name), ...args].join(', ')})\n`
 }
 
 /** A function whose call is a value of a plan, `{ name, args }`. */
@@ -264,6 +270,8 @@ from __future__ import annotations
 from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import ${['Chain', 'Made', 'Pattern', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -273,20 +281,6 @@ ${[...exported]
   .map((n) => `    ${JSON.stringify(n)},`)
   .join('\n')}
 ]
-
-
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
 
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}

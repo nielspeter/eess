@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -59,20 +61,6 @@ __all__ = [
     "third_party",
     "variables",
 ]
-
-
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
 
 
 class Rule(Terminals):
@@ -553,37 +541,37 @@ def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...]
 
 def functions(project: Project) -> Functions:
     """Each function and method of the project's files."""
-    return Functions._start("functions", project)
+    return Functions._start(project, "functions", project.in_plan())
 
 
 def modules(project: Project) -> Modules:
     """Each module of the project's files, with its imports."""
-    return Modules._start("modules", project)
+    return Modules._start(project, "modules", project.in_plan())
 
 
 def calls(project: Project) -> Calls:
     """Each call the project's files make."""
-    return Calls._start("calls", project)
+    return Calls._start(project, "calls", project.in_plan())
 
 
 def references(project: Project) -> References:
     """Each name or dotted name the project's files read."""
-    return References._start("references", project)
+    return References._start(project, "references", project.in_plan())
 
 
 def except_handlers(project: Project) -> ExceptHandlers:
     """Each `except` clause of the project's files."""
-    return ExceptHandlers._start("exceptHandlers", project)
+    return ExceptHandlers._start(project, "exceptHandlers", project.in_plan())
 
 
 def variables(project: Project) -> Variables:
     """Each name an assignment binds at a module's top or in a class."""
-    return Variables._start("variables", project)
+    return Variables._start(project, "variables", project.in_plan())
 
 
 def comments(project: Project) -> Comments:
     """Each comment of the project's files that a rule asks for."""
-    return Comments._start("comments", project)
+    return Comments._start(project, "comments", project.in_plan())
 
 
 def files(glob: str, /, *globs: str) -> Made:

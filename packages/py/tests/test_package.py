@@ -1,6 +1,6 @@
-"""eess-py as installed (plan 0686, task 48): the version of its `package.json`, and an exact pin on
-the `eess-binding` of `packages/binding/package.json`, so that a package has one version in npm's
-registry and PyPI's, and eess-py the library it was built against."""
+"""eess-py as installed (plan 0686, tasks 48 and 82): the version of its `package.json`, and an exact pin on
+the `eess` of `packages/core/package.json` and the `eess-binding` of `packages/binding/package.json`, so that a package
+has one version in npm's registry and PyPI's, and eess-py the runtime and the library it was built against."""
 
 from __future__ import annotations
 
@@ -22,9 +22,11 @@ def test_the_installed_version_is_the_package_jsons() -> None:
     assert importlib.metadata.version("eess-py") == version_of("py")
 
 
-def test_it_pins_the_binding_of_this_release_exactly() -> None:
+def test_it_pins_what_it_stands_on_of_this_release_exactly() -> None:
     requires = importlib.metadata.requires("eess-py") or []
-    assert [r for r in requires if "extra ==" not in r] == [f"eess-binding=={version_of('binding')}"]
+    assert {r for r in requires if "extra ==" not in r} == {f"eess=={version_of('core')}", f"eess-binding=={version_of('binding')}"}
+    assert importlib.metadata.version("eess") == version_of("core")
+    assert importlib.metadata.requires("eess") == [f"eess-binding=={version_of('binding')}"]
 
 
 def test_the_package_is_typed_and_exports_its_generated_builder() -> None:
