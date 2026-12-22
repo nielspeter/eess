@@ -37,7 +37,7 @@ Not measured, and not read: what an installed package sets on a module of the pr
 
 ### A registry
 
-nova 34.1.0 sets each of its classes on their package as it is defined (`nova/objects/base.py:80`), and the project imports from that package
+nova 34.1.0 sets each of its classes on their package as it is defined (`nova/objects/base.py`), and the project imports from that package
 431 times:
 
 ```python
