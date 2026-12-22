@@ -1,0 +1,1818 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-crossvalidate",
+ "package": "@nielspeter/eess-crossvalidate",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs, ADR-027 clause 3), in the format native/api/eess-api-1.schema.json defines; npm run check:api fails where it differs from what they say",
+ "classes": [],
+ "functions": [
+  {
+   "name": "adrCitationStats",
+   "doc": "Count what this preset would actually scan — the caller's non-vacuity guard.\n`adrCitationsResolve` reports OK when it resolves zero citations, so a drifted\n`dir` or `roots` reads exactly like a clean pass; a gate that prints this\nnumber can tell the two apart. Mirrors `scenarioTestStats` in gherkin↔ts.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-ts.ts",
+   "entryPoints": [
+    "./md-ts"
+   ],
+   "plan": {
+    "name": "adrCitationStats"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "AdrCitationsResolveOptions",
+      "options": "AdrCitationsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "{ citations: number; adrs: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "adrs",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "adrCitationsResolve",
+   "doc": "Cross-validate that every `it('…')` cited in an ADR's enforcement table\nactually exists as a test in the project. It resolves titles against real test\ncall expressions (via eess-ts's public API; no ts-morph here, per ADR-007). Since\nbug 0111 it is the only title check in the family: `eess-md`'s `adrEnforcement`\nchecks cited paths and leaves titles here, because its text-level reading matched\na title as a prefix and could not tell a commented-out test from a live one.\n\nIt finishes as every preset does, through `finishPreset` (ADR-008, bug 0097): by default it\nprints the findings and throws `ArchRuleError`; `{ report: 'return' }` hands them back instead.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-ts.ts",
+   "entryPoints": [
+    "./md-ts"
+   ],
+   "plan": {
+    "name": "adrCitationsResolve"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "AdrCitationsResolveOptions",
+      "options": "AdrCitationsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "citedScenarioSites",
+   "doc": "Every test citation, keyed by the scenario it cites (`relPath title`) —\nexported (plan 0145) so a consumer can report where a citation lives, not\njust that one exists. Ambiguous citations (matching more than one feature\nfile) are excluded, same as the prior `citedScenarioKeys`'s behavior. If\ntwo tests cite the same scenario, the map keeps one of them (which one is\nunspecified) — enough to point an author at *a* citing test, which is all\nany consumer here needs.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "citedScenarioSites"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "extract",
+     "type": {
+      "ts": "TestCitationExtractor",
+      "function": {
+       "params": [
+        {
+         "name": "itTitle",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ExtractedTestCitation"
+       }
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Map<string, TestCitationSite>",
+    "map": {
+     "values": {
+      "options": "TestCitationSite"
+     }
+    },
+    "written": "map"
+   }
+  },
+  {
+   "name": "defaultExtract",
+   "doc": "The default `it()`-title convention: `<path>.feature › <title>`.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "gherkinTsDefaultExtract"
+   },
+   "params": [
+    {
+     "name": "itTitle",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExtractedTestCitation | undefined",
+    "options": "ExtractedTestCitation"
+   }
+  },
+  {
+   "name": "defaultExtract",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-gherkin.ts",
+   "entryPoints": [
+    "./md-gherkin"
+   ],
+   "plan": {
+    "name": "mdGherkinDefaultExtract"
+   },
+   "params": [
+    {
+     "name": "line",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExtractedCitation[]",
+    "list": {
+     "options": "ExtractedCitation"
+    }
+   }
+  },
+  {
+   "name": "diagramMatchesCode",
+   "doc": "Cross-validate a Mermaid class diagram against TypeScript code: every class in\nthe diagram has a matching TS class and vice versa. Built on the kernel\n`correspondence()` primitive (class-level, both directions) — the correct\ngeneralization of the `fromDiagram()` bridge the native release removed.\n\n```ts\ndiagramMatchesCode(diagram('docs/architecture.mmd'), project('tsconfig.json'))\n```\n\nIt finishes as every preset does, through `finishPreset` (ADR-008, bug 0097): by default it\nprints the findings and throws `ArchRuleError`; `{ report: 'return' }` hands them back instead.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/mermaid-ts.ts",
+   "entryPoints": [
+    "./mermaid-ts"
+   ],
+   "plan": {
+    "name": "diagramMatchesCode"
+   },
+   "params": [
+    {
+     "name": "diagram",
+     "type": {
+      "ts": "MermaidDiagram",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-mermaid"
+      }
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "DiagramMatchesCodeOptions",
+      "options": "DiagramMatchesCodeOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "embeddedDiagramStats",
+   "doc": "Count what {@link embeddedDiagramsMatchCode} would compare, so a caller can\ntell \"no drift\" from \"nothing looked at\". A green run over zero diagrams is\nnot evidence, and this binding is otherwise unable to say which it produced\n(bug 0209). Mirrors md-mermaid-er's stats export.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-mermaid.ts",
+   "entryPoints": [
+    "./md-mermaid"
+   ],
+   "plan": {
+    "name": "embeddedDiagramStats"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "EmbeddedDiagramStats",
+    "options": "EmbeddedDiagramStats"
+   }
+  },
+  {
+   "name": "embeddedDiagramsMatchCode",
+   "doc": "Cross-validate Mermaid **class diagrams** embedded as fenced ```mermaid blocks\nin the markdown corpus against TypeScript code, with violations pointing at the\nmarkdown file and the fence line. Composed from the kernel `correspondence()`.\n\n**Scope.** Only class diagrams are compared. A fence declaring another kind\n(`sequenceDiagram`, `flowchart`, `gantt`, …) is skipped as a different\nartifact — see {@link embeddedDiagramStats}'s `skipped` for how many. A fence\nwhose kind is unrecognised is still parsed, so an unknown diagram costs a loud\nfinding rather than silent coverage loss.\n\n**An empty selection.** A corpus with no class diagrams returns no\nviolations from the comparison; the kernel's evidence check still reports a\npass over nothing examined. Gate on {@link embeddedDiagramStats} if a\nnon-empty run is what you mean to assert.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-mermaid.ts",
+   "entryPoints": [
+    "./md-mermaid"
+   ],
+   "plan": {
+    "name": "embeddedDiagramsMatchCode"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "EmbeddedDiagramsMatchCodeOptions",
+      "options": "EmbeddedDiagramsMatchCodeOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "files",
+   "doc": "Turn a set of files into a `Selection` — the recurring \"the code side is a\nset of files\" case (an ADR index binds to `adr/*.md`, a manifest binds to\n`packages/*`). Feed the result to `correspondence()` as one side.\n\nPath selection only: the file's content is not read. When a file's identity\ncomes from its content (a `package.json`'s `name`), read `absPath` inside\n`identify`. Results are sorted by path for deterministic output.\n\n```ts\nconst adrFiles = files({\n  glob: 'adr/*.md',\n  label: 'ADR file',\n  identify: (f) => ({ name: numberOf(f.path), file: f.path, line: 1 }),\n})\n```",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/files.ts",
+   "entryPoints": [
+    "./files"
+   ],
+   "plan": {
+    "name": "files"
+   },
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "FilesOptions",
+      "options": "FilesOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Selection<FileEntry>",
+    "value": {
+     "name": "Selection",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "options": "FileEntry"
+      }
+     ]
+    },
+    "options": "Selection"
+   }
+  },
+  {
+   "name": "scenarioCitationStats",
+   "doc": "Count citations/scenarios for a caller's non-vacuity summary line.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-gherkin.ts",
+   "entryPoints": [
+    "./md-gherkin"
+   ],
+   "plan": {
+    "name": "scenarioCitationStats"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioCitationsResolveOptions",
+      "options": "ScenarioCitationsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "{ citations: number; features: number; scenarios: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "features",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "scenarios",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "scenarioCitationsResolve",
+   "doc": "Cross-validate that every scenario citation in the markdown corpus resolves\nagainst the loaded feature set — the md↔gherkin pairing (plan 0069 Phase 2),\nthe exact analogue of `adrCitationsResolve`'s `it('…')` title resolution.\n\nA citation is a backticked feature path with an optional quoted scenario\ntitle on the same line. Three failure modes are gated: the cited feature\nfile doesn't exist in the set, the path is ambiguous (matches several\nfiles), or the cited scenario title doesn't exist in that file. A citation\ninside a fenced code block that closes never counts; one after a fence that\nnever closes is still read, since this preset does not report the fence.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-gherkin.ts",
+   "entryPoints": [
+    "./md-gherkin"
+   ],
+   "plan": {
+    "name": "scenarioCitationsResolve"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioCitationsResolveOptions",
+      "options": "ScenarioCitationsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "scenarioExemptionsCurrent",
+   "doc": "Cross-validate that no scenario currently exempted (via `isExempt`) already\nhas a real citing test — the complement of `scenariosCovered`: that gate\nproves a non-exempt scenario IS cited; this one proves an exempt scenario\nis NOT YET cited. An exemption that outlives its reason is a silent hole\nin the coverage gate it was meant to narrow (proposal 005).\n\nA citation from a `.skip`-modified test still counts as \"cites it,\" same\nas `scenariosCovered`'s own treatment (`itTitles` binds a citation; it\ndoes not require the test to run) — consistency across the three\ngherkin-ts gates is worth more than a bespoke carve-out here. A caller\nwho wants a skipped-placeholder citation to NOT trigger staleness narrows\n`isExempt` to exclude it (or tags it `@wip",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "scenarioExemptionsCurrent"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioExemptionsCurrentOptions",
+      "options": "ScenarioExemptionsCurrentOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "scenarioTestStats",
+   "doc": "Count citing tests / scenarios for a caller's non-vacuity summary line.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "scenarioTestStats"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioTestsResolveOptions",
+      "options": "ScenarioTestsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "{ citations: number; scenarios: number; }",
+    "options": [
+     {
+      "name": "citations",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "scenarios",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "scenarioTestsResolve",
+   "doc": "Cross-validate that every scenario citation in the *test* AST resolves against\nthe loaded feature set — the mirror image of `scenarioCitationsResolve`, whose\nleft side is the markdown corpus; here it is the project's `it('…')` titles.\nThis is the code↔spec half plan 0069 deferred (\"this one is spec↔spec only\").\n\nA citation is an `it()` whose title matches the convention `<path>.feature ›\n<Scenario title>` (overridable via `extract`). Three failure modes are gated:\nthe cited feature file doesn't exist in the set, the path is ambiguous\n(matches several files), or the cited scenario title doesn't exist in that\nfile. A test whose title is not a citation is ignored.\n\nResolves a citation; it does NOT claim the test exercises the scenario's\nsteps — that is Tier 2, still open (plan 0079).",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "scenarioTestsResolve"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioTestsResolveOptions",
+      "options": "ScenarioTestsResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "scenariosCovered",
+   "doc": "Cross-validate that every in-scope scenario is cited by at least one test —\nthe coverage (right→left) direction, the complement of `scenarioTestsResolve`.\nA scenario shipped with no citing test fails; `include` narrows the scope so\n`@wip` / un-implemented flows do not force a red build.\n\nAssumes scenario titles are unique within a file — coverage keys on\n`relPath + title`, so two identically-titled scenarios share one key and\nciting one marks its twin covered. Pair with eess-gherkin's `haveUniqueTitles`\nto close that gap.\n\nCoverage means \"a test cites this scenario\", not \"a test exercises its steps\"\n(Tier 2, still open — plan 0079).",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "entryPoints": [
+    "./gherkin-ts"
+   ],
+   "plan": {
+    "name": "scenariosCovered"
+   },
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "value": {
+       "name": "ArchProject",
+       "dialect": "eess-ts"
+      }
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet",
+       "dialect": "eess-gherkin"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenariosCoveredOptions",
+      "options": "ScenariosCoveredOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "tableErAgree",
+   "doc": "Cross-validate that a document's property table and its own `erDiagram`\ndescribe the same entity (plan 0069 Phase 3): the entity the document is\nabout must appear in the diagram, and every diagram attribute of that\nentity must be a row of the table (attributes ⊆ properties). Where the\nconsumer maps a type column, attribute types must match it too\n(case-insensitive).\n\nDocuments with no erDiagram block, or for which `entity()` returns\n`undefined`, are skipped — gate diagram *presence* separately with\n`docs()` conformance if the corpus requires one.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-mermaid-er.ts",
+   "entryPoints": [
+    "./md-mermaid-er"
+   ],
+   "plan": {
+    "name": "tableErAgree"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TableErAgreeOptions",
+      "options": "TableErAgreeOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult",
+    "value": {
+     "name": "CollectResult",
+     "dialect": "kernel"
+    }
+   }
+  },
+  {
+   "name": "tableErStats",
+   "doc": "Count compared docs/entities/attributes for a caller's non-vacuity summary.",
+   "role": "judge",
+   "file": "packages/crossvalidate/src/md-mermaid-er.ts",
+   "entryPoints": [
+    "./md-mermaid-er"
+   ],
+   "plan": {
+    "name": "tableErStats"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus",
+       "dialect": "eess-md"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TableErAgreeOptions",
+      "options": "TableErAgreeOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "{ docs: number; entities: number; attributes: number; }",
+    "options": [
+     {
+      "name": "docs",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "entities",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     },
+     {
+      "name": "attributes",
+      "type": {
+       "ts": "number",
+       "is": "number"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "collectResult",
+   "dialect": "kernel"
+  },
+  {
+   "name": "correspondence",
+   "dialect": "kernel"
+  },
+  {
+   "name": "finishPreset",
+   "dialect": "kernel"
+  }
+ ],
+ "unrecorded": [],
+ "options": [
+  {
+   "name": "AdrCitationsResolveOptions",
+   "file": "packages/crossvalidate/src/md-ts.ts",
+   "fields": [
+    {
+     "name": "dir",
+     "doc": "Glob selecting ADR files. Default `docs/adr/**`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "section",
+     "doc": "Enforcement section heading. Default `/^enforcement$/i`.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "mechanismColumn",
+     "doc": "Header pattern locating the mechanism column. Default `/mechanism/i` — non-English corpora pass their own (e.g. `/umsetzung/i`).",
+     "type": {
+      "ts": "RegExp | undefined",
+      "is": "pattern"
+     },
+     "optional": true
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declare that the ADRs cite at least one test (ADR-010 §3): zero citations is then a finding,\nnot a pass. Without it, zero citations passes, since nothing cited is missing (bug 0400).",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "DiagramMatchesCodeOptions",
+   "file": "packages/crossvalidate/src/mermaid-ts.ts",
+   "fields": [
+    {
+     "name": "scope",
+     "doc": "Glob (matched against a class's directory) restricting which TS classes\nparticipate. Defaults to a `src` folder anywhere in the repository.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "completeness",
+     "doc": "Completeness direction. `both` (default) = every diagram class has a TS\nclass and vice versa — the walkthrough stage-7 property.",
+     "type": {
+      "ts": "Direction | undefined",
+      "oneOf": [
+       "both",
+       "left-to-right",
+       "right-to-left"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ElementInfo",
+   "doc": "How to identify an element for a two-sided violation message.",
+   "file": "packages/core/src/correspondence.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "EmbeddedDiagramStats",
+   "doc": "What a run examined — a caller's non-vacuity evidence (ADR-010).",
+   "file": "packages/crossvalidate/src/md-mermaid.ts",
+   "fields": [
+    {
+     "name": "documents",
+     "doc": "Documents holding at least one fence this binding selects.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "diagrams",
+     "doc": "Fences selected for comparison. A fence that turns out not to parse is\nselected and then reported, not compared — so this is the size of the\nattempted set, not of the succeeded one.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "skipped",
+     "doc": "Mermaid fences skipped as another diagram kind. A selector that silently\ndrops units is the failure this binding already shipped once, so the count\nis reported rather than left implicit (bug 0209).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "EmbeddedDiagramsMatchCodeOptions",
+   "file": "packages/crossvalidate/src/md-mermaid.ts",
+   "fields": [
+    {
+     "name": "scope",
+     "doc": "Glob (matched against a class's directory) restricting which TS classes participate.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "completeness",
+     "doc": "Completeness direction. Default `left-to-right` — every class named in an\nembedded diagram must exist in code (a diagram fragment in an ADR need not\nlist every code class).",
+     "type": {
+      "ts": "Direction | undefined",
+      "oneOf": [
+       "both",
+       "left-to-right",
+       "right-to-left"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ExtractedCitation",
+   "file": "packages/crossvalidate/src/md-gherkin.ts",
+   "fields": [
+    {
+     "name": "path",
+     "doc": "The cited feature path, as written (may be a unique suffix).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "title",
+     "doc": "The cited scenario title; absent for a file-level citation.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ExtractedTestCitation",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "path",
+     "doc": "The cited feature path, as written (may be a unique suffix).",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "title",
+     "doc": "The cited scenario title.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "FileEntry",
+   "doc": "A file matched by [[files]]. Its content is **not** read — this is a\npath-selection brick. Callers that need the file's content (e.g. parse a\n`package.json`) read `absPath` inside their own `identify`.",
+   "file": "packages/crossvalidate/src/files.ts",
+   "fields": [
+    {
+     "name": "path",
+     "doc": "Repo-relative path, POSIX separators, e.g. `adr/001-toolchain.md`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "absPath",
+     "doc": "Absolute path — for callers that read content in `identify`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "FilesOptions",
+   "doc": "Options for [[files]].",
+   "file": "packages/crossvalidate/src/files.ts",
+   "fields": [
+    {
+     "name": "glob",
+     "doc": "Glob(s) selecting files, matched against repo-relative POSIX paths.",
+     "type": {
+      "ts": "string | readonly string[]",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "list": {
+         "is": "text"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "cwd",
+     "doc": "Root the globs resolve against. Defaults to `process.cwd()`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "ignore",
+     "doc": "Globs excluded from the result (in addition to the built-in dir skips).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "label",
+     "doc": "Display label for this side of a `correspondence()`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identify",
+     "doc": "Map a file to its correspondence identity (name/file/line).",
+     "type": {
+      "ts": "(file: FileEntry) => ElementInfo",
+      "function": {
+       "params": [
+        {
+         "name": "file",
+         "type": {
+          "ts": "FileEntry",
+          "options": "FileEntry"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ElementInfo"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ScenarioCitationsResolveOptions",
+   "file": "packages/crossvalidate/src/md-gherkin.ts",
+   "fields": [
+    {
+     "name": "dir",
+     "doc": "Glob selecting the markdown documents to scan. Default `**` (whole corpus).",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "extract",
+     "doc": "Custom citation extractor for transition periods — receives one\nfence-stripped line and returns the citations on it. Default: the eess\ncitation convention, a backticked feature path plus an optional quoted\nscenario title on the same line — `` `path/to/x.feature` `` · `'Title'`.",
+     "type": {
+      "ts": "((line: string) => readonly ExtractedCitation[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "line",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "options": "ExtractedCitation"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ScenarioExemptionsCurrentOptions",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "isExempt",
+     "doc": "Which scenarios are currently exempt from the coverage requirement.\nRequired — no default, unlike `scenariosCovered`'s `include`: the two\noptions must never be able to silently disagree about the same tag.\nFound in proposal 005's third review round — if both defaulted to\n`@wip`, a `@wip` scenario would be simultaneously required to be cited\n(`scenariosCovered`, default `include`) and required to be uncited\n(this export, a hypothetical default `isExempt`), unconditionally.\nThere is no default under which the pair is not self-contradictory, so\nthere is no default at all — the caller states the tag explicitly,\ne.g. `(s) => s.tags.includes('wip')`, paired with the matching\n`scenariosCovered({ include: (s) => !s.tags.includes('wip') })`.",
+     "type": {
+      "ts": "(scenario: GherkinScenario) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "scenario",
+         "type": {
+          "ts": "GherkinScenario",
+          "element": {
+           "name": "GherkinScenario",
+           "dialect": "eess-gherkin"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "extract",
+     "doc": "Custom citation extractor — same contract as the siblings' `extract`.",
+     "type": {
+      "ts": "TestCitationExtractor | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "itTitle",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ExtractedTestCitation"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ScenarioTestsResolveOptions",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "extract",
+     "doc": "Custom citation extractor for transition periods. Default: the frozen\nconvention adapted to a single string — `` it('<path>.feature › <Scenario\ntitle>') `` (plan 0080).",
+     "type": {
+      "ts": "TestCitationExtractor | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "itTitle",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ExtractedTestCitation"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ScenariosCoveredOptions",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "extract",
+     "doc": "Custom citation extractor — same contract as {@link ScenarioTestsResolveOptions.extract}.",
+     "type": {
+      "ts": "TestCitationExtractor | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "itTitle",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ExtractedTestCitation"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "include",
+     "doc": "Require coverage only for scenarios matching this predicate — the opt-in\nscope. Default: every scenario. Use it to exclude un-implemented flows,\ne.g. `(s) => !s.tags.includes('wip')`.",
+     "type": {
+      "ts": "((scenario: GherkinScenario) => boolean) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "scenario",
+         "type": {
+          "ts": "GherkinScenario",
+          "element": {
+           "name": "GherkinScenario",
+           "dialect": "eess-gherkin"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Selection",
+   "doc": "A labelled set of elements produced by a dialect's `.select()` terminal.\nEngine-neutral: `T` is opaque; `identify` yields message metadata.",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "elements",
+     "type": {
+      "ts": "readonly T[]",
+      "list": {
+       "typeParam": "T"
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identify",
+     "type": {
+      "ts": "(element: T) => ElementInfo",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ElementInfo"
+       }
+      }
+     }
+    },
+    {
+     "name": "sourceEmpty",
+     "doc": "The source this side was selected from loaded nothing at all: an empty project or corpus, as the\ndialect that built the selection knows it (ADR-013). Not an empty selection: two loaded sides\nthat select nothing can be the right answer (a release gate's empty diff). A correspondence over\na side that carries it reports the empty source once (spike 0640): under the rule when the join\nexamined nothing, as `emitter/source-empty` beside what it did examine.",
+     "type": {
+      "ts": "true | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TableErAgreeOptions",
+   "file": "packages/crossvalidate/src/md-mermaid-er.ts",
+   "fields": [
+    {
+     "name": "docs",
+     "doc": "Glob selecting the documents to check. Default `**`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "table",
+     "doc": "The consumer's table shape (never baked in): which section holds the\nproperty table, and which headers carry the property name and —\noptionally — its type.",
+     "type": {
+      "ts": "{ readonly section: RegExp; readonly name: RegExp; readonly type?: RegExp; }",
+      "options": [
+       {
+        "name": "section",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "name",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "type",
+        "type": {
+         "ts": "RegExp | undefined",
+         "is": "pattern"
+        },
+        "optional": true
+       }
+      ]
+     }
+    },
+    {
+     "name": "entity",
+     "doc": "Which diagram entity a document describes — e.g. derive `JobSchedule`\nfrom an `# Entity: Job Schedule` heading. Return `undefined` to skip\nthe document.",
+     "type": {
+      "ts": "(doc: MdDocument) => string | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "doc",
+         "type": {
+          "ts": "MdDocument",
+          "element": {
+           "name": "MdDocument",
+           "dialect": "eess-md"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TestCitationSite",
+   "doc": "Where one `it('…')` citation lives — exported (plan 0145) so a consumer\ncan report a citation's own location, not just that one exists.",
+   "file": "packages/crossvalidate/src/gherkin-ts.ts",
+   "fields": [
+    {
+     "name": "title",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  }
+ ]
+}

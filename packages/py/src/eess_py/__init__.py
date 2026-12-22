@@ -29,6 +29,7 @@ from eess_py._runtime import ArchWarning as ArchWarning
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
 from eess_py._runtime import Terminals as Terminals
 from eess_py._runtime import rules_of as rules_of
+from eess_py._runtime import rules_test as rules_test
 
 __all__ = [
     *_built,
@@ -44,4 +45,5 @@ __all__ = [
     "RootsNotRead",
     "Terminals",
     "rules_of",
+    "rules_test",
 ]

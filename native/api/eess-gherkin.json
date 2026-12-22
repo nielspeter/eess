@@ -1,0 +1,202 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-gherkin",
+ "package": "@nielspeter/eess-gherkin",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs, ADR-027 clause 3), in the format native/api/eess-api-1.schema.json defines; npm run check:api fails where it differs from what they say",
+ "classes": [
+  {
+   "name": "ScenarioRuleBuilder",
+   "doc": "Rule builder over a feature set's scenarios.",
+   "file": "packages/gherkin/src/builder.ts",
+   "extends": [
+    {
+     "name": "RuleBuilder",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "ts": "GherkinScenario",
+       "element": {
+        "name": "GherkinScenario"
+       }
+      },
+      {
+       "ts": "FeatureSet",
+       "value": {
+        "name": "FeatureSet"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "haveTag",
+     "doc": "Filter to scenarios carrying the tag (without `@`).",
+     "role": "step",
+     "params": [
+      {
+       "name": "tag",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resideInFeatureFile",
+     "doc": "Filter to scenarios whose feature file path matches the glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveUniqueTitles",
+     "doc": "Assert titles are unique within each feature file (citation-resolvable).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ],
+   "hiddenMethods": 1
+  }
+ ],
+ "functions": [
+  {
+   "name": "features",
+   "doc": "Load a set of Gherkin feature files. Walks `roots` from `cwd`, parses each\n`.feature` with the line grammar, and exposes features/scenarios as\nfirst-class elements — the Gherkin dialect's entry point.",
+   "role": "value",
+   "file": "packages/gherkin/src/load.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "features",
+    "from": "@nielspeter/eess-gherkin"
+   },
+   "params": [
+    {
+     "name": "options",
+     "type": {
+      "ts": "FeaturesOptions",
+      "options": "FeaturesOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "FeatureSet",
+    "value": {
+     "name": "FeatureSet"
+    }
+   }
+  },
+  {
+   "name": "scenarios",
+   "doc": "Entry point: build rules over the set's scenarios.",
+   "role": "entry",
+   "file": "packages/gherkin/src/builder.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "scenarios",
+    "from": "@nielspeter/eess-gherkin"
+   },
+   "params": [
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet",
+      "value": {
+       "name": "FeatureSet"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ScenarioRuleBuilder",
+    "class": {
+     "name": "ScenarioRuleBuilder"
+    }
+   }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "RuleBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "collectResult",
+   "dialect": "kernel"
+  },
+  {
+   "name": "finishPreset",
+   "dialect": "kernel"
+  },
+  {
+   "name": "hasEvidence",
+   "dialect": "kernel"
+  },
+  {
+   "name": "isArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "mergeCollectResults",
+   "dialect": "kernel"
+  },
+  {
+   "name": "reportViolations",
+   "dialect": "kernel"
+  }
+ ],
+ "unrecorded": [
+  "parseFeature"
+ ],
+ "options": [
+  {
+   "name": "FeaturesOptions",
+   "file": "packages/gherkin/src/load.ts",
+   "fields": [
+    {
+     "name": "roots",
+     "doc": "Globs (relative to `cwd`) selecting the `.feature` files to load.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "cwd",
+     "doc": "Root the globs resolve against. Defaults to `process.cwd()`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  }
+ ]
+}

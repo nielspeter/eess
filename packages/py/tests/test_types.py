@@ -16,7 +16,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, rules_test, stdlib
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
@@ -45,7 +45,7 @@ def test_each_step_of_a_right_chain_gives_the_type_it_should(errors: list[tuple[
 def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(errors: list[tuple[str, str]]) -> None:
     said = [(where, message) for where, message in errors if where.startswith("wrong_chains.py")]
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
-    assert len(CHAINS) == 34
+    assert len(CHAINS) == 36
 
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
@@ -54,7 +54,7 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     owners = [c for c in [*offered, Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
-    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of]
+    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of, rules_test]
              for each in [f, *get_overloads(f)] for name, kind in each.__annotations__.items()}
     assert {name for name, kind in typed.items() if "Any" in kind or "object" in kind} == {
         # The plan and the request are JSON objects.

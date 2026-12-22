@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/**
+ * Non-vacuity for `check:api` (plan 0686, task 76): each way the gate can fail, planted in the texts it
+ * reads (`apiFindings`'s overlay), with no file of the tree touched, and reported by its rule id and
+ * what it says.
+ *
+ * - a builder method, in TypeScript, that no description holds; a description edited by hand; one that is
+ *   not there;
+ * - what the extractor cannot read: a builder class with its `nativeSteps()` taken out, a call recorded
+ *   under a name no export carries, and a parameter whose type none of eess's words says;
+ * - what it once passed over with no word (the architecture review of tasks 75 to 78), each form in one
+ *   row and each asked for: a builder written in another form than a class of methods, and a type
+ *   whose word would say less than it does;
+ * - a step whose kind the source does not say, past the number pinned;
+ * - a method of a generated builder edited by hand;
+ * - a dialect a host has no builders for with no record saying when, a record of one it has, and a record
+ *   that is not there, is closed, or does not say it.
+ *
+ * Run one scenario by name (`node bad-api.mjs api/builder-method-undescribed`) or all.
+ *
+ * Exit codes (consumed by scripts/check-nonvacuity.mjs):
+ *   1 = every chosen scenario was red as expected — OK
+ *   0 = a scenario stayed green, or was red for another reason — the check is vacuous
+ *   2 = unexpected THROW only, never a behavioural result
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { KINDLESS, NOT_YET, apiFindings } from '../check-api.mjs'
+import { ROOT } from '../api/recorders.mjs'
+
+const NAME = 'bad-api'
+const DOCS = 'packages/md/src/builders/docs.ts'
+const DESCRIPTION = 'native/api/eess-md.json'
+const BUILDER = 'packages/py/src/eess_py/_builder.py'
+const INDEX = 'packages/md/src/index.ts'
+const GLUE = 'packages/crossvalidate/src/native/glue.ts'
+const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
+const CLOSED = 'work/plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md'
+/** Where a member is planted: before `DocsRuleBuilder.haveTable()`. */
+const MEMBER = '  /** Assert each matched document contains'
+
+/** The overlay that holds `file` with each `from` written as its `to`; a pattern that matches nothing is no defect. */
+function edited(file, ...edits) {
+  const path = join(ROOT, file)
+  let text = readFileSync(path, 'utf8')
+  for (let i = 0; i < edits.length; i += 2) {
+    const [from, to] = [edits[i], edits[i + 1]]
+    if (text.split(from).length !== 2) throw new Error(`${NAME}: ${file} does not hold ${from} once`)
+    text = text.replace(from, () => to)
+  }
+  return new Map([[path, text]])
+}
+
+/** The overlay that holds `docs.ts` with members planted in `DocsRuleBuilder`, and declarations after it. */
+function planted(members, declarations = []) {
+  const all = typeof members === 'string' ? [[members]] : members
+  return edited(
+    DOCS,
+    MEMBER,
+    `${all.map(([m]) => `${m}\n\n`).join('')}${MEMBER}`,
+    'nativeSteps(DocsRuleBuilder)',
+    `nativeSteps(DocsRuleBuilder)\n${declarations.map(([d]) => `${d}\n`).join('')}`,
+  )
+}
+
+/** Overlays as one, each of another file. */
+const together = (...overlays) => new Map(overlays.flatMap((o) => [...o]))
+
+/** What the extractor once passed over with no word: what is planted, and a word of what it is told. */
+const OTHER_FORMS = {
+  members: [
+    [
+      '  readonly plantedArrow = (_n: string): this => this.copy()',
+      "DocsRuleBuilder's plantedArrow is public and no method",
+    ],
+    [
+      '  get plantedGetter(): this {\n    return this.copy()\n  }',
+      "DocsRuleBuilder's plantedGetter is public and no method",
+    ],
+    [
+      '  plantedUnknown(_n: string): unknown {\n    return this.copy()\n  }',
+      'DocsRuleBuilder.plantedUnknown() says nothing of what it returns',
+    ],
+  ],
+  classes: [
+    [
+      'export const PlantedExpression = class extends CorpusRuleBuilder<MdDocument> {\n  planted(): this {\n    return this.copy()\n  }\n}',
+      'a class written as an expression extends a step class',
+    ],
+    [
+      'export class PlantedOfArrows extends CorpusRuleBuilder<MdDocument> {\n  readonly planted = (): this => this.copy()\n}',
+      'PlantedOfArrows extends a step class and is not declared one',
+    ],
+  ],
+}
+
+/** Each type a word would say less than: a parameter of it, and a word of what it is told. */
+const SAYS_LESS = [
+  ['_range: readonly [string, number]', 'readonly [string, number] (a list of several types, by place)'],
+  ['...range: [string, number]', 'a rest parameter is no list of one type'],
+  ['_depth: 1 | 2 | 3', '1 (one of some numbers)'],
+  ['_e: PlantedEnum', 'PlantedEnum.One (one of some numbers)'],
+  ['_make: new (n: string) => Date', 'new (n: string) => Date (a constructor)'],
+  ['_f: { (d: string): boolean; (d: number, e: RegExp): boolean }', '(a function of several signatures)'],
+  ['_o: { known: string; [other: string]: string | number }', '(names of its own beside any other)'],
+  ['_m: ReadonlyMap<number, string>', 'ReadonlyMap<number, string> (a map by no text)'],
+  ['{ depth, name }: { depth: number; name: string }', 'a parameter is taken apart where it is declared'],
+]
+
+/**
+ * Each scenario: what is planted, and each finding it must give (`[rule id, a word of its message]`);
+ * `notYet`, in place of the gate's own.
+ */
+const SCENARIOS = {
+  'api/builder-method-undescribed': () => ({
+    overlay: planted('  havePlanted(_name: string): this {\n    return this.copy()\n  }'),
+    gives: [
+      ['api/description-differs', `DocsRuleBuilder.havePlanted() is in the TypeScript and not in ${DESCRIPTION}`],
+    ],
+  }),
+  'api/step-without-a-kind': () => ({
+    overlay: planted('  havePlanted(_name: string): this {\n    return this.copy()\n  }'),
+    gives: [
+      ['api/steps-without-a-kind', `${String(KINDLESS + 1)} steps have no kind, and ${String(KINDLESS)} is the number pinned`],
+    ],
+  }),
+  'api/description-edited': () => ({
+    overlay: edited(DESCRIPTION, '"name": "haveTitle",\n     "doc": "Dual-use', '"name": "haveTitle",\n     "doc": "Edited'),
+    gives: [['api/description-differs', `DocsRuleBuilder.haveTitle() is not as ${DESCRIPTION} describes it`]],
+  }),
+  'api/description-missing': () => ({
+    overlay: new Map([[join(ROOT, DESCRIPTION), null]]),
+    gives: [['api/description-differs', 'eess-md has no description']],
+  }),
+  'api/step-class-unrecorded': () => ({
+    overlay: edited(DOCS, 'nativeSteps(DocsRuleBuilder)', ''),
+    gives: [['api/not-read', 'DocsRuleBuilder extends a step class and is not declared one']],
+  }),
+  'api/recorded-and-not-exported': () => ({
+    overlay: edited(DOCS, 'nativeSteps(DocsRuleBuilder)', "nativeSteps(DocsRuleBuilder)\nexport function planted(): unknown {\n  return nativeCalled('planted', '@nielspeter/eess-md', [], () => ({}))\n}\nimport { nativeCalled } from '@nielspeter/eess/internal'\n"),
+    gives: [['api/not-read', 'planted is recorded here and no export of eess-md carries it']],
+  }),
+  'api/builder-in-another-form': () => ({
+    overlay: together(
+      planted(OTHER_FORMS.members, OTHER_FORMS.classes),
+      edited(INDEX, "export { DocsRuleBuilder } from './builders/docs.js'", "export { DocsRuleBuilder } from './builders/docs.js'\nexport * as planted from './builders/docs.js'"),
+      edited(GLUE, "    { op: 'call', function: fn, args: plan },", '    plantedRequest,', '  const { answer, thrown } = nativeAskWithHost(', "  const plantedRequest = { op: 'call', function: fn, args: plan }\n  const { answer, thrown } = nativeAskWithHost("),
+    ),
+    gives: [
+      ...[...OTHER_FORMS.members, ...OTHER_FORMS.classes].map(([, says]) => ['api/not-read', says]),
+      ['api/not-read', '. exports the namespace planted, whose members no description holds'],
+      ['api/not-read', 'what is recorded here has no name that can be read'],
+    ],
+  }),
+  'api/type-without-a-word': () => ({
+    overlay: planted('  havePlanted(_when: Date): this {\n    return this.copy()\n  }'),
+    gives: [['api/not-read', 'no word of the vocabulary for Date:']],
+  }),
+  'api/word-that-says-less': () => ({
+    overlay: planted(
+      SAYS_LESS.map(([param], i) => [`  planted${String(i)}(${param}): this {\n    return this.copy()\n  }`]),
+      [['export enum PlantedEnum {\n  One,\n  Two,\n}']],
+    ),
+    gives: SAYS_LESS.map(([, says]) => ['api/not-read', says]),
+  }),
+  'api/generated-method-edited': () => ({
+    overlay: edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),
+    gives: [['api/builder-differs', `${BUILDER} is not what its description gives`]],
+  }),
+  'api/host-without-a-dialect': () => ({
+    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-md')),
+    gives: [['api/host-without-a-dialect', 'Python eess-md: the host has no generated builders']],
+  }),
+  'api/not-yet-stale': () => ({
+    notYet: new Map([...NOT_YET, ['Python eess-py', { plan: PLAN, task: 82 }]]),
+    gives: [['api/not-yet-stale', 'NOT_YET names Python eess-py, which is there now']],
+  }),
+  'api/not-yet-without-a-home': () => ({
+    notYet: new Map([
+      ...NOT_YET,
+      ['Python kernel', { plan: 'work/plans/9999-planted.md', task: 1 }],
+      ['Python eess-md', { plan: CLOSED, task: 1 }],
+      ['Python eess-gherkin', { plan: PLAN, task: 9999 }],
+      ['Python eess-mermaid', { plan: PLAN, task: 75 }],
+      ['Python eess-ts', { plan: PLAN, outOfScope: '**Planted.**' }],
+    ]),
+    gives: [
+      ['Python kernel', 'work/plans/9999-planted.md is not there'],
+      ['Python eess-md', `${CLOSED} is closed`],
+      ['Python eess-gherkin', `${PLAN} has no task 9999`],
+      ['Python eess-mermaid', `${PLAN} has built its task 75`],
+      ['Python eess-ts', `${PLAN}, "Out of scope", does not say **Planted.**`],
+    ].map(([what, why]) => ['api/not-yet-without-a-home', `NOT_YET says where ${what} is planned, and ${why}`]),
+  }),
+}
+
+const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCENARIOS)
+try {
+  for (const id of chosen) {
+    if (!Object.hasOwn(SCENARIOS, id)) throw new Error(`no scenario ${id}`)
+    const { overlay, gives, notYet } = SCENARIOS[id]()
+    const { findings } = apiFindings(overlay, notYet)
+    for (const [ruleId, says] of gives) {
+      const found = findings.find((f) => f.ruleId === ruleId && f.message.includes(says))
+      if (!found) {
+        console.error(`${NAME}: ${id} stayed green, or was red for another reason than "${says}": ${JSON.stringify(findings)}`)
+        process.exit(0)
+      }
+      if (!found.file || !found.suggestion) {
+        console.error(`${NAME}: ${id} names no file or no fix`)
+        process.exit(0)
+      }
+    }
+    console.error(`${NAME}: ${id} reported (${String(gives.length)} of ${String(findings.length)} finding(s) asked for): ${gives[0][1]}`)
+  }
+} catch (error) {
+  console.error(`${NAME}: unexpected: ${error instanceof Error ? error.stack : String(error)}`)
+  process.exit(2)
+}
+process.exit(1)
