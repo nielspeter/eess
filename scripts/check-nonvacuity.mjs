@@ -100,6 +100,12 @@
  *                 drives parseCodeBlocks + codeBlocks().should().parse() with a stub
  *                 parser over bad-code-block-parse/; each row asserts its own finding's
  *                 message — the instrument rows share one rule id.
+ *   api/{builder-method-undescribed,description-edited,description-missing,
+ *                 step-class-unrecorded,recorded-and-not-exported,generated-method-edited,
+ *                 host-without-a-dialect,not-yet-stale}
+ *                 (plan 0686 task 76, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
+ *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
+ *                 its own finding's rule id and message.
  *   mermaid-parses/{manifesto-break,stale-exclusion,no-block,dot-directory,unsafe-path,
  *                 untracked,deleted-file}
  *                 (plan 0427, production script) scripts/check-mermaid-parses.mjs, the repo's own
@@ -6239,6 +6245,62 @@ const gates = [
         'surface/suffix-twin-of-a-method',
       ]),
   ],
+  // Plan 0686, task 76 (ADR-027 clause 3): a builder method no description holds and an edited
+  // generated method are the two its row asks for; the rest are the gate's other ways to fail. Each
+  // plants its defect in the texts the gate reads, and touches no file.
+  [
+    'api/builder-method-undescribed',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/builder-method-undescribed reported', [
+        'api/builder-method-undescribed',
+      ]),
+  ],
+  [
+    'api/description-edited',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/description-edited reported', [
+        'api/description-edited',
+      ]),
+  ],
+  [
+    'api/description-missing',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/description-missing reported', [
+        'api/description-missing',
+      ]),
+  ],
+  [
+    'api/step-class-unrecorded',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/step-class-unrecorded reported', [
+        'api/step-class-unrecorded',
+      ]),
+  ],
+  [
+    'api/recorded-and-not-exported',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/recorded-and-not-exported reported', [
+        'api/recorded-and-not-exported',
+      ]),
+  ],
+  [
+    'api/generated-method-edited',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/generated-method-edited reported', [
+        'api/generated-method-edited',
+      ]),
+  ],
+  [
+    'api/host-without-a-dialect',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/host-without-a-dialect reported', [
+        'api/host-without-a-dialect',
+      ]),
+  ],
+  [
+    'api/not-yet-stale',
+    () => gateNode('bad-api.mjs', 'bad-api: api/not-yet-stale reported', ['api/not-yet-stale']),
+  ],
   [
     'docs-code/fence-does-not-compile',
     () =>
@@ -6832,6 +6894,16 @@ const GATE_FOR = {
     'docs-code/changeset-side-effect-import',
     'docs-code/root-doc-fence',
     'docs-code/migration-page-fence',
+  ],
+  'check:api': [
+    'api/builder-method-undescribed',
+    'api/description-edited',
+    'api/description-missing',
+    'api/step-class-unrecorded',
+    'api/recorded-and-not-exported',
+    'api/generated-method-edited',
+    'api/host-without-a-dialect',
+    'api/not-yet-stale',
   ],
   // ADR-011 clause 1's gate, which blocks on the KERNEL ROOT (scenario 2 of the same probe), and
   // ADR-023 clause 2's, which blocks on every package: a suffix twin of a free export, and one of a
