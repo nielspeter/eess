@@ -23,6 +23,7 @@ import time
 import traceback
 import warnings
 from collections.abc import Sequence
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -187,7 +188,13 @@ def _loaded(path: Path, file: str) -> list[Terminals]:
     before = set(sys.modules)
     sys.path.insert(0, str(folder))
     try:
-        spec.loader.exec_module(module)
+        if isinstance(spec.loader, SourceFileLoader):
+            # Its source, compiled each time, as `python <file>` compiles the file it is given: Python's bytecode cache tells
+            # a changed file by its time in whole seconds and its size, and gave the rules of before an edit (bug 0901).
+            source = spec.loader.get_data(spec.loader.path)
+            exec(spec.loader.source_to_code(source, spec.loader.path), module.__dict__)
+        else:
+            spec.loader.exec_module(module)
         return _rules(module, file)
     finally:
         if sys.path and sys.path[0] == str(folder):
