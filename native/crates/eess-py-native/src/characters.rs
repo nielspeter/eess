@@ -58,6 +58,7 @@ mod tests {
     use sha2::{Digest, Sha256};
 
     use super::*;
+    use crate::tables::{ASCII, UTF_8};
 
     /// Every character name CPython was asked, as the recorder asks them: each code point's, in
     /// order, then the aliases, in their file's order.
@@ -81,34 +82,60 @@ mod tests {
         names
     }
 
-    /// Each version reads exactly the names its CPython reads, of every one there is
-    /// (`conformance/cases/py-names`): their count and the hash of their list.
-    #[test]
-    fn each_version_reads_the_names_its_cpython_reads() {
+    /// What each CPython was asked (`conformance/cases/py-names`).
+    fn recorded() -> Value {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../conformance/cases/py-names/cases.json");
-        let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    /// The count of `lines` and the hash of their list are those recorded.
+    fn assert_held(want: &Value, lines: impl Iterator<Item = String>, version: PyVersion) {
+        let mut read = 0;
+        let mut hash = Sha256::new();
+        for line in lines {
+            read += 1;
+            hash.update(line);
+            hash.update("\n");
+        }
+        let sha256 = hash.finalize().iter().fold(String::new(), |mut hex, byte| {
+            write!(hex, "{byte:02x}").unwrap();
+            hex
+        });
+        assert_eq!(
+            (&want["read"], &want["sha256"]),
+            (&Value::from(read), &Value::from(sha256)),
+            "Python {}",
+            version.name()
+        );
+    }
+
+    /// Each version finds its UTF-8 and its ASCII codec by exactly the names its CPython has for them.
+    #[test]
+    fn each_version_knows_the_codec_names_its_cpython_knows() {
+        let doc = recorded();
+        for version in PyVersion::ALL {
+            let of = |names: &[(&str, PyVersion)], codec: &str| -> Vec<String> {
+                let known = names.iter().filter(|(_, since)| *since <= version);
+                known.map(|(name, _)| format!("{name} {codec}")).collect()
+            };
+            let mut known = [of(&UTF_8, "utf_8"), of(&ASCII, "ascii")].concat();
+            known.sort();
+            let want = &doc["answers"][version.name()]["codecs"];
+            assert_held(want, known.into_iter(), version);
+        }
+    }
+
+    /// Each version reads exactly the names its CPython reads, of every one there is: their count and
+    /// the hash of their list.
+    #[test]
+    fn each_version_reads_the_names_its_cpython_reads() {
+        let doc = recorded();
         let names = asked();
         assert_eq!(doc["asked"], names.len());
         for version in PyVersion::ALL {
-            let mut read = 0;
-            let mut hash = Sha256::new();
-            for name in names.iter().filter(|name| reads(name, version)) {
-                read += 1;
-                hash.update(name);
-                hash.update("\n");
-            }
-            let sha256 = hash.finalize().iter().fold(String::new(), |mut hex, byte| {
-                write!(hex, "{byte:02x}").unwrap();
-                hex
-            });
-            let want = &doc["answers"][version.name()];
-            assert_eq!(
-                (&want["read"], &want["sha256"]),
-                (&Value::from(read), &Value::from(sha256)),
-                "Python {}",
-                version.name()
-            );
+            let read = names.iter().filter(|name| reads(name, version)).cloned();
+            assert_held(&doc["answers"][version.name()], read, version);
         }
         assert_eq!(
             doc["answers"].as_object().unwrap().len(),

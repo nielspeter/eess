@@ -1017,7 +1017,8 @@ parser's, in its own words (bug 0860).
 
 `cases/py-names/cases.json`, recorded by `record/py/tables.py` (plan 0686, task 6): for each version,
 its Unicode (`unicode`), how many of the `asked` names a string's `\N{…}` reads (`read`) and the
-SHA-256 of their list, a line each. The names asked are every one the newest interpreter's
+SHA-256 of their list, a line each. `codecs` holds the same of the names Python's `encodings.aliases` has
+for its UTF-8 and its ASCII codec (task 8), sorted, each with its codec. The names asked are every one the newest interpreter's
 `unicodedata` gives a code point, in order, then every alias of the vendored `NameAliases.txt`, in the
 file's order. The same recorder writes `crates/eess-py-native/src/tables.rs`, which holds only what
 each version reads and the one before it does not, and `--check` says whether both are what it would

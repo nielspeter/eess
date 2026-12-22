@@ -13,7 +13,8 @@ The interpreters are given oldest first, one for each version eess-py claims. It
   in is recorded: ranges of code points, the aliases added for characters that were there, and the
   cookies' names.
 - `conformance/cases/py-names/cases.json`: for each version, how many of all those names it reads and
-  the hash of their list, so the table is held to every name with no interpreter there.
+  the hash of their list, and the same of its codecs' names, so each table is held to every name
+  with no interpreter there.
 
 A name is asked of the interpreter as a source asks it: the literal `"\\N{<name>}"` compiled. The
 names asked are the newest interpreter's (`unicodedata.name` of each code point) and the aliases of
@@ -131,16 +132,20 @@ def cookie_names(const: str, modules: tuple[str, ...], versions: list[str], code
             *(f"({json.dumps(name)}, {version})," for name, version in rows), "];"]
 
 
+def held(lines: list[str]) -> dict:
+    return {"read": len(lines), "sha256": hashlib.sha256("".join(f"{line}\n" for line in lines).encode()).hexdigest()}
+
+
 def cases(answers: list[dict], asked: list[str]) -> str:
     def answer(of: dict) -> dict:
         read = [name for name, reads in zip(asked, of["reads"]) if reads]
-        return {"unicode": of["unicode"], "read": len(read),
-                "sha256": hashlib.sha256("".join(f"{name}\n" for name in read).encode()).hexdigest()}
+        codecs = sorted(f"{name} {'ascii' if codec == 'ascii' else 'utf_8'}" for name, codec in of["codecs"].items())
+        return {"unicode": of["unicode"], **held(read), "codecs": held(codecs)}
 
     minor = [".".join(a["python"].split(".")[:2]) for a in answers]
     return json.dumps({
         "schema": "eess-py-names/1",
-        "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order",
+        "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order; and `encodings.aliases`, the names of the UTF-8 and the ASCII codec, sorted, each with its codec",
         "recorder": "native/conformance/record/py/tables.py",
         "pythons": {name: a["python"] for name, a in zip(minor, answers)},
         "asked": len(asked),

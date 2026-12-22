@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-names/1",
- "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order",
+ "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order; and `encodings.aliases`, the names of the UTF-8 and the ASCII codec, sorted, each with its codec",
  "recorder": "native/conformance/record/py/tables.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -13,22 +13,38 @@
   "3.12": {
    "unicode": "15.0.0",
    "read": 143514,
-   "sha256": "4cbd8967cf5dd4700c67ef05fa20ebeecda8ff15edc6877a5f76195ec6a77b28"
+   "sha256": "4cbd8967cf5dd4700c67ef05fa20ebeecda8ff15edc6877a5f76195ec6a77b28",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   }
   },
   "3.13": {
    "unicode": "15.1.0",
    "read": 150286,
-   "sha256": "57cbe62c4d838a3f319b012938345f90764a5816a438f78a23b4d635ea2f14eb"
+   "sha256": "57cbe62c4d838a3f319b012938345f90764a5816a438f78a23b4d635ea2f14eb",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   }
   },
   "3.14": {
    "unicode": "16.0.0",
    "read": 155475,
-   "sha256": "119a49de4dbd60a8a8e98d8f89ca676891e95b9fcdfab7769cbddcd6626c3965"
+   "sha256": "119a49de4dbd60a8a8e98d8f89ca676891e95b9fcdfab7769cbddcd6626c3965",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   }
   },
   "3.15": {
    "unicode": "17.0.0",
    "read": 160282,
-   "sha256": "2181e96a592ecc2d90dc13d5acb4f6af477f841d7919352e2a5b9a1c2cfb82cb"
+   "sha256": "2181e96a592ecc2d90dc13d5acb4f6af477f841d7919352e2a5b9a1c2cfb82cb",
+   "codecs": {
+    "read": 20,
+    "sha256": "6216be95827da84ae0b5c1f2db05f427ff03d010a1c82bfd8e4cfec8d04ce437"
+   }
   }
  }
 }
