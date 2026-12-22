@@ -107,7 +107,7 @@ against the engine before either. The first form of this fix gave the first of t
 **Proof**
 
 - Eight rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of the 38 imports that must be
-  red, the engine before read 34 green; both relative imports after a `__package__` set through a function's globals passed too. The
+  red, the engine before read 35 green; both relative imports after a `__package__` set through a function's globals passed too. The
   shapes that must stay green are in the same rules: a facade's `*`, a `__getattr__`, `monkeypatch.setattr`, a module that reads a
   frame's or a function's globals. No other recorded rule moved in the fifteen sets, and no other recorded fact.
 - The fact by Python's `ast`, in `py-facts` (`stores.py`, `stores_star.py`).

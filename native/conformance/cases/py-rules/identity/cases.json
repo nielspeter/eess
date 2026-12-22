@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "9a646c2e89572a7e15401006ccd6597744c159756a98bb8ae23ce10703a6dadc",
-  "fixture": "f9e0c78d1b74397b7ddb6ab7acf1c0e686cb4feb129fcd90782b0f3a8be7edad"
+  "rules.json": "47719676b2d38ff8fff6d84458f24f2d6d9f8f8804fe7944b27aab8abdbfd4f5",
+  "fixture": "8792a635f5b8d2813264cd0241f836f61378914f0ae869d416e3c75138a8fd0b"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -364,7 +364,7 @@
   "the relative imports of a module that reads a frame's or a function's globals",
   "a cycle that is one only where the import takes the module, and a name set on its package",
   "the same of a package with no `__init__`",
-  "a name set on a package that two roots hold, one of them allowed"
+  "a name set on a module that two roots hold, one of them forbidden"
  ],
  "answers": {
   "3.12": {
@@ -10595,19 +10595,19 @@
      "red": true,
      "leftOut": []
     },
-    "a name set on a package that two roots hold, one of them allowed": {
+    "a name set on a module that two roots hold, one of them forbidden": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "rule": "modules that reside in 'src/late/takes.py' should not import files 'one/**'",
        "ruleId": null,
        "file": "stored/src/late/takes.py",
        "element": "late.takes",
        "line": 1,
-       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20851,19 +20851,19 @@
      "red": true,
      "leftOut": []
     },
-    "a name set on a package that two roots hold, one of them allowed": {
+    "a name set on a module that two roots hold, one of them forbidden": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "rule": "modules that reside in 'src/late/takes.py' should not import files 'one/**'",
        "ruleId": null,
        "file": "stored/src/late/takes.py",
        "element": "late.takes",
        "line": 1,
-       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -31126,19 +31126,19 @@
      "red": true,
      "leftOut": []
     },
-    "a name set on a package that two roots hold, one of them allowed": {
+    "a name set on a module that two roots hold, one of them forbidden": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "rule": "modules that reside in 'src/late/takes.py' should not import files 'one/**'",
        "ruleId": null,
        "file": "stored/src/late/takes.py",
        "element": "late.takes",
        "line": 1,
-       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -41397,19 +41397,19 @@
      "red": true,
      "leftOut": []
     },
-    "a name set on a package that two roots hold, one of them allowed": {
+    "a name set on a module that two roots hold, one of them forbidden": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "modules that reside in 'src/late/takes.py' should only import files 'one/**'",
+       "rule": "modules that reside in 'src/late/takes.py' should not import files 'one/**'",
        "ruleId": null,
        "file": "stored/src/late/takes.py",
        "element": "late.takes",
        "line": 1,
-       "message": "what `from twice import util` imports is not known: it is `stored/one/twice/util.py` or `stored/two/twice/util.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "message": "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
