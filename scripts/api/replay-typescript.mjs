@@ -37,7 +37,7 @@ function chain([head, ...steps], by) {
   return [first, ...steps.map((s) => `${s.name}(${given(s.args)})`)].join('.')
 }
 
-/** The function a chain begins with, by the entry point that exports it: `moduleOf` puts its import's name there. */
+/** The function a chain begins with, after the entry point that exports it, which `moduleOf` makes an import of. */
 function imported(head, by) {
   const { dialect, function: f } = by.functionOf(head) ?? {}
   if (!f) throw new Error(`no entry point exports ${head.name} (${head.from})`)
@@ -45,8 +45,8 @@ function imported(head, by) {
   const waited = (f.overloads ?? [f]).some(({ returns }) => returns?.promise)
   return `${waited ? 'await ' : ''}${importOf(entry, f.name)}`
 }
-const importOf = (entry, name) => `\u{1}${entry}\u{2}${name}\u{3}`
-const IMPORT = /\u{1}([^\u{2}]*)\u{2}([^\u{3}]*)\u{3}/gu
+const importOf = (entry, name) => `/*${entry}*/ ${name}`
+const IMPORT = /\/\*(@nielspeter\/[^*]*)\*\/ ([\w$]+)/g
 
 function value(v, by) {
   const list = (items) => `[${items.map((x) => value(x, by)).join(', ')}]`
