@@ -1,7 +1,7 @@
 """The fail-closed criteria of proposal 016 that still apply (plan 0686, task 61, whose entry lists every criterion, with
-the test that holds it or why it no longer applies): each red through `rule.check()` on a fixture of its own, at its line
-and in its words, as the one finding, and green with its fault mended, so the red is of the fault. What more there is to
-each (every form of an import, links, namespace packages, orders of the roots) is in the recorded cases, `native/conformance/cases/py-rules`."""
+the test that holds it or why it no longer applies): each red through `rule.check()` on a fixture of its own. An import, a
+file with no facts and a rule that names nothing are each the one finding, in its words, and green with the fault mended,
+so the red is of the fault. What more there is to each (every form of an import, links, namespace packages, orders of the roots) is in the recorded cases, `native/conformance/cases/py-rules`."""
 
 from __future__ import annotations
 
