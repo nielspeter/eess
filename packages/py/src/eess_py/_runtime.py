@@ -29,7 +29,7 @@ from typing import Any, Literal, NoReturn, Self
 
 import eess_binding
 
-from eess_py import _environment, _roots
+from eess_py import _environment, _roots, _written
 from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
 __all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "one_run", "rules_of"]
@@ -251,10 +251,12 @@ class Chain:
         return cls(project, ((subject, (project,)),))
 
     def _step(self, name: str, *args: Any) -> Self:
-        return type(self)(self._project, (*self._steps, (name, args)))
+        __tracebackhide__ = True
+        return _kept(type(self)(self._project, (*self._steps, (name, args))))
 
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
-        return kind(self._project, (*self._steps, (name, args)))
+        __tracebackhide__ = True
+        return _kept(kind(self._project, (*self._steps, (name, args))))
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
@@ -263,6 +265,21 @@ class Chain:
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({json.dumps({'chain': _steps(self._steps)})})"
+
+
+def _kept[C: Chain](made: C) -> C:
+    """The chain a step made, or a `TypeError` where the text that wrote the step leaves it to nothing that could judge it
+    (`_written`): raised as it is written, for the author is standing there, as eess-ts refuses a rule that contradicts itself."""
+    __tracebackhide__ = True  # pytest shows the author's line, not eess's frames
+    step = sys._getframe(2)  # the builder's method, called by the author
+    uncalled = _written.left(step.f_back, step.f_code.co_name) if step.f_back else None
+    if uncalled is None:
+        return made
+    if uncalled and isinstance(made, Terminals):
+        raise TypeError(f"{uncalled} is not called, so this rule is never judged and can never fail: write its parentheses there")
+    if isinstance(made, Terminals):
+        raise TypeError("this rule is never judged, so it can never fail: end it with `.check()`, or put it in the `RULES` that `eess check` judges")
+    raise TypeError("this chain is no rule yet, and nothing judges it: give it a condition after `should()`, and end it with `.check()`")
 
 
 class Terminals(Chain):

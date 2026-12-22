@@ -258,6 +258,8 @@ from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import ${['Chain', 'Made', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
 
+__tracebackhide__ = True  # pytest shows the author's line, not a step's
+
 __all__ = [
 ${[...exported]
   .sort()
