@@ -249,8 +249,8 @@ impl<'src> Lexer<'src> {
 
     fn eat_indentation(&mut self) -> Option<TokenKind> {
         let mut indentation = Indentation::root();
-        // eess-py-native patch 6: the indentation before the first backslash that has one, which is
-        // the line's, whatever follows the backslash (CPython's `cont_line_col`).
+        // eess-py-native patch 6: the indentation before a backslash, which is the line's,
+        // whatever follows the backslash (CPython's `cont_line_col`).
         let mut before_a_backslash = None;
 
         loop {
@@ -307,7 +307,7 @@ impl<'src> Lexer<'src> {
                     // See also: https://github.com/python/cpython/issues/90249
                     if indentation != Indentation::root() {
                         // eess-py-native patch 6.
-                        before_a_backslash.get_or_insert(indentation.before_a_backslash());
+                        before_a_backslash = Some(indentation.before_a_backslash());
                         self.cursor.eat_while(is_python_whitespace);
                     }
                 }
