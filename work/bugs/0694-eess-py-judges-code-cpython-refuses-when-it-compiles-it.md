@@ -4,8 +4,8 @@
 
 - **State:** Draft — reproduced 2026-12-13 on the branch `eess-py`; not built, owned by
   [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 7.
-- **Severity:** Low — eess-py judges a file CPython refuses to run; the project fails wherever Python
-  imports it.
+- **Severity:** Medium — a wrong verdict: eess-py judges, and passes, a file CPython refuses to run. Not High, for no
+  code that Python runs is passed: the project fails wherever Python imports it.
 - **Origin:** self-found · the testing review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 17–19 (2026-12-13), and
   [spike 0693](../spikes/0693-how-eess-py-proves-what-a-name-resolves-to.md)'s cases.
 - **Reported:** 2026-12-13
@@ -51,3 +51,5 @@ eess-py's scopes. It closes all but a list of a dozen, which the spike names; th
 
 - [ ] `scope-class-visible-comprehension.py · 3.12` leaves the known differences of the facts set.
 - [ ] A case for each error above, on each version, answered as CPython answers.
+- [ ] Its two rows in `packages/py/tests/test_fail_closed.py` (`REJECTED`: `return` outside a function, an argument named
+      twice), strict expected failures until then, are plain ones.

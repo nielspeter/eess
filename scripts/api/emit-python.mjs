@@ -74,8 +74,9 @@ const SIMPLE = {
   folder: 'str',
   moduleName: 'str',
   name: 'str',
-  globs: 'Sequence[str]',
-  folders: 'Sequence[str]',
+  // Not `Sequence[str]`: a `str` is one, its letters the texts, so `ignore="*.py"` would type-check.
+  globs: 'list[str] | tuple[str, ...]',
+  folders: 'list[str] | tuple[str, ...]',
 }
 
 /** A vocabulary type in Python. */
@@ -115,8 +116,11 @@ function shapeOf(method, subject) {
   if (args !== undefined) {
     if (args === 'none') return { sig, call }
     if (args === 'glob') return { sig: [...sig, 'glob: str', '/'], call: ', glob' }
-    if (args.names) return { sig: [...sig, '*names: str'], call: ', *names' }
-    if (args.madeValues) return { sig: [...sig, '*targets: Made'], call: ', *targets' }
+    // At least one, as the engine reads both (`plan.rs`): with none, the call is a type error.
+    if (args.names)
+      return { sig: [...sig, 'name: str', '/', '*names: str'], call: ', name, *names' }
+    if (args.madeValues)
+      return { sig: [...sig, 'target: Made', '/', '*targets: Made'], call: ', target, *targets' }
     if (args.options) {
       const mine = args.options.filter((o) => !o.subjects || o.subjects.includes(subject))
       if (mine.length === 0) return { sig, call }
@@ -128,12 +132,23 @@ function shapeOf(method, subject) {
   }
   const params = method.params ?? []
   if (method.options) {
-    const ps = params.map((p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`)
+    // One object, which the engine wants given: at least one of its keywords, so an overload for each, which requires it.
+    const optional = (p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`
+    const overloads = params.map((one) => [
+      ...sig,
+      '*',
+      ...params.map((p) => (p === one ? `${snake(p.name)}: ${pyType(p.type)}` : optional(p))),
+    ])
     const dict = params.map((p) => `${JSON.stringify(p.name)}: ${snake(p.name)}`).join(', ')
-    return { sig: [...sig, '*', ...ps], call: `, *_given({${dict}})` }
+    return {
+      sig: [...sig, '*', ...params.map(optional)],
+      call: `, _some(${JSON.stringify(snake(method.name))}, {${dict}})`,
+      overloads,
+    }
   }
   for (const p of params) {
     if (p.rest) {
+      if (sig.length > 1) sig.push('/')
       sig.push(`*${snake(p.name)}: ${pyType(p.type)}`)
       call += `, *${snake(p.name)}`
     } else {
@@ -149,7 +164,7 @@ function emitClass(c, names) {
   const base = c.extends?.length ? c.extends.join(', ') : (c.runtime ?? 'Chain')
   let out = `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}`
   for (const m of c.methods) {
-    const { sig, call } = shapeOf(m, c.subject)
+    const { sig, call, overloads = [] } = shapeOf(m, c.subject)
     const returns = m.returns === 'Self' ? 'Self' : m.returns
     if (m.returns !== 'Self' && !names.has(m.returns))
       throw new Error(`emit-python: ${c.name}.${m.name} returns ${m.returns}, which no class is`)
@@ -157,6 +172,8 @@ function emitClass(c, names) {
       m.returns === 'Self'
         ? `return self._step(${JSON.stringify(m.name)}${call})`
         : `return self._to(${m.returns}, ${JSON.stringify(m.name)}${call})`
+    for (const o of overloads)
+      out += `\n    @overload\n    def ${snake(m.name)}(${o.join(', ')}) -> ${returns}: ...\n`
     out += `\n    def ${snake(m.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(m.doc, '        ')}        ${body}\n`
   }
   return out
@@ -237,8 +254,7 @@ and an editor know what may follow it."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Any, Literal, Self
+from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import ${['Chain', 'Made', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
 
@@ -254,6 +270,14 @@ def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
     """The options given, as one argument, or none where none is: an option left out is absent."""
     given = {k: v for k, v in options.items() if v is not None}
     return (given,) if given else ()
+
+
+def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
+    """The options given, of which the step takes at least one."""
+    given = _given(options)
+    if not given:
+        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
+    return given[0]
 
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}

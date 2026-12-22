@@ -133,6 +133,10 @@
    "doc": "The project's files these globs match.",
    "params": [
     {
+     "name": "glob",
+     "type": "glob"
+    },
+    {
      "name": "globs",
      "type": "glob",
      "rest": true
@@ -144,6 +148,10 @@
    "name": "modulesNamed",
    "doc": "The modules of these dotted names, wherever they are found.",
    "params": [
+    {
+     "name": "name",
+     "type": "moduleName"
+    },
     {
      "name": "names",
      "type": "moduleName",

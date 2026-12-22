@@ -1281,17 +1281,46 @@ class Project:
     def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
-        import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
-        asks of itself as it runs are read as `bound` reads them."""
+        import takes it or raises (bug 0840), or, of the module running the import, only on some ways to it (bug 0851). What a `*`
+        import gives, and what a function's `global` or a `:=` binds, is read as `bound` reads it."""
         held = self.bound(package, name, reading, running, taking=True)
         read = self.source_of(package)
-        if held != YES or read is None or os.path.realpath(package["path"]) == running[0]:
-            return held
-        top = read["scopes"]
-        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
-        if own and not set_elsewhere(top, name) and not binds_on_every_way(self.source_path(package), name):
-            return UNKNOWN
-        return held
+        return UNKNOWN if held == YES and read is not None and self.on_some_ways(package, read, name, reading, running) else held
+
+    def on_some_ways(self, module: dict, read: dict, name: str, reading: "Reading", running: tuple) -> bool:
+        """Whether a module binds a name by its own statements only on some ways through it (bug 0840), or, where it runs the import
+        asked of, only on some ways to that import's line (bug 0851). An import of the name from the module itself gives what is
+        bound by then or raises: it binds nothing more, and where nothing else of its own does, what gives the name is another's."""
+        line = running[1] if os.path.realpath(module["path"]) == running[0] else None
+        if line is not None and name in OF_EVERY_MODULE:
+            return False
+        itself = self.from_itself(module, read, name, reading)
+        itself |= {each for _, _, taken in itself if taken != name for each in self.from_itself(module, read, taken, reading)}
+        if line is not None or itself:
+            rows = [row for row in read["imports"] if not row["function"] and row["name"] != "*"
+                    and (row["asname"] or row["name"] or row["module"].partition(".")[0]) == name]
+            others = [row for row in rows if (row["line"], name, name) not in itself]
+            others += [d for d in read["defs"] if d["qualname"] == name] + [a for a in read["type_aliases"] if a["name"] == name]
+            others += [v for v in read["variables"] if v["qualname"] == name and v["has_value"]]
+            if not any(line is None or each["line"] < line for each in others):
+                # A `*` import gives it, and a statement may take it away again.
+                return not binds_on_every_way(self.source_path(module), name, line, frozenset(itself), True)
+        if line is None and set_elsewhere(read["scopes"], name):
+            return False
+        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
+        return own and not binds_on_every_way(self.source_path(module), name, line, frozenset(itself))
+
+    def from_itself(self, module: dict, read: dict, name: str, reading: "Reading") -> set:
+        """The imports by which a module binds a name to what it takes from itself: each its line, the name, and the one it takes.
+        One of a submodule of its own is none."""
+        found = set()
+        for row in read["imports"]:
+            if row["kind"] != "from" or row["function"] or row["name"] == "*" or (row["asname"] or row["name"]) != name:
+                continue
+            answer = self.written_in(module, row, reading)
+            if answer["found"] == "file" and not answer["submodule"] and os.path.realpath(answer["path"]) == os.path.realpath(module["path"]):
+                found.add((row["line"], name, row["name"]))
+        return found
 
     def star_binds(self, module: dict, name: str, reading: "Reading", running: tuple, seen, taking: bool = False) -> str:
         """Whether `from module import *` binds a name."""
@@ -1304,12 +1333,9 @@ class Project:
             return UNKNOWN
         # What a `*` import takes of a module that binds the name by its own statements only on some ways, as `bound_taken` reads
         # the module asked (bug 0840): where `__all__` lists it as well, the `*` raises where it is not bound.
-        top = read["scopes"]
-        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
 
         def unsure() -> bool:
-            return taking and os.path.realpath(module["path"]) != running[0] and own and not set_elsewhere(top, name) \
-                and not binds_on_every_way(self.source_path(module), name)
+            return taking and self.on_some_ways(module, read, name, reading, running)
 
         if read["all"]:
             if any(name in (change["names"] or []) for change in read["all"]):
@@ -2605,50 +2631,121 @@ def set_elsewhere(top: dict, name: str) -> bool:
 
 
 @functools.cache
-def binds_on_every_way(path: str, name: str) -> bool:
+def binds_on_every_way(path: str, name: str, line: int | None = None, itself: frozenset = frozenset(), given: bool = False) -> bool:
     """Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
     that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
-    `finally` does; a `with` that does; and nothing after that may take it away again (bug 0840)."""
+    `finally` does; a `with` that does; and nothing after that may take it away again (bug 0840). With `line`, on every way to the
+    statement there, whatever block it is in (bug 0851). `itself`: the imports by which the module takes a name from itself, each
+    its line, what it binds and what it takes: it gives what is bound by then, and nothing else. `given`: what is no statement of the
+    module's gives it the name, which it then has but where a statement takes it away."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
             body = ast.parse(pathlib.Path(path).read_bytes()).body
         except (OSError, SyntaxError, ValueError):
             return False
-    return on_every_way(body, name)
+    return Ways(body, name, line, itself).through(body, given)
 
 
-def on_every_way(body: list, name: str) -> bool:
-    """Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went."""
-    bound = False
-    for node in body:
-        bound = name not in unbound([node]) and (bound or binds_whichever_way(node, name))
-    return bound
+class Ways:
+    """What a module's statements bind by one name, whichever way they run, to its end or to a line."""
 
+    def __init__(self, module: list, name: str, line: int | None, itself: frozenset, caught: bool = False):
+        self.module, self.name, self.line, self.itself, self.caught = module, name, line, itself, caught
 
-def binds_whichever_way(node, name: str) -> bool:
-    """Whether a statement binds `name` whichever way it runs."""
-    if isinstance(node, ast.Import):
-        return any((alias.asname or alias.name.partition(".")[0]) == name for alias in node.names)
-    if isinstance(node, ast.ImportFrom):
-        return any((alias.asname or alias.name) == name for alias in node.names)
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        return node.name == name
-    if isinstance(node, ast.Assign):
-        return any(name in names_in(target) for target in node.targets)
-    if isinstance(node, ast.AnnAssign):
-        return node.value is not None and name in names_in(node.target)
-    if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
-        return name in names_in(node.name)
-    if isinstance(node, ast.If):
-        return on_every_way(node.body, name) and bool(node.orelse) and on_every_way(node.orelse, name)
-    if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
-        each_handler = all(on_every_way(handler.body, name) for handler in node.handlers)
-        return on_every_way(node.body + node.orelse, name) and each_handler or on_every_way(node.finalbody, name)
-    if isinstance(node, ast.With):
-        # Its `as` targets alone: what its body binds, a context manager may have swallowed what raised before it.
-        return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items)
-    return False
+    def in_try(self, node) -> "Ways":
+        """The same, asked of the body of a `try`: whether it catches the `ImportError` of a name a module does not have, which a
+        `ModuleNotFoundError` is not. An import of the module from itself has then gone to a handler, or the name is bound; where
+        nothing catches it, the module does not load."""
+        def over(kind) -> bool:
+            if isinstance(kind, ast.Tuple):
+                return any(map(over, kind.elts))
+            return kind is None or getattr(kind, "id", getattr(kind, "attr", None)) in ("ImportError", "Exception", "BaseException")
+
+        return Ways(self.module, self.name, self.line, self.itself, self.caught or any(over(handler.type) for handler in node.handlers))
+
+    def through(self, body: list, bound: bool) -> bool:
+        """Whether `body`, run from its first statement with the name bound or not, has bound it at its end, or at the line."""
+        for node in body:
+            if self.line is not None and node.end_lineno >= self.line:
+                return self.reached(node, bound)
+            bound = self.name not in unbound([node]) and (bound or self.binds(node))
+        return bound
+
+    def has_line(self, body: list) -> bool:
+        return bool(body) and body[0].lineno <= self.line <= body[-1].end_lineno
+
+    def reached(self, node, bound: bool) -> bool:
+        """The same at the line, which is in `node`."""
+        def takes(*bodies) -> bool:
+            return any(self.name in unbound(body) for body in bodies)
+
+        if isinstance(node, ast.ClassDef):
+            return bound and not takes([node])
+        if isinstance(node, ast.With):
+            return self.through(node.body, bound or self.binds(node))
+        if isinstance(node, (ast.For, ast.While)):
+            # A round before may have taken the name away.
+            bound = bound and not takes([node])
+            if self.has_line(node.body):
+                return self.through(node.body, bound or isinstance(node, ast.For) and self.name in names_in(node.target))
+            return self.through(node.orelse, bound) if self.has_line(node.orelse) else bound
+        if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
+            if self.has_line(node.body):
+                return self.in_try(node).through(node.body, bound)
+            if self.has_line(node.orelse):
+                return self.through(node.orelse, self.in_try(node).through(node.body, bound))
+            # The `try` may have raised before it bound anything, and after it took the name away. A name a handler catches as is
+            # gone where it ends: none the module keeps.
+            for handler in node.handlers:
+                if self.has_line(handler.body):
+                    # Another handler runs before it only in an `except*`.
+                    before = [] if isinstance(node, ast.Try) else node.handlers
+                    return self.through(handler.body, bound and not takes(node.body, before))
+            return self.through(node.finalbody, bound and not takes(node.body, node.orelse, node.handlers))
+        bodies = [node.body, node.orelse] if isinstance(node, ast.If) else [case.body for case in node.cases] if isinstance(node, ast.Match) else []
+        if not bodies:
+            # One before the import on its line may be a `del`.
+            return bound and not takes([node])
+        return next((self.through(body, bound) for body in bodies if self.has_line(body)), bound)
+
+    def binds_from_itself(self, line: int) -> bool:
+        """Whether the import there, of a name of the module's own, binds the name whichever way it runs: where each one it takes was
+        bound on every way to it, or what it raises is caught. One of the same name binds nothing that was not."""
+        if self.caught:
+            return True
+        # One step: an import of that name from the module itself, in turn, gives nothing.
+        step = frozenset((at, binds, binds) for at, binds, _ in self.itself)
+        return all(taken != self.name and Ways(self.module, taken, line, step).through(self.module, False)
+                   for taken in sorted(takes for at, binds, takes in self.itself if (at, binds) == (line, self.name)))
+
+    def binds(self, node) -> bool:
+        """Whether a statement binds the name whichever way it runs."""
+        name = self.name
+        if isinstance(node, ast.Import):
+            return any((alias.asname or alias.name.partition(".")[0]) == name for alias in node.names)
+        if isinstance(node, ast.ImportFrom):
+            lines = [alias.lineno for alias in node.names if (alias.asname or alias.name) == name]
+            own = {(at, binds) for at, binds, _ in self.itself}
+            return any((line, name) not in own or self.binds_from_itself(line) for line in lines)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return node.name == name
+        if isinstance(node, ast.Assign):
+            return any(name in names_in(target) for target in node.targets)
+        if isinstance(node, ast.AnnAssign):
+            return node.value is not None and name in names_in(node.target)
+        if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
+            return name in names_in(node.name)
+        if isinstance(node, ast.If):
+            return self.through(node.body, False) and bool(node.orelse) and self.through(node.orelse, False)
+        if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
+            each_handler = all(self.through(handler.body, False) for handler in node.handlers)
+            ran = self.through(node.orelse, self.in_try(node).through(node.body, False))
+            return ran and each_handler or self.through(node.finalbody, False)
+        if isinstance(node, ast.With):
+            # Its `as` targets alone: what its body binds, a context manager may have swallowed what raised before it.
+            return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items)
+        return False
 
 
 @functools.cache
