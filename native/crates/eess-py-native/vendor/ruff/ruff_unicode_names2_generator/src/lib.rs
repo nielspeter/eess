@@ -23,6 +23,8 @@ const SPLITTERS: &[u8] = b"-";
 struct TableData {
     codepoint_names: Vec<(char, &'static str)>,
     cjk_ideograph_ranges: Vec<(char, char)>,
+    // eess-py-native patch 5: the Tangut ideographs, named by their code points as the CJK ones are.
+    tangut_ideograph_ranges: Vec<(char, char)>,
 }
 
 fn get_table_data(unicode_data: &'static str) -> TableData {
@@ -42,6 +44,8 @@ fn get_table_data(unicode_data: &'static str) -> TableData {
 
     let mut codepoint_names = vec![];
     let mut cjk_ideograph_ranges = vec![];
+    // eess-py-native patch 5.
+    let mut tangut_ideograph_ranges = vec![];
 
     while let Some(l) = iter.next() {
         if l.is_empty() {
@@ -55,7 +59,9 @@ fn get_table_data(unicode_data: &'static str) -> TableData {
         if name.starts_with('<') {
             assert!(name.ends_with('>'), "should >: {}", name);
             let name = &name[1..name.len() - 1];
-            if name.starts_with("CJK Ideograph") {
+            // eess-py-native patch 5: a Tangut range is read as a CJK one is, into its own list.
+            let tangut = name.starts_with("Tangut Ideograph");
+            if tangut || name.starts_with("CJK Ideograph") {
                 assert!(name.ends_with("First"));
                 // should be CJK Ideograph ..., Last
                 let line2 = iter.next().expect("unclosed ideograph range");
@@ -66,6 +72,10 @@ fn get_table_data(unicode_data: &'static str) -> TableData {
                 };
                 assert_eq!(&*name.replace("First", "Last"), &name2[1..name2.len() - 1]);
 
+                if tangut {
+                    tangut_ideograph_ranges.push((cp, cp2));
+                    continue;
+                }
                 cjk_ideograph_ranges.push((cp, cp2));
             } else if name.starts_with("Hangul Syllable") {
                 // the main lib only knows this range, so lets make
@@ -86,6 +96,7 @@ fn get_table_data(unicode_data: &'static str) -> TableData {
     TableData {
         codepoint_names,
         cjk_ideograph_ranges,
+        tangut_ideograph_ranges,
     }
 }
 
@@ -116,6 +127,11 @@ pub fn get_aliases(name_aliases: &'static str) -> Vec<Alias> {
 
 fn write_cjk_ideograph_ranges(ctxt: &mut Context, ranges: &[(char, char)]) {
     ctxt.write_debugs("CJK_IDEOGRAPH_RANGES", "(char, char)", ranges)
+}
+
+// eess-py-native patch 5.
+fn write_tangut_ideograph_ranges(ctxt: &mut Context, ranges: &[(char, char)]) {
+    ctxt.write_debugs("TANGUT_IDEOGRAPH_RANGES", "(char, char)", ranges)
 }
 
 /// Construct a huge string storing the text data, and return it,
@@ -397,6 +413,7 @@ fn get_truncated_table_data(
     let TableData {
         mut codepoint_names,
         cjk_ideograph_ranges: cjk,
+        tangut_ideograph_ranges: _,
     } = get_table_data(unicode_data);
     if let Some(n) = truncate {
         codepoint_names.truncate(n)
@@ -431,6 +448,11 @@ pub fn generate(unicode_data: &'static str, path: Option<&Path>, truncate: Optio
     let mut ctxt = make_context(path);
 
     write_cjk_ideograph_ranges(&mut ctxt, &cjk);
+    // eess-py-native patch 5.
+    write_tangut_ideograph_ranges(
+        &mut ctxt,
+        &get_table_data(unicode_data).tangut_ideograph_ranges,
+    );
     let _ = ctxt.out.write(b"\n").unwrap();
     write_codepoint_maps(&mut ctxt, codepoint_names);
 

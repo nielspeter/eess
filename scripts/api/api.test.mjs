@@ -1,28 +1,18 @@
-// eess-py's generated Python is what the emitter writes from its description (ADR-027 clause 2; plan
-// 0686, task 81). CI runs it (`ci.yml`'s `py-tests`); task 76 makes it the `check:api` gate.
+// What `check:api` cannot see by comparing the extractor with itself (plan 0686, tasks 75 and 76): the
+// extractor's own words are the kernel's, and every recorded plan is one the descriptions let an author
+// write, each name described and each argument of its parameter's words. The gate itself is
+// `scripts/check-api.mjs`; its defects are shown red by `scripts/nonvacuity/bad-api.mjs`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { emit, emitSteps, snake } from './emit-python.mjs'
+import { snake } from './emit-python.mjs'
+import { SHARED_KINDS } from './extract.mjs'
+import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
+import { WRITTEN_BY_HAND } from './vocabulary.mjs'
+import { PACKAGES, ROOT } from './recorders.mjs'
 
-const ROOT = join(import.meta.dirname, '..', '..')
-
-test("eess-py's builder is what the emitter writes from its description", () => {
-  const api = JSON.parse(readFileSync(join(ROOT, 'native/api/eess-py.json'), 'utf8'))
-  const written = readFileSync(join(ROOT, 'packages/py/src/eess_py/_builder.py'), 'utf8')
-  assert.equal(
-    emit(api, 'native/api/eess-py.json'),
-    written,
-    'run node scripts/api/emit-python.mjs',
-  )
-  const steps = readFileSync(join(ROOT, 'packages/py/src/eess_py/_steps.py'), 'utf8')
-  assert.equal(
-    emitSteps(api, 'native/api/eess-py.json'),
-    steps,
-    'run node scripts/api/emit-python.mjs',
-  )
-})
+const json = (file) => JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
 
 test("a description's names in Python's spelling", () => {
   assert.equal(snake('doNotResideIn'), 'do_not_reside_in')
@@ -30,4 +20,278 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('exceptHandlers'), 'except_handlers')
   assert.equal(snake('and'), 'and_')
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
+})
+
+test('the steps every builder shares are the ones the kernel reads', () => {
+  const source = readFileSync(
+    join(ROOT, 'native/crates/eess-kernel-native/src/recorded_rule.rs'),
+    'utf8',
+  )
+  const body = source.slice(source.indexOf('pub fn read_rule_steps'))
+  const arms = body.slice(body.indexOf('match name {'), body.indexOf('other => rule.steps.push'))
+  const read = [...arms.matchAll(/^\s*((?:"\w+"(?:\s*\|\s*)?)+)\s*=>/gm)].flatMap((m) =>
+    [...m[1].matchAll(/"(\w+)"/g)].map((n) => n[1]),
+  )
+  assert.deepEqual(read.sort(), Object.keys(SHARED_KINDS).sort())
+})
+
+test('every class and option shape a description refers to is described', () => {
+  const apis = new Map(
+    readdirSync(join(ROOT, 'native/api'))
+      .filter((f) => !f.endsWith('.schema.json'))
+      .map((f) => json(`native/api/${f}`))
+      .map((api) => [api.dialect, api]),
+  )
+  const missing = []
+  let references = 0
+  for (const [dialect, api] of apis) {
+    const has = (list, name) => list.some((x) => x.name === name)
+    const refer = (v) => {
+      if (typeof v !== 'object' || v === null) return
+      const classes = [...(v.class ? [v.class] : []), ...(v.methods ? (v.extends ?? []) : [])]
+      for (const c of classes.filter((c) => c.described !== false)) {
+        references++
+        if (!has(apis.get(c.dialect ?? dialect)?.classes ?? [], c.name))
+          missing.push(`${dialect}: the class ${c.name}`)
+      }
+      if (typeof v.options === 'string') {
+        references++
+        if (!has(api.options, v.options)) missing.push(`${dialect}: the option shape ${v.options}`)
+      }
+      for (const inner of Object.values(v)) refer(inner)
+    }
+    refer([api.classes, api.functions, api.options])
+  }
+  assert.ok(references > 100, `${references} references read`)
+  assert.deepEqual(missing, [])
+})
+
+/** The recorded cases' files, eess-py's aside: its plans are held to its description by its own tests. */
+function recordedFiles(folder = join(ROOT, 'native/conformance/cases')) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((e) => {
+    const path = join(folder, e.name)
+    if (e.isDirectory()) return e.name.startsWith('py-') ? [] : recordedFiles(path)
+    return e.name.endsWith('.json') ? [path] : []
+  })
+}
+
+/** Every chain of steps a recorded value holds, at any depth, `{ chain, inside }`: `inside` another. */
+function chainsIn(value) {
+  const out = []
+  const left = [[value, false]]
+  while (left.length) {
+    const [v, inside] = left.pop()
+    if (typeof v !== 'object' || v === null) continue
+    const isChain =
+      Array.isArray(v.chain) &&
+      v.chain.length > 0 &&
+      v.chain.every((s) => typeof s?.name === 'string')
+    if (isChain) out.push({ chain: v.chain, inside })
+    for (const inner of Object.values(v)) left.push([inner, inside || isChain])
+  }
+  return out
+}
+
+const described = () =>
+  new Descriptions(
+    new Map(PACKAGES.map(([, dialect]) => [dialect, json(`native/api/${dialect}.json`)])),
+  )
+
+/** Every recorded plan a description is asked of, `{ chain, inside, file }`. */
+function recordedPlans() {
+  // What the native release took out (finding 6072), its recorded cases retired by name.
+  const removed = json('native/conformance/cases/removed-api.json')
+  const gone = new Set([...Object.keys(removed.aliases), ...Object.keys(removed.functions)])
+  return recordedFiles().flatMap((file) =>
+    chainsIn(JSON.parse(readFileSync(file, 'utf8')))
+      .filter(({ chain }) => !isOutside(chain[0]) && !chain.some((s) => gone.has(s.name)))
+      .map((found) => ({ ...found, file: file.slice(ROOT.length + 1) })),
+  )
+}
+
+/** What a case records on purpose: a value the description's types do not have, refused at the call. */
+const REFUSED = 'refused at the call, which is what the case records'
+/** Every recorded chain a description does not let an author write, `<step>: <why>`, and why that is right. */
+const NOT_AS_DESCRIBED = new Map([
+  ['honestyAtClose(): options: marks: none of done, open, unjudged', REFUSED],
+  ['taskItems(): options: marks: none of done, open, unjudged', REFUSED],
+  ['parseCodeBlocks(): options: parser: canaries: no list', REFUSED],
+  [
+    'parseCodeBlocks(): options: language is not given',
+    'an options object that throws when it is read',
+  ],
+  [
+    'DocsRuleBuilder.agreeWithFolder(): options: direction: none of both, left-to-right, right-to-left',
+    REFUSED,
+  ],
+  ['DocsRuleBuilder.that(): 1 arguments, of 0', 'an argument the step does not read'],
+  ['fields(): options: region: none of header, nor no options', REFUSED],
+  ['fields(): options: region: none of header, nor depth: no number', REFUSED],
+  ['MentionRuleBuilder.beLinked(): options: fix: foreign: no pattern', REFUSED],
+  ['MentionRuleBuilder.beLinked(): options: fix: foreign is not given', REFUSED],
+  ['MentionRuleBuilder.beLinked(): options: fix: target is not given', REFUSED],
+  ['MentionRuleBuilder.beLinked(): options: fix: key is not given', REFUSED],
+  ['MentionRuleBuilder.beLinked(): options: fix: records is not given', REFUSED],
+  ['SectionRuleBuilder.haveTable(): options: an option section, which it does not have', REFUSED],
+  [
+    'MentionRuleBuilder.satisfy(): custom: no Condition, nor an option test, which it does not have, nor no Predicate, nor an option docMembership, which it does not have',
+    "a copy of a predicate eess made, with a member of eess's own",
+  ],
+  [
+    'havePropertyNamed(): 2 arguments, of 1',
+    "stock's export of this name was the condition, `conditionHavePropertyNamed` now",
+  ],
+  [
+    'codeBlocks(): parsed: no ParsedCodeBlocks',
+    'the parsed blocks written out by the case, not made by parseCodeBlocks()',
+  ],
+  ['generateBaseline(): violations: no list', 'a receipt, which is a list of violations'],
+  [
+    'collectViolations(): a query, given as a value',
+    'its answer, handed to generateBaseline() by the case: two queries, and no rule',
+  ],
+  [
+    'inDocuments()….test(): no step of what it makes',
+    "a predicate's own method, called by the recorded test",
+  ],
+])
+
+test('a recorded plan is one its description lets an author write', () => {
+  const descriptions = described()
+  const differs = new Map()
+  const plans = recordedPlans()
+  for (const { chain, inside, file } of plans)
+    for (const { step, why } of unwritten(descriptions, chain, inside))
+      differs.set(`${step}: ${why}`, file)
+  assert.ok(
+    plans.length > 13_000,
+    `${plans.length} recorded plans read: the cases are not where this test reads them`,
+  )
+  assert.deepEqual(
+    [...differs].filter(([what]) => !NOT_AS_DESCRIBED.has(what)),
+    [],
+  )
+  assert.deepEqual(
+    [...NOT_AS_DESCRIBED.keys()].filter((what) => !differs.has(what)),
+    [],
+    'stale',
+  )
+  assert.deepEqual(
+    [...descriptions.byHand].sort(),
+    [...WRITTEN_BY_HAND].filter(([, inAPlan]) => inAPlan).map(([name]) => name),
+    'the types an author writes out',
+  )
+})
+
+test('a role that stands nowhere in a plan, and a rest parameter said to be its list, are seen', () => {
+  const plans = recordedPlans()
+  const seen = (change, dialect = 'eess-md') => {
+    const descriptions = described()
+    change(descriptions.apis.get(dialect))
+    return new Set(
+      plans.flatMap(({ chain, inside }) =>
+        unwritten(descriptions, chain, inside)
+          .map(({ step, why }) => `${step}: ${why}`)
+          .filter((what) => !NOT_AS_DESCRIBED.has(what)),
+      ),
+    )
+  }
+  const docs = (md) => md.classes.find((c) => c.name === 'DocsRuleBuilder')
+  assert.deepEqual(
+    [...seen((md) => (docs(md).methods.find((m) => m.name === 'haveSection').role = 'query'))],
+    ['DocsRuleBuilder.haveSection(): a query, where a step stands'],
+  )
+  assert.deepEqual(
+    [...seen((md) => (md.functions.find((f) => f.name === 'corpus').role = 'query'))],
+    ['corpus(): a query, given as a value'],
+  )
+  assert.deepEqual(
+    [...seen((md) => (md.functions.find((f) => f.name === 'docs').role = 'value'))],
+    ['docs(): a value, which starts no rule'],
+  )
+  // A rest parameter's type is one argument's; its TypeScript type is their list, which no argument is.
+  const restIsAList = ({ classes }) => {
+    const { params } = classes.flatMap((c) => c.methods).find((m) => m.name === 'excluding')
+    const { ts, ...one } = params[0].type
+    params[0].type = { ts, list: one }
+  }
+  assert.deepEqual(
+    [...new Set([...seen(restIsAList, 'kernel')].map((what) => what.split('.')[1]))],
+    ['excluding(): patterns: no list'],
+  )
+})
+
+/** The recorded heads whose `from` is not the description's, and why: a new one is a name the recorder no longer writes. */
+const FROM_ELSEWHERE = [
+  [
+    "the module's own name, as those cases' own recorder wrote it",
+    [
+      'adrCitationStats from crossvalidate:md-ts',
+      'adrCitationsResolve from crossvalidate:md-ts',
+      'and from core:combinators',
+      'citedScenarioSites from crossvalidate:gherkin-ts',
+      'classes from mermaid:builders/class-rule-builder',
+      'codeBlocks from md:builders/code-blocks',
+      'corpus from md:corpus',
+      'corpusFromText from md:corpus',
+      'correspondence from core:correspondence',
+      'diagram from mermaid:core/diagram',
+      'diagramMatchesCode from crossvalidate:mermaid-ts',
+      'embeddedDiagramStats from crossvalidate:md-mermaid',
+      'embeddedDiagramsMatchCode from crossvalidate:md-mermaid',
+      'features from gherkin:load',
+      'files from crossvalidate:files',
+      'not from core:combinators',
+      'or from core:combinators',
+      'project from ts:core/project',
+      'scenarioExemptionsCurrent from crossvalidate:gherkin-ts',
+      'scenarioTestStats from crossvalidate:gherkin-ts',
+      'scenarioTestsResolve from crossvalidate:gherkin-ts',
+      'scenarios from gherkin:builder',
+      'scenariosCovered from crossvalidate:gherkin-ts',
+    ],
+  ],
+  [
+    'the cases of the host calls (`cases/host/eess-md.json`), which name none',
+    [
+      'docs from nowhere',
+      'fields from nowhere',
+      'pointers from nowhere',
+      'predicateHaveField from nowhere',
+      'vocabulary from nowhere',
+    ],
+  ],
+  [
+    "the kernel's function, from the package that exports it again (`reExports`)",
+    [
+      'defineCondition from @nielspeter/eess-ts',
+      'definePredicate from @nielspeter/eess-ts',
+      'silent from @nielspeter/eess-ts',
+    ],
+  ],
+  [
+    'the file `rules/metrics` exports them from, as the recorder of the element cases named it',
+    [
+      'maxFunctionComplexity from @nielspeter/eess-ts/rules/metrics-function',
+      'maxFunctionLines from @nielspeter/eess-ts/rules/metrics-function',
+      'maxFunctionParameters from @nielspeter/eess-ts/rules/metrics-function',
+    ],
+  ],
+].flatMap(([, pairs]) => pairs)
+
+test("a recorded plan's head is of the entry point its description says", () => {
+  const descriptions = described()
+  const heads = new Map(
+    recordedPlans().map(({ chain: [head], file }) => [
+      `${head.name} from ${head.from ?? 'nowhere'}`,
+      { head, file },
+    ]),
+  )
+  const differs = [...heads]
+    .filter(([, { head }]) =>
+      descriptions.functionsNamed(head.name).every(({ function: f }) => f.plan?.from !== head.from),
+    )
+    .map(([pair]) => pair)
+  assert.ok(heads.size > 250, `${heads.size} pairs of a name and an entry point read`)
+  assert.deepEqual(differs.sort(), [...FROM_ELSEWHERE].sort())
 })

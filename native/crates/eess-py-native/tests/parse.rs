@@ -30,7 +30,7 @@ fn a_python_file_parses_as_a_module_of_its_top_level_statements() {
 #[test]
 fn a_source_that_does_not_parse_gives_its_first_syntax_error_and_where_it_starts() {
     // The second `=` of line 2: the bytes before it are `x = 1\n` (6) and `y = ` (4). The words are
-    // Ruff's until CPython's are recorded at scale (plan 0686, tasks 9 and 10).
+    // the parser's own (bug 0860).
     assert_eq!(
         syntax_error("x = 1\ny = = 2\n"),
         ("Expected an expression".to_owned(), 10)

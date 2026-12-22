@@ -44,6 +44,9 @@ module eess-py reads (the list above, `nonlocal` at module level or without a bi
 `global` and `nonlocal`, a `return` or `yield` outside a function, and the rest of the compiler's),
 each answered with CPython's message and place on the versions that raise it, recorded as cases.
 
+The design is [spike 0861](../spikes/0861-what-eess-py-needs-to-refuse-what-each-cpython-refuses.md)'s: Ruff's own checker, already vendored, over
+eess-py's scopes. It closes all but a list of a dozen, which the spike names; the sources are in `native/conformance/cases/py-parse/ruff`.
+
 ## Verification
 
 - [ ] `scope-class-visible-comprehension.py · 3.12` leaves the known differences of the facts set.

@@ -70,6 +70,9 @@ mod iter_str;
 
 static HANGUL_SYLLABLE_PREFIX: &str = "HANGUL SYLLABLE ";
 static CJK_UNIFIED_IDEOGRAPH_PREFIX: &str = "CJK UNIFIED IDEOGRAPH-";
+// eess-py-native patch 5: the Tangut ideographs' names, which `character` finds and `name` does not
+// give.
+static TANGUT_IDEOGRAPH_PREFIX: &str = "TANGUT IDEOGRAPH-";
 
 fn is_cjk_unified_ideograph(ch: char) -> bool {
     generated::CJK_IDEOGRAPH_RANGES
@@ -334,8 +337,14 @@ pub fn character(search_name: &str) -> Option<char> {
     }
 
     // try `CJK UNIFIED IDEOGRAPH-<digits>`
-    if search_name.starts_with(CJK_UNIFIED_IDEOGRAPH_PREFIX.as_bytes()) {
-        let remaining = &search_name[CJK_UNIFIED_IDEOGRAPH_PREFIX.len()..];
+    // eess-py-native patch 5: or `TANGUT IDEOGRAPH-<digits>`.
+    let tangut = search_name.starts_with(TANGUT_IDEOGRAPH_PREFIX.as_bytes());
+    if tangut || search_name.starts_with(CJK_UNIFIED_IDEOGRAPH_PREFIX.as_bytes()) {
+        let remaining = if tangut {
+            &search_name[TANGUT_IDEOGRAPH_PREFIX.len()..]
+        } else {
+            &search_name[CJK_UNIFIED_IDEOGRAPH_PREFIX.len()..]
+        };
         if remaining.len() > 5 {
             return None;
         } // avoid overflow
@@ -351,7 +360,15 @@ pub fn character(search_name: &str) -> Option<char> {
         let ch = char::from_u32(v)?;
 
         // check if the resulting code is indeed in the known ranges
-        if is_cjk_unified_ideograph(ch) {
+        // eess-py-native patch 5.
+        let named = if tangut {
+            generated::TANGUT_IDEOGRAPH_RANGES
+                .iter()
+                .any(|&(lo, hi)| lo <= ch && ch <= hi)
+        } else {
+            is_cjk_unified_ideograph(ch)
+        };
+        if named {
             return Some(ch);
         } else {
             // there are no other names starting with `CJK UNIFIED IDEOGRAPH-`
