@@ -12697,7 +12697,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a module has, as it runs an import of itself, what it bound on every way to that line (bug 0851): Python raises ImportError in each of these but `type_checking`, `set_by_a_function`, `handler_as` and `handler_as_cond`, where whether the name is bound turns on a condition, a call or a handler's name, and the guarded ones (`bound_after`, `asked_twice` and those named so but `guarded_not`), whose handler catches what this import raises; and binds in every other module of the package, which is green",
+    "note": "a module has, as it runs an import of itself, what it bound on every way to that line (bug 0851): Python raises ImportError in each of these but `type_checking`, `set_by_a_function`, `handler_as` and `handler_as_cond`, where whether the name is bound turns on a condition, a call or a handler's name, and the guarded ones (`bound_after`, `asked_twice` `star_deleted`, `star_caught_as` and those named so but `guarded_not`), whose handler catches what this import raises; and binds in every other module of the package, which is green",
     "because": [
      {
       "file": "known/src/selfs/alias_cond.py",
@@ -12900,6 +12900,14 @@
       ]
      },
      {
+      "file": "known/src/selfs/same_line_del.py",
+      "line": 2,
+      "says": [
+       "imports is not known",
+       "whether `selfs.same_line_del` binds `X` is not read"
+      ]
+     },
+     {
       "file": "known/src/selfs/set_by_a_function.py",
       "line": 7,
       "says": [
@@ -12913,6 +12921,30 @@
       "says": [
        "imports is not known",
        "whether `selfs.several_lines` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_caught_as.py",
+      "line": 7,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_caught_as` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_deleted.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/star_deleted_bare.py",
+      "line": 3,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted_bare` binds `X` is not read"
       ]
      },
      {
@@ -12945,6 +12977,14 @@
       "says": [
        "imports is not known",
        "whether `selfs.twice_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/selfs/two_aliases.py",
+      "line": 4,
+      "says": [
+       "imports is not known",
+       "whether `selfs.two_aliases` binds `Q` is not read"
       ]
      },
      {
@@ -13267,11 +13307,43 @@
       ]
      },
      {
+      "file": "known/src/takes_selfs/same_line_del.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.same_line_del` binds `X` is not read"
+      ]
+     },
+     {
       "file": "known/src/takes_selfs/several_lines.py",
       "line": 1,
       "says": [
        "imports is not known",
        "whether `selfs.several_lines` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_caught_as.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_caught_as` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_deleted.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/star_deleted_bare.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.star_deleted_bare` binds `X` is not read"
       ]
      },
      {
@@ -13296,6 +13368,14 @@
       "says": [
        "imports is not known",
        "whether `selfs.twice_cond` binds `X` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_selfs/two_aliases.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `selfs.two_aliases` binds `X` is not read"
       ]
      },
      {

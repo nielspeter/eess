@@ -196,9 +196,8 @@ impl std::ops::Deref for Modules<'_> {
     }
 }
 
-/// What [`Modules::binds_on_every_way`] was asked: the file, the name, the line it is asked at, and the imports by which the module
-/// takes a name from itself.
-type EveryWay = (PathBuf, String, Option<usize>, BTreeSet<bindings::OfItself>);
+/// What [`Modules::binds_on_every_way`] was asked: the file, the name, and how.
+type EveryWay = (PathBuf, String, bindings::Asked);
 
 /// What one run keeps of a project's modules, whatever a rule asks for: made once for the run's resolver over
 /// the project, and asked by every rule judged in that run on the handle while the project's read holds (spike 0800).
@@ -1302,23 +1301,22 @@ impl<'p> Modules<'p> {
         always
     }
 
-    /// Whether the module at `path` binds `name` on every way through it, or to the line `until`, with the imports by which it
-    /// takes a name from itself ([`bindings::binds_on_every_way`]), asked once.
+    /// Whether the module at `path` binds `name` on every way through it, as it is `asked`
+    /// ([`bindings::binds_on_every_way`]), asked once.
     pub(crate) fn binds_on_every_way(
         &self,
         path: &Path,
         name: &str,
-        until: Option<usize>,
-        of_itself: BTreeSet<bindings::OfItself>,
+        asked: bindings::Asked,
     ) -> bool {
-        let key = (path.to_path_buf(), name.to_owned(), until, of_itself);
+        let key = (path.to_path_buf(), name.to_owned(), asked);
         if let Some(every) = self.every_way.borrow().get(&key) {
             return *every;
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
         let (reading, version) = (self.resolver.reading(), self.version);
-        let every = bindings::binds_on_every_way(reading, at, name, version, (until, &key.3));
+        let every = bindings::binds_on_every_way(reading, at, name, version, &key.2);
         self.every_way.borrow_mut().insert(key, every);
         every
     }

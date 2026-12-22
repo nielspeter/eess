@@ -374,15 +374,18 @@ ROWS = [
     ('resolve: a file on the path is passed over, as a folder that holds nothing', RESOLVE, '            None if self.reading.is_file(folder) => Searched::File,', '            None if self.reading.is_file(folder) => Searched::Nothing,'),
     ('defined: a module given by importlib.import_module gives itself nothing', DEFINED, '        "importlib.import_module",\n', ''),
     ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || self.on_every_way(&with.body, false),'),
-    ('itself: a module running the import binds for certain what it binds above on some ways', BINDINGS, '            && !self.binds_on_every_way(path, name, until, of_itself)', '            && until.is_none()\n            && !self.binds_on_every_way(path, name, until, of_itself)'),
-    ('itself: an import of the module\'s own name binds it', BINDINGS, '            Some(own) if own.takes == self.name => false,', '            Some(own) if own.takes == self.name => true,'),
-    ("itself: an import of the module's own name binds nothing where what it raises is caught", BINDINGS, '            Some(_) if self.caught => true,\n', ''),
-    ("itself: an import of the module's own name is caught wherever it is", BINDINGS, '            Some(_) if self.caught => true,', '            Some(_) if true => true,'),
+    ('itself: a module running the import binds for certain what it binds above on some ways', BINDINGS, '            && !self.binds_on_every_way(path, name, asked)', '            && until.is_none()\n            && !self.binds_on_every_way(path, name, asked)'),
+    ('itself: an import of the module\'s own name binds it', BINDINGS, 'own.takes != self.name && self.has_by(line, &own.takes)', '(own.takes == self.name || self.has_by(line, &own.takes))'),
+    ('itself: an import of the module\'s own name binds nothing where what it raises is caught', BINDINGS, '        self.caught || own.all(', '        false || own.all('),
+    ('itself: an import of the module\'s own name is caught wherever it is', BINDINGS, '        self.caught || own.all(', '        true || own.all('),
     ("itself: a ModuleNotFoundError catches a name that is not there", BINDINGS, '        matches!(name, "ImportError" | "Exception" | "BaseException")', '        matches!(name, "ImportError" | "Exception" | "BaseException" | "ModuleNotFoundError")'),
     ("itself: an except Exception catches no import", BINDINGS, '        matches!(name, "ImportError" | "Exception" | "BaseException")', '        matches!(name, "ImportError")'),
-    ('itself: an import of another name of the module\'s own binds for certain', BINDINGS, '                taken.on_every_way(self.body, false)', '                taken.on_every_way(self.body, false) || true'),
+    ('itself: one of two imports of a name on a line is enough', BINDINGS, 'own.all(|own| own.takes != self.name', 'own.any(|own| own.takes != self.name'),
+    ('itself: what a star gives is never taken away', BINDINGS, '        ways.on_every_way(body, asked.given)', '        asked.given || ways.on_every_way(body, false)'),
+    ('itself: a del on the import\'s own line takes nothing away', BINDINGS, '            _ => bound && !self.unbinds(statement),', '            _ => bound,'),
+    ('itself: an import of another name of the module\'s own binds for certain', BINDINGS, 'own.takes != self.name && self.has_by(line, &own.takes)', 'own.takes != self.name'),
     ('itself: an import of another name of the module\'s own is no binding of it', BINDINGS, 'own.binds == name && own.takes == name', 'own.binds == name'),
-    ('itself: what a star gives a module that imports it from itself is the module\'s own', BINDINGS, '        if by_itself && !binds_by_statement(facts, name, until, &of_itself) {', '        if false && by_itself && !binds_by_statement(facts, name, until, &of_itself) {'),
+    ('itself: what a star gives a module that imports it from itself is the module\'s own', BINDINGS, '        let given = by_itself && !binds_by_statement(', '        let given = false && by_itself && !binds_by_statement('),
     ('itself: what every module has is bound on some ways above an import', BINDINGS, '        if until.is_some() && OF_EVERY_MODULE.contains(&name) {', '        if false && until.is_some() && OF_EVERY_MODULE.contains(&name) {'),
     ('itself: an except has what its try bound', BINDINGS, '        self.on_every_way(body, kept)', '        self.on_every_way(body, if caught.is_some() { self.in_try(tried).on_every_way(&tried.body, bound) } else { kept })'),
     ('itself: an except keeps what its try took away', BINDINGS, '        let kept = bound && !before.found;', '        let kept = bound;'),
@@ -398,7 +401,7 @@ ROWS = [
     ('itself: a with has not its target in its body', BINDINGS, '                let bound = bound || self.binds_whichever_way(statement);\n', ''),
     ('itself: a class has what its own body binds', BINDINGS, '            Stmt::ClassDef(_) => bound && !self.unbinds(statement),', '            Stmt::ClassDef(class) => self.on_every_way(&class.body, bound),'),
     ('itself: a class keeps what its body takes from the module', BINDINGS, '            Stmt::ClassDef(_) => bound && !self.unbinds(statement),', '            Stmt::ClassDef(_) => bound,'),
-    ('itself: a name asked of a module at one line is what it is at another', MODULES, '        let key = (path.to_path_buf(), name.to_owned(), until, of_itself);', '        let key = (path.to_path_buf(), name.to_owned(), None, of_itself);'),
+    ('itself: a name asked of a module at one line is what it is at another', MODULES, '        let key = (path.to_path_buf(), name.to_owned(), asked);', '        let key = (\n            path.to_path_buf(),\n            name.to_owned(),\n            bindings::Asked { until: None, ..asked },\n        );'),
     ('binds: what a star takes of a module that binds the name on some ways is taken for certain', BINDINGS, '        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {', '        if false && as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {'),
     ('binds: what a star takes of a name __all__ lists and the module binds on some ways is taken for certain', BINDINGS, '                        _ if listed && unsure() => Binds::Unknown,\n', ''),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', BINDINGS, '        if taking && said.is_none() && may_add(&facts) {', '        if false && taking && said.is_none() && may_add(&facts) {'),
@@ -1091,7 +1094,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 902
+FLOOR = 905
 
 
 def self_check() -> list[str]:

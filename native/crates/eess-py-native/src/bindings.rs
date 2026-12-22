@@ -248,16 +248,20 @@ impl Modules<'_> {
     ) -> bool {
         let until = self.runs(written, path).then_some(written.import.line);
         let of_itself = self.of_itself((module, path), facts, name, written.order);
-        let by_itself = until.is_some() || !of_itself.is_empty();
-        if by_itself && !binds_by_statement(facts, name, until, &of_itself) {
-            return false;
-        }
         if until.is_some() && OF_EVERY_MODULE.contains(&name) {
             return false;
         }
-        is_symbol(facts, name)
-            && (until.is_some() || !is_set_elsewhere(facts, name))
-            && !self.binds_on_every_way(path, name, until, of_itself)
+        // Where no statement of its own binds the name, a `*` import gives it; and one may take it away again.
+        let by_itself = until.is_some() || !of_itself.is_empty();
+        let given = by_itself && !binds_by_statement(facts, name, until, &of_itself);
+        let asked = Asked {
+            until,
+            of_itself,
+            given,
+        };
+        (given || is_symbol(facts, name))
+            && (until.is_some() || given || !is_set_elsewhere(facts, name))
+            && !self.binds_on_every_way(path, name, asked)
     }
 
     /// The imports by which `module`, its source at `path`, takes from itself what it binds by `name`, or by the name such an
@@ -806,6 +810,17 @@ pub(crate) fn always_binds(
     })
 }
 
+/// How it is asked whether a module binds a name on every way ([`binds_on_every_way`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Asked {
+    /// The line of the import that the module runs as it asks; `None`: asked at the module's end.
+    until: Option<usize>,
+    of_itself: BTreeSet<OfItself>,
+    /// Whether something that is no statement of the module's gives it the name, a `*` import: it is then bound but where a
+    /// statement takes it away.
+    given: bool,
+}
+
 /// An import by which a module takes a name from itself, as `from .m import x` in `m`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct OfItself {
@@ -818,14 +833,14 @@ pub(crate) struct OfItself {
 /// that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
 /// `finally` does; a `with` that does; and nothing after that may take it away again ([`Unbinds`]). A binding under a condition,
 /// or one taken away again, binds it only on some ways (bug 0840). What [`always_binds`] asks of one statement, asked of every way.
-/// With `until`, on every way to the statement on that line, in whatever block it is ([`Ways::reached`], bug 0851). Of `of_itself`,
+/// Asked `until` a line, on every way to the statement there, in whatever block it is ([`Ways::reached`], bug 0851). Of `of_itself`,
 /// the imports by which the module takes a name from itself, one gives what is bound by then, and nothing else.
 pub(crate) fn binds_on_every_way(
     reading: &crate::disk::Reading,
     path: &Path,
     name: &str,
     version: PyVersion,
-    (until, of_itself): (Option<usize>, &BTreeSet<OfItself>),
+    asked: &Asked,
 ) -> bool {
     let source = reading.text(path).unwrap_or_default();
     let index = LineIndex::from_source_text(&source);
@@ -833,13 +848,13 @@ pub(crate) fn binds_on_every_way(
         let body = &parsed.syntax().body;
         let ways = Ways {
             name,
-            until,
+            until: asked.until,
             index: &index,
-            of_itself,
+            of_itself: &asked.of_itself,
             body,
             caught: false,
         };
-        ways.on_every_way(body, false)
+        ways.on_every_way(body, asked.given)
     })
 }
 
@@ -950,7 +965,8 @@ impl Ways<'_> {
             }
             // What a class's body binds is the class's.
             Stmt::ClassDef(_) => bound && !self.unbinds(statement),
-            _ => bound,
+            // One before the import on its line may be a `del`.
+            _ => bound && !self.unbinds(statement),
         }
     }
 
@@ -1001,31 +1017,28 @@ impl Ways<'_> {
             return false;
         }
         let line = self.index.line_index(alias.start()).get();
-        let own = |own: &&OfItself| own.line == line && own.binds == self.name;
-        match self.of_itself.iter().find(own) {
-            None => true,
-            Some(_) if self.caught => true,
-            Some(own) if own.takes == self.name => false,
-            Some(own) => {
-                // One step: an import of that name from the module itself, in turn, is read as giving nothing.
-                let taken = Ways {
-                    name: &own.takes,
-                    until: Some(line),
-                    index: self.index,
-                    of_itself: &self
-                        .of_itself
-                        .iter()
-                        .map(|own| OfItself {
-                            takes: own.binds.clone(),
-                            ..own.clone()
-                        })
-                        .collect(),
-                    body: self.body,
-                    caught: false,
-                };
-                taken.on_every_way(self.body, false)
-            }
-        }
+        let own = self.of_itself.iter();
+        let mut own = own.filter(|own| own.line == line && own.binds == self.name);
+        // Each that is on the line has to give what it takes, or the statement raises.
+        self.caught || own.all(|own| own.takes != self.name && self.has_by(line, &own.takes))
+    }
+
+    /// Whether the module has bound `name` on every way to `line`. One step: an import of a name from the module itself, on the way,
+    /// is read as giving nothing.
+    fn has_by(&self, line: usize, name: &str) -> bool {
+        let of_itself = self.of_itself.iter().map(|own| OfItself {
+            takes: own.binds.clone(),
+            ..own.clone()
+        });
+        let ways = Ways {
+            name,
+            until: Some(line),
+            index: self.index,
+            of_itself: &of_itself.collect(),
+            body: self.body,
+            caught: false,
+        };
+        ways.on_every_way(self.body, false)
     }
 
     /// Whether `statement` binds the name whichever way it runs.

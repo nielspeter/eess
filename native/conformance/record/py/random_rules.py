@@ -401,9 +401,8 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
         lines = collections.Counter(row["line"] for row in read["imports"])
         for row in read["imports"]:
             key = row["line"], row["level"], row["module"], row["name"]
-            # An import that shares its line, one that may fail, and what a package binds are other questions; and so is a relative
-            # import of a module that sets, or may set, its own `__package__`: not known, whatever it reaches (bug 0846).
-            if lines[row["line"]] > 1 or row["try_import_error"] or row["name"] == "*" or row["level"] and rules.sets_own_package(read):
+            # An import that shares its line, one that may fail, and what a package binds are other questions.
+            if lines[row["line"]] > 1 or row["try_import_error"] or row["name"] == "*":
                 continue
             answers = [reading.rows[file][key] for reading in readings]
             files = {(reached(a), reached(a["submodule"]) if a["submodule"] else None) for a in answers}
@@ -414,8 +413,9 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
 
 
 # What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
-# another file bears, the package over that name.
-OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots")
+# another file bears, the package over that name, and the package that the importing module sets, or may set, for itself (bug 0846).
+OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots",
+              "its own `__package__`, from which Python reads its relative imports")
 
 
 def answered_alike(made: Made, groups: list, conditions: list, findings: list) -> tuple:

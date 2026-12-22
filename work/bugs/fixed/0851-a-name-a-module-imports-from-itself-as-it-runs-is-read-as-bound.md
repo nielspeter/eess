@@ -44,7 +44,7 @@ not hold.
 
 ## Fix
 
-Decided by Python first: 54 shapes of a module that imports a name from itself, each run by CPython 3.12 to 3.15, which agree on every
+Decided by Python first: 60 shapes of a module that imports a name from itself, each run by CPython 3.12 to 3.15, which agree on every
 one. Before, 26 of the 72 readings asked of the first 36 passed where Python raises; now none does, and the two sides agree on all.
 
 **The module running the import** is asked whether it bound the name on every way _to the import's line_ (`Ways::reached`; the
@@ -59,6 +59,11 @@ exceptions, each Python's: where a `try` around it catches the `ImportError`, it
 idiom `try: from . import x` / `except ImportError: x = None` certain (`except ModuleNotFoundError` does not catch it, `except Exception`
 does); and `from .util import Y as X` binds `X` where `Y` was bound on every way to it.
 
+**What a `*` import gives** the module is its name until a statement takes it away (`del X`, the end of an `except … as X`): asked by the same
+reading, begun with the name bound (`Asked::given`). My first version did not ask, and turned `from .gives import *`, `del X` and a guarded
+import of `X` from the module itself from red to green, where Python raises for whoever imports `X`: found by the review of pull request
+#405.
+
 **Which way each reading moves:** toward not known, a cause, and never toward bound. Of the recorded answers of the fourteen sets, none
 moved. Where a name is bound only by a call, a handler or a condition that holds, Python binds it and the answer is a cause: `type_checking`,
 `set_by_a_function`, `bound_after` and the like, listed in the case's note.
@@ -68,20 +73,25 @@ imports from itself, their files allowed", over the packages `selfs` and `takes_
 
 **Generator:** one module in sixteen imports a name from itself, below a binding that holds on every way or only on some (`ABOVE`,
 `OF_ITSELF`). With the old reading, seed 8520's project 21 stops the evaluator; on the fix it passes. So does seed 8484's project 23, made by
-the generator as it was. The random step's own law, that two imports of one file are answered alike, leaves out a relative import of a module
-that may set its own `__package__` ([bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md)): found by CI's seed
-194678597, project 54, on the base.
+the generator as it was. The random step's own law, that two imports of one
+file are answered alike, passes over the finding that says a module sets, or may set, its own `__package__`
+([bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md)), as over what else is said of the way to a file and not of the file: found by CI's
+seed 194678597, project 54, on the base.
 
-**The law of the rules** (`two_imports_of_one_file_are_answered_alike`) leaves out a module's import of its own name: it has what it bound
-above, and whoever imports it what it ends with, which are two questions.
+**The law of the rules** (`two_imports_of_one_file_are_answered_alike`) leaves out a module's import of its own name as it runs: it has what it
+bound above, and whoever imports it what it ends with, which are two questions. One in a function stays in.
 
-**Sabotage rows:** 25, "itself: …". The row "binds: a with binds on every way by its body" named a function that is gone, and would have
+**Sabotage rows:** 28, "itself: …". The row "binds: a with binds on every way by its body" named a function that is gone, and would have
 gone red by not compiling: it names the new one.
 
 ## Not in this fix
 
 - `from .m import *` of the module itself, where its `__all__` lists a name it has not bound yet: a `*` of a plain module names the module
   alone, a limit [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) states.
+- Whoever imports from a module is not asked whether that module loads: where its import of itself raises, the finding is there, and not at
+  the importer's.
+- An import in a class's body is read as the module's own ([bug 0880](../0880-an-import-in-a-class-s-body-is-read-as-the-module-s-own.md)), and a branch that raises as a way that does not bind
+  ([bug 0881](../0881-a-branch-that-raises-is-read-as-a-way-that-does-not-bind.md)): both older, found by the same review.
 - A name bound only by a function or a class that says it is `global` is read as bound, whether or not that runs, or takes it away again:
   [bug 0852](../0852-a-name-set-only-through-global-is-read-as-bound.md).
 
@@ -92,4 +102,4 @@ gone red by not compiling: it names the new one.
 - [x] The random generator makes a module that imports a name from itself below a conditional binding (seed 8520, project 21, red on the
       old reading), and seed 8484's rules step passes.
 
-Deferred: the names set through `global` → [bug 0852](../0852-a-name-set-only-through-global-is-read-as-bound.md)
+Deferred: the names set through `global` → [bug 0852](../0852-a-name-set-only-through-global-is-read-as-bound.md); an import in a class's body → [bug 0880](../0880-an-import-in-a-class-s-body-is-read-as-the-module-s-own.md); a branch that raises → [bug 0881](../0881-a-branch-that-raises-is-read-as-a-way-that-does-not-bind.md)
