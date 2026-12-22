@@ -431,6 +431,84 @@
    }
   },
   {
+   "file": "integer-of-4301-digits-after-an-error.py",
+   "bytes": 4318,
+   "sha256": "b6609f5bca493576f19725c9e7012c5774aa91217e953866aea2e25c427c36ab",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 9
+    }
+   }
+  },
+  {
+   "file": "integer-of-4301-digits-with-underscores.py",
+   "bytes": 8622,
+   "sha256": "fe40b268cca58cc8c0483d962626c4e4c5f93812e49f745968902e7697108207",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 3,
+     "offset": 0,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 3,
+     "offset": 0,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 3,
+     "offset": 0,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits.",
+     "lineno": 3,
+     "offset": 0,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
    "file": "integer-of-4301-digits.py",
    "bytes": 4306,
    "sha256": "855e9fe9e6f5b0048f39acd6421f96299c5b9b797e847fd0d369ddcefc71512b",
@@ -548,9 +626,47 @@
    }
   },
   {
+   "file": "ok-integer-of-4300-digits-with-an-underscore.py",
+   "bytes": 4385,
+   "sha256": "6e539e073dda7df1c229932df2e36ba3cceebe09662a0f31ff77379df85c86a0",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
    "file": "ok-integer-of-4300-digits.py",
    "bytes": 4318,
    "sha256": "7045aeb59bece861f0e4f179d91a169e71eb9669bb06505982d22d3c004f84c4",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-integer-of-many-zeros.py",
+   "bytes": 13219,
+   "sha256": "20f4734fe558c0f839560a92b098b4406c9e355024f5b448aab0ad4977ca387b",
    "answers": {
     "3.12": {
      "valid": true

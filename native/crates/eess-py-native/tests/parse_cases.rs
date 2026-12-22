@@ -120,8 +120,7 @@ fn expected(source: &[u8], answer: &Value) -> Value {
     match answer["error"].as_str().unwrap() {
         // Too complex to parse, or a tree too deep to build.
         "MemoryError" | "RecursionError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
-        // Of a mark and a cookie at odds 3.14 says column 0, and 3.12 no line: no place. Of a block
-        // not indented, column 0 is a line's start.
+        // Of a block not indented, column 0 is a line's start.
         error @ ("SyntaxError" | "IndentationError" | "TabError")
             if answer["lineno"].as_i64() >= Some(1)
                 && answer["offset"].as_i64() >= Some(i64::from(error == "SyntaxError")) =>
@@ -134,6 +133,10 @@ fn expected(source: &[u8], answer: &Value) -> Value {
         }
         // Of a `SystemError`, a fault of CPython's compiler, no line is known: it differs from any
         // answer, and is a known difference.
+        // Of a number of too many digits, column 0 is no column: its line is known.
+        "SyntaxError" if answer["lineno"].as_i64() >= Some(1) => {
+            json!({ "message": answer["message"], "line": answer["lineno"] })
+        }
         "SyntaxError" | "UnicodeDecodeError" | "UnicodeEncodeError" | "SystemError" => {
             json!({ "message": answer["message"] })
         }
@@ -157,12 +160,13 @@ fn native(answer: &Parse, text: &str) -> Value {
 /// the source, declines it or refuses it, always; and of an error that both have, what is compared, a
 /// place where CPython gives one.
 fn as_compared(want: Value, got: Value, compared_as: Compared) -> (Value, Value) {
-    let placed = !want["message"].is_string() || !want["line"].is_null();
+    let refused = want["message"].is_string();
+    let unsaid = ["line", "column"].map(|part| (part, refused && want[part].is_null()));
     let kept = |answer: Value| match answer {
         Value::Object(mut error) if error.contains_key("message") => {
-            error.retain(|key, _| match compared_as {
-                Compared::Whole => key == "message" || placed,
-                Compared::ByLine => key == "line" && placed,
+            error.retain(|key, _| {
+                let asked = compared_as == Compared::Whole || key == "line";
+                asked && !unsaid.contains(&(key.as_str(), true))
             });
             json!({ "refused": error })
         }
@@ -244,7 +248,6 @@ fn a_source_refused_with_no_place_and_read_differs() {
     let answers = [
         json!({ "error": "SyntaxError", "message": "m", "lineno": null, "offset": null }),
         json!({ "error": "SyntaxError", "message": "m", "lineno": 0, "offset": -1 }),
-        json!({ "error": "SyntaxError", "message": "m", "lineno": 2, "offset": 0 }),
         json!({ "valid": true, "compiled": { "error": "SyntaxError", "message": "m", "lineno": 0, "offset": 0 } }),
     ];
     let refused = json!({ "message": "other words", "line": 7, "column": 3 });
@@ -265,6 +268,19 @@ fn a_source_refused_with_no_place_and_read_differs() {
             !differs(&refused, Compared::ByLine),
             "{answer}: no line to compare"
         );
+    }
+}
+
+/// Of an error with a line and no column, the line is compared.
+#[test]
+fn a_source_refused_with_a_line_alone_is_compared_by_it() {
+    let answer = json!({ "error": "SyntaxError", "message": "m", "lineno": 2, "offset": 0 });
+    for (line, differs) in [(2, false), (3, true)] {
+        let got = json!({ "message": "m", "line": line, "column": 3 });
+        for compared_as in [Compared::Whole, Compared::ByLine] {
+            let (want, got) = as_compared(expected(b"x", &answer), got.clone(), compared_as);
+            assert_eq!(want != got, differs, "{want}, {got}");
+        }
     }
 }
 

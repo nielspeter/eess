@@ -57,6 +57,7 @@ pub(crate) fn first_refused(
         version,
         first: expressions(source, module, tokens),
     };
+    checks.found(too_many_digits(source, tokens));
     checks.visit_body(&module.body);
     checks.first
 }
@@ -73,6 +74,30 @@ fn expressions(source: &str, module: &ModModule, tokens: &Tokens) -> Option<Refu
     };
     walk.visit_body(&module.body);
     walk.first
+}
+
+/// The most digits of a decimal number that CPython reads, where nothing tells it otherwise.
+const MOST_DIGITS: usize = 4300;
+
+/// The first decimal number of more digits than CPython reads. Many zeros are read, and so is any
+/// number written by another base.
+fn too_many_digits(source: &str, tokens: &Tokens) -> Option<Refused> {
+    let long = |token: &&Token| usize::from(token.range().len()) > MOST_DIGITS;
+    let numbers = tokens.iter().filter(|token| token.kind() == TokenKind::Int);
+    numbers.filter(long).find_map(|token| {
+        let written = source.get(token.range().to_std_range())?;
+        let digits = written.bytes().filter(|&byte| byte != b'_').count();
+        let read = written.starts_with('0') || digits <= MOST_DIGITS;
+        (!read).then(|| Refused {
+            message: format!(
+                "Exceeds the limit ({MOST_DIGITS} digits) for integer string conversion: value has {digits} digits; use \
+                 sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to \
+                 avoid decimal conversion limits."
+            )
+            .into(),
+            offset: token.start(),
+        })
+    })
 }
 
 struct Expressions<'t> {

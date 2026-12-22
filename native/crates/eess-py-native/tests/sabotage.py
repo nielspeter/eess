@@ -1288,13 +1288,13 @@ ROWS = [
     ("place: a value from a generator refused", CODE, "            .filter(|_| function.asynchronous && function.yields)", "            .filter(|_| function.yields)"),
     ("place: a value from an async function refused", CODE, "            .filter(|_| function.asynchronous && function.yields)", "            .filter(|_| function.asynchronous)"),
     ("place: the last value from an async generator said", CODE, "            self.current.returns.get_or_insert(at);", "            self.current.returns = Some(at);"),
-    ("place: any `return` in an async generator refused", CODE, "        if gives {", "        if true {"),
+    ("place: any `return` in an async generator refused", CODE, "        if value.is_some() {\n            self.current.returns", "        if true {\n            self.current.returns"),
     ("place: a `yield` anywhere", CODE, "            self.refuse(Stage::Code, format!(\"'{what}' outside function\"), at);", "            let _ = at;"),
     ("place: a `yield from` in an async function", CODE, "        } else if what == \"yield from\" && self.current.asynchronous {", "        } else if false {"),
     ("place: a `yield` in an async function refused", CODE, "        } else if what == \"yield from\" && self.current.asynchronous {", "        } else if self.current.asynchronous {"),
-    ("place: a `break` or a `continue` anywhere", CODE, "        if !self.current.in_loop {", "        if false {"),
-    ("place: a loop's `else` in the loop", SCOPES, "        self.current.in_loop = was;\n        self.visit_body(orelse);", "        self.visit_body(orelse);\n        self.current.in_loop = was;"),
-    ("place: a loop never left", SCOPES, "        self.current.in_loop = was;\n", ""),
+    ("place: a `break` or a `continue` anywhere", CODE, "            None => self.refuse(Stage::Code, outside, at),", "            None => {\n                let _ = outside;\n            }"),
+    ("place: a loop's `else` in the loop", SCOPES, "        self.current.leaves = was;\n        self.visit_body(orelse);", "        self.visit_body(orelse);\n        self.current.leaves = was;"),
+    ("place: a loop never left", SCOPES, "        self.current.leaves = was;\n", "        let _ = was;\n"),
     ("place: a `yield` in a comprehension", REFUSALS, "            _ if !self.current.comprehension() => return,\n", "            _ => return,\n            #[expect(unreachable_patterns)]\n"),
     ("place: a list comprehension's in a generator's words", REFUSALS, "            \"listcomp\" => \"list comprehension\",\n", ""),
     ("place: a set comprehension's in a generator's words", REFUSALS, "            \"setcomp\" => \"set comprehension\",\n", ""),
@@ -1327,8 +1327,8 @@ ROWS = [
     ("once: `except:` before another", CODE, "            if clause.type_.is_none() {", "            if false {"),
     ("once: `except:` last refused", CODE, "        for handler in before {", "        for handler in handlers {\n            let _ = before;"),
     ("once: a keyword twice", CODE, "                let message = format!(\"keyword argument repeated: {}\", name.id);\n                self.refuse(Stage::Code, message, keyword.start());", "                let _ = keyword;"),
-    ("once: two starred targets", CODE, "        if elts.iter().filter(|elt| elt.is_starred_expr()).count() > 1 {", "        if false {"),
-    ("once: a starred target refused", CODE, "        if elts.iter().filter(|elt| elt.is_starred_expr()).count() > 1 {", "        if elts.iter().filter(|elt| elt.is_starred_expr()).count() > 0 {"),
+    ("once: two starred targets", CODE, "            (_, Some(_)) => \"multiple starred expressions in assignment\",\n", ""),
+    ("once: a starred target refused", CODE, "            (_, Some(_)) => \"multiple starred expressions in assignment\",", "            (Some(_), _) => \"multiple starred expressions in assignment\","),
     ("starred: a target alone in a value's words", CODE, "            ExprContext::Store => STARRED_TARGET,", "            ExprContext::Store if false => STARRED_TARGET,\n            ExprContext::Store => STARRED,"),
     ("starred: one alone read", SCOPES, "                self.starred_alone(starred.ctx, expr.start());\n", ""),
     ("starred: two targets read", SCOPES, "                    self.starred_targets(elts, expr.start());", ""),
@@ -1340,13 +1340,36 @@ ROWS = [
     ("pattern: the last case refused", SCOPES, "cases.iter().take(cases.len().saturating_sub(1));", "cases.iter().take(cases.len());"),
     ("pattern: one in an or-pattern takes all", SCOPES, "                self.patterns_after_one_that_takes_all(before_the_last);", "                drop(before_the_last);"),
     ("pattern: the last in an or-pattern refused", SCOPES, "patterns.iter().take(patterns.len().saturating_sub(1));", "patterns.iter().take(patterns.len());"),
-    ("pattern: two starred", CODE, "        if patterns.iter().filter(|p| p.is_match_star()).count() > 1 {", "        if false {"),
+    ("pattern: two starred", CODE, "            (_, Some(_)) => \"multiple starred names in sequence pattern\",\n", ""),
     ("pattern: a keyword twice", CODE, "            if keywords.iter().take(at).any(|other| other.attr.id == *name) {", "            if false {"),
     ("order: a definition placed at its decorator", SCOPES, "        let Some(last) = decorators.last() else {\n            return start;\n        };", "        let Some(last) = decorators.last().filter(|_| false) else {\n            return start;\n        };"),
     ("order: a dict's values with their keys", SCOPES, "                keys.chain(dict.items.iter().map(|item| &item.value))\n                    .for_each(|expr| self.visit_expr(expr));", "                drop(keys);\n                dict.items.iter().flat_map(|item| item.key.iter().chain([&item.value])).for_each(|expr| self.visit_expr(expr));"),
     ("order: a dict comprehension's key first", SCOPES, "[value].into_iter().chain(comp.key.as_deref()).collect();", "comp.key.as_deref().into_iter().chain([value]).collect();"),
     ("order: an assignment's value first", SCOPES, "                for target in &assign.targets {\n                    self.visit_expr(target);\n                }\n                self.visit_expr(&assign.value);", "                self.visit_expr(&assign.value);\n                for target in &assign.targets {\n                    self.visit_expr(target);\n                }"),
     ("order: the keyword-only parameters' annotations in their place", SCOPES, "            .chain(starred(of))\n            .chain(of.kwonlyargs.iter().map(|parameter| &parameter.parameter))", "            .chain(of.kwonlyargs.iter().map(|parameter| &parameter.parameter))\n            .chain(starred(of))"),
+    # What is left of those that one place shows (task 7, part (c)).
+    ("star handler: what leaves a loop around one read", CODE, "            Some(Leaves::StarHandler) => self.refuse(Stage::Code, IN_A_STAR_HANDLER, at),", "            Some(Leaves::StarHandler) => {}"),
+    ("star handler: a `return` in one read", CODE, "        } else if self.current.in_star_handler {", "        } else if false {"),
+    ("star handler: any handler taken for one", SCOPES, "        if stmt.is_star {\n            self.current.leaves", "        if true {\n            self.current.leaves"),
+    ("star handler: never left", SCOPES, "        (self.current.leaves, self.current.in_star_handler) = was;", "        let _ = was;"),
+    ("star handler: a loop in one not left alone", SCOPES, "        let was = self.current.leaves.replace(Leaves::Loop);", "        let was = self.current.leaves;\n        self.current.leaves = was.or(Some(Leaves::Loop));"),
+    ("star handler: a constant returned placed at its `return`", CODE, "                constant.map_or(at, Ranged::start),", "                constant.map_or(at, |_| at),"),
+    ("star handler: a constant on a line below named there", CODE, "                value.is_literal_expr() && self.line(value.start()) == self.line(at)", "                value.is_literal_expr()"),
+    ("star handler: any value returned named", CODE, "                value.is_literal_expr() && self.line", "                self.line"),
+    ("pattern: an f-string read", CODE, "        if value.is_f_string_expr() || value.is_t_string_expr() {", "        if value.is_t_string_expr() {"),
+    ("pattern: a t-string read", CODE, "        if value.is_f_string_expr() || value.is_t_string_expr() {", "        if value.is_f_string_expr() {"),
+    ("pattern: a mapping's keys not asked", SCOPES, "                for key in &mapping.keys {\n                    self.matched(\"mapping pattern keys\", key, pattern.start());\n                }", "                let _ = mapping;"),
+    ("pattern: a star after too many", CODE, "            (Some((before, true)), None) if before > BEFORE_A_STAR => {", "            (Some((before, true)), None) if before > BEFORE_A_STAR && false => {"),
+    ("pattern: a star with no name after too many refused", CODE, "            (Some((before, true)), None) if before", "            (Some((before, _)), None) if before"),
+    ("starred: a target after too many", CODE, "            (Some((before, _)), _) if before > BEFORE_A_STAR => {", "            (Some((before, _)), _) if before > BEFORE_A_STAR && false => {"),
+    ("starred: a second target said before too many", CODE, "            (Some((before, _)), _) if before > BEFORE_A_STAR => {", "            (Some((before, _)), None) if before > BEFORE_A_STAR => {"),
+    ("starred: one too many read", CODE, "const BEFORE_A_STAR: usize = 255;", "const BEFORE_A_STAR: usize = 256;"),
+    ("starred: the last that may stand refused", CODE, "const BEFORE_A_STAR: usize = 255;", "const BEFORE_A_STAR: usize = 254;"),
+    ("digits: any number read", CHECKS, "    checks.found(too_many_digits(source, tokens));\n", ""),
+    ("digits: one too many read", CHECKS, "const MOST_DIGITS: usize = 4300;", "const MOST_DIGITS: usize = 4301;"),
+    ("digits: the last that may stand refused", CHECKS, "|| digits <= MOST_DIGITS;", "|| digits < MOST_DIGITS;"),
+    ("digits: an underscore counted", CHECKS, "written.bytes().filter(|&byte| byte != b'_').count();", "written.bytes().count();"),
+    ("digits: zeros, and other bases, refused", CHECKS, "        let read = written.starts_with('0') || digits", "        let read = digits"),
 ]
 
 
@@ -1401,7 +1424,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1190
+FLOOR = 1212
 
 
 def self_check() -> list[str]:

@@ -351,6 +351,9 @@ STARRED = {
     "a-with-target": ("with a as *b: pass\n", "with a as (*b,): pass\n"),
     "of-an-assignment-in-a-call": ("f(*a, *b)[*c] = *d\n", "f(*a, *b)[*c] = *d, [*d], {*d}\n"),
     "before-an-annotation": ("def f(*a: *b) -> list[*c]:\n    *d\n", "def f(*a: *b) -> list[*c]:\n    *d,\n"),
+    "after-256": (f"[{'a, ' * 256}*b] = c\n", f"[{'a, ' * 255}*b] = c\n"),
+    "after-256-and-twice": (f"{'a, ' * 256}*b, *c = d\n", f"d = {'a, ' * 256}*b, *c\n"),
+    "twice-then-after-256": (f"*c, {'a, ' * 256}*b = d\n", f"*c, {'a, ' * 256}b = d\n"),
 }
 
 # Patterns.
@@ -375,6 +378,47 @@ PATTERNS = {
         "match a:\n    case C(b=1, c=2, b=3): pass\n",
         "match a:\n    case C(b=1, c=C(b=2)): pass\n",
     ),
+    "f-string": ("match a:\n    case 1: pass\n    case f'b': pass\n", "match a:\n    case 1: pass\n    case 'b': pass\n"),
+    "f-string-after-a-string": ("match a:\n    case ('b'\n          f'{c}'): pass\n", "match a:\n    case ('b'\n          'c'): pass\n"),
+    "t-string": ("match a:\n    case t'b': pass\n", "match a:\n    case b if t'b': pass\n"),
+    "f-string-as-a-key": ("match a:\n    case {'b' f'c': 2}: pass\n", "match a:\n    case {'b' 'c': 2}: pass\n"),
+    "starred-after-256": (f"match a:\n    case [{'_, ' * 256}*b]: pass\n", f"match a:\n    case [{'_, ' * 255}*b]: pass\n"),
+    "starred-after-256-and-twice": (
+        f"match a:\n    case [{'_, ' * 256}*b, *c]: pass\n",
+        f"match a:\n    case [{'_, ' * 256}*_]: pass\n",
+    ),
+}
+
+# What leaves a loop or a function from a handler of an `except*`.
+STAR_HANDLERS = {
+    "break": (
+        "while a:\n    try: pass\n    except* B: break\n",
+        "while a:\n    try: pass\n    except* B:\n        while c: break\n",
+    ),
+    "continue": (
+        "while a:\n    try: pass\n    except* B: continue\n",
+        "while a:\n    try: pass\n    except* B: pass\n    else: continue\n    finally: pass\n",
+    ),
+    "break-with-no-loop": ("try: pass\nexcept* B: break\n", "while a:\n    try: pass\n    except B: break\n"),
+    "break-in-an-else": (
+        "while a:\n    try: pass\n    except* B:\n        while c: pass\n        else: break\n",
+        "while a:\n    try: pass\n    except* B: pass\n    break\n",
+    ),
+    "return": (
+        "def f():\n    try: pass\n    except* B:\n        while c: return\n",
+        "def f():\n    try: return\n    except* B: pass\n    return\n",
+    ),
+    "return-a-value": ("def f():\n    try: pass\n    except* B: return b\n", "def f():\n    try: pass\n    except B: return b\n"),
+    "return-a-constant": (
+        "def f():\n    try: pass\n    except* B: return 1\n",
+        "def f():\n    try: pass\n    except* B:\n        def g(): return 1\n",
+    ),
+    "return-a-constant-below": ("def f():\n    try: pass\n    except* B: return (\n        1)\n", "def f():\n    try: pass\n    except* B: (\n        1)\n"),
+    "return-in-a-handler-inside": (
+        "def f():\n    try: pass\n    except* B:\n        try: pass\n        except C: return\n",
+        "def f():\n    try: pass\n    except* B:\n        class C:\n            while a: break\n",
+    ),
+    "return-in-a-module": ("try: pass\nexcept* B: return\n", "try: pass\nexcept* B: lambda: 1\n"),
 }
 
 # Of more than one error, the one that CPython names: the grammar's before any other, then a `__future__`'s, the
@@ -418,6 +462,7 @@ GROUPS = {
     "once": ONCE,
     "starred": STARRED,
     "pattern": PATTERNS,
+    "star-handler": STAR_HANDLERS,
     "order": ORDER,
 }
 

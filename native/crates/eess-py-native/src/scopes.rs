@@ -39,6 +39,7 @@ use crate::facts::{bound_names, is_loaded_name};
 mod code;
 mod names;
 mod refusals;
+use code::Leaves;
 pub use names::Resolution;
 use names::Resolver;
 pub(crate) use names::{Binder, Bindings, resolution};
@@ -200,8 +201,10 @@ struct Node {
     in_target: bool,
     /// Walking what a comprehension goes through.
     in_iterable: bool,
-    /// Walking the body of a loop.
-    in_loop: bool,
+    /// What a `break` or a `continue` leaves here, nearest first.
+    leaves: Option<Leaves>,
+    /// Walking a handler of a `try` with `except*`, which nothing leaves.
+    in_star_handler: bool,
     /// Walking a `try` statement.
     in_try: bool,
 }
@@ -352,7 +355,8 @@ impl Node {
             returns: None,
             in_target: false,
             in_iterable: false,
-            in_loop: false,
+            leaves: None,
+            in_star_handler: false,
             in_try: false,
         }
     }
@@ -519,9 +523,9 @@ impl Walk<'_> {
 
     /// The body of a loop, and its `else`, which is outside it.
     fn repeats(&mut self, body: &[Stmt], orelse: &[Stmt]) {
-        let was = std::mem::replace(&mut self.current.in_loop, true);
+        let was = self.current.leaves.replace(Leaves::Loop);
         self.visit_body(body);
-        self.current.in_loop = was;
+        self.current.leaves = was;
         self.visit_body(orelse);
     }
 
@@ -551,14 +555,25 @@ impl Walk<'_> {
         if else_first {
             self.visit_body(&stmt.orelse);
         }
-        for handler in &stmt.handlers {
-            self.visit_except_handler(handler);
-        }
+        self.handlers(stmt);
         if !else_first {
             self.visit_body(&stmt.orelse);
         }
         self.visit_body(&stmt.finalbody);
         self.current.in_try = was;
+    }
+
+    /// The handlers of a `try`.
+    fn handlers(&mut self, stmt: &StmtTry) {
+        let was = (self.current.leaves, self.current.in_star_handler);
+        if stmt.is_star {
+            self.current.leaves = Some(Leaves::StarHandler);
+            self.current.in_star_handler = true;
+        }
+        for handler in &stmt.handlers {
+            self.visit_except_handler(handler);
+        }
+        (self.current.leaves, self.current.in_star_handler) = was;
     }
 
     /// The parameters of a function, the keyword-only ones before the starred, as CPython enters them.
@@ -1540,7 +1555,7 @@ impl<'a> Visitor<'a> for Walk<'_> {
             }
             Stmt::AugAssign(assign) => self.added_to(assign),
             Stmt::Return(stmt) => {
-                self.returned(stmt.value.is_some(), stmt.start());
+                self.returned(stmt.value.as_deref(), stmt.start());
                 stmt.value.iter().for_each(|value| self.visit_expr(value));
             }
             Stmt::Break(stmt) => self.leaves_a_loop("'break' outside loop", stmt.start()),
@@ -1723,6 +1738,12 @@ impl<'a> Visitor<'a> for Walk<'_> {
                 self.starred_patterns(patterns, pattern.start());
             }
             Pattern::MatchClass(class) => self.keyword_patterns(&class.arguments.keywords),
+            Pattern::MatchValue(value) => self.matched("patterns", &value.value, pattern.start()),
+            Pattern::MatchMapping(mapping) => {
+                for key in &mapping.keys {
+                    self.matched("mapping pattern keys", key, pattern.start());
+                }
+            }
             _ => {}
         }
         visitor::walk_pattern(self, pattern);

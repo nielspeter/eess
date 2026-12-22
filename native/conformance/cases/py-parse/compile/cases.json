@@ -8552,6 +8552,216 @@
    }
   },
   {
+   "file": "pattern-f-string-after-a-string-ok.py",
+   "bytes": 44,
+   "sha256": "13942e87d0f7319bed505ab33105d0ca73906e58a7e7f1c78683718e3d5fcbb9",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-f-string-after-a-string.py",
+   "bytes": 47,
+   "sha256": "7a9440e869b71e523375394d40f1a62683bd4c64739e6d4d9571249b038e7721",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 11,
+      "end_lineno": 3,
+      "end_offset": 17
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 11,
+      "end_lineno": 3,
+      "end_offset": 17
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 11,
+      "end_lineno": 3,
+      "end_offset": 17
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 11,
+      "end_lineno": 3,
+      "end_offset": 17
+     }
+    }
+   }
+  },
+  {
+   "file": "pattern-f-string-as-a-key-ok.py",
+   "bytes": 37,
+   "sha256": "50a795d9ace1303f3c72853d4d6a0dcb28e88a5904889ab0656184ccce9af84f",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-f-string-as-a-key.py",
+   "bytes": 38,
+   "sha256": "b6e7453d1cee5a890fa8b21422318a83256fb5962adbe9167fafe3e8e5763746",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "mapping pattern keys may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 23
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "mapping pattern keys may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 23
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "mapping pattern keys may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 23
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "mapping pattern keys may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 23
+     }
+    }
+   }
+  },
+  {
+   "file": "pattern-f-string-ok.py",
+   "bytes": 45,
+   "sha256": "f8100e19cde6bb46a52e1c6520d3b9472583feb3940fc5b1e6e4fa98276c5f04",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-f-string.py",
+   "bytes": 46,
+   "sha256": "d9543c790c62d8a074be5e877a8514766dc1a780a282078806912a74c96562be",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 3,
+      "offset": 10,
+      "end_lineno": 3,
+      "end_offset": 14
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 3,
+      "offset": 10,
+      "end_lineno": 3,
+      "end_offset": 14
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 3,
+      "offset": 10,
+      "end_lineno": 3,
+      "end_offset": 14
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 3,
+      "offset": 10,
+      "end_lineno": 3,
+      "end_offset": 14
+     }
+    }
+   }
+  },
+  {
    "file": "pattern-keyword-twice-ok.py",
    "bytes": 41,
    "sha256": "d9413c460ca99b9db112b5051bfe3928c959598b5aad61e2713ad7a95211f553",
@@ -8902,6 +9112,146 @@
    }
   },
   {
+   "file": "pattern-starred-after-256-and-twice-ok.py",
+   "bytes": 797,
+   "sha256": "39410bef80b0d200ef9ade8ef7df7322c5716c77ed688c3a4008ca135bd6412e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-starred-after-256-and-twice.py",
+   "bytes": 801,
+   "sha256": "8a8d900307bf57b64008ebc7ad3384621be277a4b712629379889384f54c78e1",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred names in sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 786
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred names in sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 786
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred names in sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 786
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred names in sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 786
+     }
+    }
+   }
+  },
+  {
+   "file": "pattern-starred-after-256-ok.py",
+   "bytes": 794,
+   "sha256": "0ca467ac91e819dbb67030b2ed78fb7ce9aae61a8a63bc25ae0ffa3b947d316d",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-starred-after-256.py",
+   "bytes": 797,
+   "sha256": "c393bf319da747b08482b4064b30395168683aeeca485d7196df30ec0f8b97ee",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 782
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 782
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 782
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking sequence pattern",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 782
+     }
+    }
+   }
+  },
+  {
    "file": "pattern-starred-twice-ok.py",
    "bytes": 38,
    "sha256": "616fe3cbb4874fb6ee7f854360b3bfb50b3dcb97908d875da34a23c62a225cd0",
@@ -8967,6 +9317,80 @@
       "offset": 10,
       "end_lineno": 2,
       "end_offset": 21
+     }
+    }
+   }
+  },
+  {
+   "file": "pattern-t-string-ok.py",
+   "bytes": 34,
+   "sha256": "d7c0ae9f1991e6257a3d66aecd169c4892e6fe0ea1f83bb9cda7e622cd9f021d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "pattern-t-string.py",
+   "bytes": 29,
+   "sha256": "bbc6c63de1c11ac78cb95d191a4e37d95711b1362baf135eff8bcbe5aeb42175",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 14
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 14
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 14
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "patterns may only match literals and attribute lookups",
+      "lineno": 2,
+      "offset": 10,
+      "end_lineno": 2,
+      "end_offset": 14
      }
     }
    }
@@ -11282,6 +11706,706 @@
    }
   },
   {
+   "file": "star-handler-break-in-an-else-ok.py",
+   "bytes": 53,
+   "sha256": "f42ab030a79ce4673ce324d6cf18e6bcb1806f774418000ee042ac476ce6ca4e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-break-in-an-else.py",
+   "bytes": 80,
+   "sha256": "94362873e41a0bb6ca11f5982d286c4af1b751058b06bb5d03ad5494e4db66c2",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 15,
+      "end_lineno": 5,
+      "end_offset": 20
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 15,
+      "end_lineno": 5,
+      "end_offset": 20
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 15,
+      "end_lineno": 5,
+      "end_offset": 20
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 15,
+      "end_lineno": 5,
+      "end_offset": 20
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-break-ok.py",
+   "bytes": 61,
+   "sha256": "39e80726223372c103da02117e7f8bef50672fb4c83ca10e5347fe29232bc5a0",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-break-with-no-loop-ok.py",
+   "bytes": 43,
+   "sha256": "397c05d657c6bb23711737b22fcd44204332471f4e4c37599e577d61b567847e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-break-with-no-loop.py",
+   "bytes": 27,
+   "sha256": "1316bf59b239164615c2829c15d570dc1f327a70863339c228aafc25adf095d8",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 17
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 17
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 17
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 17
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-break.py",
+   "bytes": 44,
+   "sha256": "f27fd29642edd1ac5ccc091a4d38930e787da85c7f53934fa1da6e2d96d3de79",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 21
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 21
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 21
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 21
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-continue-ok.py",
+   "bytes": 80,
+   "sha256": "946c7c45865003068c6812076bb1541682b65ba1ad63b4a0aeb828fc837d777f",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-continue.py",
+   "bytes": 47,
+   "sha256": "7314448a5a53b570b6a542ae2778bbb81d13a6944bb0ec9c21f83a9ce21530e7",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-constant-below-ok.py",
+   "bytes": 51,
+   "sha256": "729e7032142919867ad0db391d7e9b0dd2682e25dde906fd4633797579963493",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-constant-below.py",
+   "bytes": 58,
+   "sha256": "6a8af026299b0822cf77fb4105023df6e8837a87187309443001e6994f8c3f88",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 4,
+      "end_offset": 11
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 4,
+      "end_offset": 11
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 4,
+      "end_offset": 11
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 4,
+      "end_offset": 11
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-constant-ok.py",
+   "bytes": 64,
+   "sha256": "7062e1cc636c99b75361ef661f9791476fb3f8eadc1d7f7c07b489c827577638",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-constant.py",
+   "bytes": 47,
+   "sha256": "53d07bcffeb262e12003961e54571a3a92d892d05fbfc6e5d1e869528fbe5e45",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 23,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 23,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 23,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 23,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-value-ok.py",
+   "bytes": 46,
+   "sha256": "0d45dfed8a828abe14f75c4df98fa913fc5a46bde49e6bd21b2b5bf881910e00",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-a-value.py",
+   "bytes": 47,
+   "sha256": "85d3133e91e923fd743e92f08c422e2b80640b6db40cae19a917d3bd8ba2594b",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 3,
+      "offset": 16,
+      "end_lineno": 3,
+      "end_offset": 24
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-in-a-handler-inside-ok.py",
+   "bytes": 82,
+   "sha256": "520fb8466d9360eb9b58ca7fcb3eb48fa5d6ae5b6542549ff1bcbb1fd78b8117",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-in-a-handler-inside.py",
+   "bytes": 81,
+   "sha256": "53439e02bf49b342338c677098cc8a991e6adb7d71a2ce483d0f3c735ab67b16",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 19,
+      "end_lineno": 5,
+      "end_offset": 25
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 19,
+      "end_lineno": 5,
+      "end_offset": 25
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 19,
+      "end_lineno": 5,
+      "end_offset": 25
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 5,
+      "offset": 19,
+      "end_lineno": 5,
+      "end_offset": 25
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-in-a-module-ok.py",
+   "bytes": 31,
+   "sha256": "7b0e549c41084a1582e0c0c29eeaada6c57566e9d6e293ebbcc2f944ffe71872",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-in-a-module.py",
+   "bytes": 28,
+   "sha256": "22760913cc8213be0b09f8928da9bec2affb033adae79077ee184269bcb631f4",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' outside function",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 18
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' outside function",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 18
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' outside function",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 18
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' outside function",
+      "lineno": 2,
+      "offset": 12,
+      "end_lineno": 2,
+      "end_offset": 18
+     }
+    }
+   }
+  },
+  {
+   "file": "star-handler-return-ok.py",
+   "bytes": 56,
+   "sha256": "d4224546b9afbee6b018d842fa69d306629eaa5585c7c589072692faffedc5d1",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-handler-return.py",
+   "bytes": 62,
+   "sha256": "418d692f2ab31af8911d5260cb167540fc240d4d273f266976e0ee1541956aaf",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 4,
+      "offset": 18,
+      "end_lineno": 4,
+      "end_offset": 24
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 4,
+      "offset": 18,
+      "end_lineno": 4,
+      "end_offset": 24
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 4,
+      "offset": 18,
+      "end_lineno": 4,
+      "end_offset": 24
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'break', 'continue' and 'return' cannot appear in an except* block",
+      "lineno": 4,
+      "offset": 18,
+      "end_lineno": 4,
+      "end_offset": 24
+     }
+    }
+   }
+  },
+  {
    "file": "starred-a-for-target-ok.py",
    "bytes": 20,
    "sha256": "7f637afda0eae85c52d20e770bbabbab6b6dab702a839a3fd6a1670dbee992c7",
@@ -11842,6 +12966,146 @@
    }
   },
   {
+   "file": "starred-after-256-and-twice-ok.py",
+   "bytes": 779,
+   "sha256": "f64df8fc34e87d0cfbac3b813aa0c72a9dfa3ba65519863ef71caa28c325c777",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "starred-after-256-and-twice.py",
+   "bytes": 779,
+   "sha256": "0eefc6045faf7148c510c05cd2ed0d9ccebfbbddc8a002219c9b80bf90509e9a",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    }
+   }
+  },
+  {
+   "file": "starred-after-256-ok.py",
+   "bytes": 774,
+   "sha256": "6cd4748d0d27e2f72b4f1e448b9565e71ca197e670b802882c359373ebb5d5ea",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "starred-after-256.py",
+   "bytes": 777,
+   "sha256": "95f290d788d5a46b818406429ece7fdc9e69aaf528404f6097db2bb663e63d70",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 773
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 773
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 773
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "too many expressions in star-unpacking assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 773
+     }
+    }
+   }
+  },
+  {
    "file": "starred-before-an-annotation-ok.py",
    "bytes": 35,
    "sha256": "ca41fcd9ad24e00c43f1a565b42cf2c28bcb822d3b407aa63a9206f84b5b8ab9",
@@ -12047,6 +13311,76 @@
       "offset": 17,
       "end_lineno": 1,
       "end_offset": 19
+     }
+    }
+   }
+  },
+  {
+   "file": "starred-twice-then-after-256-ok.py",
+   "bytes": 778,
+   "sha256": "10d8a6b72f4a01ffc5f50065d23175ec86d272e3d8dd7c2f0adb8c36d303eec3",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "starred-twice-then-after-256.py",
+   "bytes": 779,
+   "sha256": "f344dd8ea26c70450298bb37f80130a884e5912c25431f33b8df3dc41b3d9d6c",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred expressions in assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred expressions in assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred expressions in assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "multiple starred expressions in assignment",
+      "lineno": 1,
+      "offset": 1,
+      "end_lineno": 1,
+      "end_offset": 775
      }
     }
    }
