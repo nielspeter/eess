@@ -7,8 +7,9 @@
 //! chains the parser builds in a loop, whose links count toward the depth guard (bug 0688; its
 //! inputs written by `record/py/chain_inputs.py`); `escapes`, the escapes a string may hold, the
 //! character names of each version's Unicode among them (task 6); and `encodings`, what a source's
-//! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); and `ruff`, the
-//! corpus: the sources Ruff's own parser is tested on, valid and not (tasks 9 and 10; copied by
+//! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); `grammar`, the
+//! forms one version has and another does not, tabs and spaces, and brackets never closed (task 7);
+//! and `ruff`, the sources Ruff's own parser is tested on, valid and not (tasks 9 and 10; copied by
 //! `record/py/ruff_inputs.py`).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
@@ -17,7 +18,7 @@
 //! to parse" (`MemoryError`) and a tree too deep for it to build (`RecursionError`) as eess-py's
 //! decline `nested-too-deeply`. A source CPython parses and does not compile is that error (`compiled`;
 //! bug 0694). A source in an encoding eess-py does not read is its decline whatever
-//! CPython answers (`declined_by_decision`). The corpus is compared by the line of a syntax error
+//! CPython answers (`declined_by_decision`). The corpora are compared by the line of a syntax error
 //! alone ([`Compared::ByLine`]). A case that differs fails unless `known-differences.json` names it,
 //! with its cause.
 #![expect(
@@ -95,7 +96,7 @@ fn declined_by_decision(source: &[u8], answer: &Value) -> Option<Declined> {
 enum Compared {
     /// Its message, line and column: a set of what eess-py itself refuses, in CPython's words.
     Whole,
-    /// Its line: the corpus, whose errors are the parser's own, in Ruff's words at Ruff's column. That
+    /// Its line: a corpus, whose errors are the parser's own, in Ruff's words at Ruff's column. That
     /// both refuse is the verdict, and the line is the finding's; the words are bug 0860's.
     ByLine,
 }
@@ -114,8 +115,11 @@ fn expected(source: &[u8], answer: &Value) -> Value {
     match answer["error"].as_str().unwrap() {
         // Too complex to parse, or a tree too deep to build.
         "MemoryError" | "RecursionError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
-        "SyntaxError" | "IndentationError" | "TabError"
-            if answer["lineno"].as_i64() >= Some(1) && answer["offset"].as_i64() >= Some(1) =>
+        // Of a mark and a cookie at odds 3.14 says column 0, and 3.12 no line: no place. Of a block
+        // not indented, column 0 is a line's start.
+        error @ ("SyntaxError" | "IndentationError" | "TabError")
+            if answer["lineno"].as_i64() >= Some(1)
+                && answer["offset"].as_i64() >= Some(i64::from(error == "SyntaxError")) =>
         {
             json!({
                 "message": answer["message"],
@@ -123,7 +127,11 @@ fn expected(source: &[u8], answer: &Value) -> Value {
                 "column": answer["offset"],
             })
         }
-        "SyntaxError" | "UnicodeDecodeError" => json!({ "message": answer["message"] }),
+        // Of a `SystemError`, a fault of CPython's compiler, no line is known: it differs from any
+        // answer, and is a known difference.
+        "SyntaxError" | "UnicodeDecodeError" | "SystemError" => {
+            json!({ "message": answer["message"] })
+        }
         other => panic!("an answer this runner does not compare: {other}"),
     }
 }
@@ -264,7 +272,15 @@ fn a_source_refused_with_no_place_and_read_differs() {
 }
 
 /// The sets the tests below replay.
-const SETS: [&str; 6] = ["chains", "encodings", "escapes", "forms", "nesting", "ruff"];
+const SETS: [&str; 7] = [
+    "chains",
+    "encodings",
+    "escapes",
+    "forms",
+    "grammar",
+    "nesting",
+    "ruff",
+];
 
 /// Every set recorded under `cases/py-parse` is one the tests replay, so a set added without its
 /// test, or a test removed, fails here rather than leave a set unread.
@@ -274,24 +290,8 @@ fn every_recorded_set_is_replayed() {
 }
 
 #[test]
-fn the_parser_corpus_answers_as_cpython_does() {
-    // A source and its case taken out together leave the set whole.
-    assert_eq!(replay(SETS[5], Compared::ByLine), 565);
-}
-
-#[test]
-fn the_nesting_cases_answer_as_cpython_does() {
-    let _ = replay(SETS[4], Compared::Whole);
-}
-
-#[test]
-fn the_forms_ruff_accepts_answer_as_cpython_does() {
-    let _ = replay(SETS[3], Compared::Whole);
-}
-
-#[test]
-fn the_escapes_answer_as_cpython_does() {
-    let _ = replay(SETS[2], Compared::Whole);
+fn the_chain_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[0], Compared::Whole);
 }
 
 #[test]
@@ -300,8 +300,29 @@ fn the_encodings_answer_as_cpython_and_decision_3_do() {
 }
 
 #[test]
-fn the_chain_cases_answer_as_cpython_does() {
-    let _ = replay(SETS[0], Compared::Whole);
+fn the_escapes_answer_as_cpython_does() {
+    let _ = replay(SETS[2], Compared::Whole);
+}
+
+#[test]
+fn the_forms_ruff_accepts_answer_as_cpython_does() {
+    let _ = replay(SETS[3], Compared::Whole);
+}
+
+#[test]
+fn the_grammar_of_each_version_answers_as_cpython_does() {
+    let _ = replay(SETS[4], Compared::Whole);
+}
+
+#[test]
+fn the_nesting_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[5], Compared::Whole);
+}
+
+// A source and its case taken out together leave the set whole, so the copied one holds its size.
+#[test]
+fn the_parser_corpus_answers_as_cpython_does() {
+    assert_eq!(replay(SETS[6], Compared::ByLine), 565);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of

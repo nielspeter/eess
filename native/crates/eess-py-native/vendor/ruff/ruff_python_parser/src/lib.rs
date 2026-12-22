@@ -74,8 +74,8 @@ use crate::parser::Parser;
 
 use ruff_python_ast::token::{Token, TokenFlags, TokenKind, Tokens};
 use ruff_python_ast::{
-    AtomicNodeIndex, Expr, Mod, ModExpression, ModModule, PySourceType, StringFlags, StringLiteral,
-    Suite,
+    AtomicNodeIndex, Expr, Mod, ModExpression, ModModule, PySourceType, PythonVersion, StringFlags,
+    StringLiteral, Suite,
 };
 use ruff_text_size::{Ranged, TextLen, TextRange, TextSize};
 
@@ -295,6 +295,21 @@ pub fn parse_unchecked(source: &str, options: ParseOptions) -> Parsed<Mod> {
 pub fn parse_unchecked_source(source: &str, source_type: PySourceType) -> Parsed<ModModule> {
     // SAFETY: Safe because `PySourceType` always parses to a `ModModule`
     Parser::new(source, ParseOptions::from(source_type))
+        .parse()
+        .try_into_module()
+        .unwrap()
+}
+
+/// eess-py-native patch 7: [`parse_unchecked_source`] for a version of Python: the forms that it
+/// does not have are in the answer's [`Parsed::unsupported_syntax_errors`].
+pub fn parse_unchecked_source_as(
+    source: &str,
+    source_type: PySourceType,
+    target_version: PythonVersion,
+) -> Parsed<ModModule> {
+    // SAFETY: Safe because `PySourceType` always parses to a `ModModule`
+    let options = ParseOptions::from(source_type).with_target_version(target_version);
+    Parser::new(source, options)
         .parse()
         .try_into_module()
         .unwrap()

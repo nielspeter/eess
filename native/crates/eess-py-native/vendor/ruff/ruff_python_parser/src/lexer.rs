@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 
 use unicode_ident::{is_xid_continue, is_xid_start};
 
-use ruff_python_ast::StringFlags;
+use ruff_python_ast::{PythonVersion, StringFlags};
 use ruff_python_ast::str_prefix::{AnyStringPrefix, StringLiteralPrefix};
 use ruff_python_ast::token::{TokenFlags, TokenKind};
 use ruff_python_trivia::is_python_whitespace;
@@ -80,6 +80,10 @@ pub struct Lexer<'src> {
 
     /// Errors encountered while lexing.
     errors: Vec<LexicalError>,
+
+    /// eess-py-native patch 7: whether a line break ends the format spec of an f-string in single
+    /// quotes, as in Python 3.12, or is an error in it.
+    line_break_ends_format_spec: bool,
 }
 
 impl<'src> Lexer<'src> {
@@ -113,6 +117,7 @@ impl<'src> Lexer<'src> {
             mode,
             interpolated_strings: InterpolatedStrings::default(),
             errors: Vec::new(),
+            line_break_ends_format_spec: false,
         };
 
         if start_offset == TextSize::new(0) {
@@ -123,6 +128,11 @@ impl<'src> Lexer<'src> {
         }
 
         lexer
+    }
+
+    /// eess-py-native patch 7: reads the source as the version named does.
+    pub(crate) fn set_target_version(&mut self, version: PythonVersion) {
+        self.line_break_ends_format_spec = version < PythonVersion::PY313;
     }
 
     /// Returns the kind of the current token.
@@ -185,7 +195,7 @@ impl<'src> Lexer<'src> {
                     self.pending_indentation = Some(indentation);
                     if self.indentations.dedent_one(indentation).is_err() {
                         return self.push_error(LexicalError::new(
-                            LexicalErrorType::IndentationError,
+                            self.indentations.mismatch(indentation, true),
                             self.token_range(),
                         ));
                     }
@@ -194,7 +204,7 @@ impl<'src> Lexer<'src> {
                 Ok(_) => {}
                 Err(_) => {
                     return self.push_error(LexicalError::new(
-                        LexicalErrorType::IndentationError,
+                        self.indentations.mismatch(indentation, true),
                         self.token_range(),
                     ));
                 }
@@ -239,6 +249,9 @@ impl<'src> Lexer<'src> {
 
     fn eat_indentation(&mut self) -> Option<TokenKind> {
         let mut indentation = Indentation::root();
+        // eess-py-native patch 6: the indentation before the first backslash that has one, which is
+        // the line's, whatever follows the backslash (CPython's `cont_line_col`).
+        let mut before_a_backslash = None;
 
         loop {
             match self.cursor.first() {
@@ -293,6 +306,8 @@ impl<'src> Lexer<'src> {
                     //
                     // See also: https://github.com/python/cpython/issues/90249
                     if indentation != Indentation::root() {
+                        // eess-py-native patch 6.
+                        before_a_backslash.get_or_insert(indentation.before_a_backslash());
                         self.cursor.eat_while(is_python_whitespace);
                     }
                 }
@@ -310,7 +325,7 @@ impl<'src> Lexer<'src> {
             self.state = State::NonEmptyLogicalLine;
 
             // Set to false so that we don't handle indentation on the next call.
-            return self.handle_indentation(indentation);
+            return self.handle_indentation(before_a_backslash.unwrap_or(indentation));
         }
 
         None
@@ -324,7 +339,7 @@ impl<'src> Lexer<'src> {
 
                 if self.indentations.dedent_one(indentation).is_err() {
                     return Some(self.push_error(LexicalError::new(
-                        LexicalErrorType::IndentationError,
+                        self.indentations.mismatch(indentation, true),
                         self.token_range(),
                     )));
                 }
@@ -363,7 +378,7 @@ impl<'src> Lexer<'src> {
                 Some(TokenKind::Indent)
             }
             Err(_) => Some(self.push_error(LexicalError::new(
-                LexicalErrorType::IndentationError,
+                self.indentations.mismatch(indentation, false),
                 self.token_range(),
             ))),
         }
@@ -798,6 +813,8 @@ impl<'src> Lexer<'src> {
         // This isn't going to change for the duration of the loop.
         let in_format_spec = interpolated_string.is_in_format_spec(self.nesting);
 
+        // eess-py-native patch 7.
+        let start = self.offset();
         let mut in_named_unicode = false;
 
         loop {
@@ -820,6 +837,17 @@ impl<'src> Lexer<'src> {
                         self.token_range(),
                     ));
 
+                    break;
+                }
+                // eess-py-native patch 7: in 3.12 a line break ends the format spec, and the field
+                // is closed on a line below (https://github.com/python/cpython/issues/110259); but
+                // not after a field in the spec, which the tokenizer then no longer knows it is in.
+                '\n' | '\r'
+                    if in_format_spec
+                        && self.line_break_ends_format_spec
+                        && !interpolated_string.is_triple_quoted()
+                        && !self.source[..start.to_usize()].ends_with('}') =>
+                {
                     break;
                 }
                 '\n' | '\r' if !interpolated_string.is_triple_quoted() => {
@@ -1043,15 +1071,61 @@ impl<'src> Lexer<'src> {
             debug_assert_matches!(self.cursor.previous().to_ascii_lowercase(), 'x' | 'o' | 'b');
         }
 
+        // eess-py-native patch 8: the words are CPython's.
+        let kind = match radix {
+            Radix::Binary => "binary",
+            Radix::Octal => "octal",
+            Radix::Decimal => "decimal",
+            Radix::Hex => "hexadecimal",
+        };
         let number = self.radix_run(radix);
         if !number.has_digit {
-            let err = u64::from_str_radix("", radix.as_u32()).unwrap_err();
-            return self.push_error(LexicalError::new(
-                LexicalErrorType::OtherError(format!("{err:?}").into_boxed_str()),
-                self.token_range(),
-            ));
+            self.cursor.eat_char('_');
+            if !self.cursor.first().is_ascii_digit() {
+                return self.invalid_number(format!("invalid {kind} literal"));
+            }
         }
-        TokenKind::Int
+        self.number_ends(TokenKind::Int, kind)
+    }
+
+    /// eess-py-native patch 8: records an error of a number, in CPython's words, which CPython reports
+    /// at the last character it read of it: here the range's last.
+    fn invalid_number(&mut self, message: String) -> TokenKind {
+        self.push_error(LexicalError::new(
+            LexicalErrorType::OtherError(message.into_boxed_str()),
+            self.token_range(),
+        ))
+    }
+
+    /// eess-py-native patch 8: `number`, which ends here, where CPython lets it (`verify_end_of_number`
+    /// and the digits' loops of its tokenizer): a letter that starts none of the keywords which may
+    /// follow a number, a digit of another radix and a `_` that no digit follows are errors of the
+    /// number. Ruff read a name or a keyword beside it (`with 1as x`).
+    fn number_ends(&mut self, number: TokenKind, kind: &str) -> TokenKind {
+        let number_so_far = &self.source[self.token_range()];
+        let after_a_digit = !number_so_far.ends_with(['.', 'j', 'J']);
+        let goes_on = after_a_digit && self.cursor.eat_char('_');
+        let ends = match self.cursor.rest().as_bytes() {
+            [digit @ b'0'..=b'9', ..] if kind != "decimal" && kind != "imaginary" => {
+                let message = format!("invalid digit '{}' in {kind} literal", char::from(*digit));
+                self.cursor.bump();
+                return self.invalid_number(message);
+            }
+            _ if goes_on => false,
+            [b'a', b'n', b'd', ..]
+            | [b'e', b'l', b's', b'e', ..]
+            | [b'f', b'o', b'r', ..]
+            | [b'i', b'f' | b'n' | b's', ..]
+            | [b'n', b'o', b't', ..]
+            | [b'o', b'r', ..] => true,
+            [next, ..] => !(next.is_ascii_alphanumeric() || *next == b'_'),
+            [] => true,
+        };
+        if ends {
+            number
+        } else {
+            self.invalid_number(format!("invalid {kind} literal"))
+        }
     }
 
     /// Lex a normal number, that is, no octal, hex or binary number.
@@ -1068,15 +1142,11 @@ impl<'src> Lexer<'src> {
             integer_part.has_nonzero_digit |= self.radix_run(Radix::Decimal).has_nonzero_digit;
         }
 
+        // eess-py-native patch 8: a `_` after the point is an error of the number's end.
         let is_float = if first_digit_or_dot == '.' || self.cursor.eat_char('.') {
-            if self.cursor.eat_char('_') {
-                return self.push_error(LexicalError::new(
-                    LexicalErrorType::OtherError("Invalid Syntax".to_string().into_boxed_str()),
-                    TextRange::new(self.offset() - TextSize::new(1), self.offset()),
-                ));
+            if self.cursor.first() != '_' {
+                self.radix_run(Radix::Decimal);
             }
-
-            self.radix_run(Radix::Decimal);
             true
         } else {
             // Normal number:
@@ -1094,25 +1164,34 @@ impl<'src> Lexer<'src> {
 
                 true
             }
+            // eess-py-native patch 8.
+            [b'e' | b'E', b'-' | b'+', ..] => {
+                self.cursor.bump();
+                self.cursor.bump();
+                return self.invalid_number("invalid decimal literal".to_string());
+            }
             _ => is_float,
         };
 
         if self.cursor.eat_if(|c| matches!(c, 'j' | 'J')).is_some() {
-            TokenKind::Complex
+            self.number_ends(TokenKind::Complex, "imaginary")
         } else if is_float {
-            TokenKind::Float
-        } else if start_is_zero && integer_part.has_nonzero_digit {
+            self.number_ends(TokenKind::Float, "decimal")
+        } else if start_is_zero
+            && integer_part.has_nonzero_digit
+            && self.cursor.first() != '_'
+        {
             // Leading zeros in decimal integer literals are not permitted.
             self.push_error(LexicalError::new(
                 LexicalErrorType::OtherError(
-                    "Invalid decimal integer literal"
+                    "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers"
                         .to_string()
                         .into_boxed_str(),
                 ),
-                self.token_range(),
+                TextRange::at(self.token_range().start(), TextSize::new(1)),
             ))
         } else {
-            TokenKind::Int
+            self.number_ends(TokenKind::Int, "decimal")
         }
     }
 
@@ -1554,16 +1633,8 @@ enum Radix {
     Hex,
 }
 
+// eess-py-native patch 8 takes `as_u32` away, which only its own words for a number used.
 impl Radix {
-    const fn as_u32(self) -> u32 {
-        match self {
-            Radix::Binary => 2,
-            Radix::Octal => 8,
-            Radix::Decimal => 10,
-            Radix::Hex => 16,
-        }
-    }
-
     const fn is_digit(self, c: char) -> bool {
         match self {
             Radix::Binary => matches!(c, '0'..='1'),

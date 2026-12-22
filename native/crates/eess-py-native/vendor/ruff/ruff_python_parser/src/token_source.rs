@@ -1,3 +1,4 @@
+use ruff_python_ast::PythonVersion;
 use ruff_python_ast::token::{Token, TokenFlags, TokenKind};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
@@ -35,6 +36,12 @@ impl<'src> TokenSource<'src> {
         // Initialize the token source so that the current token is set correctly.
         source.do_bump();
         source
+    }
+
+    /// eess-py-native patch 7: reads the source as the version named does. The token read already is
+    /// the source's first, which no version reads otherwise.
+    pub(crate) fn set_target_version(&mut self, version: PythonVersion) {
+        self.lexer.set_target_version(version);
     }
 
     /// Returns the kind of the current token.
