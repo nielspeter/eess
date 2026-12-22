@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Draft
-- **Severity:** Low. Measured: a false green, as [bug 0850](./fixed/0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s, in the ways of setting a name on a module that its fix does not read, and one false red. Each is rare in code people write.
-- **Origin:** self-found · deciding the shapes of [bug 0850](./fixed/0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md), and the review of its fix, 2026-12-22
+- **Severity:** Low. Measured: a false green, as [bug 0850](./fixed/0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s, in the ways of setting a name on a module that its fix does not read, by decision: what it is set on, or the name, is not certain there. Most are rare in code people write; a registry that sets a computed name is not.
+- **Origin:** self-found · deciding the shapes of [bug 0850](./fixed/0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md), and the two reviews of its fix, 2026-12-22
 - **Reported:** 2026-12-22
 
 ## Symptom
@@ -13,28 +13,45 @@
 never loads the module; a rule that allows only `pkg/util.py` passes. Every row is measured: CPython 3.13 gives the value, and the engine
 is **green**.
 
-| what sets it                                                                                                                                                                                       | why it is not seen                                         |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `def go(m): m.util = 1`, then `go(pkg)`; `for m in [pkg]: m.util = 1`; `with nullcontext(pkg) as m: m.util = 1`                                                                                    | a value no name says                                       |
-| `(pkg if c else None).util = 1`, and `m = pkg if c else None` or `m = None or pkg`, then `m.util = 1`                                                                                              | the same                                                   |
-| `K.mod.util = 1` and `self.mod.util = 1`, `mod` a class's or an object's name for `pkg`                                                                                                            | the same                                                   |
-| `sys.modules["pkg"].util = 1`, `import_module("pkg").util = 1`, `__import__("pkg").util = 1`                                                                                                       | what an item or a call gives                               |
-| `d = pkg.__dict__` or `d = vars(pkg)`, then `d["util"] = 1`; in `pkg`: `g = f.__globals__`, then `g["util"] = 1`                                                                                   | the dictionary is handed on                                |
-| `pkg.__setattr__("util", 1)`, `object.__setattr__(pkg, "util", 1)`, `pkg.__dict__.__setitem__("util", 1)`                                                                                          | no form the fact reads                                     |
-| `put = setattr`, then `put(pkg, "util", 1)`                                                                                                                                                        | the builtin by an assigned name; one by an import is read  |
-| `mock.patch.object(pkg, "util", 1, create=True).start()`, `mock.patch("pkg.util", …)`                                                                                                              | a library sets it                                          |
-| `pkg.__getattr__ = …`, and `pkg.__class__ = …` a class with a property `util`                                                                                                                      | another name than the one that is taken                    |
-| in a helper the package calls: `sys._getframe(1).f_globals["util"] = 1`, `inspect.stack()[1].frame.f_globals["util"] = 1`; in a decorator it uses, or of its function: `f.__globals__["util"] = 1` | the globals are read as those of the module that writes it |
-| in `pkg`: `getattr(f, "__globals__")["util"] = 1`                                                                                                                                                  | an attribute by a text                                     |
-| any of the forms that are read, in a file whose facts are not read (one in Latin-1) or that the project leaves out (`ignore`)                                                                      | the file is passed over, and nothing says so               |
+| what sets it                                                                                                                                                                                                                                                   | why it is not seen                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `setattr(pkg, name, 1)`, `setattr(pkg, cls.obj_name(), cls)`, `pkg.__dict__[name] = 1`, `vars(pkg).setdefault(name, 1)`, `f.__globals__[name] = 1`; `NAME = "util"`, then `setattr(pkg, NAME, 1)`; `setattr(pkg, "ut" + "il", 1)`; `setattr(pkg, f"ut{k}", 1)` | the name is not written out: [the registry](#a-registry), below |
+| `pkg.__dict__.update(d)`, `.update(dict(util=1))`, `.update([("util", 1)])`, `.update(**{"util": 1})`; `setattr(pkg, *["util", 1])`                                                                                                                            | the same                                                        |
+| `me = pkg` on one way and an object on another, or under one order of the roots alone, then `me.util = 1`                                                                                                                                                      | what it is set on may be another thing                          |
+| in `pkg`: `f.__globals__["util"] = 1` where `f` is decorated or a method, and `(lambda: 0).__globals__["util"] = 1`; elsewhere: `pkg.f.__globals__["util"] = 1`, or by `from pkg import f`                                                                     | whose globals they are is not certain, or not asked             |
+| `pkgutil.resolve_name("pkg").util = 1`, `operator.setitem(pkg.__dict__, "util", 1)`                                                                                                                                                                            | what a call gives, or does                                      |
+| `def go(m): m.util = 1`, then `go(pkg)`; `for m in [pkg]: m.util = 1`; `with nullcontext(pkg) as m: m.util = 1`                                                                                                                                                | a value no name says                                            |
+| `(pkg if c else None).util = 1`, and `m = pkg if c else None` or `m = None or pkg`, then `m.util = 1`                                                                                                                                                          | the same                                                        |
+| `K.mod.util = 1` and `self.mod.util = 1`, `mod` a class's or an object's name for `pkg`                                                                                                                                                                        | the same                                                        |
+| `sys.modules["pkg"].util = 1`, `import_module("pkg").util = 1`, `__import__("pkg").util = 1`                                                                                                                                                                   | what an item or a call gives                                    |
+| `d = pkg.__dict__` or `d = vars(pkg)`, then `d["util"] = 1`; in `pkg`: `g = f.__globals__`, then `g["util"] = 1`                                                                                                                                               | the dictionary is handed on                                     |
+| `pkg.__setattr__("util", 1)`, `object.__setattr__(pkg, "util", 1)`, `pkg.__dict__.__setitem__("util", 1)`                                                                                                                                                      | no form the fact reads                                          |
+| `put = setattr`, then `put(pkg, "util", 1)`                                                                                                                                                                                                                    | the builtin by an assigned name; one by an import is read       |
+| `mock.patch.object(pkg, "util", 1, create=True).start()`, `mock.patch("pkg.util", …)`                                                                                                                                                                          | a library sets it                                               |
+| `pkg.__getattr__ = …`, and `pkg.__class__ = …` a class with a property `util`                                                                                                                                                                                  | another name than the one that is taken                         |
+| in a helper the package calls: `sys._getframe(1).f_globals["util"] = 1`, `inspect.stack()[1].frame.f_globals["util"] = 1`; in a decorator it uses: `f.__globals__["util"] = 1`                                                                                 | whose globals they are is not read                              |
+| in `pkg`: `getattr(f, "__globals__")["util"] = 1`                                                                                                                                                                                                              | an attribute by a text                                          |
+| any of the forms that are read, in a file whose facts are not read (one in Latin-1) or that the project leaves out (`ignore`)                                                                                                                                  | the file is passed over, and nothing says so                    |
 
-Every file of the project counts, whether it lies under a root or not: a test folder beside `src` is read. Not measured, and not read: what
-an installed package sets on a module of the project's.
+Not measured, and not read: what an installed package sets on a module of the project's.
 
-One more is a false red, measured. `pkg/__init__.py` has `from .app import app`, other code says `app.config = {}` of that `app`, and
-`pkg/app/config.py` exists. `from pkg.app import config` gives the module, and the rule that allows only that file is red: the walk takes
-`pkg.app` for the module `pkg/app`, which the object hides. It is a known layout of Flask and FastAPI projects, and none of the 327 projects
-of the wide comparison has it.
+### A registry
+
+nova 34.1.0 sets each of its classes on their package as it is defined (`nova/objects/base.py:80`), and the project imports from that package
+431 times:
+
+```python
+class NovaObjectRegistry(ovoo_base.VersionedObjectRegistry):
+    def registration_hook(self, cls, index):
+        ...
+        if not hasattr(objects, cls.obj_name()):
+            setattr(objects, cls.obj_name(), cls)
+```
+
+`from nova.objects import instance` takes the module `nova/objects/instance.py`, which is right, for each class is called `Instance` and no
+module is. Read as "any name", the line made each of those imports not known. Whether a name that is computed can be `util` is what would
+settle it: the names a registry's call can give (here those of the classes it decorates), a name that a list or a constant of the module
+gives, and one that is written in part (`f"handler_{n}"`, which cannot be `util`).
 
 And two limits of what is read elsewhere:
 

@@ -57,64 +57,73 @@ an import takes from, would make every import of a package's submodule a cause. 
 
 ## Fix
 
-Decided by Python first: 53 shapes, each run by CPython 3.12 to 3.15, which agree on every one. What is left is recorded with what was
-measured of it in [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md).
+Decided by Python first: each shape run by CPython 3.12 to 3.15, which agree on every one.
 
-- **A new fact, `stores`:** each name a module sets on what a dotted name gives, `{ "line", "reference", "name" }`. A reference holds the
-  name's parts and what they resolve to, so a store names the reference it is set on by its index, as `aliases` does. It holds an attribute
-  an assignment, a `for`, a `with` or a comprehension sets, the builtin `setattr(pkg, "x", …)`, and what changes a dictionary of names,
-  `pkg.__dict__` or `vars(pkg)`: an item assigned, `setdefault`, `update`, `|=`; not an annotation alone, nor another augmented assignment,
-  which changes what is there.
-  - A name that is not written out (`setattr(pkg, name, 1)`) is `null`, and stands for any. In real code that is the common form: of the
-    27,867 files of the wide comparison, 33 calls of `setattr` on an imported name have a computed name and 14 a written one.
-  - The globals of a function or a frame (`f.__globals__["x"] = …`, `f_globals`, `f_locals`) are the names of the module they are written
-    in: a store whose reference is `null`. Reading them says nothing: the first form of this fix took any read of them as a module that may
-    give itself any name, and so refused every relative import of `rich/traceback.py`, `loguru/_logger.py` and nine projects more, 134
-    findings on code that is right.
+**A name set on a module counts where two things are certain:** what it is set on is that module by an import, and the name is written out.
+What is not certain is not read, and an import then takes what it took before: a known false green, each form of it measured in
+[bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md).
+
+- **A new fact, `stores`:** each name, written out, that a module sets on what a dotted name gives, `{ "line", "reference", "name" }`. A
+  reference holds the name's parts and what they resolve to, so a store names the reference it is set on by its index, as `aliases` does. It
+  holds an attribute an assignment, a `for`, a `with` or a comprehension sets, the builtin `setattr(pkg, "x", …)`, and what is put in
+  `pkg.__dict__`, `vars(pkg)` or a function's `f.__globals__`: an item assigned, `setdefault("x", …)`, and each name that `update(x=…)` or
+  `update({"x": …})` writes. An annotation alone sets nothing, nor does another augmented assignment, which changes what is there.
   - Only the builtin `setattr`, by its name or its module's. A method of that name is its object's: pytest's `monkeypatch.setattr` undoes
     itself after each test, so it says nothing of what the application imports.
+- **What it is set on** is asked of what the names walk says a name is whatever a rule asks for (`Ground`), never of how it is written:
+  the one module that every way of the name and every order of the roots gives, with nothing beside it that is a value, a definition, doubted or not known. So
+  `app = FastAPI()` in a package `app` is no module, and `app.config = {}` sets nothing on it. Nor is a module whose package gives its name to
+  something else (`from .app import app` beside `app/`, the usual layout of a Flask project).
+- **A function's globals** (`f.__globals__["x"] = 1`) are the module's own only where `f` is a function that the module defines, once, with no
+  decorator, and gives nothing else. That sets its `__package__` too, which makes its relative imports not known, as
+  [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) decided for `globals()`.
 - **The reading** (`Modules::set_on`, the evaluator's `set_on`): of what an import takes of a module that has the name by nothing in it,
-  whether some code of the project sets that name on it, by what the names walk says the reference is, or may be. It is then not known, so
-  either of the two may be what is imported. Whether that code has run is not asked: in two of the cases it has not, and Python takes the
-  submodule.
-  - **One cause becomes a pass.** Of a plain module that lacks the name, the finding said "correct the name", whatever the rule asked. Where
-    other code sets the name, it is that module's, as a name it sets itself by `globals()` is
-    ([bug 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md)): still not known to a rule about files, and none of what
-    `notImport(modulesNamed("os.path"))` forbids, for the import runs that module and no other.
+  whether some code of the project sets that name on it. It is then not known, so either of the two may be what is imported.
   - **Asked last,** where neither the module's statements nor its `*` imports bind the name. What a facade's `*` gives is the facade's,
     whatever a test sets on it (`pkg.run = fake`). It is asked of the modules those `*` imports take from too, for what is set on one of
-    them is what the `*` takes. Where the package holds a module of the name, a `__getattr__` settles nothing: what is set comes first.
+    them is what the `*` takes. Where the package holds a module of the name, neither its own import of that module nor a `__getattr__` settles anything.
   - A package with no `__init__` is asked as well: it binds nothing itself, and what is set on it an import takes all the same.
+  - Every file of the project is read for it, whether it lies under a root or not: a test folder beside `src` counts.
 - **The finding says what set the name,** and the remedy: "`src/boot.py:4` sets `db` on `pkg`, so this import may take that and not the module
   `pkg.db`; import the module as `pkg.db`". The file it is about is right as it stands, and nobody would look for the cause in another. Of
-  several, the surest is named: what is the module for certain, then a name that is written out, then the first by file and line.
-- **`__package__` through a function's globals** makes a module's relative imports not known, as [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md)
-  decided for `globals()`.
-- **`may_add`** reads `pkgutil.resolve_name`, which gives a module as `importlib.import_module` does. One of the wide comparison's files uses it,
-  and no finding moved by it.
+  several, the first by file and line is named.
 - **Not where the names walk asks.** The walk asks what an import takes too, to say what a name is, and what sets a name on which module is
   what the walk says: the one would ask the other without end. A flag would make an answer depend on who asked first, and the walk's answers
   are kept. So the question carries it (`Written::stores`), and the walk never asks it, whoever asks the walk.
-- **What must stay as it was:** `self.x = …`, a parameter's, an object's, a class's, another module's and an installed module's name of the
-  same word change nothing, nor does a module that only reads a function's or a frame's globals.
 
-**On real code:** three rules over 327 projects (four applications, a monorepo's packages and every package installed for them; 27,055
-modules), judged by the engine before and after: `onlyImport` of anything the project, the standard library or what is installed has; the
-same of the project's modules but its packages' own; and `beFreeOfCycles`. 157,672 findings before, the same after, word for word: none new
-and none gone, and the same again with [bug 0851](./0851-a-name-a-module-imports-from-itself-as-it-runs-is-read-as-bound.md)'s fix merged,
-against the engine before either. The first form of this fix gave the first of the three rules 134 new ones, all on code that is right, in 11 projects.
+**Whether the code that sets the name has run is not asked.** So a test that puts another thing in the module's place is told of, also one
+that puts the old one back after itself (`pkg.util = Fake()` … `pkg.util = old`, or `pkg.util = importlib.reload(pkg.util)`), where
+`monkeypatch.setattr`, which does the same, is not.
+
+**What becomes a pass.** `from m import x`, where `m` is a module of the project, or a package, that has neither the name nor a module of
+it, was told "correct the name", whatever the rule asked. Where other code of the project writes `m.x = …`, the import runs `m` and no other
+module, so the rules that ask only which module it is now pass: `notImport(modulesNamed("os.path"))`, `notImport(thirdParty())`,
+`notImport(stdlib())` and `onlyImport(modulesNamed("m"))`. A rule about files still tells of it. **So a mistyped name is no longer told of by
+those four, where other code sets that same mistyped name on the module.** A name it sets by `globals()` itself was read so already
+([bug 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md)).
+
+### Two forms of it that were taken back
+
+Each counted more, was right by Python's shapes and gave false reds on real code; each of these is a recorded case now.
+
+- **Any read of a function's or a frame's globals** made a module one that may give itself any name: 134 new findings on code that is right, in
+  11 of 327 projects (`rich/traceback.py`, `loguru/_logger.py`).
+- **What may be the module, by any name.** A computed name (`setattr(pkg, name, 1)`) stood for each name, and what a name may be counted as the
+  module, how it is written among it. A registry that sets classes on its package (nova has one, and imports from that package 431
+  times), a variable called as a package (`app = FastAPI()`), and `f.__globals__.update(threading=…)` on another's function (ansible-core) were
+  red. The 327 projects had none of the three: they are packages, and an application is where a variable is called `app` or `bot`.
+
+**On real code:** @CORPUS@
 
 **Proof**
 
-- Eight rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of the 38 imports that must be
-  red, the engine before read 35 green; both relative imports after a `__package__` set through a function's globals passed too. The
-  shapes that must stay green are in the same rules: a facade's `*`, a `__getattr__`, `monkeypatch.setattr`, a module that reads a
-  frame's or a function's globals. No other recorded rule moved in the fifteen sets, and no other recorded fact.
+- Nine rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 imports 35 must be red, and the
+  engine before read 32 of those green; the relative import after a `__package__` set through a function's globals passed too. The 34 that
+  must stay green are the forms above: a variable, a parameter, a class or a function called as the package, a registry, a facade's `*`, a
+  `__getattr__`, `monkeypatch.setattr`. No other recorded rule moved in the fifteen sets, and no other recorded fact.
 - The fact by Python's `ast`, in `py-facts` (`stores.py`, `stores_star.py`).
-- 43 sabotage rows, each red.
-- The random step makes a package whose name is set from elsewhere, in twelve ways, of which three set nothing. Seeds 8702 and 8703, 160
-  projects, agree. The engine without this fix differs in six of the first 20 projects of seed 8702.
-- Running out of what the names walk may look for leaves the import not known: a unit test in `judge.rs`, and
-  without the guard the same project passes.
+- @ROWS@ sabotage rows, each red.
+- The random step makes a package whose name is set from elsewhere, in fourteen ways, of which seven set nothing on it by that name: two of them
+  call an object of their own as the package. @RANDOM@
 
 Deferred: the ways of setting a name that are not read, and what the names walk says of such a name → [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md)

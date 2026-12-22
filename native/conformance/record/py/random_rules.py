@@ -111,19 +111,22 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
-# What sets the name `{m}` on the package `{t}` from another module (bug 0850), by the name or by one that is not written out; the last
-# three set nothing on it: on an object of their own, by a method that is called as the builtin, and by reading a function's globals.
+# What sets the name `{m}` on the package `{t}` from another module (bug 0850), or another name of it by one that is not written out, which
+# is not read; the last five set nothing on it: on an object of their own, which a variable or a parameter may call as the package, by a
+# method that is called as the builtin, and by reading a function's globals.
 SETS = ("import {t}\n{t}.{m} = 1\n", "import {t}\nsetattr({t}, '{m}', 1)\n", "import {t}\n{t}.__dict__['{m}'] = 1\n", "import {t} as me\nvars(me)['{m}'] = 1\n",
-        "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}']:\n    setattr({t}, name, 1)\n",
-        "import {t}\nfor name in ['{m}']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
+        "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}_too']:\n    setattr({t}, name, 1)\n",
+        "import {t}\nfor name in ['{m}_too']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
         "import types\nheld = types.SimpleNamespace()\nheld.{m} = 1\n",
+        "import types\n{first} = types.SimpleNamespace({last}=types.SimpleNamespace())\n{t}.{m} = 1\n",
+        "import types\ndef late({first}: object) -> None:\n    setattr({t}, '{m}', 1)\nlate(types.SimpleNamespace({last}=types.SimpleNamespace()))\n",
         "import {t}\nclass Patch:\n    def setattr(self, on: object, name: str, value: object) -> None: ...\nPatch().setattr({t}, '{m}', 1)\n",
         "from .{m} import X\ndef late() -> None: ...\nlate.__globals__.get('{m}')\n")
 # What the `__init__` of that package says, `{by}` the module that sets the name: it loads it or not, has the name by a `*` import or may
 # have it by its `__getattr__`, sets it itself by a function's globals; or there is none.
 SET_ON = ("from . import {by}\n", "from . import {by}\n", "", None, "from .given import *\nfrom . import {by}\n",
           "from . import {by}\ndef __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
-          "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "def _own() -> None: ...\nfor name in ['{m}']:\n    _own.__globals__[name] = 1\n")
+          "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "def _own() -> None: ...\nfor name in ['{m}_too']:\n    _own.__globals__[name] = 1\n")
 # Where a module imports a name from itself, `{one}` the import: at its top, in the blocks a name may be bound in only on some ways, and
 # where what it raises is caught, so that the module still loads (bug 0851).
 ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n", "X = Y = 1\ndel X, Y\n", "X = Y = 1\n", "if __name__:\n    X = Y = 1\nelse:\n    X = Y = 2\n")
@@ -276,7 +279,7 @@ class Made:
             full, says = ".".join(at.split("/")[-(depth + 1):]), rnd.choice(SET_ON)
             if says is not None:
                 self.add(f"{at}/__init__.py", says.format(by=by, m=name))
-            self.add(f"{at}/{by}.py", rnd.choice(SETS).format(t=full, m=name))
+            self.add(f"{at}/{by}.py", rnd.choice(SETS).format(t=full, m=name, first=full.split(".")[0], last=full.split(".")[-1]))
             self.add(f"{at}/{name}.py", "X = 1\n")
             self.add(f"{at}/given.py", rnd.choice((f"{name} = 1\n", "Y = 1\n")))
             self.add(f"{at}/late.py", (f"from {full} import {by}\n" if says is None else "") + f"from {full} import {name}\n")

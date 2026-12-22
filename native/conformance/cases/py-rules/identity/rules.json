@@ -25271,8 +25271,8 @@
    },
    "roots": [
     "stored/src",
-    "stored/two",
-    "stored/one"
+    "stored/one",
+    "stored/two"
    ],
    "environment": {
     "sys_path": [
@@ -25283,7 +25283,7 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "`where` gives the package where `one` comes first, and an object where `two` does, as it does here: what it is set on is not known to be the package, so the import takes the module (bugs 0850 and 0853)",
+    "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: what it is set on is not the package under each order of the roots, so the import takes the module, also where `one` does come first (bugs 0850 and 0853)",
     "leftOut": 0
    }
   }
