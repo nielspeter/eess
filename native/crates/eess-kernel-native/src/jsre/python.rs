@@ -108,11 +108,11 @@ fn a_form_of_python_s_is_refused_with_what_to_write() {
         ("a", "x", "ECMAScript has no flag `x`"),
         ("a", "ii", "the flag `i` is written twice"),
         ("a", "uv", "exclude each other"),
-        ("a*+", "", "not read by the native engine: "),
+        ("a*+", "", " is not read by the native engine: "),
     ] {
         let said = pattern_fault(source, flags).unwrap_or_default();
         assert!(
-            said.starts_with(&format!("pattern /{source}/{flags}: ")),
+            said.starts_with(&format!("pattern /{source}/{flags}")),
             "/{source}/{flags}: {said:?}"
         );
         assert!(said.contains(says), "/{source}/{flags}: {said:?}");

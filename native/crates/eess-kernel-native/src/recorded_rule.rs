@@ -482,13 +482,16 @@ mod tests {
             refused(json!([step("excluding", json!([{ "regex": "a" }]))])).contains("not text")
         );
         // Python's own group, and its verbose flag: another pattern's, or none (bug 0865).
-        for (source, flags) in [("(?P<x>a)", ""), ("a", "x")] {
+        for (source, flags, why) in [
+            ("(?P<x>a)", "", " is not read by the native engine: "),
+            ("a", "x", ": ECMAScript has no flag `x`"),
+        ] {
             let said = refused(json!([step(
                 "excluding",
                 json!([{ "regex": source, "flags": flags }])
             )]));
             assert!(
-                said.starts_with(&format!("pattern /{source}/{flags}: ")),
+                said.starts_with(&format!("pattern /{source}/{flags}{why}")),
                 "{said}"
             );
         }

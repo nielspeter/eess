@@ -2890,7 +2890,7 @@ mod tests {
         }
         assert_eq!(
             answered(json!([pattern("(?P<x>a)", "")])).said["reason"],
-            "excluding(): pattern /(?P<x>a)/: not read by the native engine: Invalid group modifier"
+            "excluding(): pattern /(?P<x>a)/ is not read by the native engine: Invalid group modifier"
         );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
         let message = all_waived["threw"]["violations"][0]["message"]

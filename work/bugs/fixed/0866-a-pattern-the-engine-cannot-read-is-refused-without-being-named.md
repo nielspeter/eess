@@ -33,7 +33,7 @@ could not compile as for a value that is no pattern. eess-mermaid's words are it
 
 The kernel's `compiled` (above) names the pattern in its refusal, and `why_refused` beside it names the step: where a
 dialect refuses a plan, it is asked whether the plan holds a pattern that is refused, and says that one with the innermost
-step or call it was given to: `haveNameMatching(): pattern /(?P<x>Foo)/: not read by the native engine: Invalid group
+step or call it was given to: `haveNameMatching(): pattern /(?P<x>Foo)/ is not read by the native engine: Invalid group
 modifier`. It is asked only of a plan that is refused already, so no rule is refused that was judged. eess-ts, eess-md,
 eess-mermaid, eess-gherkin, eess-crossvalidate and eess-py ask it where each turns a refusal into its answer; the 61
 places in eess-ts that read a pattern say nothing of their own.

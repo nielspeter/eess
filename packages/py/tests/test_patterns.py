@@ -85,7 +85,7 @@ REFUSED: list[tuple[str, str, str]] = [
     (r"[]a]", "", r"write `[\]`"),
     (r"a", "x", "ECMAScript has no flag `x`"),
     (r"a", "g", "leave it out"),
-    (r"(a", "", "not read by the native engine"),
+    (r"(a", "", "is not read by the native engine"),
 ]
 
 
