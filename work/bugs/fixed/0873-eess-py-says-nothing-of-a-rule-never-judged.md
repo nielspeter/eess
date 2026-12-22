@@ -51,7 +51,8 @@ The text is certain: where it gives the rule to nothing, nothing can judge it, w
 
 **What it does not tell of,** for something might judge it: a rule handed to a function, put in a list, held by an attribute or a
 module's name, or returned, and then judged by nobody. (A test that returns its rule gets pytest's own
-`PytestReturnNotNoneWarning`, and passes.) Nor a rule whose text cannot be read: typed at a prompt, or made by `exec`. The family's
+`PytestReturnNotNoneWarning`, and passes.) Nor a rule whose text cannot be read: typed at a prompt, made by `exec`, or run by a Python told to keep no columns
+(`-X no_debug_ranges`). The family's
 question stays open in [bug 0872](../0872-a-rule-whose-terminal-is-never-called-passes-its-test.md).
 
 ## Verification
