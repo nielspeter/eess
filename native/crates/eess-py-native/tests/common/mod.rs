@@ -47,8 +47,8 @@ impl Kind {
         sets
     }
 
-    /// The input of `case` in the set `dir`, checked against the bytes it was recorded on.
-    pub fn input(&self, dir: &Path, case: &Value) -> String {
+    /// The bytes of the input of `case` in the set `dir`, checked against those it was recorded on.
+    pub fn input(&self, dir: &Path, case: &Value) -> Vec<u8> {
         let file = case["file"].as_str().unwrap();
         let bytes = fs::read(dir.join("inputs").join(file)).unwrap();
         let sha256: String = Sha256::digest(&bytes)
@@ -64,7 +64,7 @@ impl Kind {
             "{file}: not the input its answers were recorded on: record it again ({})",
             self.recorder
         );
-        String::from_utf8(bytes).unwrap()
+        bytes
     }
 
     /// The set's inputs and its cases name the same files, each once, and there is at least one;

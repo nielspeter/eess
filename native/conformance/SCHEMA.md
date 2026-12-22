@@ -983,17 +983,36 @@ versions `pythons` names (`major.minor`: the full version). A case is the input'
 `bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), and its
 `answers` by `major.minor`: `{ "valid": true }`; a syntax error, `{ "error", "message", "lineno",
 "offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
-column 1-based and in characters); or `{ "error": "MemoryError", "message" }`, CPython's "too
+column 1-based and in characters; an error of the source as a whole has no place, or line 0);
+`{ "error": "UnicodeDecodeError", "message" }`, a format spec's text the decoder refuses, which the
+parser lets by with no place; or `{ "error": "MemoryError", "message" }`, CPython's "too
 complex to parse", or `{ "error": "RecursionError", "message" }`, a tree too deep for CPython to
-build, each of which eess-py declines as `nested-too-deeply`. `known-differences.json` beside
-it names by `<file> · <major.minor>` each answer eess-py-native is known to give otherwise, with
-its cause.
+build, each of which eess-py declines as `nested-too-deeply`. An answer to a source with a coding
+cookie also holds its `codec`, by the name Python's registry gives it, or the cookie's where it has
+none: a codec other than UTF-8 and ASCII is one eess-py declines (`encoding`; plan 0686, decision 3)
+whatever CPython answers, as it declines bytes that are not UTF-8 (`not-utf-8`), and the runner
+applies that. `known-differences.json` beside it names by `<file> · <major.minor>` each answer
+eess-py-native is known to give otherwise, with its cause.
 
 The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
 `record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),
 the forms Ruff's parser accepts and CPython refuses (lab finding 4127), with valid forms beside them;
 `chains` (bug 0688; `record/py/chain_inputs.py` writes its inputs), the chains the parser builds in a
-loop, whose links count toward the depth guard.
+loop, whose links count toward the depth guard; `escapes` (task 6), the escapes of a string CPython
+refuses, a `\N{…}` that names no character of the version's Unicode among them, and where it reports
+each; `encodings` (task 8; `record/py/encoding_inputs.py` writes its inputs, which are bytes), what a
+source says its bytes are in: each spelling of UTF-8 and of ASCII, where a cookie is one, a byte-order
+mark and a cookie together, a NUL byte, and bytes that are not UTF-8.
+
+# Python character names — schema `eess-py-names/1`
+
+`cases/py-names/cases.json`, recorded by `record/py/tables.py` (plan 0686, task 6): for each version,
+its Unicode (`unicode`), how many of the `asked` names a string's `\N{…}` reads (`read`) and the
+SHA-256 of their list, a line each. The names asked are every one the newest interpreter's
+`unicodedata` gives a code point, in order, then every alias of the vendored `NameAliases.txt`, in the
+file's order. The same recorder writes `crates/eess-py-native/src/tables.rs`, which holds only what
+each version reads and the one before it does not, and `--check` says whether both are what it would
+write; the crate's unit tests hold the table to the recorded lists.
 
 # Python facts — schema `eess-py-facts/1`
 
@@ -1415,7 +1434,6 @@ whole: recorded and answered on each CPython eess-py claims, at least one rule, 
 exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
 SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links
 not followed). A set's `known-differences.json` (`{"cases": {"<rule> · <minor>": {"cause", "engine"}}}`) names
-the answers the engine is known to give otherwise, each with its cause (the latin-1 cookie of
-`encodings`, until task 8) and the engine's whole answer as it stands; a listed answer that agrees
+the answers the engine is known to give otherwise, each with its cause and the engine's whole answer as it stands; a listed answer that agrees
 fails, so the list only shrinks, and one the engine now gives otherwise fails, so no second
 difference hides behind a listed cause.

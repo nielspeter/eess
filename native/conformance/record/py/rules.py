@@ -83,9 +83,11 @@ FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`ast.parse` of the
 # bytes: its byte-order mark and its coding cookie), and eess-py's decision 3 is applied on top: a
 # file whose bytes are not UTF-8, with no cookie, is declined `not-utf-8`; a cookie naming a codec
-# other than UTF-8 declines the file (`encoding`), but for an ASCII cookie over an ASCII body.
-READER = r"""
-import ast, io, json, re, sys, tokenize
+# other than UTF-8 and ASCII declines the file, with the name (`{"encoding": <name>}`). CPython
+# refuses a file with a NUL byte, and one whose cookie contradicts its byte-order mark, whatever the
+# codec, so there its answer stands.
+READER = load("parse").COOKIE + r"""
+import ast, json, sys
 out = {}
 for path in json.load(sys.stdin):
     try:
@@ -93,28 +95,17 @@ for path in json.load(sys.stdin):
     except OSError:
         out[path] = "not-read"
         continue
-    try:
-        codec, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
-    except SyntaxError:
-        # With no cookie, bytes that are not UTF-8 on the first two lines fail here: decision 3's
-        # `not-utf-8`, as anywhere else in the file.
-        # A cookie is what PEP 263 says it is, which is this expression over a comment's line.
-        cookie = any(re.match(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+", line) for line in data.splitlines()[:2])
-        try:
-            data.decode("utf-8")
-            out[path] = {"syntax": 1}
-        except UnicodeDecodeError:
-            out[path] = {"syntax": 1} if cookie else "not-utf-8"
-        continue
-    if codec in ("utf-8", "utf-8-sig"):
-        try:
-            data.decode(codec)
-        except UnicodeDecodeError:
-            out[path] = "not-utf-8"
+    written, codec = cookie(data) or (None, "utf-8")
+    if b"\0" not in data:
+        if codec in ("utf-8", "utf-8-sig"):
+            try:
+                data.decode("utf-8")
+            except UnicodeDecodeError:
+                out[path] = "not-utf-8"
+                continue
+        elif codec != "ascii" and not data.startswith(codecs.BOM_UTF8):
+            out[path] = {"encoding": written}
             continue
-    elif not (codec == "ascii" and data.isascii()):
-        out[path] = "encoding"
-        continue
     try:
         ast.parse(data)
         out[path] = "facts"
@@ -2951,7 +2942,7 @@ def admitted_path(rule, path: str) -> bool:
 # parser's, which the runner does not compare.
 NO_FACTS = {
     "not-utf-8": "its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
-    "encoding": "its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+    "encoding": "its cookie names `{}`, a codec other than UTF-8 (convert it, or leave it out of the project's files)",
     "nested-too-deeply": "nested too deeply (simplify the nesting, or leave the file out of the project's files)",
     "not-read": "it cannot be read",
 }
@@ -2959,8 +2950,9 @@ NO_FACTS = {
 
 def no_facts(file: str, read) -> dict:
     """The cause a file with no facts is: every subject in it is undecided (ADR-021)."""
-    syntax = isinstance(read, dict)
-    why = "a syntax error" if syntax else NO_FACTS[read]
+    syntax = isinstance(read, dict) and "syntax" in read
+    codec = isinstance(read, dict) and read.get("encoding")
+    why = "a syntax error" if syntax else NO_FACTS["encoding"].format(codec) if codec else NO_FACTS[read]
     return {"file": file, "element": file, "line": read["syntax"] if syntax else 1, "message": f"`{file}` has no facts: {why}"}
 
 

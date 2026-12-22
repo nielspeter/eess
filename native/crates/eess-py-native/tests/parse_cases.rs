@@ -5,20 +5,24 @@
 //! `record/py/nesting_inputs.py`), and `forms`, the forms Ruff's parser accepts and CPython refuses,
 //! with the valid forms beside them (task 5, lab finding 4127); and `chains`, the
 //! chains the parser builds in a loop, whose links count toward the depth guard (bug 0688; its
-//! inputs written by `record/py/chain_inputs.py`).
+//! inputs written by `record/py/chain_inputs.py`); `escapes`, the escapes a string may hold, the
+//! character names of each version's Unicode among them (task 6); and `encodings`, what a source's
+//! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
 //! 1-based column (CPython's `offset`; `IndentationError` is a `SyntaxError`, and `Parse` does not
-//! carry the class); and CPython's "too complex to parse" (`MemoryError`) and a tree too deep for
-//! it to build (`RecursionError`) as eess-py's decline `nested-too-deeply`. A case that differs fails unless `known-differences.json` names it, with
-//! its cause.
+//! carry the class), or by its message alone where CPython gives no place; and CPython's "too complex
+//! to parse" (`MemoryError`) and a tree too deep for it to build (`RecursionError`) as eess-py's
+//! decline `nested-too-deeply`. A source in an encoding eess-py does not read is its decline whatever
+//! CPython answers (`declined_by_decision`). A case that differs fails unless
+//! `known-differences.json` names it, with its cause.
 #![expect(
     clippy::unwrap_used,
     clippy::panic,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
-use eess_py_native::{Declined, Parse, PyVersion, facts, parse};
+use eess_py_native::{Declined, Parse, PyVersion, facts, parse, text};
 use serde_json::{Value, json};
 
 mod common;
@@ -37,17 +41,21 @@ const PARSE: Kind = Kind {
 )]
 mod known;
 
-/// `source` parsed on a thread of [`STACK`]; where it parses, its facts are read on that thread
-/// too, so the walk over the tree is held to the same stack as the parse and the drop (plan 0686,
-/// task 11), and give the same answer.
-fn parse_on_small_stack(source: String, version: PyVersion) -> Parse {
+/// The source of these bytes read and parsed on a thread of [`STACK`]; where it parses, its facts
+/// are read on that thread too, so the walk over the tree is held to the same stack as the parse and
+/// the drop (plan 0686, task 11), and give the same answer.
+fn parse_on_small_stack(source: Vec<u8>, version: PyVersion) -> Parse {
     std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
-            let answer = parse(&source, version);
+            let source = match text(&source, version) {
+                Ok(source) => source,
+                Err(answer) => return answer,
+            };
+            let answer = parse(source, version);
             if matches!(answer, Parse::Module { .. }) {
                 assert!(
-                    facts(&source, version).is_ok(),
+                    facts(source, version).is_ok(),
                     "parsed, and its facts were not read"
                 );
             }
@@ -58,30 +66,59 @@ fn parse_on_small_stack(source: String, version: PyVersion) -> Parse {
         .unwrap()
 }
 
-/// CPython's recorded answer, as compared.
-fn expected(answer: &Value) -> Value {
+/// The decline decision 3 of plan 0686 makes of a source (ADR-026 clause 5), whatever CPython
+/// answers: its cookie names a codec (`codec`, as CPython's registry names it) that is neither UTF-8
+/// nor ASCII, or its bytes are not UTF-8 and no cookie says what they are. CPython refuses a source
+/// with a NUL byte, and one whose cookie contradicts its byte-order mark, whatever the codec, so
+/// there its own answer stands.
+fn declined_by_decision(source: &[u8], answer: &Value) -> Option<Declined> {
+    let marked = source.starts_with(b"\xef\xbb\xbf");
+    let codec = answer["codec"].as_str();
+    if source.contains(&0) || marked && codec.is_some_and(|_| answer["valid"] != json!(true)) {
+        return None;
+    }
+    match codec {
+        None | Some("utf-8" | "utf-8-sig") => std::str::from_utf8(source)
+            .is_err()
+            .then_some(Declined::NotUtf8),
+        Some("ascii") => None,
+        Some(codec) => Some(Declined::Encoding(codec.to_owned())),
+    }
+}
+
+/// CPython's recorded answer to `source`, as compared.
+fn expected(source: &[u8], answer: &Value) -> Value {
+    if let Some(declined) = declined_by_decision(source, answer) {
+        return json!({ "declined": declined.code() });
+    }
     if answer["valid"] == json!(true) {
         return json!({ "valid": true });
     }
     match answer["error"].as_str().unwrap() {
         // Too complex to parse, or a tree too deep to build.
         "MemoryError" | "RecursionError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
-        "SyntaxError" | "IndentationError" | "TabError" => json!({
-            "message": answer["message"],
-            "line": answer["lineno"],
-            "column": answer["offset"],
-        }),
+        "SyntaxError" | "IndentationError" | "TabError"
+            if answer["lineno"].as_i64() >= Some(1) && answer["offset"].as_i64() >= Some(1) =>
+        {
+            json!({
+                "message": answer["message"],
+                "line": answer["lineno"],
+                "column": answer["offset"],
+            })
+        }
+        "SyntaxError" | "UnicodeDecodeError" => json!({ "message": answer["message"] }),
         other => panic!("an answer this runner does not compare: {other}"),
     }
 }
 
-/// Native's answer, as compared: the line and 1-based column, in characters, of the error's offset.
-fn native(answer: &Parse, source: &str) -> Value {
+/// Native's answer, as compared: the line and 1-based column, in characters, of the error's offset
+/// in the source's `text`, a byte-order mark no part of it.
+fn native(answer: &Parse, text: &str) -> Value {
     match answer {
         Parse::Module { .. } => json!({ "valid": true }),
         Parse::Declined { reason } => json!({ "declined": reason.code() }),
         Parse::SyntaxError { message, offset } => {
-            let before = &source[..usize::try_from(*offset).unwrap()];
+            let before = &text[..usize::try_from(*offset).unwrap()];
             let line_start = before.rfind('\n').map_or(0, |i| i + 1);
             json!({
                 "message": message,
@@ -116,8 +153,17 @@ fn replay(name: &str) {
         let file = case["file"].as_str().unwrap();
         let source = PARSE.input(&dir, case);
         for (name, answer) in case["answers"].as_object().unwrap() {
-            let parsed = parse_on_small_stack(source.clone(), version(name));
-            let (want, got) = (expected(answer), native(&parsed, &source));
+            let version = version(name);
+            let parsed = parse_on_small_stack(source.clone(), version);
+            let want = expected(&source, answer);
+            let mut got = native(&parsed, text(&source, version).unwrap_or_default());
+            if want["message"].is_string()
+                && want["line"].is_null()
+                && let Some(got) = got.as_object_mut()
+            {
+                // CPython gives no place.
+                got.retain(|key, _| key == "message");
+            }
             let key = format!("{file} · {name}");
             let differs = want != got;
             known.saw(&key, Ok(differs), &|| got.clone());
@@ -138,7 +184,7 @@ fn replay(name: &str) {
 }
 
 /// The sets the tests below replay.
-const SETS: [&str; 3] = ["chains", "forms", "nesting"];
+const SETS: [&str; 5] = ["chains", "encodings", "escapes", "forms", "nesting"];
 
 /// Every set recorded under `cases/py-parse` is one the tests replay, so a set added without its
 /// test, or a test removed, fails here rather than leave a set unread.
@@ -149,11 +195,21 @@ fn every_recorded_set_is_replayed() {
 
 #[test]
 fn the_nesting_cases_answer_as_cpython_does() {
-    replay(SETS[2]);
+    replay(SETS[4]);
 }
 
 #[test]
 fn the_forms_ruff_accepts_answer_as_cpython_does() {
+    replay(SETS[3]);
+}
+
+#[test]
+fn the_escapes_answer_as_cpython_does() {
+    replay(SETS[2]);
+}
+
+#[test]
+fn the_encodings_answer_as_cpython_and_decision_3_do() {
     replay(SETS[1]);
 }
 
@@ -167,8 +223,7 @@ fn the_chain_cases_answer_as_cpython_does() {
 /// the release profile) is declined on a thread of 512 KiB. Chains: `tests/chains.rs`.
 #[test]
 fn the_deepest_recorded_input_is_declined_on_a_512_kib_thread() {
-    let source =
-        std::fs::read_to_string(PARSE.set("nesting").join("inputs/worst-stack.py")).unwrap();
+    let source = std::fs::read(PARSE.set("nesting").join("inputs/worst-stack.py")).unwrap();
     assert_eq!(
         parse_on_small_stack(source, PyVersion::Py314),
         Parse::Declined {

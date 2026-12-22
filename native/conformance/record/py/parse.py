@@ -1,12 +1,14 @@
 """Records CPython's answer for each Python source of a case set: valid, or the error `ast.parse`
-raises (plan 0686, "The proof": the oracle of validity is `ast.parse` on CPython 3.12, 3.13 and
-3.14). Each source is parsed by each interpreter in a process of its own, so a source that exhausts
-one cannot touch the next.
+raises (plan 0686, "The proof": the oracle of validity is `ast.parse` on CPython 3.12 to 3.15). Each
+source is parsed by each interpreter in a process of its own, so a source that exhausts one cannot
+touch the next.
 
     python3 parse.py <case set> <python> [<python> ...]
 
 `<case set>` holds `inputs/*.py`; the answers are written to its `cases.json`, keyed by each
-interpreter's `major.minor`. The answers are CPython's: never edited, never written from native.
+interpreter's `major.minor`. The answers are CPython's: never edited, never written from native. Of a
+source with a coding cookie the interpreter also says which codec it names, which is what eess-py's
+own answer turns on (decision 3): the comparison applies the decision, the record holds the fact.
 """
 
 import hashlib
@@ -15,11 +17,31 @@ import pathlib
 import subprocess
 import sys
 
+# Runs in the interpreter being recorded: a source's coding cookie, as it is written, and the codec it
+# names; `None` where it has none. A cookie is what PEP 263 says it is, by its own expressions; its
+# codec is what Python's registry finds for the name CPython's tokenizer makes of it (`tokenize`'s copy
+# of that), or that name where the registry has none.
+COOKIE = r"""
+import codecs, re, tokenize
+def cookie(source):
+    for line in source.removeprefix(codecs.BOM_UTF8).splitlines()[:2]:
+        if found := re.match(rb"[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)", line):
+            written = found[1].decode("ascii")
+            name = tokenize._get_normal_name(written)
+            try:
+                return written, codecs.lookup(name).name
+            except LookupError:
+                return written, name
+        if not re.match(rb"[ \t\f]*(?:#|$)", line):
+            return None
+"""
+
 # Runs in the interpreter being recorded: the answer for one file, as one line of JSON. Only the
 # answers CPython gives a source are caught (a syntax error, its subclasses among them, the parser's
-# "too complex" `MemoryError`, and the `RecursionError` of a tree too deep to build); anything else
-# stops the recording.
-ORACLE = r"""
+# "too complex" `MemoryError`, the `RecursionError` of a tree too deep to build, and the decoder's own
+# `UnicodeDecodeError`, which the parser lets by for a format spec's text); anything else stops the
+# recording.
+ORACLE = COOKIE + r"""
 import ast, json, sys
 path = sys.argv[1]
 with open(path, "rb") as f:
@@ -36,8 +58,10 @@ except SyntaxError as e:
         "end_lineno": e.end_lineno,
         "end_offset": e.end_offset,
     }
-except (MemoryError, RecursionError) as e:
+except (MemoryError, RecursionError, UnicodeDecodeError) as e:
     answer = {"error": type(e).__name__, "message": str(e)}
+if found := cookie(source):
+    answer["codec"] = found[1]
 print(json.dumps(answer))
 """
 
