@@ -9,7 +9,7 @@ use serde_json::Value;
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{Exclusion, Flavor, WaiverSource, Waivers, apply_filters};
-use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped};
+use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
     TerminalRule, assertion_advice, assertion_less_violation, evidenced, filter_context,
 };
@@ -73,13 +73,8 @@ pub struct JsRegex {
 
 impl JsRegex {
     pub fn new(source: &str, flags: &str) -> Result<Self, Refused> {
-        let regex = eess_kernel::jsre::JsRegex::new(source, flags).map_err(|e| {
-            Refused(format!(
-                "pattern /{source}/{flags} is not read by the native engine: {e}"
-            ))
-        })?;
         Ok(JsRegex {
-            regex,
+            regex: eess_kernel::jsre::JsRegex::new(source, flags).map_err(Refused)?,
             source: source.to_string(),
             flags: flags.to_string(),
         })
@@ -274,28 +269,6 @@ fn metadata(m: &Value) -> Result<Metadata, Refused> {
     })
 }
 
-/// One argument of `.excluding(…)`: a text or a pattern, either in `silent()`.
-fn exclusion(a: &Value) -> Result<(Exclusion, bool), Refused> {
-    let (value, silent) = match a["chain"].as_array() {
-        Some(c) if c.len() == 1 && c[0]["name"] == "silent" && c[0].get("args").is_some() => {
-            (&c[0]["args"][0], true)
-        }
-        _ => (a, false),
-    };
-    let e = match value {
-        Value::String(s) => Exclusion::Text(s.clone()),
-        v if v.get("regex").is_some() => {
-            let p = pattern(v)?;
-            Exclusion::Pattern {
-                display: p.to_js(),
-                regex: p.regex,
-            }
-        }
-        other => return Err(Refused(format!("excluding() was given {other}"))),
-    };
-    Ok((e, silent))
-}
-
 impl Rule {
     /// `classes(diagram(…))` and every call after it, in order. `projects` answers which loaded
     /// diagram a `diagram()` call is.
@@ -378,7 +351,7 @@ impl Rule {
                     .as_array()
                     .ok_or_else(|| Refused("excluding() was recorded with no arguments".into()))?;
                 for a in args {
-                    self.exclusions.push(exclusion(a)?);
+                    self.exclusions.push(read_exclusion(a).map_err(Refused)?);
                 }
             }
             // A predicate before `.should()`, a condition after it.
@@ -601,7 +574,7 @@ impl Rule {
             &self.terminal(),
             self.exclusions
                 .iter()
-                .map(|(e, silent)| (e.share(), *silent))
+                .map(|(e, silent)| (e.clone(), *silent))
                 .collect(),
         );
         let found = apply_filters(session, found, &ctx, &mut NoComments, Flavor::KERNEL).kept;

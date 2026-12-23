@@ -299,7 +299,7 @@ pub struct PyStep {
 }
 
 /// A rule read off its plan: the subject, the project it reads, and its steps.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct PyRule {
     pub subject: &'static str,
     pub project: ProjectCall,
@@ -577,24 +577,6 @@ fn read_step(
     })
 }
 
-/// eess-py's `.excluding()` takes texts until plan 0686's task 80 settles how a plan writes a
-/// pattern (ADR-027 clause 4): a pattern (an object) is refused here, naming that task, before the
-/// kernel's reader sees it; any other value that is not a text, `null` among them, is the kernel's
-/// to refuse, as a never rather than a not-yet.
-fn excluding_texts(steps: &[Value]) -> Result<(), String> {
-    for step in steps.iter().filter(|s| s["name"] == "excluding") {
-        if let Some(pattern) = step["args"]
-            .as_array()
-            .and_then(|args| args.iter().find(|a| a.is_object()))
-        {
-            return Err(format!(
-                "excluding() was given {pattern}, which is not a text: eess-py waives by text until plan 0686's task 80 settles how a plan writes a pattern (ADR-027 clause 4)"
-            ));
-        }
-    }
-    Ok(())
-}
-
 /// Which comments a rule means is said by a filter: eess-py reads one kind today, and a rule that named none would mean others
 /// with each kind that it learns to read.
 fn which_comments(subject: &str, steps: &RuleSteps<PyStep>, words: &Words) -> Result<(), String> {
@@ -677,7 +659,6 @@ pub fn read(chain: &[Value], words: &Words) -> Result<PyRule, String> {
             ));
         }
     };
-    excluding_texts(steps)?;
     let steps = read_rule_steps(steps, &mut |name, args| {
         read_step(subject, name, args, words)
     })?;
@@ -962,13 +943,6 @@ pub(crate) mod tests {
             refused(chain("modules", json!([step("because", json!([null]))]))).contains("null")
         );
         assert!(refused(vec![json!({ "name": "modules", "args": [] })]).contains("one project()"));
-        assert!(
-            refused(chain(
-                "modules",
-                json!([step("excluding", json!([{ "regex": "x", "flags": "" }]))])
-            ))
-            .contains("task 80")
-        );
         assert!(
             refused(chain("modules", json!([step("excluding", json!([null]))])))
                 .contains("by leaving it out")
