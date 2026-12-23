@@ -630,6 +630,7 @@ mod tests {
             "list(map(setattr, bs, dir(a), values))",
             "list(map(lambda k: setattr(b, k, getattr(a, k)), dir(a)))",
             "def f(a, b): setattr(b, *vars(a).popitem())",
+            "def f(a, b):\n    for pair in vars(a).items(): setattr(*(b, *pair))",
             "def f(self, b):\n    for k, v in vars(self).items(): setattr(b, k, v)",
             "class A:\n    @staticmethod\n    def f(a, b):\n        for k, v in vars(a).items(): setattr(b, k, v)",
             "class A:\n    def f(self, b):\n        for k, v in vars(b).items(): setattr(self, k, v)",
@@ -666,6 +667,7 @@ mod tests {
             "def f(a, b):\n    names = dir(a)\n    def g(k): setattr(b, k, 1)\n    return names, g",
             "def f(a, k):\n    if k in vars(a) or a.__dict__['b'] or vars(a) == {}: setattr(a, k, 1)",
             "def f(a, **k):\n    vars(a).update(k)",
+            "def f(a):\n    names = {}\n    names.update(vars(a))",
             "def f(a, b):\n    setattr(b, 'name', vars(a)[k])\n    vars(b).update(x=1)\n    vars(b)['x'] = vars(a)\n    vars(b).setdefault('x', 1)",
         ] {
             assert!(!of(source).by_its_names, "{source}");
