@@ -339,6 +339,13 @@ def test_a_function_that_makes_a_predicate_is_to_be_called() -> None:
     assert define_condition("holds", holds) and define_predicate("true", bool)
 
 
+def test_a_list_of_what_is_asked_for_that_came_out_empty_is_refused() -> None:
+    for takes, empty in ((Takes(listed=TEXT, filled=True), []), (Takes(mapped=TEXT, filled=True), {})):
+        with pytest.raises(TypeError, match=r'^`columns` is empty, so it asks for nothing: name one at least, and where any will do, `pattern\("\."\)`$'):
+            takes("columns", empty)
+    assert Takes(listed=TEXT, filled=True)("columns", ["a"]) == ["a"] and Takes(listed=TEXT)("aliases", []) == []
+
+
 def test_a_text_where_a_pattern_stands_is_told_the_pattern_to_write() -> None:
     for text, write in (("^ADR", 'pattern(r"^ADR")'), (r"\d", r'pattern(r"\d")'), ('say "x"', """pattern('say "x"')""")):
         with pytest.raises(TypeError) as refused:

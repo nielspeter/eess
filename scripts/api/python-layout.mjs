@@ -77,6 +77,12 @@ const NAMED_FOR = new Map([
   ['input', 'predicate'],
 ])
 
+/**
+ * The options whose list or dict names what is asked for, so that an empty one asks for less than its author wrote: a list
+ * that was computed and came out empty. `columns`: any table has all of no columns.
+ */
+const FILLED = new Set(['columns'])
+
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
 
@@ -337,6 +343,7 @@ class Layout {
         at: `${owner.of}.${f.name}`,
         doc: f.doc,
         optional: f.optional ?? false,
+        filled: FILLED.has(f.name),
         type: this.#type(f.type, owner.name + capital(f.name)),
       }))
 

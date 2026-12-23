@@ -444,7 +444,7 @@ _HaveFieldOptions = _Shape({
 
 _HaveTableOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(listed=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _AgreeWithFolderOptions = _Shape({
@@ -486,7 +486,7 @@ _SectionCodeBlockOptions = _Shape({
 })
 
 _SectionTableOptions = _Shape({
-    "columns": ("columns", _Takes(listed=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _TitleLinkOptions = _Shape({
@@ -528,7 +528,7 @@ _FieldOptions = _Shape({
 
 _HaveTableRowsOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern), filled=True)),
     "row": ("row", _Takes(called=True)),
 }, needs=["columns", "row"])
 
@@ -546,7 +546,7 @@ _ParseCodeBlocksOptions = _Shape({
 
 _RowMatchOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _TaskItemOptions = _Shape({

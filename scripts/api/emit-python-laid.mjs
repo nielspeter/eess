@@ -132,8 +132,8 @@ export class Laid {
   #args = (typeArgs) =>
     typeArgs?.length ? `[${typeArgs.map((t) => this.#type(t)).join(', ')}]` : ''
 
-  /** What the runtime holds an argument of a type to (`_Takes`), as an expression. */
-  #takes(type) {
+  /** What the runtime holds an argument of a type to (`_Takes`), as an expression; `filled`: never to an empty one. */
+  #takes(type, filled = false) {
     const each = type.either ?? [type]
     if (type.typeParam) return '_referred'
     if (each.length === 1 && PLAIN[type.is]) return PLAIN[type.is]
@@ -152,6 +152,7 @@ export class Laid {
       else if (t.function) asks.called = 'True'
       else if (PLAIN[t.is]) asks[t.is] = 'True'
       else throw new Error(`emit-python: nothing holds an argument to ${JSON.stringify(t)}`)
+    if (filled) asks.filled = 'True'
     const said = Object.entries(asks).filter(([, ask]) => ask !== undefined)
     return `_Takes(${said.map(([how, ask]) => `${how}=${ask}`).join(', ')})`
   }
@@ -330,7 +331,7 @@ export class Laid {
 
   #table(name, fields) {
     const each = fields.map((f) => {
-      return `    ${quoted(this.#snake(f.name))}: (${quoted(f.name)}, ${this.#takes(f.type)}),\n`
+      return `    ${quoted(this.#snake(f.name))}: (${quoted(f.name)}, ${this.#takes(f.type, f.filled)}),\n`
     })
     const needs = fields.filter((f) => !f.optional).map((f) => quoted(this.#snake(f.name)))
     return `_${name} = _Shape({\n${each.join('')}}${needs.length ? `, needs=[${needs.join(', ')}]` : ''})\n`
