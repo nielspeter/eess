@@ -1143,25 +1143,12 @@ impl PyRule {
             let said_before = violations.len();
             let mut said = Judged::default();
             if !selected.is_empty() {
-                if let Some(finding) = self.asserts_nothing() {
-                    said.violations.push(finding);
-                } else {
-                    for condition in self.of_kind(Kind::Condition) {
-                        let judged = match &condition.args {
-                            PyArgs::Written(written) => {
-                                self.evaluate_written(written, &selected, answers, modules)
-                            }
-                            _ => self.evaluate(condition, &selected, modules)?,
-                        };
-                        said.violations.extend(judged.violations);
-                        said.causes.extend(judged.causes);
-                        none_asked.extend(judged.none_asked);
-                        used.extend(judged.used);
-                    }
-                }
+                said = self.judge(&selected, answers, modules)?;
                 examined.extend(selected.iter().map(|element| element.nth));
                 files.extend(selected.iter().map(|element| element.place));
             }
+            none_asked.extend(said.none_asked);
+            used.extend(said.used);
             // What an earlier run said is said once: of the rule itself, and of a file two runs collect.
             for violation in said.violations {
                 if !violations[..said_before].contains(&violation) {
@@ -1212,6 +1199,33 @@ impl PyRule {
             .chain(no_hint)
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
+    }
+
+    /// What each condition says of what one run selects; of a rule that has none, that it asserts nothing.
+    fn judge(
+        &self,
+        selected: &[Element<'_>],
+        answers: &Answers,
+        modules: &Modules<'_>,
+    ) -> Result<Judged, String> {
+        let mut said = Judged::default();
+        if let Some(finding) = self.asserts_nothing() {
+            said.violations.push(finding);
+            return Ok(said);
+        }
+        for condition in self.of_kind(Kind::Condition) {
+            let judged = match &condition.args {
+                PyArgs::Written(written) => {
+                    self.evaluate_written(written, selected, answers, modules)
+                }
+                _ => self.evaluate(condition, selected, modules)?,
+            };
+            said.violations.extend(judged.violations);
+            said.causes.extend(judged.causes);
+            said.none_asked.extend(judged.none_asked);
+            said.used.extend(judged.used);
+        }
+        Ok(said)
     }
 
     /// Why the rule examined nothing: its source loaded nothing, or, where nothing else says why (`unexplained`), which of its
