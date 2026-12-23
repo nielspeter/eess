@@ -9,6 +9,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -64,6 +65,14 @@ def test_a_pattern_that_matches_nothing_is_noted_as_a_text_is(app: pathlib.Path)
     # Of a rule that fails, the kernel's notice stands in its report, before the findings.
     with pytest.raises(ArchRuleError, match=re.escape("[eess] Unused exclusion '/gone/m' in rule 'r'")):
         rule().rule(id="r").excluding(pattern("gone", "m")).check()
+
+
+def test_a_waiver_that_is_silent_waives_as_any_does_and_is_not_noted(app: pathlib.Path) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        silent: eess_py.SilentExclusion = eess_py.silent(pattern("gone"))
+        assert left(rule().excluding(silent, eess_py.silent("gone.py"))) == ["orders.py", "orders_pb2.py"]
+        assert left(rule().excluding(eess_py.silent(pattern(r"_pb2\.py$")))) == ["orders.py"]
 
 
 def test_a_pattern_that_waives_every_finding_is_the_kernels_finding(app: pathlib.Path) -> None:

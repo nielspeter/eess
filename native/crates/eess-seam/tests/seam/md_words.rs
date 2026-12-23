@@ -44,7 +44,14 @@ fn over(entry: &str) -> Value {
 #[test]
 fn each_sentence_names_a_step_as_its_requests_host_writes_it() {
     let engine = Engine::new();
-    let c0 = loaded(&engine, "/md-words", TEXT);
+    // `sub/` is a folder, for a text stands in it.
+    let texts = json!({ "root": "/md-words", "options": {}, "texts": { "a.md": TEXT, "sub/b.md": "# B\n" } });
+    let c0 = said(
+        &engine,
+        &request("eess-md", "load", Some("/".as_ref()), texts),
+    );
+    assert_eq!(c0["ok"], true, "{c0}");
+    let c0 = json!({ "ticket": c0["ticket"], "key": c0["key"] });
     let corpora = json!({ "c0": c0 });
     let field = json!({ "label": "Status", "forms": ["bold"] });
     let should = step("should", json!([]));
@@ -166,7 +173,8 @@ fn each_sentence_names_a_step_as_its_requests_host_writes_it() {
 fn a_corpus_is_refused_in_its_hosts_words() {
     let engine = Engine::new();
     let load = |host: Option<Value>| {
-        let mut body = json!({ "root": "/md-words-2", "options": { "roots": ["nowhere/**"] }, "texts": { "a.md": "# A\n" } });
+        // One root of two is dead: a corpus with no other is loaded, and each rule over it is red.
+        let mut body = json!({ "root": "/md-words-2", "options": { "roots": ["*", "nowhere/**"] }, "texts": { "a.md": "# A\n" } });
         if let (Some(host), Some(body)) = (host, body.as_object_mut()) {
             body.insert("host".into(), host);
         }

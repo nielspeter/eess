@@ -23,8 +23,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Laid, wordOf } from './emit-python-laid.mjs'
-import { layOut } from './python-layout.mjs'
-import { WORDS as OWN_WORDS } from './python-words.mjs'
+import { layOut, staleIn } from './python-layout.mjs'
+import { NAMED as NAMES_OF_OTHERS, WORDS as OWN_WORDS } from './python-words.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export { wordOf }
@@ -394,6 +394,15 @@ export const descriptionOf = (name) =>
 export const moduleOf = (dialect, entryPoint) =>
   `${dialect === 'kernel' ? 'eess' : dialect.replaceAll('-', '_')}${entryPoint.slice(1).replaceAll('/', '.')}`
 
+/** The names a dialect's package and the kernel's export to an author, as their `__init__.py` write them. */
+const exportedBy = ({ dialect }, read) =>
+  [dialect, 'kernel'].flatMap((of) => {
+    const [, target] = TARGETS.find(([d, file]) => d === of && file.endsWith(`/${BUILDER}`))
+    return [...read(target.replace(BUILDER, '__init__.py')).matchAll(/ as (\w+)$/gm)].map(
+      (m) => m[1],
+    )
+  })
+
 /** What each generated file should hold: `[{ target, from, text }]`, from the checked-in descriptions. */
 export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8')) {
   const kernel = JSON.parse(read('native/api/kernel.json'))
@@ -401,17 +410,23 @@ export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8'
   /** One layout for each description, whichever of its files is written. */
   const held = new Map()
   const of = (api) => {
-    if (!held.has(api.dialect)) held.set(api.dialect, new Laid(api, kernel, { snake, used }))
+    if (!held.has(api.dialect))
+      held.set(api.dialect, new Laid(api, kernel, { snake, used, exported: exportedBy(api, read) }))
     return held.get(api.dialect)
   }
   const files = TARGETS.map(([dialect, target, write]) => {
     const from = `native/api/${dialect}.json`
     return { target, from, text: write(JSON.parse(read(from)), from, { of, kernel }) }
   })
-  const stale = [...OWN_WORDS.keys()].filter((at) => !used.has(at))
+  const stale = [...OWN_WORDS.keys(), ...NAMES_OF_OTHERS.keys()].filter((at) => !used.has(at))
   if (stale.length)
     throw new Error(
       `emit-python: scripts/api/python-words.mjs has words for what no builder shows: ${stale.join(', ')}`,
+    )
+  const nothing = staleIn([...held.values()].map((laid) => laid.leftOut))
+  if (nothing.length)
+    throw new Error(
+      `emit-python: scripts/api/python-layout.mjs leaves out what no description has: ${nothing.join(', ')}`,
     )
   return files
 }

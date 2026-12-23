@@ -26,7 +26,8 @@ __all__ = [
 
 
 class GherkinScenario:
-    """What a function of your own is given: an element the rule judges."""
+    """A scenario, or an outline, of a feature file, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 _FeaturesOptions = _Shape({
     "roots": ("roots", _Takes(listed=_TEXT)),
@@ -45,9 +46,9 @@ class ScenariosFilters(Chain):
         """Filter to scenarios whose feature file path matches the glob."""
         return self._step("resideInFeatureFile", _TEXT("glob", glob))
 
-    def satisfy(self, custom: Predicate[GherkinScenario], /) -> Self:
+    def satisfy(self, predicate: Predicate[GherkinScenario], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -73,16 +74,16 @@ class ScenariosConditions(Chain):
         """Each title stands once in its feature file, so that what cites it names one scenario."""
         return self._to(ScenariosRule, "haveUniqueTitles")
 
-    def satisfy(self, custom: Condition[GherkinScenario], /) -> ScenariosRule:
+    def satisfy(self, condition: Condition[GherkinScenario], /) -> ScenariosRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(ScenariosRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(ScenariosRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> ScenariosRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(ScenariosRule, "expectEmpty")
 
     def expect_non_empty(self) -> ScenariosRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(ScenariosRule, "expectNonEmpty")
 
 
@@ -98,7 +99,7 @@ def features(*, roots: list[str] | tuple[str, ...], cwd: str = _UNSET) -> Featur
     """The `.feature` files under `roots`. They are read here, so that a folder that is not there fails on this line, and again when a rule of them is judged. A line that starts a feature, a scenario or its tags is read, and no step or table.
     - `roots`: Globs (relative to `cwd`) selecting the `.feature` files to load.
     - `cwd`: The folder the globs are read from: the one the process runs in, where it is left out."""
-    return FeatureSet(_HOOK.taken(_Made("features", (*_FeaturesOptions.given(roots=roots, cwd=cwd),), "@nielspeter/eess-gherkin")))
+    return FeatureSet(_Made("features", (*_FeaturesOptions.given(roots=roots, cwd=cwd),), "@nielspeter/eess-gherkin"))
 
 
 def scenarios(set: FeatureSet, /) -> Scenarios:

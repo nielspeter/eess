@@ -3,6 +3,7 @@
  * was written is run on the built packages. The plans were recorded from TypeScript's builders, so this one
  * proves the replay: that a plan can be written back as its rule, and that one that was not is seen.
  */
+import { createRequire } from 'node:module'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -211,6 +212,15 @@ class PresetCalled extends Error {
   }
 }
 
+/** The checks of a step the engine was asked for, counted where a request leaves the packages for the binding they load. */
+const asked = []
+const { Engine } = createRequire(import.meta.url)('@nielspeter/eess-binding')
+const { judge } = Engine.prototype
+Engine.prototype.judge = function (request) {
+  if (JSON.parse(request).kind === 'validate') asked.push(request)
+  return judge.call(this, request)
+}
+
 /**
  * How a rule's plan is read, by the family's own recorder: a builder's is what it recorded, and a preset's is
  * the call its receipts are asked with.
@@ -222,18 +232,22 @@ async function planReader(stage, by) {
       internal.registerNativePreset(plan.from, plan.name, (args) => {
         throw new PresetCalled({ ...plan, args })
       })
-  return async (make) => {
+  const planOf = async (make) => {
     try {
       const made = await make()
       if (Object(made) !== made) return { threw: `what it made has no plan: ${String(made)}` }
       // A builder that took no step yet has only the fields its first call set.
       internal.nativeHeadRecorded(made)
       const steps = internal.nativeRecipes.get(made)
-      return steps ? stage.planned(steps) : { threw: 'what it made has no plan' }
+      return steps ? { chain: stage.planned(steps) } : { threw: 'what it made has no plan' }
     } catch (error) {
-      if (error instanceof PresetCalled) return stage.planned([error.step])
+      if (error instanceof PresetCalled) return { chain: stage.planned([error.step]) }
       return { threw: error.message }
     }
+  }
+  return async (make) => {
+    const before = asked.length
+    return { ...(await planOf(make)), asked: asked.length - before }
   }
 }
 
