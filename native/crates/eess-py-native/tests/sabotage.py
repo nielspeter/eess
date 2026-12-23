@@ -2060,12 +2060,15 @@ def self_check() -> list[str]:
     if not (raised(lambda: read_of("origin/eess-py", "rows", None, 3)) and raised(lambda: read_of("origin/eess-py", "rows", [], 3))
             and raised(lambda: read_of("origin/eess-py", "rows", three[:2], 3))):
         wrong.append("read_of takes a base that holds nothing, or one read as fewer than the floor, as a base to compare with")
-    if read_of(HOLDS_NONE[0], "rows", None, 3) is not None or read_of("origin/eess-py", "rows", three, 3, "eess-py") != three:
-        wrong.append("read_of refuses a base declared to hold none, or one read whole")
-    if read_of("origin/main", "rows", None, 3, "main") is not None or not raised(lambda: read_of("origin/main", "rows", None, 3, "eess-py")):
-        wrong.append("read_of does not take a base declared to hold none where it is the pull request's target, and only there")
-    if not raised(lambda: read_of(HOLDS_NONE[0], "rows", three, 3)):
-        wrong.append("read_of takes a base declared to hold none that holds some")
+    try:
+        if read_of(HOLDS_NONE[0], "rows", None, 3) is not None or read_of("origin/eess-py", "rows", three, 3, "eess-py") != three:
+            wrong.append("read_of refuses a base declared to hold none, or one read whole")
+        if read_of("origin/main", "rows", None, 3, "main") is not None or not raised(lambda: read_of("origin/main", "rows", None, 3, "eess-py")):
+            wrong.append("read_of does not take a base declared to hold none where it is the pull request's target, and only there")
+        if not raised(lambda: read_of(HOLDS_NONE[0], "rows", three, 3)):
+            wrong.append("read_of takes a base declared to hold none that holds some")
+    except NoBase as error:
+        wrong.append(f"read_of refuses a base it is to take: {error}")
     sets = {f"{RULES}/b/rules.json": '{"rules": [{"name": "y"}]}', f"{RULES}/a/rules.json": '{"rules": [{"name": "x"}, {"name": "z"}]}'}
     if rules_in(sets.__getitem__, [*sets, f"{RULES}/a/cases.json", f"{RULES}/a/fixture/rules.json"]) != ["a: x", "a: z", "b: y"] or rules_in(sets.__getitem__, ["x"]) is not None:
         wrong.append("rules_in does not name each rule of each set, or names one where there is no set")
