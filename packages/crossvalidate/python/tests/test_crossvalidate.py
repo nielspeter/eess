@@ -113,7 +113,7 @@ def test_a_corpus_that_cites_nothing_fails(folder: pathlib.Path) -> None:
     with pytest.raises(ArchRuleError, match="examined"):
         scenario_citations_resolve(docs(), specs(), dir="docs/more/**")
     assert scenario_citations_resolve(docs(), specs(), dir="docs/more/**", expect_empty=True).examined == 0
-    with pytest.raises(ArchRuleError, match=r"expect_empty"):
+    with pytest.raises(ArchRuleError, match="the declaration has expired"):
         scenario_citations_resolve(docs(), specs(), expect_empty=True)
 
 
@@ -172,7 +172,7 @@ def test_the_files_are_read_as_it_is_called(folder: pathlib.Path) -> None:
 def test_the_folder_is_the_one_each_was_read_from(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     before = scenario_citations_resolve(docs(), specs(), report="return")
     for read, feature_files in ((docs(), specs()),
-                                (corpus(roots=["**"], cwd="docs"), features(roots=["**"], cwd="specs")),
+                                (corpus(roots=["**"], cwd="docs"), features(roots=["specs/**"], cwd=".")),
                                 (corpus(roots=["docs/**"], cwd=str(folder)), features(roots=["specs/**"], cwd=str(folder)))):
         here = scenario_citations_resolve(read, feature_files, report="return")
         (folder / "elsewhere/docs").mkdir(parents=True, exist_ok=True)
@@ -211,6 +211,20 @@ def test_a_function_of_the_authors_is_refused_by_name_and_never_passed_over(fold
     with pytest.raises(Refused) as refused:
         table_er_agree(docs(), table={"section": pattern("Properties"), "name": pattern("Name")}, entity=lambda doc: "Job", report="return")
     assert refused.value.subject == "table_er_agree", refused.value
+
+
+OF_A_PROJECT = sorted(
+    {f["name"] for f in API["functions"] if any(p["type"].get("value", {}).get("dialect") == "eess-ts" for p in f["params"])})
+
+
+@pytest.mark.parametrize("name", OF_A_PROJECT)
+def test_one_that_binds_a_typescript_project_refuses_by_name(name: str) -> None:
+    assert len(OF_A_PROJECT) == 8
+    ask: Any = getattr(eess_crossvalidate, SPELLING[name])
+    for given in ((), (docs(),), (docs(), object())):
+        with pytest.raises(Refused, match="keep it in a rule file in TypeScript") as refused:
+            ask(*given, report="return")
+        assert (refused.value.subject, refused.value.reason) == (SPELLING[name], "rule-kind-not-ported")
 
 
 def test_a_corpus_that_is_no_more_is_refused_in_pythons_words(folder: pathlib.Path) -> None:
@@ -273,4 +287,4 @@ def test_each_thing_of_eess_is_handed_on_and_every_call_is_offered_or_left_out()
     assert (eess_crossvalidate.Corpus, eess_crossvalidate.FeatureSet) == (eess_md.Corpus, eess_gherkin.FeatureSet)
     judged = {SPELLING.get(f["name"], f["name"]) for f in API["functions"] if f["role"] == "judge"}
     offered = {name for name in judged if hasattr(eess_crossvalidate, name)}
-    assert offered == {"scenario_citations_resolve", "table_er_agree"}
+    assert offered == {"scenario_citations_resolve", "table_er_agree", *(SPELLING[name] for name in OF_A_PROJECT)}

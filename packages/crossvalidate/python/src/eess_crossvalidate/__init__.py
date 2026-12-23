@@ -9,7 +9,7 @@ function judges where it is called, and raises what it found:
     scenario_citations_resolve(stories, features(roots=["specs/**/*.feature"]))
 
 Its functions are generated from eess-crossvalidate's description (`native/api/eess-crossvalidate.json`), which is TypeScript's. Those that
-bind a TypeScript project are not here, for no rule about one is written in Python. An option you do not want is left out: `None`
+bind a TypeScript project refuse by name, for no rule about one is written in Python. An option you do not want is left out: `None`
 is refused where it is written. What eess raises is typed, and re-exported here."""
 
 from eess.internal import fits

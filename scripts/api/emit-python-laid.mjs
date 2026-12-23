@@ -306,6 +306,16 @@ export class Laid {
     }
   }
 
+  /** A function of a project no Python author has: whatever it is given, why it is not judged, and where it is. */
+  #refusal({ name }) {
+    const own = this.#snake(name)
+    return `def ${own}(*_: object, **__: object) -> NoReturn:
+    """Refused by name (ADR-027 clause 5): ${OF_A_PROJECT}."""
+    __tracebackhide__ = True
+    raise Refused(${quoted(own)}, "rule-kind-not-ported", ${quoted(OF_A_PROJECT)})
+`
+  }
+
   // ─── The dicts and the tables ─────────────────────────────────────────────────────────────────────────────
 
   #dict(d) {
@@ -373,6 +383,7 @@ export class Laid {
     const functions = this.#api.functions.filter((f) => all || f.entryPoint === entryPoint)
     const classes = root ? this.#api.classes : []
     const written = functions.filter((f) => !(this.#isKernel && BY_HAND.includes(f.name)))
+    const refused = root ? this.#api.refused : []
     const callables = [...functions, ...classes.flatMap((c) => c.methods)]
     const types = callables.flatMap((c) =>
       [...c.params, ...(c.options?.fields ?? [])].map((p) => p.type),
@@ -383,6 +394,7 @@ export class Laid {
     const text = [
       ...classes.map((c) => this.#class(c)),
       ...written.map((f) => this.#function(f)),
+      ...refused.map((f) => this.#refusal(f)),
     ].join('\n\n')
     const shapes = [
       ...this.#dictsOf(types, { given: true }).map((d) => this.#table(d.name, d.fields)),
@@ -395,7 +407,7 @@ export class Laid {
     ].join('\n\n')
     const exported = [
       ...classes.map((c) => c.name),
-      ...written.map((f) => this.#snake(f.name)),
+      ...[...written, ...refused].map((f) => this.#snake(f.name)),
       ...dicts.map((d) => d.name),
       ...unions.map((u) => u.name),
       ...elements.map(named),
@@ -452,7 +464,10 @@ ${body}`
     const lines = [
       [
         from('collections.abc', own(['Callable', 'Mapping', 'Sequence'])),
-        from('typing', own(['Literal', 'NotRequired', 'Self', 'TypedDict', 'overload'])),
+        from(
+          'typing',
+          own(['Literal', 'NoReturn', 'NotRequired', 'Self', 'TypedDict', 'overload']),
+        ),
       ],
       this.#isKernel
         ? [
@@ -462,7 +477,10 @@ ${body}`
             from('eess._values', as(RUNTIME)),
           ]
         : [
-            from('eess', own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Rule'])),
+            from(
+              'eess',
+              own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule']),
+            ),
             from('eess.internal', own(['Chain'])),
             from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),
           ],
@@ -517,6 +535,9 @@ ${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}
   }
 }
 
+/** Why a function of eess-ts's project is judged by none of Python's, and what its author does. */
+const OF_A_PROJECT =
+  "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript"
 /** What an author reads of an element's fields until its class has them (plan 0686, task 83). */
 const UNTYPED_FIELDS =
   'Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them.'

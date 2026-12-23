@@ -27,8 +27,8 @@ class Crossvalidate(Dialect):
     """What eess-crossvalidate gives the runtime of its functions."""
 
     package = "@nielspeter/eess-crossvalidate"
-    # What a corpus of the call's is refused with names eess-md's options.
-    host = host({**_OF_A_CORPUS, **SPELLING})
+    # What a corpus of the call's is refused with names eess-md's options, and what a function finds stands in Markdown.
+    host = host({**_OF_A_CORPUS, **SPELLING}, comment="<!--")
 
     def __init__(self) -> None:
         self._engine: eess_binding.Engine | None = None

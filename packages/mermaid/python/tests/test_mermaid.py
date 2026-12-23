@@ -183,7 +183,8 @@ def test_a_diagram_that_does_not_parse_is_refused_where_it_is_read(folder: pathl
 
 
 def test_an_answer_that_says_neither_is_a_fault(monkeypatch: pytest.MonkeyPatch) -> None:
-    for said in ({}, {"ok": False}, {"ok": None, "errors": []}):
+    neither: list[dict[str, object]] = [{}, {"ok": False}, {"ok": None, "errors": []}]
+    for said in neither:
         monkeypatch.setattr(_runtime, "asked", lambda *a, said=said: said)
         with pytest.raises(EngineFault, match="diagram"):
             diagram(SHOP)
