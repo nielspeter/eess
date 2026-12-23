@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import pathlib
 import re
 import traceback
 from collections.abc import Callable, Mapping
@@ -15,8 +16,40 @@ import eess_binding
 import pytest
 
 import eess
-from eess import ArchConfigError, and_, define_condition, define_predicate, not_, or_, pattern, silent
-from eess.internal import FLAG, NUMBER, TEXT, UNSET, Chain, Dialect, Made, MadeFunction, OneOf, Shape, Takes, Value, Writing, given, referred, some, there
+from eess import (
+    ArchConfigError,
+    Condition,
+    ConditionContext,
+    Finding,
+    Pattern,
+    Predicate,
+    and_,
+    define_condition,
+    define_predicate,
+    not_,
+    or_,
+    pattern,
+    silent,
+)
+from eess.internal import (
+    FLAG,
+    NUMBER,
+    TEXT,
+    UNSET,
+    Chain,
+    Dialect,
+    Made,
+    MadeFunction,
+    OneOf,
+    Shape,
+    Takes,
+    Value,
+    Writing,
+    given,
+    referred,
+    some,
+    there,
+)
 
 
 class Told(Dialect):
@@ -46,7 +79,7 @@ class Told(Dialect):
 class Things(eess.Rule):
     def have_depth(self, depth: int) -> Things:
         __tracebackhide__ = True
-        return self._step("haveDepth", NUMBER("depth", depth))
+        return self._step("haveDepth", NUMBER("depth", depth), asked=True)
 
     def given(self, *args: object) -> Things:
         return self._step("given", *args)
@@ -83,6 +116,9 @@ def test_options_are_the_plans_names_and_one_left_out_is_absent() -> None:
     assert given(try_index=("tryIndex", "index.md"), depth=("depth", UNSET)) == ({"tryIndex": "index.md"},)
     assert OPTIONS.some("step", on=False) == {"on": False}
     assert there(TEXT, "name", UNSET) == () and there(TEXT, "name", "") == ("",)
+    # A list keeps its order and what it holds twice, and is any sequence but a text.
+    assert OPTIONS.given(names=["b", "a", "b"]) == ({"names": ["b", "a", "b"]},)
+    assert Takes(listed=NUMBER)("tiers", range(1, 4)) == [1, 2, 3]
     # A dict that is the author's own keeps its keys, whatever they are.
     assert OPTIONS.given(marks={"one_of": "open"}) == ({"marks": {"one_of": "open"}},)
 
@@ -214,13 +250,53 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
         "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]
 
 
+# What no plan that a dialect replays has of the kernel's (`scripts/api/not-replayed.json`): each, by the name it has there, as a rule is
+# given it, and the step or the value its plan has.
+NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
+    "TerminalBuilder.because": (lambda rule: rule.because("why"), {"name": "because", "args": ["why"]}),
+    "TerminalBuilder.expectNonEmpty": (lambda rule: rule.expect_non_empty(), {"name": "expectNonEmpty", "args": []}),
+    "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
+    "TerminalBuilder.rule because": (lambda rule: rule.rule(because="why"), {"name": "rule", "args": [{"because": "why"}]}),
+    "TerminalBuilder.rule suggestion": (lambda rule: rule.rule(suggestion="so"), {"name": "rule", "args": [{"suggestion": "so"}]}),
+    "TerminalBuilder.rule docs": (lambda rule: rule.rule(docs="there"), {"name": "rule", "args": [{"docs": "there"}]}),
+    "TerminalBuilder.rule imperative": (lambda rule: rule.rule(imperative="Do so."), {"name": "rule", "args": [{"imperative": "Do so."}]}),
+    "silent": (lambda rule: rule.excluding(silent("c")), {"name": "excluding", "args": [
+        {"chain": [{"name": "silent", "from": "@nielspeter/eess", "args": ["c"]}]}]}),
+    "definePredicate": (lambda rule: rule.given(define_predicate("has", bool)), {"name": "given", "args": [
+        {"host": 0, "as": "predicate", "description": "has"}]}),
+    "defineCondition": (lambda rule: rule.given(define_condition("holds", lambda found, context: [])), {"name": "given", "args": [
+        {"host": 0, "as": "condition", "description": "holds"}]}),
+}
+
+
+@pytest.mark.parametrize("name", NOT_REPLAYED)
+def test_what_no_replayed_plan_has_of_the_kernels_is_written_as_typescripts(name: str) -> None:
+    write, step = NOT_REPLAYED[name]
+    assert write(things()).plan()["chain"][-1] == step
+
+
+def test_each_that_no_plan_has_and_python_offers_is_written_here() -> None:
+    listed = json.loads((pathlib.Path(__file__).resolve().parents[4] / "scripts/api/not-replayed.json").read_text(encoding="utf-8"))["python"]["kernel"]
+
+    def snake(name: str) -> str:
+        return re.sub(r"(?=[A-Z])", "_", name).lower()
+
+    def offered(name: str) -> bool:
+        call, _, option = name.partition(" ")
+        owner, _, method = call.rpartition(".")
+        made = getattr(eess.Rule if owner == "TerminalBuilder" else eess, snake(method), None) if owner in ("", "TerminalBuilder") else None
+        return made is not None and (not option or snake(option) in inspect.signature(made).parameters)
+
+    assert {name for name in [*listed["calls"], *listed["options"]] if offered(name)} == set(NOT_REPLAYED)
+
+
 def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
     wrong: Any
     # A function by itself is what an author writes first: it has no sentence for the rule, so it is told how to give it one.
-    with pytest.raises(TypeError, match=r'takes a `Predicate`, and was given function: write `define_predicate\("what it says", …\)`$'):
+    with pytest.raises(TypeError, match=r'takes a `Predicate`, and was given a function: write `define_predicate\("what it says", …\)`$'):
         not_(lambda each: True)  # type: ignore[arg-type]
     for wrong in (lambda x: True, "x", define_condition("c", lambda found, context: [])):
-        with pytest.raises(TypeError, match=r"^`input` takes a `Predicate`, and was given "):
+        with pytest.raises(TypeError, match=r"^`predicate` takes a `Predicate`, and was given "):
             not_(wrong)
     with pytest.raises(TypeError, match="missing 1 required positional argument"):
         and_()  # type: ignore[call-arg]
@@ -228,6 +304,55 @@ def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
         wrong = (described, test)
         with pytest.raises(TypeError, match=r"^define_predicate\(\) takes what it is called in the rule's sentence, a text, and then the function$"):
             define_predicate(*wrong)
+
+
+def test_a_function_that_makes_a_predicate_is_to_be_called() -> None:
+    def are_mine() -> Predicate[object]:
+        return define_predicate("mine", bool)
+
+    def in_folder(folder: str) -> Predicate[object]:
+        return define_predicate(folder, bool)
+
+    def told() -> bool:
+        return True
+
+    def holds(found: list[object], context: ConditionContext) -> list[Finding]:
+        return []
+
+    wrong: Any
+    # What an author gave without calling it is one already, so `define_predicate()` around it would be a rule that judges nothing.
+    for wrong, write in ((are_mine, "are_mine()"), (in_folder, "in_folder(…)"), (told, "told()")):
+        with pytest.raises(TypeError) as refused:
+            not_(wrong)
+        assert str(refused.value) == f"`predicate` takes a `Predicate`, and was given a function: write `{write}`"
+        with pytest.raises(TypeError) as refused:
+            define_predicate("it is", wrong)
+        assert str(refused.value) == (f"define_predicate() takes a function that is given what the rule judges, which `{wrong.__name__}` "
+                                      f"is not: write `{write}`")
+    # One that makes the other kind is not to be called there: its call would be refused as well.
+    with pytest.raises(TypeError, match=r"^`condition` takes a `Condition`, and was given a function that makes a `Predicate`$"):
+        Takes(value=Condition)("condition", are_mine)
+    # One that is given the elements is what the two take; a class or a function with no signature to read is taken for one.
+    for wrong in (holds, bool):
+        with pytest.raises(TypeError, match=r'write `define_condition\("what it says", …\)`$'):
+            Takes(value=Condition)("condition", wrong)
+    assert define_condition("holds", holds) and define_predicate("true", bool)
+
+
+def test_a_list_of_what_is_asked_for_that_came_out_empty_is_refused() -> None:
+    for takes, empty in ((Takes(listed=TEXT, filled=True), []), (Takes(mapped=TEXT, filled=True), {})):
+        with pytest.raises(TypeError, match=r'^`columns` is empty, so it asks for nothing: name one at least, and where any will do, `pattern\("\."\)`$'):
+            takes("columns", empty)
+    assert Takes(listed=TEXT, filled=True)("columns", ["a"]) == ["a"] and Takes(listed=TEXT)("aliases", []) == []
+
+
+def test_a_text_where_a_pattern_stands_is_told_the_pattern_to_write() -> None:
+    for text, write in (("^ADR", 'pattern(r"^ADR")'), (r"\d", r'pattern(r"\d")'), ('say "x"', """pattern('say "x"')""")):
+        with pytest.raises(TypeError) as refused:
+            Takes(value=Pattern)("pattern", text)
+        assert str(refused.value) == f"`pattern` takes a `Pattern`, and was given {json.dumps(text)}: write `{write}`"
+    with pytest.raises(TypeError, match=r"^`columns\[1\]` takes a `Pattern`, and was given \"x\": write `pattern\(r\"x\"\)`$"):
+        Takes(listed=Takes(value=Pattern))("columns", [pattern("a"), "x"])
 
 
 def test_a_function_the_engine_answers_is_not_called_from_python() -> None:
@@ -250,8 +375,10 @@ def test_what_the_engine_refuses_of_a_step_is_said_at_the_authors_line_in_python
     assert (refused.value.reason, refused.value.subject) == ("step-not-taken", "have_depth")
     shown = [f for f in traceback.extract_tb(refused.value.__traceback__) if f.filename == __file__]
     assert shown[0].line == "rule.have_depth(9)  # the author's line"
-    # Every step is asked, the first of them too: which of them it checks is the engine's to know.
-    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["things", "haveDepth"]
+    # The engine is asked of this step alone: the builder says which (`asked`), and asks nothing of the others.
+    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["haveDepth"]
+    hook = Told()
+    assert args_of(Things._start(hook, "haveDepth", 2, asked=True).given(3)) == [3] and len(hook.asked) == 1
 
 
 def test_a_function_of_a_dialects_is_asked_of_its_engine_as_a_step_is() -> None:

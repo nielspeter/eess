@@ -27,14 +27,23 @@ from eess_md import (
     Corpus,
     EngineFault,
     Refused,
+    Rule,
     _runtime,
     are_frozen,
+    code_blocks,
     corpus,
     corpus_from_text,
+    define_condition,
+    define_predicate,
     docs,
+    in_documents,
     links,
+    mentions,
+    parse_code_blocks,
     pattern,
     pointers,
+    predicate_have_section,
+    rows,
     silent,
     terms,
     vocabulary,
@@ -246,11 +255,62 @@ def test_a_corpus_is_read_from_the_folder_it_is_given(docs_folder: pathlib.Path,
     assert refused.value.subject == "corpus"
 
 
+STATE: Any = {"label": "State", "forms": ["plain"]}
+
+
+async def later(*_: object) -> bool:
+    return True
+
+
+#: What a rule computed from an empty list, or from a function that is not one of a rule's, comes to: each once a pass.
+SAYS_NOTHING: list[tuple[Callable[[Corpus], Rule], type[Exception], str]] = [
+    (lambda c: docs(corpus(roots=[])).should().have_title(), ArchRuleError, "loaded zero units"),
+    (lambda c: docs(c).should().have_table(columns=[]), TypeError, "`columns` is empty"),
+    (lambda c: rows(c, columns={}).should().satisfy(define_condition("hold", lambda found, context: [])), TypeError, "`columns` is empty"),
+    (lambda c: docs(c).should().agree_with_folder(field=STATE, groups=[], direction="both"), ArchConfigError, "group"),
+    (lambda c: docs(c).should().agree_with_folder(
+        field=STATE, groups=[{"values": ["Done"], "folders": "rest"}, {"values": ["Open"], "folders": "rest"}], direction="both"), ArchConfigError, "rest"),
+    # A function of the author's own, or a parser, is not called yet (plan 0686, tasks 58 and 117): refused by name.
+    (lambda c: docs(c).that().satisfy(define_predicate("are late", later)).should().have_title(), Refused, "rule-kind-not-ported"),  # type: ignore[arg-type]
+    (lambda c: docs(c).should().satisfy(define_condition("answer a text", lambda found, context: "none")), Refused, "rule-kind-not-ported"),  # type: ignore[arg-type,return-value]
+    (lambda c: code_blocks(parse_code_blocks(c, language="mermaid", parser={
+        "name": "p", "version": "1", "canaries": [], "parse": lambda texts, options: []})).should().parse(), ArchConfigError, "parse_code_blocks"),
+]
+
+
+@pytest.mark.parametrize(("write", "raises", "says"), SAYS_NOTHING)
+def test_a_rule_that_says_nothing_is_no_pass(
+    docs_folder: pathlib.Path, write: Callable[[Corpus], Rule], raises: type[Exception], says: str) -> None:
+    with pytest.raises(raises, match=says):
+        write(corpus(roots=["docs/**"])).check()
+
+
+def test_no_document_is_sent_while_a_rule_is_written(monkeypatch: pytest.MonkeyPatch) -> None:
+    # One that is costs its size at each step that the engine is asked of: 20 rules over 2.5 MB took 5 s to write.
+    c = corpus_from_text({"docs/a.md": "# A\n\nThe marked text.\n\nState: Done\n"})
+    sent, judge = list[str](), eess_binding.Engine.judge
+
+    def asks(self: eess_binding.Engine, request: str) -> str:
+        sent.append(request)
+        return judge(self, request)
+
+    monkeypatch.setattr(eess_binding.Engine, "judge", asks)
+    first = mentions(c, pattern=pattern("bug 1")).that().satisfy(in_documents(predicate_have_section("A"))).should().be_linked()
+    second = docs(c).that().have_field(label="State", forms=["plain"]).should().have_section("A").and_should().have_title()
+    # Asked where TypeScript's builder is: of `mentions`, `predicate_have_section` and `be_linked`, then of `have_field` and `have_section`.
+    assert [json.loads(each)["plan"]["chain"][-1]["name"] for each in sent] == [
+        "mentions", "predicateHaveSection", "beLinked", "haveField", "haveSection"]
+    assert not [each for each in sent if "marked" in each]
+    # Judged, one is sent only where something is found in it, for the comment there that may waive it.
+    assert (first.violations().examined, second.violations().examined, len(second.violations())) == (0, 1, 0)
+    assert not [each for each in sent if "marked" in each]
+
+
 def test_a_check_of_a_step_that_was_not_made_is_no_step_taken(monkeypatch: pytest.MonkeyPatch) -> None:
     rule = docs(corpus_from_text({"a.md": "# A\n"})).should()
     monkeypatch.setattr(_runtime, "asked", lambda ask, request, subject: {} if request["op"] == "judge" else asked(ask, request, subject))
     with pytest.raises(EngineFault, match="validate"):
-        rule.have_title()
+        rule.have_section("A")
 
 
 def test_what_is_no_corpus_is_refused_where_it_is_written(docs_folder: pathlib.Path) -> None:

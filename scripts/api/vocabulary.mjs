@@ -106,7 +106,10 @@ export class Vocabulary {
       ...others.map((t) => this.words(t, node)),
       ...(flags.length ? [{ is: 'flag' }] : []),
     ]
-    return words.length === 1 ? words[0] : { either: words }
+    if (words.length === 1) return words[0]
+    // A union of shapes that have no name of their own has one, by which an author writes a value of it.
+    const named = type.aliasSymbol && words.every((w) => Array.isArray(w.options))
+    return { either: words, ...(named ? this.ref(type.aliasSymbol) : {}) }
   }
 
   /** The refusal of a type: `why`, where a word would say less than it does. */
