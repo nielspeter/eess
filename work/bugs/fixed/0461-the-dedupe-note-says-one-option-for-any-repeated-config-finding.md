@@ -61,7 +61,7 @@ N rules that cannot enforce are one edit. A fix keeps that case's meaning.
 knows: " Reported N times in this run under this rule id and subject; listed once." Not how many
 rules (one rule can report a key twice), not that the reports were one finding, and not that one edit
 clears them: where a producer's element names a place rather than a cause, two causes on one line
-share a key and the collapse keeps one of them. That is [bug 0621](../0621-the-collapse-merges-two-causes-reported-on-one-line.md),
+share a key and the collapse keeps one of them. That is [bug 0621](./0621-the-collapse-merges-two-causes-reported-on-one-line.md),
 which this fix does not change, and [bug 0420](../0420-a-failed-code-block-parse-is-misdescribed-by-the-kernel.md)'s
 second symptom for code blocks. The note no longer claims they are one edit, so it is true there too.
 
