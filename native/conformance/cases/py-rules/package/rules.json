@@ -371,6 +371,22 @@
               "this module may set its own `__package__`",
               "from which Python reads its relative imports"
             ]
+          },
+          {
+            "file": "quiet/src/app/own_import_module_me.py",
+            "line": 2,
+            "says": [
+              "what `importlib.import_module` imports is not known",
+              "it imports a module by name when it runs"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_import_module_name.py",
+            "line": 2,
+            "says": [
+              "what `importlib.import_module` imports is not known",
+              "it imports a module by name when it runs"
+            ]
           }
         ]
       }
@@ -503,7 +519,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `app/util.py` in each: `setattr(self, name, value)` and its like, where the name would have to come from somewhere (bug 0933)"
+        "kind": "none",
+        "note": "Python takes `app/util.py` in each: `setattr(self, name, value)` and its like, where the name would have to come from somewhere (bug 0933)",
+        "leftOut": []
       }
     },
     {
@@ -563,7 +581,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name put together as it runs, set on what a call answers, through a method called by hand, on the module by its own import of itself, or in a function's globals. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
+        "kind": "none",
+        "note": "Python takes `other/util.py` in each, by a name put together as it runs, set on what a call answers, through a method called by hand, on the module by its own import of itself, or in a function's globals. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)",
+        "leftOut": []
       }
     },
     {
@@ -623,7 +643,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name copied from another module in two steps: collected in one function and set in another. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
+        "kind": "none",
+        "note": "Python takes `other/util.py` in each, by a name copied from another module in two steps: collected in one function and set in another. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)",
+        "leftOut": []
       }
     },
     {
@@ -683,7 +705,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name read from a file that is no Python. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
+        "kind": "none",
+        "note": "Python takes `other/util.py` in each, by a name read from a file that is no Python. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)",
+        "leftOut": []
       }
     },
     {
@@ -743,7 +767,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "`CORE` is `state/core.py`'s, which `state` takes by a relative import that is known (bug 0933)"
+        "kind": "none",
+        "note": "`CORE` is `state/core.py`'s, which `state` takes by a relative import that is known (bug 0933)",
+        "leftOut": []
       }
     },
     {
@@ -869,7 +895,14 @@
             "file": "quiet/src/app/ring/a.py",
             "line": 1,
             "says": [
-              "is in an import cycle"
+              "`from .b import B` is in an import cycle"
+            ]
+          },
+          {
+            "file": "quiet/src/app/ring/b.py",
+            "line": 5,
+            "says": [
+              "`from .a import A` is in an import cycle"
             ]
           }
         ]
@@ -1503,7 +1536,9 @@
       ],
       "verdict": {
         "red": false,
-        "note": "an attribute and a name that are read set nothing, a comment is no text, and what does not parse does not run (bug 0933)"
+        "kind": "none",
+        "note": "an attribute and a name that are read set nothing, a comment is no text, and what does not parse does not run (bug 0933)",
+        "leftOut": []
       }
     }
   ]
