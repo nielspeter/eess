@@ -62,6 +62,9 @@ def args_of(params: list[dict[str, Any]]) -> Any:
         assert (param["by"], param["optional"]) == ("keyword", True) and all(o["optional"] for o in kind["options"]), param
         subjects = [{"subjects": o["subjects"]} if "subjects" in o else {} for o in kind["options"]]
         return {"options": [{"name": o["name"], "takes": takes_of(o["type"]), **s} for o, s in zip(kind["options"], subjects)]}
+    if "value" in kind:
+        # A function of the author's: a predicate where the step is a filter, a condition where it is one.
+        return "written"
     if "names" in kind or "made" in kind:
         assert param["rest"] is True, param
         return {"names": kind["names"]} if "names" in kind else {"madeValues": kind["made"]}
@@ -74,18 +77,20 @@ def takes_of(kind: dict[str, Any]) -> Any:
 
 def test_the_description_is_plan_rs_step_list() -> None:
     # `steps.json` is `plan.rs`'s `STEPS` as data, held equal by the crate's own test; this holds the description to it.
-    described: dict[str, dict[str, Any]] = {}
+    # A step is its name and its kind: `satisfy` is a filter and a condition, by what it is given.
+    described: dict[tuple[str, str], dict[str, Any]] = {}
     shared, _ = kernel_steps()
     for cls in API["classes"]:
         for method in cls["methods"]:
             if method["name"] in shared or method.get("runtime"):
                 continue
             args = args_of(method["params"])
-            seen = described.setdefault(method["name"], {"kind": method["kind"], "args": args, "subjects": []})
-            assert (seen["kind"], canonical(seen["args"])) == (method["kind"], canonical(args)), method["name"]
+            seen = described.setdefault((method["name"], method["kind"]), {"args": args, "subjects": []})
+            assert canonical(seen["args"]) == canonical(args), method["name"]
             if cls["subject"] not in seen["subjects"]:
                 seen["subjects"].append(cls["subject"])
-    engine = {s["name"]: {"kind": s["kind"], "args": s["args"], "subjects": sorted(s["subjects"])} for s in STEPS["steps"]}
+    engine = {(s["name"], s["kind"]): {"args": s["args"], "subjects": sorted(s["subjects"])} for s in STEPS["steps"]}
+    assert len(engine) == len(STEPS["steps"])
     assert {k: {**v, "subjects": sorted(v["subjects"])} for k, v in described.items()} == engine
     assert API["subjects"] == STEPS["subjects"] == [f["name"] for f in API["functions"] if f["role"] == "entry"]
     takes = {"glob": "globs", "moduleName": "moduleNames", "none": "none"}

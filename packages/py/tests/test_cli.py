@@ -242,6 +242,26 @@ def test_a_rule_file_that_exits_or_skips_is_a_finding_with_no_stack(app: pathlib
     assert ran.returncode == 1 and "could not be evaluated" in out and "Traceback" not in out, out
 
 
+LEAVES = """
+    from eess_py import Project
+
+    class Leaves(Project):
+        def folder(self):
+            raise {raised}
+
+    RULES = [modules(Leaves(".")).should().not_import(stdlib()), modules(p).that().reside_in("lib/**").should().not_import(stdlib())]
+"""
+
+
+def test_what_leaves_while_a_rule_is_judged_is_a_finding_and_ctrl_c_ends_the_run(app: pathlib.Path) -> None:
+    ran = eess(app, "check", rules(app, LEAVES.format(raised="SystemExit(0)")))
+    said = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "SystemExit: 0 (at tools/arch_rules.py:" in said and "1 of 2 rules failing" in said, said
+    assert "Traceback" not in said, said
+    ran = eess(app, "check", rules(app, LEAVES.format(raised="KeyboardInterrupt")))
+    assert ran.returncode not in (0, 1) and "rules failing" not in ran.stderr, ran
+
+
 def test_a_finding_names_steps_as_python_does(app: pathlib.Path) -> None:
     # A misspelt name's advice is the builder's own spelling, never the plan's (`expectMissing(`).
     file = rules(app, '''

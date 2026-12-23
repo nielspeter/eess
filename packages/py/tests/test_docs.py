@@ -82,6 +82,20 @@ def test_the_readme_shows_the_report_its_rule_file_gives(tmp_path: pathlib.Path)
     assert REPORT.findall(README.read_text(encoding="utf-8")) == [report(tmp_path)]
 
 
+def test_the_readmes_rule_of_your_own_finds_what_it_says(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _, _, section = README.read_text(encoding="utf-8").partition("## A rule of your own\n")
+    section, _, _ = section.partition("\n## ")
+    written = re.findall(r"^```python\n(.*?)^```", section, re.M | re.S)[0]
+    (file, text), = files_of(section).items()
+    (tmp_path / "app").mkdir()
+    (tmp_path / file).write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    held: dict[str, typing.Any] = {}
+    exec(written, held)
+    found = held["flags"].violations()
+    assert [each.line for each in found] == [at for at, line in enumerate(text.splitlines(), 1) if FOUND.search(line)], found
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as made:
         given = report(pathlib.Path(made))

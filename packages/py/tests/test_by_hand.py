@@ -193,6 +193,7 @@ def by_a_bare_except(function: Function) -> bool:
 
 @PLACES
 @pytest.mark.parametrize("test", [helper, by_a_careless_helper, by_a_bare_except])
+@pytest.mark.filterwarnings("ignore::eess_py.ArchWarning")
 def test_what_a_function_cannot_judge_is_said_whole_at_its_element_and_nothing_waives_it(
         app: pathlib.Path, judged_by: Callable[[Test], FunctionsRule], test: Test) -> None:
     (app / "app" / "flags.py").write_text("# eess-exclude mine/rule: not today\ndef fetch(): ...\n", encoding="utf-8")
@@ -202,6 +203,13 @@ def test_what_a_function_cannot_judge_is_said_whole_at_its_element_and_nothing_w
     for judge in (rule.check, rule.warn):
         with pytest.raises(ArchRuleError, match="its default is computed; see fetch"):
             judge()
+
+
+def test_a_helper_that_catches_every_exception_does_not_catch_that_a_function_cannot_judge() -> None:
+    # As the author's own test of the function sees it, where no rule asks.
+    function = Function(name="f", qualname="f", is_async=False, in_class=False, params=(), returns=None, file="a.py", path="a.py", line=1)
+    with pytest.raises(CannotJudge, match="its default is computed; see f"):
+        by_a_careless_helper(function)
 
 
 def test_what_a_function_could_not_judge_is_forgotten_with_its_element() -> None:

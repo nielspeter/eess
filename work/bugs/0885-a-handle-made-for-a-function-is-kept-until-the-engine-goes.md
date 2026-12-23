@@ -12,12 +12,13 @@
 A request made while every handle of an `eess_binding.Engine` is inside a function gets one more handle, which keeps what it reads and is never let go
 before the engine is. Each holds a copy of its own:
 
-| what                                                               | memory                         |
-| ------------------------------------------------------------------ | ------------------------------ |
-| a handle that read nothing                                         | about 30 kB                    |
-| one that read an eess-py project of 150 files (3.5 MB of source)   | 130 MB                         |
-| nine that hold an eess-md corpus of 81 MB each                     | 630 MB, also a request later   |
-| 50 threads inside functions at once, each judging the same project | 163 MB → 349 MB, not 50 copies |
+| what                                                                                                                    | memory                         |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| a handle that read nothing                                                                                              | about 30 kB                    |
+| one that read an eess-py project of 150 files (3.5 MB of source)                                                        | 130 MB                         |
+| nine that hold an eess-md corpus of 81 MB each                                                                          | 630 MB, also a request later   |
+| 50 threads inside functions at once, each judging the same project                                                      | 163 MB → 349 MB, not 50 copies |
+| an eess-py rule over Django's package (909 files, 5.9 MB of source), whose function judges a rule of the project itself | 184 MB → 312 MB                |
 
 There are as many as were inside functions at once, at the most. One thread adds at most 16 since task 84's fix (`DEEPEST` in
 `native/crates/eess-seam/src/handles.rs`); threads add one each. With task 58, functions inside a project's own rules hold a copy each.
