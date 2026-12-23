@@ -36,7 +36,7 @@ from eess_py import (
     ReferencesConditions,
     ReferencesFilters,
     ReferencesRule,
-    Terminals,
+    Rule,
     Variables,
     VariablesConditions,
     VariablesFilters,
@@ -95,10 +95,11 @@ assert_type(rule.warn(), None)
 assert_type(rule.violations(), Receipt)
 assert_type(rule.violations()[0], Finding)
 assert_type(rule.violations().examined, int)
-RULES = [rule, functions(p).should().have_type_hints()]
-assert_type(rules_of(RULES), list[Terminals])
-assert_type(rules_test(RULES), Callable[[Terminals], None])
-assert_type(rules_test(lambda: RULES), Callable[[Terminals], None])
+RULES: list[Rule] = [rule, functions(p).should().have_type_hints()]
+assert_type(rules_of(RULES), list[Rule])
+assert_type(rules_of([rule]), list[ModulesRule])
+assert_type(rules_test(RULES), Callable[[Rule], None])
+assert_type(rules_test(lambda: RULES), Callable[[Rule], None])
 
 # Functions.
 assert_type(functions(p), Functions)

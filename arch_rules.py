@@ -3,11 +3,19 @@ is for its TypeScript. From the repository's root, where eess-py is installed: `
 
 from eess_py import files, modules, modules_named, project, stdlib
 
+kernel = project("packages/core/python")
 p = project("packages/py")
 
 RULES = [
+    modules(kernel).that().reside_in("src/eess/**")
+    .should().only_import(stdlib(), modules_named("eess_binding"), files("src/eess/**"))
+    .rule(
+        id="py/the-kernel-knows-no-dialect",
+        because="each dialect stands on eess and none on another, so a project that writes one dialect's rules installs one (plan 0089)",
+        suggestion="give the runtime what it needs through the dialect's hook (`eess.internal.Dialect`)",
+    ),
     modules(p).that().reside_in("src/eess_py/**")
-    .should().only_import(stdlib(), modules_named("eess_binding"), files("src/eess_py/**"))
+    .should().only_import(stdlib(), modules_named("eess", "eess_binding"), files("src/eess_py/**"))
     .rule(
         id="py/stdlib-and-the-binding-only",
         because="eess-py is a development dependency of every project it checks: what it needs, each of them installs",

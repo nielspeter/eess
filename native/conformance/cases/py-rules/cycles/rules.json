@@ -6222,14 +6222,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "of two reasons, the first by its words",
+    "note": "each root's `lib` lacks it for a reason of its own, and neither is said as if it held under both",
     "because": [
      {
       "file": "reasons/c/t.py",
       "line": 1,
       "says": [
        "`import lib.util`",
-       "is neither a module of the project nor installed in this environment"
+       "`reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first"
       ]
      }
     ]

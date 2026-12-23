@@ -35,8 +35,10 @@ Then add eess-py as a development dependency, and commit `vendor/eess/` and `uv.
 uv add --dev eess-py
 ```
 
+It brings `eess`, whose command checks the rules of every dialect of the family, and `eess-binding`, the engine.
+
 For a newer build, empty the folder, fetch again, and tell the lock:
-`uv lock --upgrade-package eess-py --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
+`uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
 
 ## 2. Write a rule file
 

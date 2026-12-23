@@ -5,8 +5,10 @@
  * Its first output is eess-py's (`packages/py/src/eess_py/_builder.py`), whose description is its
  * source; no builder method is written by hand. The emitter owns Python's spelling (`snake`):
  * `snake_case`, a trailing `_` on a keyword (`and_`), keyword-only options, typed for mypy `--strict`;
- * the plan keeps the description's names. What it stands on is the runtime, written by hand once
- * (`eess_py._runtime`): a method the description marks `runtime` is there, listed and not written.
+ * the plan keeps the description's names. What it stands on is written by hand once: eess's runtime for
+ * Python, which knows no dialect (`eess.internal`, `packages/core/python`), and the dialect's hook into it
+ * (`eess_py._runtime`), which hands both on. A method the description marks `runtime` is there, listed and
+ * not written.
  *
  *   npm run generate:api        write each description, then each builder from it
  *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
@@ -183,7 +185,7 @@ function emitClass(c, names) {
   return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 
-/** What the runtime makes, `project(…)` and `pattern(…)`: its parameters are the runtime class's own, each by name. */
+/** What the runtime makes, `project(…)`: its parameters are the runtime class's own, each by name. */
 function emitHook(f) {
   const one = (p) => (p.optional ? keyword(p) : `${snake(p.name)}: ${pyType(p.type)}`)
   const of = (by) => f.params.filter((p) => (p.by === 'keyword') === by).map(one)
@@ -194,11 +196,15 @@ function emitHook(f) {
   return `def ${snake(f.name)}(${sig.join(', ')}) -> ${runtime}:\n${docstring(f.doc, '    ')}    return ${runtime}(${call})\n`
 }
 
-/** A function that starts a rule: the first step of its class, on the project. */
+/**
+ * A function that starts a rule: the first step of its class, judged by the hook, which eess-py's project is. It is
+ * asked for its own part of the plan here, so that what is no project (`modules(project)`) fails as Python says it.
+ */
 function emitEntry(f) {
-  const { sig, args } = shapeOf(f)
+  const { sig, args: given } = shapeOf(f)
+  const args = given.map((a) => (a === 'project' ? 'project.in_plan()' : a))
   const returns = pyType(f.returns)
-  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(${[JSON.stringify(f.name), ...args].join(', ')})\n`
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(project, ${[JSON.stringify(f.name), ...args].join(', ')})\n`
 }
 
 /** A function whose call is a value of a plan, `{ name, args }`. */
@@ -211,18 +217,21 @@ function emitMade(f) {
 function emitFunction(f) {
   if (f.role === 'entry' && f.returns?.class) return emitEntry(f)
   if (f.role === 'value' && f.returns?.runtime === 'Made') return emitMade(f)
-  if (f.role === 'value' && (f.returns?.runtime || f.returns?.is === 'pattern')) return emitHook(f)
+  if (f.role === 'value' && f.returns?.runtime) return emitHook(f)
   throw new Error(`emit-python: no shape for the function ${f.name} (${f.role})`)
 }
 
 /**
- * Every name a finding may quote, in Python's spelling: what a plan spells, and each parameter and option. A parameter
- * that holds options is written in Python as each of them, so it has no name there.
+ * Every name a finding may quote, in Python's spelling: what a plan spells, what is re-exported from the kernel, and each
+ * parameter and option. A parameter that holds options is written in Python as each of them, so it has no name there.
  */
 function spelling(api) {
   const called = [...api.classes.flatMap((c) => c.methods), ...api.functions]
   const given = called.flatMap((c) => c.params).flatMap((p) => p.type.options ?? [p])
-  const names = new Map([...spellings(api), ...given.map((p) => [p.name, snake(p.name)])])
+  const names = new Map([
+    ...spellings(api),
+    ...[...given, ...(api.reExports ?? [])].map(({ name }) => [name, snake(name)]),
+  ])
   return [...names].sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
@@ -270,6 +279,7 @@ export function emit(api, from) {
   const exported = [
     ...api.functions.map((f) => snake(f.name)),
     ...ordered.map((c) => c.name),
+    ...(api.reExports ?? []).map((r) => snake(r.name)),
     'Made',
     'Pattern',
     'Project',
@@ -284,7 +294,10 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
 from eess_py._runtime import ${['Chain', 'Made', 'Pattern', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -294,20 +307,6 @@ ${[...exported]
   .map((n) => `    ${JSON.stringify(n)},`)
   .join('\n')}
 ]
-
-
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
 
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}
