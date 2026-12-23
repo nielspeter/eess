@@ -88,6 +88,10 @@ class Markdown(Dialect):
     def __init__(self) -> None:
         self._engine: eess_binding.Engine | None = None
 
+    def __reduce__(self) -> str:
+        """Each process has its own, which is this one's name: so what a rule cannot be sent for is its corpus, which says so."""
+        return "HOOK"
+
     @property
     def engine(self) -> eess_binding.Engine:
         """The engine handle its rules are asked of, the corpora that nothing holds any more given back first."""

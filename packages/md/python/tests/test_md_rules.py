@@ -135,10 +135,10 @@ def test_the_options_that_no_recorded_plan_has() -> None:
     assert value(reading) == made("predicateHaveField", {
         "label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "split": hand(1), "region": "header", "oneOf": regex("x")})
     assert value(vocabulary(c, terms=["a"], normalize=lower)) == made("vocabulary", C, {"terms": ["a"], "normalize": hand(0)})
-    assert value(corpus(roots=["README.md"], cwd=str(REPO), expect_empty_frozen=["b"])) == made(
-        "corpus", {"roots": ["README.md"], "cwd": str(REPO), "expectEmptyFrozen": ["b"]})
-    assert value(corpus_from_text({"my_doc.md": "# A"}, root="/r", expect_empty_roots=["a"], expect_empty_frozen=["b"])) == made(
-        "corpusFromText", {"my_doc.md": "# A"}, {"root": "/r", "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"]})
+    assert value(corpus(roots=["README.md"], frozen=["b"], cwd=str(REPO), expect_empty_frozen=["b"])) == made(
+        "corpus", {"roots": ["README.md"], "frozen": ["b"], "cwd": str(REPO), "expectEmptyFrozen": ["b"]})
+    assert value(corpus_from_text({"my_doc.md": "# A"}, root="/r", roots=["*.md", "a"], frozen=["b"], expect_empty_roots=["a"], expect_empty_frozen=["b"])) == made(
+        "corpusFromText", {"my_doc.md": "# A"}, {"roots": ["*.md", "a"], "frozen": ["b"], "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"], "root": "/r"})
 
 
 def preset(call: Callable[..., Any], monkeypatch: pytest.MonkeyPatch, **options: object) -> dict[str, Any]:

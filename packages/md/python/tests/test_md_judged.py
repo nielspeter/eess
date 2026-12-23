@@ -93,11 +93,18 @@ def test_a_rule_about_nothing_fails(docs_folder: pathlib.Path) -> None:
 
 
 def test_an_exclusion_is_the_judges_and_the_reports(docs_folder: pathlib.Path) -> None:
+    write(docs_folder, {"docs/b.md": "# B\n\n[d](d.md)\n"})
     rule = links(corpus(roots=["docs/**"])).should().resolve().rule(id="docs/links")
-    rule.excluding(pattern(r"C\.MD", "i")).check()
-    rule.excluding("docs/a.md:4").check()
-    with pytest.warns(ArchWarning, match="gone.md"), pytest.raises(ArchRuleError):
+    for one in (pattern(r"C\.MD", "i"), "docs/a.md → c.md"):
+        (left,) = rule.excluding(one).violations()
+        assert (left.file, left.line) == (str(docs_folder / "docs/b.md"), 3)
+    for judge in (rule.excluding(pattern(".")).check, rule.excluding(pattern("c.md"), pattern("d.md")).check):
+        with pytest.raises(ArchRuleError, match="suppressed every one of them"):
+            judge()
+    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone\.md' in rule 'docs/links'.*\[2 of 2\]"):
         rule.excluding("gone.md").check()
+    with pytest.warns(ArchWarning, match="Unused exclusion 'gone.md'"):
+        assert len(rule.excluding("gone.md").violations()) == 2
 
 
 def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: pathlib.Path) -> None:
@@ -112,10 +119,10 @@ def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -
     c = corpus(roots=["docs/**"])
     with pytest.raises(ArchRuleError) as failed:
         links(c).that().are_internal().should().resolve().check()
-    assert failed.value.violations[0].rule == "that are internal should resolve"
+    assert failed.value.violations[0].rule == "that are internal should resolve to an existing file"
     with pytest.raises(Refused) as refused:
         links(c).that().are_internal().should().resolve().excluding(silent("x")).check()
-    assert refused.value.subject == failed.value.violations[0].rule
+    assert refused.value.subject == "(no id)", "the engine gives no sentence of a chain it does not take"
 
 
 def test_a_preset_passes_nothing_until_it_is_judged(docs_folder: pathlib.Path) -> None:
