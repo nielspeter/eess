@@ -299,4 +299,22 @@ export const WORDS = new Map([
   ],
   ['SelfMentionKeys.mention', 'The key a mention names, or `None`.'],
   ['SelfMentionKeys.document', 'The key a document is, or `None` where it is no record.'],
+  // ─── eess-gherkin's ─────────────────────────────────────────────────────────────────────────────────────
+  [
+    'features',
+    'The `.feature` files under `roots`. They are read here, so that a folder that is not there fails on this line, and again when a rule of them is judged. A line that starts a feature, a scenario or its tags is read, and no step or table.',
+  ],
+  [
+    'FeaturesOptions.cwd',
+    'The folder the globs are read from: the one the process runs in, where it is left out.',
+  ],
+  ['scenarios', 'The scenarios of the set, scenario outlines and examples among them.'],
+  [
+    'ScenarioRuleBuilder.haveTag',
+    "Filter to scenarios with the tag, written without its `@`. Only a scenario's own tags count, not its feature's.",
+  ],
+  [
+    'ScenarioRuleBuilder.haveUniqueTitles',
+    'Each title stands once in its feature file, so that what cites it names one scenario.',
+  ],
 ])

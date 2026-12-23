@@ -35,6 +35,11 @@ export const PYTHON_MANIFESTS = [
     on: { eess: '@nielspeter/eess' },
   },
   {
+    file: 'packages/gherkin/python/pyproject.toml',
+    version: '@nielspeter/eess-gherkin',
+    on: { eess: '@nielspeter/eess' },
+  },
+  {
     file: 'packages/py/pyproject.toml',
     version: 'eess-py',
     on: { eess: '@nielspeter/eess' },

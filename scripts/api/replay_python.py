@@ -14,6 +14,7 @@ from typing import Any
 
 import eess
 import eess.internal
+import eess_gherkin
 import eess_md
 import eess_md.rules.adr
 import eess_md.rules.ledger
@@ -65,7 +66,7 @@ def called(made: eess.internal.Made) -> eess.Receipt:
 def planned(text: str) -> object:
     """The chain a rule makes, or what refused it."""
     try:
-        made = eval(text, {"eess": eess, "eess_md": eess_md, "hand": Hand, "held": Held})
+        made = eval(text, {"eess": eess, "eess_gherkin": eess_gherkin, "eess_md": eess_md, "hand": Hand, "held": Held})
     except PresetCalled as preset:
         made = preset.made
     except eess.ArchConfigError as refused:

@@ -122,31 +122,31 @@ __all__ = [
 
 
 class MdDocument:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdLink:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdMention:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdPointer:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdRow:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdSectionElement:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class MdTerm:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class ParsedCodeBlock:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class ReadBox:
-    """What a function of your own is given of the corpus."""
+    """What a function of your own is given: an element the rule judges."""
 
 class FieldRegion(TypedDict):
     """A dict whose keys are eess's."""

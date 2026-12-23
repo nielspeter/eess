@@ -29,7 +29,7 @@ import { WORDS as OWN_WORDS } from './python-words.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export { wordOf }
 /** The dialects whose descriptions are TypeScript's, with a builder in Python. */
-const LAID = ['eess-md']
+const LAID = ['eess-md', 'eess-gherkin']
 const BUILDER = '_builder.py'
 /** The files of a dialect laid out for Python: its builder's, one for each entry point, and its spelling's. */
 const laid = (dialect, folder, entryPoints) => [
@@ -51,6 +51,7 @@ export const TARGETS = [
     'rules/adr.py': './rules/adr',
     'rules/ledger.py': './rules/ledger',
   }),
+  ...laid('eess-gherkin', 'packages/gherkin/python/src/eess_gherkin', { [BUILDER]: '.' }),
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
   [
     'eess-py',

@@ -33,6 +33,7 @@
      "name": "haveTag",
      "doc": "Filter to scenarios carrying the tag (without `@`).",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "tag",
@@ -51,6 +52,7 @@
      "name": "resideInFeatureFile",
      "doc": "Filter to scenarios whose feature file path matches the glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -69,6 +71,7 @@
      "name": "haveUniqueTitles",
      "doc": "Assert titles are unique within each feature file (citation-resolvable).",
      "role": "step",
+     "kind": "condition",
      "params": [],
      "returns": {
       "ts": "this",

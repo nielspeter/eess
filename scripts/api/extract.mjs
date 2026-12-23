@@ -103,13 +103,17 @@ export const SETUP = new Set([
 /** What a step is, by the builder's method its body calls to add it (each `RuleBuilder`'s own). */
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
-/**
- * The kinds eess-md's engine gives its steps, by `<dialect> <class>.<step>`, where the TypeScript body only
- * copies the builder: `native/crates/eess-md-native/tests/step_kinds.rs` writes them from the engine's reading.
- */
+/** The dialects whose engine says what kind each step is, for the TypeScript body only copies the builder. */
+const KINDS_OF = ['eess-md', 'eess-gherkin']
+/** The kinds an engine gives its steps, which its own `tests/step_kinds.rs` writes from what it reads. */
+const kindsOf = (dialect) => `native/crates/${dialect}-native/steps.json`
+/** Those kinds, by `<dialect> <class>.<step>`. */
 const ENGINES = new Map(
-  JSON.parse(readFileSync(join(ROOT, 'native/crates/eess-md-native/steps.json'), 'utf8')).steps.map(
-    (s) => [`eess-md ${s.class}.${s.name}`, s.kind],
+  KINDS_OF.flatMap((dialect) =>
+    JSON.parse(readFileSync(join(ROOT, kindsOf(dialect)), 'utf8')).steps.map((s) => [
+      `${dialect} ${s.class}.${s.name}`,
+      s.kind,
+    ]),
   ),
 )
 
@@ -963,7 +967,7 @@ export function extractAll(overlay) {
   for (const key of ENGINES.keys())
     if (!descriptions.some((d) => hasStep(d, key)))
       refusals.push(
-        `native/crates/eess-md-native/steps.json: ${key} is no step now: take it out of tests/step_kinds.rs, which writes the file`,
+        `${kindsOf(key.split(' ')[0])}: ${key} is no step now: take it out of tests/step_kinds.rs, which writes the file`,
       )
   return { descriptions, refusals }
 }

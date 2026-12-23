@@ -344,7 +344,7 @@ export class Laid {
     ].join('\n')
     const kinds = [
       ...elements.map(
-        (e) => `class ${e}:\n    """What a function of your own is given of the corpus."""`,
+        (e) => `class ${e}:\n    """What a function of your own is given: an element the rule judges."""`,
       ),
       ...dicts.map((d) => this.#dict(d)),
     ].join('\n\n')
