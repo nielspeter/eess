@@ -124,9 +124,14 @@ roots. Of its 13 s, 37% reads the project and 15% parses a text again for one na
       60 empty test folders as roots, and counts the folders asked: the same number. A count, never a time.
 - [x] `a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other` (`resolve/orders.rs`): a module, a package, a namespace
       package, a root that is a file and a name that only begins alike, under six orders.
-- [x] SABOTAGE_LINE
+- [x] `the_root_a_file_is_of_is_the_longest_root_and_no_entry_of_the_path` (`resolve/orders.rs`), written for a row that nothing
+      saw: a path entry between a file and its root.
+- [x] The rows `many roots:` of `tests/sabotage.py`, six of six red: each scan back, the shortest root, a path entry for a root,
+      a root that is a file left out, a name looked for by a file's whole name. The rows that quoted the code before quote the
+      new, and are red.
 - [x] The same answer, by its hash, before and after, on dify, saleor, freqtrade and each synthetic project.
-- [x] GATES_LINE
+- [x] The crate's recorded cases, laws and runs green, none of them changed; and `random_rules.py` over 80 projects and a new
+      seed (93420261), 0 differ.
 
 Deferred: [bug 0942](../0942-eess-py-works-out-again-what-an-import-reaches-for-each-order-of-the-roots.md) and
 [bug 0943](../0943-the-facts-eess-py-holds-take-some-thirty-times-the-source.md), both measured here.
