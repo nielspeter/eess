@@ -1270,7 +1270,8 @@ written otherwise than a glob is read), the filters (`haveDecorator` by the name
 imports give a decorator once its calls are taken off, `builtins.x` and `x` one name, a name the
 module binds as written or after the module's own; a name a `*` import may bind, one imported from two
 places and a decorator that is no name are not known, and the rule is undecided where that decides
-it), the conditions and what each finding says (`functions()`: a function partly hinted fails
+it; `call`, over `calls()`, keeps the calls that `notCall` of the same names would find, leaves undecided each of which `notCall` would have a cause, and drops a
+call that no dotted name makes), the conditions and what each finding says (`functions()`: a function partly hinted fails
 both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
 which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn` and
 `refuseAny`, an annotation that is `Any` and nothing else being no hint;
@@ -1341,7 +1342,7 @@ one of them has a cause. What is counted is how many sets of what is left of the
 apart two ways doubles them at each step) the rule has one cause, never a pass (ADR-016). The words of a cause are read from where the name's ways part, and the first by its words is said. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
 
-A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
+A name that `notCall`, `notRead`, `call` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
 name's first part past its module, as its source says or, for one of the standard library's, the interpreter (`named_stdlib_modules` of the
 environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too with those of every module under it, and a cause where the
 host sends nothing of it). `.expectMissing(name)` declares it, and expires; and a name it declares is none of what a package that is not there gives. Where no source

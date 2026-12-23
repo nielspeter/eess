@@ -93,11 +93,14 @@ pub(crate) fn cause((file, line): (String, u32), element: String, said: &str) ->
 /// 0780), each about the file and none to suppress: `{"error": <words>}`, the file did not load or did not
 /// give its rules; `{"config": {"subject", "message"}}`, a rule or the file's `RULES` refused by name;
 /// `{"fault": {"subject", "message"}}`, the engine faulted on one rule, which is eess's to fix and leaves
-/// the file's other rules judged. `total`: how many rule files the run names. `Err`: a throw that is none.
+/// the file's other rules judged; `{"rule": {"violations"}}`, what a preset or a rule's `.check()` found as the
+/// file was loaded, each finding as it is (read by `held`, as eess-ts's command reads a rule error's) and one
+/// more, that the file stopped there. `total`: how many rule files the run names. `Err`: a throw that is none.
 pub fn rule_file_findings(
     file: &str,
     thrown: &serde_json::Value,
     total: f64,
+    held: impl FnOnce(&serde_json::Value) -> Result<Vec<eess_kernel::Violation>, String>,
 ) -> Result<Vec<eess_kernel::Violation>, String> {
     let others = if total > 1.0 {
         " The other rule files in this run were still checked."
@@ -130,6 +133,17 @@ pub fn rule_file_findings(
             format!("{message}.")
         }
     };
+    if let Some(rule) = thrown.get("rule") {
+        let mut found = eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file);
+        found.push(finding(
+            name,
+            format!(
+                "This rule file stopped at what is found above: nothing after that call ran, and no rule in its RULES was judged, so what they find is not in this report.{others}"
+            ),
+            "Clear what is found above, then run again to see the rest of this file. To have its rules judged whatever else is found: hold each in `RULES = [rule1, rule2]` and leave out its `.check()`, for `eess check` judges what RULES holds. A preset is judged where it is called, so call it in a test of its own, or in another rule file.",
+        ));
+        return Ok(found);
+    }
     if let Some(error) = thrown.get("error") {
         let detail = text(error, "error")?;
         return Ok(vec![finding(
@@ -216,7 +230,18 @@ mod tests {
     #[test]
     fn what_a_rule_file_threw_is_a_finding_of_the_file() {
         let one = |thrown: serde_json::Value, total: f64| {
-            rule_file_findings("tools/eess/arch_rules.py", &thrown, total)
+            rule_file_findings("tools/eess/arch_rules.py", &thrown, total, |list| {
+                Ok(list
+                    .as_array()
+                    .ok_or("no list")?
+                    .iter()
+                    .map(|file| eess_kernel::Violation {
+                        file: file.as_str().unwrap_or_default().to_owned(),
+                        line: 5,
+                        ..eess_kernel::Violation::default()
+                    })
+                    .collect())
+            })
         };
         let error = one(serde_json::json!({ "error": "RULES holds no rule" }), 1.0).unwrap();
         assert_eq!(error.len(), 1);
@@ -271,7 +296,42 @@ mod tests {
                 .unwrap()
                 .starts_with("This is a fault of eess's engine")
         );
-        // What is not text, and a throw that is none of the three, are no finding.
+        // What a preset or a `.check()` found as the file was loaded: each finding at its own place, one of no place
+        // at the rule file, and that the file stopped there.
+        let found = one(
+            serde_json::json!({ "rule": { "message": "m", "violations": ["adr/001.md", ""] } }),
+            2.0,
+        )
+        .unwrap();
+        let places: Vec<(&str, u32)> = found.iter().map(|v| (v.file.as_str(), v.line)).collect();
+        assert_eq!(
+            places,
+            [
+                ("adr/001.md", 5),
+                ("tools/eess/arch_rules.py", 1),
+                ("tools/eess/arch_rules.py", 1)
+            ]
+        );
+        let stopped = &found[2];
+        assert_eq!(stopped.rule, "eess: rule file");
+        assert_eq!(stopped.element, "arch_rules.py");
+        assert!(stopped.bypass_filters);
+        assert!(
+            stopped
+                .message
+                .starts_with("This rule file stopped at what is found above:"),
+            "{}",
+            stopped.message
+        );
+        assert!(
+            stopped
+                .message
+                .ends_with(" The other rule files in this run were still checked."),
+            "{}",
+            stopped.message
+        );
+        assert!(one(serde_json::json!({ "rule": { "message": "m" } }), 1.0).is_err());
+        // What is not text, and a throw that is none of the four, are no finding.
         assert!(one(serde_json::json!({ "error": 3 }), 1.0).is_err());
         assert!(
             one(
@@ -290,7 +350,10 @@ mod tests {
         assert!(one(serde_json::json!({ "other": "x" }), 1.0).is_err());
         // A file named by a folder's path ending in `/` is named by its last part.
         let folder =
-            rule_file_findings("tools/", &serde_json::json!({ "error": "e" }), 1.0).unwrap();
+            rule_file_findings("tools/", &serde_json::json!({ "error": "e" }), 1.0, |_| {
+                Err("nothing to read".to_owned())
+            })
+            .unwrap();
         assert_eq!(folder[0].element, "tools");
     }
 }

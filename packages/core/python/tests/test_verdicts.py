@@ -12,7 +12,7 @@ import eess_binding
 import pytest
 
 from eess import EngineFault
-from eess.internal import Dialect, Terminals
+from eess.internal import Dialect, Terminals, Writing
 
 #: A verdict of the kernel's terminal: it returned, with what it examined.
 RETURNED = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
@@ -43,11 +43,11 @@ class Markdown(Dialect):
     def engine(self) -> eess_binding.Engine:
         return self._engine
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         return self._of(op="judge", kind="rule", unfiltered=True, plan=dict(plan))
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return self._of(op="judge", kind="describe", plan={**plan, "as": "rule"})
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        return None
 
 
 @pytest.mark.parametrize("terminal", TERMINALS)
@@ -59,7 +59,9 @@ def test_an_engine_that_answers_no_terminal_is_no_pass(terminal: Callable[[Termi
 
 
 class Answers(Dialect):
-    """A dialect whose engine answers `said`, whatever it is asked."""
+    """A dialect whose engine ends its rules itself, and answers `said`, whatever it is asked."""
+
+    ends = True
 
     def __init__(self, said: Mapping[str, Any]) -> None:
         self._said = said
@@ -71,11 +73,11 @@ class Answers(Dialect):
     def judge(self, _request: str) -> str:
         return json.dumps({"stdout": json.dumps(self._said), "stderr": "", "exitCode": 0})
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return {"plan": dict(plan)}
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
+        return {"op": "rule", "plan": dict(plan)}
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return {"plan": dict(plan)}
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        return None
 
 
 def judged(said: Mapping[str, Any]) -> Terminals:
@@ -119,3 +121,16 @@ def test_what_violations_threw_is_raised() -> None:
     threw: dict[str, Any] = {"violations": [], "reason": "a configuration finding", "evidence": None}
     with pytest.raises(AssertionError, match="a configuration finding"):
         judged({**RETURNED, "result": None, "threw": threw}).violations()
+
+
+def test_a_function_given_to_a_step_is_refused_in_the_dialects_words() -> None:
+    # The kernel says that no plan writes one. What to write instead is a dialect's to say (eess-py: a dotted name).
+    with pytest.raises(TypeError, match="^function is no value a plan writes$"):
+        judged(RETURNED)._step("matching", without)
+
+    class Named(Answers):
+        def of_a_function(self, function: Callable[..., object]) -> str:
+            return f": write the name of `{function.__name__}`"
+
+    with pytest.raises(TypeError, match="^function is no value a plan writes: write the name of `without`$"):
+        Terminals(Named(RETURNED), ())._step("matching", [without])

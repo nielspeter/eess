@@ -12,10 +12,11 @@
 //! now that it is `Send + Sync` (finding 4154); `documents` too, since its caller names a pool of
 //! its own or judges in it.
 use eess_kernel::Invocation;
+use eess_md_native::cmd::named::Unheld;
 use eess_md_native::cmd::serve::Link;
 use serde_json::{Map, Value};
 
-use crate::{PARSED_TEXT_AT_MOST, Refused, Said, needed};
+use crate::{Declined, PARSED_TEXT_AT_MOST, Refused, Said, needed};
 
 #[derive(Default)]
 pub struct State {
@@ -60,6 +61,18 @@ pub fn answer(
         None => state.link.insert(Link::new(run)),
     };
     let request = Value::Object(request);
+    // A corpus the request names and this process does not hold is refused by its own name: no rule
+    // is judged on another corpus than its own (plan 0686, task 82).
+    if op == "judge"
+        && let Some(why) = link.unheld(&request)
+    {
+        let name = match &why {
+            Unheld::OfAnotherProcess(_) => Declined::CorpusOfAnotherProcess,
+            Unheld::Released(_) => Declined::CorpusReleased,
+            Unheld::Unread(_) => Declined::OperationNotRead,
+        };
+        return Some(Err(Refused(name, why.words().to_string())));
+    }
     // A request with a host is judged as any other; its calls to the host are answered on the
     // calling thread (`Engine::judge_with`).
     let answer = match host {
