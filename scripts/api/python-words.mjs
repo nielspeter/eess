@@ -22,6 +22,9 @@ export const inPython = (text, names) =>
 const TYPESCRIPT =
   /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|\bprocess\.|\\\/|```|`\w+: (?:'|\[|true|false)/
 
+/** What only TypeScript writes in code: in a sentence each is English. */
+const IN_CODE = /[!=]==|\|\||&&|\bnew [A-Z]|\b(?:string|number|boolean|unknown)\b/
+
 /** A record of this repository's, which an author does not have. */
 const RECORD = String.raw`\b(?:ADR-|(?:[Bb]ug|[Ff]inding|[Pp]lan|[Pp]roposal|[Ss]pike)\s)\d+`
 
@@ -81,7 +84,10 @@ export function pythonDoc(at, doc, { names, known, used, faults }) {
     return undefined
   }
   const said = own ?? spelt(doc, names)
-  const left = TYPESCRIPT.exec(said) ?? new RegExp(RECORD).exec(said)
+  const left =
+    TYPESCRIPT.exec(said) ??
+    new RegExp(RECORD).exec(said) ??
+    [...said.matchAll(/`[^`]*`/g)].find(([code]) => IN_CODE.test(code))
   if (left) faults.push(`${at} says ${JSON.stringify(left[0])}: ${said}`)
   for (const name of unknownIn(said, known, used))
     faults.push(`${at} names \`${name}\`, which Python does not have: ${said}`)

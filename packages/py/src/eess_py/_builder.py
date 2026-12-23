@@ -10,6 +10,7 @@ from typing import Any, Literal, Self, overload
 
 from eess import Rule as _KernelRule
 from eess import pattern as pattern
+from eess import silent as silent
 
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
 from eess_py._runtime import given as _given
@@ -60,6 +61,7 @@ __all__ = [
     "pattern",
     "project",
     "references",
+    "silent",
     "stdlib",
     "third_party",
     "variables",

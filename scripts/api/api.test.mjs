@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { snake } from './emit-python.mjs'
+import { generated, snake } from './emit-python.mjs'
 import { SHARED_KINDS } from './extract.mjs'
 import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
 import { WRITTEN_BY_HAND } from './vocabulary.mjs'
@@ -20,6 +20,53 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('exceptHandlers'), 'except_handlers')
   assert.equal(snake('and'), 'and_')
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
+})
+
+/** What the emitter says of a description with `change` made in it; nothing where it writes the builders. */
+function refusal(dialect, change) {
+  const file = `native/api/${dialect}.json`
+  const api = json(file)
+  change(api)
+  const read = (at) => (at === file ? JSON.stringify(api) : readFileSync(join(ROOT, at), 'utf8'))
+  try {
+    generated(read)
+  } catch (error) {
+    return error.message
+  }
+  return undefined
+}
+
+test('what has no place in Python, and what is said of nothing, stops the emitter', () => {
+  const docs = ({ classes }) => classes.find((c) => c.name === 'DocsRuleBuilder')
+  const step = (api, name) => docs(api).methods.find((m) => m.name === name)
+  assert.equal(
+    refusal('eess-md', () => {}),
+    undefined,
+  )
+  assert.match(
+    refusal('eess-md', (md) => delete step(md, 'haveTitle').kind),
+    /DocsRuleBuilder\.haveTitle has no kind, so no place in Python/,
+  )
+  assert.match(
+    refusal('eess-md', (md) => {
+      const parser = md.options.find((o) => o.name === 'CodeBlockParser')
+      const { params } = parser.fields.find((f) => f.name === 'parse').type.function
+      params.at(-1).type.options.find((o) => o.name === 'signal').name = 'plantedSignal'
+    }),
+    /has plantedSignal, of a type of JavaScript's, and NO_PARAMETER does not name it/,
+  )
+  assert.match(
+    refusal('eess-md', (md) => {
+      docs(md).methods = docs(md).methods.filter((m) => m.name !== 'agreeWithFolder')
+    }),
+    /has words for what no builder shows: .*AgreeWithFolderOptions\.groups/,
+  )
+  assert.match(
+    refusal('kernel', (kernel) => {
+      kernel.functions = kernel.functions.filter((f) => f.name !== 'globNode')
+    }),
+    /python-layout\.mjs leaves out what no description has: globNode/,
+  )
 })
 
 test('the steps every builder shares are the ones the kernel reads', () => {

@@ -169,7 +169,7 @@ class Takes:
                 return self._shape.read(where, value)
             if self._mapped is not None:
                 return {_text_key(where, key): _held(f"{where}[{key!r}]", each, self._mapped) for key, each in value.items()}
-        if isinstance(value, (list, tuple)) and self._listed is not None:
+        if isinstance(value, Sequence) and not isinstance(value, (str, bytes)) and self._listed is not None:
             return [_held(f"{where}[{at}]", each, self._listed) for at, each in enumerate(value)]
         if callable(value) and self._called and not isinstance(value, InPlan):
             return Function(value)

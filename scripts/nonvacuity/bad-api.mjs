@@ -120,6 +120,9 @@ const DOCS_REFUSED = [
   ['A document has a title. Plan 0503 decided it.', 'says "Plan 0503"'],
   ['A document has a title. ADR-021 decided it.', 'says "ADR-021"'],
   ["With `label: 'Status'` a document has a title.", `says "\`label: '"`],
+  ['A document has a title, of `new Map(titles)`.', 'says "`new Map(titles)`"'],
+  ['A document has a title, a `string | number`.', 'says "`string | number`"'],
+  ['A document has a title where `x === y || !z`.', 'says "`x === y || !z`"'],
   ['A document has a title.\n\nSee `ctx.get(role)`.', 'names `ctx`, which Python does not have'],
   ['A document has a title, as `plantedRoots` finds it.', 'says "plantedRoots"'],
   ['A document has a title, as `presentExternalRoots()` finds it.', 'names `present_external_roots`, which'],
@@ -132,7 +135,7 @@ function described(docs) {
   const { methods } = api.classes.find((c) => c.name === 'DocsRuleBuilder')
   const at = methods.findIndex((m) => m.name === 'haveTitle')
   const [like] = methods.slice(at)
-  methods.splice(at, 0, ...docs.map((doc, i) => ({ ...like, name: `planted${'ABCDEFGHIJ'[i]}`, doc })))
+  methods.splice(at, 0, ...docs.map((doc, i) => ({ ...like, name: `planted${'ABCDEFGHIJKL'[i]}`, doc })))
   return new Map([[path, JSON.stringify(api)]])
 }
 
@@ -209,7 +212,7 @@ const SCENARIOS = {
   }),
   'api/doc-no-python-author-reads': () => ({
     overlay: described(DOCS_REFUSED.map(([doc]) => doc)),
-    gives: DOCS_REFUSED.map(([, says], i) => ['api/builder-differs', `DocsRuleBuilder.planted${'ABCDEFGHIJ'[i]} ${says}`]),
+    gives: DOCS_REFUSED.map(([, says], i) => ['api/builder-differs', `DocsRuleBuilder.planted${'ABCDEFGHIJKL'[i]} ${says}`]),
   }),
   'api/generated-method-edited': () => ({
     overlay: edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),

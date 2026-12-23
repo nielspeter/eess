@@ -158,6 +158,7 @@ const PLANTED = [
  */
 export function holds(language, recorded) {
   const planted = new Map(PLANTED.map(([what]) => [what, 0]))
+  const every = []
   for (const dialect of language.dialects)
     test(`each plan recorded of ${dialect} is the one its rule makes in ${language.name}`, async () => {
       const replay = await replayOf(language, dialect, undefined, by)
@@ -177,6 +178,7 @@ export function holds(language, recorded) {
       // These are not held to the recorded words, so a rule more among them is read before the number is raised.
       const own = replay.answers.filter((a) => a.made?.typed).map((a) => `${a.id}: ${a.made.threw}`)
       assert.equal(own.length, typed, own.join('\n'))
+      every.push(...replay.answers)
       // A fault of a builder's in one of these is not seen: a recorded case for it, or its name here.
       assert.deepEqual(unproved(dialect, replay.answers, by), NOT_REPLAYED[language.name][dialect])
 
@@ -191,6 +193,9 @@ export function holds(language, recorded) {
         }
       assert.deepEqual(unseen, [])
     })
+  // The kernel records no plans of its own: its calls stand in the dialects', so all of theirs are asked.
+  test(`what no plan has of the kernel's is listed for ${language.name}`, () =>
+    assert.deepEqual(unproved('kernel', every, by), NOT_REPLAYED[language.name].kernel))
   test(`each fault was planted in ${language.name}`, () => {
     assert.deepEqual(
       [...planted].filter(([, n]) => n === 0),

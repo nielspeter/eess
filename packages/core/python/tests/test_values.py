@@ -4,7 +4,9 @@ dialect here is a stand-in: a hook that records what it is asked and refuses a s
 
 from __future__ import annotations
 
+import inspect
 import json
+import pathlib
 import re
 import traceback
 from collections.abc import Callable, Mapping
@@ -95,6 +97,9 @@ def test_options_are_the_plans_names_and_one_left_out_is_absent() -> None:
     assert OPTIONS.given(depth=None, on=None) == ()
     assert OPTIONS.some("step", on=False) == {"on": False}
     assert there(TEXT, "name", None) == () and there(TEXT, "name", "") == ("",)
+    # A list keeps its order and what it holds twice, and is any sequence but a text.
+    assert OPTIONS.given(names=["b", "a", "b"]) == ({"names": ["b", "a", "b"]},)
+    assert Takes(listed=NUMBER)("tiers", range(1, 4)) == [1, 2, 3]
     # A dict that is the author's own keeps its keys, whatever they are.
     assert OPTIONS.given(marks={"one_of": "open"}) == ({"marks": {"one_of": "open"}},)
 
@@ -196,6 +201,46 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
     assert args_of(things().given(define_condition("holds", lambda found, context: []))) == [{"host": 0, "as": "condition", "description": "holds"}]
     assert args_of(things().excluding("a", pattern("b", "i"), silent("c"))) == [
         "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]
+
+
+# What no plan that a dialect replays has of the kernel's (`scripts/api/not-replayed.json`): each, by the name it has there, as a rule is
+# given it, and the step or the value its plan has.
+NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
+    "TerminalBuilder.because": (lambda rule: rule.because("why"), {"name": "because", "args": ["why"]}),
+    "TerminalBuilder.expectNonEmpty": (lambda rule: rule.expect_non_empty(), {"name": "expectNonEmpty", "args": []}),
+    "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
+    "TerminalBuilder.rule because": (lambda rule: rule.rule(because="why"), {"name": "rule", "args": [{"because": "why"}]}),
+    "TerminalBuilder.rule suggestion": (lambda rule: rule.rule(suggestion="so"), {"name": "rule", "args": [{"suggestion": "so"}]}),
+    "TerminalBuilder.rule docs": (lambda rule: rule.rule(docs="there"), {"name": "rule", "args": [{"docs": "there"}]}),
+    "TerminalBuilder.rule imperative": (lambda rule: rule.rule(imperative="Do so."), {"name": "rule", "args": [{"imperative": "Do so."}]}),
+    "silent": (lambda rule: rule.excluding(silent("c")), {"name": "excluding", "args": [
+        {"chain": [{"name": "silent", "from": "@nielspeter/eess", "args": ["c"]}]}]}),
+    "definePredicate": (lambda rule: rule.given(define_predicate("has", bool)), {"name": "given", "args": [
+        {"host": 0, "as": "predicate", "description": "has"}]}),
+    "defineCondition": (lambda rule: rule.given(define_condition("holds", lambda found, context: [])), {"name": "given", "args": [
+        {"host": 0, "as": "condition", "description": "holds"}]}),
+}
+
+
+@pytest.mark.parametrize("name", NOT_REPLAYED)
+def test_what_no_replayed_plan_has_of_the_kernels_is_written_as_typescripts(name: str) -> None:
+    write, step = NOT_REPLAYED[name]
+    assert write(things()).plan()["chain"][-1] == step
+
+
+def test_each_that_no_plan_has_and_python_offers_is_written_here() -> None:
+    listed = json.loads((pathlib.Path(__file__).resolve().parents[4] / "scripts/api/not-replayed.json").read_text(encoding="utf-8"))["python"]["kernel"]
+
+    def snake(name: str) -> str:
+        return re.sub(r"(?=[A-Z])", "_", name).lower()
+
+    def offered(name: str) -> bool:
+        call, _, option = name.partition(" ")
+        owner, _, method = call.rpartition(".")
+        made = getattr(eess.Rule if owner == "TerminalBuilder" else eess, snake(method), None) if owner in ("", "TerminalBuilder") else None
+        return made is not None and (not option or snake(option) in inspect.signature(made).parameters)
+
+    assert {name for name in [*listed["calls"], *listed["options"]] if offered(name)} == set(NOT_REPLAYED)
 
 
 def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:

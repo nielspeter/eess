@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Laid, wordOf } from './emit-python-laid.mjs'
-import { layOut } from './python-layout.mjs'
+import { layOut, staleIn } from './python-layout.mjs'
 import { NAMED as NAMES_OF_OTHERS, WORDS as OWN_WORDS } from './python-words.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -425,6 +425,11 @@ export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8'
   if (stale.length)
     throw new Error(
       `emit-python: scripts/api/python-words.mjs has words for what no builder shows: ${stale.join(', ')}`,
+    )
+  const nothing = staleIn([...held.values()].map((laid) => laid.leftOut))
+  if (nothing.length)
+    throw new Error(
+      `emit-python: scripts/api/python-layout.mjs leaves out what no description has: ${nothing.join(', ')}`,
     )
   return files
 }

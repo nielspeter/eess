@@ -14,8 +14,8 @@
  *   (`AnchorRule`), is two in Python: the value, and the dict (`AnchorRuleDict`). A predicate or a condition is
  *   written with the kernel's `define_predicate()` and `define_condition()` alone.
  *
- * What of a description Python does not offer is `LEFT_OUT`, each with why. Nothing is left out in silence: what is in
- * neither place stops the emitter.
+ * What of a description Python does not offer is `LEFT_OUT` and `NO_PARAMETER`, each with why. Nothing is left out in
+ * silence: what is in neither place stops the emitter, and so does an entry there that names nothing (`staleIn`).
  */
 
 /** What Python does not offer of a description, by its name or its role, with why. */
@@ -25,13 +25,11 @@ export const LEFT_OUT = new Map([
     'a question about a corpus or a finding, which no rule is written with (plan 0686, task 115)',
   ],
   ['terminal', "the runtime's, written by hand (`eess.internal.Terminals`)"],
-  ['judge', 'eess judges in the engine, which no rule file calls by hand'],
   ['correspondence', "eess-crossvalidate's ground, written with it (plan 0686, task 82, part c)"],
   [
     'RuleBuilder.select',
     "the elements a rule selects, read by code of the author's (plan 0686, task 115)",
   ],
-  ['CorrespondenceBuilder', 'as `correspondence()`, which makes it'],
   [
     'TerminalBuilder.severity',
     'a terminal of a given severity: `check()` and `warn()` are the two',
@@ -53,11 +51,17 @@ export const LEFT_OUT = new Map([
   ['globNode', 'as `globAnyOf()`'],
 ])
 
-/** The parameters Python does not take, each with why. */
+/** The parameters and the keys of an option Python does not take, each with why. */
 const NO_PARAMETER = new Map([
   ['globs', LEFT_OUT.get('globAnyOf')],
   ['declarationSpelling', 'how a TypeScript preset spells its declaration'],
+  ['signal', "`AbortSignal`, JavaScript's own, which a parser is told to stop by"],
 ])
+/** The entries of the two that nothing is left out by, of what `layOut` says of each description. */
+export const staleIn = (leftOut) => {
+  const by = new Set([...leftOut].flatMap((each) => [...each.values()]))
+  return [...LEFT_OUT.keys(), ...NO_PARAMETER.keys()].filter((entry) => !by.has(entry))
+}
 /** The values an author writes by a function of eess's alone, whatever TypeScript's interface lets be written by hand. */
 const BY_FUNCTION = new Set(['Predicate', 'Condition', 'ArchViolation'])
 /** Those no function of Python's makes yet (`RuleBuilder.select`), so that an author writes them by hand alone. */
@@ -78,7 +82,7 @@ const AT_LEAST_ONE = new Set(['and', 'or'])
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-/** A description and the kernel's as Python's builder of it is written: `{ api, leftOut }`. */
+/** A description and the kernel's as Python's builder of it is written: `{ api, leftOut }`, each name left out to its entry. */
 export function layOut(api, kernel) {
   const layout = new Layout(api, kernel)
   return { api: layout.api(), leftOut: layout.leftOut }
@@ -110,11 +114,21 @@ class Layout {
     return { dialect, package: from, classes, functions: laid, dicts, unions }
   }
 
-  /** Whether Python leaves a thing out, by its name or by what it is; noted with the reason. */
+  /** Whether Python leaves a thing out, by its name or by what it is; noted. */
   #left(name, role) {
-    const why = LEFT_OUT.get(name) ?? LEFT_OUT.get(role)
-    if (why) this.leftOut.set(name, why)
-    return Boolean(why)
+    const entry = [name, role].find((one) => LEFT_OUT.has(one))
+    if (entry) this.leftOut.set(name, entry)
+    return entry !== undefined
+  }
+
+  /** Whether Python does not take a parameter or a key of `at`'s; noted. One of a type only JavaScript has is named there. */
+  #notTaken(at, { name, type }) {
+    if (NO_PARAMETER.has(name)) this.leftOut.set(`${at} ${name}`, name)
+    else if (type.untyped)
+      throw new Error(
+        `python-layout: ${at} has ${name}, of a type of JavaScript's, and NO_PARAMETER does not name it`,
+      )
+    return NO_PARAMETER.has(name)
   }
 
   // ─── The classes ──────────────────────────────────────────────────────────────────────────────────────────
@@ -275,7 +289,7 @@ class Layout {
 
   /** A callable's name, doc and parameters: those before the options by their place, and the options each by its name. */
   #callable(name, at, doc, params) {
-    const own = params.filter((p) => !NO_PARAMETER.has(p.name))
+    const own = params.filter((p) => !this.#notTaken(at, p))
     const placed = own.filter((p) => !this.#fields(p.type))
     const options = own.filter((p) => this.#fields(p.type))
     if (options.length > 1 || (options.length && own.at(-1) !== options[0]))
@@ -315,8 +329,7 @@ class Layout {
 
   #taken = (fields, owner) =>
     fields
-      // What is JavaScript's own (`AbortSignal`), no Python author is given or gives.
-      .filter((f) => !NO_PARAMETER.has(f.name) && !f.type.untyped)
+      .filter((f) => !this.#notTaken(owner.of, f))
       .map((f) => ({
         name: f.name,
         at: `${owner.of}.${f.name}`,
