@@ -60,9 +60,8 @@ evaluator alike.
       written by hand for them. One had the old way in its note: "of two reasons, the first by its words".
 - [x] One of those six showed that the words could say too much: a file that its package may have moved away from was said to be the one. It is now said to be that "or another
       file, or none", with the package that sets its own `__path__`.
-- [x] Sabotage: six rows, four of them new. Five are red. The sixth, an older one, survived: it had been moved to a condition that no longer decided anything, for what comes
+- [x] Sabotage: six rows, four of them new, each red. One, an older one, survived at first: it had been moved to a condition that no longer decided anything, for what comes
       after it says the same words. It breaks the collecting of the reasons now, which is the defect of
-      [bug 0790](./0790-the-runs-law-is-red-where-two-runs-read-one-file-as-two-modules.md) itself, and its own run is a condition of the merge. A seventh, older one went with
-      the code it broke.
+      [bug 0790](./0790-the-runs-law-is-red-where-two-runs-read-one-file-as-two-modules.md) itself. A seventh, older one went with the code it broke.
 
 Deferred: none
