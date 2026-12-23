@@ -1834,6 +1834,10 @@
   {
    "name": "pattern",
    "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
   }
  ],
  "options": []

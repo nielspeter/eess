@@ -22,6 +22,10 @@ __all__ = [
     "CodeBlockCanary",
     "CodeBlockParser",
     "CodeBlockParserParseOptions",
+    "CodeBlockVerdict",
+    "CodeBlockVerdictInvalid",
+    "CodeBlockVerdictUnrecognised",
+    "CodeBlockVerdictValid",
     "CodeBlocks",
     "CodeBlocksConditions",
     "CodeBlocksFilters",
@@ -44,6 +48,7 @@ __all__ = [
     "MdPointer",
     "MdRow",
     "MdSectionElement",
+    "MdTaskItem",
     "MdTerm",
     "MentionFix",
     "MentionFixKey",
@@ -56,7 +61,6 @@ __all__ = [
     "PointersConditions",
     "PointersFilters",
     "PointersRule",
-    "ReadBox",
     "Rows",
     "RowsConditions",
     "RowsFilters",
@@ -122,36 +126,47 @@ __all__ = [
 
 
 class MdDocument:
-    """What a function of your own is given of the corpus."""
+    """A document of the corpus, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdLink:
-    """What a function of your own is given of the corpus."""
+    """A link, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdMention:
-    """What a function of your own is given of the corpus."""
+    """A match of a rule's pattern in the text, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdPointer:
-    """What a function of your own is given of the corpus."""
+    """A code pointer, `path.ext:line`, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdRow:
-    """What a function of your own is given of the corpus."""
+    """A row of a table, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdSectionElement:
-    """What a function of your own is given of the corpus."""
+    """A section: a heading and the lines under it, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
+
+class MdTaskItem:
+    """A box, `- [ ]`, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class MdTerm:
-    """What a function of your own is given of the corpus."""
+    """A value under a label, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+
 
 class ParsedCodeBlock:
-    """What a function of your own is given of the corpus."""
+    """A code block, with the verdict of its parser, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
 
-class ReadBox:
-    """What a function of your own is given of the corpus."""
 
 class FieldRegion(TypedDict):
-    """A dict whose keys are eess's."""
+    """The sections a value is read in. A dict whose keys are eess's."""
 
+    #: The name of the section: a text exactly, or a `pattern()`.
     section: str | Pattern
+    #: The level of its heading, where only one counts.
     depth: NotRequired[int]
 
 
@@ -164,7 +179,7 @@ class AnchorRuleDict(TypedDict):
     ids: Callable[[list[str]], list[str]]
     #: Other fragments an anchor also answers to (GitHub's `user-content-` form); none if absent.
     aliases: NotRequired[Callable[[str], list[str]]]
-    #: Whether the renderer keeps attribute `attribute` of HTML element `element` as an anchor.
+    #: Whether the renderer keeps an attribute of an element of HTML as an anchor. It is given the element's name and then the attribute's: `lambda element, attribute: attribute == "id"`.
     keeps_html_anchor: Callable[[str, str], bool]
     #: The pages the host shows for a directory, by file name, tried in order (GitHub's: `README.md`), against the first that exists of which a fragment on a directory link is judged. Absent or empty: such a fragment is not judged.
     directory_pages: NotRequired[list[str] | tuple[str, ...]]
@@ -177,9 +192,9 @@ class LinkResolve(TypedDict):
     try_extensions: NotRequired[list[str] | tuple[str, ...]]
     #: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
     try_index: NotRequired[str]
-    #: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
+    #: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
     root_dir: NotRequired[str]
-    #: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
+    #: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
     resolve_directories: NotRequired[bool]
     #: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given.
     anchor_rule: NotRequired[AnchorRule | AnchorRuleDict]
@@ -188,43 +203,83 @@ class LinkResolve(TypedDict):
 class CodeBlockCanary(TypedDict):
     """A block the parser must reject, with the outcome it must give. A dict whose keys are eess's."""
 
+    #: A text the parser must not take.
     text: str
+    #: The outcome it must give.
     expect: Literal["invalid", "unrecognised"]
 
 
 class CodeBlockParserParseOptions(TypedDict):
-    """A dict whose keys are eess's."""
+    """What a parser is told beside the texts. A dict whose keys are eess's."""
 
+    #: How long it may take, in milliseconds.
     budget_ms: int
+
+
+class CodeBlockVerdictValid(TypedDict):
+    """The text parses. A dict whose keys are eess's."""
+
+    #: That it does.
+    outcome: Literal["valid"]
+
+
+class CodeBlockVerdictInvalid(TypedDict):
+    """The text does not parse. A dict whose keys are eess's."""
+
+    #: That it does not.
+    outcome: Literal["invalid"]
+    #: What is wrong.
+    message: str
+    #: The line of the text it is in, the first being 1; `None` where the parser cannot tell.
+    line: int | None
+    #: What to do about it.
+    remedy: str
+
+
+class CodeBlockVerdictUnrecognised(TypedDict):
+    """The parser does not know what the text is. A dict whose keys are eess's."""
+
+    #: That it does not.
+    outcome: Literal["unrecognised"]
+    #: What it does not know.
+    message: str
+    #: What to do about it.
+    remedy: str
 
 
 class CodeBlockParser(TypedDict):
     """A parser, named. eess-md never loads one itself. A dict whose keys are eess's."""
 
+    #: Its name, as a finding says it.
     name: str
+    #: Its version, said beside the name.
     version: str
     #: At least one. eess-md parses them in the same batch and checks their verdicts.
     canaries: Sequence[CodeBlockCanary]
-    #: A verdict for each text, in their order. The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.
-    parse: Callable[[list[str], CodeBlockParserParseOptions], list[object]]
+    #: A verdict for each text, in their order: `{"outcome": "valid"}`; `{"outcome": "invalid", "message": …, "line": …, "remedy": …}`; or `{"outcome": "unrecognised", "message": …, "remedy": …}` (`CodeBlockVerdict`). The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.
+    parse: Callable[[list[str], CodeBlockParserParseOptions], list[CodeBlockVerdict]]
 
 
 class CodeBlockBudget(TypedDict):
     """The time a parse may take: a start-up allowance plus an allowance per text. A dict whose keys are eess's."""
 
+    #: For its start, in milliseconds. Default: 10,000.
     start_up_ms: NotRequired[int]
+    #: For each text, in milliseconds. Default: 250.
     per_block_ms: NotRequired[int]
 
 
 class VocabularyFromHeadings(TypedDict):
-    """A dict whose keys are eess's."""
+    """The headings that are terms. A dict whose keys are eess's."""
 
+    #: A glob of the documents they are read from.
     files: str
+    #: The level of the headings that count. Without it, every level does.
     depth: NotRequired[int]
 
 
 class AgreeWithFolderField(TypedDict):
-    """A dict whose keys are eess's."""
+    """The value under a label that is held against the folder, read as `fields()` reads it. A dict whose keys are eess's."""
 
     #: The label, compared ignoring ASCII case and runs of whitespace.
     label: str
@@ -232,9 +287,9 @@ class AgreeWithFolderField(TypedDict):
     aliases: NotRequired[list[str] | tuple[str, ...]]
     #: The forms to read. Required: eess-md has no default form.
     forms: list[Literal["bold", "bold-line", "heading", "plain"]] | tuple[Literal["bold", "bold-line", "heading", "plain"], ...]
-    #: Where the value ends and how it is cleaned. Replaces the default, `clean_value`.
+    #: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
     value: NotRequired[Callable[[str], str]]
-    #: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read.
+    #: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read.
     region: NotRequired[Literal["header"] | FieldRegion]
 
 
@@ -248,27 +303,35 @@ class FolderGroup(TypedDict):
 
 
 class ElementInfo(TypedDict):
-    """How to identify an element for a two-sided violation message. A dict whose keys are eess's."""
+    """How a finding names an element. A dict whose keys are eess's."""
 
+    #: Its name.
     name: str
+    #: The file it is in.
     file: NotRequired[str]
+    #: Its line there.
     line: NotRequired[int]
 
 
 class SelectionDict[T](TypedDict):
-    """A labelled set of elements produced by a dialect's `.select()` terminal. Engine-neutral: `T` is opaque; `identify` yields message metadata. A dict whose keys are eess's."""
+    """Elements of your own, with a name for the lot, which a mention can name one of. A dict whose keys are eess's."""
 
+    #: The elements: whatever your functions read.
     elements: Sequence[T]
+    #: What a finding calls them.
     label: str
+    #: How a finding names one of them.
     identify: Callable[[T], ElementInfo]
     #: Whether what the elements were selected from loaded nothing at all.
     source_empty: NotRequired[bool]
 
 
 class MentionFixKey[R](TypedDict):
-    """A dict whose keys are eess's."""
+    """How a mention and a record are told to be the same. A dict whose keys are eess's."""
 
+    #: The key a mention names, or `None`.
     mention: Callable[[MdMention], str | None]
+    #: The key a record is.
     record: Callable[[R], str]
 
 
@@ -283,6 +346,10 @@ class MentionFix[R](TypedDict):
     target: Callable[[R], str]
     #: How this corpus names a record of another project, read in the text around a mention: a mention it matches is not fixed. One that never names another gives a pattern that matches nothing, `pattern(r"(?!)")`.
     foreign: Pattern
+
+
+#: What a parser says of one text: `outcome` says which of the three it is. A parser that cannot tell says so, and never `"valid"`.
+type CodeBlockVerdict = CodeBlockVerdictValid | CodeBlockVerdictInvalid | CodeBlockVerdictUnrecognised
 
 
 _FieldRegion = _Shape({
@@ -310,10 +377,6 @@ _CodeBlockCanary = _Shape({
     "text": ("text", _TEXT),
     "expect": ("expect", _OneOf("invalid", "unrecognised")),
 }, needs=["text", "expect"])
-
-_CodeBlockParserParseOptions = _Shape({
-    "budget_ms": ("budgetMs", _NUMBER),
-}, needs=["budget_ms"])
 
 _CodeBlockParser = _Shape({
     "name": ("name", _TEXT),
@@ -344,12 +407,6 @@ _FolderGroup = _Shape({
     "values": ("values", _Takes(listed=_TEXT)),
     "folders": ("folders", _Takes(text=_OneOf("rest"), listed=_TEXT)),
 }, needs=["values", "folders"])
-
-_ElementInfo = _Shape({
-    "name": ("name", _TEXT),
-    "file": ("file", _TEXT),
-    "line": ("line", _NUMBER),
-}, needs=["name"])
 
 _SelectionDict = _Shape({
     "elements": ("elements", _Takes(listed=_referred)),
@@ -387,7 +444,7 @@ _HaveFieldOptions = _Shape({
 
 _HaveTableOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(listed=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _AgreeWithFolderOptions = _Shape({
@@ -429,7 +486,7 @@ _SectionCodeBlockOptions = _Shape({
 })
 
 _SectionTableOptions = _Shape({
-    "columns": ("columns", _Takes(listed=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(listed=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _TitleLinkOptions = _Shape({
@@ -471,7 +528,7 @@ _FieldOptions = _Shape({
 
 _HaveTableRowsOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern), filled=True)),
     "row": ("row", _Takes(called=True)),
 }, needs=["columns", "row"])
 
@@ -489,7 +546,7 @@ _ParseCodeBlocksOptions = _Shape({
 
 _RowMatchOptions = _Shape({
     "section": ("section", _Takes(value=Pattern, text=True)),
-    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern))),
+    "columns": ("columns", _Takes(mapped=_Takes(value=Pattern), filled=True)),
 }, needs=["columns"])
 
 _TaskItemOptions = _Shape({
@@ -510,7 +567,7 @@ _VocabularyOptions = _Shape({
 
 
 class CodeBlocksFilters(Chain):
-    """The filters of `codeBlocks`."""
+    """The filters of `code_blocks`."""
 
     def reside_in_file(self, glob: str, /) -> Self:
         """Filter to blocks in documents whose repo-relative path matches the file glob."""
@@ -520,9 +577,9 @@ class CodeBlocksFilters(Chain):
         """Filter to blocks in documents whose repo-relative path matches the folder glob."""
         return self._step("resideInFolder", _TEXT("glob", glob))
 
-    def satisfy(self, custom: Predicate[ParsedCodeBlock], /) -> Self:
+    def satisfy(self, predicate: Predicate[ParsedCodeBlock], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -534,7 +591,7 @@ class CodeBlocksFilters(Chain):
 
 
 class CodeBlocks(CodeBlocksFilters):
-    """The rules of `codeBlocks`."""
+    """The rules of `code_blocks`."""
 
     def that(self) -> CodeBlocksFilters:
         """Begins the filters: which elements are judged."""
@@ -542,7 +599,7 @@ class CodeBlocks(CodeBlocksFilters):
 
 
 class CodeBlocksConditions(Chain):
-    """The conditions of `codeBlocks`."""
+    """The conditions of `code_blocks`."""
 
     def not_exist(self) -> CodeBlocksRule:
         """The selection must be empty: each selected block is a finding, at its opening fence."""
@@ -552,21 +609,21 @@ class CodeBlocksConditions(Chain):
         """Assert every selected block parses: an `invalid` or `unrecognised` verdict is a finding."""
         return self._to(CodeBlocksRule, "parse")
 
-    def satisfy(self, custom: Condition[ParsedCodeBlock], /) -> CodeBlocksRule:
+    def satisfy(self, condition: Condition[ParsedCodeBlock], /) -> CodeBlocksRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(CodeBlocksRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(CodeBlocksRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> CodeBlocksRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(CodeBlocksRule, "expectEmpty")
 
     def expect_non_empty(self) -> CodeBlocksRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(CodeBlocksRule, "expectNonEmpty")
 
 
 class CodeBlocksRule(Rule):
-    """A rule of `codeBlocks`."""
+    """A rule of `code_blocks`."""
 
     def and_should(self) -> CodeBlocksConditions:
         """Another condition, which must hold too."""
@@ -584,15 +641,15 @@ class DocsFilters(Chain):
         """Filter to documents whose repo-relative path matches the file glob."""
         return self._step("resideInFile", _TEXT("glob", glob))
 
-    def have_name_matching(self, re: Pattern, /) -> Self:
+    def have_name_matching(self, pattern: Pattern, /) -> Self:
         """Filter to documents whose file name matches the pattern."""
-        return self._step("haveNameMatching", _Takes(value=Pattern)("re", re))
+        return self._step("haveNameMatching", _Takes(value=Pattern)("pattern", pattern))
 
     def have_section(self, name: str | Pattern, /, *, depth: int = _UNSET, satisfying: Predicate[MdSectionElement] = _UNSET) -> Self:
         """The document has a section of this name: a text exactly, or a `pattern()`. With `depth` only a heading at that level counts, and a heading of the name at another level is named in the finding. With `satisfying`, one section of the name at least must satisfy a predicate of sections, such as `sections_with_code_pointer()`; a section it cannot judge is reported at its own line.
         - `depth`: The heading level the section must have (1 to 6). Without it, any level counts.
         - `satisfying`: A section predicate at least one of the matching sections must satisfy, such as `sections_with_code_pointer()`. A section it cannot judge leaves the document undecided: reported where the verdict depends on it, never a pass and never dropped."""
-        return self._step("haveSection", _Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying))
+        return self._step("haveSection", _Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying), asked=True)
 
     def have_field(self, *, label: str, forms: list[Literal["bold", "bold-line", "heading", "plain"]] | tuple[Literal["bold", "bold-line", "heading", "plain"], ...], one_of: Pattern | Vocabulary = _UNSET, aliases: list[str] | tuple[str, ...] = _UNSET, value: Callable[[str], str] = _UNSET, split: Callable[[str], list[str]] = _UNSET, region: Literal["header"] | FieldRegion = _UNSET) -> Self:
         """The document has a value under this label, and one of `one_of` where that is given. The value is read as `fields()` reads it: structured forms beat plain prose, and two structured values conflict. A value that cannot be read is a finding either way, never a document left out in silence. A readable value outside `one_of` is, among the filters, a document not judged: pair the rule with `fields(…).should().resolve_against(…)` to find a misspelling.
@@ -600,18 +657,18 @@ class DocsFilters(Chain):
         - `label`: The label, compared ignoring ASCII case and runs of whitespace.
         - `aliases`: Other spellings of the same label, each reported under its own name.
         - `forms`: The forms to read. Required: eess-md has no default form.
-        - `value`: Where the value ends and how it is cleaned. Replaces the default, `clean_value`.
+        - `value`: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
         - `split`: Splits one value into several, after `value` has cut it.
-        - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
-        return self._step("haveField", *_HaveFieldOptions.given(label=label, forms=forms, one_of=one_of, aliases=aliases, value=value, split=split, region=region))
+        - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
+        return self._step("haveField", *_HaveFieldOptions.given(label=label, forms=forms, one_of=one_of, aliases=aliases, value=value, split=split, region=region), asked=True)
 
     def have_title(self, name: str | Pattern = _UNSET, /) -> Self:
         """The document's title is its first heading, at depth 1, and this name where one is given: a text exactly, or a `pattern()`. Among the conditions, a document with no heading, a first heading at another depth, and a title that does not match are each a finding that says which."""
         return self._step("haveTitle", *_there(_Takes(value=Pattern, text=True), "name", name))
 
-    def satisfy(self, custom: Predicate[MdDocument], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdDocument], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -637,7 +694,7 @@ class DocsConditions(Chain):
         """The document has a section of this name: a text exactly, or a `pattern()`. With `depth` only a heading at that level counts, and a heading of the name at another level is named in the finding. With `satisfying`, one section of the name at least must satisfy a predicate of sections, such as `sections_with_code_pointer()`; a section it cannot judge is reported at its own line.
         - `depth`: The heading level the section must have (1 to 6). Without it, any level counts.
         - `satisfying`: A section predicate at least one of the matching sections must satisfy, such as `sections_with_code_pointer()`. A section it cannot judge leaves the document undecided: reported where the verdict depends on it, never a pass and never dropped."""
-        return self._to(DocsRule, "haveSection", _Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying))
+        return self._to(DocsRule, "haveSection", _Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying), asked=True)
 
     def have_field(self, *, label: str, forms: list[Literal["bold", "bold-line", "heading", "plain"]] | tuple[Literal["bold", "bold-line", "heading", "plain"], ...], one_of: Pattern | Vocabulary = _UNSET, aliases: list[str] | tuple[str, ...] = _UNSET, value: Callable[[str], str] = _UNSET, split: Callable[[str], list[str]] = _UNSET, region: Literal["header"] | FieldRegion = _UNSET) -> DocsRule:
         """The document has a value under this label, and one of `one_of` where that is given. The value is read as `fields()` reads it: structured forms beat plain prose, and two structured values conflict. A value that cannot be read is a finding either way, never a document left out in silence. A readable value outside `one_of` is, among the filters, a document not judged: pair the rule with `fields(…).should().resolve_against(…)` to find a misspelling.
@@ -645,10 +702,10 @@ class DocsConditions(Chain):
         - `label`: The label, compared ignoring ASCII case and runs of whitespace.
         - `aliases`: Other spellings of the same label, each reported under its own name.
         - `forms`: The forms to read. Required: eess-md has no default form.
-        - `value`: Where the value ends and how it is cleaned. Replaces the default, `clean_value`.
+        - `value`: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
         - `split`: Splits one value into several, after `value` has cut it.
-        - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
-        return self._to(DocsRule, "haveField", *_HaveFieldOptions.given(label=label, forms=forms, one_of=one_of, aliases=aliases, value=value, split=split, region=region))
+        - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
+        return self._to(DocsRule, "haveField", *_HaveFieldOptions.given(label=label, forms=forms, one_of=one_of, aliases=aliases, value=value, split=split, region=region), asked=True)
 
     def have_title(self, name: str | Pattern = _UNSET, /) -> DocsRule:
         """The document's title is its first heading, at depth 1, and this name where one is given: a text exactly, or a `pattern()`. Among the conditions, a document with no heading, a first heading at another depth, and a title that does not match are each a finding that says which."""
@@ -667,7 +724,8 @@ class DocsConditions(Chain):
     def agree_with_folder(self, *, field: AgreeWithFolderField, groups: Sequence[FolderGroup], direction: Literal["both", "left-to-right", "right-to-left"], normalize: Callable[[str], str] = _UNSET) -> DocsRule:
         """Each document's value and the folder it sits in say the same thing. `groups` bind values to folders, one group may bind `'rest'`, and the values are a closed set within the bound folders: a value no group names, in a folder a group binds, is reported. A document in no group's folders whose value is in no group is not judged; add a `'rest'` group to close the set everywhere. `direction` is the kernel's: left is the value, right is the folder. The value is read as `fields()` reads it and resolved as `have_field` resolves it, so a value that cannot be read is reported, never judged by its first occurrence. An agreement that selected documents and judged none is its own finding.
         - `field`: Read as `fields()` reads it and resolved as `have_field` resolves it. One value per document.
-        - `direction`: The kernel's `Direction`. Left is the value, right is the folder: - `'left-to-right'` (value → folder): a document whose value is in a group sits in one of that   group's folders; - `'right-to-left'` (folder → value): a document in a group's folders carries one of that   group's values; - `'both'`.
+        - `groups`: Which values lie in which folders: `[{"values": ["Done"], "folders": ["work/completed/**"]}]`.
+        - `direction`: What is asked. `"left-to-right"`: a document whose value is in a group lies in one of that group's folders. `"right-to-left"`: a document in a group's folders has one of that group's values. `"both"`: the two.
         - `normalize`: Applied to the value read and to every declared value before they are compared. Default: none."""
         return self._to(DocsRule, "agreeWithFolder", *_AgreeWithFolderOptions.given(field=field, groups=groups, direction=direction, normalize=normalize))
 
@@ -676,22 +734,22 @@ class DocsConditions(Chain):
         - `path`: Matched against the document's path relative to the corpus's `cwd`; its named group `value` is the path's value, as `mentions()` reads its pattern's named groups.
         - `title`: Matched against the title as `have_title()` reads it; its named group `value` is the title's value.
         - `normalize`: Applied to both values before they are compared. Default: none (exact strings)."""
-        return self._to(DocsRule, "agreeWithPath", *_AgreeWithPathOptions.given(path=path, title=title, normalize=normalize))
+        return self._to(DocsRule, "agreeWithPath", *_AgreeWithPathOptions.given(path=path, title=title, normalize=normalize), asked=True)
 
     def not_exist(self) -> DocsRule:
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(DocsRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdDocument], /) -> DocsRule:
+    def satisfy(self, condition: Condition[MdDocument], /) -> DocsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(DocsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(DocsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> DocsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(DocsRule, "expectEmpty")
 
     def expect_non_empty(self) -> DocsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(DocsRule, "expectNonEmpty")
 
 
@@ -715,7 +773,9 @@ class LinksFilters(Chain):
         return self._step("areExternal")
 
     def are_labelled(self, label: str, /) -> Self:
-        """Filter to links declared under `label`, in any of the ledger's forms (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`), matched exactly and case-sensitively. A link is under the label when it sits in the block the label opens, in that block's nested lists, or — for a label alone on its line — in the lists directly after it. The nearest label decides: walking out from the link, the first block that is the label, or opens with a wrapped label of its own, settles it; a plain line that is not the label settles nothing."""
+        """Links under a label: `label` as it is written before its colon, bold or plain, its letter case and all. A link is under a label where it stands in the block the label opens, in the lists nested in that block, or, for a label alone on its line, in the lists right after it. The nearest label decides.
+
+        The rule reports, over the whole corpus, what it cannot read: a label in bold that misses this one by its case or its spacing alone, another one inside what this one covers, this one where no block starts, and one in bold with nothing under it."""
         return self._step("areLabelled", _TEXT("label", label))
 
     def are_in_section(self, name: str | Pattern, /) -> Self:
@@ -726,14 +786,14 @@ class LinksFilters(Chain):
         """Filter to links whose target is not a frozen document — a frozen record is history and cannot be edited to answer. Pass the options you pass `be_linked_back()`, so the two resolve a link the same way. Every other target is kept, and examined.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
-        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
+        - `root_dir`: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
+        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._step("haveLiveTargets", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))
 
-    def satisfy(self, custom: Predicate[MdLink], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdLink], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -759,8 +819,8 @@ class LinksConditions(Chain):
         """Each internal link resolves to a file that is there. For a static site, whose links have no extension: `resolve(try_extensions=[".md"], try_index="index.md")`.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
-        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
+        - `root_dir`: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
+        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._to(LinksRule, "resolve", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))
 
@@ -768,8 +828,8 @@ class LinksConditions(Chain):
         """Condition: each link's target links back to the link's document. Any link back answers; several are one answer, and an incidental mention counts. A target that cannot answer — frozen, outside the corpus, missing, a directory, the record itself, an external URL — is one finding naming its cause, with its remedy as the suggestion. Takes the options `resolve()` takes, so a corpus with extensionless links resolves both ends the same way.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
-        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
+        - `root_dir`: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
+        - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._to(LinksRule, "beLinkedBack", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))
 
@@ -777,16 +837,16 @@ class LinksConditions(Chain):
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(LinksRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdLink], /) -> LinksRule:
+    def satisfy(self, condition: Condition[MdLink], /) -> LinksRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(LinksRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(LinksRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> LinksRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(LinksRule, "expectEmpty")
 
     def expect_non_empty(self) -> LinksRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(LinksRule, "expectNonEmpty")
 
 
@@ -809,9 +869,9 @@ class MentionsFilters(Chain):
         """Filter to mentions in documents whose repo-relative path matches the folder glob."""
         return self._step("resideInFolder", _TEXT("glob", glob))
 
-    def satisfy(self, custom: Predicate[MdMention], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdMention], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -836,26 +896,26 @@ class MentionsConditions(Chain):
     def be_linked[R](self, *, fix: MentionFix[R] = _UNSET) -> MentionsRule:
         """Every selected mention sits in a link. Presence only: the link's target is not judged. With `fix`, a plain mention exactly one record holds carries a fix linking it there.
         - `fix`: A fix for a plain mention, when exactly one record holds its key."""
-        return self._to(MentionsRule, "beLinked", *_BeLinkedOptions.given(fix=fix))
+        return self._to(MentionsRule, "beLinked", *_BeLinkedOptions.given(fix=fix), asked=True)
 
     def appear_in_the_cited_file(self) -> MentionsRule:
         """Every selected mention names code that appears in the file it cites: the pattern's `name` group, as a whole token, in the file its `path` group resolves to, in code or in text. It claims the file holds the name, not that a cited line does. Needs the mentions read with `keep_backticks`, and `name` and `path` each inside one code span; refused when the rule is built otherwise. A mention it cannot judge is a finding that fails `.warn()`."""
-        return self._to(MentionsRule, "appearInTheCitedFile")
+        return self._to(MentionsRule, "appearInTheCitedFile", asked=True)
 
     def not_exist(self) -> MentionsRule:
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(MentionsRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdMention], /) -> MentionsRule:
+    def satisfy(self, condition: Condition[MdMention], /) -> MentionsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(MentionsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(MentionsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> MentionsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(MentionsRule, "expectEmpty")
 
     def expect_non_empty(self) -> MentionsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(MentionsRule, "expectNonEmpty")
 
 
@@ -878,9 +938,9 @@ class PointersFilters(Chain):
         """Filter to pointers in frozen documents (historical records)."""
         return self._step("areFrozen")
 
-    def satisfy(self, custom: Predicate[MdPointer], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdPointer], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -905,23 +965,23 @@ class PointersConditions(Chain):
     def resolve(self, *, paths: Literal["exact", "suffix"] = _UNSET, external_roots: list[str] | tuple[str, ...] = _UNSET) -> PointersRule:
         """Each pointer resolves to a file that is there, its line within it. A pointer names a file by the end of its path, where one file alone ends so (`admin/index.vue`); `paths="exact"` asks for the whole path from the repository's root.
         - `paths`: - `suffix` (default) — a pointer resolves to the one file whose repo-relative   path *ends with* the pointer path on a `/` boundary. Bare basenames are the   single-segment case, so `index.vue` and `admin/index.vue` resolve by the   same rule. Multiple matches → ambiguous, which is a violation naming the   candidates. `external_roots` are tried first and win if the   pointer grounds there; if they do not resolve it — including when none is   present on disk — the ambiguity is reported rather than skipped. - `exact` — a pointer must be the exact repo-relative path; no suffix or   basename leniency. Choose this when pointers are required to carry full   paths (e.g. the external repo's `spec-check.ts` strictness).
-        - `external_roots`: Additional absolute roots to try when a pointer does not resolve in-repo — e.g. a sibling checkout of the legacy system a traceability matrix cites. Resolution under an external root is by exact relative path (no suffix leniency; no tree walk). Semantics when a pointer fails in-repo:  - some listed root exists → the pointer must ground there (broken/stale    violations name the roots searched);  - **no listed root exists** → the pointer is **skipped, not passed** — it    yields no violation, and the calling gate must say so out loud (use    `present_external_roots` to report the skipped scope in its summary line;    a skip that reads as a pass is the vacuity this option must not create)."""
-        return self._to(PointersRule, "resolve", *_PointerResolveOptions.given(paths=paths, external_roots=external_roots))
+        - `external_roots`: More folders to look in for what a pointer names, by their absolute paths, such as a checkout of another repository beside this one. A pointer is found there by its whole path alone. Where one of them is there, a pointer that is in none of them is a finding. Where none is there, such a pointer is passed over with no finding, and nothing says so: check that each folder is there, `pathlib.Path(root).is_dir()`, before the rule."""
+        return self._to(PointersRule, "resolve", *_PointerResolveOptions.given(paths=paths, external_roots=external_roots), asked=True)
 
     def not_exist(self) -> PointersRule:
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(PointersRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdPointer], /) -> PointersRule:
+    def satisfy(self, condition: Condition[MdPointer], /) -> PointersRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(PointersRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(PointersRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> PointersRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(PointersRule, "expectEmpty")
 
     def expect_non_empty(self) -> PointersRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(PointersRule, "expectNonEmpty")
 
 
@@ -936,9 +996,9 @@ class PointersRule(Rule):
 class RowsFilters(Chain):
     """The filters of `rows`."""
 
-    def satisfy(self, custom: Predicate[MdRow], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdRow], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -964,16 +1024,16 @@ class RowsConditions(Chain):
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(RowsRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdRow], /) -> RowsRule:
+    def satisfy(self, condition: Condition[MdRow], /) -> RowsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(RowsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(RowsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> RowsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(RowsRule, "expectEmpty")
 
     def expect_non_empty(self) -> RowsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(RowsRule, "expectNonEmpty")
 
 
@@ -994,7 +1054,7 @@ class SectionsFilters(Chain):
 
     def are_at_depth(self, depth: int, /) -> Self:
         """Filter to sections whose heading level is `depth` (1 to 6; anything else is refused)."""
-        return self._step("areAtDepth", _NUMBER("depth", depth))
+        return self._step("areAtDepth", _NUMBER("depth", depth), asked=True)
 
     def are_in_section(self, name: str | Pattern, /) -> Self:
         """Filter to sections under a heading matching `name`, at any depth above them: the meaning `links().are_in_section()` has."""
@@ -1003,14 +1063,15 @@ class SectionsFilters(Chain):
     def have_subsection(self, name: str | Pattern, /, *, depth: int = _UNSET) -> Self:
         """The section holds a section of this name; with `depth`, one at that level.
         - `depth`: The subsection's heading level (1 to 6). Without it, any depth below the section counts."""
-        return self._step("haveSubsection", _Takes(value=Pattern, text=True)("name", name), *_SubsectionOptions.given(depth=depth))
+        return self._step("haveSubsection", _Takes(value=Pattern, text=True)("name", name), *_SubsectionOptions.given(depth=depth), asked=True)
 
     def have_content(self) -> Self:
         """The section holds something after its heading, subsections included: a block other than a heading, a thematic break or an HTML comment."""
         return self._step("haveContent")
 
     def have_code_block(self, *, lang: str = _UNSET) -> Self:
-        """The section holds a code block, tagged `lang` when given (any letter case)."""
+        """The section holds a code block, tagged `lang` when given (any letter case).
+        - `lang`: The language the block is tagged with, in any letter case. Without it, any block counts."""
         return self._step("haveCodeBlock", *_SectionCodeBlockOptions.given(lang=lang))
 
     def have_list_item(self) -> Self:
@@ -1018,16 +1079,16 @@ class SectionsFilters(Chain):
         return self._step("haveListItem")
 
     def have_link(self) -> Self:
-        """The section holds a link, as `links()` reads one: inline, reference-style, or an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is undecided: reported, never "holds no link" and never silently selected."""
+        """The section holds a link, as `links()` reads one: inline, by a reference, or an `href` in HTML. A section whose only links are HTML that cannot be read is reported, never taken for one that holds none."""
         return self._step("haveLink")
 
     def have_code_pointer(self) -> Self:
         """The section holds a code pointer, as `pointers()` reads one. Whether it is live is `pointers(c).that().satisfy(in_sections(…)).should().resolve()`, a second rule."""
         return self._step("haveCodePointer")
 
-    def satisfy(self, custom: Predicate[MdSectionElement], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdSectionElement], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -1052,19 +1113,20 @@ class SectionsConditions(Chain):
     def have_subsection(self, name: str | Pattern, /, *, depth: int = _UNSET) -> SectionsRule:
         """The section holds a section of this name; with `depth`, one at that level.
         - `depth`: The subsection's heading level (1 to 6). Without it, any depth below the section counts."""
-        return self._to(SectionsRule, "haveSubsection", _Takes(value=Pattern, text=True)("name", name), *_SubsectionOptions.given(depth=depth))
+        return self._to(SectionsRule, "haveSubsection", _Takes(value=Pattern, text=True)("name", name), *_SubsectionOptions.given(depth=depth), asked=True)
 
     def have_table(self, *, columns: Sequence[Pattern]) -> SectionsRule:
         """Each section holds a table with these columns, where `docs(…).should().have_table(section=…)` asks for one in any section of the name.
         - `columns`: Each regex must match at least one header cell."""
-        return self._to(SectionsRule, "haveTable", *_SectionTableOptions.given(columns=columns))
+        return self._to(SectionsRule, "haveTable", *_SectionTableOptions.given(columns=columns), asked=True)
 
     def have_content(self) -> SectionsRule:
         """The section holds something after its heading, subsections included: a block other than a heading, a thematic break or an HTML comment."""
         return self._to(SectionsRule, "haveContent")
 
     def have_code_block(self, *, lang: str = _UNSET) -> SectionsRule:
-        """The section holds a code block, tagged `lang` when given (any letter case)."""
+        """The section holds a code block, tagged `lang` when given (any letter case).
+        - `lang`: The language the block is tagged with, in any letter case. Without it, any block counts."""
         return self._to(SectionsRule, "haveCodeBlock", *_SectionCodeBlockOptions.given(lang=lang))
 
     def have_list_item(self) -> SectionsRule:
@@ -1072,7 +1134,7 @@ class SectionsConditions(Chain):
         return self._to(SectionsRule, "haveListItem")
 
     def have_link(self) -> SectionsRule:
-        """The section holds a link, as `links()` reads one: inline, reference-style, or an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is undecided: reported, never "holds no link" and never silently selected."""
+        """The section holds a link, as `links()` reads one: inline, by a reference, or an `href` in HTML. A section whose only links are HTML that cannot be read is reported, never taken for one that holds none."""
         return self._to(SectionsRule, "haveLink")
 
     def have_code_pointer(self) -> SectionsRule:
@@ -1083,16 +1145,16 @@ class SectionsConditions(Chain):
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(SectionsRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdSectionElement], /) -> SectionsRule:
+    def satisfy(self, condition: Condition[MdSectionElement], /) -> SectionsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(SectionsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(SectionsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> SectionsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(SectionsRule, "expectEmpty")
 
     def expect_non_empty(self) -> SectionsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(SectionsRule, "expectNonEmpty")
 
 
@@ -1105,7 +1167,7 @@ class SectionsRule(Rule):
 
 
 class TaskItemsFilters(Chain):
-    """The filters of `taskItems`."""
+    """The filters of `task_items`."""
 
     def are_open(self) -> Self:
         """Filter to open boxes: `[ ]`, and every mark declared `'open'`."""
@@ -1115,13 +1177,13 @@ class TaskItemsFilters(Chain):
         """Filter to done boxes: `[x]`, and every mark declared `'done'`."""
         return self._step("areChecked")
 
-    def have_text_matching(self, re: Pattern, /) -> Self:
+    def have_text_matching(self, pattern: Pattern, /) -> Self:
         """The box's text matches: all of its own content, the boxes nested in it left out. Among the conditions, one that does not is a finding that quotes it."""
-        return self._step("haveTextMatching", _Takes(value=Pattern)("re", re))
+        return self._step("haveTextMatching", _Takes(value=Pattern)("pattern", pattern))
 
-    def satisfy(self, custom: Predicate[ReadBox], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdTaskItem], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -1133,7 +1195,7 @@ class TaskItemsFilters(Chain):
 
 
 class TaskItems(TaskItemsFilters):
-    """The rules of `taskItems`."""
+    """The rules of `task_items`."""
 
     def that(self) -> TaskItemsFilters:
         """Begins the filters: which elements are judged."""
@@ -1141,31 +1203,31 @@ class TaskItems(TaskItemsFilters):
 
 
 class TaskItemsConditions(Chain):
-    """The conditions of `taskItems`."""
+    """The conditions of `task_items`."""
 
-    def have_text_matching(self, re: Pattern, /) -> TaskItemsRule:
+    def have_text_matching(self, pattern: Pattern, /) -> TaskItemsRule:
         """The box's text matches: all of its own content, the boxes nested in it left out. Among the conditions, one that does not is a finding that quotes it."""
-        return self._to(TaskItemsRule, "haveTextMatching", _Takes(value=Pattern)("re", re))
+        return self._to(TaskItemsRule, "haveTextMatching", _Takes(value=Pattern)("pattern", pattern))
 
     def not_exist(self) -> TaskItemsRule:
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(TaskItemsRule, "notExist")
 
-    def satisfy(self, custom: Condition[ReadBox], /) -> TaskItemsRule:
+    def satisfy(self, condition: Condition[MdTaskItem], /) -> TaskItemsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(TaskItemsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(TaskItemsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> TaskItemsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(TaskItemsRule, "expectEmpty")
 
     def expect_non_empty(self) -> TaskItemsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(TaskItemsRule, "expectNonEmpty")
 
 
 class TaskItemsRule(Rule):
-    """A rule of `taskItems`."""
+    """A rule of `task_items`."""
 
     def and_should(self) -> TaskItemsConditions:
         """Another condition, which must hold too."""
@@ -1179,9 +1241,9 @@ class TermsFilters(Chain):
         """Filter to references in documents whose path matches the glob."""
         return self._step("resideInFile", _TEXT("glob", glob))
 
-    def satisfy(self, custom: Predicate[MdTerm], /) -> Self:
+    def satisfy(self, predicate: Predicate[MdTerm], /) -> Self:
         """A filter made by a function: one of the dialect's, or your own (`define_predicate()`)."""
-        return self._step("satisfy", _Takes(value=Predicate)("custom", custom))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter: an element is judged where every one holds."""
@@ -1215,16 +1277,16 @@ class TermsConditions(Chain):
         """The selection must be empty: each selected element is a finding, at its own line."""
         return self._to(TermsRule, "notExist")
 
-    def satisfy(self, custom: Condition[MdTerm], /) -> TermsRule:
+    def satisfy(self, condition: Condition[MdTerm], /) -> TermsRule:
         """A condition made by a function: one of the dialect's, or your own (`define_condition()`)."""
-        return self._to(TermsRule, "satisfy", _Takes(value=Condition)("custom", custom))
+        return self._to(TermsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> TermsRule:
         """Declares that the rule may select nothing. A rule declared so fails the day it selects something, so the declaration is taken away then."""
         return self._to(TermsRule, "expectEmpty")
 
     def expect_non_empty(self) -> TermsRule:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._to(TermsRule, "expectNonEmpty")
 
 
@@ -1238,31 +1300,31 @@ class TermsRule(Rule):
 
 def are_frozen() -> Predicate[MdDocument]:
     """Documents `corpus()` marked frozen: matched by its `frozen` globs."""
-    return Predicate(_HOOK.taken(_Made("areFrozen", (), "@nielspeter/eess-md")))
+    return Predicate(_Made("areFrozen", (), "@nielspeter/eess-md"))
 
 
 def are_in_title_links(*, link_prefix: Pattern = _UNSET, title_prefix: Pattern = _UNSET) -> Predicate[MdMention]:
     """Mentions in a link whose text is its target's title, as a row of a board has it: it names another record because the title does. The link must reach a document of the corpus, its text must be that document's title once `link_prefix` and `title_prefix` are taken off, and the mention must stand in what is left.
     - `link_prefix`: Taken once from the start of the link's text before it is compared: `pattern(r"^\\d{4} — ")`.
     - `title_prefix`: Taken once from the start of the target's title before it is compared: `pattern(r"^Bug \\d{4}: ")`."""
-    return Predicate(_HOOK.taken(_Made("areInTitleLinks", (*_TitleLinkOptions.given(link_prefix=link_prefix, title_prefix=title_prefix),), "@nielspeter/eess-md")))
+    return Predicate(_Made("areInTitleLinks", (*_TitleLinkOptions.given(link_prefix=link_prefix, title_prefix=title_prefix),), "@nielspeter/eess-md"))
 
 
 def are_linked() -> Predicate[MdMention]:
     """Mentions that sit in a link, as `be_linked()` reads one. A predicate, so a rule over a link's target selects the linked mentions: `.that().satisfy(are_linked())`. An unread mention's link is unknown, so a rule whose predicates read it reports that mention."""
-    return Predicate(_HOOK.taken(_Made("areLinked", (), "@nielspeter/eess-md")))
+    return Predicate(_Made("areLinked", (), "@nielspeter/eess-md"))
 
 
 def are_live() -> Predicate[MdDocument]:
     """Documents `corpus()` did not mark frozen."""
-    return Predicate(_HOOK.taken(_Made("areLive", (), "@nielspeter/eess-md")))
+    return Predicate(_Made("areLive", (), "@nielspeter/eess-md"))
 
 
 def are_self_mentions(*, mention: Callable[[MdMention], str | None], document: Callable[[MdDocument], str | None]) -> Predicate[MdMention]:
-    """Mentions of the document they sit in, such as a record's own number in its title. True when both keys are defined and equal. A predicate, so a rule drops them with `not_()`: `.that().satisfy(not_(are_self_mentions(keys)))`. Normalise letter case in the keys: a pattern read with `i` captures `ADR` and `adr` alike.
+    """Mentions of the document they stand in, such as a record's own number in its title. True where both keys are there and equal. A rule leaves them out with `not_()`: `.that().satisfy(not_(are_self_mentions(mention=…, document=…)))`. Bring the keys to one letter case: a pattern with the flag `"i"` finds `"ADR"` and `"adr"` alike.
     - `mention`: The key a mention names, or `None`.
     - `document`: The key a document is, or `None` where it is no record."""
-    return Predicate(_HOOK.taken(_Made("areSelfMentions", (*_SelfMentionKeys.given(mention=mention, document=document),), "@nielspeter/eess-md")))
+    return Predicate(_Made("areSelfMentions", (*_SelfMentionKeys.given(mention=mention, document=document),), "@nielspeter/eess-md"))
 
 
 def code_blocks(parsed: ParsedCodeBlocks, /) -> CodeBlocks:
@@ -1273,23 +1335,25 @@ def code_blocks(parsed: ParsedCodeBlocks, /) -> CodeBlocks:
 def corpus(*, roots: list[str] | tuple[str, ...], frozen: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, cwd: str = _UNSET, expect_empty_roots: list[str] | tuple[str, ...] = _UNSET, expect_empty_frozen: list[str] | tuple[str, ...] = _UNSET) -> Corpus:
     """The Markdown your rules judge: every document the `roots` match, read as this is called. A rule judges the documents as they were then, so a file changed since is seen by a corpus made after it. The files beside them are known by name, which is what a link or a pointer resolves to.
     - `roots`: Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`.
-    - `frozen`: Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too.
+    - `frozen`: Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too, and not taken out: a record that lands there later would be read as live, and a rule about the frozen ones would never see it. Without it, no document is frozen.
     - `ignore`: Globs of the files that are not loaded as documents. A link into one resolves, and its fragment is reported as not judged. The folders never walked are `node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt` and `.vercel`.
     - `cwd`: The folder the globs and the pointers are read from: the one the process runs in, where it is left out.
     - `expect_empty_roots`: Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code rather than documents (`'src/**'`), or a test fixture that writes only the folder its rule reads. Beside a root that loads, a root that matches no file, or files but no Markdown document, is refused unless it is named here. The declaration expires: a named root that loads a document is refused, so the folder is never silently unexamined once it fills. Each name must be one of `roots`.
     - `expect_empty_frozen`: Frozen globs that mark no document on purpose: a lifecycle folder with no record yet (`'**/wont-do/**'` before anything is filed there). A named glob may mark nothing without being refused. The declaration expires: a named glob that marks a document is refused, so the declaration is dropped once the folder fills. Each name must be one of `frozen`."""
-    return Corpus(_HOOK.taken(_Made("corpus", (*_CorpusOptions.given(roots=roots, frozen=frozen, ignore=ignore, cwd=cwd, expect_empty_roots=expect_empty_roots, expect_empty_frozen=expect_empty_frozen),), "@nielspeter/eess-md")))
+    return Corpus(_Made("corpus", (*_CorpusOptions.given(roots=roots, frozen=frozen, ignore=ignore, cwd=cwd, expect_empty_roots=expect_empty_roots, expect_empty_frozen=expect_empty_frozen),), "@nielspeter/eess-md"))
 
 
 def corpus_from_text(files: Mapping[str, str], /, *, roots: list[str] | tuple[str, ...] = _UNSET, frozen: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, expect_empty_roots: list[str] | tuple[str, ...] = _UNSET, expect_empty_frozen: list[str] | tuple[str, ...] = _UNSET, root: str = _UNSET) -> Corpus:
     """A corpus built from text, for tests and for reading records held as text. `files` maps repo-relative POSIX paths to their text: the documents, and any other file a link or pointer names. It is `corpus()` with the walk swapped out, so links, pointers and every rule resolve as they would over the same files on disk, and a waiver directive applies as it would on disk: the corpus registers its texts with the kernel, which reads a violating document's waivers from them.
+
+    What cannot behave as on disk is refused with an `ArchConfigError`, never silently different: a path that is not one canonical repo-relative path, a path that is also a directory of another, two paths that differ only in letter case (a case-insensitive disk cannot hold both), a path under a directory `corpus()` never walks, and a `root` that exists on disk, is relative, overlaps another text corpus's root, is already used for other texts, or lies under or above `/__eess_text_corpus__`. A pointer rule over it with `external_roots` is refused too: those roots are read from the real disk, so the test would depend on the checkout it runs in.
     - `roots`: Globs selecting the documents. Defaults to every `.md` path in `files`.
     - `frozen`: As `corpus()`'s `frozen`: no document is frozen unless its folder is named.
     - `ignore`: As `corpus()`'s `ignore`: matching paths stay in the index and are not loaded.
     - `expect_empty_roots`: As `corpus()`'s `expect_empty_roots`.
     - `expect_empty_frozen`: As `corpus()`'s `expect_empty_frozen`: frozen globs that may mark no document yet.
     - `root`: The absolute root documents report in `file`. It must not exist on disk, and it names one text per path for the process: the kernel reads a violating document's waivers from the texts this corpus registers under it. Defaults to `/__eess_text_corpus__/<hash>`, named by the map's content, so equal maps share a root and different maps never collide. Leave it unset unless a test asserts on `file`; a root under or above `/__eess_text_corpus__` is refused."""
-    return Corpus(_HOOK.taken(_Made("corpusFromText", (_Takes(mapped=_TEXT)("files", files), *_TextCorpusOptions.given(roots=roots, frozen=frozen, ignore=ignore, expect_empty_roots=expect_empty_roots, expect_empty_frozen=expect_empty_frozen, root=root),), "@nielspeter/eess-md")))
+    return Corpus(_Made("corpusFromText", (_Takes(mapped=_TEXT)("files", files), *_TextCorpusOptions.given(roots=roots, frozen=frozen, ignore=ignore, expect_empty_roots=expect_empty_roots, expect_empty_frozen=expect_empty_frozen, root=root),), "@nielspeter/eess-md"))
 
 
 def docs(corpus: Corpus, /) -> Docs:
@@ -1302,19 +1366,20 @@ def fields(corpus: Corpus, /, *, label: str, forms: list[Literal["bold", "bold-l
     - `label`: The label, compared ignoring ASCII case and runs of whitespace.
     - `aliases`: Other spellings of the same label, each reported under its own name.
     - `forms`: The forms to read. Required: eess-md has no default form.
-    - `value`: Where the value ends and how it is cleaned. Replaces the default, `clean_value`.
+    - `value`: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
     - `split`: Splits one value into several, after `value` has cut it.
-    - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
-    return Terms._start(_HOOK, "fields", _Takes(value=Corpus)("corpus", corpus), *_FieldOptions.given(label=label, forms=forms, aliases=aliases, value=value, split=split, region=region))
+    - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
+    return Terms._start(_HOOK, "fields", _Takes(value=Corpus)("corpus", corpus), *_FieldOptions.given(label=label, forms=forms, aliases=aliases, value=value, split=split, region=region), asked=True)
 
 
 def github_anchors() -> AnchorRule:
-    return AnchorRule(_HOOK.taken(_Made("githubAnchors", (), "@nielspeter/eess-md")))
+    """The anchors github.com makes: a heading's text in small letters, its spaces as `-`, its punctuation left out, and a number after one that stands twice."""
+    return AnchorRule(_Made("githubAnchors", (), "@nielspeter/eess-md"))
 
 
-def have_name_matching(re: Pattern, /) -> Predicate[MdDocument]:
+def have_name_matching(pattern: Pattern, /) -> Predicate[MdDocument]:
     """Documents whose file name (not its folder) matches the pattern."""
-    return Predicate(_HOOK.taken(_Made("haveNameMatching", (_Takes(value=Pattern)("re", re),), "@nielspeter/eess-md")))
+    return Predicate(_Made("haveNameMatching", (_Takes(value=Pattern)("pattern", pattern),), "@nielspeter/eess-md"))
 
 
 def have_section(name: str | Pattern, /, *, depth: int = _UNSET, satisfying: Predicate[MdSectionElement] = _UNSET) -> Condition[MdDocument]:
@@ -1328,53 +1393,60 @@ def have_table(*, columns: Sequence[Pattern], section: str | Pattern = _UNSET) -
     """Condition: the document must contain a GFM table with the required columns.
     - `section`: Restrict to a table under this heading.
     - `columns`: Each regex must match at least one header cell."""
-    return Condition(_HOOK.taken(_Made("haveTable", (*_HaveTableOptions.given(columns=columns, section=section),), "@nielspeter/eess-md")))
+    return Condition(_Made("haveTable", (*_HaveTableOptions.given(columns=columns, section=section),), "@nielspeter/eess-md"))
 
 
 def have_table_rows_satisfying(*, columns: Mapping[str, Pattern], row: Callable[[MdRow], list[str]], section: str | Pattern = _UNSET) -> Condition[MdDocument]:
-    """The first table with these columns, in a section where one is named, has rows that hold: `row` is given each and answers what is wrong with it, a text for each fault. That the table is there is `have_table()`'s.
+    """The first table with these columns, in a section where one is named, has rows that hold: `row` is given each and answers what is wrong with it. A document with no such table passes: that the table is there is `have_table()`'s.
     - `section`: Restrict to a table under this heading.
-    - `columns`: role → header pattern. The table must have all of these columns; the row validator reads cells via `ctx.get(role)`.
-    - `row`: Return violation messages for a data row (empty = row is fine)."""
-    return Condition(_HOOK.taken(_Made("haveTableRowsSatisfying", (*_HaveTableRowsOptions.given(columns=columns, row=row, section=section),), "@nielspeter/eess-md")))
+    - `columns`: The columns, each named by a role of yours, `{"name": pattern("^Name$")}`: the table must have all of them.
+    - `row`: What is wrong with a row, a text for each fault, and `[]` for a row that is as it should be."""
+    return Condition(_Made("haveTableRowsSatisfying", (*_HaveTableRowsOptions.given(columns=columns, row=row, section=section),), "@nielspeter/eess-md"))
 
 
 def have_title(name: str | Pattern = _UNSET, /) -> Condition[MdDocument]:
     """Condition: every matched document has a title (a first heading at depth 1), matching `name` if given."""
-    return Condition(_HOOK.taken(_Made("haveTitle", (*_there(_Takes(value=Pattern, text=True), "name", name),), "@nielspeter/eess-md")))
+    return Condition(_Made("haveTitle", (*_there(_Takes(value=Pattern, text=True), "name", name),), "@nielspeter/eess-md"))
 
 
-def in_documents(p: Predicate[MdDocument], /) -> Predicate[object]:
-    """Lift a document predicate onto any element that carries its document: `task_items(c).that().satisfy(in_documents(are_live()))`. A document the predicate cannot judge leaves its elements undecided, reported by the rule, never dropped."""
-    return Predicate(_HOOK.taken(_Made("inDocuments", (_Takes(value=Predicate)("p", p),), "@nielspeter/eess-md")))
+def in_documents(predicate: Predicate[MdDocument], /) -> Predicate[object]:
+    """Lift a document predicate onto any element that carries its document: `task_items(c).that().satisfy(in_documents(are_live()))`. A document the predicate cannot judge leaves its elements undecided, reported by the rule, never dropped.
+
+    Compose inside the scope (`in_documents(or_(p, q))`), not around it: a positive rule names a scope that matched no document only when the scope is one of its own predicates."""
+    return Predicate(_Made("inDocuments", (_Takes(value=Predicate)("predicate", predicate),), "@nielspeter/eess-md"))
 
 
-def in_sections(p: Predicate[MdSectionElement], /) -> Predicate[object]:
-    """Plan 0503 — lift a section predicate onto any element that sits on a line of its document (boxes, links, pointers, rows, terms, fields): `task_items(c).that().satisfy(in_sections( sections_named('Acceptance criteria')))`. An element is in a section when the section contains its line, from the heading line to its last line; "under" is any enclosing section, so a box under `### Detail` inside `## Acceptance` is under both. Membership is strong Kleene over the enclosing sections: selected when `p` holds for one, undecided when it holds for none and cannot judge one, otherwise not selected."""
-    return Predicate(_HOOK.taken(_Made("inSections", (_Takes(value=Predicate)("p", p),), "@nielspeter/eess-md")))
+def in_sections(predicate: Predicate[MdSectionElement], /) -> Predicate[object]:
+    """Lifts a predicate of sections onto any element that stands on a line of its document: `task_items(c).that().satisfy(in_sections(sections_named("Acceptance criteria")))`. An element is in every section around its line, so a box under `### Detail` within `## Acceptance` is in both. It is selected where the predicate holds of one of them, and reported where it holds of none and cannot judge one.
+
+    A scope that selects no section is named by a rule that asks for something. **A rule that ends in `not_exist()` passes then**: hold the section by a rule beside it, `docs(c).should().have_section("Acceptance criteria")`. A name in the predicate that misses a heading by its case or its spacing alone is reported, but not one within `not_()`, `and_()` or `or_()`."""
+    return Predicate(_Made("inSections", (_Takes(value=Predicate)("predicate", predicate),), "@nielspeter/eess-md"))
 
 
 def links(corpus: Corpus, /) -> Links:
-    """Entry point: build rules over the corpus's links: Markdown inline and reference-style links, and an `href` on an `<a>` or `<area>` in raw HTML. An HTML link that cannot be read is reported as `md/unread-link`, unsuppressable, wherever the rule's predicates reach it."""
+    """Rules over the corpus's links: in Markdown, inline or by a reference, and an `href` of an `<a>` or an `<area>` in HTML. A link in HTML that cannot be read is reported wherever the rule's filters reach it, and nothing waives that."""
     return Links._start(_HOOK, "links", _Takes(value=Corpus)("corpus", corpus))
 
 
 def longest_of(allowed: list[str] | tuple[str, ...], /) -> Callable[[str], str]:
     """`longest_of(allowed)`: the longest allowed value the text starts with."""
-    return _HOOK.taken(_MadeFunction("longestOf", (_Takes(listed=_TEXT)("allowed", allowed),), "@nielspeter/eess-md"))
+    return _MadeFunction("longestOf", (_Takes(listed=_TEXT)("allowed", allowed),), "@nielspeter/eess-md")
 
 
 def mentions(corpus: Corpus, /, *, pattern: Pattern, resolve: LinkResolve = _UNSET, keep_backticks: bool = _UNSET) -> Mentions:
     """Rules over every match of `pattern` in the text of the corpus: `mentions(c, pattern=pattern(r"\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b", "i")).should().be_linked()`.
-    - `resolve`: How a mention's `link.target` resolves: the options a `links().resolve()` rule takes, so a corpus with extensionless links does not read every link as `missing`.
+    - `pattern`: What a mention is, with its parts as named groups: `pattern(r"\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b", "i")`.
+    - `resolve`: How the link a mention stands in resolves: the options of `links(c).should().resolve()`, so that in a corpus whose links have no extension each is not read as one that leads nowhere.
     - `keep_backticks`: Whether the pattern is matched with the backticks of inline code kept in the text."""
-    return Mentions._start(_HOOK, "mentions", _Takes(value=Corpus)("corpus", corpus), *_MentionOptions.given(pattern=pattern, resolve=resolve, keep_backticks=keep_backticks))
+    return Mentions._start(_HOOK, "mentions", _Takes(value=Corpus)("corpus", corpus), *_MentionOptions.given(pattern=pattern, resolve=resolve, keep_backticks=keep_backticks), asked=True)
 
 
 def parse_code_blocks(corpus: Corpus, /, *, language: str, parser: CodeBlockParser, budget: CodeBlockBudget = _UNSET) -> ParsedCodeBlocks:
     """The code blocks of one language, each with your parser's verdict: the engine selects them, and your `parser` reads them.
-    - `language`: The info-string language, matched exactly: `mermaid` does not read a `Mermaid` block."""
-    return ParsedCodeBlocks(_HOOK.taken(_Made("parseCodeBlocks", (_Takes(value=Corpus)("corpus", corpus), *_ParseCodeBlocksOptions.given(language=language, parser=parser, budget=budget),), "@nielspeter/eess-md")))
+    - `language`: The language the blocks are tagged with, letter for letter: `"mermaid"` reads no block tagged `"Mermaid"`.
+    - `parser`: What reads the blocks, a dict of yours: its `parse` is given their texts and answers a verdict for each.
+    - `budget`: How long the parser may take. One that takes longer is a finding."""
+    return ParsedCodeBlocks(_Made("parseCodeBlocks", (_Takes(value=Corpus)("corpus", corpus), *_ParseCodeBlocksOptions.given(language=language, parser=parser, budget=budget),), "@nielspeter/eess-md"))
 
 
 def pointers(corpus: Corpus, /) -> Pointers:
@@ -1388,9 +1460,9 @@ def predicate_have_field(*, label: str, forms: list[Literal["bold", "bold-line",
     - `label`: The label, compared ignoring ASCII case and runs of whitespace.
     - `aliases`: Other spellings of the same label, each reported under its own name.
     - `forms`: The forms to read. Required: eess-md has no default form.
-    - `value`: Where the value ends and how it is cleaned. Replaces the default, `clean_value`.
+    - `value`: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
     - `split`: Splits one value into several, after `value` has cut it.
-    - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
+    - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
     return Predicate(_HOOK.taken(_Made("predicateHaveField", (*_HaveFieldOptions.given(label=label, forms=forms, one_of=one_of, aliases=aliases, value=value, split=split, region=region),), "@nielspeter/eess-md")))
 
 
@@ -1401,25 +1473,25 @@ def predicate_have_section(name: str | Pattern, /, *, depth: int = _UNSET, satis
     return Predicate(_HOOK.taken(_Made("predicateHaveSection", (_Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying),), "@nielspeter/eess-md")))
 
 
-def predicate_have_text_matching(re: Pattern, /) -> Predicate[object]:
+def predicate_have_text_matching(pattern: Pattern, /) -> Predicate[object]:
     """Elements whose text matches: a box's, all of its own content, and that of any other element that has one."""
-    return Predicate(_HOOK.taken(_Made("predicateHaveTextMatching", (_Takes(value=Pattern)("re", re),), "@nielspeter/eess-md")))
+    return Predicate(_Made("predicateHaveTextMatching", (_Takes(value=Pattern)("pattern", pattern),), "@nielspeter/eess-md"))
 
 
 def reside_in_file(glob: str, /) -> Predicate[MdDocument]:
     """Documents whose repository-relative path matches the file glob, e.g. `'guides/*.md'`."""
-    return Predicate(_HOOK.taken(_Made("resideInFile", (_TEXT("glob", glob),), "@nielspeter/eess-md")))
+    return Predicate(_Made("resideInFile", (_TEXT("glob", glob),), "@nielspeter/eess-md"))
 
 
 def reside_in_folder(glob: str, /) -> Predicate[MdDocument]:
     """Documents whose repository-relative path matches the folder glob, e.g. `'guides/**'`."""
-    return Predicate(_HOOK.taken(_Made("resideInFolder", (_TEXT("glob", glob),), "@nielspeter/eess-md")))
+    return Predicate(_Made("resideInFolder", (_TEXT("glob", glob),), "@nielspeter/eess-md"))
 
 
 def rows(corpus: Corpus, /, *, columns: Mapping[str, Pattern], section: str | Pattern = _UNSET) -> Rows:
     """Rules over the rows of the tables that have these columns, each named by a role of yours: `rows(c, section=pattern("^Packages$"), columns={"name": pattern("^Package$"), "status": pattern("^Status$")})`.
     - `section`: Restrict to tables under a heading matching this.
-    - `columns`: role → header pattern. A table participates only if its header matches every pattern; the row's `get(role)` then reads the located cell."""
+    - `columns`: The columns, each named by a role of yours, `{"name": pattern("^Name$")}`. The rows are those of the tables that have all of them."""
     return Rows._start(_HOOK, "rows", _Takes(value=Corpus)("corpus", corpus), *_RowMatchOptions.given(columns=columns, section=section))
 
 
@@ -1435,37 +1507,48 @@ def sections_at_depth(depth: int, /) -> Predicate[MdSectionElement]:
 
 def sections_in_section(name: str | Pattern, /) -> Predicate[MdSectionElement]:
     """Sections under a heading matching `name`, at any depth above them: the root form of `sections().that().are_in_section()`, one factory with `links().are_in_section()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsInSection", (_Takes(value=Pattern, text=True)("name", name),), "@nielspeter/eess-md")))
+    return Predicate(_Made("sectionsInSection", (_Takes(value=Pattern, text=True)("name", name),), "@nielspeter/eess-md"))
 
 
 def sections_named(name: str | Pattern, /) -> Predicate[MdSectionElement]:
     """The heading text matches `name`: a string exactly, or a `pattern()`, as `have_section` matches."""
-    return Predicate(_HOOK.taken(_Made("sectionsNamed", (_Takes(value=Pattern, text=True)("name", name),), "@nielspeter/eess-md")))
+    return Predicate(_Made("sectionsNamed", (_Takes(value=Pattern, text=True)("name", name),), "@nielspeter/eess-md"))
 
 
 def sections_with_code_block(*, lang: str = _UNSET) -> Predicate[MdSectionElement]:
-    """Sections that hold a code block, tagged `lang` when given, in any letter case. The predicate behind `sections().have_code_block()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsWithCodeBlock", (*_SectionCodeBlockOptions.given(lang=lang),), "@nielspeter/eess-md")))
+    """Sections that hold a code block, tagged `lang` when given, in any letter case. The predicate behind `sections().have_code_block()`.
+
+    A section's lines include its subsections', so a document's title section holds whatever any section in the document holds: inside `in_sections`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds it once, anywhere.
+    - `lang`: The language the block is tagged with, in any letter case. Without it, any block counts."""
+    return Predicate(_Made("sectionsWithCodeBlock", (*_SectionCodeBlockOptions.given(lang=lang),), "@nielspeter/eess-md"))
 
 
 def sections_with_code_pointer() -> Predicate[MdSectionElement]:
-    """Sections that hold a code pointer (`path.ext:line`), as `pointers()` reads one, in a subsection too. Whether it is live is a second rule, `pointers(c)…resolve()`. The predicate behind `sections().have_code_pointer()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsWithCodePointer", (), "@nielspeter/eess-md")))
+    """Sections that hold a code pointer (`path.ext:line`), as `pointers()` reads one, in a subsection too. Whether it is live is a second rule, `pointers(c)…resolve()`. The predicate behind `sections().have_code_pointer()`.
+
+    A section's lines include its subsections', so a document's title section holds whatever any section in the document holds: inside `in_sections`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds it once, anywhere."""
+    return Predicate(_Made("sectionsWithCodePointer", (), "@nielspeter/eess-md"))
 
 
 def sections_with_content() -> Predicate[MdSectionElement]:
-    """Sections that hold something after their heading, subsections included: a block other than a heading, a thematic break or an HTML comment. The predicate behind `sections().have_content()`, for `in_sections()` and `satisfy()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsWithContent", (), "@nielspeter/eess-md")))
+    """Sections that hold something after their heading, subsections included: a block other than a heading, a thematic break or an HTML comment. The predicate behind `sections().have_content()`, for `in_sections()` and `satisfy()`.
+
+    A section's lines include its subsections', so a document's title section holds whatever any section in the document holds: inside `in_sections`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds it once, anywhere."""
+    return Predicate(_Made("sectionsWithContent", (), "@nielspeter/eess-md"))
 
 
 def sections_with_link() -> Predicate[MdSectionElement]:
-    """Sections that hold a link, as `links()` reads one: inline, reference-style, or an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is undecided: a rule reports each such site at its own line, and never selects or drops the section silently. Its `test()` called directly on such a section throws an `ArchConfigError`: apply it through a rule, or forward its `undecided()` with its `test()`. The predicate behind `sections().have_link()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsWithLink", (), "@nielspeter/eess-md")))
+    """Sections that hold a link, as `links()` reads one: inline, by a reference, or an `href` in HTML. A section whose only links are HTML that cannot be read is reported, never left out in silence. The predicate behind `sections(c).that().have_link()`.
+
+    A section's lines include those of the sections in it, so a document's title section holds whatever any section of the document holds: within `in_sections()`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds one anywhere."""
+    return Predicate(_Made("sectionsWithLink", (), "@nielspeter/eess-md"))
 
 
 def sections_with_list_item() -> Predicate[MdSectionElement]:
-    """Sections that hold a list item, at any depth. The predicate behind `sections().have_list_item()`."""
-    return Predicate(_HOOK.taken(_Made("sectionsWithListItem", (), "@nielspeter/eess-md")))
+    """Sections that hold a list item, at any depth. The predicate behind `sections().have_list_item()`.
+
+    A section's lines include its subsections', so a document's title section holds whatever any section in the document holds: inside `in_sections`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds it once, anywhere."""
+    return Predicate(_Made("sectionsWithListItem", (), "@nielspeter/eess-md"))
 
 
 def sections_with_subsection(name: str | Pattern, /, *, depth: int = _UNSET) -> Predicate[MdSectionElement]:
@@ -1477,7 +1560,7 @@ def sections_with_subsection(name: str | Pattern, /, *, depth: int = _UNSET) -> 
 def task_items(corpus: Corpus, /, *, marks: Mapping[str, Literal["done", "open", "unjudged"]] = _UNSET) -> TaskItems:
     """Rules over the corpus's boxes. A mark beside `[ ]` and `[x]` is declared in `marks`, as open, done or unjudged: `task_items(c, marks={"~": "open", "?": "unjudged"})`.
     - `marks`: Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or unjudged (no close rule judges it)."""
-    return TaskItems._start(_HOOK, "taskItems", _Takes(value=Corpus)("corpus", corpus), *_TaskItemOptions.given(marks=marks))
+    return TaskItems._start(_HOOK, "taskItems", _Takes(value=Corpus)("corpus", corpus), *_TaskItemOptions.given(marks=marks), asked=True)
 
 
 def terms(corpus: Corpus, /, *, label: Pattern, value: Callable[[str], str] = _UNSET) -> Terms:
@@ -1489,7 +1572,7 @@ def terms(corpus: Corpus, /, *, label: Pattern, value: Callable[[str], str] = _U
 
 def until_delimiter(chars: list[str] | tuple[str, ...], /) -> Callable[[str], str]:
     """`until_delimiter(chars)`: the value up to the first delimiter."""
-    return _HOOK.taken(_MadeFunction("untilDelimiter", (_Takes(listed=_TEXT)("chars", chars),), "@nielspeter/eess-md"))
+    return _MadeFunction("untilDelimiter", (_Takes(listed=_TEXT)("chars", chars),), "@nielspeter/eess-md")
 
 
 @overload
@@ -1510,4 +1593,4 @@ def vocabulary(corpus: Corpus, /, *, from_folders: str = _UNSET, from_headings: 
     - `from_headings`: Glob over documents; every heading whose depth matches becomes a term.
     - `terms`: Explicit terms, unioned with the derived ones.
     - `normalize`: Normalization applied to terms AND references before comparing. Default: trim."""
-    return Vocabulary(_HOOK.taken(_Made("vocabulary", (_Takes(value=Corpus)("corpus", corpus), _VocabularyOptions.some("vocabulary", from_folders=from_folders, from_headings=from_headings, terms=terms, normalize=normalize),), "@nielspeter/eess-md")))
+    return Vocabulary(_Made("vocabulary", (_Takes(value=Corpus)("corpus", corpus), _VocabularyOptions.some("vocabulary", from_folders=from_folders, from_headings=from_headings, terms=terms, normalize=normalize),), "@nielspeter/eess-md"))

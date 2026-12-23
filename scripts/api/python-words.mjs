@@ -1,11 +1,12 @@
 /**
- * What Python's builders say of a step, a function and an option where TypeScript's own words do not read in Python
- * (plan 0686, task 82): one that writes a call as TypeScript does, or says what a TypeScript author does. Every other
- * doc is TypeScript's first paragraph, its names spelled as Python's (`pythonDoc`). An entry here is by the
- * description's name (`DocsRuleBuilder.haveSection`, `fields`, `LinkResolveOptions.tryIndex`).
+ * What Python's builders say of a class, a step, a function and an option (plan 0686, task 82). A doc is TypeScript's,
+ * whole, its names spelled as Python's (`pythonDoc`). Where TypeScript's own words do not read in Python, for they write
+ * a call as TypeScript does, say what a TypeScript author does, or are none, the words are here, by the description's
+ * name (`DocsRuleBuilder.haveSection`, `fields`, `LinkResolveOptions.tryIndex`). Words of Python's own say every
+ * warning the ones they stand for do: what a passing rule does not say.
  *
- * An entry no builder shows is stale, and a doc that keeps a word of TypeScript's, or the number of a record, is refused,
- * both by name.
+ * Refused, each by name: an entry no builder shows, which is stale; a doc that is missing; one that keeps a form only
+ * TypeScript has, or the number of a record; and one that names what Python does not have (`unknownIn`).
  */
 
 /** The names in a doc as Python spells them, of `names`, each to its Python name: within backticks alone, for `check` is also a word. */
@@ -19,38 +20,100 @@ export const inPython = (text, names) =>
 
 /** What only TypeScript writes. */
 const TYPESCRIPT =
-  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|`\w+: ['"[{]|\bprocess\.|\\\//
+  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|\bprocess\.|\\\/|```|`\w+: (?:'|\[|true|false)/
+
+/** What only TypeScript writes in code: in a sentence each is English. */
+const IN_CODE = /[!=]==|\|\||&&|\bnew [A-Z]|\b(?:string|number|boolean|unknown)\b/
 
 /** A record of this repository's, which an author does not have. */
-const RECORD = String.raw`\b(?:ADR-|(?:bug|finding|plan|proposal|spike)\s)\d+`
+const RECORD = String.raw`\b(?:ADR-|(?:[Bb]ug|[Ff]inding|[Pp]lan|[Pp]roposal|[Ss]pike)\s)\d+`
 
-/** A doc as Python's builder shows it; `at` is the name its own words may stand under, `used` is told of each that was, and `faults` of a doc no Python author reads. */
-export function pythonDoc(at, doc, names, used, faults) {
-  const own = WORDS.get(at)
-  if (own !== undefined) {
-    used.add(at)
-    return own
+/** What a doc names in backticks that no package exports, each with what it is. */
+export const NAMED = new Map([
+  [
+    'not_exist',
+    'a step of each dialect whose rules may ask for an absence, which the kernel has not',
+  ],
+  ['pathlib', "Python's own"],
+  ['Path', "`pathlib`'s"],
+  ['is_dir', "`pathlib.Path`'s"],
+  ['href', 'an attribute of HTML'],
+  ['node_modules', 'a folder no corpus walks'],
+  ['dist', 'as `node_modules`'],
+  ['coverage', 'as `node_modules`'],
+  [
+    'calls',
+    "eess-ts's own entry, of which an option every condition is told says that it is that one's",
+  ],
+])
+
+/**
+ * The names a doc has in backticks that Python has not, of `known`: a call and what it is called on, an option
+ * (`depth=`), a type, a word with `_` in it, and a name that stands alone. A text in quotes and a path are none.
+ * `used` is told of each of `NAMED` met.
+ */
+export function unknownIn(doc, known, used = new Set()) {
+  const found = new Set()
+  for (const [, code] of doc.matchAll(/`([^`]+)`/g)) {
+    const bare = code.replace(/r?"[^"]*"/g, '""')
+    for (const m of bare.matchAll(/(?<![\w/#*-])[A-Za-z_]\w*(?![\w./*-]*[/*-])/g)) {
+      const [name] = m
+      const after = bare.slice(m.index + name.length)
+      const names =
+        name === bare ||
+        /^(?:\.\w+)*\(|^=/.test(after) ||
+        name.includes('_') ||
+        /^[A-Z][a-z]+[A-Z]/.test(name)
+      if (!names || known.has(name)) continue
+      if (NAMED.has(name)) used.add(name)
+      else found.add(name)
+    }
   }
-  if (!doc) return undefined
-  const [first] = doc.split(/\n\s*\n/)
-  const spelt = inPython(
-    first
-      .replace(/^(?:Dual-use|Plan \d+)(?: \([^)]*\))?: (\w)/, (_, letter) => letter.toUpperCase())
-      .replaceAll('`RegExp`', '`pattern()`')
-      .replaceAll('`true`', '`True`')
-      .replaceAll('`false`', '`False`')
-      // `**/` ends a comment in TypeScript, so its docs write it `**\/`.
-      .replaceAll('*\\/', '*/')
-      .replace(new RegExp(`\\s\\(${RECORD}[^()]*\\)`, 'g'), ''),
-    names,
-  )
-    .replaceAll('\n', ' ')
-    // An option with its value: `rootDir: 'docs'` is `root_dir="docs"`.
-    .replace(/`(\w+): '([^'`]*)'`/g, '`$1="$2"`')
-  const left = TYPESCRIPT.exec(spelt) ?? new RegExp(RECORD).exec(spelt)
-  if (left) faults.push(`${at} says ${JSON.stringify(left[0])}: ${spelt}`)
-  return spelt
+  return [...found]
 }
+
+/**
+ * A doc as Python's builder shows it, each paragraph on a line; `at` is the name its own words may stand under, `used`
+ * is told of each that was, and `faults` of a doc no Python author reads. `known`: the names Python has.
+ */
+export function pythonDoc(at, doc, { names, known, used, faults }) {
+  const own = WORDS.get(at)
+  if (own !== undefined) used.add(at)
+  if (!own && !doc) {
+    faults.push(`${at} has no doc`)
+    return undefined
+  }
+  const said = own ?? spelt(doc, names)
+  const left =
+    TYPESCRIPT.exec(said) ??
+    new RegExp(RECORD).exec(said) ??
+    [...said.matchAll(/`[^`]*`/g)].find(([code]) => IN_CODE.test(code))
+  if (left) faults.push(`${at} says ${JSON.stringify(left[0])}: ${said}`)
+  for (const name of unknownIn(said, known, used))
+    faults.push(`${at} names \`${name}\`, which Python does not have: ${said}`)
+  return said
+}
+
+/** TypeScript's doc in Python's spelling. */
+const spelt = (doc, names) =>
+  doc
+    .split(/\n\s*\n/)
+    .map((paragraph) =>
+      inPython(
+        paragraph
+          .replace(/^(?:Dual-use|Plan \d+)(?: \([^)]*\))?(?::| —) (\w)/, (_, letter) =>
+            letter.toUpperCase(),
+          )
+          .replaceAll('`RegExp`', '`pattern()`')
+          .replaceAll('`true`', '`True`')
+          .replaceAll('`false`', '`False`')
+          // `**/` ends a comment in TypeScript, so its docs write it `**\/`.
+          .replaceAll('*\\/', '*/')
+          .replace(new RegExp(`\\s\\(${RECORD}[^()]*\\)`, 'g'), ''),
+        names,
+      ).replaceAll('\n', ' '),
+    )
+    .join('\n\n')
 
 export const WORDS = new Map([
   // ─── The kernel's ───────────────────────────────────────────────────────────────────────────────────────
@@ -73,11 +136,11 @@ export const WORDS = new Map([
   ],
   [
     'TerminalBuilder.expectNonEmpty',
-    'Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds.',
+    'Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence.',
   ],
   [
     'TerminalBuilder.expectAllExcluded',
-    'Declares that every finding is waived. Without it, a rule whose exclusions leave none of its findings fails, for one that waives everything passes whatever the code does.',
+    'Declares that every finding is waived. Without it, a rule whose exclusions leave none of its findings fails, for one that waives everything passes whatever the code does. A finding no exclusion matches still fails the rule.',
   ],
   ['RuleBuilder.that', 'Begins the filters: which elements are judged.'],
   ['RuleBuilder.and', 'Another filter: an element is judged where every one holds.'],
@@ -173,11 +236,11 @@ export const WORDS = new Map([
   ],
   [
     'honestyAtClose',
-    'A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was.',
+    'A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was. Placement is checked of every item; the boxes and what was deferred, of finished items alone. So a corpus in which it finds no finished item passes: where yours holds some, say so with a rule of your own, for a wrong `done_folders` or `states` would find none either.',
   ],
   [
     'haveTableRowsSatisfying',
-    "The first table with these columns, in a section where one is named, has rows that hold: `row` is given each and answers what is wrong with it, a text for each fault. That the table is there is `have_table()`'s.",
+    "The first table with these columns, in a section where one is named, has rows that hold: `row` is given each and answers what is wrong with it. A document with no such table passes: that the table is there is `have_table()`'s.",
   ],
   [
     'areInTitleLinks',
@@ -197,7 +260,7 @@ export const WORDS = new Map([
   ],
   [
     'AdrEnforcementOptions.section',
-    'The heading the table stands under. Default: `Enforcement`, in any letter case.',
+    'The heading the table stands under. Default: `"Enforcement"`, in any letter case.',
   ],
   ...['AdrEnforcementOptions', 'HonestyAtCloseOptions'].flatMap((of) => [
     [
@@ -206,7 +269,7 @@ export const WORDS = new Map([
     ],
     [
       `${of}.expectEmpty`,
-      'Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then.',
+      'Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.',
     ],
   ]),
   [
@@ -239,7 +302,7 @@ export const WORDS = new Map([
   ],
   [
     'CodeBlockParser.parse',
-    'A verdict for each text, in their order. The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.',
+    'A verdict for each text, in their order: `{"outcome": "valid"}`; `{"outcome": "invalid", "message": …, "line": …, "remedy": …}`; or `{"outcome": "unrecognised", "message": …, "remedy": …}` (`CodeBlockVerdict`). The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.',
   ],
   [
     'CorpusOptions.cwd',
@@ -247,7 +310,7 @@ export const WORDS = new Map([
   ],
   [
     'CorpusOptions.frozen',
-    'Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too.',
+    'Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too, and not taken out: a record that lands there later would be read as live, and a rule about the frozen ones would never see it. Without it, no document is frozen.',
   ],
   [
     'CorpusOptions.ignore',
@@ -255,11 +318,15 @@ export const WORDS = new Map([
   ],
   ...['FieldOptions', 'HaveFieldOptions', 'AgreeWithFolderField'].map((of) => [
     `${of}.region`,
-    '`"header"` reads the document\'s header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read.',
+    '`"header"` reads the document\'s header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read.',
+  ]),
+  ...['FieldOptions', 'HaveFieldOptions', 'AgreeWithFolderField'].map((of) => [
+    `${of}.value`,
+    'Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.',
   ]),
   [
     'HonestyAtCloseOptions.terminalStates',
-    'Which of the `states` say that an item is finished; bugs pass `["Fixed", "Rejected"]`. Each is a known state, listed in `states` or not.',
+    'Which of the `states` say that an item is finished; bugs pass `["Fixed", "Rejected"]`. Each is a known state, listed in `states` or not. Default: `["Done", "Won\'t-do"]`.',
   ],
   [
     'HonestyAtCloseOptions.aliases',
@@ -271,15 +338,15 @@ export const WORDS = new Map([
   ],
   [
     'HonestyAtCloseOptions.states',
-    'Every word a state may be, such as `["Draft", "Ready", "Done"]`; any other is reported. Give it with `terminal_states`, or neither, for the plans\' own.',
+    'Every word a state may be; any other is reported. Default: `["Draft", "Ready", "Open", "Done", "Won\'t-do"]`. Give it with `terminal_states`, or neither: one alone is refused.',
   ],
   [
     'HonestyAtCloseOptions.expectEmptyHeaders',
-    'Whether the corpus may hold no item yet. It is reported the day it holds one, so it is taken away then.',
+    'Whether the corpus may hold no item yet. It is reported the day it holds one, so it is taken away then. A corpus that loaded no document at all is reported all the same.',
   ],
   [
     'LinkResolveOptions.resolveDirectories',
-    'Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.',
+    'Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.',
   ],
   [
     'LinkResolveOptions.anchorRule',
@@ -299,4 +366,173 @@ export const WORDS = new Map([
   ],
   ['SelfMentionKeys.mention', 'The key a mention names, or `None`.'],
   ['SelfMentionKeys.document', 'The key a document is, or `None` where it is no record.'],
+  [
+    'HonestyAtCloseOptions.doneFolders',
+    'The parts of a path that mark a document as finished, beside a state that says so. Default: `["/completed/", "/fixed/", "/wont-do/", "/delivered/", "/archived/"]`.',
+  ],
+  [
+    'HonestyAtCloseOptions.boardFiles',
+    'The files that are boards or indexes and no items, by name, which are never read. Default: `["ROADMAP.md", "BUGS.md", "REFINEMENT.md", "SUPPORT.md", "README.md"]`.',
+  ],
+  [
+    'HonestyAtCloseOptions.label',
+    'The label an item\'s state is written under. Default: `"State"`. A corpus that writes `**Status:** Done` passes `label="Status"`.',
+  ],
+  [
+    'AdrEnforcementOptions.overrides',
+    'A severity for a check by its id, `{"adr/citations-resolve": "warn"}`; `"off"` leaves it out. The checks: `"adr/enforcement-declared"` (the table is there), `"adr/valid-tiers"` (each clause has a tier) and `"adr/citations-resolve"` (each file cited is there).',
+  ],
+  [
+    'AdrEnforcementColumns',
+    "How the table's columns are told from each other: a pattern for each heading.",
+  ],
+  ['AdrEnforcementColumns.tier', 'The column of the tier. Default: `pattern("tier", "i")`.'],
+  [
+    'AdrEnforcementColumns.mechanism',
+    'The column of what checks the clause. Default: `pattern("mechanism", "i")`.',
+  ],
+  ['AdrEnforcementColumns.status', 'The column of the status. Default: `pattern("status", "i")`.'],
+  [
+    'LinkResolveOptions.rootDir',
+    'The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository\'s root is tried first, so links from there still resolve.',
+  ],
+  [
+    'PointerResolveOptions.externalRoots',
+    'More folders to look in for what a pointer names, by their absolute paths, such as a checkout of another repository beside this one. A pointer is found there by its whole path alone. Where one of them is there, a pointer that is in none of them is a finding. Where none is there, such a pointer is passed over with no finding, and nothing says so: check that each folder is there, `pathlib.Path(root).is_dir()`, before the rule.',
+  ],
+  [
+    'LinkRuleBuilder.areLabelled',
+    'Links under a label: `label` as it is written before its colon, bold or plain, its letter case and all. A link is under a label where it stands in the block the label opens, in the lists nested in that block, or, for a label alone on its line, in the lists right after it. The nearest label decides.\n\nThe rule reports, over the whole corpus, what it cannot read: a label in bold that misses this one by its case or its spacing alone, another one inside what this one covers, this one where no block starts, and one in bold with nothing under it.',
+  ],
+  [
+    'AgreeWithFolderOptions.groups',
+    'Which values lie in which folders: `[{"values": ["Done"], "folders": ["work/completed/**"]}]`.',
+  ],
+  [
+    'AgreeWithFolderOptions.direction',
+    'What is asked. `"left-to-right"`: a document whose value is in a group lies in one of that group\'s folders. `"right-to-left"`: a document in a group\'s folders has one of that group\'s values. `"both"`: the two.',
+  ],
+  [
+    'AgreeWithFolderField',
+    'The value under a label that is held against the folder, read as `fields()` reads it.',
+  ],
+  [
+    'SectionCodeBlockOptions.lang',
+    'The language the block is tagged with, in any letter case. Without it, any block counts.',
+  ],
+  [
+    'HaveTableRowsOptions.columns',
+    'The columns, each named by a role of yours, `{"name": pattern("^Name$")}`: the table must have all of them.',
+  ],
+  [
+    'HaveTableRowsOptions.row',
+    'What is wrong with a row, a text for each fault, and `[]` for a row that is as it should be.',
+  ],
+  [
+    'RowMatchOptions.columns',
+    'The columns, each named by a role of yours, `{"name": pattern("^Name$")}`. The rows are those of the tables that have all of them.',
+  ],
+  [
+    'areSelfMentions',
+    'Mentions of the document they stand in, such as a record\'s own number in its title. True where both keys are there and equal. A rule leaves them out with `not_()`: `.that().satisfy(not_(are_self_mentions(mention=…, document=…)))`. Bring the keys to one letter case: a pattern with the flag `"i"` finds `"ADR"` and `"adr"` alike.',
+  ],
+  [
+    'githubAnchors',
+    "The anchors github.com makes: a heading's text in small letters, its spaces as `-`, its punctuation left out, and a number after one that stands twice.",
+  ],
+  [
+    'inSections',
+    'Lifts a predicate of sections onto any element that stands on a line of its document: `task_items(c).that().satisfy(in_sections(sections_named("Acceptance criteria")))`. An element is in every section around its line, so a box under `### Detail` within `## Acceptance` is in both. It is selected where the predicate holds of one of them, and reported where it holds of none and cannot judge one.\n\nA scope that selects no section is named by a rule that asks for something. **A rule that ends in `not_exist()` passes then**: hold the section by a rule beside it, `docs(c).should().have_section("Acceptance criteria")`. A name in the predicate that misses a heading by its case or its spacing alone is reported, but not one within `not_()`, `and_()` or `or_()`.',
+  ],
+  [
+    'links',
+    "Rules over the corpus's links: in Markdown, inline or by a reference, and an `href` of an `<a>` or an `<area>` in HTML. A link in HTML that cannot be read is reported wherever the rule's filters reach it, and nothing waives that.",
+  ],
+  [
+    'MentionOptions.pattern',
+    'What a mention is, with its parts as named groups: `pattern(r"\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b", "i")`.',
+  ],
+  [
+    'MentionOptions.resolve',
+    'How the link a mention stands in resolves: the options of `links(c).should().resolve()`, so that in a corpus whose links have no extension each is not read as one that leads nowhere.',
+  ],
+  [
+    'ParseCodeBlocksOptions.language',
+    'The language the blocks are tagged with, letter for letter: `"mermaid"` reads no block tagged `"Mermaid"`.',
+  ],
+  [
+    'ParseCodeBlocksOptions.parser',
+    'What reads the blocks, a dict of yours: its `parse` is given their texts and answers a verdict for each.',
+  ],
+  [
+    'ParseCodeBlocksOptions.budget',
+    'How long the parser may take. One that takes longer is a finding.',
+  ],
+  [
+    'sectionsWithLink',
+    "Sections that hold a link, as `links()` reads one: inline, by a reference, or an `href` in HTML. A section whose only links are HTML that cannot be read is reported, never left out in silence. The predicate behind `sections(c).that().have_link()`.\n\nA section's lines include those of the sections in it, so a document's title section holds whatever any section of the document holds: within `in_sections()`, narrow with `sections_at_depth()`, or `not_(in_sections(…))` passes every element of a document that holds one anywhere.",
+  ],
+  [
+    'SectionRuleBuilder.haveLink',
+    'The section holds a link, as `links()` reads one: inline, by a reference, or an `href` in HTML. A section whose only links are HTML that cannot be read is reported, never taken for one that holds none.',
+  ],
+  ['MdDocument', 'A document of the corpus'],
+  ['MdLink', 'A link'],
+  ['MdMention', "A match of a rule's pattern in the text"],
+  ['MdPointer', 'A code pointer, `path.ext:line`'],
+  ['MdRow', 'A row of a table'],
+  ['MdSectionElement', 'A section: a heading and the lines under it'],
+  ['MdTaskItem', 'A box, `- [ ]`'],
+  ['MdTerm', 'A value under a label'],
+  ['ParsedCodeBlock', 'A code block, with the verdict of its parser'],
+  ['FieldRegion', 'The sections a value is read in.'],
+  ['FieldRegion.section', 'The name of the section: a text exactly, or a `pattern()`.'],
+  ['FieldRegion.depth', 'The level of its heading, where only one counts.'],
+  [
+    'AnchorRule.keepsHtmlAnchor',
+    'Whether the renderer keeps an attribute of an element of HTML as an anchor. It is given the element\'s name and then the attribute\'s: `lambda element, attribute: attribute == "id"`.',
+  ],
+  ['CodeBlockCanary.text', 'A text the parser must not take.'],
+  ['CodeBlockCanary.expect', 'The outcome it must give.'],
+  ['CodeBlockParserParseOptions', 'What a parser is told beside the texts.'],
+  ['CodeBlockParserParseOptions.budgetMs', 'How long it may take, in milliseconds.'],
+  ['CodeBlockParser.name', 'Its name, as a finding says it.'],
+  ['CodeBlockParser.version', 'Its version, said beside the name.'],
+  [
+    'CodeBlockVerdict',
+    'What a parser says of one text: `outcome` says which of the three it is. A parser that cannot tell says so, and never `"valid"`.',
+  ],
+  ['CodeBlockVerdictValid', 'The text parses.'],
+  ['CodeBlockVerdictValid.outcome', 'That it does.'],
+  ['CodeBlockVerdictInvalid', 'The text does not parse.'],
+  ['CodeBlockVerdictInvalid.outcome', 'That it does not.'],
+  ['CodeBlockVerdictInvalid.message', 'What is wrong.'],
+  [
+    'CodeBlockVerdictInvalid.line',
+    'The line of the text it is in, the first being 1; `None` where the parser cannot tell.',
+  ],
+  ['CodeBlockVerdictInvalid.remedy', 'What to do about it.'],
+  ['CodeBlockVerdictUnrecognised', 'The parser does not know what the text is.'],
+  ['CodeBlockVerdictUnrecognised.outcome', 'That it does not.'],
+  ['CodeBlockVerdictUnrecognised.message', 'What it does not know.'],
+  ['CodeBlockVerdictUnrecognised.remedy', 'What to do about it.'],
+  ['CodeBlockBudget.startUpMs', 'For its start, in milliseconds. Default: 10,000.'],
+  ['CodeBlockBudget.perBlockMs', 'For each text, in milliseconds. Default: 250.'],
+  ['VocabularyFromHeadings', 'The headings that are terms.'],
+  ['VocabularyFromHeadings.files', 'A glob of the documents they are read from.'],
+  [
+    'VocabularyFromHeadings.depth',
+    'The level of the headings that count. Without it, every level does.',
+  ],
+  ['Selection', 'Elements of your own, with a name for the lot, which a mention can name one of.'],
+  ['Selection.elements', 'The elements: whatever your functions read.'],
+  ['Selection.label', 'What a finding calls them.'],
+  ['Selection.identify', 'How a finding names one of them.'],
+  ['ElementInfo', 'How a finding names an element.'],
+  ['ElementInfo.name', 'Its name.'],
+  ['ElementInfo.file', 'The file it is in.'],
+  ['ElementInfo.line', 'Its line there.'],
+  ['MentionFixKey', 'How a mention and a record are told to be the same.'],
+  ['MentionFixKey.mention', 'The key a mention names, or `None`.'],
+  ['MentionFixKey.record', 'The key a record is.'],
 ])

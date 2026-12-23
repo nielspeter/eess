@@ -8,7 +8,7 @@ from typing import NotRequired, Self, TypedDict, overload
 from eess._runtime import Pattern, Terminals
 from eess._runtime import Made as _Made, UNSET as _UNSET
 from eess._values import Predicate, SilentExclusion
-from eess._values import NUMBER as _NUMBER, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
+from eess._values import Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -39,15 +39,6 @@ class ConditionContext(TypedDict):
     identify_by_argument: NotRequired[int]
 
 
-_ConditionContext = _Shape({
-    "rule": ("rule", _TEXT),
-    "because": ("because", _TEXT),
-    "rule_id": ("ruleId", _TEXT),
-    "suggestion": ("suggestion", _TEXT),
-    "docs": ("docs", _TEXT),
-    "identify_by_argument": ("identifyByArgument", _NUMBER),
-}, needs=["rule"])
-
 _RuleMetadata = _Shape({
     "id": ("id", _TEXT),
     "because": ("because", _TEXT),
@@ -65,11 +56,11 @@ class Rule(Terminals):
         return self._step("expectEmpty")
 
     def expect_non_empty(self) -> Self:
-        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass: what it selects is what it finds."""
+        """Declares that the rule selects something. On a rule that ends in `not_exist()` this can never pass, for what it selects is what it finds; a filter misspelt, which empties such a rule and passes, is caught by another rule beside it, over the same elements, that is not one of absence."""
         return self._step("expectNonEmpty")
 
     def expect_all_excluded(self) -> Self:
-        """Declares that every finding is waived. Without it, a rule whose exclusions leave none of its findings fails, for one that waives everything passes whatever the code does."""
+        """Declares that every finding is waived. Without it, a rule whose exclusions leave none of its findings fails, for one that waives everything passes whatever the code does. A finding no exclusion matches still fails the rule."""
         return self._step("expectAllExcluded")
 
     def because(self, reason: str) -> Self:
@@ -110,9 +101,9 @@ def and_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:
     return Predicate(_Made("and", (_Takes(value=Predicate)("first", first), *[_Takes(value=Predicate)("predicates", each) for each in predicates],), "@nielspeter/eess"))
 
 
-def not_[T](input: Predicate[T], /) -> Predicate[T]:
+def not_[T](predicate: Predicate[T], /) -> Predicate[T]:
     """A predicate that holds where this one does not."""
-    return Predicate(_Made("not", (_Takes(value=Predicate)("input", input),), "@nielspeter/eess"))
+    return Predicate(_Made("not", (_Takes(value=Predicate)("predicate", predicate),), "@nielspeter/eess"))
 
 
 def or_[T](first: Predicate[T], /, *predicates: Predicate[T]) -> Predicate[T]:

@@ -11,10 +11,12 @@ from eess_md import (
     AnchorRule,
     AnchorRuleDict,
     CodeBlockParser,
+    CodeBlockParserParseOptions,
     CodeBlocks,
     CodeBlocksConditions,
     CodeBlocksFilters,
     CodeBlocksRule,
+    CodeBlockVerdict,
     Condition,
     ConditionContext,
     Corpus,
@@ -151,8 +153,21 @@ assert_type(terms(c, label=pattern("Owner:")).should(), TermsConditions)
 assert_type(terms(c, label=pattern("Owner:")).should().resolve_against(pattern("a")), TermsRule)
 
 # The values: a function of the author's is given what the element is, and what it answers is held to.
-parser: CodeBlockParser = {
-    "name": "p", "version": "1", "canaries": [{"text": "x", "expect": "invalid"}], "parse": lambda texts, options: [options["budget_ms"], *texts]}
+
+
+def verdict(text: str) -> CodeBlockVerdict:
+    if text.startswith("graph"):
+        return {"outcome": "valid"}
+    if text.startswith("grap"):
+        return {"outcome": "invalid", "message": "no keyword", "line": None, "remedy": "write `graph`"}
+    return {"outcome": "unrecognised", "message": text, "remedy": "name the diagram"}
+
+
+def read(texts: list[str], options: CodeBlockParserParseOptions) -> list[CodeBlockVerdict]:
+    return [verdict(text) for text in texts][: options["budget_ms"]]
+
+
+parser: CodeBlockParser = {"name": "p", "version": "1", "canaries": [{"text": "x", "expect": "invalid"}], "parse": read}
 parsed = parse_code_blocks(c, language="mermaid", parser=parser, budget={"per_block_ms": 5})
 assert_type(parsed, ParsedCodeBlocks)
 assert_type(code_blocks(parsed), CodeBlocks)
@@ -193,7 +208,7 @@ assert_type(links(c).that().satisfy(define_predicate("about", about)).should().s
 assert_type(docs(c).should().satisfy(have_title("A")), DocsRule)
 
 # The presets judge as they are called.
-assert_type(adr_enforcement(c, report="return", overrides={"adr/tier": "off"}), Receipt)
+assert_type(adr_enforcement(c, report="return", overrides={"adr/valid-tiers": "off"}), Receipt)
 assert_type(honesty_at_close(c, states=["Draft", "Done"], terminal_states=["Done"]), Receipt)
 
 RULES: list[Rule] = [docs(c).should().have_title(), links(c).should().resolve()]

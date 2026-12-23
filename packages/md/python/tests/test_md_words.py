@@ -21,8 +21,10 @@ from eess_md import (
     Receipt,
     Refused,
     _steps,
+    code_blocks,
     corpus,
     corpus_from_text,
+    define_condition,
     docs,
     fields,
     have_name_matching,
@@ -32,8 +34,11 @@ from eess_md import (
     mentions,
     pattern,
     pointers,
+    rows,
+    sections,
     sections_at_depth,
     task_items,
+    terms,
 )
 from eess_md.rules.adr import adr_enforcement
 from eess_md.rules.ledger import honesty_at_close
@@ -72,7 +77,7 @@ def said(what: Callable[[], object]) -> str:
             made = what()
             for found in made.violations() if isinstance(made, Terminals) else made if isinstance(made, Receipt) else []:
                 told += [str(each) for each in (found.rule, found.element, found.message, found.suggestion)]
-        except (ArchConfigError, ArchRuleError, Refused) as raised:
+        except (ArchConfigError, ArchRuleError, Refused, TypeError) as raised:
             told += [str(raised), *getattr(raised, "__notes__", [])]
     return "\n".join([*told, *(str(each.message) for each in warned)])
 
@@ -88,16 +93,15 @@ UNTYPED: Any = "no pattern"
 
 #: What an author writes, and what is said of it, by the sentence.
 CASES: dict[str, tuple[Callable[[], object], str]] = {
-    "a root that holds nothing": (lambda: corpus(roots=["nowhere/**"]), "expect_empty_roots"),
+    "a root that holds nothing": (lambda: corpus(roots=["docs/**", "nowhere/**"]), "expect_empty_roots"),
     "a frozen glob that marks nothing": (lambda: corpus(roots=["docs/**"], frozen=["nowhere/**"]), "expect_empty_frozen"),
-    "a rule that asserts nothing": (lambda: links(everything()).that().are_internal().should(), "are_internal() selects subjects"),
     "a selection that is empty": (lambda: docs(everything()).that().have_name_matching(pattern("^zzz$")).should().have_title(), ".expect_empty()"),
     "a scope of documents that is dead": (
         lambda: links(everything()).that().satisfy(in_documents(have_name_matching(pattern("^zzz$")))).should().resolve(), "in_documents("),
     "a scope of sections that is dead": (
         lambda: links(everything()).that().satisfy(in_sections(sections_at_depth(6))).should().resolve(), "in_sections("),
     "a region that is none": (
-        lambda: docs(everything()).should().have_field(**BOLD, region=UNTYPED), """region must be "header" or {"section": …}"""),
+        lambda: docs(everything()).should().have_field(**BOLD, region=UNTYPED), """`region` takes "header" or a dict of `section` and `depth`"""),
     "a depth that is none": (
         lambda: docs(everything()).should().have_section("Status", depth=9), "have_section: depth must be an integer from 1 to 6"),
     "a region whose depth is none": (
@@ -108,23 +112,23 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
         lambda: docs(everything()).should().agree_with_folder(field=BOLD, groups=[], direction="both"), "agree_with_folder: groups is empty"),
     "a value in a folder that is not its own": (
         lambda: docs(everything()).should().agree_with_folder(
-            field=BOLD, groups=[{"values": ["Open"], "folders": ["docs/sub/**"]}], direction="both"), "agree_with_folder"),
+            field=BOLD, groups=[{"values": ["Open"], "folders": ["docs/sub/**"]}], direction="both"), "belongs in docs/sub/**"),
     "a path without its group": (
         lambda: docs(everything()).should().agree_with_path(path=pattern("x"), title=VALUE), "agree_with_path: path /x/ has no named group"),
     "a path that is not read": (
         lambda: docs(everything()).should().agree_with_path(path=pattern(r"^zz(?<value>\d)"), title=VALUE), "agree_with_path → "),
     "a mark in a state that is none": (
-        lambda: task_items(everything(), marks={"-": UNTYPED}), """declare it "open", "done" or "unjudged"."""),
+        lambda: task_items(everything(), marks={"-": UNTYPED}), """`marks['-']` takes "done", "open" or "unjudged", and was given"""),
     "a mark that is not declared": (
         lambda: task_items(everything()).should().not_exist(), """passed to task_items() or honesty_at_close(): {"-": "open"}"""),
     "mentions read without their backticks": (
         lambda: mentions(everything(), pattern=pattern(r"(?<path>\S+)")).should().appear_in_the_cited_file(),
         "write mentions(corpus, pattern=…, keep_backticks=True)"),
-    "a pattern that matches everywhere": (lambda: mentions(everything(), pattern=pattern("x*")), "mentions: the pattern /x*/g matches the empty"),
+    "a pattern that matches everywhere": (lambda: mentions(everything(), pattern=pattern("x*")), "mentions: the pattern /x*/ matches the empty"),
     "a fragment that is nowhere": (lambda: links(everything()).should().resolve(), "pass its rule as `anchor_rule`"),
     "a link to a folder": (lambda: links(everything()).should().resolve(), "runs with resolve_directories off"),
     "a link that nothing links back": (
-        lambda: links(everything()).that().have_live_targets().should().be_linked_back(), "be_linked_back"),
+        lambda: links(everything()).that().have_live_targets().should().be_linked_back(), "does not link back"),
     "external roots of texts": (
         lambda: pointers(corpus_from_text({"a.md": "# A\n"})).should().resolve(external_roots=["src"]),
         "pointers().resolve(external_roots=…) over a corpus built by corpus_from_text"),
@@ -132,9 +136,30 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
         lambda: honesty_at_close(everything(), states=["Open"]), "`states` without `terminal_states`"),
     "a label that is empty": (lambda: honesty_at_close(everything(), label=""), """e.g. label="Status"."""),
     "a preset over a folder of nothing": (lambda: adr_enforcement(everything(), dir="nowhere/**"), "expect_empty"),
-    "a value of another type": (lambda: docs(everything()).that().have_name_matching(UNTYPED).should().have_title(), "have_name_matching"),
-    "fields that are none": (lambda: fields(everything(), label="Nothing", forms=["bold"]).should().resolve_against(pattern("x")), "resolve_against"),
+    "a value of another type": (lambda: docs(everything()).that().have_name_matching(UNTYPED).should().have_title(), 'write `pattern(r"no pattern")`'),
+    "fields that are none": (lambda: fields(everything(), label="Nothing", forms=["bold"]).should().resolve_against(pattern("x")), ".expect_empty()"),
 }
+
+
+#: A rule of each entry, over a document that holds nothing of what it selects.
+EMPTY: dict[str, Callable[[Any], Terminals]] = {
+    "links": lambda c: links(c).should().resolve(),
+    "docs": lambda c: docs(c).that().have_name_matching(pattern("^zzz$")).should().have_title(),
+    "sections": lambda c: sections(c).that().are_at_depth(6).should().have_table(),
+    "pointers": lambda c: pointers(c).should().resolve(),
+    "task_items": lambda c: task_items(c).should().not_exist(),
+    "code_blocks": lambda c: code_blocks(c, language="mermaid").should().satisfy(define_condition("hold", lambda found, context: [])),
+    "mentions": lambda c: mentions(c, pattern=pattern("zzz")).should().be_linked(),
+    "terms": lambda c: terms(c, label=pattern("^zzz$")).should().resolve_against(pattern("x")),
+    "fields": lambda c: fields(c, **BOLD).should().resolve_against(pattern("x")),
+    "rows": lambda c: rows(c, columns={"name": pattern("^zzz$")}).should().satisfy(define_condition("hold", lambda found, context: [])),
+}
+
+
+@pytest.mark.parametrize("entry", EMPTY)
+def test_a_rule_of_each_entry_is_told_to_declare_an_empty_selection_in_pythons_words(entry: str) -> None:
+    told = said(lambda: EMPTY[entry](corpus_from_text({"a.md": "# A\n"}, root="/words")))
+    assert "declare it with .expect_empty()" in told and not THEIRS.findall(told), told
 
 
 @pytest.mark.parametrize("case", CASES)

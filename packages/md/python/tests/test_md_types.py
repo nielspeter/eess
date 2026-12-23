@@ -5,11 +5,12 @@ compared. Where no type checker is used, a wrong chain is refused as it is run."
 from __future__ import annotations
 
 import inspect
+import json
 import pathlib
 import re
 import subprocess
 import sys
-from typing import Any, get_overloads
+from typing import Any, get_args, get_overloads, get_type_hints
 
 import pytest
 
@@ -22,6 +23,45 @@ TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
 #: Each wrong chain: its line, its text and the error it must be given.
 CHAINS = [(n, chain, error) for n, line in enumerate(WRONG, 1) for chain, sep, error in [line.partition("  # E: ")] if sep]
+
+
+DESCRIPTIONS = pathlib.Path(__file__).resolve().parents[4] / "native/api"
+API, KERNEL = (json.loads((DESCRIPTIONS / f"{name}.json").read_text(encoding="utf-8")) for name in ("eess-md", "kernel"))
+CLASSES = {described["name"]: described for described in [*API["classes"], *KERNEL["classes"]]}
+SUBJECTS = {f["name"]: f["returns"]["class"]["name"] for f in API["functions"] if f["role"] == "entry"}
+
+
+def snake(name: str) -> str:
+    return re.sub(r"(?=[A-Z])", "_", name).lower()
+
+
+def steps(builder: str, *kinds: str) -> set[str]:
+    """The steps of these kinds that a builder has, its own and those of what it extends, as Python calls them."""
+    described = CLASSES[builder]
+    own = {snake(m["name"]) for m in described["methods"] if m.get("kind") in kinds}
+    return own.union(*(steps(base["name"], *kinds) for base in described.get("extends", [])))
+
+
+def offered(stage: type) -> set[str]:
+    return {name for name in dir(stage) if not name.startswith("_")} - {"plan"}
+
+
+@pytest.mark.parametrize(("subject", "builder"), SUBJECTS.items())
+def test_each_stage_has_the_steps_of_its_kind_and_satisfy_the_builders_element(subject: str, builder: str) -> None:
+    # Read from the description itself, not as the generator lays it out: a step in the wrong stage is one no plan shows.
+    begun = get_type_hints(getattr(eess_md, snake(subject)))["return"]
+    filters, conditions = (get_type_hints(getattr(begun, name))["return"] for name in ("that", "should"))
+    ruled = get_type_hints(conditions.satisfy)["return"]
+    assert offered(filters) == steps(builder, "filter", "dual") | {"and_", "should"}
+    assert offered(begun) == offered(filters) | {"that"}
+    assert offered(conditions) == steps(builder, "condition", "dual") | {"expect_empty", "expect_non_empty"}
+    # What is of no kind there is the runtime's.
+    assert offered(ruled) == steps(builder, "metadata", "declaration", "exclusion") | {"and_should", "check", "warn", "violations", "id", "request"}
+    base = CLASSES[builder]["extends"][0]
+    element = getattr(eess_md, base["typeArgs"][0]["element"]["name"])
+    for stage in (filters, conditions):
+        ((given,),) = (get_args(kind) for name, kind in get_type_hints(stage.satisfy).items() if name != "return")
+        assert given is element
 
 
 @pytest.fixture(scope="module")
@@ -46,8 +86,8 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
 
 
-#: What only a type checker sees: the values are right, and one of them is about another element.
-TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())")
+#: What only a type checker sees: the values are right, one of them is about another element, and a parser is not asked yet.
+TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())", "parse_code_blocks(")
 
 
 @pytest.mark.parametrize("chain", [chain for _, chain, _ in CHAINS if not chain.startswith(TYPES_ALONE)])
