@@ -2,8 +2,10 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on `eess-ts-bug-0971`: a value keeps the folder it was made in, in every
-  dialect, and a binding judges each input in its own.
+- **State:** Fixed — 2026-12-23, on `eess-ts-bug-0971`: a project, a workspace, a feature set and a diagram keep
+  the folder they were made in, and a binding judges each input in its own. Not a corpus made with a relative
+  `cwd`, in what is read for it at judging ([bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md)), and
+  not past a timer one rule file left ([bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md)).
 - **Severity:** High — **false green**: a rule made over a folder that holds the drift passes, because it is
   judged over the files of the folder the process stands in when `.check()` runs.
 - **Origin:** a review, which reported it for eess-gherkin. Measured here for each dialect: eess-ts, eess-mermaid
@@ -175,6 +177,17 @@ and writes, so that the call leads to the same files from any folder. No Rust ch
   theirs asked for another folder's project knowingly. A folder that is gone by then is Node's own error:
   the rule file is reported as not loaded, or the run stops; never a run in another folder. Watch mode is the
   same: each run ends where it began, so the next begins there.
+  - **Its limit:** the folder is one for the whole process, so standing in it holds only until control is
+    given away. A timer one rule file left (`setTimeout(() => process.chdir('../b'), 0)`) moves a later rule
+    file whose body awaits at top level before it names its project, and that run exits 0:
+    [bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md), High, not fixed.
+  - **What it changes for a rule file that moves on purpose:** its move lasts through its load, not through
+    its rules. A rule file that calls `process.chdir()` as it loads, and whose own predicate, condition or
+    lazily made value reads a relative path as it is judged, read from the folder it moved to and now reads
+    from the folder the command was run in (or throws where no such file is there). A move made inside the
+    file's exported function, or by a module it imports, is still within its load, and what is made there
+    is made where the file moved. Keeping each file's own folder for its own rules is the other design: a
+    decision, not made here.
 
 **Found while fixing, the same defect on one more input, and fixed here:** a binding of eess-crossvalidate
 read a `corpus()` again from its recorded call, as it reads a project. So a corpus made with no `cwd`, or a
@@ -240,12 +253,14 @@ working directory is deleted cannot ask the engine anything: Node's own error.
       judged.
 - [ ] deferred→[bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md): eess-md's
       two false passes after a move, and its relative `file`.
+- [ ] deferred→[bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md): a timer of one rule file and a later one that awaits.
 - [ ] deferred→[bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md): a gate for
       the rule.
 - [ ] deferred→[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
       builders of eess-ts, eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate are on the branch
       `eess-py`, not on `main`, and write the same plans: the rule is theirs to hold there.
 
-Deferred: [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md),
+Deferred: [bug 0991](../0991-a-timer-of-one-rule-file-moves-a-later-one-that-awaits.md),
+[bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md),
 [bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md),
 [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)

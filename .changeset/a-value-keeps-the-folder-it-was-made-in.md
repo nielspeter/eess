@@ -49,7 +49,20 @@ What changes, per package:
   there, and a relative `project('tsconfig.json')` or `diagram('d.mmd')` in it is the one there. Before, a
   rule file that called `process.chdir` as it loaded moved both for the rule files after it:
   `eess-ts check mover.rules.ts plain.rules.ts` could judge another folder's rule file, or this folder's
-  rule file over another folder's project, and exit 0. A rule file may still move the process while it runs.
+  rule file over another folder's project, and exit 0.
+
+  **What changes for a rule file that moves the process on purpose:** its move lasts through its load, not
+  through its rules. If a rule file calls `process.chdir()` as it loads (often
+  `process.chdir(import.meta.dirname)`) and a predicate, a condition or a lazily made value of its own reads
+  a relative path while the rule is judged (`./allowlist.json`), that read was from the folder the file
+  moved to and is now from the folder the command was run in. It reads another file, or throws where none is
+  there. What to do: name such a file by an absolute path (`path.join(import.meta.dirname, …)`), or read it
+  as the rule file loads.
+
+  **A limit:** the working directory is one for the whole process. A rule file that leaves a timer which
+  moves the process later (`setTimeout(() => process.chdir(…))`) can still move a later rule file that
+  awaits at top level before it names its project, and such a run can pass over the wrong folder. Not fixed.
+
 - **eess** (the kernel): the plan a rule is judged by is written with these paths from where the process
   stands. No public API changes.
 
