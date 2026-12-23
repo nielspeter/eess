@@ -324,6 +324,8 @@ pub(crate) struct Memo {
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
+    /// What [`Modules::spells_package`] answered.
+    spells_package: OnceCell<bool>,
     /// Where the project's code sets a name on what a dotted name gives, by the name: the file and the store, by their indices.
     stores: OnceCell<Stores>,
     /// What [`Modules::settings`] answered, by the name.
@@ -402,6 +404,7 @@ impl Memo {
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             stores: OnceCell::new(),
+            spells_package: OnceCell::new(),
             settings: RefCell::new(BTreeMap::new()),
             ours: RefCell::new(BTreeMap::new()),
         }
@@ -1100,7 +1103,7 @@ impl<'p> Modules<'p> {
         let name = import.name.as_deref();
         let alone = Named::unplaced;
         let own = self.facts_at(file);
-        let sets_package = own.as_deref().is_some_and(bindings::sets_own_package);
+        let sets_package = own.as_deref().is_some_and(|own| self.sets_own_package(own));
         if import.level > 0 && sets_package {
             let writes = own.as_deref().is_some_and(bindings::writes_own_package);
             let how = if writes { "sets" } else { "may set" };
@@ -1509,6 +1512,23 @@ impl<'p> Modules<'p> {
                 && self.files_not_kept().is_empty()
                 && self.resolver.roots_lie_in(&self.real_root);
             (imports::called_by(&facts), every)
+        })
+    }
+
+    /// Whether some Python file of the project spells `__package__` where it may be set ([`crate::own_package`]), or is not read, and so
+    /// may: one that does not parse, one the walk did not keep whose text holds it, or one under a root outside the project's folder.
+    pub(crate) fn spells_package(&self) -> bool {
+        *self.spells_package.get_or_init(|| {
+            let holds = |path: &String| {
+                let read = self.resolver.reading().bytes(&self.root.join(path));
+                read.is_none_or(|text| memchr::memmem::find(&text, b"__package__").is_some())
+            };
+            let mut files = self.project.files.iter();
+            files.any(|file| match &file.read {
+                Read::Facts(facts) => facts.own_package.spelled,
+                _ => true,
+            }) || self.files_not_kept().iter().any(holds)
+                || !self.resolver.roots_lie_in(&self.real_root)
         })
     }
 

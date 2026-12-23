@@ -1,0 +1,1360 @@
+{
+  "rules": [
+    {
+      "name": "a relative import below code that works on its own module's names, hands a frame on or copies names in one function",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/own_*.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "Python takes `other/util.py` in each, for each sets its own `__package__`, by a name nothing spells (bugs 0846 and 0933)",
+        "because": [
+          {
+            "file": "quiet/src/app/own_comprehension_globals.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_dict.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_dir.py",
+            "line": 5,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_lambda.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_map.py",
+            "line": 5,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_members.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_rebound.py",
+            "line": 9,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_static.py",
+            "line": 9,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_vars.py",
+            "line": 5,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_copy_vars_update.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_default_locals.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_eval_text.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_exec_text.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_back_handed.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_global.py",
+            "line": 7,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_handed.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_kept.py",
+            "line": 5,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_locals.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_name_handed.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_frame_name_inner.py",
+            "line": 5,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_default.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_item.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_kept.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_kept_name.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_setitem.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_globals_update.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_import_module_me.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_import_module_name.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_locals_item.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_me_setattr.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_modules_dict.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_modules_get.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_modules_kept.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_modules_or.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_modules_values.py",
+            "line": 4,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_stack.py",
+            "line": 3,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
+            "file": "quiet/src/app/own_vars_item.py",
+            "line": 2,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a relative import below code that sets names on objects, where nothing of the project spells `__package__`",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/free_*.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "Python takes `app/util.py` in each: `setattr(self, name, value)` and its like, where the name would have to come from somewhere (bug 0933)"
+      }
+    },
+    {
+      "name": "a gap that is known: `__package__` put together",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/{gap_row4_answer,gap_row2_alias,gap_by_class,gap_handed_method,gap_self_import,gap_self_from,gap_import_text,gap_function_globals,gap_getmodule}.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "Python takes `other/util.py` in each, by a name put together as it runs, set on what a call answers, through a method called by hand, on the module by its own import of itself, or in a function's globals. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+      }
+    },
+    {
+      "name": "a gap that is known: `__package__` copied in two steps",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/{gap_copy_elsewhere,gap_copy_two_functions,gap_copy_spread,gap_copy_of_self}.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "Python takes `other/util.py` in each, by a name copied from another module in two steps: collected in one function and set in another, or by a method that is handed the module as its `self`. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+      }
+    },
+    {
+      "name": "a gap that is known: `__package__` read from data",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/gap_data.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "Python takes `other/util.py` in each, by a name read from a file that is no Python. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+      }
+    },
+    {
+      "name": "the name a package takes by a relative import beside a `setattr`",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/takes_state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "onlyImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "files",
+                    "args": [
+                      "src/app/state/*.py"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "`CORE` is `state/core.py`'s, which `state` takes by a relative import that is known (bug 0933)"
+      }
+    },
+    {
+      "name": "the same, its module forbidden",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state/__init__.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "files",
+                    "args": [
+                      "src/app/state/core.py"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "violation",
+        "note": "the import is known, and so it is a violation and no cause (bug 0933)",
+        "because": [
+          {
+            "file": "quiet/src/app/state/__init__.py",
+            "line": 1,
+            "says": [
+              "`from .core import CORE` imports `app.state.core`"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a cycle through a module that sets names on objects",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/ring/*.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "beFreeOfCycles",
+            "args": []
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "violation",
+        "note": "the relative imports of `ring/a.py` are known, and so is the cycle (bug 0933)",
+        "because": [
+          {
+            "file": "quiet/src/app/ring/a.py",
+            "line": 1,
+            "says": [
+              "is in an import cycle"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` as a keyword",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "keyword"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "keyword/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "keyword/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` in a text",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "text/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "text/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` in a text written in two pieces, which Python reads as one",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "pieces"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "pieces/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "pieces/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` as an attribute that is set",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "attribute"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "attribute/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "attribute/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` as a parameter",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "binds"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "binds/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "binds/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "broken"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "broken/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "broken/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` in a file that the rule leaves out",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "left_out",
+                        "ignore": [
+                          "src/gen/**"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "left_out/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "left_out/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project only reads `__package__`",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "reads"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "reads/src"
+      ],
+      "verdict": {
+        "red": false,
+        "note": "an attribute and a name that are read set nothing, and a comment is no text (bug 0933)"
+      }
+    }
+  ]
+}

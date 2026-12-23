@@ -28,6 +28,7 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
 use crate::PyVersion;
+use crate::own_package::OwnPackage;
 
 /// `import a.b as c`, or `from .x import y as z`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -397,6 +398,9 @@ pub struct Facts {
     /// its references, and no fact of its own.
     #[serde(skip)]
     pub(crate) may_add: bool,
+    /// What its code says of its own `__package__` ([`crate::own_package`]): worked out once, and no fact of its own.
+    #[serde(skip)]
+    pub(crate) own_package: OwnPackage,
 }
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
@@ -425,6 +429,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             comments: Vec::new(),
             scopes,
             may_add: false,
+            own_package: OwnPackage::default(),
         },
         type_checking: 0,
         try_import_error: 0,
@@ -495,6 +500,13 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
     collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);
+    let (may_add, scopes) = (collector.facts.may_add, &collector.facts.scopes);
+    let named = |expr: &Expr| {
+        let parts = dotted_parts(expr).filter(|_| may_add)?;
+        let named = collector.resolution(first_name_start(expr), Some(&parts));
+        named.qualified
+    };
+    collector.facts.own_package = crate::own_package::read(&parsed.syntax().body, scopes, &named);
     collector.facts
 }
 
@@ -1643,7 +1655,7 @@ pub(crate) fn is_loaded_name(expr: &Expr) -> bool {
 
 /// `a`, or `a.b.c`: attributes down to a name. As deep as the chain, which the depth guard bounds
 /// (bug 0688).
-fn is_dotted(expr: &Expr) -> bool {
+pub(crate) fn is_dotted(expr: &Expr) -> bool {
     match expr {
         Expr::Name(_) => true,
         Expr::Attribute(attribute) => is_dotted(&attribute.value),

@@ -59,7 +59,7 @@ def load(name: str):
     return module
 
 
-own_path, meant = load("own_path"), load("names")
+own_path, own_package, meant = load("own_path"), load("own_package"), load("names")
 
 # eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 41).
 JUDGED = {
@@ -945,6 +945,8 @@ class Project:
         self.tops, self.declared = {}, set()
         # Each name the project's code sets on what a reference gives, and on which modules.
         self.stores, self.stored = None, {}
+        # What each module does of its own `__package__`, and whether anything of the project spells it.
+        self.packages_read, self.package_spelled = {}, None
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
 
@@ -1274,6 +1276,31 @@ class Project:
         source = beside(pathlib.Path(place["file"]), self.environment["extension_suffixes"])
         return self.facts_by_file.get(str(source) if source else place["file"]) if ours else None
 
+    def sets_own_package(self, path: str, read: dict) -> bool:
+        """Whether the project's module at `path` assigns, or may assign, its own `__package__`: by its own statements (bug 0843); by a
+        way it may give itself names that its code does not spell, where that is on its own names or the project spells this one
+        (`own_package.py`, bugs 0846 and 0933); or by the globals of a function it defines (bug 0850)."""
+        if writes_own_package(read["scopes"]) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"]):
+            return True
+        adds = may_add(read)
+        return self.own_package(path).by_its_names or adds and self.spells_package()
+
+    def own_package(self, path: str):
+        """What the project's module at `path` does of its own `__package__` (`own_package.py`), read once."""
+        path = os.path.realpath(path)
+        if path not in self.packages_read:
+            self.packages_read[path] = own_package.Reading(path, self.facts_by_file.get(path))
+        return self.packages_read[path]
+
+    def spells_package(self) -> bool:
+        """Whether some Python file of the project spells `__package__` where it may be set, or is not read, and so may: one that does
+        not parse, one the walk did not keep whose text holds it, or one under a root outside the project's folder."""
+        if self.package_spelled is None:
+            unread = any(not (self.root / path).is_file() or b"__package__" in (self.root / path).read_bytes() for path in self.not_kept)
+            beyond = any(not pathlib.Path(os.path.realpath(root)).is_relative_to(self.real) for root in self.roots)
+            self.package_spelled = unread or beyond or any(self.own_package(str(self.root / path)).spelled for path in self.kept_files)
+        return self.package_spelled
+
     def source_path(self, module: dict) -> str:
         """The file a module's source is read from: the one beside it for an extension."""
         path = pathlib.Path(self.place(module["path"], False)["file"])
@@ -1312,7 +1339,7 @@ class Project:
         elsewhere = before is None and set_elsewhere(top, name)
         others = others or elsewhere
         itself = annotated = may = False
-        sets_package = sets_own_package(read)
+        sets_package = self.sets_own_package(self.source_path(package), read)
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
                 continue
@@ -1554,7 +1581,7 @@ class Project:
         for row in read["imports"]:
             if row["function"] or row["type_checking"]:
                 continue
-            if row["level"] and sets_own_package(read):
+            if row["level"] and self.sets_own_package(self.source_path(package), read):
                 # Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 more = True
                 continue
@@ -1589,7 +1616,7 @@ class Project:
 
     def named_things(self, row: dict, reading: Reading, file: str) -> dict:
         own = self.facts_by_file.get(os.path.realpath(file))
-        if row["level"] and own is not None and sets_own_package(own):
+        if row["level"] and own is not None and self.sets_own_package(file, own):
             how = "sets" if writes_own_package(own["scopes"]) else "may set"
             return {"module": {"unplaced": [], "missing": False,
                                "why": f"this module {how} its own `__package__`, from which Python reads its relative imports; import by the module's full name"},
@@ -2909,12 +2936,6 @@ def writes_own_package(top: dict) -> bool:
     """Whether the module's own statements assign its `__package__`, from which Python reads its relative imports (bug 0843)."""
     own = any(s["name"] == "__package__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
     return own or set_elsewhere(top, "__package__")
-
-
-def sets_own_package(read: dict) -> bool:
-    """Whether the module assigns, or may assign, its own `__package__`: by its own statements (bug 0843), by a way it may give
-    itself names that its code does not spell (`may_add`, bug 0846), or by the globals of a function it defines (bug 0850)."""
-    return writes_own_package(read["scopes"]) or may_add(read) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"])
 
 
 def sets_itself(read: dict, store: dict) -> bool:

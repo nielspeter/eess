@@ -157,6 +157,18 @@ impl Modules<'_> {
             .resolve_inside(order, inside, import.level, module, name)
     }
 
+    /// Whether the project's module of these `facts` assigns, or may assign, its own `__package__`, from which Python reads its relative
+    /// imports, whatever its name says: by its own statements (bug 0843); by a way it may give itself names that its code does not
+    /// spell, where that is on its own names or the project spells this one ([`crate::own_package`], bugs 0846 and 0933); or by the
+    /// globals of a function it defines (bug 0850).
+    pub(crate) fn sets_own_package(&self, facts: &Facts) -> bool {
+        let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
+        writes_own_package(facts)
+            || facts.own_package.by_its_names
+            || may_add(facts) && self.spells_package()
+            || facts.stores.iter().any(sets)
+    }
+
     /// The public submodules of the package `module` that its `__init__` imports, for
     /// Python binds each in the package; and whether any other of them may be loaded by then, by a module of
     /// the project that the `__init__` imports.
@@ -170,7 +182,7 @@ impl Modules<'_> {
         let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
         let (mut names, mut runs_more) = (Vec::new(), false);
         for import in facts.imports.iter().filter(runs) {
-            if import.level > 0 && sets_own_package(facts) {
+            if import.level > 0 && self.sets_own_package(facts) {
                 // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 runs_more = true;
                 continue;
@@ -440,7 +452,7 @@ impl Modules<'_> {
             imports(),
             (module, name),
             itself_is,
-            (order, taking, sets_own_package(&facts)),
+            (order, taking, self.sets_own_package(&facts)),
         );
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
@@ -712,14 +724,6 @@ fn lists(change: &AllChange, name: &str) -> bool {
 pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     let bound = is_symbol(facts, "__all__") || set_in_a_function(&facts.scopes, "__all__");
     bound && facts.all.is_empty()
-}
-
-/// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
-/// says: by its own statements (bug 0843), by a way it may give itself names that its code does not spell, its globals, the
-/// module object, … ([`may_add`], bug 0846), or by the globals of a function it defines (bug 0850).
-pub(crate) fn sets_own_package(facts: &Facts) -> bool {
-    let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
-    writes_own_package(facts) || may_add(facts) || facts.stores.iter().any(sets)
 }
 
 /// Whether `store` sets a name of the module's own: in the globals of a function that the module defines, by a name that is that
