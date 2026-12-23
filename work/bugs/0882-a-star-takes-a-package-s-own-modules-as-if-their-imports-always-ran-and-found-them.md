@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft
-- **Severity:** Low — two false greens and one false red, and none met in real code. In the 45,799 modules on disk for the comparison over
+- **Severity:** Low — two false greens and two false reds, and none met in real code. In the 45,799 modules on disk for the comparison over
   real packages (327 projects), the `__init__` of a package imports its own modules 21,628 times, 263 of them under an `if`, a `try` or a
   `with`, and 1,956 under `TYPE_CHECKING`. 50 `*` imports are of such a package that has no `__all__`, and none of those packages has one of
   these 2,219 imports. With a literal `__all__` the `*` is read from that, and the defect is not reached.
@@ -54,6 +54,22 @@ if not __name__:
 
 The engine and the evaluator agree on each, so their comparison is silent. Python's own run of the imports stops the evaluator on 1 and 3, and on
 the `del` of 2, but not on the form of 2 above.
+
+**4. A plain module that gives itself a `__path__`: a false red.**
+
+```python
+# m.py                            (parts/x.py is beside it)
+import os
+__path__ = [os.path.join(os.path.dirname(__file__), "parts")]
+import m.x as x
+
+# take.py
+from m import x
+```
+
+Python 3.12 and 3.15 give `take.py` the module. A rule over it says "`m` is `m.py`, which binds no `x` that can be read". Before the fix of
+[bug 0854](./fixed/0854-a-name-a-star-gives-only-where-a-package-s-own-module-is-there-is-read-as-given.md) it passed, and said nothing of `parts/x.py`. A module that is no package is not asked
+whether it sets its path, where a package is.
 
 ## Root cause
 

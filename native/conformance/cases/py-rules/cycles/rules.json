@@ -13861,8 +13861,7 @@
      {
       "name": "resideIn",
       "args": [
-       "src/takes_absent/plain.py",
-       "src/absent/plain*.py"
+       "src/*absent/plain*.py"
       ]
      },
      {
@@ -13879,6 +13878,14 @@
           "args": [
            "src/absent/**"
           ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
          }
         ]
        }
