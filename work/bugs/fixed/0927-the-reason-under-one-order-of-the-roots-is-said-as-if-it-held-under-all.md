@@ -54,11 +54,14 @@ evaluator alike.
 
 - [x] Red test written first: two rules of the set `workspace` over the shape above, one asked for imports and one for cycles, recorded by Python 3.12 to 3.15. The engine
       before answers neither as its verdict, written by hand, says.
-- [x] Project 45 of the seed: 0 of its 6 rules differ.
+- [x] The seed whole, and one more (9273): 80 projects and 480 rules each, 0 differ. The comparison had two corrected laws of its own by then, which come in the next pull
+      request; neither touches this bug.
 - [x] Every recorded set: no verdict and no place moves. Six older rules get other words, one of `cycles`, two of `identity` and three of `workspace`, and so do the verdicts
       written by hand for them. One had the old way in its note: "of two reasons, the first by its words".
 - [x] One of those six showed that the words could say too much: a file that its package may have moved away from was said to be the one. It is now said to be that "or another
       file, or none", with the package that sets its own `__path__`.
-- [x] Sabotage: six rows, four of them new, each red.
+- [x] Sabotage: six rows, four of them new, each red. One, an older one, survived at first: it had been moved to a condition that no longer decided anything, for what comes
+      after it says the same words. It breaks the collecting of the reasons now, which is the defect of
+      [bug 0790](./0790-the-runs-law-is-red-where-two-runs-read-one-file-as-two-modules.md) itself. A seventh, older one went with the code it broke.
 
 Deferred: none
