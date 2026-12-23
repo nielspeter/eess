@@ -1,6 +1,7 @@
 """The rules of the case replay run on Python's builders (`replay-python.mjs`; plan 0686, task 82): each is an expression as an
 author writes it, evaluated, and the plan the rule makes is written as a request has it, but that a corpus, a function and an
-element of the author's own are named as the recorded plan names them. Nothing is judged.
+element of the author's own are named as the recorded plan names them. A corpus is loaded by the call its case records, for the
+engine is asked of each step as it is written. No rule is judged.
 
 It reads the rules on stdin, `[{id, corpus?, text}]`, and answers each on stdout by its id: the plan's chain, or `{threw}`, what it
 was refused with."""
@@ -30,8 +31,32 @@ class Hand:
         raise AssertionError("nothing is judged")
 
 
-class Recorded(eess.internal.Writing):
+class Stage:
+    """The corpora of the cases, each loaded where a rule first names it, by its own call."""
+
+    def __init__(self, rules: list[dict[str, Any]]) -> None:
+        self.calls = {rule["corpus"]: rule["text"] for rule in rules if "corpus" in rule}
+        self.loaded: dict[str, eess_md.Corpus] = {}
+
+    def held(self, corpus: str) -> eess_md.Corpus:
+        if corpus not in self.loaded:
+            self.loaded[corpus] = self.made(self.calls[corpus])
+        return self.loaded[corpus]
+
+    def made(self, text: str) -> Any:
+        """What an author's expression makes."""
+        return eval(text, {"eess": eess, "eess_md": eess_md, "hand": Hand, "held": self.held})
+
+
+class Recorded(_runtime._Naming):
     """A plan written as the recorded one is: what it names is named by the number and the value the rule was written with."""
+
+    def __init__(self, stage: Stage) -> None:
+        super().__init__()
+        self.stage = stage
+
+    def corpus(self, corpus: eess_md.Corpus) -> dict[str, Any]:
+        return {"corpus": next(name for name, loaded in self.stage.loaded.items() if loaded is corpus)}
 
     def function(self, call: Callable[..., object]) -> int:
         assert isinstance(call, Hand)
@@ -39,16 +64,6 @@ class Recorded(eess.internal.Writing):
 
     def referred(self, value: object) -> object:
         return value
-
-
-class Held(eess_md.Corpus):
-    """The corpus a plan names by its id."""
-
-    def __init__(self, corpus: str) -> None:
-        self.corpus = corpus
-
-    def in_plan(self, writing: eess.internal.Writing) -> dict[str, Any]:
-        return {"corpus": self.corpus}
 
 
 class PresetCalled(Exception):
@@ -62,10 +77,10 @@ def called(made: eess.internal.Made) -> eess.Receipt:
     raise PresetCalled(made)
 
 
-def planned(text: str) -> object:
+def planned(stage: Stage, text: str) -> object:
     """The chain a rule makes, or what refused it."""
     try:
-        made = eval(text, {"eess": eess, "eess_md": eess_md, "hand": Hand, "held": Held})
+        made = stage.made(text)
     except PresetCalled as preset:
         made = preset.made
     except eess.ArchConfigError as refused:
@@ -73,15 +88,19 @@ def planned(text: str) -> object:
     except TypeError as refused:
         return {"threw": str(refused), "typed": True}
     if isinstance(made, eess.internal.Chain):
-        return made._chain(Recorded())
+        return made._chain(Recorded(stage))
+    if isinstance(made, eess_md.Corpus):  # its own call, which a rule's plan names it by
+        return made.in_plan(eess.internal.Writing())["chain"]
     if isinstance(made, eess.internal.InPlan):
-        return made.in_plan(Recorded()).get("chain", {"threw": "what it made has no plan"})
+        return made.in_plan(Recorded(stage)).get("chain", {"threw": "what it made has no plan"})
     return {"threw": f"what it made has no plan: {made!r}"}
 
 
 def main() -> None:
     _runtime.HOOK.preset = called  # type: ignore[method-assign]
-    json.dump({rule["id"]: planned(rule["text"]) for rule in json.load(sys.stdin)}, sys.stdout)
+    rules = json.load(sys.stdin)
+    stage = Stage(rules)
+    json.dump({rule["id"]: planned(stage, rule["text"]) for rule in rules}, sys.stdout)
 
 
 main()
