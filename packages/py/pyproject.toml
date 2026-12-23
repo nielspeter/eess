@@ -1,7 +1,7 @@
 # eess-py, the Python dialect's Python package (plan 0686, "The layout in eess"): pure Python, the
-# standard library, `eess` (`packages/core/python`) and `eess-binding` only. Its version is `package.json`'s
-# and its pins are the versions of `packages/core/package.json` and `packages/binding/package.json`, all
-# written here by `npm run version-packages` and held equal to them by `check:release`.
+# standard library, `eess` (`packages/core/python`) and the `eess-binding` that brings. Its version is
+# `package.json`'s, and it takes the versions of `eess` that the range there takes, both written here by
+# `npm run version-packages` and held equal to it by `check:release`. `eess` alone pins the binding, as in npm.
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
@@ -14,7 +14,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess==1.0.4", "eess-binding==1.0.4"]
+dependencies = ["eess>=1.0.4,<2"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Programming Language :: Python :: 3 :: Only",

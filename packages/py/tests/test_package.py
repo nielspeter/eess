@@ -1,6 +1,6 @@
-"""eess-py as installed (plan 0686, tasks 48 and 82): the version of its `package.json`, and an exact pin on
-the `eess` of `packages/core/package.json` and the `eess-binding` of `packages/binding/package.json`, so that a package
-has one version in npm's registry and PyPI's, and eess-py the runtime and the library it was built against."""
+"""eess-py as installed (plan 0686, tasks 48 and 82): the version of its `package.json`, and the range of `eess` that asks for,
+so that a package has one version in npm's registry and PyPI's and an upgrade does in the one what it does in the other. The
+`eess` it stands on pins the engine it was built with (`packages/binding/package.json`)."""
 
 from __future__ import annotations
 
@@ -22,9 +22,13 @@ def test_the_installed_version_is_the_package_jsons() -> None:
     assert importlib.metadata.version("eess-py") == version_of("py")
 
 
-def test_it_pins_what_it_stands_on_of_this_release_exactly() -> None:
+def test_it_takes_the_kernels_versions_npm_does_and_the_kernel_pins_its_engine() -> None:
+    # A dialect names no engine: the kernel brings the one it was built with (the review of task 82's part a, finding 8).
     requires = importlib.metadata.requires("eess-py") or []
-    assert {r for r in requires if "extra ==" not in r} == {f"eess=={version_of('core')}", f"eess-binding=={version_of('binding')}"}
+    asked = json.loads((REPO / "packages/py/package.json").read_text(encoding="utf-8"))["dependencies"]
+    assert asked == {"@nielspeter/eess": f"^{version_of('core')}"}
+    major = int(version_of("core").split(".")[0])
+    assert [r for r in requires if "extra ==" not in r] == [f"eess<{major + 1},>={version_of('core')}"]
     assert importlib.metadata.version("eess") == version_of("core")
     assert importlib.metadata.requires("eess") == [f"eess-binding=={version_of('binding')}"]
 
