@@ -298,5 +298,7 @@ def test_the_version_names_the_build_of_eess_of_the_engine_and_of_each_dialect(a
     # version says which ran: eess's, the one the engine's library reports, and each dialect's (the customer re-check).
     ran = eess(app, "--version")
     engine = json.loads(eess_binding.version())["binding"]
+    there = {each.metadata["Name"] for each in importlib.metadata.distributions()}
+    dialects = [f"{name} {importlib.metadata.version(name)}" for name in ("eess-md", "eess-py") if name in there]
     assert ran.returncode == 0, ran.stdout + ran.stderr
-    assert ran.stdout == f"eess {importlib.metadata.version('eess')}, eess-binding {engine}, eess-py {importlib.metadata.version('eess-py')}\n", ran.stdout
+    assert ran.stdout == f"eess {importlib.metadata.version('eess')}, eess-binding {engine}, {', '.join(dialects)}\n", ran.stdout
