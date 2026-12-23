@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "875700efd7c0172c5fbb5e4848720d3012bcea9658985d71869f20b06a5271b3",
-  "fixture": "90c47f59181965d4fd1595236496e8e5109c789f9a7b737d2d975da79911bbef"
+  "rules.json": "01dcc7eedc23f53aca14d2fe9762f80b3ec77cd4b20c3e38545bce78ef0581c4",
+  "fixture": "00ea29dab5b9fc32354162321876af8ebb2c059f29f67c08b25db154f2483b9b"
  },
  "rules": [
   "two modules",
@@ -248,6 +248,18 @@
   "a read in an annotation that is not evaluated",
   "a read of a name that the module gives another value too",
   "a read of a name that the module gives another module too",
+  "a read of a name that an import in a handler gives",
+  "a read of a name that each arm imports, with what is read",
+  "a read above the statement that loads what it reads",
+  "a read in the other arm of the `if` that loads what it reads",
+  "a read below an `if` that may have loaded what it reads",
+  "a read below a `with` that may have left what loads it",
+  "a read in a block, below the statement of that block or of one around it",
+  "a read in a function that is written below the statement",
+  "a read in a function that is written above the statement",
+  "a read in a function, below a statement in it",
+  "a read in a function of its own package, of a module that another function imports",
+  "a read of a module that __lazy_modules__ lists, on 3.15",
   "a read of its own package, in a file that is a module only by the interpreter's path",
   "a read by a relative import, in a file that is a module only by the interpreter's path"
  ],
@@ -6975,12 +6987,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7018,12 +7030,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7051,12 +7063,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7071,12 +7083,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7114,12 +7126,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7157,12 +7169,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7200,12 +7212,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7243,12 +7255,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7275,12 +7287,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7307,12 +7319,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7339,12 +7351,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7382,12 +7394,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7402,12 +7414,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7422,12 +7434,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7442,12 +7454,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7462,12 +7474,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7482,12 +7494,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7525,12 +7537,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7557,12 +7569,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7600,12 +7612,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7643,12 +7655,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7675,12 +7687,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7707,12 +7719,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7752,12 +7764,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7784,12 +7796,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7817,12 +7829,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7861,12 +7873,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7894,12 +7906,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7927,12 +7939,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7959,12 +7971,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -7991,12 +8003,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -8011,12 +8023,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -8031,12 +8043,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -8064,12 +8076,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -8097,12 +8109,390 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that an import in a handler gives": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that each arm imports, with what is read": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read above the statement that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/__init__.py",
+       "element": "below",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/below/__init__.py:1` → `reads/src/below/core.py:3` → `reads/src/below/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/core.py",
+       "element": "below.core",
+       "line": 3,
+       "message": "the read of `below.late.X` is in an import cycle: `reads/src/below/core.py:3` → `reads/src/below/__init__.py:1` → `reads/src/below/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the other arm of the `if` that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/__init__.py",
+       "element": "arms",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/core.py",
+       "element": "arms.core",
+       "line": 6,
+       "message": "the read of `arms.late.X` is in an import cycle: `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below an `if` that may have loaded what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/__init__.py",
+       "element": "maybe",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/core.py",
+       "element": "maybe.core",
+       "line": 5,
+       "message": "the read of `maybe.late.X` is in an import cycle: `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below a `with` that may have left what loads it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/__init__.py",
+       "element": "swallows",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/core.py",
+       "element": "swallows.core",
+       "line": 7,
+       "message": "the read of `swallows.late.X` is in an import cycle: `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a block, below the statement of that block or of one around it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written below the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written above the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/__init__.py",
+       "element": "between",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/between/__init__.py:1` → `reads/src/between/core.py:5` → `reads/src/between/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/core.py",
+       "element": "between.core",
+       "line": 5,
+       "message": "the read of `between.late.X` is in an import cycle: `reads/src/between/core.py:5` → `reads/src/between/__init__.py:1` → `reads/src/between/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function, below a statement in it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function of its own package, of a module that another function imports": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/__init__.py",
+       "element": "other",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/other/__init__.py:1` → `reads/src/other/core.py:9` → `reads/src/other/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/core.py",
+       "element": "other.core",
+       "line": 9,
+       "message": "the read of `other.late.X` is in an import cycle: `reads/src/other/core.py:9` → `reads/src/other/__init__.py:1` → `reads/src/other/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a module that __lazy_modules__ lists, on 3.15": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
       }
      ]
     },
@@ -14875,12 +15265,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -14918,12 +15308,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -14951,12 +15341,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -14971,12 +15361,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15014,12 +15404,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15057,12 +15447,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15100,12 +15490,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15143,12 +15533,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15175,12 +15565,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15207,12 +15597,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15239,12 +15629,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15282,12 +15672,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15302,12 +15692,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15322,12 +15712,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15342,12 +15732,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15362,12 +15752,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15382,12 +15772,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15425,12 +15815,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15457,12 +15847,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15500,12 +15890,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15543,12 +15933,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15575,12 +15965,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15607,12 +15997,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15652,12 +16042,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15684,12 +16074,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15717,12 +16107,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15761,12 +16151,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15794,12 +16184,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15827,12 +16217,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15859,12 +16249,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15891,12 +16281,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15911,12 +16301,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15931,12 +16321,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15964,12 +16354,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -15997,12 +16387,390 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that an import in a handler gives": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that each arm imports, with what is read": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read above the statement that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/__init__.py",
+       "element": "below",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/below/__init__.py:1` → `reads/src/below/core.py:3` → `reads/src/below/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/core.py",
+       "element": "below.core",
+       "line": 3,
+       "message": "the read of `below.late.X` is in an import cycle: `reads/src/below/core.py:3` → `reads/src/below/__init__.py:1` → `reads/src/below/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the other arm of the `if` that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/__init__.py",
+       "element": "arms",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/core.py",
+       "element": "arms.core",
+       "line": 6,
+       "message": "the read of `arms.late.X` is in an import cycle: `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below an `if` that may have loaded what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/__init__.py",
+       "element": "maybe",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/core.py",
+       "element": "maybe.core",
+       "line": 5,
+       "message": "the read of `maybe.late.X` is in an import cycle: `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below a `with` that may have left what loads it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/__init__.py",
+       "element": "swallows",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/core.py",
+       "element": "swallows.core",
+       "line": 7,
+       "message": "the read of `swallows.late.X` is in an import cycle: `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a block, below the statement of that block or of one around it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written below the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written above the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/__init__.py",
+       "element": "between",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/between/__init__.py:1` → `reads/src/between/core.py:5` → `reads/src/between/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/core.py",
+       "element": "between.core",
+       "line": 5,
+       "message": "the read of `between.late.X` is in an import cycle: `reads/src/between/core.py:5` → `reads/src/between/__init__.py:1` → `reads/src/between/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function, below a statement in it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function of its own package, of a module that another function imports": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/__init__.py",
+       "element": "other",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/other/__init__.py:1` → `reads/src/other/core.py:9` → `reads/src/other/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/core.py",
+       "element": "other.core",
+       "line": 9,
+       "message": "the read of `other.late.X` is in an import cycle: `reads/src/other/core.py:9` → `reads/src/other/__init__.py:1` → `reads/src/other/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a module that __lazy_modules__ lists, on 3.15": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
       }
      ]
     },
@@ -22785,12 +23553,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -22828,12 +23596,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -22861,12 +23629,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -22881,12 +23649,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -22924,12 +23692,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -22967,12 +23735,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23010,12 +23778,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23053,12 +23821,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23085,12 +23853,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23117,12 +23885,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23149,12 +23917,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23192,12 +23960,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23212,12 +23980,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23232,12 +24000,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23252,12 +24020,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23272,12 +24040,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23292,12 +24060,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23335,12 +24103,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23367,12 +24135,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23410,12 +24178,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23453,12 +24221,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23485,12 +24253,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23517,12 +24285,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23562,12 +24330,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23594,12 +24362,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23627,12 +24395,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23671,12 +24439,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23704,12 +24472,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23737,12 +24505,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23769,12 +24537,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23801,12 +24569,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23821,12 +24589,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23841,12 +24609,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23874,12 +24642,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -23907,12 +24675,390 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that an import in a handler gives": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that each arm imports, with what is read": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read above the statement that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/__init__.py",
+       "element": "below",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/below/__init__.py:1` → `reads/src/below/core.py:3` → `reads/src/below/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/core.py",
+       "element": "below.core",
+       "line": 3,
+       "message": "the read of `below.late.X` is in an import cycle: `reads/src/below/core.py:3` → `reads/src/below/__init__.py:1` → `reads/src/below/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the other arm of the `if` that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/__init__.py",
+       "element": "arms",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/core.py",
+       "element": "arms.core",
+       "line": 6,
+       "message": "the read of `arms.late.X` is in an import cycle: `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below an `if` that may have loaded what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/__init__.py",
+       "element": "maybe",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/core.py",
+       "element": "maybe.core",
+       "line": 5,
+       "message": "the read of `maybe.late.X` is in an import cycle: `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below a `with` that may have left what loads it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/__init__.py",
+       "element": "swallows",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/core.py",
+       "element": "swallows.core",
+       "line": 7,
+       "message": "the read of `swallows.late.X` is in an import cycle: `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a block, below the statement of that block or of one around it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written below the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written above the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/__init__.py",
+       "element": "between",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/between/__init__.py:1` → `reads/src/between/core.py:5` → `reads/src/between/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/core.py",
+       "element": "between.core",
+       "line": 5,
+       "message": "the read of `between.late.X` is in an import cycle: `reads/src/between/core.py:5` → `reads/src/between/__init__.py:1` → `reads/src/between/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function, below a statement in it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function of its own package, of a module that another function imports": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/__init__.py",
+       "element": "other",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/other/__init__.py:1` → `reads/src/other/core.py:9` → `reads/src/other/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/core.py",
+       "element": "other.core",
+       "line": 9,
+       "message": "the read of `other.late.X` is in an import cycle: `reads/src/other/core.py:9` → `reads/src/other/__init__.py:1` → `reads/src/other/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a module that __lazy_modules__ lists, on 3.15": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
       }
      ]
     },
@@ -30700,12 +31846,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30743,12 +31889,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30776,12 +31922,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30796,12 +31942,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30839,12 +31985,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30882,12 +32028,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30925,12 +32071,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -30968,12 +32114,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31000,12 +32146,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31032,12 +32178,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31064,12 +32210,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31107,12 +32253,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31127,12 +32273,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31147,12 +32293,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31167,12 +32313,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31187,12 +32333,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31207,12 +32353,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31250,12 +32396,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31282,12 +32428,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31325,12 +32471,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31368,12 +32514,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31400,12 +32546,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31432,12 +32578,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31477,12 +32623,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31509,12 +32655,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31542,12 +32688,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31586,12 +32732,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31619,12 +32765,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31652,12 +32798,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31684,12 +32830,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31716,12 +32862,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31736,12 +32882,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31756,12 +32902,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31789,12 +32935,12 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -31822,12 +32968,390 @@
       {
        "path": ".out",
        "reason": "a hidden folder",
-       "files": 1
+       "files": 2
       },
       {
        "path": "src/linked/shared",
        "reason": "a symbolic link to a package, not followed",
-       "files": 1
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that an import in a handler gives": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a name that each arm imports, with what is read": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read above the statement that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/__init__.py",
+       "element": "below",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/below/__init__.py:1` → `reads/src/below/core.py:3` → `reads/src/below/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/below/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/below/core.py",
+       "element": "below.core",
+       "line": 3,
+       "message": "the read of `below.late.X` is in an import cycle: `reads/src/below/core.py:3` → `reads/src/below/__init__.py:1` → `reads/src/below/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the other arm of the `if` that loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/__init__.py",
+       "element": "arms",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/arms/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/arms/core.py",
+       "element": "arms.core",
+       "line": 6,
+       "message": "the read of `arms.late.X` is in an import cycle: `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below an `if` that may have loaded what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/__init__.py",
+       "element": "maybe",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/maybe/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/maybe/core.py",
+       "element": "maybe.core",
+       "line": 5,
+       "message": "the read of `maybe.late.X` is in an import cycle: `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read below a `with` that may have left what loads it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/__init__.py",
+       "element": "swallows",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/swallows/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/swallows/core.py",
+       "element": "swallows.core",
+       "line": 7,
+       "message": "the read of `swallows.late.X` is in an import cycle: `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a block, below the statement of that block or of one around it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written below the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function that is written above the statement": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/__init__.py",
+       "element": "between",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/between/__init__.py:1` → `reads/src/between/core.py:5` → `reads/src/between/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/between/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/between/core.py",
+       "element": "between.core",
+       "line": 5,
+       "message": "the read of `between.late.X` is in an import cycle: `reads/src/between/core.py:5` → `reads/src/between/__init__.py:1` → `reads/src/between/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function, below a statement in it": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a function of its own package, of a module that another function imports": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/__init__.py",
+       "element": "other",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/other/__init__.py:1` → `reads/src/other/core.py:9` → `reads/src/other/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/other/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/other/core.py",
+       "element": "other.core",
+       "line": 9,
+       "message": "the read of `other.late.X` is in an import cycle: `reads/src/other/core.py:9` → `reads/src/other/__init__.py:1` → `reads/src/other/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read of a module that __lazy_modules__ lists, on 3.15": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
       }
      ]
     },
