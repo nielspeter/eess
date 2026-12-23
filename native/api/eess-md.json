@@ -33,6 +33,7 @@
      "name": "resideInFile",
      "doc": "Filter to blocks in documents whose repo-relative path matches the file glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -51,6 +52,7 @@
      "name": "resideInFolder",
      "doc": "Filter to blocks in documents whose repo-relative path matches the folder glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -69,6 +71,7 @@
      "name": "notExist",
      "doc": "The selection must be empty: each selected block is a finding, at its opening fence.",
      "role": "step",
+     "kind": "condition",
      "params": [],
      "returns": {
       "ts": "this",
@@ -79,6 +82,7 @@
      "name": "parse",
      "doc": "Assert every selected block parses: an `invalid` or `unrecognised` verdict is a finding.",
      "role": "step",
+     "kind": "condition",
      "params": [],
      "returns": {
       "ts": "this",
@@ -120,6 +124,7 @@
      "name": "notExist",
      "doc": "The selection must be empty: each selected element is a finding, at its own line.",
      "role": "step",
+     "kind": "condition",
      "params": [],
      "returns": {
       "ts": "this",
@@ -151,6 +156,7 @@
      "name": "resideInFolder",
      "doc": "Filter to documents whose repo-relative path matches the folder glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -169,6 +175,7 @@
      "name": "resideInFile",
      "doc": "Filter to documents whose repo-relative path matches the file glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -187,6 +194,7 @@
      "name": "haveNameMatching",
      "doc": "Filter to documents whose file name matches the pattern.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "re",
@@ -205,6 +213,8 @@
      "name": "haveSection",
      "doc": "Dual-use: predicate after `.that()`, condition after `.should()`. With `depth` (plan 0496), only\na heading at that level counts, a heading of the name at another level is named in the finding,\nand the name is scanned for a heading this rule cannot read (`SectionRuleBuilder`'s scan). With\n`satisfying` (plan 0582), at least one section of the name must satisfy a section predicate, such\nas `sectionsWithCodePointer()`: one finding per document, at the first such section, naming\nevery one; a section the predicate cannot judge is reported at its own line (ADR-021).",
      "role": "step",
+     "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "name",
@@ -239,6 +249,8 @@
      "name": "haveField",
      "doc": "Dual-use (plan 0469): after `.that()`, select the documents whose labelled value resolves (and,\nwith `oneOf`, is allowed); after `.should()`, assert every selected document has it. The value is\nread as `fields()` reads it, and resolved in one place: structured forms beat plain prose, two\nstructured values conflict. Every cause that makes a value unreadable is reported in either\nposition: as a selector, such a document is undecided (ADR-021), neither selected nor dropped,\nand `.select()` over it refuses. A readable value outside `oneOf` is, as a selector, the filter\ndoing its job: pair the rule with `fields(...).resolveAgainst(...)` to catch a misspelling.",
      "role": "step",
+     "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "spec",
@@ -257,6 +269,7 @@
      "name": "haveTitle",
      "doc": "Dual-use (plan 0522): the document's title is its first heading, at depth 1, matching `name`\nwhen given (a string exactly, or a `RegExp`). After `.should()` a document with no heading, a\nfirst heading at another depth, or a title that does not match is a finding naming which.",
      "role": "step",
+     "kind": "dual",
      "params": [
       {
        "name": "name",
@@ -283,6 +296,7 @@
      "name": "haveTable",
      "doc": "Assert each matched document contains a GFM table with the required columns.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "opts",
@@ -301,6 +315,7 @@
      "name": "beUniqueBy",
      "doc": "Assert no two matched documents share `key`'s value (plan 0459). Every member of a group is a\nfinding at its own line 1, naming the others; `what` names the value in the message. Exact match:\nnormalise in `key`. Remove a document without a value with `.that()` first.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "key",
@@ -341,6 +356,7 @@
      "name": "agreeWithFolder",
      "doc": "Plan 0495 (proposal 017, block 5): each document's value and the folder it sits in say the same\nthing. `groups` bind values to folders, one group may bind `'rest'`, and the values are a closed\nset within the bound folders: a value no group names, in a folder a group binds, is reported. A\ndocument in no group's folders whose value is in no group is not judged; add a `'rest'` group to\nclose the set everywhere. `direction` is the kernel's: left is the value, right is the folder.\nThe value is read as `fields()` reads it and resolved as `haveField` resolves it, so a value that\ncannot be read is reported, never judged by its first occurrence. An agreement that selected\ndocuments and judged none is its own finding.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "options",
@@ -359,6 +375,8 @@
      "name": "agreeWithPath",
      "doc": "Plan 0556 (proposal 017, block 16): a value read out of each document's own path and the same\nvalue read out of its title agree, such as a record's number in its file name and in its H1. Each\npattern's named group `value` is the value (a pattern without one is refused here); a value that\nis not there, or is empty, is never a value, so two sides that read nothing do not agree. A\ndocument whose path, title, or title's value cannot be read is its own finding; a pattern that\nreads nothing across the selection is one finding, not one per document. Compared as exact\nstrings unless `normalize` is given, which applies to both.",
      "role": "step",
+     "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -397,6 +415,7 @@
      "name": "areInternal",
      "doc": "Filter to links that point within the repo (no scheme).",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -407,6 +426,7 @@
      "name": "areExternal",
      "doc": "Filter to links with an external scheme (http, mailto, protocol-relative).",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -417,6 +437,7 @@
      "name": "areLabelled",
      "doc": "Filter to links declared under `label` (plan 0405), in any of the ledger's\nforms (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`), matched exactly\nand case-sensitively. A link is under the label when it sits in the block the\nlabel opens, in that block's nested lists, or — for a label alone on its line\n— in the lists directly after it. The nearest label decides: walking out from\nthe link, the first block that is the label, or opens with a wrapped label of\nits own, settles it; a plain line that is not the label settles nothing.\n\nThe rule also reports, over the whole corpus, what it cannot read: a wrapped\nlabel that misses the declared one only by case or spacing, a different\nwrapped label inside the declaration, the label where no block starts, and a\nwrapped declaration with nothing under it. That check\nruns through this method only: a selection taken with `.select()` carries no\nfindings, so it carries no such check either.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "label",
@@ -435,6 +456,7 @@
      "name": "areInSection",
      "doc": "Filter to links under a heading matching `name` — a string exactly, or a\n`RegExp` — at any depth beneath it, matched the way `haveSection()` matches\n(plan 0405). A heading that misses a string `name` only by case or spacing\nis reported, as for `areLabelled()`; the scan is the one every corpus\nbuilder shares (plan 0496).",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "name",
@@ -460,6 +482,7 @@
      "name": "resolve",
      "doc": "Condition: internal links resolve to an existing repo file. Static-site\ncorpora with extensionless links pass `tryExtensions`/`tryIndex`, e.g.\n`resolve({ tryExtensions: ['.md'], tryIndex: 'index.md' })`.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "options",
@@ -479,6 +502,7 @@
      "name": "haveLiveTargets",
      "doc": "Filter to links whose target is not a frozen document (plan 0406) — a frozen\nrecord is history and cannot be edited to answer. Pass the options you pass\n`beLinkedBack()`, so the two resolve a link the same way. Every other target\nis kept, and examined.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "options",
@@ -498,6 +522,7 @@
      "name": "beLinkedBack",
      "doc": "Condition: each link's target links back to the link's document (plan 0406).\nAny link back answers; several are one answer, and an incidental mention\ncounts. A target that cannot answer — frozen, outside the corpus, missing, a\ndirectory, the record itself, an external URL — is one finding naming its\ncause, with its remedy as the suggestion. Takes the options `resolve()`\ntakes, so a corpus with extensionless links resolves both ends the same way.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "options",
@@ -537,6 +562,7 @@
      "name": "resideInFile",
      "doc": "Filter to mentions in documents whose repo-relative path matches the file glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -555,6 +581,7 @@
      "name": "resideInFolder",
      "doc": "Filter to mentions in documents whose repo-relative path matches the folder glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -573,6 +600,8 @@
      "name": "beLinked",
      "doc": "Every selected mention sits in a link. Presence only: the link's target is not judged. With\n`fix`, a plain mention exactly one record holds carries a fix linking it there (plan 0550).",
      "role": "step",
+     "kind": "condition",
+     "asked": true,
      "typeParams": [
       {
        "name": "R"
@@ -598,6 +627,8 @@
      "name": "appearInTheCitedFile",
      "doc": "Every selected mention names code that appears in the file it cites (plan 0648): the pattern's\n`name` group, as a whole token, in the file its `path` group resolves to, in code or in text. It\nclaims the file holds the name, not that a cited line does. Needs the mentions read with\n`keepBackticks`, and `name` and `path` each inside one code span; refused when the rule is\nbuilt otherwise. A mention it cannot judge is a finding that fails `.warn()`.",
      "role": "step",
+     "kind": "condition",
+     "asked": true,
      "params": [],
      "returns": {
       "ts": "this",
@@ -628,6 +659,7 @@
      "name": "areLive",
      "doc": "Filter to pointers in live documents (not in a frozen folder).",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -638,6 +670,7 @@
      "name": "areFrozen",
      "doc": "Filter to pointers in frozen documents (historical records).",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -648,6 +681,8 @@
      "name": "resolve",
      "doc": "Condition: pointers resolve to a real file with the line in range. By\ndefault a pointer resolves by unique path-suffix (`admin/index.vue` matches\nthe one file ending in it); pass `{ paths: 'exact' }` to require full\nrepo-relative paths.",
      "role": "step",
+     "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -706,6 +741,7 @@
      "name": "areNamed",
      "doc": "Filter to sections whose heading text matches: a string exactly, or a `RegExp`, as `haveSection` matches.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "name",
@@ -731,6 +767,8 @@
      "name": "areAtDepth",
      "doc": "Filter to sections whose heading level is `depth` (1 to 6; anything else is refused).",
      "role": "step",
+     "kind": "filter",
+     "asked": true,
      "params": [
       {
        "name": "depth",
@@ -749,6 +787,7 @@
      "name": "areInSection",
      "doc": "Filter to sections under a heading matching `name`, at any depth above them: the meaning\n`links().areInSection()` has.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "name",
@@ -774,6 +813,8 @@
      "name": "haveSubsection",
      "doc": "Dual-use: after `.that()`, the sections that contain a section of `name`; after `.should()`,\nevery selected section must contain one. With `depth`, only a subsection at that level counts.",
      "role": "step",
+     "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "name",
@@ -808,6 +849,8 @@
      "name": "haveTable",
      "doc": "Assert every selected section contains a table with the columns. `docs().haveTable({ section })`\npasses when any table under a heading of the name has them; this asserts it of each section.",
      "role": "step",
+     "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -826,6 +869,7 @@
      "name": "haveContent",
      "doc": "Dual-use (plan 0522): the section holds something after its heading, subsections included: a\nblock other than a heading, a thematic break or an HTML comment.",
      "role": "step",
+     "kind": "dual",
      "params": [],
      "returns": {
       "ts": "this",
@@ -836,6 +880,7 @@
      "name": "haveCodeBlock",
      "doc": "Dual-use (plan 0522): the section holds a code block, tagged `lang` when given (any letter case).",
      "role": "step",
+     "kind": "dual",
      "params": [
       {
        "name": "options",
@@ -856,6 +901,7 @@
      "name": "haveListItem",
      "doc": "Dual-use (plan 0522): the section holds a list item, at any depth.",
      "role": "step",
+     "kind": "dual",
      "params": [],
      "returns": {
       "ts": "this",
@@ -866,6 +912,7 @@
      "name": "haveLink",
      "doc": "Dual-use (plan 0522): the section holds a link, as `links()` reads one: inline, reference-style,\nor an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is\nundecided (plan 0580): reported, never \"holds no link\" and never silently selected.",
      "role": "step",
+     "kind": "dual",
      "params": [],
      "returns": {
       "ts": "this",
@@ -876,6 +923,7 @@
      "name": "haveCodePointer",
      "doc": "Dual-use (plan 0522): the section holds a code pointer, as `pointers()` reads one. Whether it is\nlive is `pointers(c).that().satisfy(inSections(…)).should().resolve()`, a second rule.",
      "role": "step",
+     "kind": "dual",
      "params": [],
      "returns": {
       "ts": "this",
@@ -895,7 +943,7 @@
       {
        "ts": "ReadBox",
        "element": {
-        "name": "ReadBox"
+        "name": "MdTaskItem"
        }
       }
      ]
@@ -906,6 +954,7 @@
      "name": "areOpen",
      "doc": "Filter to open boxes: `[ ]`, and every mark declared `'open'`.",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -916,6 +965,7 @@
      "name": "areChecked",
      "doc": "Filter to done boxes: `[x]`, and every mark declared `'done'`.",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -926,6 +976,7 @@
      "name": "haveTextMatching",
      "doc": "Dual-use (plan 0503): after `.that()`, the boxes whose text matches `re`; after `.should()`,\nevery selected box's text must match, and one that does not is a finding quoting it. A box's\ntext is all of its own content, its nested boxes excepted (bug 0507). `g` and `y` are dropped.",
      "role": "step",
+     "kind": "dual",
      "params": [
       {
        "name": "re",
@@ -964,6 +1015,7 @@
      "name": "resideInFile",
      "doc": "Filter to references in documents whose path matches the glob.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "glob",
@@ -982,6 +1034,7 @@
      "name": "resolveAgainst",
      "doc": "Assert every value is allowed: a term of the vocabulary, or a whole-value match of the pattern.\nA field's finding names its label and line, never the set.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "allowed",
@@ -1009,6 +1062,7 @@
      "name": "beUniqueBy",
      "doc": "Assert no two values share `key`'s value (plan 0459's addendum), each occurrence a finding at its\nown line naming the others. Exact match: normalise in `key` (`066` and `0066` differ unless it\ndoes). A value this rule cannot read is reported on its own, never grouped.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "key",
@@ -1503,6 +1557,7 @@
    "name": "fields",
    "doc": "Entry point: rules over a labelled value, read in the forms the caller names (plan 0468):\n`fields(c, { label: 'Status', forms: ['bold', 'heading'] }).should().resolveAgainst(states)`.\nA label the rule's selection writes with markup it does not read is reported; plain prose is not.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -1651,6 +1706,7 @@
    "name": "haveSection",
    "doc": "Condition: every matched document must have a heading matching `name` (at `depth`, when given).\nA heading of the name that does not count, at another depth or inside a list item or blockquote,\nis named in the finding. With `depth`, the name is recorded for the section-name scan (plan 0496).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2045,7 +2101,21 @@
     }
    ],
    "returns": {
-    "ts": "(raw: string) => string"
+    "ts": "(raw: string) => string",
+    "function": {
+     "params": [
+      {
+       "name": "raw",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "is": "text"
+     }
+    }
    }
   },
   {
@@ -2098,6 +2168,7 @@
    "name": "mentions",
    "doc": "Entry point: rules over every match of `pattern` in the corpus's text (plan 0539):\n`mentions(c, { pattern: /\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b/gi }).should().beLinked().check()`.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2204,6 +2275,7 @@
    "name": "predicateHaveField",
    "doc": "`haveField` as a predicate: documents whose value exists and is allowed (plan 0469). A document\nwhose value cannot be read is undecided (ADR-021). Its region is checked at the call, by the\nengine, as eess-md checks it.",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2240,6 +2312,7 @@
    "name": "predicateHaveSection",
    "doc": "Predicate form of `haveSection` — \"documents that have section X\", at `depth` when given (plan\n0496). The name is recorded for the section-name scan of the rule that holds it.",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2577,6 +2650,7 @@
    "name": "sectionsAtDepth",
    "doc": "The heading level is `depth` (1 to 6; anything else is refused).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2849,6 +2923,7 @@
    "name": "sectionsWithSubsection",
    "doc": "Sections that contain a section of `name` (at `depth`, when given).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2901,6 +2976,7 @@
    "name": "taskItems",
    "doc": "Entry point: build rules over the corpus's boxes. Declare each box mark beyond GFM's in `marks`,\nopen, done or unjudged: `taskItems(c, { marks: { '~': 'open', '?': 'unjudged' } })`.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2922,11 +2998,10 @@
     {
      "name": "options",
      "type": {
-      "ts": "TaskItemOptions",
+      "ts": "TaskItemOptions | undefined",
       "options": "TaskItemOptions"
      },
-     "optional": true,
-     "default": "{}"
+     "optional": true
     }
    ],
    "returns": {
@@ -2997,7 +3072,21 @@
     }
    ],
    "returns": {
-    "ts": "(raw: string) => string"
+    "ts": "(raw: string) => string",
+    "function": {
+     "params": [
+      {
+       "name": "raw",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "is": "text"
+     }
+    }
    }
   },
   {
@@ -3917,13 +4006,181 @@
         "either": [
          {
           "list": {
-           "is": "anything"
+           "either": [
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"valid\"",
+                "oneOf": [
+                 "valid"
+                ]
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"invalid\"",
+                "oneOf": [
+                 "invalid"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "line",
+               "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+               "type": {
+                "ts": "number | null",
+                "either": [
+                 {
+                  "is": "nothing"
+                 },
+                 {
+                  "is": "number"
+                 }
+                ]
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"unrecognised\"",
+                "oneOf": [
+                 "unrecognised"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            }
+           ],
+           "name": "CodeBlockVerdict"
           }
          },
          {
           "promise": {
            "list": {
-            "is": "anything"
+            "either": [
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"valid\"",
+                 "oneOf": [
+                  "valid"
+                 ]
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"invalid\"",
+                 "oneOf": [
+                  "invalid"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "line",
+                "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+                "type": {
+                 "ts": "number | null",
+                 "either": [
+                  {
+                   "is": "nothing"
+                  },
+                  {
+                   "is": "number"
+                  }
+                 ]
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"unrecognised\"",
+                 "oneOf": [
+                  "unrecognised"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             }
+            ],
+            "name": "CodeBlockVerdict"
            }
           }
          }
@@ -5136,7 +5393,14 @@
            }
           ],
           "returns": {
-           "is": "text"
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "nothing"
+            }
+           ]
           }
          }
         }
@@ -5555,7 +5819,14 @@
         }
        ],
        "returns": {
-        "is": "text"
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      }
@@ -5578,7 +5849,14 @@
         }
        ],
        "returns": {
-        "is": "text"
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      }

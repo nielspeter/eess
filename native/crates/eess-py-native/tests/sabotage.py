@@ -3,17 +3,18 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, causes (`undecided.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+filters, causes (`undecided.rs`), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters` and `undecided` tests must go red under it, or, for a
-row that breaks the seam's relay or its handles (task 84), the seam's unit tests: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
+row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
+that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -72,6 +73,8 @@ BINDINGS = f"{CRATE}/src/bindings.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
 CYCLES = f"{CRATE}/src/cycles.rs"
 DEFINED = f"{CRATE}/src/defined.rs"
+ELEMENTS = f"{CRATE}/src/elements.rs"
+CLASSES = f"{CRATE}/src/classes.rs"
 HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
@@ -88,10 +91,13 @@ FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
+PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
+MD = "crates/eess-md-native/src"
 HANDLES = f"{SEAM}/src/handles.rs"
+POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 
 # (what the row breaks, file, the text, its replacement)
@@ -104,16 +110,44 @@ ROWS = [
     ("handles: a waiting request not told that a handle is free", HANDLES, "        handle.doing = Doing::Nothing;\n        self.changed.notify_all();", "        handle.doing = Doing::Nothing;"),
     ("handles: a handle whose function answered given to another", HANDLES, "self.0.of.says(self.0.at, Doing::Judging);", "self.0.of.says(self.0.at, Doing::Nothing);"),
     ("handles: a handle asked to forget while it judges keeps what it read", HANDLES, "                handle.forget = true;", "                handle.forget = handle.doing == Doing::Nothing;"),
-    ("handles: a handle free again before it forgot", HANDLES, "        if std::mem::take(&mut handle.forget) {", "        if std::mem::take(&mut handle.forget) && false {"),
+    ("handles: a handle free again before it forgot", HANDLES, "        } else if std::mem::take(&mut handle.forget) {", "        } else if std::mem::take(&mut handle.forget) && false {"),
     ("handles: a free handle asked to forget keeps what it read", HANDLES, "let free = |handle: &Handle| handle.doing == Doing::Nothing;", "let free = |handle: &Handle| handle.doing == Doing::Asking;"),
     ("relay: a host's panic passed over", f"{SEAM}/src/relay.rs", "Ok(panicked.map_or(judged, Err))", "drop(panicked);\n        Ok(judged)"),
     ("relay: where a panic on another thread happened is lost", f"{SEAM}/src/quiet.rs", "    WHERE.with(|w| w.set(caught.at));", "    drop(caught.at);"),
     ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,'),
     ("relay: a kernel request written as json.dumps writes it handed to the pool", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess-py") => Place::Here,'),
+    ("handles: an engine that faulted kept, first in line", HANDLES, "        if faulted {\n", "        if false {\n"),
+    ("handles: an engine that did not fault let go", HANDLES, "        if faulted {\n", "        if true {\n"),
     ("handles: a request judged on top of one that waits in the pool", HANDLES, ".judged(request, texts, Some(&mut asked), Waits::Apart)", ".judged(request, texts, Some(&mut asked), Waits::InThePool)"),
     ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
     ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
     ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
+    # On which corpus a rule of eess-md's is judged, and what of its verdict a host carries to the kernel's terminal (task 82):
+    # eess-md's tests of its commands and the seam's `named_corpora`.
+    ("corpora: a ticket believed without the key of its corpus", f"{MD}/cmd/named.rs", "        if loaded.key() != key {", "        if loaded.key() != key && key.is_empty() {"),
+    ("corpora: a name of the plan the request does not say, judged on", f"{MD}/cmd/named.rs", ".find(|name| !corpora.contains_key(name))", ".find(|name| !corpora.contains_key(name) && name.is_empty())"),
+    ("corpora: what a request says of its own not read", f"{MD}/cmd/serve.rs", "            let held = named.as_ref().unwrap_or(held);", "            let held = if named.is_some() { &*held } else { held };"),
+    ("corpora: a corpus kept when its ticket was given back", f"{MD}/cmd/named.rs", ".retain(|ticket, _| loaded::loaded(*ticket).is_some());", ".retain(|ticket, _| loaded::loaded(*ticket).is_some() || *ticket < u64::MAX);"),
+    ("corpora: another process's not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusOfAnotherProcess", "Declined::OperationNotRead"),
+    ("corpora: one given back not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusReleased", "Declined::OperationNotRead"),
+    ("context: the receipt after its filters", f"{MD}/cmd/serve.rs", '            let unfiltered = context || request["unfiltered"]', '            let unfiltered = request["unfiltered"]'),
+    ("context: a rule without its id", f"{MD}/builder.rs", '            ("id", meta.id),\n', ""),
+    ("context: a rule without its reason", f"{MD}/builder.rs", '            ("reason", self.reason.clone()),\n', ""),
+    ("context: a rule without what it excludes", f"{MD}/builder.rs", '        said.insert("exclusions".into(), Value::Array(exclusions));', '        said.insert("exclusions".into(), Value::Array(exclusions.into_iter().take(0).collect()));'),
+    ("folders: the engine's own folders entered", f"{MD}/cmd/loaded.rs", "        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());", "        return Ok(corpus_load::BUILTIN_IGNORE[..1].iter().map(|d| (*d).to_string()).collect());"),
+    ("folders: one that names no folder taken for one that names none", f"{MD}/cmd/loaded.rs", """        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),""", "        _ => Ok(Vec::new()),"),
+    ("folders: an index nobody walked taken for an empty one", f"{MD}/cmd/loaded.rs", """            .filter(|i| i.is_array())\n            .ok_or_else(|| {\n                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")\n            })?;\n        strings(index)""", """            .unwrap_or(&Value::Null);\n        strings(index)"""),
+    # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
+    # process by the seam's `tests/threads.rs`.
+    ("pool: a pool whose threads stay not said", POOL, "at most.\n    STARTED.store(true, Ordering::Release);\n", "at most.\n"),
+    ("pool: a part where no pool is named not said", POOL, "fn of_rayon() {\n    STARTED.store(true, Ordering::Release);\n", "fn of_rayon() {\n"),
+    ("pool: a part in rayon's global pool not said", POOL, "            of_rayon();\n            Where::Current\n", "            Where::Current\n"),
+    ("pool: how many threads of its own a part may start, not said", POOL, "            of_rayon();\n            rayon::current_num_threads()\n        }\n        Some(_)", "            rayon::current_num_threads()\n        }\n        Some(_)"),
+    ("pool: how many threads there are, not said", POOL, "        Some(asked) => asked.threads(),\n        None => {\n            of_rayon();\n", "        Some(asked) => asked.threads(),\n        None => {\n"),
+    # The slip the review of the forked child built: eess-py names no pool, so a part it asks for is in rayon's global one.
+    ("pool: a project's files read in a pool nobody named", PROJECT, "    for path in walked.files {\n", "    let _ = eess_kernel::pool::map(&walked.files, String::len);\n    for path in walked.files {\n"),
+    ("pool: the library's threads not said to a host", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    false\n"),
+    ("pool: threads said to a host that has none", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    true\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -356,10 +390,10 @@ ROWS = [
     # Re-written with the modules' identity (the reviews of tasks 33 to 37): resolution.
     ('the standard library by name under a root', RESOLVE, '                && !self.in_roots(&self.find_by_finders(top, order))\n', ''),
     ('every root its first', RESOLVE, 'Some((root.path.as_path(), Some(Entry::Root(at))))', 'Some((root.path.as_path(), Some(Entry::Root(0))))'),
-    ('no project origin', RESOLVE, '        if entry.root {\n            return Some(ModuleOrigin::Project);\n        }\n', ''),
+    ('no project origin', RESOLVE, '        if at < self.roots.len() {\n            return Some(ModuleOrigin::Project);\n        }\n', ''),
     ('no standard-library origin on the path', RESOLVE, '        Some(if self.environment.stdlib_module_names.contains(stem) {', '        Some(if false {'),
-    ("a file the first entry's that holds it, not the longest's", RESOLVE, '            .max_by_key(|entry| at(entry).components().count())?;\n        if entry.root', '            .next()?;\n        if entry.root'),
-    ("a file the path's where a root is as long", RESOLVE, '            .iter()\n            .rev()\n', '            .iter()\n'),
+    ("a file the first entry's that holds it, not the longest's", RESOLVE, '        let (at, inside) = self.entries_over(path, real).next()?;', '        let (at, inside) = self.entries_over(path, real).last()?;'),
+    ("a file the path's where a root is as long", RESOLVE, '            let here = at.get(over).into_iter().flatten();', '            let here = at.get(over).into_iter().flatten().rev();'),
     ('a file whose it is as it is reached', RESOLVE, '            .holder(&real, true)\n            .or_else(|| self.holder(&written, false));', '            .holder(&written, false);'),
     ("a namespace package the first folder's", RESOLVE, 'first.filter(|_| rest.iter().all(|owner| owner == first))', 'first.filter(|_| rest.len() < 99)'),
     ('`__main__` looked for', RESOLVE, '        if top == "__main__" {\n            return Found::Declined {', '        if false {\n            return Found::Declined {'),
@@ -557,8 +591,8 @@ ROWS = [
     ("identity: whose a namespace package's first folder is, it is", IMPORTS, '    if answers.all(|answer| answer == first) {', '    if answers.count() < 99 {'),
     ('identity: a namespace package asked whose it is beside its module', IMPORTS, 'if passed_through && matches!(target.asks, Asks::Owner(_)) {', 'if false && passed_through {'),
     ('imports: one portion of a namespace package allows it', IMPORTS, '        let all = Answer::all(places(module)', '        let all = Answer::any(places(module)'),
-    ('imports: a file named by one root alone', RESOLVE, '        self.entries\n            .iter()\n            .filter_map(|entry| {', '        self.entries\n            .iter()\n            .take(1)\n            .filter_map(|entry| {'),
-    ('identity: an extension module has one name', RESOLVE, 'let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();\n        self.entries', 'let suffixes: Vec<&str> = vec![".py", ".pyi"];\n        self.entries'),
+    ('imports: a file named by one root alone', RESOLVE, '        let inside = self.entries_over(path, real).map(|(_, inside)| inside);', '        let inside = self.entries_over(path, real).take(1).map(|(_, inside)| inside);'),
+    ('identity: an extension module has one name', RESOLVE, 'let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();\n        let inside', 'let suffixes: Vec<&str> = vec![".py", ".pyi"];\n        let inside'),
     ('imports: a file named as the import names it alone', MODULES, '            names: names.chain([name.to_owned()]).collect(),', '            names: names.take(0).chain([name.to_owned()]).collect(),'),
     ('identity: a file not named by the links to it', MODULES, '            .map(|path| self.root.join(path))\n            .collect();\n        spelled', '            .take(0)\n            .map(|path| self.root.join(path))\n            .collect();\n        spelled'),
     ('identity: a file not named through a linked folder', MODULES, '        spelled.extend(self.linked(&real));\n', ''),
@@ -773,7 +807,7 @@ ROWS = [
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
     ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
-    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && !reasons.contains(&None) {'),
+    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "reasons.insert(why);", "reasons.extend(why.map(Some));"),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),
@@ -851,8 +885,8 @@ ROWS = [
     ('cycles: what a comprehension imports is deferred', CYCLES, '            return is_in_a_function(&facts.scopes, scope);', '            return scope != "top" || is_in_a_function(&facts.scopes, scope);'),
     ('cycles: what a `*` import may take it takes', CYCLES, '        Thing::May { .. } => true,', '        Thing::May { .. } => false,'),
     ('facts: a bare decorator calls nothing', FACTS, '        self.facts.calls.push(call);\n    }\n\n    /// `expr`, a dotted name', '        let _ = call;\n    }\n\n    /// `expr`, a dotted name'),
-    ("dead names: a folder may bind", DEFINED, "        Found::Namespace { .. } => return Held::Said(Some(false)),", "        Found::Namespace { .. } => return Held::Said(None),"),
-    ("dead names: what is frozen not read from its source", DEFINED, "            Some(path) => path,\n", "            Some(_) => return Held::Said(None),\n"),
+    ("dead names: a folder may bind", DEFINED, "    if matches!(found, Found::Namespace { .. }) {\n        return Held::Said(Some(false));", "    if matches!(found, Found::Namespace { .. }) {\n        return Held::Said(None);"),
+    ("dead names: what is frozen not read from its source", DEFINED, "        _ => modules.resolver.source_of(module),", "        _ => None,"),
     ("dead names: a `__getattr__` gives nothing", DEFINED, "        known: !is_symbol(&facts, \"__getattr__\") && !may_add(&facts),", "        known: !may_add(&facts),"),
     ("dead names: a module that writes its names by code has those it writes", DEFINED, "        known: !is_symbol(&facts, \"__getattr__\") && !may_add(&facts),", "        known: !is_symbol(&facts, \"__getattr__\"),"),
     ('dead names: `enum` gives a module nothing', DEFINED, 'matches!(last, Some("_convert_" | "_convert"))', 'false && last.is_none()'),
@@ -873,6 +907,13 @@ ROWS = [
     ("handlers: one that is not silent is a cause", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "false && !handlers::is_silent(handler)"),
     ("handlers: never a cause where it is not silent", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "!handlers::is_silent(handler)"),
     ("handlers: to tell settles a rule that selects none", JUDGE, "let why = if self.only_if_silent {", "let why = if true {"),
+    # What an author's function is handed (task 108): what `elements.rs` makes of a `def`, held to its table.
+    ("elements: a decorated function is on its `def`'s line", ELEMENTS, "            line: def.first_line,\n", "            line: def.line,\n"),
+    ("elements: a parameter by name alone said to be by either", ELEMENTS, "ParamKind::KeywordOnly => \"keyword-only\"", "ParamKind::KeywordOnly => \"positional-or-keyword\""),
+    ("elements: a parameter by place alone said to be by either", ELEMENTS, "ParamKind::PositionalOnly => \"positional-only\"", "ParamKind::PositionalOnly => \"positional-or-keyword\""),
+    ("elements: a field that is none left out", ELEMENTS, "    returns: Option<&'f str>,\n", "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    returns: Option<&'f str>,\n"),
+    ("elements: a field the table does not name", ELEMENTS, "            FieldDef(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field that may be null not said to be", ELEMENTS, "        if matches!(gives, Gives::OrNull(_)) {", "        if false {"),
     ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
@@ -1135,6 +1176,35 @@ ROWS = [
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
+    # A waiver by a pattern (task 112): read, by its flags, and refused where ECMAScript does not read it as Python does.
+    ("pattern: a rule's exclusions not handed to the filters", JUDGE, "terminal::filter_context(&facts, rule.steps.exclusions.clone())", "terminal::filter_context(&facts, Vec::new())"),
+    ("pattern: a refusal that names no step", JUDGE, "said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),", "said: stopped_answer(Stopped::Refused(why)),"),
+    ("pattern: a refusal that names the plan's step", PATTERNS, "format!(\"{}(): {why}\", words.step(step))", "format!(\"{step}(): {why}\")"),
+    ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
+    ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
+    ("pattern: any call read as `silent()`", READER, 'Some([made]) if made["name"] == "silent" =>', "Some([made]) =>"),
+    ("pattern: a flag ECMAScript lacks passed over", PATTERNS, 'if !"dgimsuvy".contains(flag) {', "if false {"),
+    ("pattern: a flag written twice taken", PATTERNS, "if flags[..at].contains(flag) {", "if false {"),
+    ("pattern: `u` and `v` together taken", PATTERNS, "if flags.contains('u') && flags.contains('v') {", "if false {"),
+    ("pattern: what Python reads otherwise taken", PATTERNS, 'let why = read_otherwise(source, flags)', "let why = read_otherwise(source, flags).filter(|_| false)"),
+    ("pattern: a flag of a search that goes on taken", PATTERNS, 'flags.chars().find(|c| !"imsuv".contains(*c))?;', 'flags.chars().find(|c| !"imsuvdgy".contains(*c))?;'),
+    ("pattern: a flag refused with flags no rule takes", PATTERNS, 'Some(if "dgy".contains(flag) {', 'Some(if "dgyx".contains(flag) {'),
+    ("pattern: a backreference by number taken", PATTERNS, "b'1'..=b'9' => after.find(", "b'1'..=b'9' if false => after.find("),
+    ("pattern: a backreference by name taken", PATTERNS, """b'k' if after.starts_with("k<") =>""", "b'k' if false =>"),
+    ("pattern: an octal escape in a class refused", PATTERNS, ".filter(|_| !in_class)", ".filter(|_| true)"),
+    ("pattern: `\\A` advised as `^` beside `m`", PATTERNS, "'A' if by_line =>", "'A' if false =>"),
+    ("pattern: `\\Z` advised as `$` beside `m`", PATTERNS, "'Z' | 'z' if by_line =>", "'Z' | 'z' if false =>"),
+    ("pattern: the outermost step named", PATTERNS, "named.and_then(Value::as_str).or(step);", "step.or(named.and_then(Value::as_str));"),
+    ("pattern: a backslash a text that is not raw ate taken", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{1}'..='\\u{8}').contains(c) && false"),
+    ("pattern: only `\\b` seen of what a text that is not raw ate", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{8}'..='\\u{8}').contains(c)"),
+    ("pattern: a class of nothing taken", PATTERNS, "'[' if !in_class && after.starts_with(']') =>", "'[' if false =>"),
+    ("pattern: a class of everything taken", PATTERNS, "'[' if !in_class && after.starts_with(\"^]\") =>", "'[' if false =>"),
+    ("pattern: `{,2}` taken", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' if false => open_repeat(after),"),
+    ("pattern: `{,2}` in a class refused", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' => open_repeat(after),"),
+    ("pattern: a group in a class refused", PATTERNS, "'(' if !in_class => foreign_group(after),", "'(' => foreign_group(after),"),
+    ("pattern: a class never left", PATTERNS, "']' => in_class = false,", "']' => {}"),
+    ("pattern: an escape read apart from its backslash", PATTERNS, ".filter(|_| c == '\\\\');", ".filter(|_| false);"),
+    ("pattern: `\\Z` taken", PATTERNS, "    if known {\n        return None;", "    if true {\n        return None;"),
     ("runs: a run of no folder read", JUDGE, "        if !reading.is_dir(&run.folder) {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
@@ -1161,6 +1231,9 @@ ROWS = [
     ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
     ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
     ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
+    ("rule file: what a preset found left out", WORDS, 'attribute_to_rule_file(held(&rule["violations"])?, file);', 'attribute_to_rule_file(held(&rule["violations"])?.into_iter().take(0).collect(), file);'),
+    ("rule file: a finding of no place left with none", WORDS, 'eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file)', 'held(&rule["violations"])?'),
+    ("rule file: that it stopped not said", WORDS, "        found.push(finding(\n", "        let _ = (finding(\n"),
     ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
     ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
     ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),
@@ -1234,6 +1307,17 @@ ROWS = [
     ("read once: what a module may give itself is not read with its facts", FACTS, "    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);\n", ""),
     ("read once: a name that begins as one a module gives itself names by is that one", DEFINED, "rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", "rest.is_some()"),
     ("read once: the project's own files are parsed again for what an import reaches", PROJECT, "        reading.facts(&absolute, version, || match &read {", "        Reading::new().facts(&absolute, version, || match &read {"),
+    # What a root that holds nothing of what is asked costs (bug 0934): nothing.
+    ("many roots: what is over a path is looked for among every root", RESOLVE, "        path.ancestors().flat_map(move |over| {", "        let every = self.roots.iter().map(|_| Path::new(\"\"));\n        path.ancestors().chain(every).flat_map(move |over| {"),
+    ("many roots: the root a file is of is the shortest over it", RESOLVE, "        over.find(|at| *at < self.roots.len())", "        over.filter(|at| *at < self.roots.len()).last()"),
+    ("many roots: an entry of the path is the root a file is of", RESOLVE, "        over.find(|at| *at < self.roots.len())", "        over.next()"),
+    ("many roots: a name is looked for in every root", RESOLVE, "        named.chain(files).copied().collect()", "        let every = 0..self.roots.len();\n        named.chain(files).copied().chain(every).collect()"),
+    ("many roots: a root that is a file is passed over", RESOLVE, "        named.chain(files).copied().collect()", "        named.chain(files.iter().filter(|_| false)).copied().collect()"),
+    ("many roots: a name is looked for by a file's whole name", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(Some(file.as_str()))"),
+    ("many roots: a file is looked for by what stands before its first dot", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(file.split('.').next())"),
+    ("many roots: a folder is not looked for", RESOLVE, "modules.chain(listing.dirs.iter().map(String::as_str))", "modules.chain(listing.dirs.iter().map(String::as_str).take(0))"),
+    ("many roots: a root is taken as it is spelled", RESOLVE, "            root.path = normal(&root.path);\n", "            let _ = normal(&root.path);\n"),
+    ("many roots: what says where a name is weighs nothing", RESOLVE, "KEPT_ANSWER * (found + other + names)", "KEPT_ANSWER * (found + other + names.min(0))"),
     # The character names of each version's Unicode, and the escapes a string may hold (task 6).
     ("characters: a name newer than the version's Unicode read", CHARACTERS, "newer.max().is_none_or(|since| since <= version)", "newer.max().is_none_or(|_| true)"),
     ("characters: a new alias of an old character read by an older version", CHARACTERS, ".find(|&&(alias, _)| alias == name_in_capitals)", ".find(|&&(alias, _)| alias.is_empty())"),
@@ -1286,6 +1370,61 @@ ROWS = [
     ("text: an alias with a dot not found", TEXT, """ || known(&spelled.replace('.', "_"))""", ""),
     ("text: a codec's own name found with a dot in it", TEXT, "modules.contains(&spelled.as_str())", """modules.contains(&spelled.replace('.', "_").as_str())"""),
     ("text: two dashes in a codec's name not read as one", TEXT, ".filter(|part| !part.is_empty())", ".filter(|_| true)"),
+    ('under a class: a method under two underscores is of its objects', CLASSES, '    if attribute.starts_with("__") && attribute.ends_with("__") {', '    if attribute.is_empty() {'),
+    ('under a class: a base is not asked', CLASSES, '        waiting.extend(bases(&class, modules)?);\n', '        waiting.extend(bases(&class, modules).filter(|_| false)?);\n'),
+    ('under a class: a base that is not read is none', CLASSES, '        waiting.extend(bases(&class, modules)?);\n', '        waiting.extend(bases(&class, modules).unwrap_or_default());\n'),
+    ("under a class: what an annotation announces is the object's, whatever makes the class", CLASSES, '        Some(OfAnObject::Attribute) if more.to_the_class => None,\n', ''),
+    ('under a class: a class that may be given names has none it lacks', CLASSES, '        None if more.to_the_class || more.to_an_object ||', '        None if more.to_an_object ||'),
+    ('under a class: an object that may be given names has none it lacks', CLASSES, '        None if more.to_the_class || more.to_an_object ||', '        None if more.to_the_class ||'),
+    ('under a class: what every class has by `type` is lacking', CLASSES, ' || OF_A_METACLASS.contains(&attribute) => {', ' => {'),
+    ('under a class: one of two bindings decides', CLASSES, '        let (defined, imports) = bound(&facts, &first)?;\n        if !defined && imports.is_empty() {', '        let (defined, mut imports) = bound(&facts, &first)?;\n        imports.truncate(1);\n        if !defined && imports.is_empty() {'),
+    ('under a class: a name assigned again is the class', CLASSES, '        assigned || more || defined && !is_a_class(facts, name)', '        more || defined && !is_a_class(facts, name)'),
+    ('under a class: a module of another platform may give the name', CLASSES, '        if resolution.found == Found::Stdlib {', '        if false {'),
+    ('under a class: a `*` import that may give the name does not', CLASSES, '        } else if is_there.is_none() && !leaves_out(', '        } else if false && !leaves_out('),
+    ('under a class: a `*` import that lists its names may give any', CLASSES, '        } else if is_there.is_none() && !leaves_out(&given, &resolution.found, name, modules) {', '        } else if is_there.is_none() {'),
+    ('under a class: a value of the class is an attribute of its objects', CLASSES, '    if fields.any(|field| field.has_value || field', '    if fields.any(|field| field'),
+    ('under a class: a `ClassVar` is an attribute of its objects', CLASSES, '.is_some_and(of_the_class)) {', '.is_some_and(of_the_class) && false) {'),
+    ('under a class: an annotation alone says nothing', CLASSES, '        None if annotated => Some(Own::Annotated),\n', ''),
+    ('under a class: what else binds a name in the class is not seen', CLASSES, '        None => (!binds(&facts.scopes, &class.qualname, attribute)).then_some(Own::Nothing),', '        None => Some(Own::Nothing),'),
+    ("under a class: a name given to the class is its objects'", CLASSES, '    let may_be = stores.on_the_class ||', '    let may_be ='),
+    ('under a class: a name given by another name of the class is not seen', CLASSES, 'stores.on_the_class || stores.more.to_the_class && stores.on_another;', 'stores.on_the_class;'),
+    ('under a class: a slot says nothing', CLASSES, '                    self.on_self |= slots.texts.iter().any(|slot| slot == self.name);\n', ''),
+    ('under a class: slots that are not read hold no more', CLASSES, '                    self.more.to_an_object |= slots.more;\n', ''),
+    ("under a class: `self` of every class is the class's", CLASSES, 'it.name == name.id.as_str() && it.of_the_class == of_the_class)', 'it.name == name.id.as_str() && of_the_class)'),
+    ('under a class: `cls` is no class', CLASSES, '                    || self.is_receiver(expression, true)\n', ''),
+    ('under a class: `__class__` is no class', CLASSES, '                    || name.id == "__class__" && self.in_the_class()\n', ''),
+    ('under a class: `type(self)` is no class', CLASSES, '            _ => object_of(expression).is_some_and(|object| self.is_receiver(object, true)),', '            _ => false,'),
+    ('under a class: the class of any object is not seen given a name', CLASSES, 'self.is_the_class(on) || object_of(on).is_some();', 'self.is_the_class(on);'),
+    ('under a class: `setattr` gives nothing', CLASSES, '                    "setattr" | "vars" => self.is_its_own(call.arguments.args.first()),\n', ''),
+    ('under a class: `setattr` on another object gives names', CLASSES, '                    "setattr" | "vars" => self.is_its_own(call.arguments.args.first()),', '                    "setattr" | "vars" => true,'),
+    ('under a class: code that is run gives nothing', CLASSES, '                    "exec" | "eval" => self.in_the_class(),\n', ''),
+    ('under a class: `__dict__` gives nothing', CLASSES, '                    "__dict__" => self.is_its_own(Some(on)),\n', ''),
+    ('under a class: `__dict__` of another object gives names', CLASSES, '                    "__dict__" => self.is_its_own(Some(on)),', '                    "__dict__" => true,'),
+    ('under a class: `object.__setattr__` gives nothing', CLASSES, '                    "__setattr__" => self.in_the_class(),\n', ''),
+    ('under a class: a class handed on is given nothing', CLASSES, '            _ if self.is_the_class(expression) => self.more.to_the_class = true,\n', ''),
+    ('under a class: what only reads a class may give it names', CLASSES, '                if only_asks.contains(&called) {', '                if false {'),
+    ('under a class: a function read off another only reads the class', CLASSES, 'Expr::Attribute(attribute) => (attribute.attr.as_str(), ONLY_ASK_OF),', 'Expr::Attribute(attribute) => (attribute.attr.as_str(), ONLY_ASK),'),
+    ("under a class: a class in a text's values is handed on", CLASSES, '            Expr::BinOp(operation) if operation.op == Operator::Mod => {', '            Expr::BinOp(operation) if operation.op == Operator::Mod && self.within.is_empty() => {'),
+    ('under a class: a class in an annotation is handed on', CLASSES, "    fn visit_annotation(&mut self, _: &'a Expr) {}\n", ''),
+    ('under a class: a decorator is not read', CLASSES, '            decorators.for_each(|decorator| self.visit_expr(&decorator.expression));\n', '            let _ = decorators;\n'),
+    ('under a class: a decorator that nobody knows, and a metaclass, give the class nothing', CLASSES, '        to_the_class: !is_plain || has', '        to_the_class: is_plain && !is_plain || has'),
+    ('under a class: a metaclass gives the class nothing', CLASSES, '        }) && keywords.all(|keyword| {', '        }) && keywords.take(0).all(|keyword| {'),
+    ('under a class: `ABCMeta` gives the class names', CLASSES, '                &["abc.ABCMeta"],', '                &[],'),
+    ('under a class: `__init_subclass__` gives nothing', CLASSES, ' || has("__init_subclass__"),', ','),
+    ('under a class: `__getattr__` serves nothing', CLASSES, '        to_an_object: has("__getattr__") ||', '        to_an_object:'),
+    ('under a class: a first parameter of any name makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if !positional {'),
+    ('under a class: a `*self` makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if first.name != "self" {'),
+    ('under a class: a decorator that nobody knows leaves a method', CLASSES, '        } else if !LEAVE_A_METHOD.contains(&known) {', '        } else if false {'),
+    ('under a class: a base that gives nothing is not read', CLASSES, '            if qualified.is_some_and(|name| GIVE_NOTHING.contains(&name)) {', '            if false {'),
+    ("under a class: a relative import's module is no base's", CLASSES, '                match resolution.submodule {', '                match resolution.submodule.filter(|_| false) {'),
+    ('under a class: what an object has passes', DEFINED, '        (Is::OfAnObject(what), false) => Some(', '        (Is::OfAnObject(what), false) if what.is_empty() => Some('),
+    ('under a class: a name an object has may be declared missing', DEFINED, '        (Is::OfAnObject(what), true) => Some(', '        (Is::OfAnObject(what), true) if what.is_empty() => Some('),
+    ("under a class: a name that no class has passes", DEFINED, "        Some(Under::Nothing) => {", "        Some(Under::Nothing) if !attribute.is_empty() => {}\n        Some(Under::Nothing) => {"),
+    ('under a class: an `except` that names the class hands it on', CLASSES, '        let ExceptHandler::ExceptHandler(handler) = handler;\n', '        let ExceptHandler::ExceptHandler(handler) = handler;\n        handler.type_.iter().for_each(|named| self.visit_expr(named));\n'),
+    ('under a class: what an `except` does is not read', CLASSES, '        self.visit_body(&handler.body);\n', '        self.visit_body(&handler.body[..0]);\n'),
+    ('under a class: what only asks is not read in its keywords', CLASSES, '                    let given = call.arguments.args.iter().chain(keywords);', '                    let given = call.arguments.args.iter().chain(keywords.take(0));'),
+    ('under a class: a class met by a second way is not known', CLASSES, '        if !met.insert((path.clone(), first.clone())) {\n            continue;', '        if !met.insert((path.clone(), first.clone())) {\n            return None;'),
+    ('under a class: a base inside a class taken from elsewhere is not read', CLASSES, '                    None => classes(\n                        &module,\n                        &resolution.found,\n                        &format!("{taken}.{rest}"),\n                        modules,\n                    )?,', '                    None => return None,'),
 ]
 
 
@@ -1295,7 +1434,7 @@ def copy_tree(into: pathlib.Path) -> None:
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
     for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-names",
-                 "conformance/cases/py-parse", "conformance/cases/py-resolve", "conformance/cases/py-rules"):
+                 "conformance/cases/py-parse", "conformance/cases/py-patterns", "conformance/cases/py-resolve", "conformance/cases/py-rules"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
     # The one recorded file the kernel's unit tests build in (`report.rs`).
@@ -1307,14 +1446,40 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
+def of_seam(path: str) -> bool:
+    """Whether the seam's tests are the ones that must go red under a row that breaks this file."""
+    return path.startswith((SEAM, POOL))
+
+
+def of_corpora(path: str) -> bool:
+    """Whether what a row breaks is how eess-md's engine names a corpus, which its own tests and the seam's hold."""
+    return path.startswith(MD) or path == f"{SEAM}/src/md.rs"
+
+
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
-    either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
-    other crate's tests reach it."""
+    either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
+    alone, and for one that breaks how eess-md names a corpus, that crate's and the seam's of it: no
+    other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
-    if broken.startswith(SEAM):
+    if of_corpora(broken):
+        held = subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "cmd::"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+        if held.returncode != 0:
+            return held
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+    threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]
+    if of_seam(broken):
+        seam = subprocess.run([*threads, "--lib"], cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
+        if seam.returncode != 0:
+            return seam
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--test", "pool_started"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     crate = subprocess.run(
@@ -1332,11 +1497,15 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     if laws.returncode != 0:
         return laws
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
-    return subprocess.run(
+    kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "undecided::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "undecided::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
+    if kernel.returncode != 0:
+        return kernel
+    # What only a thread that is not the library's own tells: a part asked for where no pool is named.
+    return subprocess.run(threads, cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
 
 
 def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
@@ -1347,7 +1516,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1132
+FLOOR = 1257
 
 
 def self_check() -> list[str]:
@@ -1402,7 +1571,7 @@ def main() -> int:
         started = time.time()
         # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
         # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
-        for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
+        for broken in sorted({SEAM if of_seam(path) else "" for _, path, _, _ in rows}):
             baseline = run(tree, args.target, broken, None)
             if baseline.returncode != 0:
                 print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)

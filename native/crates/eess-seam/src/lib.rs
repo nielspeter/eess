@@ -25,7 +25,8 @@
 //!
 //! A fault is not a decline (ADR-025 clause 5): it is a finding against the engine. A
 //! handle that faulted answers every later request with `{"fault": "earlier-panic", …}` until it is
-//! dropped, since what it holds may be half-written. A caught panic prints nothing (finding 4159).
+//! dropped, since what it holds may be half-written; [`Handles`] drops it by itself. A caught panic
+//! prints nothing (finding 4159).
 //!
 //! The Node and Python host crates are each a few lines over this crate: neither reads a string, so
 //! the two cannot drift. Each dialect's request handling is its engine library's own function, the
@@ -162,10 +163,19 @@ pub enum Declined {
     /// where the library finds it that handle ([`Handles`]), the request was asked deeper inside
     /// functions than one thread may be.
     HandleAlreadyJudging,
+    /// The Python loader's own: this process was forked from one where the library had started its
+    /// threads ([`threads_started`]) or was judging, and a fork copies neither. The library itself
+    /// never answers it: asked there, it would wait for ever (bug 0887).
+    ForkedProcess,
+    /// A corpus an eess-md request names by a ticket this process gave another corpus: a rule
+    /// written in one process and judged in another (plan 0686, task 82).
+    CorpusOfAnotherProcess,
+    /// A corpus an eess-md request names by a ticket no corpus has here.
+    CorpusReleased,
 }
 
 impl Declined {
-    pub const ALL: [Declined; 7] = [
+    pub const ALL: [Declined; 10] = [
         Declined::NotARequest,
         Declined::PlanVersionNotRead,
         Declined::DialectNotInThisBinding,
@@ -173,6 +183,9 @@ impl Declined {
         Declined::NoWorkingDirectory,
         Declined::NoBinaryForThisPlatform,
         Declined::HandleAlreadyJudging,
+        Declined::ForkedProcess,
+        Declined::CorpusOfAnotherProcess,
+        Declined::CorpusReleased,
     ];
 
     pub fn code(self) -> &'static str {
@@ -184,6 +197,9 @@ impl Declined {
             Declined::NoWorkingDirectory => "no-working-directory",
             Declined::NoBinaryForThisPlatform => "no-binary-for-this-platform",
             Declined::HandleAlreadyJudging => "handle-already-judging",
+            Declined::ForkedProcess => "forked-process",
+            Declined::CorpusOfAnotherProcess => "corpus-of-another-process",
+            Declined::CorpusReleased => "corpus-released",
         }
     }
 
@@ -358,6 +374,12 @@ pub fn held_bytes() -> u64 {
     u64::try_from(bytes).unwrap_or(u64::MAX)
 }
 
+/// Whether this library has started threads that stay ([`eess_kernel::pool::started`]): a process
+/// forked from this one has none of them, and must ask the library nothing (bug 0887).
+pub fn threads_started() -> bool {
+    eess_kernel::pool::started()
+}
+
 /// What an engine keeps between requests on one handle: loaded projects, held corpora.
 #[derive(Default)]
 struct Kept {
@@ -410,11 +432,7 @@ impl Lazy {
     /// thread.
     fn get(&self) -> Option<&rayon::ThreadPool> {
         self.built
-            .get_or_init(|| {
-                let named = |i: usize| format!("eess-judge-{i}");
-                let builder = rayon::ThreadPoolBuilder::new().thread_name(named);
-                builder.num_threads(self.threads).build().ok()
-            })
+            .get_or_init(|| eess_kernel::pool::kept("eess-judge", self.threads))
             .as_ref()
     }
 }
@@ -515,6 +533,11 @@ impl Engine {
             kept: Mutex::default(),
             own: self.own,
         }
+    }
+
+    /// Whether it panicked on a request, so that it answers each later one with that panic.
+    pub(crate) fn faulted(&self) -> bool {
+        self.lock().faulted.is_some()
     }
 
     /// How many threads this handle judges on: its own pool's, or the library's, built or not.

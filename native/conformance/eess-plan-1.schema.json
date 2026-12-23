@@ -16,6 +16,8 @@
         { "$ref": "#/$defs/eess-md-corpus" },
         { "$ref": "#/$defs/eess-md-judge" },
         { "$ref": "#/$defs/eess-md-drop" },
+        { "$ref": "#/$defs/eess-md-load" },
+        { "$ref": "#/$defs/eess-md-release" },
         { "$ref": "#/$defs/eess-mermaid-bridge" },
         { "$ref": "#/$defs/eess-mermaid-diagram" },
         { "$ref": "#/$defs/eess-mermaid-function" },
@@ -111,7 +113,7 @@
       ]
     },
     "plan-pattern": {
-      "description": "A pattern: the text and the flags of an ECMAScript regular expression, in every host (ADR-027 clause 4). `flags` are ECMAScript's, each once, `u` and `v` never both. A text the engine cannot read as ECMAScript fails the rule, named; it is never read as another language's. A text both languages read with two meanings (Python's `\\Z`, `$`, `\\d`, `\\w`) no engine can tell apart, so a host takes the text and the flags, and refuses its own pattern object by name.",
+      "description": "A pattern: the text and the flags of an ECMAScript regular expression, in every host (ADR-027 clause 4). `flags` are ECMAScript's, each once, `u` and `v` never both. A text the engine cannot read as ECMAScript fails the rule, named; it is never read as another language's. A text both languages read with two meanings (Python's `\\Z`, `{,2}`, `[]a]`) no engine can tell apart in a plan, so a host whose own patterns are not ECMAScript's asks the kernel of each as it is written (`patternFault`), and refuses its own pattern object by name.",
       "type": "object",
       "required": ["regex", "flags"],
       "additionalProperties": false,
@@ -347,7 +349,7 @@
       ]
     },
     "eess-md-judge": {
-      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it.",
+      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it. `corpora`: what each corpus the plan names is, by the ticket and the key its `load` answered; the plan's names are then this request's own, and nothing handed over before (`corpus`) is read. `context: true`: the answer is what the kernel's `terminal` takes, `{\"judged\": true, \"receipt\": {\"violations\", \"evidence\"}, \"rule\": {…}}`, the receipt before the filters and the rule from the reader that judged it, both handed on as they are.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -358,7 +360,64 @@
             "op": { "const": "judge" },
             "kind": { "enum": ["rule", "preset", "validate", "describe", "selectTables"] },
             "plan": { "type": "object", "properties": { "chain": { "$ref": "#/$defs/plan-chain" } } },
-            "unfiltered": { "type": "boolean" }
+            "unfiltered": { "type": "boolean" },
+            "context": { "type": "boolean" },
+            "corpora": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["ticket", "key"],
+                "additionalProperties": false,
+                "properties": {
+                  "ticket": { "type": "integer", "minimum": 0 },
+                  "key": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "eess-md-load": {
+      "description": "A corpus read by the engine and held until a `release` (finding 4313): its folder walked (`walk: true`, the engine's own list of folders not entered, or `{\"ignoreDirs\"}`, a host's), a host's own walk (`fileIndex`), or its files' texts (`texts`). One of the three is there, or it is refused: `{\"ok\": true, \"ticket\", \"key\", \"root\", \"documents\", …}`, `{\"ok\": false, \"refused\", \"subject\"}` or `{\"ok\": false, \"reason\"}`.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["root", "options"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "load" },
+            "root": { "type": ["string", "null"] },
+            "walk": {
+              "oneOf": [
+                { "enum": [true, null] },
+                {
+                  "type": "object",
+                  "required": ["ignoreDirs"],
+                  "additionalProperties": false,
+                  "properties": { "ignoreDirs": { "type": "array", "items": { "type": "string" } } }
+                }
+              ]
+            },
+            "fileIndex": { "type": "array", "items": { "type": "string" } },
+            "texts": { "type": ["object", "null"], "additionalProperties": { "type": "string" } },
+            "options": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "eess-md-release": {
+      "description": "Give back the ticket of a loaded corpus.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["ticket"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "release" },
+            "ticket": { "type": "integer", "minimum": 0 }
           }
         }
       ]
@@ -960,7 +1019,7 @@
       ]
     },
     "eess-call": {
-      "description": "The kernel: one of its functions a host exports under eess's own name, called with the arguments its caller gave, each as data (finding 5201): `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` (a receipt as `{violations, evidence}`; the comment suppressions are the run's), `formatViolationsGitHub`, `generateCodeFrame`, `parseExclusionComments` (`{\"mask\": true}` for a mask the caller wrote, called back as `{\"call\":\"mask\",\"text\",\"file\"}` → `{\"value\"}`) and `isExcludedByComment`; and those that read or judge (finding 5209): the baseline (`withBaseline` answers what a `Baseline` holds, `{known, root, accepted}`, which its methods are handed back; `generateBaseline` writes the file and answers `null` or `{refused: [<index>…], reason}`), the diff filter (`diffAware` answers `{changed, baseBranch}`; `DiffFilter.filterToChanged` `null` when git could not say), the identity root, the violation helpers, `dedupeConfigFindings` (`[{at, message?, suggestion?}…]`), the glob-text faults, `viewsFor` (the universe's view names), `assertionAdviceFor`, `undecidedViolations` and `refuseUndecided` (`null` or `{subject, message}`), and the receipt's evidence gate: `mergeCollectResults` and `withSourceEmpty` (`{appended, evidence}`: the emitter's findings appended to what it was handed; `withSourceEmpty` `null` for a source that loaded) and the emitter's findings; and the pairings a caller wrote (finding 5291; its predicates are judged by the library's `judgePredicates`, not a request, finding 5586): `matchSelections({matchBy, leftKey, rightKey}, leftIds, rightIds)` (called back `{\"call\":\"matrix\"}` or `{\"call\":\"keys\",\"side\"}` → `{\"values\"}`; answers `{pairs, leftUnmatched, rightUnmatched, leftAmbiguous}` by places, or `{threw: {name, message}}`); and the two sentences the host keeps as its own text, `UNSUPPRESSABLE` and `DECLARE_INSTEAD` (no arguments), so a test pins the host's equal to the kernel's. A function handed the caller's violations answers the places of those it keeps. The answer's stdout is one line, `eess-call-said`.",
+      "description": "The kernel: one of its functions a host exports under eess's own name, called with the arguments its caller gave, each as data (finding 5201): `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` (a receipt as `{violations, evidence}`; the comment suppressions are the run's), `formatViolationsGitHub`, `generateCodeFrame`, `parseExclusionComments` (`{\"mask\": true}` for a mask the caller wrote, called back as `{\"call\":\"mask\",\"text\",\"file\"}` → `{\"value\"}`) and `isExcludedByComment`; and those that read or judge (finding 5209): the baseline (`withBaseline` answers what a `Baseline` holds, `{known, root, accepted}`, which its methods are handed back; `generateBaseline` writes the file and answers `null` or `{refused: [<index>…], reason}`), the diff filter (`diffAware` answers `{changed, baseBranch}`; `DiffFilter.filterToChanged` `null` when git could not say), the identity root, the violation helpers, `dedupeConfigFindings` (`[{at, message?, suggestion?}…]`), the glob-text faults, `patternFault(text, flags)` (what is wrong with a pattern its author wrote in a language whose own patterns are not ECMAScript's, asked at the call; `null` for one both read alike), `viewsFor` (the universe's view names), `assertionAdviceFor`, `undecidedViolations` and `refuseUndecided` (`null` or `{subject, message}`), and the receipt's evidence gate: `mergeCollectResults` and `withSourceEmpty` (`{appended, evidence}`: the emitter's findings appended to what it was handed; `withSourceEmpty` `null` for a source that loaded) and the emitter's findings; and the pairings a caller wrote (finding 5291; its predicates are judged by the library's `judgePredicates`, not a request, finding 5586): `matchSelections({matchBy, leftKey, rightKey}, leftIds, rightIds)` (called back `{\"call\":\"matrix\"}` or `{\"call\":\"keys\",\"side\"}` → `{\"values\"}`; answers `{pairs, leftUnmatched, rightUnmatched, leftAmbiguous}` by places, or `{threw: {name, message}}`); and the two sentences the host keeps as its own text, `UNSUPPRESSABLE` and `DECLARE_INSTEAD` (no arguments), so a test pins the host's equal to the kernel's. A function handed the caller's violations answers the places of those it keeps. The answer's stdout is one line, `eess-call-said`.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -969,7 +1028,7 @@
           "properties": {
             "dialect": { "const": "eess" },
             "op": { "const": "call" },
-            "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
+            "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "patternFault", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
             "args": { "type": "array" },
             "stdoutIsTerminal": { "type": "boolean" },
             "beside": {
@@ -1832,7 +1891,7 @@
       }
     },
     "declined": {
-      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle.",
+      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle. `forked-process` is the Python loader's own: the process was forked from one where the library had started its threads or was judging, and a fork copies neither (bug 0887). `corpus-of-another-process` and `corpus-released`: a corpus an eess-md `judge` names itself (`corpora`) is another one under that ticket in this process, or none.",
       "type": "object",
       "required": ["declined", "detail"],
       "additionalProperties": false,
@@ -1845,7 +1904,10 @@
             "operation-not-read",
             "no-working-directory",
             "no-binary-for-this-platform",
-            "handle-already-judging"
+            "handle-already-judging",
+            "forked-process",
+            "corpus-of-another-process",
+            "corpus-released"
           ]
         },
         "detail": { "type": "string" }

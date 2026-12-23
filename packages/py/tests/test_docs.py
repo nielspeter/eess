@@ -16,7 +16,7 @@ import typing
 
 import pytest
 
-from eess_py import rules_of
+from eess_py import functions, project, rules_of
 from eess_py._runtime import Terminals
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -64,6 +64,15 @@ def test_a_section_says_what_its_rule_finds_and_what_it_does_not_see(
     assert {(str(pathlib.Path(each.file).relative_to(tmp_path)), each.line) for each in found} == marked, said
 
 
+def test_a_function_that_passes_an_option_on_leaves_it_out_as_the_readme_does() -> None:
+    written, = re.findall(r"^```python\n(def typed\(.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
+    held: dict[str, typing.Any] = {"functions": functions}
+    exec(written, held)
+    left_out, given = held["typed"](project(".")), held["typed"](project("."), refuse_any=True)
+    assert left_out.plan() == functions(project(".")).should().have_type_hints().plan()
+    assert given.plan() == functions(project(".")).should().have_type_hints(refuse_any=True).plan() != left_out.plan()
+
+
 def report(folder: pathlib.Path) -> str:
     """What `eess check` prints of the README's rule file over the two modules it is about."""
     file, = re.findall(r"^```python\n(# tools/eess/arch_rules\.py\n.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
@@ -71,7 +80,7 @@ def report(folder: pathlib.Path) -> str:
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
     # The format of a terminal, said: on GitHub's runners the report is annotations where no format is given.
-    check = [sys.executable, "-m", "eess_py", "check", "tools/eess/arch_rules.py", "--format", "terminal"]
+    check = [sys.executable, "-m", "eess", "check", "tools/eess/arch_rules.py", "--format", "terminal"]
     ran = subprocess.run(check, cwd=folder, capture_output=True, text=True)
     said, _, summary = ran.stderr.partition("\n✗ eess")
     assert said.startswith("Architecture Violation [1 of 1]\n") and summary, ran.stderr

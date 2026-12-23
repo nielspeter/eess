@@ -8,7 +8,14 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
-from eess_py._runtime import Chain, Made, Project, Terminals
+from eess import Rule as _KernelRule
+from eess import pattern as pattern
+from eess import silent as silent
+
+from eess_py._runtime import UNSET as _UNSET
+from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -34,6 +41,7 @@ __all__ = [
     "ModulesConditions",
     "ModulesFilters",
     "ModulesRule",
+    "Pattern",
     "Project",
     "References",
     "ReferencesConditions",
@@ -51,69 +59,18 @@ __all__ = [
     "functions",
     "modules",
     "modules_named",
+    "pattern",
     "project",
     "references",
+    "silent",
     "stdlib",
     "third_party",
     "variables",
 ]
 
 
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
-
-
-class Rule(Terminals):
-    """What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
-
-    def because(self, reason: str) -> Self:
-        """Why the rule holds, said with each finding."""
-        return self._step("because", reason)
-
-    @overload
-    def rule(self, *, id: str, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str) -> Self: ...
-
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
-        """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`)."""
-        return self._step("rule", _some("rule", {"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
-
-    def excluding(self, *elements: str) -> Self:
-        """Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect."""
-        return self._step("excluding", *elements)
-
-    def expect_empty(self) -> Self:
-        """Declares that the rule may select nothing."""
-        return self._step("expectEmpty")
-
-    def expect_non_empty(self) -> Self:
-        """Declares that the rule selects something."""
-        return self._step("expectNonEmpty")
-
-    def expect_all_excluded(self) -> Self:
-        """Declares that every finding is waived."""
-        return self._step("expectAllExcluded")
+class Rule(Terminals, _KernelRule):
+    """What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
 
 
 class FunctionsFilters(Chain):
@@ -140,7 +97,7 @@ class FunctionsFilters(Chain):
         return self._step("areAsync")
 
     def have_decorator(self, name: str, /, *names: str) -> Self:
-        """Keeps the functions decorated by one of these dotted names, each resolved to what it defines."""
+        """Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`)."""
         return self._step("haveDecorator", name, *names)
 
     def and_(self) -> Self:
@@ -163,9 +120,9 @@ class Functions(FunctionsFilters):
 class FunctionsConditions(Chain):
     """The conditions of `functions`."""
 
-    def have_type_hints(self, *, ignore_star_args: bool | None = None, ignore_init_return: bool | None = None, refuse_any: bool | None = None) -> FunctionsRule:
+    def have_type_hints(self, *, ignore_star_args: bool = _UNSET, ignore_init_return: bool = _UNSET, refuse_any: bool = _UNSET) -> FunctionsRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(FunctionsRule, "haveTypeHints", *_given({"ignoreStarArgs": ignore_star_args, "ignoreInitReturn": ignore_init_return, "refuseAny": refuse_any}))
+        return self._to(FunctionsRule, "haveTypeHints", *_given(ignore_star_args=("ignoreStarArgs", ignore_star_args), ignore_init_return=("ignoreInitReturn", ignore_init_return), refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> FunctionsRule:
         """Nothing is annotated."""
@@ -231,9 +188,9 @@ class ModulesConditions(Chain):
         """Imports nothing but the targets."""
         return self._to(ModulesRule, "onlyImport", target, *targets)
 
-    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] | None = None) -> ModulesRule:
+    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] = _UNSET) -> ModulesRule:
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
-        return self._to(ModulesRule, "beFreeOfCycles", *_given({"ignoring": ignoring}))
+        return self._to(ModulesRule, "beFreeOfCycles", *_given(ignoring=("ignoring", ignoring)))
 
     def expect_empty(self) -> ModulesRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
@@ -288,7 +245,7 @@ class CallsConditions(Chain):
     """The conditions of `calls`."""
 
     def not_call(self, name: str, /, *names: str) -> CallsRule:
-        """Calls none of these dotted names, however the code names them."""
+        """Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`)."""
         return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:
@@ -344,7 +301,7 @@ class ReferencesConditions(Chain):
     """The conditions of `references`."""
 
     def not_read(self, name: str, /, *names: str) -> ReferencesRule:
-        """Reads none of these dotted names."""
+        """Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`)."""
         return self._to(ReferencesRule, "notRead", name, *names)
 
     def expect_empty(self) -> ReferencesRule:
@@ -463,9 +420,9 @@ class Variables(VariablesFilters):
 class VariablesConditions(Chain):
     """The conditions of `variables`."""
 
-    def have_type_hints(self, *, refuse_any: bool | None = None) -> VariablesRule:
+    def have_type_hints(self, *, refuse_any: bool = _UNSET) -> VariablesRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(VariablesRule, "haveTypeHints", *_given({"refuseAny": refuse_any}))
+        return self._to(VariablesRule, "haveTypeHints", *_given(refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> VariablesRule:
         """Nothing is annotated."""
@@ -544,44 +501,44 @@ class CommentsRule(Rule):
         return self._to(CommentsConditions, "andShould")
 
 
-def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, runs: Literal["members", "together"] | None = None) -> Project:
+def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
     """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
 
 
 def functions(project: Project) -> Functions:
     """Each function and method of the project's files."""
-    return Functions._start("functions", project)
+    return Functions._start(project, "functions", project.in_plan())
 
 
 def modules(project: Project) -> Modules:
     """Each module of the project's files, with its imports."""
-    return Modules._start("modules", project)
+    return Modules._start(project, "modules", project.in_plan())
 
 
 def calls(project: Project) -> Calls:
     """Each call the project's files make."""
-    return Calls._start("calls", project)
+    return Calls._start(project, "calls", project.in_plan())
 
 
 def references(project: Project) -> References:
     """Each name or dotted name the project's files read."""
-    return References._start("references", project)
+    return References._start(project, "references", project.in_plan())
 
 
 def except_handlers(project: Project) -> ExceptHandlers:
     """Each `except` clause of the project's files."""
-    return ExceptHandlers._start("exceptHandlers", project)
+    return ExceptHandlers._start(project, "exceptHandlers", project.in_plan())
 
 
 def variables(project: Project) -> Variables:
     """Each name an assignment binds at a module's top or in a class."""
-    return Variables._start("variables", project)
+    return Variables._start(project, "variables", project.in_plan())
 
 
 def comments(project: Project) -> Comments:
     """Each comment of the project's files that a rule asks for."""
-    return Comments._start("comments", project)
+    return Comments._start(project, "comments", project.in_plan())
 
 
 def files(glob: str, /, *globs: str) -> Made:

@@ -667,13 +667,8 @@ impl Pattern {
             Some(guard) => format!("(?={guard})(?:{renamed})"),
             None => renamed,
         };
-        let flags: String = flags
-            .chars()
-            .filter(|c| !matches!(c, 'g' | 'y' | 'd'))
-            .collect();
         Ok(Self {
-            regex: regress::Regex::with_flags(&renamed, flags.as_str())
-                .map_err(|e| format!("pattern /{source}/: {e}"))?,
+            regex: eess_kernel::jsre::compiled(source, flags, Some(&renamed))?,
             names,
             fast,
             wide,

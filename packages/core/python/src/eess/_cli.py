@@ -9,8 +9,8 @@ default export holds its builders: a rule bound anywhere else is not one of the 
 chain is never judged by being named. A file that defines no `RULES`, or an entry that is no rule, is a
 configuration finding of the file's; a file that does not load is one too, its error named and no
 stack written; a rule the engine refuses is a finding naming the refusal, and fails the run as a
-violation does. Until eess's own Python distribution (plan 0686, task 89) ships the command, it ships
-with eess-py as the console script `eess`. Standard library and `eess_binding` only."""
+violation does. One command for the rules of every dialect, as `eess-ts check` is in TypeScript: it asks each rule for its
+receipt and knows no dialect. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ import importlib.metadata
 import importlib.util
 import json
 import os
+import re
 import sys
 import time
 import traceback
-import warnings
 from collections.abc import Sequence
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -30,8 +30,9 @@ from typing import Any
 
 import eess_binding
 
-from eess_py._refusals import ArchConfigError, EngineFault
-from eess_py._runtime import HOST, DeclarationContradicted, Terminals, one_run, rules_of
+from eess._engine import asked, reporter, reset
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding
+from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -42,6 +43,9 @@ folder it is run in, which is where `project(".")` points. Exits 1 where a findi
 
   eess check tools/arch_rules.py
   eess --version"""
+
+#: A requirement of `eess` itself: what stands on it is a dialect.
+_ON_EESS = re.compile(r"eess(?![\w.-])")
 
 FORMATS = ("terminal", "json", "github", "auto")
 
@@ -88,21 +92,33 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
-    # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
-    with one_run():
-        rule_files = [_rule_file(file, waived) for file in files]
-    run = eess_binding.Engine()
-    # What comments waived in each rule's terminal, taken in by the run's handle, whose report counts them: the
-    # kernel's `state` op, as eess-ts's terminals judged on a handle of their own are taken in (task 44).
+    try:
+        reset()
+        # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
+        with one_run():
+            rule_files = [_rule_file(file, waived) for file in files]
+        said = _ended(rule_files, waived, format, started)
+    except (ArchConfigError, EngineFault) as error:
+        name = error.fault if isinstance(error, EngineFault) else error.reason
+        print(f"eess: the run could not be ended ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
+        return 1
+    for stream, text in said.get("writes", []):
+        if isinstance(text, str):
+            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+    if "raise" in said:
+        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
+        return 1
+    count = said.get("count")
+    return 1 if not isinstance(count, int) or count > 0 else 0
+
+
+def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], format: str, started: int) -> dict[str, Any]:
+    """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
+    engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
+    run = reporter()
     if waived:
-        recorded = eess_binding.parse(run.judge(json.dumps(
-            {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived})))
-        if "stdout" not in recorded:
-            detail = recorded.get("detail", recorded)
-            print(f"eess: what comments waived could not be counted ({recorded.get('declined') or recorded.get('fault')}): {detail}",
-                  file=sys.stderr)
-            return 1
-    request = {
+        asked(run.judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, "eess check")
+    return asked(run.judge, {
         "version": "eess-plan/1",
         "dialect": "eess",
         "op": "run",
@@ -114,21 +130,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         "started": started,
         "host": HOST,
         "ruleFiles": rule_files,
-    }
-    answer = eess_binding.parse(run.judge(json.dumps(request)))
-    if "stdout" not in answer:
-        detail = answer.get("detail", answer)
-        print(f"eess: the run could not be ended ({answer.get('declined') or answer.get('fault')}): {detail}", file=sys.stderr)
-        return 1
-    said = json.loads(answer["stdout"])
-    for stream, text in said.get("writes", []):
-        if isinstance(text, str):
-            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
-    if "raise" in said:
-        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
-        return 1
-    count = said.get("count")
-    return 1 if not isinstance(count, int) or count > 0 else 0
+    }, "eess check")
 
 
 def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
@@ -141,15 +143,12 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
-        return {"file": file, "threw": {"error": _said(error, file)}}
+        return {"file": file, "threw": _found(error, file) or {"error": _said(error, file)}}
     builders: list[dict[str, Any]] = []
     for rule in rules:
         subject = rule.id or "(no id)"
         try:
-            # What a green rests on the kernel says beside the run's summary, not as a warning of each rule's.
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeclarationContradicted)
-                said = rule._terminal("violations", None)
+            said = rule._received()
         except ArchConfigError as error:
             builders.append({"threw": _config(error.subject or subject, error)})
             continue
@@ -162,12 +161,22 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
-        result = said.get("result") or {}
-        builder: dict[str, Any] = {"receipt": {"violations": result.get("violations", []), "evidence": result.get("evidence")}}
+        builder: dict[str, Any] = {"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}}
         if "declared" in said:
             builder["declared"] = said["declared"]
         builders.append(builder)
     return {"file": file, "builders": builders}
+
+
+def _found(error: BaseException, file: str) -> dict[str, Any] | None:
+    """What a preset or a rule's `.check()` found as the rule file was loaded, as eess-ts's command hands it on: each finding as
+    the kernel wrote it. None where `error` is no such thing, or holds a finding the kernel did not write (an author's own)."""
+    if not isinstance(error, ArchRuleError):
+        return None
+    written = [dict(one.data) for one in error.violations if isinstance(one, Finding) and one.data]
+    if not written or len(written) != len(error.violations):
+        return None
+    return {"rule": {"message": _said(error, file), "violations": written}}
 
 
 def _written(said: dict[str, Any]) -> None:
@@ -252,14 +261,13 @@ def _resolved(format: str) -> str:
 
 
 def _version() -> str:
-    """eess-py's version and the one the engine's library reports: a preview build's carries its commit
-    (`+<commits>.g<sha>`), so the line says which build ran."""
-    try:
-        own = importlib.metadata.version("eess-py")
-    except importlib.metadata.PackageNotFoundError:
-        own = "unknown"
+    """The versions the command runs with: `eess`'s, its engine's library's, and each installed dialect's. A preview build's
+    carries its commit (`+<time>.g<sha>`), so the line says which build ran."""
+    installed = list(importlib.metadata.distributions())
+    own = [d.version for d in installed if d.name == "eess"]
     engine: object = json.loads(eess_binding.version()).get("binding")
-    return f"eess-py {own}, eess-binding {engine if isinstance(engine, str) else 'unknown'}"
+    dialects = {f"{d.name} {d.version}" for d in installed if d.name.startswith("eess-") and any(_ON_EESS.match(r) for r in d.requires or ())}
+    return ", ".join([f"eess {own[0] if own else 'unknown'}", f"eess-binding {engine if isinstance(engine, str) else 'unknown'}", *sorted(dialects)])
 
 
 if __name__ == "__main__":

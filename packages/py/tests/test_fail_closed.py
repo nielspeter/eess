@@ -10,12 +10,12 @@ import pathlib
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, modules, modules_named, project, third_party
+from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, functions, modules, modules_named, project, references, third_party
 from eess_py._runtime import Project
 
 Rule = Callable[[Project], ModulesRule]
@@ -192,6 +192,104 @@ def test_a_rule_that_names_nothing_is_a_finding(at: Write, rule: Rule, says: str
     not_infra(p).check()
 
 
+#: A class of the project, its base, and what is written of them: `commit` on an object, `connect` through the class.
+STORE = """\
+from functools import cached_property
+
+
+class Base:
+    def close(self): ...
+
+
+class Store(Base):
+    def __init__(self): self.open = True
+
+    def commit(self): ...
+
+    @cached_property
+    def size(self): return 0
+
+    @classmethod
+    def connect(cls): return cls()
+
+    class Error(Exception): ...
+
+
+def route(path): return lambda function: function
+
+
+store = Store()
+
+
+@store.commit
+def decorated(): ...
+"""
+USES_STORE = """\
+import subprocess
+import app.store
+from app.store import Store, store
+
+process = subprocess.Popen(["a"])
+process.wait()
+Store.connect()
+raise Store.Error()
+store.commit()
+
+
+def f(other: Store) -> None:
+    other.commit()
+"""
+
+
+def test_a_method_of_an_object_is_a_finding_for_the_rule_would_pass_over_each(at: Write) -> None:
+    # Bug 0898: the name names something, so the rule was green over `process.wait()`, and said nothing. The same rule names a
+    # misspelt method, and what a method sets on the object.
+    p = at({**APP, "app/store.py": STORE, USER: USES_STORE})
+    for step, name, of in [("not_call", "subprocess.Popen.wait", "a method of `subprocess.Popen`"),
+                           ("not_call", "app.store.Store.commit", "a method of `app.store.Store`"),
+                           ("not_call", "app.store.Store.close", "a method of `app.store.Store`"),
+                           ("not_read", "app.store.Store.size", "a property of `app.store.Store`"),
+                           ("not_read", "app.store.Store.open", "an attribute of `app.store.Store`"),
+                           ("not_read", "subprocess.Popen.pid", "an attribute of `subprocess.Popen`"),
+                           ("not_read", "app.store.Store.commit", "a method of `app.store.Store`")]:
+        rule = calls(p).should().not_call(name) if step == "not_call" else references(p).should().not_read(name)
+        with pytest.raises(ArchRuleError) as failed:
+            rule.excluding(name).check()
+        (found,) = failed.value.violations
+        assert found.message.startswith(f'this rule\'s target {step}("{name}") passes over every object: ') and of in found.message, found
+    with pytest.raises(ArchRuleError, match=r'have_decorator\("app.store.Store.commit"\) passes over every object'):
+        functions(p).that().have_decorator("app.store.Store.commit").should().expect_empty().check()
+    for name in ("subprocess.Popen.runn", "app.store.Store.comit"):
+        of, _, last = name.rpartition(".")
+        with pytest.raises(ArchRuleError, match=rf'not_call\("{name}"\) names nothing: the source of `{of}` gives it no `{last}`'):
+            calls(p).should().not_call(name).excluding(name).check()
+
+
+def test_the_object_that_a_finding_says_to_name_is_found_wherever_the_code_calls_it(at: Write) -> None:
+    # Both halves of the advice (bug 0898): the finding about the name goes, and the violation is red.
+    p = at({**APP, "app/store.py": STORE, USER: USES_STORE})
+    with pytest.raises(ArchRuleError) as failed:
+        calls(p).should().not_call("app.store.Store.commit").check()
+    (found,) = failed.value.violations
+    assert found.suggestion is not None and "Name an object that a module binds" in found.suggestion, found
+    with pytest.raises(ArchRuleError) as failed:
+        calls(p).should().not_call("app.store.store.commit").check()
+    # A decorator with no parentheses is a call of it too.
+    said = [(os.path.relpath(f.file), f.line, FORBIDS in f.message) for f in failed.value.violations]
+    assert sorted(said) == [(USER, 9, True), ("app/store.py", 28, True)], said
+    kept = functions(p).that().have_decorator("app.store.store.commit").should().have_type_hints().violations()
+    assert [f.element for f in kept] == ["decorated"], kept
+
+
+def test_what_is_called_through_a_class_is_a_name_a_rule_may_ask_for(at: Write) -> None:
+    p = at({**APP, "app/store.py": STORE, USER: USES_STORE})
+    # Each is found where it is called, and says nothing else of its name.
+    for name, line in {"app.store.Store": 25, "app.store.Store.connect": 7, "app.store.Store.Error": 8}.items():
+        assert [(f.line, FORBIDS in f.message) for f in calls(p).should().not_call(name).violations()] == [(line, True)], name
+    for name in ("datetime.datetime.now", "pathlib.Path.cwd", "uuid.UUID", "threading.Thread.__init__"):
+        assert list(calls(p).should().not_call(name).violations()) == [], name
+
+
 def test_a_path_where_a_module_name_is_meant_is_refused_with_the_form_to_write(at: Write) -> None:
     with pytest.raises(Refused, match=r"takes module names \(`app.db`\), each with every module under it; 'app/infra' is none"):
         modules(at({**APP, USER: MENDED})).should().not_import(modules_named("app/infra")).check()
@@ -263,3 +361,26 @@ def test_judging_a_project_runs_none_of_it(at: Write) -> None:
     # Run as the project is, from its folder, it does write.
     subprocess.run([sys.executable, "-B", "-c", "import json"], check=True)
     assert list(pathlib.Path().rglob("*.ran")) == [pathlib.Path("json.ran")]
+
+
+UNTYPED = "from typing import Any\n\n\ndef spend(amount: Any) -> Any:\n    return amount\n"
+
+
+def test_an_option_that_was_lost_is_no_option_left_out(at: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An option a rule computes, and gets `None` for: read as one left out, the rule judges something else than its author
+    wrote, and is green. It is refused where it is written, with what to write."""
+    limits = {"refuse_any": True}
+    project_of_two = at({"app/a.py": UNTYPED, "one/app/a.py": "X = 1\n"})
+    with pytest.raises(ArchRuleError):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits["refuse_any"]).check()
+    with pytest.raises(TypeError, match=r"^`refuse_any` is `None`, which is no value: leave it out, or give it one$"):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits.get("refuse-any")).check()  # type: ignore[arg-type]
+    # The folder a project is in, from a variable that is not set: another project was judged, whichever the rules run in.
+    monkeypatch.chdir("one")
+    monkeypatch.delenv("APP_ROOT", raising=False)
+    with pytest.raises(TypeError, match=r"^`root` is `None`, which is no value: leave it out, or give it one$"):
+        modules(project(os.environ.get("APP_ROOT"))).that().reside_in("app/**").should().not_import(third_party()).check()  # type: ignore[arg-type]
+    lost: Any = None
+    for option in ("script_dirs", "ignore", "runs"):
+        with pytest.raises(TypeError, match=f"^`{option}` is `None`, which is no value: leave it out, or give it one$"):
+            project(**{option: lost})

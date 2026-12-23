@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@nielspeter/eess-binding": "1.0.4"
+    "@nielspeter/eess": "^1.0.4"
   }
 }

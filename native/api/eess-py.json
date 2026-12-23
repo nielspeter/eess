@@ -15,128 +15,15 @@
  "classes": [
   {
    "name": "Rule",
-   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
+   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
    "runtime": "Terminals",
+   "extends": [
+    {
+     "name": "TerminalBuilder",
+     "dialect": "kernel"
+    }
+   ],
    "methods": [
-    {
-     "name": "because",
-     "doc": "Why the rule holds, said with each finding.",
-     "role": "step",
-     "kind": "metadata",
-     "params": [
-      {
-       "name": "reason",
-       "type": {
-        "is": "text"
-       }
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "rule",
-     "doc": "The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`).",
-     "role": "step",
-     "kind": "metadata",
-     "params": [
-      {
-       "name": "options",
-       "type": {
-        "options": [
-         {
-          "name": "id",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "because",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "suggestion",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "docs",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "imperative",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         }
-        ]
-       },
-       "by": "keyword"
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "excluding",
-     "doc": "Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect.",
-     "role": "step",
-     "kind": "exclusion",
-     "params": [
-      {
-       "name": "elements",
-       "type": {
-        "is": "text"
-       },
-       "rest": true
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectEmpty",
-     "doc": "Declares that the rule may select nothing.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectNonEmpty",
-     "doc": "Declares that the rule selects something.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectAllExcluded",
-     "doc": "Declares that every finding is waived.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
     {
      "name": "check",
      "doc": "Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails; a pass returns. `format` is the report's (`terminal` where it is left out).",
@@ -292,7 +179,7 @@
     },
     {
      "name": "haveDecorator",
-     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines.",
+     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`).",
      "role": "step",
      "kind": "filter",
      "params": [
@@ -850,7 +737,7 @@
    "methods": [
     {
      "name": "notCall",
-     "doc": "Calls none of these dotted names, however the code names them.",
+     "doc": "Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`).",
      "role": "step",
      "kind": "condition",
      "params": [
@@ -1046,7 +933,7 @@
    "methods": [
     {
      "name": "notRead",
-     "doc": "Reads none of these dotted names.",
+     "doc": "Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`).",
      "role": "step",
      "kind": "condition",
      "params": [
@@ -1943,5 +1830,133 @@
    }
   }
  ],
- "options": []
+ "reExports": [
+  {
+   "name": "pattern",
+   "dialect": "kernel"
+  },
+  {
+   "name": "silent",
+   "dialect": "kernel"
+  }
+ ],
+ "options": [],
+ "elements": [
+  {
+   "name": "Function",
+   "doc": "A function or a method, as its file writes it. A text here is what the file spells, not what it means: `\"bool\"` in quotes, `bool | None` and an alias are other texts than `bool`. What a name means is a filter's to say, as `haveDecorator` does.",
+   "subject": "functions",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Its own name.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "qualname",
+     "doc": "Its name from its module: `Store.load`, `outer.<locals>.inner`.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "isAsync",
+     "doc": "Whether it is an `async def`.",
+     "type": {
+      "is": "flag"
+     }
+    },
+    {
+     "name": "inClass",
+     "doc": "Whether a class defines it: a method.",
+     "type": {
+      "is": "flag"
+     }
+    },
+    {
+     "name": "params",
+     "doc": "Its parameters in the order they are written, `self` among them.",
+     "type": {
+      "list": {
+       "element": {
+        "name": "Parameter"
+       }
+      }
+     }
+    },
+    {
+     "name": "returns",
+     "doc": "The annotation of what it returns, as written; `None` where it has none.",
+     "type": {
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "file",
+     "doc": "Its file's absolute path.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "path",
+     "doc": "Its file's path from the project's folder, as `resideIn` matches it.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "The line a finding about it is on: its first decorator's where it has one, else that of its `def`.",
+     "type": {
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Parameter",
+   "doc": "One parameter of a function, as its file writes it.",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Its name, without the stars of `*args` and `**kwargs`.",
+     "type": {
+      "is": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "doc": "How it is given: the names of `inspect.Parameter.kind`, in small letters and with hyphens.",
+     "type": {
+      "oneOf": [
+       "positional-only",
+       "positional-or-keyword",
+       "var-positional",
+       "keyword-only",
+       "var-keyword"
+      ]
+     }
+    },
+    {
+     "name": "annotation",
+     "doc": "Its annotation, as written; `None` where it has none.",
+     "type": {
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "hasDefault",
+     "doc": "Whether it has a default.",
+     "type": {
+      "is": "flag"
+     }
+    }
+   ]
+  }
+ ]
 }

@@ -18,7 +18,7 @@ fn conformance() -> PathBuf {
 }
 
 /// An environment as eess-py's host reads it, naming Python 3.`minor`.
-fn environment(minor: u64) -> Value {
+pub fn environment(minor: u64) -> Value {
     json!({
         "version_info": [3, minor, 0, "final", 0],
         "sys_path": [],
@@ -954,6 +954,43 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
             .iter()
             .any(|w| w[1] == annotation.as_str()),
         "{github}"
+    );
+}
+
+/// What a preset or a rule's `.check()` found as a rule file was loaded is in the run's report as the kernel wrote it,
+/// each finding at its own place, before the one that says the file stopped there.
+#[test]
+fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
+    let dir = scratch("py-stopped");
+    let found = json!([
+        { "rule": "a tier is one", "ruleId": "adr/tiers", "element": "row 1", "file": "/adr/1.md", "line": 5, "message": "9 is none" },
+        { "rule": "a tier is one", "element": "row 2", "file": "", "line": 0, "message": "nothing was read" },
+    ]);
+    let ended = request(
+        "eess",
+        "run",
+        Some(&dir),
+        json!({ "run": "eess", "format": "json", "started": 0,
+                "ruleFiles": [{ "file": "rules.py", "threw": { "rule": { "message": "m", "violations": found } } }] }),
+    );
+    let ran = said(&ended);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(ran["count"], 3, "{ran}");
+    let report = ran["writes"][0][1].as_str().unwrap();
+    let report: Value = serde_json::from_str(report).unwrap();
+    let places: Vec<Value> = report["violations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| json!([v["ruleId"], v["rule"], v["file"], v["line"]]))
+        .collect();
+    assert_eq!(
+        json!(places),
+        json!([
+            ["adr/tiers", "a tier is one", "/adr/1.md", 5],
+            [null, "a tier is one", "rules.py", 1],
+            [null, "eess: rule file", "rules.py", 1],
+        ])
     );
 }
 
