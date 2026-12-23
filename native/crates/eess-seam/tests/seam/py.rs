@@ -944,7 +944,7 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         1,
         "{writes:?}"
     );
-    // In JSON, the document's `notes`; on GitHub, an annotation each, a warning where it warns.
+    // In JSON, the document's `notes`; on GitHub, an annotation of the one that warns, and lines of the log.
     let document = json_run["writes"]
         .as_array()
         .unwrap()
@@ -953,17 +953,22 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         .and_then(|w| w[1].as_str())
         .unwrap();
     let document: Value = serde_json::from_str(document).unwrap();
-    let texts: Vec<&Value> = noted
+    let texts: Vec<Value> = noted
         .as_array()
         .unwrap()
         .iter()
-        .map(|n| &n["text"])
+        .map(|n| json!({ "text": n["text"], "warns": n["warns"] }))
         .collect();
-    assert_eq!(document["notes"], json!(texts), "{json_run}");
-    assert!(
-        texts.len() == 3,
-        "the walk, the environment, and the declaration: {texts:?}"
+    // Of two rules alike the one that looked at least is either; each is among the document's `rules`.
+    assert_eq!(document["notes"].as_array().unwrap()[..3], texts[..3]);
+    assert_eq!(
+        texts.len(),
+        4,
+        "the declaration, the walk, the environment, the rule: {texts:?}"
     );
+    assert_eq!(document["notes"].as_array().unwrap().len(), 4, "{json_run}");
+    let looked = json!({ "rule": judged["notes"][3]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2 });
+    assert_eq!(document["rules"], json!([looked, looked]), "{json_run}");
     assert!(document["summary"].is_object(), "{json_run}");
     let annotation = format!("::warning title=eess::{note}\n");
     assert!(
@@ -974,6 +979,7 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
             .any(|w| w[1] == annotation.as_str()),
         "{github}"
     );
+    assert_eq!(github.to_string().matches("::").count(), 2, "{github}");
 }
 
 /// The words the Python host sends with each request: its generated spelling table (`eess_py/_steps.py`), read as

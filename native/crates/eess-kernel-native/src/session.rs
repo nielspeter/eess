@@ -376,8 +376,8 @@ impl Session {
         &self.notes
     }
 
-    pub(crate) fn keep_note(&mut self, note: Note) {
-        self.notes.push(note);
+    pub(crate) fn notes_mut(&mut self) -> &mut Vec<Note> {
+        &mut self.notes
     }
 
     /// The number the next comment suppression of a `file` the host holds is kept under (finding
@@ -923,10 +923,7 @@ mod tests {
     /// What a stretch run apart noted is said once with what the run notes itself, however many of the two note it.
     #[test]
     fn an_appended_stretch_keeps_what_it_noted_once() {
-        let note = |text: &str| Note {
-            text: text.to_owned(),
-            warns: false,
-        };
+        let note = |text: &str| Note::says(text.to_owned());
         let mut apart = Session::new("/r");
         apart.note(note("read 2 files"));
         apart.note(note("2 imports not known"));

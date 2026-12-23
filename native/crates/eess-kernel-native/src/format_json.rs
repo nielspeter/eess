@@ -3,7 +3,7 @@ use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 use serde_json::{Value, json};
 
 use crate::js;
-use crate::notes::Note;
+use crate::notes::{self, Note};
 use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Suppression};
 use crate::violation::{MemberWriter, Severity, Thrown, Violation};
@@ -166,7 +166,11 @@ pub fn format_shown_json(
             "reason": reason,
             "examined": examined,
         }),
-        notes: beside.notes.iter().map(|note| note.text.as_str()).collect(),
+        notes: notes::said(beside.notes)
+            .into_iter()
+            .map(|(text, warns)| json!({ "text": text, "warns": warns }))
+            .collect(),
+        rules: notes::rules(beside.notes),
         untested: beside
             .untested
             .iter()
@@ -185,7 +189,9 @@ pub fn format_shown_json(
 struct Document<'a, 'v> {
     summary: Value,
     /// What the verdict rests on, where a run says any ([`crate::notes`]).
-    notes: Vec<&'a str>,
+    notes: Vec<Value>,
+    /// How much each rule looked at, where a run says it.
+    rules: Vec<Value>,
     untested: Vec<Value>,
     suppressed: Vec<Value>,
     violations: Findings<'a, 'v>,
@@ -197,6 +203,9 @@ impl Serialize for Document<'_, '_> {
         map.serialize_entry("summary", &self.summary)?;
         if !self.notes.is_empty() {
             map.serialize_entry("notes", &self.notes)?;
+        }
+        if !self.rules.is_empty() {
+            map.serialize_entry("rules", &self.rules)?;
         }
         map.serialize_entry("untestedAllowlists", &self.untested)?;
         map.serialize_entry("commentSuppressed", &self.suppressed)?;
