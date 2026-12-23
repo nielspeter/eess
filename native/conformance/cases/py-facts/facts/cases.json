@@ -165323,8 +165323,8 @@
   },
   {
    "file": "stores.py",
-   "bytes": 4361,
-   "sha256": "bcf67d0df0ccebb2f3dc07afdaf336ad98e10a499b710f0db0ae3b77a9a79c57",
+   "bytes": 4388,
+   "sha256": "81edca927b69203d46f51b7282681ff0892c8229706693f874c50a8091eca7ac",
    "answers": {
     "3.12": {
      "imports": [
@@ -165381,7 +165381,7 @@
        "function": false
       },
       {
-       "line": 154,
+       "line": 155,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -165396,13 +165396,13 @@
      ],
      "defs": [
       {
-       "line": 129,
+       "line": 130,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 129,
+       "first_line": 130,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165410,26 +165410,26 @@
        "returns": null
       },
       {
-       "line": 135,
+       "line": 136,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 135,
+       "first_line": 136,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 139,
+       "line": 140,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 139,
+       "first_line": 140,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165444,13 +165444,13 @@
        "returns": null
       },
       {
-       "line": 148,
+       "line": 149,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 149,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -165471,13 +165471,13 @@
        "returns": null
       },
       {
-       "line": 153,
+       "line": 154,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 153,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -166218,6 +166218,21 @@
       {
        "line": 110,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 111,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -166234,7 +166249,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -166253,7 +166268,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "callee": "pkg.items.setdefault",
        "parts": [
@@ -166272,7 +166287,7 @@
        ]
       },
       {
-       "line": 114,
+       "line": 115,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -166291,7 +166306,7 @@
        ]
       },
       {
-       "line": 115,
+       "line": 116,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -166310,7 +166325,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -166323,7 +166338,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -166334,21 +166349,6 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 119,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -166370,15 +166370,15 @@
       {
        "line": 121,
        "col": 0,
-       "callee": "print",
+       "callee": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -166398,7 +166398,22 @@
        "imports": []
       },
       {
-       "line": 125,
+       "line": 123,
+       "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 126,
        "col": 0,
        "callee": "\"\".join",
        "parts": null,
@@ -166411,7 +166426,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -166426,7 +166441,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -166441,7 +166456,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -166456,7 +166471,7 @@
        "imports": []
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -166472,7 +166487,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -166488,7 +166503,7 @@
        "value": true
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -168795,51 +168810,7 @@
        "imports": []
       },
       {
-       "line": 108,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 108,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 109,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 109,
+       "line": 107,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -168855,17 +168826,44 @@
        ]
       },
       {
-       "line": 110,
+       "line": 108,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -168873,7 +168871,21 @@
       },
       {
        "line": 110,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 110,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -168890,6 +168902,39 @@
       {
        "line": 111,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 111,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 112,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -168905,7 +168950,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -168923,7 +168968,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "name": "pkg.items.setdefault",
        "parts": [
@@ -168935,24 +168980,6 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "pkg.items.setdefault",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 114,
-       "col": 0,
-       "name": "pkg.__dict__.pop",
-       "parts": [
-        "pkg",
-        "__dict__",
-        "pop"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg.__dict__.pop",
        "declined": null,
        "imports": [
         2
@@ -168979,6 +169006,24 @@
       {
        "line": 116,
        "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 117,
+       "col": 0,
        "name": "pkg.__dict__",
        "parts": [
         "pkg",
@@ -168994,7 +169039,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 118,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -169011,7 +169056,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "name": "print",
        "parts": [
@@ -169025,7 +169070,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 13,
        "name": "pkg",
        "parts": [
@@ -169041,20 +169086,6 @@
        ]
       },
       {
-       "line": 119,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 120,
        "col": 0,
        "name": "vars",
@@ -169069,38 +169100,22 @@
        "imports": []
       },
       {
-       "line": 120,
+       "line": 121,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 121,
        "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 121,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 121,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -169129,8 +169144,8 @@
        "imports": []
       },
       {
-       "line": 123,
-       "col": 1,
+       "line": 122,
+       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -169143,6 +169158,20 @@
        "imports": [
         2
        ]
+      },
+      {
+       "line": 123,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 124,
@@ -169161,7 +169190,23 @@
        ]
       },
       {
-       "line": 126,
+       "line": 125,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 127,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -169175,7 +169220,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "name": "print",
        "parts": [
@@ -169189,7 +169234,7 @@
        "imports": []
       },
       {
-       "line": 130,
+       "line": 131,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -169205,7 +169250,7 @@
        ]
       },
       {
-       "line": 132,
+       "line": 133,
        "col": 4,
        "name": "other",
        "parts": [
@@ -169219,7 +169264,7 @@
        "imports": []
       },
       {
-       "line": 136,
+       "line": 137,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -169235,7 +169280,7 @@
        ]
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -169249,7 +169294,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -169263,21 +169308,6 @@
        "imports": [
         2
        ]
-      },
-      {
-       "line": 140,
-       "col": 8,
-       "name": "self",
-       "parts": [
-        "self"
-       ],
-       "scope": "top/Held/method",
-       "lookup": "fast",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": [],
-       "value": true
       },
       {
        "line": 141,
@@ -169295,7 +169325,22 @@
        "value": true
       },
       {
-       "line": 145,
+       "line": 142,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Held/method",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 146,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -169311,7 +169356,7 @@
        ]
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -169326,7 +169371,7 @@
        "value": true
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -169342,7 +169387,7 @@
        ]
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -169357,7 +169402,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -169373,7 +169418,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "name": "put",
        "parts": [
@@ -169389,7 +169434,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -169813,50 +169858,50 @@
        "written": true
       },
       {
-       "line": 130,
-       "reference": 169,
+       "line": 131,
+       "reference": 171,
        "name": "in_a_function",
        "written": true
       },
       {
-       "line": 132,
-       "reference": 170,
+       "line": 133,
+       "reference": 172,
        "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 136,
-       "reference": 171,
-       "name": "in_a_class",
        "written": true
       },
       {
        "line": 137,
        "reference": 173,
+       "name": "in_a_class",
+       "written": true
+      },
+      {
+       "line": 138,
+       "reference": 175,
        "name": "in_a_lambda",
        "written": true
       },
       {
-       "line": 140,
-       "reference": 174,
+       "line": 141,
+       "reference": 176,
        "name": "of_itself",
        "written": true
       },
       {
-       "line": 141,
-       "reference": 175,
+       "line": 142,
+       "reference": 177,
        "name": "__private",
        "written": true
       },
       {
-       "line": 145,
-       "reference": 176,
+       "line": 146,
+       "reference": 178,
        "name": "in_dead_code",
        "written": true
       },
       {
-       "line": 156,
-       "reference": 182,
+       "line": 157,
+       "reference": 184,
        "name": "by_an_alias",
        "written": true
       }
@@ -170068,7 +170113,7 @@
        {
         "kind": "function",
         "name": "late",
-        "line": 129,
+        "line": 130,
         "symbols": [
          {
           "name": "other",
@@ -170091,7 +170136,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 135,
+        "line": 136,
         "symbols": [
          {
           "name": "method",
@@ -170112,7 +170157,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 137,
+          "line": 138,
           "symbols": [
            {
             "name": "pkg",
@@ -170134,7 +170179,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 139,
+          "line": 140,
           "symbols": [
            {
             "name": "self",
@@ -170152,7 +170197,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 148,
+        "line": 149,
         "symbols": [
          {
           "name": "pkg",
@@ -170183,7 +170228,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 153,
+        "line": 154,
         "symbols": [
          {
           "name": "pkg",
@@ -170208,7 +170253,7 @@
      "comments": [],
      "removed": [
       [
-       145,
+       146,
        4
       ]
      ]
@@ -170268,7 +170313,7 @@
        "function": false
       },
       {
-       "line": 154,
+       "line": 155,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -170283,13 +170328,13 @@
      ],
      "defs": [
       {
-       "line": 129,
+       "line": 130,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 129,
+       "first_line": 130,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -170297,26 +170342,26 @@
        "returns": null
       },
       {
-       "line": 135,
+       "line": 136,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 135,
+       "first_line": 136,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 139,
+       "line": 140,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 139,
+       "first_line": 140,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -170331,13 +170376,13 @@
        "returns": null
       },
       {
-       "line": 148,
+       "line": 149,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 149,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -170358,13 +170403,13 @@
        "returns": null
       },
       {
-       "line": 153,
+       "line": 154,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 153,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -171105,6 +171150,21 @@
       {
        "line": 110,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 111,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -171121,7 +171181,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -171140,7 +171200,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "callee": "pkg.items.setdefault",
        "parts": [
@@ -171159,7 +171219,7 @@
        ]
       },
       {
-       "line": 114,
+       "line": 115,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -171178,7 +171238,7 @@
        ]
       },
       {
-       "line": 115,
+       "line": 116,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -171197,7 +171257,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -171210,7 +171270,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -171221,21 +171281,6 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 119,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -171257,15 +171302,15 @@
       {
        "line": 121,
        "col": 0,
-       "callee": "print",
+       "callee": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -171285,7 +171330,22 @@
        "imports": []
       },
       {
-       "line": 125,
+       "line": 123,
+       "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 126,
        "col": 0,
        "callee": "\"\".join",
        "parts": null,
@@ -171298,7 +171358,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -171313,7 +171373,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -171328,7 +171388,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -171343,7 +171403,7 @@
        "imports": []
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -171359,7 +171419,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -171375,7 +171435,7 @@
        "value": true
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -173682,51 +173742,7 @@
        "imports": []
       },
       {
-       "line": 108,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 108,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 109,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 109,
+       "line": 107,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -173742,17 +173758,44 @@
        ]
       },
       {
-       "line": 110,
+       "line": 108,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -173760,7 +173803,21 @@
       },
       {
        "line": 110,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 110,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -173777,6 +173834,39 @@
       {
        "line": 111,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 111,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 112,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -173792,7 +173882,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -173810,7 +173900,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "name": "pkg.items.setdefault",
        "parts": [
@@ -173822,24 +173912,6 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "pkg.items.setdefault",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 114,
-       "col": 0,
-       "name": "pkg.__dict__.pop",
-       "parts": [
-        "pkg",
-        "__dict__",
-        "pop"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg.__dict__.pop",
        "declined": null,
        "imports": [
         2
@@ -173866,6 +173938,24 @@
       {
        "line": 116,
        "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 117,
+       "col": 0,
        "name": "pkg.__dict__",
        "parts": [
         "pkg",
@@ -173881,7 +173971,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 118,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -173898,7 +173988,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "name": "print",
        "parts": [
@@ -173912,7 +174002,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 13,
        "name": "pkg",
        "parts": [
@@ -173928,20 +174018,6 @@
        ]
       },
       {
-       "line": 119,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 120,
        "col": 0,
        "name": "vars",
@@ -173956,38 +174032,22 @@
        "imports": []
       },
       {
-       "line": 120,
+       "line": 121,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 121,
        "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 121,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 121,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -174016,8 +174076,8 @@
        "imports": []
       },
       {
-       "line": 123,
-       "col": 1,
+       "line": 122,
+       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -174030,6 +174090,20 @@
        "imports": [
         2
        ]
+      },
+      {
+       "line": 123,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 124,
@@ -174048,7 +174122,23 @@
        ]
       },
       {
-       "line": 126,
+       "line": 125,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 127,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -174062,7 +174152,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "name": "print",
        "parts": [
@@ -174076,7 +174166,7 @@
        "imports": []
       },
       {
-       "line": 130,
+       "line": 131,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174092,7 +174182,7 @@
        ]
       },
       {
-       "line": 132,
+       "line": 133,
        "col": 4,
        "name": "other",
        "parts": [
@@ -174106,7 +174196,7 @@
        "imports": []
       },
       {
-       "line": 136,
+       "line": 137,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174122,7 +174212,7 @@
        ]
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -174136,7 +174226,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -174150,21 +174240,6 @@
        "imports": [
         2
        ]
-      },
-      {
-       "line": 140,
-       "col": 8,
-       "name": "self",
-       "parts": [
-        "self"
-       ],
-       "scope": "top/Held/method",
-       "lookup": "fast",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": [],
-       "value": true
       },
       {
        "line": 141,
@@ -174182,7 +174257,22 @@
        "value": true
       },
       {
-       "line": 145,
+       "line": 142,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Held/method",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 146,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -174198,7 +174288,7 @@
        ]
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -174213,7 +174303,7 @@
        "value": true
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -174229,7 +174319,7 @@
        ]
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -174244,7 +174334,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -174260,7 +174350,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "name": "put",
        "parts": [
@@ -174276,7 +174366,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -174700,50 +174790,50 @@
        "written": true
       },
       {
-       "line": 130,
-       "reference": 169,
+       "line": 131,
+       "reference": 171,
        "name": "in_a_function",
        "written": true
       },
       {
-       "line": 132,
-       "reference": 170,
+       "line": 133,
+       "reference": 172,
        "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 136,
-       "reference": 171,
-       "name": "in_a_class",
        "written": true
       },
       {
        "line": 137,
        "reference": 173,
+       "name": "in_a_class",
+       "written": true
+      },
+      {
+       "line": 138,
+       "reference": 175,
        "name": "in_a_lambda",
        "written": true
       },
       {
-       "line": 140,
-       "reference": 174,
+       "line": 141,
+       "reference": 176,
        "name": "of_itself",
        "written": true
       },
       {
-       "line": 141,
-       "reference": 175,
+       "line": 142,
+       "reference": 177,
        "name": "__private",
        "written": true
       },
       {
-       "line": 145,
-       "reference": 176,
+       "line": 146,
+       "reference": 178,
        "name": "in_dead_code",
        "written": true
       },
       {
-       "line": 156,
-       "reference": 182,
+       "line": 157,
+       "reference": 184,
        "name": "by_an_alias",
        "written": true
       }
@@ -174955,7 +175045,7 @@
        {
         "kind": "function",
         "name": "late",
-        "line": 129,
+        "line": 130,
         "symbols": [
          {
           "name": "other",
@@ -174978,7 +175068,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 135,
+        "line": 136,
         "symbols": [
          {
           "name": "method",
@@ -174999,7 +175089,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 137,
+          "line": 138,
           "symbols": [
            {
             "name": "pkg",
@@ -175021,7 +175111,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 139,
+          "line": 140,
           "symbols": [
            {
             "name": "self",
@@ -175039,7 +175129,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 148,
+        "line": 149,
         "symbols": [
          {
           "name": "pkg",
@@ -175070,7 +175160,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 153,
+        "line": 154,
         "symbols": [
          {
           "name": "pkg",
@@ -175095,7 +175185,7 @@
      "comments": [],
      "removed": [
       [
-       145,
+       146,
        4
       ]
      ]
@@ -175155,7 +175245,7 @@
        "function": false
       },
       {
-       "line": 154,
+       "line": 155,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -175170,13 +175260,13 @@
      ],
      "defs": [
       {
-       "line": 129,
+       "line": 130,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 129,
+       "first_line": 130,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175184,26 +175274,26 @@
        "returns": null
       },
       {
-       "line": 135,
+       "line": 136,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 135,
+       "first_line": 136,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 139,
+       "line": 140,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 139,
+       "first_line": 140,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175218,13 +175308,13 @@
        "returns": null
       },
       {
-       "line": 148,
+       "line": 149,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 149,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175245,13 +175335,13 @@
        "returns": null
       },
       {
-       "line": 153,
+       "line": 154,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 153,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -175992,6 +176082,21 @@
       {
        "line": 110,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 111,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -176008,7 +176113,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -176027,7 +176132,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "callee": "pkg.items.setdefault",
        "parts": [
@@ -176046,7 +176151,7 @@
        ]
       },
       {
-       "line": 114,
+       "line": 115,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -176065,7 +176170,7 @@
        ]
       },
       {
-       "line": 115,
+       "line": 116,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -176084,7 +176189,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -176097,7 +176202,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -176108,21 +176213,6 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 119,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -176144,15 +176234,15 @@
       {
        "line": 121,
        "col": 0,
-       "callee": "print",
+       "callee": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -176172,7 +176262,22 @@
        "imports": []
       },
       {
-       "line": 125,
+       "line": 123,
+       "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 126,
        "col": 0,
        "callee": "\"\".join",
        "parts": null,
@@ -176185,7 +176290,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -176200,7 +176305,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -176215,7 +176320,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -176230,7 +176335,7 @@
        "imports": []
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -176246,7 +176351,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -176262,7 +176367,7 @@
        "value": true
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -178569,51 +178674,7 @@
        "imports": []
       },
       {
-       "line": 108,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 108,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 109,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 109,
+       "line": 107,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -178629,17 +178690,44 @@
        ]
       },
       {
-       "line": 110,
+       "line": 108,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -178647,7 +178735,21 @@
       },
       {
        "line": 110,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 110,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -178664,6 +178766,39 @@
       {
        "line": 111,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 111,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 112,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -178679,7 +178814,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -178697,7 +178832,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "name": "pkg.items.setdefault",
        "parts": [
@@ -178709,24 +178844,6 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "pkg.items.setdefault",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 114,
-       "col": 0,
-       "name": "pkg.__dict__.pop",
-       "parts": [
-        "pkg",
-        "__dict__",
-        "pop"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg.__dict__.pop",
        "declined": null,
        "imports": [
         2
@@ -178753,6 +178870,24 @@
       {
        "line": 116,
        "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 117,
+       "col": 0,
        "name": "pkg.__dict__",
        "parts": [
         "pkg",
@@ -178768,7 +178903,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 118,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -178785,7 +178920,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "name": "print",
        "parts": [
@@ -178799,7 +178934,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 13,
        "name": "pkg",
        "parts": [
@@ -178815,20 +178950,6 @@
        ]
       },
       {
-       "line": 119,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 120,
        "col": 0,
        "name": "vars",
@@ -178843,38 +178964,22 @@
        "imports": []
       },
       {
-       "line": 120,
+       "line": 121,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 121,
        "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 121,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 121,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -178903,8 +179008,8 @@
        "imports": []
       },
       {
-       "line": 123,
-       "col": 1,
+       "line": 122,
+       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -178917,6 +179022,20 @@
        "imports": [
         2
        ]
+      },
+      {
+       "line": 123,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 124,
@@ -178935,7 +179054,23 @@
        ]
       },
       {
-       "line": 126,
+       "line": 125,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 127,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -178949,7 +179084,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "name": "print",
        "parts": [
@@ -178963,7 +179098,7 @@
        "imports": []
       },
       {
-       "line": 130,
+       "line": 131,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -178979,7 +179114,7 @@
        ]
       },
       {
-       "line": 132,
+       "line": 133,
        "col": 4,
        "name": "other",
        "parts": [
@@ -178993,7 +179128,7 @@
        "imports": []
       },
       {
-       "line": 136,
+       "line": 137,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -179009,7 +179144,7 @@
        ]
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -179023,7 +179158,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -179037,21 +179172,6 @@
        "imports": [
         2
        ]
-      },
-      {
-       "line": 140,
-       "col": 8,
-       "name": "self",
-       "parts": [
-        "self"
-       ],
-       "scope": "top/Held/method",
-       "lookup": "fast",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": [],
-       "value": true
       },
       {
        "line": 141,
@@ -179069,7 +179189,22 @@
        "value": true
       },
       {
-       "line": 145,
+       "line": 142,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Held/method",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 146,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -179085,7 +179220,7 @@
        ]
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -179100,7 +179235,7 @@
        "value": true
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -179116,7 +179251,7 @@
        ]
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -179131,7 +179266,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -179147,7 +179282,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "name": "put",
        "parts": [
@@ -179163,7 +179298,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -179587,50 +179722,50 @@
        "written": true
       },
       {
-       "line": 130,
-       "reference": 169,
+       "line": 131,
+       "reference": 171,
        "name": "in_a_function",
        "written": true
       },
       {
-       "line": 132,
-       "reference": 170,
+       "line": 133,
+       "reference": 172,
        "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 136,
-       "reference": 171,
-       "name": "in_a_class",
        "written": true
       },
       {
        "line": 137,
        "reference": 173,
+       "name": "in_a_class",
+       "written": true
+      },
+      {
+       "line": 138,
+       "reference": 175,
        "name": "in_a_lambda",
        "written": true
       },
       {
-       "line": 140,
-       "reference": 174,
+       "line": 141,
+       "reference": 176,
        "name": "of_itself",
        "written": true
       },
       {
-       "line": 141,
-       "reference": 175,
+       "line": 142,
+       "reference": 177,
        "name": "__private",
        "written": true
       },
       {
-       "line": 145,
-       "reference": 176,
+       "line": 146,
+       "reference": 178,
        "name": "in_dead_code",
        "written": true
       },
       {
-       "line": 156,
-       "reference": 182,
+       "line": 157,
+       "reference": 184,
        "name": "by_an_alias",
        "written": true
       }
@@ -179828,7 +179963,7 @@
        {
         "kind": "function",
         "name": "late",
-        "line": 129,
+        "line": 130,
         "symbols": [
          {
           "name": "other",
@@ -179851,7 +179986,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 135,
+        "line": 136,
         "symbols": [
          {
           "name": "method",
@@ -179872,7 +180007,7 @@
          {
           "kind": "function",
           "name": "lambda",
-          "line": 137,
+          "line": 138,
           "symbols": [
            {
             "name": "pkg",
@@ -179894,7 +180029,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 139,
+          "line": 140,
           "symbols": [
            {
             "name": "self",
@@ -179912,7 +180047,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 148,
+        "line": 149,
         "symbols": [
          {
           "name": "pkg",
@@ -179943,7 +180078,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 153,
+        "line": 154,
         "symbols": [
          {
           "name": "pkg",
@@ -179968,7 +180103,7 @@
      "comments": [],
      "removed": [
       [
-       145,
+       146,
        4
       ]
      ]
@@ -180028,7 +180163,7 @@
        "function": false
       },
       {
-       "line": 154,
+       "line": 155,
        "kind": "from",
        "module": "builtins",
        "level": 0,
@@ -180043,13 +180178,13 @@
      ],
      "defs": [
       {
-       "line": 129,
+       "line": 130,
        "name": "late",
        "qualname": "late",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 129,
+       "first_line": 130,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -180057,26 +180192,26 @@
        "returns": null
       },
       {
-       "line": 135,
+       "line": 136,
        "name": "Held",
        "qualname": "Held",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 135,
+       "first_line": 136,
        "type_params": [],
        "kind": "class",
        "bases": [],
        "base_names": []
       },
       {
-       "line": 139,
+       "line": 140,
        "name": "method",
        "qualname": "Held.method",
        "in_class": true,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 139,
+       "first_line": 140,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -180091,13 +180226,13 @@
        "returns": null
       },
       {
-       "line": 148,
+       "line": 149,
        "name": "patched",
        "qualname": "patched",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 148,
+       "first_line": 149,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -180118,13 +180253,13 @@
        "returns": null
       },
       {
-       "line": 153,
+       "line": 154,
        "name": "by_its_own_import",
        "qualname": "by_its_own_import",
        "in_class": false,
        "decorators": [],
        "decorator_names": [],
-       "first_line": 153,
+       "first_line": 154,
        "type_params": [],
        "kind": "function",
        "async": false,
@@ -180865,6 +181000,21 @@
       {
        "line": 110,
        "col": 0,
+       "callee": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 111,
+       "col": 0,
        "callee": "pkg.setattr",
        "parts": [
         "pkg",
@@ -180881,7 +181031,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "callee": "pkg.items.update",
        "parts": [
@@ -180900,7 +181050,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "callee": "pkg.items.setdefault",
        "parts": [
@@ -180919,7 +181069,7 @@
        ]
       },
       {
-       "line": 114,
+       "line": 115,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -180938,7 +181088,7 @@
        ]
       },
       {
-       "line": 115,
+       "line": 116,
        "col": 0,
        "callee": "pkg.__dict__.pop",
        "parts": [
@@ -180957,7 +181107,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print().vars",
        "parts": null,
@@ -180970,7 +181120,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "callee": "print",
        "parts": [
@@ -180981,21 +181131,6 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 119,
-       "col": 0,
-       "callee": "vars",
-       "parts": [
-        "vars"
-       ],
-       "text": null,
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -181017,15 +181152,15 @@
       {
        "line": 121,
        "col": 0,
-       "callee": "print",
+       "callee": "vars",
        "parts": [
-        "print"
+        "vars"
        ],
        "text": null,
        "scope": "top",
        "lookup": "name",
        "bound": "none",
-       "qualified": "print",
+       "qualified": "vars",
        "declined": null,
        "imports": []
       },
@@ -181045,7 +181180,22 @@
        "imports": []
       },
       {
-       "line": 125,
+       "line": 123,
+       "col": 0,
+       "callee": "print",
+       "parts": [
+        "print"
+       ],
+       "text": null,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 126,
        "col": 0,
        "callee": "\"\".join",
        "parts": null,
@@ -181058,7 +181208,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 0,
        "callee": "setattr",
        "parts": [
@@ -181073,7 +181223,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "callee": "print",
        "parts": [
@@ -181088,7 +181238,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "callee": "setattr",
        "parts": [
@@ -181103,7 +181253,7 @@
        "imports": []
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "callee": "setattr",
        "parts": [
@@ -181119,7 +181269,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "callee": "vars",
        "parts": [
@@ -181135,7 +181285,7 @@
        "value": true
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "callee": "put",
        "parts": [
@@ -183442,51 +183592,7 @@
        "imports": []
       },
       {
-       "line": 108,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 108,
-       "col": 10,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 109,
-       "col": 0,
-       "name": "setattr",
-       "parts": [
-        "setattr"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "setattr",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 109,
+       "line": 107,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -183502,17 +183608,44 @@
        ]
       },
       {
-       "line": 110,
+       "line": 108,
        "col": 0,
-       "name": "pkg.setattr",
+       "name": "setattr",
        "parts": [
-        "pkg",
         "setattr"
        ],
        "scope": "top",
        "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 109,
+       "col": 10,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
        "bound": "import",
-       "qualified": "pkg.setattr",
+       "qualified": "pkg",
        "declined": null,
        "imports": [
         2
@@ -183520,7 +183653,21 @@
       },
       {
        "line": 110,
-       "col": 12,
+       "col": 0,
+       "name": "setattr",
+       "parts": [
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "setattr",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 110,
+       "col": 8,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -183537,6 +183684,39 @@
       {
        "line": 111,
        "col": 0,
+       "name": "pkg.setattr",
+       "parts": [
+        "pkg",
+        "setattr"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.setattr",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 111,
+       "col": 12,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 112,
+       "col": 0,
        "name": "pkg.items",
        "parts": [
         "pkg",
@@ -183552,7 +183732,7 @@
        ]
       },
       {
-       "line": 112,
+       "line": 113,
        "col": 0,
        "name": "pkg.items.update",
        "parts": [
@@ -183570,7 +183750,7 @@
        ]
       },
       {
-       "line": 113,
+       "line": 114,
        "col": 0,
        "name": "pkg.items.setdefault",
        "parts": [
@@ -183582,24 +183762,6 @@
        "lookup": "name",
        "bound": "import",
        "qualified": "pkg.items.setdefault",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 114,
-       "col": 0,
-       "name": "pkg.__dict__.pop",
-       "parts": [
-        "pkg",
-        "__dict__",
-        "pop"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg.__dict__.pop",
        "declined": null,
        "imports": [
         2
@@ -183626,6 +183788,24 @@
       {
        "line": 116,
        "col": 0,
+       "name": "pkg.__dict__.pop",
+       "parts": [
+        "pkg",
+        "__dict__",
+        "pop"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg.__dict__.pop",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 117,
+       "col": 0,
        "name": "pkg.__dict__",
        "parts": [
         "pkg",
@@ -183641,7 +183821,7 @@
        ]
       },
       {
-       "line": 117,
+       "line": 118,
        "col": 0,
        "name": "pkg.items",
        "parts": [
@@ -183658,7 +183838,7 @@
        ]
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 0,
        "name": "print",
        "parts": [
@@ -183672,7 +183852,7 @@
        "imports": []
       },
       {
-       "line": 118,
+       "line": 119,
        "col": 13,
        "name": "pkg",
        "parts": [
@@ -183688,20 +183868,6 @@
        ]
       },
       {
-       "line": 119,
-       "col": 0,
-       "name": "vars",
-       "parts": [
-        "vars"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "vars",
-       "declined": null,
-       "imports": []
-      },
-      {
        "line": 120,
        "col": 0,
        "name": "vars",
@@ -183716,38 +183882,22 @@
        "imports": []
       },
       {
-       "line": 120,
+       "line": 121,
+       "col": 0,
+       "name": "vars",
+       "parts": [
+        "vars"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "vars",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 121,
        "col": 5,
-       "name": "pkg",
-       "parts": [
-        "pkg"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "import",
-       "qualified": "pkg",
-       "declined": null,
-       "imports": [
-        2
-       ]
-      },
-      {
-       "line": 121,
-       "col": 0,
-       "name": "print",
-       "parts": [
-        "print"
-       ],
-       "scope": "top",
-       "lookup": "name",
-       "bound": "none",
-       "qualified": "print",
-       "declined": null,
-       "imports": []
-      },
-      {
-       "line": 121,
-       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -183776,8 +183926,8 @@
        "imports": []
       },
       {
-       "line": 123,
-       "col": 1,
+       "line": 122,
+       "col": 6,
        "name": "pkg",
        "parts": [
         "pkg"
@@ -183790,6 +183940,20 @@
        "imports": [
         2
        ]
+      },
+      {
+       "line": 123,
+       "col": 0,
+       "name": "print",
+       "parts": [
+        "print"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "print",
+       "declined": null,
+       "imports": []
       },
       {
        "line": 124,
@@ -183808,7 +183972,23 @@
        ]
       },
       {
-       "line": 126,
+       "line": 125,
+       "col": 1,
+       "name": "pkg",
+       "parts": [
+        "pkg"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "pkg",
+       "declined": null,
+       "imports": [
+        2
+       ]
+      },
+      {
+       "line": 127,
        "col": 0,
        "name": "setattr",
        "parts": [
@@ -183822,7 +184002,7 @@
        "imports": []
       },
       {
-       "line": 126,
+       "line": 127,
        "col": 8,
        "name": "print",
        "parts": [
@@ -183836,7 +184016,7 @@
        "imports": []
       },
       {
-       "line": 130,
+       "line": 131,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -183852,7 +184032,7 @@
        ]
       },
       {
-       "line": 132,
+       "line": 133,
        "col": 4,
        "name": "other",
        "parts": [
@@ -183866,7 +184046,7 @@
        "imports": []
       },
       {
-       "line": 136,
+       "line": 137,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -183882,7 +184062,7 @@
        ]
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 12,
        "name": "setattr",
        "parts": [
@@ -183896,7 +184076,7 @@
        "imports": []
       },
       {
-       "line": 137,
+       "line": 138,
        "col": 20,
        "name": "pkg",
        "parts": [
@@ -183910,21 +184090,6 @@
        "imports": [
         2
        ]
-      },
-      {
-       "line": 140,
-       "col": 8,
-       "name": "self",
-       "parts": [
-        "self"
-       ],
-       "scope": "top/Held/method",
-       "lookup": "fast",
-       "bound": "local",
-       "qualified": null,
-       "declined": null,
-       "imports": [],
-       "value": true
       },
       {
        "line": 141,
@@ -183942,7 +184107,22 @@
        "value": true
       },
       {
-       "line": 145,
+       "line": 142,
+       "col": 8,
+       "name": "self",
+       "parts": [
+        "self"
+       ],
+       "scope": "top/Held/method",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": [],
+       "value": true
+      },
+      {
+       "line": 146,
        "col": 4,
        "name": "pkg",
        "parts": [
@@ -183958,7 +184138,7 @@
        ]
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 4,
        "name": "setattr",
        "parts": [
@@ -183973,7 +184153,7 @@
        "value": true
       },
       {
-       "line": 149,
+       "line": 150,
        "col": 12,
        "name": "pkg",
        "parts": [
@@ -183989,7 +184169,7 @@
        ]
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 4,
        "name": "vars",
        "parts": [
@@ -184004,7 +184184,7 @@
        "value": true
       },
       {
-       "line": 150,
+       "line": 151,
        "col": 9,
        "name": "pkg",
        "parts": [
@@ -184020,7 +184200,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 4,
        "name": "put",
        "parts": [
@@ -184036,7 +184216,7 @@
        ]
       },
       {
-       "line": 156,
+       "line": 157,
        "col": 8,
        "name": "pkg",
        "parts": [
@@ -184460,50 +184640,50 @@
        "written": true
       },
       {
-       "line": 130,
-       "reference": 169,
+       "line": 131,
+       "reference": 171,
        "name": "in_a_function",
        "written": true
       },
       {
-       "line": 132,
-       "reference": 170,
+       "line": 133,
+       "reference": 172,
        "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 136,
-       "reference": 171,
-       "name": "in_a_class",
        "written": true
       },
       {
        "line": 137,
        "reference": 173,
+       "name": "in_a_class",
+       "written": true
+      },
+      {
+       "line": 138,
+       "reference": 175,
        "name": "in_a_lambda",
        "written": true
       },
       {
-       "line": 140,
-       "reference": 174,
+       "line": 141,
+       "reference": 176,
        "name": "of_itself",
        "written": true
       },
       {
-       "line": 141,
-       "reference": 175,
+       "line": 142,
+       "reference": 177,
        "name": "__private",
        "written": true
       },
       {
-       "line": 145,
-       "reference": 176,
+       "line": 146,
+       "reference": 178,
        "name": "in_dead_code",
        "written": true
       },
       {
-       "line": 156,
-       "reference": 182,
+       "line": 157,
+       "reference": 184,
        "name": "by_an_alias",
        "written": true
       }
@@ -184701,7 +184881,7 @@
        {
         "kind": "function",
         "name": "late",
-        "line": 129,
+        "line": 130,
         "symbols": [
          {
           "name": "other",
@@ -184724,7 +184904,7 @@
        {
         "kind": "class",
         "name": "Held",
-        "line": 135,
+        "line": 136,
         "symbols": [
          {
           "name": "method",
@@ -184745,7 +184925,7 @@
          {
           "kind": "function",
           "name": "<lambda>",
-          "line": 137,
+          "line": 138,
           "symbols": [
            {
             "name": "pkg",
@@ -184767,7 +184947,7 @@
          {
           "kind": "function",
           "name": "method",
-          "line": 139,
+          "line": 140,
           "symbols": [
            {
             "name": "self",
@@ -184785,7 +184965,7 @@
        {
         "kind": "function",
         "name": "patched",
-        "line": 148,
+        "line": 149,
         "symbols": [
          {
           "name": "pkg",
@@ -184816,7 +184996,7 @@
        {
         "kind": "function",
         "name": "by_its_own_import",
-        "line": 153,
+        "line": 154,
         "symbols": [
          {
           "name": "pkg",
@@ -184841,7 +185021,7 @@
      "comments": [],
      "removed": [
       [
-       145,
+       146,
        4
       ]
      ]

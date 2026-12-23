@@ -113,7 +113,7 @@ Deferred: none | <each deferral re-homed to a named owner>
 
 ## Board — every bug, whatever its state
 
-**Updated:** 2026-12-22 · **Open:** 313 (310 Draft · 3 Parked) · **Fixed:** 292 · **Rejected:** 2
+**Updated:** 2026-12-22 · **Open:** 313 (309 Draft · 4 Parked) · **Fixed:** 292 · **Rejected:** 2
 
 > The counts are **counted** in `work/bugs/` and `fixed/`, not projected forward.
 >
