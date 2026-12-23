@@ -89,6 +89,7 @@ use eess_kernel::terminal::{
     ChangedFilter, CheckOptions, KnownFilter, execute_check, execute_warn_receipt,
 };
 use eess_kernel::violation::{MemberWriter, Thrown, Writing};
+use eess_kernel::words::Words;
 use eess_kernel::{CollectResult, Invocation, Session, Violation};
 use serde_json::{Map, Value, json};
 
@@ -109,9 +110,16 @@ pub struct State {
 }
 
 impl State {
-    /// The run's session, writing nothing yet, in the request's working directory and with its
-    /// colour (`ansi.ts`: the environment, and whether the host's stdout is a terminal).
-    fn session(&mut self, run: &Invocation, request: &Map<String, Value>) -> &mut Session {
+    /// The run's session, writing nothing yet, in the request's working directory, with its colour
+    /// (`ansi.ts`: the environment, and whether the host's stdout is a terminal), and with the words of
+    /// the request's `host`: a handle keeps none of them for the request after it, which may be another
+    /// language's.
+    fn session(
+        &mut self,
+        run: &Invocation,
+        request: &Map<String, Value>,
+    ) -> Result<&mut Session, String> {
+        let words = Words::of_host(request.get("host"))?;
         let mut run = run.clone();
         run.stdout_is_terminal =
             request.get("stdoutIsTerminal").and_then(Value::as_bool) == Some(true);
@@ -126,7 +134,8 @@ impl State {
         session.take_raised();
         session.cwd = run.cwd;
         session.color = color;
-        session
+        session.words = words;
+        Ok(session)
     }
 }
 
@@ -189,7 +198,7 @@ fn answered(
         "derived" => eess_kernel::derived::answer(request, &run.cwd)?,
         "run" => {
             let mut reporting = state.reporting.take();
-            let session = state.session(run, request);
+            let session = state.session(run, request)?;
             let line = run::run(request, session, &mut reporting, host);
             state.reporting = reporting;
             // `explain`'s agent block can hold half of a surrogate pair alone (a group's title after
@@ -204,7 +213,7 @@ fn answered(
             line?
         }
         _ => {
-            let session = state.session(run, request);
+            let session = state.session(run, request)?;
             match op {
                 "call" => match call(request, receipt, session, host)? {
                     Called::Line(line) => line,
@@ -1070,8 +1079,9 @@ fn text(request: &Map<String, Value>, key: &str) -> Option<String> {
 }
 
 /// What a rule says about its filters (`ExecuteRuleContext`): `{"id"?, "reason"?, "suggestion"?,
-/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`.
-fn context_of(rule: &Value) -> Result<RuleContext, String> {
+/// "docs"?, "describe"?, "exclusions": [{"text"} | {"regex", "flags"}…], "silent": [<index>…]}`; what
+/// they find is said in the run's `words`.
+fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
     let rule = rule.as_object().ok_or("a terminal with no rule")?;
     let mut exclusions = Vec::new();
     for x in rule
@@ -1102,6 +1112,7 @@ fn context_of(rule: &Value) -> Result<RuleContext, String> {
         .filter_map(|i| usize::try_from(i).ok())
         .collect();
     Ok(RuleContext {
+        words: words.clone(),
         reason: text(rule, "reason"),
         describe: text(rule, "describe"),
         id: text(rule, "id"),
@@ -1585,7 +1596,7 @@ fn terminal(
         }
     };
     let given = given.given();
-    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
     let sources = sources_of(request, &receipt.violations, host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
@@ -1802,7 +1813,15 @@ fn run_state(
             let (Some(rule_id), Some(file)) = (s["ruleId"].as_str(), s["file"].as_str()) else {
                 return Err(format!("a suppression that is not one: {s}"));
             };
-            session.record_comment_suppression(rule_id, file);
+            // What opened the waiver's comment, where it was not `//` (plan 0686, task 43).
+            let comment = match s.get("comment") {
+                None => eess_kernel::exclusion_comments::SLASHES,
+                Some(comment) => comment
+                    .as_str()
+                    .and_then(eess_kernel::words::comment_of)
+                    .ok_or_else(|| format!("a suppression whose comment is none: {s}"))?,
+            };
+            session.record_comment_suppression_in(rule_id, file, comment);
         }
     }
     for c in coverage_of(request.get("coverage"))? {
@@ -1820,7 +1839,7 @@ fn run_state(
     let suppressions: Vec<Value> = session
         .comment_suppressions()
         .iter()
-        .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
+        .map(|s| json!(s))
         .collect();
     let untested: Vec<Value> = session
         .untested_rules()
@@ -2096,7 +2115,7 @@ fn terminal_rows(
     let mut host = host;
     let answered = columns_asked(request, host.as_deref_mut())?;
     let (columns, evidence) = asked_columns(request, &answered)?;
-    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null), &session.words)?;
     let sources = sources_of_files(request, columns.files(), host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,

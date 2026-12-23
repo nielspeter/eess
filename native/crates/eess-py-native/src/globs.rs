@@ -3,6 +3,7 @@
 //! that matches no Python file the walk read is a fault, never an answer: it narrows the rule to
 //! nothing, or leaves out nothing it was written to leave out.
 use eess_kernel::glob::{Glob, negation};
+use eess_kernel::words::Words;
 
 use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
@@ -29,7 +30,7 @@ impl DeadGlob {
 pub(crate) fn dead<'r>(
     reading: &Reading,
     filters: impl Iterator<Item = &'r PyStep>,
-    ignore: &[String],
+    (ignore, words): (&[String], &Words),
     project: &Project,
 ) -> Result<Vec<DeadGlob>, String> {
     let mut dead = Vec::new();
@@ -45,7 +46,7 @@ pub(crate) fn dead<'r>(
         let (glob, negated) = negation(written);
         if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
-                site: format!("{}('{written}')", step.name),
+                site: words.called(step.name, &[written]),
                 diagnosis: diagnosis(reading, glob, project)?,
                 selects: (step.name == "resideIn") != negated,
             });
@@ -58,7 +59,11 @@ pub(crate) fn dead<'r>(
     for glob in ignore {
         if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
-                site: format!("project({{ ignore }}) glob '{glob}'"),
+                site: format!(
+                    "{} glob {}",
+                    words.option_of("project", "ignore"),
+                    words.text(glob)
+                ),
                 diagnosis: diagnosis(reading, glob, project)?,
                 selects: false,
             });

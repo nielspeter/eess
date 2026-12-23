@@ -47,9 +47,11 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, Literal
 
-from eess_py._refusals import ArchConfigError
+from eess_py._refusals import ArchConfigError, refusing
 
 __all__ = ["BACKENDS", "Read", "Root", "Roots", "RootsNotRead", "Run", "recording", "roots"]
+
+__tracebackhide__ = refusing
 
 
 class RootsNotRead(ArchConfigError, ValueError):
@@ -346,7 +348,7 @@ def _toml(path: Path) -> dict[str, Any]:
         with _read(path).open("rb") as file:
             return tomllib.load(file)
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
-        raise RootsNotRead(f"{path} does not read: {error}") from error
+        raise RootsNotRead(f"{path} does not read: {error}") from None
 
 
 def _parsed(path: Path) -> configparser.ConfigParser:
@@ -355,7 +357,7 @@ def _parsed(path: Path) -> configparser.ConfigParser:
         with _read(path).open(encoding="utf-8") as file:
             parser.read_file(file)
     except (OSError, UnicodeDecodeError, configparser.Error) as error:
-        raise RootsNotRead(f"{path} does not read: {error}") from error
+        raise RootsNotRead(f"{path} does not read: {error}") from None
     return parser
 
 
@@ -423,7 +425,7 @@ def _listed(folder: Path, pattern: str) -> list[Path]:
     try:
         return _iterdir(folder)
     except OSError as error:
-        raise RootsNotRead(f"the workspace glob `{pattern}` reaches {folder}, which does not list: {error}") from error
+        raise RootsNotRead(f"the workspace glob `{pattern}` reaches {folder}, which does not list: {error}") from None
 
 
 def _glob(folder: Path, pattern: str) -> list[Path]:
@@ -709,7 +711,7 @@ def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[P
         try:
             listed = [e for e in _iterdir(folder) if not left_out(e)]
         except OSError as error:
-            raise RootsNotRead(f"{folder} does not read: {error}") from error
+            raise RootsNotRead(f"{folder} does not read: {error}") from None
         entries = sorted(((entry, *_entry(entry)) for entry in listed), key=lambda told: (told[2], told[0].name))
         for entry, is_file, _, _ in entries:
             if is_file and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):

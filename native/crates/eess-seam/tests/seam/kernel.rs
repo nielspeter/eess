@@ -421,6 +421,87 @@ fn the_run_takes_in_and_forgets_suppressions() {
     assert_eq!(reset["suppressions"], json!([]));
 }
 
+/// The words of a request are its own `host`'s (plan 0686, task 43): a handle that ran another language's rules
+/// between two requests answers the second as the first, and a request with a `host` is said in it.
+#[test]
+fn the_words_of_a_host_are_its_requests_and_not_the_handles() {
+    let (schema, engine) = (schema(), Engine::new());
+    let (dir, file, _) = fixture("kernel-words");
+    let python = json!({ "language": "python", "spelling": { "excluding": "excluding" } });
+    // A declaration that is not true any longer: a finding that says what does not suppress it.
+    let expired = json!({ "violations": [], "evidence": { "examined": 1, "declaredEmpty": true } });
+    let waived = json!({ "violations": [finding(&file, 3, "B")], "evidence": { "examined": 1 } });
+    let of = |body: &Value, host: Option<&Value>| {
+        let mut body = body.clone();
+        if let Some(host) = host {
+            body["host"] = host.clone();
+        }
+        body
+    };
+    let bodies = [
+        ("report", json!({ "receipt": expired })),
+        ("finish-preset", json!({ "receipt": expired })),
+        (
+            "terminal",
+            json!({ "terminal": "check", "receipt": waived, "rule": { "id": "my/rule" } }),
+        ),
+        ("state", json!({ "read": true })),
+        ("state", json!({ "reset": "comment-suppression" })),
+    ];
+    let asked = |host: Option<&Value>| -> Vec<Value> {
+        let answered = bodies.iter().map(|(op, body)| {
+            let mut answer = ask(&engine, &schema, &dir, op, of(body, host));
+            // How many findings the run has written counts on, whoever asks.
+            answer.as_object_mut().unwrap().remove("written");
+            answer
+        });
+        answered.collect()
+    };
+    let before = asked(None);
+    let between = asked(Some(&python));
+    let run = request(
+        "eess",
+        "run",
+        Some(&dir),
+        json!({ "run": "eess", "format": "terminal", "started": 0, "host": python,
+                "ruleFiles": [{ "file": "rules.py", "builders": [{ "receipt": waived }] }] }),
+    );
+    let ran: Value = serde_json::from_str(&engine.judge(&run.to_string())).unwrap();
+    assert_eq!(ran["exit"], 0, "{ran}");
+    let after = asked(None);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(before, after);
+    let said = |answers: &[Value]| serde_json::to_string(answers).unwrap();
+    assert!(said(&before).contains("a `// eess-exclude` comment"));
+    assert!(said(&before).contains(".asSeverity('warn')"));
+    let between = said(&between);
+    assert!(between.contains("a `# eess-exclude` comment"), "{between}");
+    assert!(!between.contains("asSeverity"), "{between}");
+}
+
+/// The run's list of suppressions says what opened each waiver's comment, where it is not `//`: a host hands the
+/// list on (`record`), and a list without it would make a `#` waiver a `//` one.
+#[test]
+fn a_suppression_is_handed_back_with_what_opened_its_comment() {
+    let (schema, engine) = (schema(), Engine::new());
+    let dir = scratch("kernel-comment");
+    let recorded = json!([{ "ruleId": "a", "file": "a.py", "comment": "#" }, { "ruleId": "b", "file": "b.ts" }]);
+    let state = ask(
+        &engine,
+        &schema,
+        &dir,
+        "state",
+        json!({ "record": recorded }),
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(state["suppressions"], recorded);
+    let notice = state["commentNotice"].as_str().unwrap();
+    assert!(
+        notice.contains("inline # and // eess-exclude comments"),
+        "{notice}"
+    );
+}
+
 /// A `silent()` exclusion that matches nothing says nothing, a field the receipt's finding already
 /// has is not stamped over, and `format: "terminal"` is the default's report.
 #[test]
@@ -542,6 +623,23 @@ fn what_the_kernel_cannot_read_is_declined() {
             "state",
             json!({ "record": [{ "ruleId": "a", "file": 1 }] }),
             r#"a suppression that is not one: {"ruleId":"a","file":1}"#,
+        ),
+        // A comment no dialect opens one with would be handed on as `//`, and the notice name the wrong one.
+        (
+            "state",
+            json!({ "record": [{ "ruleId": "a", "file": "a.lua", "comment": "--" }] }),
+            r#"a suppression whose comment is none: {"ruleId":"a","file":"a.lua","comment":"--"}"#,
+        ),
+        // A host the kernel has no words for is told so, in whatever it asks, and never answered in TypeScript's.
+        (
+            "state",
+            json!({ "read": true, "host": { "language": "lua" } }),
+            r#"a `host` whose `language` is not "typescript" or "python": {"language":"lua"}"#,
+        ),
+        (
+            "terminal",
+            json!({ "terminal": "check", "receipt": { "violations": [], "evidence": { "examined": 1 } }, "rule": {}, "host": { "language": "python" } }),
+            r#"a `host` with no `spelling` of its steps (an object of texts): {"language":"python"}"#,
         ),
     ] {
         let a = answer(request("eess", op, Some(&dir), body.clone()));

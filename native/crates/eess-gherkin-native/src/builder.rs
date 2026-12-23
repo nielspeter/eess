@@ -169,6 +169,7 @@ impl ScenarioRule {
     }
     fn rule(&self) -> TerminalRule {
         TerminalRule {
+            words: eess_kernel::words::TYPESCRIPT,
             description: self.description(),
             id: self.id.clone(),
             reason: self.because.clone(),

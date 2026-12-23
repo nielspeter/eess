@@ -3557,6 +3557,7 @@ pub fn refusal(rule: &Rule, calls: &[String], select: bool) -> Option<Value> {
                         line: u32::try_from(u["line"].as_u64()?).ok()?,
                         element: u["element"].as_str()?.to_string(),
                         message: u["message"].as_str()?.to_string(),
+                        advice: None,
                     })
                 })
                 .collect(),
@@ -3746,6 +3747,7 @@ fn filtered(
     let named = rule.id != NO_ID;
     let filtering = Filtering {
         context: RuleContext {
+            words: eess_kernel::words::TYPESCRIPT,
             reason: rule.because.clone(),
             describe: Some(if named {
                 rule.sentence.clone()

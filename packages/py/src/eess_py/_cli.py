@@ -31,7 +31,7 @@ from typing import Any
 import eess_binding
 
 from eess_py._refusals import ArchConfigError, EngineFault
-from eess_py._runtime import DeclarationContradicted, Terminals, one_run, rules_of
+from eess_py._runtime import HOST, DeclarationContradicted, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -112,6 +112,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         "stdoutIsTerminal": sys.stdout.isatty(),
         "format": _resolved(format),
         "started": started,
+        "host": HOST,
         "ruleFiles": rule_files,
     }
     answer = eess_binding.parse(run.judge(json.dumps(request)))
