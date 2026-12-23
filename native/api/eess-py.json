@@ -299,7 +299,7 @@
     },
     {
      "name": "haveDecorator",
-     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines.",
+     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`).",
      "role": "step",
      "kind": "filter",
      "params": [
@@ -857,7 +857,7 @@
    "methods": [
     {
      "name": "notCall",
-     "doc": "Calls none of these dotted names, however the code names them.",
+     "doc": "Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`).",
      "role": "step",
      "kind": "condition",
      "params": [
@@ -1053,7 +1053,7 @@
    "methods": [
     {
      "name": "notRead",
-     "doc": "Reads none of these dotted names.",
+     "doc": "Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`).",
      "role": "step",
      "kind": "condition",
      "params": [

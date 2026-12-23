@@ -225,6 +225,8 @@ class Job:
 sorted([], key=print)  # not seen
 ```
 
+Name what a module or a class gives: `datetime.datetime.utcnow`, `uuid.UUID`. A method that an object has, such as `requests.Session.get`, fails the rule, for eess-py does not follow which class an object is of. Name the object instead, where a module binds it: `.not_call("app.http.session.get")`. A class that is compiled, such as `sqlite3.Cursor`, does not say what its objects have: a rule that names a method of it passes, whatever the code does.
+
 ### `no-silent-handler`
 
 A broad `except` that raises nothing, calls nothing and does not use the exception it caught. Any call counts, for no name says which of them tells someone; so `log.error("failed")` passes, where eess-ts's `noSilentCatch()` asks for the exception in it.

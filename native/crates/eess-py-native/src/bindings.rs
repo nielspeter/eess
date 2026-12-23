@@ -911,7 +911,7 @@ pub(crate) fn binds_on_every_way(
 }
 
 /// What `judge` says of the body of the module at `path`, as `version` parses it: `false` where it does not parse.
-fn of_its_body(
+pub(crate) fn of_its_body(
     reading: &crate::disk::Reading,
     path: &Path,
     version: PyVersion,
