@@ -399,10 +399,10 @@ ROWS = [
     # Re-written with the modules' identity (the reviews of tasks 33 to 37): resolution.
     ('the standard library by name under a root', RESOLVE, '                && !self.in_roots(&self.find_by_finders(top, order))\n', ''),
     ('every root its first', RESOLVE, 'Some((root.path.as_path(), Some(Entry::Root(at))))', 'Some((root.path.as_path(), Some(Entry::Root(0))))'),
-    ('no project origin', RESOLVE, '        if entry.root {\n            return Some(ModuleOrigin::Project);\n        }\n', ''),
+    ('no project origin', RESOLVE, '        if at < self.roots.len() {\n            return Some(ModuleOrigin::Project);\n        }\n', ''),
     ('no standard-library origin on the path', RESOLVE, '        Some(if self.environment.stdlib_module_names.contains(stem) {', '        Some(if false {'),
-    ("a file the first entry's that holds it, not the longest's", RESOLVE, '            .max_by_key(|entry| at(entry).components().count())?;\n        if entry.root', '            .next()?;\n        if entry.root'),
-    ("a file the path's where a root is as long", RESOLVE, '            .iter()\n            .rev()\n', '            .iter()\n'),
+    ("a file the first entry's that holds it, not the longest's", RESOLVE, '        let (at, inside) = self.entries_over(path, real).next()?;', '        let (at, inside) = self.entries_over(path, real).last()?;'),
+    ("a file the path's where a root is as long", RESOLVE, '            let here = at.get(over).into_iter().flatten();', '            let here = at.get(over).into_iter().flatten().rev();'),
     ('a file whose it is as it is reached', RESOLVE, '            .holder(&real, true)\n            .or_else(|| self.holder(&written, false));', '            .holder(&written, false);'),
     ("a namespace package the first folder's", RESOLVE, 'first.filter(|_| rest.iter().all(|owner| owner == first))', 'first.filter(|_| rest.len() < 99)'),
     ('`__main__` looked for', RESOLVE, '        if top == "__main__" {\n            return Found::Declined {', '        if false {\n            return Found::Declined {'),
@@ -595,8 +595,8 @@ ROWS = [
     ("identity: whose a namespace package's first folder is, it is", IMPORTS, '    if answers.all(|answer| answer == first) {', '    if answers.count() < 99 {'),
     ('identity: a namespace package asked whose it is beside its module', IMPORTS, 'if passed_through && matches!(target.asks, Asks::Owner(_)) {', 'if false && passed_through {'),
     ('imports: one portion of a namespace package allows it', IMPORTS, '        let all = Answer::all(places(module)', '        let all = Answer::any(places(module)'),
-    ('imports: a file named by one root alone', RESOLVE, '        self.entries\n            .iter()\n            .filter_map(|entry| {', '        self.entries\n            .iter()\n            .take(1)\n            .filter_map(|entry| {'),
-    ('identity: an extension module has one name', RESOLVE, 'let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();\n        self.entries', 'let suffixes: Vec<&str> = vec![".py", ".pyi"];\n        self.entries'),
+    ('imports: a file named by one root alone', RESOLVE, '        let inside = self.entries_over(path, real).map(|(_, inside)| inside);', '        let inside = self.entries_over(path, real).take(1).map(|(_, inside)| inside);'),
+    ('identity: an extension module has one name', RESOLVE, 'let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();\n        let inside', 'let suffixes: Vec<&str> = vec![".py", ".pyi"];\n        let inside'),
     ('imports: a file named as the import names it alone', MODULES, '            names: names.chain([name.to_owned()]).collect(),', '            names: names.take(0).chain([name.to_owned()]).collect(),'),
     ('identity: a file not named by the links to it', MODULES, '            .map(|path| self.root.join(path))\n            .collect();\n        spelled', '            .take(0)\n            .map(|path| self.root.join(path))\n            .collect();\n        spelled'),
     ('identity: a file not named through a linked folder', MODULES, '        spelled.extend(self.linked(&real));\n', ''),
@@ -1311,6 +1311,17 @@ ROWS = [
     ("read once: what a module may give itself is not read with its facts", FACTS, "    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);\n", ""),
     ("read once: a name that begins as one a module gives itself names by is that one", DEFINED, "rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", "rest.is_some()"),
     ("read once: the project's own files are parsed again for what an import reaches", PROJECT, "        reading.facts(&absolute, version, || match &read {", "        Reading::new().facts(&absolute, version, || match &read {"),
+    # What a root that holds nothing of what is asked costs (bug 0934): nothing.
+    ("many roots: what is over a path is looked for among every root", RESOLVE, "        path.ancestors().flat_map(move |over| {", "        let every = self.roots.iter().map(|_| Path::new(\"\"));\n        path.ancestors().chain(every).flat_map(move |over| {"),
+    ("many roots: the root a file is of is the shortest over it", RESOLVE, "        over.find(|at| *at < self.roots.len())", "        over.filter(|at| *at < self.roots.len()).last()"),
+    ("many roots: an entry of the path is the root a file is of", RESOLVE, "        over.find(|at| *at < self.roots.len())", "        over.next()"),
+    ("many roots: a name is looked for in every root", RESOLVE, "        named.chain(files).copied().collect()", "        let every = 0..self.roots.len();\n        named.chain(files).copied().chain(every).collect()"),
+    ("many roots: a root that is a file is passed over", RESOLVE, "        named.chain(files).copied().collect()", "        named.chain(files.iter().filter(|_| false)).copied().collect()"),
+    ("many roots: a name is looked for by a file's whole name", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(Some(file.as_str()))"),
+    ("many roots: a file is looked for by what stands before its first dot", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(file.split('.').next())"),
+    ("many roots: a folder is not looked for", RESOLVE, "modules.chain(listing.dirs.iter().map(String::as_str))", "modules.chain(listing.dirs.iter().map(String::as_str).take(0))"),
+    ("many roots: a root is taken as it is spelled", RESOLVE, "            root.path = normal(&root.path);\n", "            let _ = normal(&root.path);\n"),
+    ("many roots: what says where a name is weighs nothing", RESOLVE, "KEPT_ANSWER * (found + other + names)", "KEPT_ANSWER * (found + other + names.min(0))"),
     # The character names of each version's Unicode, and the escapes a string may hold (task 6).
     ("characters: a name newer than the version's Unicode read", CHARACTERS, "newer.max().is_none_or(|since| since <= version)", "newer.max().is_none_or(|_| true)"),
     ("characters: a new alias of an old character read by an older version", CHARACTERS, ".find(|&&(alias, _)| alias == name_in_capitals)", ".find(|&&(alias, _)| alias.is_empty())"),
@@ -1514,7 +1525,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1250
+FLOOR = 1260
 
 
 def self_check() -> list[str]:
