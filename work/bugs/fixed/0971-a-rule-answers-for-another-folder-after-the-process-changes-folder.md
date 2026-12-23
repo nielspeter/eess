@@ -2,13 +2,13 @@
 
 ## Status
 
-- **State:** Draft — reproduced on `main` (2608c442) and on the published packages, 2026-12-23; no red test, not
-  fixed.
+- **State:** Fixed — 2026-12-23, on `eess-ts-bug-0971`: a value keeps the folder it was made in, in every
+  dialect, and a binding judges each input in its own.
 - **Severity:** High — **false green**: a rule made over a folder that holds the drift passes, because it is
   judged over the files of the folder the process stands in when `.check()` runs.
 - **Origin:** a review, which reported it for eess-gherkin. Measured here for each dialect: eess-ts, eess-mermaid
   and eess-crossvalidate do the same; eess-md does not.
-- **Reported:** 2026-12-23
+- **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 
 ## Symptom
 
@@ -51,7 +51,7 @@ Two more things measured:
 
 - the set itself is not what the rule judges. After the change of folder `set.scenarios()` still gives `a`'s two
   scenarios while the rule over that set passes;
-- `project()` keeps what it made by its absolute path (`packages/ts/src/core/project.ts:63`), and the kept value
+- `project()` keeps what it made by its absolute path (`packages/ts/src/core/project.ts:78`), and the kept value
   holds the argument of the first call. So `project('tsconfig.json')` after `project(<absolute>)` of the same
   file in one process is right, and `project(<absolute>)` after `project('tsconfig.json')` is not.
 
@@ -102,25 +102,25 @@ The other rows have the same shape, each case in a process of its own (see `proj
 ## Root cause
 
 A rule is judged from its plan
-([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)): the engine makes
+([ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)): the engine makes
 the value again from the call that made it. The host records that call with its arguments as written, and sends
-`process.cwd()` anew with every request (`packages/core/src/native-seam.ts:531`). The engine reads a relative
+`process.cwd()` anew with every request (`packages/core/src/native-seam.ts:571`). The engine reads a relative
 path from that folder:
 
-- eess-gherkin: `features(options)` is recorded with the caller's options (`packages/gherkin/src/native.ts:116`),
-  and the root goes along only where `cwd` was given, as given (`packages/gherkin/src/native.ts:91`). At judging,
+- eess-gherkin: `features(options)` is recorded with the caller's options (`packages/gherkin/src/native.ts:123`),
+  and the root goes along only where `cwd` was given, as given (`packages/gherkin/src/native.ts:98`). At judging,
   `load_call` reads the roots from the run's folder (`native/crates/eess-gherkin-native/src/plan.rs:54`, called
   at `native/crates/eess-gherkin-native/src/plan.rs:212`).
-- eess-ts: `project(tsConfigPath)` is recorded with the path as passed (`packages/ts/src/core/project.ts:60`),
+- eess-ts: `project(tsConfigPath)` is recorded with the path as passed (`packages/ts/src/core/project.ts:74`),
   one line above the line that makes it absolute for its own cache. The engine joins it to the run's folder
   (`native/crates/eess-ts-native/src/loading.rs:61`). `workspace([…])` is recorded the same way
-  (`packages/ts/src/core/project.ts:274`, `native/crates/eess-ts-native/src/loading.rs:58`); not run here.
-- eess-mermaid: `diagram(input)` is recorded with its input (`packages/mermaid/src/native.ts:248`) and loaded
+  (`packages/ts/src/core/project.ts:294`, `native/crates/eess-ts-native/src/loading.rs:58`); not run here.
+- eess-mermaid: `diagram(input)` is recorded with its input (`packages/mermaid/src/native.ts:253`) and loaded
   again in the run's folder (`native/crates/eess-mermaid-native/src/plan.rs:190`).
 - eess-crossvalidate takes the values of those three and judges them by their recorded calls, in the run's folder
   (`native/crates/eess-seam/src/crossvalidate.rs:66`).
 - eess-md is right because a corpus is read once, when `corpus()` is called, and the engine holds what it read
-  (`packages/md/src/corpus.ts:105`): a rule is judged over that, whatever folder the process stands in.
+  (`packages/md/src/corpus.ts:116`): a rule is judged over that, whatever folder the process stands in.
 
 ## Why it matters
 
@@ -132,27 +132,73 @@ How often adopters change folder between the two was not measured.
 
 ## Fix
 
-Not built, not decided. What it must hold: **a value keeps the folder it was made in.** A rule over
-`features({ roots })`, `project('tsconfig.json')` or `diagram('d.mmd')` made in `a` gives `a`'s answer wherever
-the process stands when it is judged, and where `a`'s files are gone it fails or refuses, never passes over
-another folder's.
+**A value keeps the folder it was made in.** The engine is as it was: it makes a value again from its recorded
+call, in the folder each request names, the one the process stands in. What changed is what the host records
+and writes, so that the call leads to the same files from any folder. No Rust changed, and no recorded answer.
 
-To settle in the design:
+- **The kernel, for eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate.** A recorded call that reads a
+  relative path keeps the folder it was made in beside its arguments (`MadeIn`,
+  `packages/core/src/native-seam.ts:54`, on `@nielspeter/eess/internal` only). The one function that writes a
+  recorded call into a plan (`chainToPlan`, `packages/core/src/native-seam.ts:1444`) writes its arguments as
+  written while the process stands in that folder, so a plan there is what it was; from another folder it
+  writes each path the call reads from where the process stands (`packages/core/src/native-seam.ts:75`):
+  `../a/d.mmd`, `../a/g`. An absolute path stays as written. `features()` says which of its arguments is the
+  path (`packages/gherkin/src/native.ts:92`: the `cwd`, and the folder itself where none was given),
+  `diagram()` too, for an input that was read from a file (`packages/mermaid/src/native.ts:235`), and
+  `corpus()` (`packages/md/src/corpus.ts:93`).
+- **eess-ts.** `project()` and `workspace()` record the tsconfig paths as they resolved when called
+  (`packages/ts/src/core/project.ts:54`), the resolution `project()` already made one line below for its
+  cache. eess-ts reads a recorded tsconfig path in several places of its own, not only through `chainToPlan`,
+  and the engine joins the path to the request's folder, so nothing it answers depends on the spelling. This
+  also settles the kept value: whichever spelling came first, the recorded path is the same.
+- **eess-crossvalidate** is unchanged: it writes its inputs through the kernel's `toPlan`, so each input is
+  judged in its own folder, two inputs made in two folders too.
 
-- where the folder is carried: in the recorded call (the path made absolute, or the folder beside the arguments)
-  or in a value the engine holds, as eess-md's corpus is. The recorded cases compare plans, and a plan that
-  holds an absolute path names the machine it was recorded on;
-- the reported paths: a finding's relative path is relative to the folder of the value, or of the run;
-- the other hosts write the same plans
-  ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)), and their processes change folder as
-  Node's does;
-- `project()`'s kept value, so that its answer does not depend on which spelling of the path came first.
+**Found while fixing, the same defect on one more input, and fixed here:** a binding of eess-crossvalidate
+read a `corpus()` again from its recorded call, as it reads a project. So a corpus made with no `cwd`, or a
+relative one, was the corpus of the folder the process stood in when the binding ran. eess-md's own rules were
+right, as the table says; `scenarioCitationsResolve`'s row was wrong for both of its inputs.
+
+What was to settle, as settled:
+
+- **Where the folder is carried:** in the recorded call, never in the plan while the process stands in the
+  making folder. No recorded case holds a relative path in a `project()` or `workspace()` step (0 of 5,605
+  under `native/conformance/cases`; all are absolute and as `path.resolve` leaves them), so every recorded
+  plan and answer is what it was.
+- **The reported paths.** In the making folder a finding's `file` is what it was. After a change of folder:
+  eess-ts's is absolute, as before, and the terminal shows it from where the process stands
+  (`../a/src/x.ts`); eess-gherkin's with no `cwd`, or an absolute one, is absolute, as before; with a relative
+  `cwd`, and eess-mermaid's, it was the path under the making folder (`g/x.feature`, `d.mmd`), which from
+  another folder names another file or none, and is now the path from where the process stands
+  (`../a/g/x.feature`, `../a/d.mmd`).
+- **The other hosts.** The Python host of eess-py keeps its project's folder its own way, on the branch
+  `eess-py`, not yet on `main`. The Python builders of the other dialects are on that branch too, and need
+  this rule there: not done here, see the ledger.
+- **`project()`'s kept value:** see eess-ts above.
+
+Two limits, as before the fix: a value whose files are gone is refused or fails, and eess-mermaid's refusal
+then names the wrong cause (a path that names no file is read as a diagram's own text). And a process whose
+working directory is deleted cannot ask the engine anything: Node's own error.
 
 ## Verification
 
-- [ ] Red test written first, through `.check()`: for eess-gherkin (with and without `cwd`), eess-ts
-      (`project()` and `workspace()`), eess-mermaid and the two eess-crossvalidate presets, a value made in
-      `a` and judged after `process.chdir()` to `b` fails as in `a`. Red today for each.
-- [ ] The same value judged in the empty folder `c` fails as in `a`.
-- [ ] eess-md's rows stay as they are.
-- [ ] `project(<absolute>)` after `project('tsconfig.json')` in one process: the same answer as before it.
+- [x] Red test written first, through `.check()` and `.violations()`, each red on the code before the fix (7
+      of 8, 5 of 6, 3 of 6 and 6 of 6 tests) and green after:
+      `packages/ts/tests/core/a-project-keeps-its-folder.test.ts` (`project()` and `workspace()`),
+      `packages/gherkin/tests/a-set-keeps-its-folder.test.ts` (with and without `cwd`),
+      `packages/mermaid/tests/a-diagram-keeps-its-folder.test.ts`,
+      `packages/crossvalidate/tests/a-binding-keeps-its-inputs-folders.test.ts` (both presets, inputs of two
+      folders, and the corpus alone).
+- [x] The same value judged in the empty folder `c` fails as in `a`: in each of the four files.
+- [x] eess-md's rows stay as they are: `packages/md/tests/a-corpus-keeps-its-folder.test.ts`, green before
+      and after.
+- [x] `project(<absolute>)` after `project('tsconfig.json')` in one process: the same answer as before it, and
+      in the other order (the first was red, the second green before the fix).
+- [x] A value made after the change of folder answers for the new folder: in each file.
+- [x] The recorded host cases replay unchanged (`native/conformance/replay/ts-host-cases.mjs`,
+      `md-host-cases.mjs`).
+- [ ] deferred→[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
+      builders of eess-ts, eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate are on the branch
+      `eess-py`, not on `main`, and write the same plans: the rule is theirs to hold there.
+
+Deferred: [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
