@@ -6990,6 +6990,7 @@ const GATE_FOR = {
     'api/type-without-a-word',
     'api/word-that-says-less',
     'api/type-without-a-name',
+    'api/asked-of-what-is-not-described',
     'api/exception-stale',
     'api/doc-no-python-author-reads',
     'api/generated-method-edited',
