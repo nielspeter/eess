@@ -94,9 +94,9 @@ def test_a_name_that_names_nothing_is_a_finding_of_the_filter(at: Write) -> None
 
 def test_a_method_of_an_object_is_a_finding_of_the_filter_too(at: Write) -> None:
     # Bug 0898: the class of an object is not followed, so the filter would keep nothing, and the rule would pass for ever.
-    p = at({"app/main.py": "import subprocess\n\nprocess = subprocess.Popen(['a'])\nprocess.wait()\n"})
+    waits = "import subprocess\n\nprocess = subprocess.Popen(['a'])\nprocess.wait()\n"
     with pytest.raises(ArchRuleError, match=r'call\("subprocess.Popen.wait"\) passes over every object: '):
-        calls(p).that().call("subprocess.Popen.wait").should().expect_empty().check()
+        at(waits).call("subprocess.Popen.wait").should().expect_empty().check()
 
 
 def test_a_call_that_must_be_there_is_red_where_it_is_not(at: Write) -> None:
