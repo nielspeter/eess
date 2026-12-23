@@ -648,15 +648,12 @@ fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
     };
     let answer = said(&app, &request, false, Some(&mut host));
     assert_eq!(asked, ["of_p"], "{answer}");
-    let found = found(&answer);
-    assert!(
-        found.contains(&("of_p".to_owned(), "is not fine".to_owned())),
+    assert_eq!(
+        found(&answer),
+        [("of_p".to_owned(), "is not fine".to_owned())],
         "{answer}"
     );
-    let unasked = found
-        .iter()
-        .find(|(_, message)| message.contains("was not asked about"));
-    assert_eq!(unasked, None, "{answer}");
+    assert_eq!(answer["examined"], 1, "{answer}");
 }
 
 /// What `satisfy()` was given is read or refused by name, before anything is asked.
