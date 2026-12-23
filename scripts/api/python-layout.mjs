@@ -75,6 +75,7 @@ const NAMED_FOR = new Map([
   ['re', 'pattern'],
   ['p', 'predicate'],
   ['input', 'predicate'],
+  ['set', 'features'],
 ])
 
 /**

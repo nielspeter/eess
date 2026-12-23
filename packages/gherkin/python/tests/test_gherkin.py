@@ -224,7 +224,7 @@ def test_what_it_says_is_in_pythons_words(folder: pathlib.Path) -> None:
     assert [name for name in SPELLING if re.search(rf"\b{name}\b", text)] == [], text
 
 
-def test_a_plan_is_as_every_host_writes_it() -> None:
+def test_a_plan_is_as_every_host_writes_it(folder: pathlib.Path) -> None:
     schema = jsonschema.Draft202012Validator({"$ref": "#/$defs/plan-with-no-null", "$defs": SCHEMA["$defs"]})
     here = features(roots=["**/*.feature"], cwd=str(REPO / "packages/gherkin/tests/fixtures"))
     rule = scenarios(here).that().have_tag("slow").should().have_unique_titles().rule(id="a").excluding("x", silent("y"))
