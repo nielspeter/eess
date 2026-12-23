@@ -2,6 +2,7 @@
 //! count between them; then `broken`, each finding routed by the region its file is in
 //! (`isRepoNativeLink`, `scripts/lib/corpus-link-routing.mjs`).
 use crate::num::usize_of;
+use eess_kernel::words::TYPESCRIPT;
 use std::collections::HashSet;
 
 use serde_json::Value;
@@ -156,13 +157,7 @@ pub fn run(w: &World, corpus: &Corpus) -> Out {
         let (targets, found) = if items.is_empty() {
             (Vec::new(), Vec::new())
         } else {
-            corpus.evaluate(
-                w.docs,
-                &counts,
-                &items,
-                options,
-                &eess_kernel::words::TYPESCRIPT,
-            )
+            corpus.evaluate(w.docs, &counts, &items, options, &TYPESCRIPT)
         };
         // `mdViolation`: the rule's sentence, and a frame of the document around the link. A finding
         // that is not the condition's own verdict (a fragment not judged) is named by its id.

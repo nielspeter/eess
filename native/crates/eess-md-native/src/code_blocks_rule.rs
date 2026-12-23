@@ -480,23 +480,13 @@ pub fn parse_plan(
         }
     }
     let budget = &o["budget"];
-    let start_up = match budget_part(
-        budget.get("startUpMs"),
-        DEFAULT_START_UP_MS,
-        "startUpMs",
-        words,
+    let part = |name: &str, default| budget_part(budget.get(name), default, name, words);
+    let (start_up, per_block) = match (
+        part("startUpMs", DEFAULT_START_UP_MS),
+        part("perBlockMs", DEFAULT_PER_BLOCK_MS),
     ) {
-        Ok(n) => n,
-        Err(m) => return refuse(m),
-    };
-    let per_block = match budget_part(
-        budget.get("perBlockMs"),
-        DEFAULT_PER_BLOCK_MS,
-        "perBlockMs",
-        words,
-    ) {
-        Ok(n) => n,
-        Err(m) => return refuse(m),
+        (Ok(start_up), Ok(per_block)) => (start_up, per_block),
+        (Err(m), _) | (_, Err(m)) => return refuse(m),
     };
     let held = crate::calls::held_of(args, 0, corpora)?;
     let c = &held.md;

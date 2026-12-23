@@ -1098,6 +1098,14 @@ fn name_of(v: &Value) -> Option<NameOf> {
     }
 }
 
+/// A step of a chain: its name and its arguments.
+fn named(step: &Value) -> (&str, Vec<Value>) {
+    (
+        step["name"].as_str().unwrap_or(""),
+        step["args"].as_array().cloned().unwrap_or_default(),
+    )
+}
+
 /// A recorded expression (`{ chain: [call] }`): the one call's name and arguments.
 fn call_of(v: &Value) -> Option<(&str, Vec<Value>)> {
     let chain = v.get("chain")?.as_array()?;
@@ -1886,8 +1894,7 @@ pub(crate) fn section_rule_of(chain: &[Value], words: &Words) -> Result<SectionR
     let mut r = SectionRule::default();
     r.t.words = words.clone();
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.t, name, &args).map_err(|w| format!("sections(): {w}"))? {
             continue;
         }
@@ -2007,8 +2014,7 @@ pub(crate) fn code_block_rule_of(
     let mut r = CodeBlockRule::default();
     r.t.words = words.clone();
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.t, name, &args).map_err(u)? {
             continue;
         }
@@ -2041,8 +2047,7 @@ pub(crate) fn pointer_rule_of(chain: &[Value], words: &Words) -> Result<PointerR
     let mut r = PointerRule::default();
     r.t.words = words.clone();
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.t, name, &args).map_err(|w| format!("pointers(): {w}"))? {
             continue;
         }
@@ -2122,8 +2127,7 @@ pub fn row_rule_of(chain: &[Value], words: &Words) -> Result<crate::rows_rule::R
     };
     r.chain.t.words = words.clone();
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.chain.t, name, &args).map_err(&u)? {
             continue;
         }
@@ -2278,8 +2282,7 @@ pub(crate) fn task_rule_of(chain: &[Value], words: &Words) -> Result<TaskRule, R
         }
     })?;
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.chain.t, name, &args)
             .map_err(|w| format!("{step}(): {w}", step = words.step("taskItems")))?
         {
@@ -2536,8 +2539,7 @@ pub(crate) fn mention_rule_of(chain: &[Value], words: &Words) -> Result<MentionR
     }
     mentions_rule::validate_pattern(&r.source, &r.flags)?;
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.chain.t, name, &args).map_err(|w| format!("mentions(): {w}"))? {
             continue;
         }
@@ -2704,8 +2706,7 @@ pub(crate) fn term_rule_of(chain: &[Value], words: &Words) -> Result<TermRule, R
         }
     };
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         if terminal_word(&mut r.chain.t, name, &args).map_err(&u)? {
             continue;
         }
@@ -2836,8 +2837,7 @@ pub(crate) fn link_rule_of(chain: &[Value], words: &Words) -> Result<LinkRule, S
     let mut r = LinkRule::new();
     r.t.words = words.clone();
     for step in &chain[1..] {
-        let name = step["name"].as_str().unwrap_or("");
-        let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
+        let (name, args) = named(step);
         let one_text = || match args.as_slice() {
             [Value::String(s)] => Ok(s.clone()),
             _ => Err(format!(
