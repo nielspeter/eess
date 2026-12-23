@@ -307,12 +307,17 @@ def _of_python(text: object, flags: int) -> str:
     if not isinstance(text, str):
         return "a pattern of bytes: an element, a file and a message are texts"
     letters = "".join(letter for flag, letter in ((re.I, "i"), (re.M, "m"), (re.S, "s")) if flags & flag)
-    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
-    write = f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
+    write = raw_pattern(text, letters)
     verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
     fault = _kernel("patternFault", text, letters)
     return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
             f"write `{write}`{verbose}" + (f", and in it, what this says: {fault}" if fault is not None else ""))
+
+
+def raw_pattern(text: str, letters: str = "") -> str:
+    """The call that writes this text as a pattern, raw where it can be."""
+    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
+    return f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
 
 
 class Pattern(InPlan):

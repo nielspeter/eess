@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import importlib.metadata
+import itertools
 import pathlib
 import re
 import shutil
@@ -17,6 +18,7 @@ import zipfile
 from collections.abc import Callable
 
 import pytest
+from packaging.specifiers import InvalidSpecifier, SpecifierSet  # which pytest brings
 
 from eess import ArchConfigError, _versions
 
@@ -136,15 +138,72 @@ def test_an_engine_beside_a_kernel_that_pins_another_is_refused(environment: Env
     assert "eess 1.0.4 stands on eess-binding ==1.0.4, and eess-binding 1.0.5 is installed" in said, said
 
 
+def test_the_preview_of_an_engine_beside_the_kernel_of_its_release_is_imported(environment: Environment) -> None:
+    release(environment.index, "1.0.4", eess_py="1.0.0")
+    wheel(environment.index, "eess-binding", "1.0.4+1798007688.gdfd8fcd0", [])
+    environment.install("eess-py")
+    # Both installers take the preview for `==1.0.4`, and before its release.
+    assert environment.versions() == {"eess": "1.0.4", "eess-binding": "1.0.4+1798007688.gdfd8fcd0", "eess-py": "1.0.0"}
+    assert environment.imported("eess_py") == ""
+
+
+# What is asked for, what is installed, whether it is taken: as pip takes it, which `packaging` answers.
+TAKEN = [
+    # An exact pin takes what is installed under any local label, and one with a label of its own that one alone.
+    ("==1.0.4", "1.0.4", True), ("==1.0.4", "1.0.4+1798007688.gdfd8fcd0", True), ("==1.0.4", "1.0.5", False), ("==1.0.4", "1.0.5+1.gabc", False),
+    ("==1.0.4+1.gabc", "1.0.4+1.gabc", True), ("==1.0.4+1.gabc", "1.0.4+2.gdef", False), ("==1.0.4+1.gabc", "1.0.4", False),
+    ("==1.0", "1.0.0", True), ("==1.0.0", "1.0", True), ("==1.0", "1.0.0+1.gabc", True), ("==1.0+1.gabc", "1.0.0+1.gabc", True), ("==1.0", "1.0.1", False),
+    ("==1.0.4", "1.0.4rc1", False), ("==1.0.4rc1", "1.0.4rc1", True), ("==1.0.4rc1", "1.0.4rc1+1.gabc", True), ("==1.0.4rc1", "1.0.4", False),
+    ("==1.0.4", "1.0.4.post1", False), ("==1.0.4.post1", "1.0.4.post1", True), ("==1.0.4", "1.0.4.dev3", False),
+    # A range counts the numbers. A pre-release comes before its own number, and `<2` takes none of 2's; a `.post` comes after.
+    (">=1.0.4,<2", "1.0.4", True), ("<2,>=1.0.4", "1.10.0", True), (">=1.0.4,<2", "1.0.3", False), (">=1.0.4,<2", "2.0.0", False),
+    (">=1.0.4,<2", "1.0.4+1.gabc", True), (">=1.0.4,<2", "1.0.3+1.gabc", False), (">=1.0.4,<2", "2.0.0+1.gabc", False), (">=1.0.4,<2", "2", False),
+    (">=1.0.4,<2", "1.0.4rc1", False), (">=1.0.4,<2", "1.0.4rc1+1.gabc", False), (">=1.0.4,<2", "1.0.4.dev3", False), (">=1.0.4,<2", "1.0.5rc1", True),
+    (">=1.0.4,<2", "2.0.0rc1", False), (">=1.0.4,<2", "2.0.0.dev3", False), (">=1.0.4,<2", "1.0.4.post1", True), (">=1.0.4,<2", "1.9.post1", True),
+    (">=1.0.4,<2", "1.0.4.post1.dev2", True), (">=1.0.4,<2", "2.0.0.post1", False), (">=1.0,<2.0", "1.0.0", True), ("", "9.0.0", True),
+    # Python has no such requirement: a range is of no label.
+    (">=1.0.4+1.gabc", "1.0.4+1.gabc", False), ("<2+1.gabc", "1.0.4", False),
+]
+# Taken by pip, and refused here: the forms no manifest and no version of the family is written in are not read, and what is
+# not read is not taken as met. A release that writes one is refused by the first test that imports it.
+UNREAD = {
+    "~=1.0.4": "a form of its own, which `>=1.0.4,<1.1` says",
+    "!=1.0.3": "a version left out, where the family asks for a range",
+    "===1.0.4": "a text compared as it stands",
+    "==1.0.*": "any version of a number, which `>=1.0,<1.1` says",
+    "<=1.0.4": "an end that is included, where a break is what ends a range",
+    ">1.0.3": "a beginning that is left out, where a dialect names the first version it takes",
+    ">=1.0.4rc1": "a range from a pre-release, where a release is made for a release",
+}
+
+
+def by_pip(asked_for: str, there: str) -> bool:
+    """Whether pip takes `there`, once installed, for what is asked: `pip check` asks the same."""
+    try:
+        return SpecifierSet(asked_for).contains(there, prereleases=True)
+    except InvalidSpecifier:
+        return False
+
+
+def test_each_version_is_taken_where_an_installer_takes_it() -> None:
+    assert [(a, there, by_pip(a, there)) for a, there, _ in TAKEN] == TAKEN
+    assert [(a, there, _versions._takes(a, there)) for a, there, _ in TAKEN] == TAKEN
+    # Each that is asked for, of each that is installed: more than were thought of.
+    asked_for, there = {a for a, _, _ in TAKEN}, {t for _, t, _ in TAKEN}
+    other = [(a, t) for a, t in itertools.product(asked_for, there) if _versions._takes(a, t) != by_pip(a, t)]
+    assert other == []
+
+
+@pytest.mark.parametrize(("asked_for", "why"), UNREAD.items())
+def test_a_form_the_family_does_not_write_is_not_taken_as_met(asked_for: str, why: str) -> None:
+    assert by_pip(asked_for, "1.0.4") and not _versions._takes(asked_for, "1.0.4"), why
+
+
 @pytest.mark.parametrize(("requires", "there", "fits"), [
-    ("eess>=1.0.4,<2", "1.0.4", True), ("eess<2,>=1.0.4", "1.10.0", True), ("eess>=1.0.4,<2", "1.0.3", False), ("eess>=1.0.4,<2", "2.0.0", False),
-    ("eess<2,>=1.0.4", "2.0.0+1.gabc", False), ("eess==1.0.4+1.gabc", "1.0.4+1.gabc", True), ("eess==1.0.4+1.gabc", "1.0.4+2.gdef", False),
-    ("eess==1.0.4+1.gabc", "1.0.4", False), ("eess", "9.0.0", True), ("eess-binding==1.0.4", "9.0.0", True),
-    ("eess>=1.0.4,<2; extra == 'test'", "2.0.0", False),
-    # A form no manifest of the family writes is not read, so it is not taken as met.
-    ("eess~=1.0.4", "1.0.4", False), ("eess>=1.0.4rc1", "1.0.4", False), ("eess!=1.0.4", "1.0.5", False),
+    ("eess>=1.0.4,<2", "1.0.4", True), ("eess>=1.0.4,<2", "2.0.0", False), ("eess==1.0.4", "1.0.4+1.gabc", True), ("eess==1.0.4", "1.0.5", False),
+    ("eess", "9.0.0", True), ("eess-binding==1.0.4", "9.0.0", True), ("eess>=1.0.4,<2; extra == 'test'", "2.0.0", False), ("eess~=1.0.4", "1.0.4", False),
 ])
-def test_what_a_dialect_asks_for_is_read_as_pip_reads_it(monkeypatch: pytest.MonkeyPatch, requires: str, there: str, fits: bool) -> None:
+def test_what_does_not_fit_is_refused_by_name(monkeypatch: pytest.MonkeyPatch, requires: str, there: str, fits: bool) -> None:
     class Asked:
         version = "1.0.0"
 

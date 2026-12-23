@@ -934,7 +934,7 @@
       {
        "ts": "ReadBox",
        "element": {
-        "name": "ReadBox"
+        "name": "MdTaskItem"
        }
       }
      ]
@@ -3989,13 +3989,181 @@
         "either": [
          {
           "list": {
-           "is": "anything"
+           "either": [
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"valid\"",
+                "oneOf": [
+                 "valid"
+                ]
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"invalid\"",
+                "oneOf": [
+                 "invalid"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "line",
+               "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+               "type": {
+                "ts": "number | null",
+                "either": [
+                 {
+                  "is": "nothing"
+                 },
+                 {
+                  "is": "number"
+                 }
+                ]
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"unrecognised\"",
+                "oneOf": [
+                 "unrecognised"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            }
+           ],
+           "name": "CodeBlockVerdict"
           }
          },
          {
           "promise": {
            "list": {
-            "is": "anything"
+            "either": [
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"valid\"",
+                 "oneOf": [
+                  "valid"
+                 ]
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"invalid\"",
+                 "oneOf": [
+                  "invalid"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "line",
+                "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+                "type": {
+                 "ts": "number | null",
+                 "either": [
+                  {
+                   "is": "nothing"
+                  },
+                  {
+                   "is": "number"
+                  }
+                 ]
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"unrecognised\"",
+                 "oneOf": [
+                  "unrecognised"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             }
+            ],
+            "name": "CodeBlockVerdict"
            }
           }
          }

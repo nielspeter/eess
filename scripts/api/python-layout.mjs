@@ -14,8 +14,8 @@
  *   (`AnchorRule`), is two in Python: the value, and the dict (`AnchorRuleDict`). A predicate or a condition is
  *   written with the kernel's `define_predicate()` and `define_condition()` alone.
  *
- * What of a description Python does not offer is `LEFT_OUT`, each with why. Nothing is left out in silence: what is in
- * neither place stops the emitter.
+ * What of a description Python does not offer is `LEFT_OUT` and `NO_PARAMETER`, each with why. Nothing is left out in
+ * silence: what is in neither place stops the emitter, and so does an entry there that names nothing (`staleIn`).
  */
 
 /** What Python does not offer of a description, by its name or its role, with why. */
@@ -25,13 +25,11 @@ export const LEFT_OUT = new Map([
     'a question about a corpus or a finding, which no rule is written with (plan 0686, task 115)',
   ],
   ['terminal', "the runtime's, written by hand (`eess.internal.Terminals`)"],
-  ['judge', 'eess judges in the engine, which no rule file calls by hand'],
   ['correspondence', "eess-crossvalidate's ground, written with it (plan 0686, task 82, part c)"],
   [
     'RuleBuilder.select',
     "the elements a rule selects, read by code of the author's (plan 0686, task 115)",
   ],
-  ['CorrespondenceBuilder', 'as `correspondence()`, which makes it'],
   [
     'TerminalBuilder.severity',
     'a terminal of a given severity: `check()` and `warn()` are the two',
@@ -53,22 +51,38 @@ export const LEFT_OUT = new Map([
   ['globNode', 'as `globAnyOf()`'],
 ])
 
-/** The parameters Python does not take, each with why. */
+/** The parameters and the keys of an option Python does not take, each with why. */
 const NO_PARAMETER = new Map([
   ['globs', LEFT_OUT.get('globAnyOf')],
   ['declarationSpelling', 'how a TypeScript preset spells its declaration'],
+  ['signal', "`AbortSignal`, JavaScript's own, which a parser is told to stop by"],
 ])
+/** The entries of the two that nothing is left out by, of what `layOut` says of each description. */
+export const staleIn = (leftOut) => {
+  const by = new Set([...leftOut].flatMap((each) => [...each.values()]))
+  return [...LEFT_OUT.keys(), ...NO_PARAMETER.keys()].filter((entry) => !by.has(entry))
+}
 /** The values an author writes by a function of eess's alone, whatever TypeScript's interface lets be written by hand. */
 const BY_FUNCTION = new Set(['Predicate', 'Condition', 'ArchViolation'])
 /** Those no function of Python's makes yet (`RuleBuilder.select`), so that an author writes them by hand alone. */
 const BY_HAND = new Set(['Selection'])
+
+/**
+ * An argument given by its place whose name says nothing to an author, as Python calls it: what is wrong with one is
+ * told by it.
+ */
+const NAMED_FOR = new Map([
+  ['re', 'pattern'],
+  ['p', 'predicate'],
+  ['input', 'predicate'],
+])
 
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-/** A description and the kernel's as Python's builder of it is written: `{ api, leftOut }`. */
+/** A description and the kernel's as Python's builder of it is written: `{ api, leftOut }`, each name left out to its entry. */
 export function layOut(api, kernel) {
   const layout = new Layout(api, kernel)
   return { api: layout.api(), leftOut: layout.leftOut }
@@ -80,6 +94,8 @@ class Layout {
   #isKernel
   /** The named dicts of options and the dicts within them, by their name in Python, each once. */
   #dicts = new Map()
+  /** The unions of dicts that have a name, by it. */
+  #unions = new Map()
   leftOut = new Map()
 
   constructor(own, kernel) {
@@ -94,14 +110,25 @@ class Layout {
     // The functions first: a dict two of them share is named after the first.
     const laid = offered.map((f) => this.#function(f))
     const classes = this.#isKernel ? [this.#rule()] : offered.flatMap((f) => this.#stages(f))
-    return { dialect, package: from, classes, functions: laid, dicts: [...this.#dicts.values()] }
+    const [dicts, unions] = [[...this.#dicts.values()], [...this.#unions.values()]]
+    return { dialect, package: from, classes, functions: laid, dicts, unions }
   }
 
-  /** Whether Python leaves a thing out, by its name or by what it is; noted with the reason. */
+  /** Whether Python leaves a thing out, by its name or by what it is; noted. */
   #left(name, role) {
-    const why = LEFT_OUT.get(name) ?? LEFT_OUT.get(role)
-    if (why) this.leftOut.set(name, why)
-    return Boolean(why)
+    const entry = [name, role].find((one) => LEFT_OUT.has(one))
+    if (entry) this.leftOut.set(name, entry)
+    return entry !== undefined
+  }
+
+  /** Whether Python does not take a parameter or a key of `at`'s; noted. One of a type only JavaScript has is named there. */
+  #notTaken(at, { name, type }) {
+    if (NO_PARAMETER.has(name)) this.leftOut.set(`${at} ${name}`, name)
+    else if (type.untyped)
+      throw new Error(
+        `python-layout: ${at} has ${name}, of a type of JavaScript's, and NO_PARAMETER does not name it`,
+      )
+    return NO_PARAMETER.has(name)
   }
 
   // ─── The classes ──────────────────────────────────────────────────────────────────────────────────────────
@@ -141,6 +168,7 @@ class Layout {
       // Before what stands on them, as Python reads a class's bases.
       {
         name: at.filters,
+        at: at.filters,
         doc: says('The filters'),
         methods: [
           ...placed(of(['filter', 'dual']), { self: true }, 'Predicate'),
@@ -150,12 +178,14 @@ class Layout {
       },
       {
         name,
+        at: name,
         doc: says('The rules'),
         extends: [{ name: at.filters }],
         methods: placed([phase('that')], to('filters')),
       },
       {
         name: at.conditions,
+        at: at.conditions,
         doc: says('The conditions'),
         methods: [
           ...placed(of(['condition', 'dual']), to('rule'), 'Condition'),
@@ -167,6 +197,7 @@ class Layout {
       },
       {
         name: at.rule,
+        at: at.rule,
         doc: says('A rule'),
         extends: [{ name: 'Rule', dialect: 'kernel' }],
         methods: placed([phase('andShould')], to('conditions')),
@@ -224,7 +255,9 @@ class Layout {
       return own ? { value: { name: brand, typeArgs: [{ element: { name: element } }] } } : type
     }
     const params = m.params.map((p) =>
-      brand && m.name === 'satisfy' ? { ...p, type: branded(p.type) } : p,
+      brand && m.name === 'satisfy'
+        ? { ...p, name: brand.toLowerCase(), type: branded(p.type) }
+        : p,
     )
     const at = `${owner}.${m.name}${brand && m.name === 'satisfy' ? ` (${brand})` : ''}`
     return { ...this.#callable(m.name, at, m.doc, params), typeParams: m.typeParams, returns }
@@ -256,7 +289,7 @@ class Layout {
 
   /** A callable's name, doc and parameters: those before the options by their place, and the options each by its name. */
   #callable(name, at, doc, params) {
-    const own = params.filter((p) => !NO_PARAMETER.has(p.name))
+    const own = params.filter((p) => !this.#notTaken(at, p))
     const placed = own.filter((p) => !this.#fields(p.type))
     const options = own.filter((p) => this.#fields(p.type))
     if (options.length > 1 || (options.length && own.at(-1) !== options[0]))
@@ -275,7 +308,7 @@ class Layout {
       at,
       doc,
       params: placed.map(({ name: p, type, rest, optional }) => ({
-        name: p,
+        name: NAMED_FOR.get(p) ?? p,
         type: this.#type(type, capital(name) + capital(p)),
         rest,
         optional,
@@ -296,8 +329,7 @@ class Layout {
 
   #taken = (fields, owner) =>
     fields
-      // What is JavaScript's own (`AbortSignal`), no Python author is given or gives.
-      .filter((f) => !NO_PARAMETER.has(f.name) && !f.type.untyped)
+      .filter((f) => !this.#notTaken(owner.of, f))
       .map((f) => ({
         name: f.name,
         at: `${owner.of}.${f.name}`,
@@ -308,6 +340,7 @@ class Layout {
 
   /** A type with each dict in it named, as Python has no type for one that is not; `at` names one that has no name. */
   #type(type, at) {
+    if (type.either && type.name) return this.#union(type)
     if (type.either) return { either: type.either.map((t) => this.#type(t, at)) }
     if (type.list) return { list: this.#type(type.list, at) }
     if (type.map) return { map: { ...type.map, values: this.#type(type.map.values, at) } }
@@ -342,6 +375,20 @@ class Layout {
         typeof type.options === 'string' ? stem(type.options) : at,
       )
     return type
+  }
+
+  /**
+   * A union of shapes that has a name: its dicts are named after it and the one word that tells each from the others
+   * (`{ outcome: 'valid' }` of `CodeBlockVerdict`: `CodeBlockVerdictValid`).
+   */
+  #union({ name, either }) {
+    const dicts = either.map((t) => {
+      const [word] = t.options.flatMap((f) => (f.type.oneOf?.length === 1 ? f.type.oneOf : []))
+      if (!word) throw new Error(`python-layout: a shape of ${name} has no word that tells it`)
+      return this.#dict(t.options, undefined, name + capital(word))
+    })
+    this.#unions.set(name, { name, at: name, dicts: dicts.map((d) => d.dict.name) })
+    return { union: { name }, either: dicts }
   }
 
   /** The dict of a shape, by its name; one of equal fields that has another name already is that one. */

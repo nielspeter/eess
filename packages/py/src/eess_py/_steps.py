@@ -64,6 +64,7 @@ SPELLING: dict[str, str] = {
     "runs": "runs",
     "scriptDirs": "script_dirs",
     "should": "should",
+    "silent": "silent",
     "stdlib": "stdlib",
     "suggestion": "suggestion",
     "target": "target",
