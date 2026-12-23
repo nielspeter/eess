@@ -23,11 +23,11 @@ export class Descriptions {
     return found && { dialect: at, class: found }
   }
 
-  /** A builder's method, its own or a base's, with the dialect that describes it. */
+  /** A builder's method, its own or a base's, with the dialect and the class that describe it. */
   methodOf(builder, name) {
     for (let at = builder; at; ) {
       const method = at.class.methods.find((m) => m.name === name)
-      if (method) return { dialect: at.dialect, method }
+      if (method) return { dialect: at.dialect, owner: at.class.name, method }
       const [base] = at.class.extends ?? []
       at = base && this.classOf(at.dialect, base)
     }
@@ -41,6 +41,17 @@ export class Descriptions {
         .filter((f) => f.name === name || f.plan?.name === name)
         .map((f) => ({ dialect, function: f })),
     )
+  }
+
+  /**
+   * The function a chain begins with, with its dialect: the one its `from` names, or, where a case's own
+   * recorder wrote the module it was defined in, the one of its name, its package's own before another's.
+   */
+  functionOf({ name, from }) {
+    const found = this.functionsNamed(name)
+    const at = (is) =>
+      found.find(({ dialect, function: f }) => is(f, this.apis.get(dialect).package))
+    return at((f) => f.plan?.from === from) ?? at((_, p) => from?.startsWith(`${p}/`)) ?? found[0]
   }
 
   /** Why no signature of a callable takes `args`, or nothing: one does. */
@@ -106,6 +117,126 @@ export class Descriptions {
     return this.apis.get(dialect).options.find((o) => o.name === name)?.fields
   }
 
+  /** What a chain's last call is, from the function `f` it begins with, or nothing where a step is none of its builder's. */
+  endOf(dialect, f, steps) {
+    let at = builderAfter(this, dialect, f)
+    let last = f
+    for (const s of steps) {
+      last = this.methodOf(at, s.name)?.method
+      at = (last && builderAfter(this, at.dialect, last)) ?? at
+    }
+    return last
+  }
+
+  /**
+   * Each step of a chain that is described, with its callable and that one's name: a function's, or its builder's
+   * and its own (`LinkRuleBuilder.resolve`).
+   */
+  *calls([head, ...steps]) {
+    const start = this.functionOf(head)
+    if (!start) return
+    const { dialect, function: f } = start
+    yield { step: head, dialect, name: f.name, callable: f }
+    let at = builderAfter(this, dialect, f)
+    for (const step of steps) {
+      const member = f.members?.find((m) => m.name === step.name)
+      const own = member
+        ? { dialect, owner: f.name, method: member }
+        : at && this.methodOf(at, step.name)
+      if (!own) return
+      const { owner, method } = own
+      yield { step, dialect: own.dialect, name: `${owner}.${method.name}`, callable: method }
+      at = builderAfter(this, own.dialect, method) ?? at
+    }
+  }
+
+  /** Everything of a dialect a rule is written with, named as `calls` names it: what asks or judges aside. */
+  *callables(dialect) {
+    const { functions, classes } = this.apis.get(dialect)
+    const writes = ({ role }) => role !== 'query' && role !== 'terminal'
+    for (const f of functions.filter(writes)) {
+      yield { name: f.name, callable: f }
+      for (const m of (f.members ?? []).filter(writes))
+        yield { name: `${f.name}.${m.name}`, callable: m }
+    }
+    for (const c of classes)
+      for (const m of c.methods.filter(writes)) yield { name: `${c.name}.${m.name}`, callable: m }
+  }
+
+  /** The fields of the options a type is, or nothing: it is none. */
+  optionsIn(dialect, type) {
+    const all = [type, ...(type.either ?? [])].flatMap(({ options }) =>
+      typeof options === 'string' ? this.shapeOf(dialect, options) : (options ?? []),
+    )
+    return all.length ? all : undefined
+  }
+
+  /**
+   * An argument without the options that were given as `undefined` (`null` in a plan), at any depth; nothing for one
+   * that was, and for options with none given. A key of a map given so stays: it is the author's own.
+   */
+  given(dialect, type, value) {
+    if (value === null) return undefined
+    const item = [type, ...(type.either ?? [])].find((t) => t.list)?.list
+    if (Array.isArray(value))
+      return item ? value.map((v) => this.given(dialect, item, v) ?? v) : value
+    const options = this.optionsIn(dialect, type)
+    if (!options || !isObject(value) || value.chain || value.host !== undefined) return value
+    const fields = Object.entries(value).flatMap(([k, v]) => {
+      const own = options.find((o) => o.name === k)
+      const inner = own && v !== null ? (this.given(dialect, own.type, v) ?? v) : v
+      return own && v === null ? [] : [[k, inner]]
+    })
+    return fields.length ? Object.fromEntries(fields) : undefined
+  }
+
+  /** The options a callable has, or, of the `args` it was given, those that were given: `resolve({ a: { b } })`'s are `a` and `a.b`. */
+  optionsOf(dialect, callable, args) {
+    const found = new Set()
+    const items = (value) =>
+      args ? [value.set ?? value].filter(Array.isArray).flat() : [undefined]
+    const read = (type, value, at, inside) => {
+      if (args && (value === undefined || value === null)) return
+      for (const t of type.either ?? []) read(t, value, at, inside)
+      for (const item of type.list ? items(value) : []) read(type.list, item, at, inside)
+      const fields =
+        typeof type.options === 'string' ? this.shapeOf(dialect, type.options) : type.options
+      // A shape that holds itself is read once, and a value written out by hand (a predicate) is no option.
+      if (
+        !fields ||
+        type.value ||
+        inside.includes(fields) ||
+        (args && (typeof value !== 'object' || value.chain))
+      )
+        return
+      for (const f of fields) {
+        const given = args ? value[f.name] : undefined
+        if (args && (given === undefined || given === null)) continue
+        found.add([...at, f.name].join('.'))
+        read(f.type, given, [...at, f.name], [...inside, fields])
+      }
+    }
+    for (const { params } of callable.overloads ?? [callable])
+      for (const [i, p] of params.entries())
+        for (const given of args ? (p.rest ? args.slice(i) : [args[i]]) : [undefined])
+          read(p.type, given, [], [])
+    return found
+  }
+
+  /**
+   * What a chain given as a value was given by, where that is not what it makes: `{ waited }`, a promise it was
+   * waited for (`parseCodeBlocks()`), or `{ answered }`, the name of a question, whose answer its plan holds
+   * (`select()`). Such a call is answered as the rule is written.
+   */
+  answeredBy([head, ...steps]) {
+    const start = this.functionOf(head)
+    const last = start && this.endOf(start.dialect, start.function, steps)
+    if ((last?.overloads ?? [last]).some((f) => f?.returns?.promise)) return { waited: true }
+    return steps.length > 0 && ['query', 'value'].includes(last?.role)
+      ? { answered: last.name }
+      : {}
+  }
+
   /** Why `value` is none named `wanted`: a chain whose last step makes no such value, or no chain. */
   valueNamedRefuses(wanted, value) {
     // A corpus is named by the id the host holds it under (`PlanContext.refer`).
@@ -116,12 +247,7 @@ export class Descriptions {
     const made = this.functionsNamed(head.name)
     if (made.length === 0) return `${head.name}(), which no description has`
     const answers = made.some(({ dialect, function: f }) => {
-      let at = builderAfter(this, dialect, f)
-      let last = f
-      for (const s of steps) {
-        last = this.methodOf(at, s.name)?.method
-        at = (last && builderAfter(this, at.dialect, last)) ?? at
-      }
+      const last = this.endOf(dialect, f, steps)
       return last && makes(last, wanted)
     })
     return answers ? undefined : `${head.name}(), which makes no ${wanted}`
