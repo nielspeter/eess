@@ -52,7 +52,7 @@ By a script over the sources, 2026-12-23: the modules that have a relative impor
 | pydantic, Django, attrs, FastAPI, LangChain's core      | 31           | 0                             |
 | the 317 packages installed beside them (20,371 modules) | 544          | 14                            |
 
-attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, and it also has `setattr(cls, name, value)` and reads `sys.modules`, which is bug 0933.
+attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, and it also has `setattr(cls, name, value)` and reads `sys.modules`, which is [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
 
 ## Two parts
 
@@ -72,4 +72,4 @@ Of 2026-12-23, by the coordinator of [plan 0686](../plans/0686-eess-py-the-pytho
 
 - [ ] Red test written first: the module above is judged; each row of the table that loads `q`'s stays a cause
 - [ ] `ran_as_found` (Python's run of the imports) over the same forms
-- [ ] The causes of the five projects counted again once bug 0933 is fixed
+- [ ] The causes of the five projects counted again once [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) is fixed
