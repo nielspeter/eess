@@ -17,6 +17,7 @@ use crate::filters::Exclusion;
 pub use crate::host_rule::{Host, Stopped};
 use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
+use crate::words::TYPESCRIPT;
 
 /// One call to `host`: its answer, or what the function threw (`Err`: the host could not answer,
 /// or the function threw).
@@ -164,7 +165,7 @@ pub fn described_answer(
     };
     match describe(chain) {
         Ok(described) => json!({ "judged": true, "described": described }),
-        Err(why) => stopped_answer(Stopped::Refused(why_refused(plan, why))),
+        Err(why) => stopped_answer(Stopped::Refused(why_refused(plan, &TYPESCRIPT, why))),
     }
 }
 

@@ -10,6 +10,7 @@ use crate::model;
 use crate::rules::{Refused, Rule, load_diagram_in};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{Host, Stopped, receipt_answer, selection_answer, stopped_answer};
+use eess_kernel::words::TYPESCRIPT;
 
 /// A value as the seam's plans write it, in the shape the command line's plans have
 /// (`harness/eess-mermaid-native/recorder.mjs`): an array is `{ array }`, an object literal
@@ -178,7 +179,7 @@ pub fn read_answer(what: &str, text: &str) -> Value {
 pub fn answer(plan: &Value, select: bool, cwd: &str, host: Option<&mut Host<'_>>) -> Value {
     let mut host = host;
     let mut judged = || -> Result<Value, Stopped> {
-        let refused = |Refused(why): Refused| Stopped::Refused(why_refused(plan, why));
+        let refused = |Refused(why): Refused| Stopped::Refused(why_refused(plan, &TYPESCRIPT, why));
         let chain: Vec<Value> = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?
@@ -214,7 +215,7 @@ pub fn describe_answer(plan: &Value) -> Value {
     let chain: Vec<Value> = chain.iter().map(cli_step).collect();
     match Rule::from_chain(&chain, &|_| Ok(0)) {
         Ok(rule) => json!({ "judged": true, "described": rule.describe() }),
-        Err(Refused(why)) => stopped_answer(Stopped::Refused(why_refused(plan, why))),
+        Err(Refused(why)) => stopped_answer(Stopped::Refused(why_refused(plan, &TYPESCRIPT, why))),
     }
 }
 

@@ -14,7 +14,7 @@ use crate::vacuity::{
     RuleFacts, dead_glob_violation, expired_expect_empty_violation,
     unmet_expect_non_empty_violation, zero_examined_violation, zero_loaded_source_violation,
 };
-use crate::violation::{MemberWriter, Severity, UNSUPPRESSABLE, Violation, severity_for};
+use crate::violation::{MemberWriter, Severity, Violation, severity_for};
 
 /// What a rule is, as far as its terminal cares.
 #[derive(Clone, Debug, Default)]
@@ -30,6 +30,8 @@ pub struct TerminalRule {
     pub asserts_cardinality: bool,
     /// `.expectAllExcluded()`: its exclusions may suppress every finding (eess bug 0233).
     pub expect_all_excluded: bool,
+    /// The words its findings are said in: its host's spelling, its files' comments (plan 0686, task 43).
+    pub words: crate::words::Words,
 }
 
 impl TerminalRule {
@@ -40,6 +42,7 @@ impl TerminalRule {
             id: self.id.as_deref(),
             class_name: "",
             reason: self.reason.as_deref(),
+            words: &self.words,
         }
     }
 }
@@ -95,6 +98,15 @@ const ASSERTION_LESS: [&str; 7] = [
 
 /// `assertionLessViolation`
 pub fn assertion_less_violation(rule_id: &str, advice: &str) -> Violation {
+    assertion_less_violation_in(rule_id, advice, &crate::words::TYPESCRIPT)
+}
+
+/// [`assertion_less_violation`] said in the rule's `words` (plan 0686, task 43).
+pub fn assertion_less_violation_in(
+    rule_id: &str,
+    advice: &str,
+    words: &crate::words::Words,
+) -> Violation {
     Violation {
         keys: Some(ASSERTION_LESS.to_vec()),
         rule: rule_id.to_string(),
@@ -103,7 +115,9 @@ pub fn assertion_less_violation(rule_id: &str, advice: &str) -> Violation {
             "Rule '{rule_id}' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing."
         ),
         suggestion: Some(format!(
-            "{advice} (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) {UNSUPPRESSABLE}"
+            "{advice} (`.{}()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) {}",
+            words.step("expectNonEmpty"),
+            words.unsuppressable()
         )),
         bypass_filters: true,
         ..Violation::default()
@@ -160,6 +174,7 @@ pub fn filter_context(rule: &TerminalRule, exclusions: Vec<(Exclusion, bool)>) -
         exclusions: exclusions.into_iter().map(|(e, _)| e).collect(),
         silent,
         expect_all_excluded: rule.expect_all_excluded,
+        words: rule.words.clone(),
         ..RuleContext::default()
     }
 }

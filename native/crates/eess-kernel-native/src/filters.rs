@@ -19,8 +19,8 @@ use crate::jsre::JsRegex;
 use crate::session::Session;
 use crate::source_roots::Lookup;
 use crate::violation::{
-    MemberWriter, Severity, Thrown, UNSUPPRESSABLE, Unreadable, Violation, Writing, Written,
-    WrittenMember, add_key, disambiguate_identities,
+    MemberWriter, Severity, Thrown, Unreadable, Violation, Writing, Written, WrittenMember,
+    add_key, disambiguate_identities,
 };
 
 /// One `.excluding()` argument.
@@ -99,6 +99,8 @@ pub struct RuleContext {
     /// `.expectAllExcluded()`: the rule declares that its exclusions may suppress every finding it
     /// produced (eess bug 0233); undeclared, that is a configuration finding.
     pub expect_all_excluded: bool,
+    /// The words what the filters say of the rule is said in (plan 0686, task 43).
+    pub words: crate::words::Words,
 }
 
 /// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describe`], finding 6202),
@@ -333,6 +335,7 @@ pub fn apply_filters_with(
             ids,
             read.undocumented,
             (flavor, writer),
+            &ctx.words,
         ));
     }
     if session.has_raised() {
@@ -551,6 +554,7 @@ pub(crate) fn excluded_said(
             id: ctx.id.as_deref(),
             class_name: "",
             reason: ctx.reason.as_deref(),
+            words: &ctx.words,
         };
         Some(crate::vacuity::all_excluded_violation(&facts, produced))
     } else {
@@ -570,10 +574,10 @@ pub(crate) fn excluded_said(
             // Sorted by UTF-16 unit, as `byCodepoint` sorts JavaScript strings.
             let sorted: Vec<String> = edges.iter().map(|e| String::from_utf16_lossy(e)).collect();
             session.write_stderr(&format!(
-                "[eess] Exclusion '{shown}' in rule '{rule_id}' matched {} distinct cycle edges ({}). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding({}).",
+                "[eess] Exclusion '{shown}' in rule '{rule_id}' matched {} distinct cycle edges ({}). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .{}.",
                 sorted.len(),
                 sorted.join(", "),
-                sorted.iter().map(|e| format!("'{e}'")).collect::<Vec<_>>().join(", ")
+                ctx.words.called("excluding", &sorted.iter().map(String::as_str).collect::<Vec<_>>())
             ));
         }
     }
@@ -789,7 +793,7 @@ pub(crate) fn read_scanned(
             Waivers::Absent => {}
             Waivers::Unreadable(error) => {
                 if flavor.note_unreadable {
-                    session.write_stderr(&format!("[eess] could not read {file} to apply its exclusion comments ({error}) — any `// eess-exclude` directives in it were NOT applied.\n"));
+                    session.write_stderr(&format!("[eess] could not read {file} to apply its exclusion comments ({error}) — any `{}` directives in it were NOT applied.\n", ctx.words.waiver()));
                 }
             }
             Waivers::Refused { cause, remedy } => {
@@ -799,6 +803,8 @@ pub(crate) fn read_scanned(
                 for warning in &parsed.warnings {
                     if warning.kind == WarningKind::Undocumented && ctx.id.is_some() {
                         read.undocumented.push(warning.clone());
+                    } else if warning.kind == WarningKind::Unread && warning.rule_id != ctx.id {
+                        // Another rule's to say.
                     } else {
                         session.write_stderr(&format!("[eess] {}", warning.message));
                     }
@@ -1084,7 +1090,7 @@ pub(crate) fn say_no_id(
                     .join(", ")
             )
         };
-        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, give the rule an id with .rule({{ id: '<your-id>' }}); directives naming other rules are not this rule's to honour."));
+        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, give the rule an id with .{}; directives naming other rules are not this rule's to honour.", ctx.words.with_option("rule", "id", "<your-id>")));
     }
 }
 
@@ -1100,6 +1106,7 @@ pub(crate) fn undocumented_findings(
     ids: &HashSet<String>,
     undocumented: Vec<ExclusionWarning>,
     (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+    words: &crate::words::Words,
 ) -> Vec<Violation> {
     let mut out = Vec::with_capacity(undocumented.len());
     for warning in undocumented {
@@ -1119,6 +1126,7 @@ pub(crate) fn undocumented_findings(
             (&file, warning.introducer),
             warning.line,
             flavor.undocumented_is_stamped_error,
+            words,
         );
         if let Some(at) = held {
             v.file = String::new();
@@ -1177,7 +1185,7 @@ pub(crate) fn refused_waivers(
             rule_id: ctx.id.clone(),
             element: format!("{rule_name}@{element}"),
             message: format!("This rule's waivers for '{message}' were not read: {cause}."),
-            suggestion: Some(format!("To fix: {remedy}. {UNSUPPRESSABLE}")),
+            suggestion: Some(format!("To fix: {remedy}. {}", ctx.words.unsuppressable())),
             file: if held.is_some() { String::new() } else { file },
             // `line: 0`, as `..Violation::default()` writes it.
             severity: Some(Severity::Error),
@@ -1207,16 +1215,23 @@ pub fn undocumented_violation(
     line: u32,
     stamped_error: bool,
 ) -> Violation {
-    undocumented_violation_in(rule_id, (file, SLASHES), line, stamped_error)
+    undocumented_violation_in(
+        rule_id,
+        (file, SLASHES),
+        line,
+        stamped_error,
+        &crate::words::TYPESCRIPT,
+    )
 }
 
 /// [`undocumented_violation`] of a waiver in a file whose comments open with `introducer`, which its
-/// remedy writes (`#` in Python, `parse_lexed_comments`).
+/// remedy writes (`#` in Python, `parse_lexed_comments`), said in the rule's `words`.
 pub fn undocumented_violation_in(
     rule_id: &str,
     (file, introducer): (&str, &str),
     line: u32,
     stamped_error: bool,
+    words: &crate::words::Words,
 ) -> Violation {
     Violation {
         rule: rule_id.to_string(),
@@ -1225,7 +1240,7 @@ pub fn undocumented_violation_in(
         file: file.to_string(),
         line,
         message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
-        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
+        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {}", words.unsuppressable())),
         severity: stamped_error.then_some(Severity::Error),
         bypass_filters: true,
         // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.
@@ -1267,6 +1282,7 @@ mod tests {
     fn context(ctx: &Value) -> RuleContext {
         let text = |v: &Value| v.as_str().map(str::to_string);
         RuleContext {
+            words: crate::words::TYPESCRIPT,
             reason: text(&ctx["reason"]),
             describe: text(&ctx["describe"]),
             id: text(&ctx["metadata"]["id"]),
@@ -1493,6 +1509,93 @@ mod tests {
         assert!(
             told.starts_with("Add a reason: // eess-exclude r: <why>."),
             "{told}"
+        );
+    }
+
+    /// A comment that names a directive and is none, for it begins with something else, is said to the rule whose id it names
+    /// and to no other (plan 0686, task 43): its author waived a finding that stays.
+    #[test]
+    fn a_lent_comment_that_names_a_waiver_and_is_none_is_said_to_its_rule() {
+        let said = |id: Option<&str>| {
+            let ctx = RuleContext {
+                id: id.map(str::to_owned),
+                ..RuleContext::default()
+            };
+            let mut session = Session::new("/");
+            let filtered = apply_filters(
+                &mut session,
+                finding(),
+                &ctx,
+                &mut Lent(&[(1, "# noqa: E501  # eess-exclude r: why")]),
+                Flavor::KERNEL,
+            );
+            assert_eq!(filtered.kept.len(), 1, "{:?}", filtered.kept);
+            session.stderr
+        };
+        let told = said(Some("r"));
+        assert!(
+            told.starts_with(
+                "[eess] The comment at a.ts:1 names eess-exclude for 'r' and waives nothing"
+            ),
+            "{told}"
+        );
+        assert_eq!(said(Some("other")), "");
+        assert_eq!(said(None), "");
+    }
+
+    /// What the filters say of a rule is said as its host writes rules (plan 0686, task 43): what does not suppress a waiver
+    /// with no reason, how a rule is given an id, and what an exclusion of every finding is declared by.
+    #[test]
+    fn what_the_filters_say_is_said_in_the_hosts_words() {
+        let host = serde_json::json!({ "language": "python", "spelling": {
+            "expectAllExcluded": "expect_all_excluded", "excluding": "excluding", "rule": "rule", "id": "id",
+        } });
+        let words = crate::words::Words::of_host(Some(&host)).unwrap();
+        let run = |ctx: RuleContext, comments: &'static [(u32, &'static str)]| {
+            let ctx = RuleContext {
+                words: words.clone().commenting("#"),
+                ..ctx
+            };
+            let mut session = Session::new("/");
+            let kept = apply_filters(
+                &mut session,
+                finding(),
+                &ctx,
+                &mut Lent(comments),
+                Flavor::KERNEL,
+            )
+            .kept;
+            (kept, session.stderr)
+        };
+        let id = || RuleContext {
+            id: Some("r".into()),
+            ..RuleContext::default()
+        };
+        let (kept, _) = run(id(), &[(1, "# eess-exclude r")]);
+        let told = kept[0].suggestion.as_deref().unwrap_or_default();
+        assert!(
+            told.ends_with(&words.clone().commenting("#").unsuppressable()),
+            "{told}"
+        );
+        assert!(
+            !told.contains("//") && !told.contains("overrides"),
+            "{told}"
+        );
+        let (_, said) = run(RuleContext::default(), &[(1, "# eess-exclude r: why")]);
+        assert!(
+            said.contains("give the rule an id with .rule(id=\"<your-id>\");"),
+            "{said}"
+        );
+        let all = RuleContext {
+            exclusions: vec![Exclusion::Text("a".into())],
+            ..id()
+        };
+        let (kept, _) = run(all, &[]);
+        assert!(
+            kept[0]
+                .message
+                .contains("declare it with .expect_all_excluded();"),
+            "{kept:?}"
         );
     }
 

@@ -12,6 +12,7 @@ use eess_kernel::recorded_rule::{
     Host, Stopped, described_answer, read_exclusion, receipt_answer, selection_answer,
     stopped_answer,
 };
+use eess_kernel::words::TYPESCRIPT;
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
 pub struct FeaturesCall {
@@ -191,7 +192,8 @@ pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>
         let chain = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?;
-        let (rule, call) = read(chain).map_err(|why| Stopped::Refused(why_refused(plan, why)))?;
+        let (rule, call) =
+            read(chain).map_err(|why| Stopped::Refused(why_refused(plan, &TYPESCRIPT, why)))?;
         let set = load_call(&call, from).map_err(Stopped::Refused)?;
         if select {
             let elements = rule.selected_with(&set, &mut host)?;

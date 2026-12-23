@@ -23,6 +23,7 @@ use eess_kernel::collect_result::{CollectResult, Evidence, with_source_empty};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::report::OutputFormat;
 use eess_kernel::terminal::{self, TerminalRule};
+use eess_kernel::words::TYPESCRIPT;
 use eess_kernel::{Session, Violation};
 
 use crate::corr::{Direction, Item, Side};
@@ -1302,7 +1303,7 @@ pub fn run(args: &[String], run: &eess_kernel::Invocation) -> i32 {
                 }
                 continue;
             }
-            match rule_of(plan, &rule_file).map_err(|why| why_refused(plan, why)) {
+            match rule_of(plan, &rule_file).map_err(|why| why_refused(plan, &TYPESCRIPT, why)) {
                 Ok(rule) => entries.push(Entry::Rule(Box::new(rule))),
                 Err(why) => declined.push(format!("{id}: {why}")),
             }

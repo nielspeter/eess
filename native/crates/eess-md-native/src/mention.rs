@@ -837,7 +837,10 @@ fn apply_filters(
         for w in &parsed.warnings {
             match w.kind {
                 WarningKind::Undocumented => undocumented.push((*d, w.line as usize)),
-                WarningKind::Malformed => crate::findings::note(format!("[eess] {}", w.message)),
+                // No comment of a Markdown file is a lent one, so none is `Unread`.
+                WarningKind::Malformed | WarningKind::Unread => {
+                    crate::findings::note(format!("[eess] {}", w.message));
+                }
             }
         }
         if !parsed.exclusions.is_empty() {

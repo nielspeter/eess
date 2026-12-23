@@ -18,6 +18,7 @@ from eess_py import (
     project,
     references,
     rules_of,
+    rules_test,
     stdlib,
 )
 
@@ -66,6 +67,7 @@ modules(p).should().be_free_of_cycles(ignoring="deferred_imports")  # E: Argumen
 modules(p).should().not_import(stdlib()).check(format="xml")  # E: Argument "format" to "check" of "Terminals" has incompatible type "Literal['xml']"; expected "Literal['terminal', 'json', 'github', 'auto'] | None"  [arg-type]
 assert modules(p).should().not_import(stdlib()).check  # E: Function "check" could always be true in boolean context  [truthy-function]
 rules_of([modules(p)])  # E: List item 0 has incompatible type "Modules"; expected "Terminals"  [list-item]
+rules_test([modules(p)])  # E: List item 0 has incompatible type "Modules"; expected "Terminals"  [list-item]
 
 # What the instrument itself rests on: a step's type is not `Any`, and a wrong one is told.
 assert_type(modules(p), ModulesRule)  # E: Expression is of type "Modules", not "ModulesRule"  [assert-type]
