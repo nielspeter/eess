@@ -18713,7 +18713,8 @@
       "line": 3,
       "says": [
        "what `mark()` calls is not known",
-       "it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment"
+       "it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "enerate or install the module, or correct the name"
       ]
      }
     ]

@@ -2451,6 +2451,9 @@ class Project:
                 # A finder or a `.pth` line may serve it, and so may the folder.
                 reason, to_do = parted(why)
                 whys.add(or_else(f"{reason}, though the project's `{self.from_cwd(path)}` bears the name" + (f"; {to_do}" if to_do else ""), on_its_path(folder)))
+            elif not folder and where_borne == INSTALL_OR_CORRECT and self.has_the_package_of(module):
+                # The package that would hold it is the project's, so no other provides it.
+                whys.add(f"{parted(why)[0]}; generate or install the module, or correct the name")
             elif folder or self.has_the_package_of(module):
                 whys.add(self.why({"why": why, "where_borne": where_borne}, (path, folder) if folder else None))
         return min(whys, default=None)

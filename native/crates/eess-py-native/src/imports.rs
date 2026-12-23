@@ -14,8 +14,8 @@ use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, p
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
-    Asked, Borne, Dependency, Module, Modules, Named, Place, Settled, Thing, WhereBorne,
-    folder_over,
+    Asked, Borne, Dependency, INSTALL_OR_CORRECT, Module, Modules, Named, Place, Settled, Thing,
+    WhereBorne, folder_over,
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
@@ -849,6 +849,9 @@ fn why_borne(modules: &Modules<'_>, why: &str, where_borne: WhereBorne, bearer: 
     format!("{why}, {}; {advice}", bearer.said(modules))
 }
 
+/// What to do about a module that a package of the project's own would hold.
+const GENERATE_IT_OR_CORRECT: &str = "generate or install the module, or correct the name";
+
 /// What a rule of imports says of a module that nothing holds, to a rule of what is taken of it.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Lacked {
@@ -879,9 +882,13 @@ pub(crate) fn why_its_own_is_lacked(
             Some(or_else(&why, &on_its_path(folder, modules.words)))
         }
         (Some(WhereBorne::AsSaid), ..) => Some(lacked.why.to_string()),
-        _ => modules
-            .is_in_a_package_of_its_own(module)
-            .then(|| lacked.why.to_string()),
+        _ if !modules.is_in_a_package_of_its_own(module) => None,
+        // The package that would hold it is the project's, so no other provides it.
+        (Some(WhereBorne::OrItsFolder(INSTALL_OR_CORRECT)), ..) => {
+            let why = parted(&lacked.why).0;
+            Some(format!("{why}; {GENERATE_IT_OR_CORRECT}"))
+        }
+        _ => Some(lacked.why.to_string()),
     }
 }
 

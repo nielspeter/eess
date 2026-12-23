@@ -102,7 +102,7 @@ One rule of `not_call` with twelve names, on Python 3.12, by the engine as it is
 
 A name keeps, for each module it is taken of that nothing holds, what an import rule says of that module (`Gap::lacked`, `native/crates/eess-py-native/src/names/ways.rs`). `have_decorator`,
 `call`, `not_call` and `not_read` ask it last (`Asked::of_the_lacked_too`, `src/names/meant.rs`), so every cause that was said before keeps its words. `why_its_own_is_lacked` (`src/imports.rs`) says whether
-the module is the project's own, with the words and the remedy the import rule has. Where a finder or a `.pth` line may serve the module, and a folder of the project would, the remedy names both.
+the module is the project's own, with the words and the remedy the import rule has. For kind 3 the remedy is another, for the package that would hold the module is the project's and nobody else's: "generate or install the module, or correct the name". Where a finder or a `.pth` line may serve the module, and a folder of the project would, the remedy names both.
 Whose a missing module is was asked by the rule of cycles already; the two ask it in one place now (`Modules::held`, `Module::may_be_the_projects`).
 
 **A `*` import in between.** `app/all.py` says `from .gone import *`, and another file `from app.all import mark`. The verdict written by hand for that case was red where the engine and the
@@ -119,7 +119,7 @@ The reference evaluator does it from the rule's sentence (`native/conformance/re
 - `a_name_that_another_run_has_the_module_of_is_not_known` (`src/judge.rs`): kind 1, which no recorded case can hold, for a case has one run.
 - `test_what_only_the_outer_run_selects_in_a_nested_member_is_examined`, of [bug 0960](./0960-what-only-an-outer-run-selects-is-not-counted.md), has a cause more in three of its rules: the plugin's own run does not find `marks_x`. What
   it counts is as it was.
-- 15 rows of the sabotage matrix, `lacked: …`, each red.
+- 16 rows of the sabotage matrix, `lacked: …`, each red.
 - The wide comparison (`native/conformance/record/py/wide_rules.py`) on 3.12 and 3.15: the engine and the evaluator agree on every rule, no count of findings moved, and the counts of causes are recorded again.
 
 ## Left
@@ -127,5 +127,9 @@ The reference evaluator does it from the rule's sentence (`native/conformance/re
 - [Bug 0977](../0977-a-name-imported-past-the-top-level-package-is-said-to-be-none-of-those-asked-for.md): a name imported past the top-level package.
 - [Bug 0978](../0978-a-caught-class-of-a-module-nobody-finds-is-said-to-be-no-broad-one.md): a caught class.
 - Nothing declares kind 3: an extension that is not built is a cause until it is. In the packages that is 225 of the 7,496, in at most nine packages (zmq's extension and chromadb's generated files among them).
-- A name can be borne by chance: a project file `pydantic.py` makes a `pydantic` that is not installed look like the project's. To install it answers that. The wide job shows it: LangChain's core has 472 such reads
+- [Bug 0996](../0996-a-name-from-a-module-that-does-not-parse-passes-once-the-file-is-left-out.md): a module of the project's that is found and does not parse. This fix is of what is not found; once `ignore` leaves such a file out, every name taken from it passes.
+- [Bug 0997](../0997-a-name-an-import-binds-is-certain-under-a-later-star-of-a-module-nobody-finds.md): a name an import binds, with a later `*` of a module of the project's that nobody finds.
+- A `*` import of a module of the project's that is not there makes every name the file does not bind itself a cause, builtins among them: a settings file with `from .local_settings import *` under a `try` has one for each `bool()` and `int()`. Python's own answer turns on what that file binds.
+  The way out is to generate it, or to leave the file out of the rule. [The guide](../../../docs/python.md) says so, and that a project under `src/` that is not installed has one for each name of its own package until `script_dirs=["src"]`.
+- A name can be borne by chance: a project file `pydantic.py` makes a `pydantic` that is not installed look like the project's. To install it answers that. The cause offers the file's folder for `script_dirs` as well, and where the file binds no such name that answers nothing: the next cause says that `pydantic` is that file and binds no `BaseModel`. To ask the file first is not a change of words, so it is not made here. The wide job shows it: LangChain's core has 472 such reads
   on 3.15, where its environment holds neither `pydantic` nor `langsmith` and `langchain_core` has a file of each name, and one on 3.12, where both are installed: `transformers`, an optional library.
