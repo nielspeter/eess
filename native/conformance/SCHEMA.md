@@ -1065,6 +1065,16 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
   given such a value;
+- `stores` (bug 0850): each name, written out, that the module sets on what a dotted name gives, `{ "line", "reference", "name", "written" }`: the
+  line that sets it; what it is set on, by its index in `references` (`pkg`, `pkg.__dict__`, `pkg.__dict__.update`, `f.__globals__`); the
+  name; and whether what it is given is written out there, so that it is no module: a literal, with a sign or without, an f-string, a list, a
+  tuple, a set or a dictionary, a comprehension or a lambda. What a call or a name gives is not, nor what a loop, a `with` or a tuple of
+  targets shares out. It is set by an assignment, a `for`, a `with` or a comprehension (`pkg.util = 1`); by the builtin
+  `setattr(pkg, "util", 1)`, which a `*` import may bind too, and by no method of that name; and by what puts it in a dictionary of names,
+  `pkg.__dict__`, `vars(pkg)` or `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`, and each that `.update(util=1)` or
+  `.update({"util": 1})` writes. Ordered by line, by `reference`, by `name` and by `written`. A name that is not written out is not listed
+  (bug 0853). An annotation alone sets nothing, and an augmented assignment only what is there; what is set on no dotted name (`f().x = 1`)
+  is not listed;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1352,7 +1362,7 @@ loaded the name of what it caught. Each is as the evaluator reads it, but for `l
 the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`.
 
-`remedies`, in the `rules.json` of the set of that name, are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
+`remedies`, in the `rules.json` of a set (most in the set of that name), are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
 fixture (`edits`, `write`, `remove`) or of the rule (`steps`, `without`, `roots`, `project`, `environment`). The runner requires the finding gone and no other in its place (`clears`: how many go; `left`: a cause
 that is a finding then); the recorder, that what was changed loads in each Python (but for `runs: false`) and that mypy accepts it (`mypy`), which it runs by `uvx`.
 

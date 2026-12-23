@@ -33,7 +33,7 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 13] = [
+const LISTS: [&str; 14] = [
     "imports",
     "defs",
     "type_aliases",
@@ -44,6 +44,7 @@ const LISTS: [&str; 13] = [
     "all",
     "lazy_modules",
     "aliases",
+    "stores",
     "imported",
     "values",
     "comments",
@@ -694,6 +695,7 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         ("a call", "calls"),
         ("a reference", "references"),
         ("a type alias", "type_aliases"),
+        ("a name set on another's", "stores"),
     ] {
         if facts(list).is_empty() {
             missing.push(what.to_owned());

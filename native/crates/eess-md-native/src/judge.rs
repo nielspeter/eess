@@ -753,20 +753,20 @@ pub(crate) fn judge_ledger(
             ),
         };
     }
+    let receipt_of = |r: crate::ledger_findings::Receipt| builder::Receipt {
+        found: r.v.into_iter().map(found_of).collect(),
+        examined: usize_of(r.examined),
+        source_empty: r.source_empty,
+        declared_empty: r.declared_empty,
+        dead_glob: r.dead_glob,
+        ..builder::Receipt::default()
+    };
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
     if unfinished {
         return match ledger_preset::honesty_at_close_unfinished(docs, &options, words, &texts) {
             Err(r) => refusal(r),
             Ok((r, writes)) => Judgement::Judged {
-                receipt: builder::Receipt {
-                    examined: usize_of(r.examined),
-                    source_empty: r.source_empty,
-                    declared_empty: r.declared_empty,
-                    dead_glob: r.dead_glob.clone(),
-                    found: r.v.into_iter().map(found_of).collect(),
-                    undecided: 0,
-                    rule: None,
-                },
+                receipt: receipt_of(r),
                 threw: None,
                 writes,
             },
@@ -775,15 +775,7 @@ pub(crate) fn judge_ledger(
     match ledger_preset::honesty_at_close(docs, &options, words, &texts) {
         Err(r) => refusal(r),
         Ok(Answer::Returned(r)) => Judgement::Judged {
-            receipt: builder::Receipt {
-                examined: usize_of(r.examined),
-                source_empty: r.source_empty,
-                declared_empty: r.declared_empty,
-                dead_glob: r.dead_glob.clone(),
-                found: r.v.into_iter().map(found_of).collect(),
-                undecided: 0,
-                rule: None,
-            },
+            receipt: receipt_of(r),
             threw: None,
             writes: Default::default(),
         },
