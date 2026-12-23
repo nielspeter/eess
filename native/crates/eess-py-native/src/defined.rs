@@ -114,7 +114,7 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
 /// declare that its name is another environment's.
 fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
-    let borne = modules.bears(&first_name(absent));
+    let borne = modules.bears(absent);
     let why = held_by_nothing(absent);
     let why = borne.as_ref().map_or(why.clone(), |borne| {
         format!("{why}, {}", borne.said(modules))

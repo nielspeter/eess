@@ -4326,6 +4326,290 @@
      }
     ]
    }
+  },
+  {
+   "name": "a relative import, and a file of its name in another root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "first"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/near/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "first/src",
+    "first/old"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is of the package its file is in: that root is given, and Python does not look there",
+    "because": [
+     {
+      "file": "first/src/near/__init__.py",
+      "line": 1,
+      "says": [
+       "what `from .util import X` imports is not known",
+       "`near.util` is neither a module of the project nor installed in this environment; install the package that provides it in this environment, or correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a package that Python takes first, and a file of its name that is forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "first"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "old/lib/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "first/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`src/lib` has an `__init__.py`, so Python looks nowhere else, whichever folder is given",
+    "because": [
+     {
+      "file": "first/src/app/whole.py",
+      "line": 1,
+      "says": [
+       "what `import lib.util` imports is not known",
+       "`lib.util` is neither a module of the project nor installed in this environment, though the project's `first/old/lib/util.py` bears the name; install the package that provides it in this environment, or correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of an installed package, and a file of its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "first"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/installed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "old/yaml/page.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "first/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the installed `yaml` has an `__init__.py`",
+    "because": [
+     {
+      "file": "first/src/app/installed.py",
+      "line": 1,
+      "says": [
+       "what `import yaml.page` imports is not known",
+       "`yaml.page` is neither a module of the project nor installed in this environment, though the project's `first/old/yaml/page.py` bears the name; install the package that provides it in this environment, or correct the name."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that is installed, and a file of its name in a folder that Python takes after it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "first"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/twice.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "old/held/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "first/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the installed `held` has an `__init__.py`, so its folder given, Python takes the installed one still",
+    "because": [
+     {
+      "file": "first/src/app/twice.py",
+      "line": 1,
+      "says": [
+       "`held.page` is found outside the project, and the project's `first/old/held/page.py` is a module of that name too",
+       "give the project's another name."
+      ]
+     }
+    ]
+   }
   }
  ],
  "remedies": [
@@ -5929,6 +6213,68 @@
     ]
    ],
    "clears": 1
+  },
+  {
+   "rule": "a relative import, and a file of its name in another root",
+   "file": "first/src/near/__init__.py",
+   "line": 1,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "first/src/near/__init__.py",
+     "from .util import X\n",
+     "from .tools import X\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a module of a package that Python takes first, and a file of its name that is forbidden",
+   "file": "first/src/app/whole.py",
+   "line": 1,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "first/src/app/whole.py",
+     "import lib.util\n",
+     "import lib.tools\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a module of an installed package, and a file of its name",
+   "file": "first/src/app/installed.py",
+   "line": 1,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "first/src/app/installed.py",
+     "import yaml.page\n",
+     "import yaml\n"
+    ]
+   ],
+   "clears": 1,
+   "runs": false
+  },
+  {
+   "rule": "a module that is installed, and a file of its name in a folder that Python takes after it",
+   "file": "first/src/app/twice.py",
+   "line": 1,
+   "try": "give the project's another name",
+   "says": "ive the project's another name.",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "remove": [
+    "first/old/held/page.py"
+   ],
+   "write": {
+    "first/old/held/other.py": "X = 1\n"
+   }
   }
  ]
 }

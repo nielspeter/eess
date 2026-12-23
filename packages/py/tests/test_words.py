@@ -413,6 +413,25 @@ def test_an_import_that_nothing_holds_names_what_bears_its_name(app: pathlib.Pat
     assert given.violations() == [], given.violations()
 
 
+@pytest.mark.parametrize(("written", "files"), [
+    ("import pytest.page", {}),
+    ("import lib.page", {"lib/__init__.py": "", "lib/other.py": ""}),
+    ("from lib.other import gone", {"lib/__init__.py": "from .page import X\n", "lib/other.py": ""}),
+], ids=["an installed package's", "another folder's", "a relative import"])
+def test_no_folder_is_offered_that_would_not_give_the_name(app: pathlib.Path, written: str, files: dict[str, str]) -> None:
+    """A package that has an `__init__.py` is found before a folder of its name that has none, wherever that is: its folder given
+    changes nothing, so it is no advice (random rules, seed 243515407)."""
+    module(app, f"{written}\n")
+    for name, text in {**files, **{f"old/{package}/page.py": "import app.a\nX = 1\n" for package in ("pytest", "lib")}}.items():
+        module(app, text, name)
+    causes = modules(project()).that().do_not_reside_in("old/**").should().be_free_of_cycles().violations()
+    said = [cause for cause in causes if ".page`" in cause.message]
+    assert said and all(cause.suggestion is not None and cause.suggestion.startswith(
+        "Install the package that provides it in this environment, or correct the name. ") for cause in said), causes
+    given = modules(project(script_dirs=["old"])).that().do_not_reside_in("old/**").should().be_free_of_cycles().violations()
+    assert [cause.message for cause in given if ".page`" in cause.message] == [cause.message for cause in said], given
+
+
 def test_a_file_with_no_facts_says_what_to_do_with_it(app: pathlib.Path) -> None:
     module(app, "import os\ndef f(:\n")
     [cause] = in_the_app().violations()

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "dafcc6b8af3a962fa37af1146e7c6df15ca07a6668d6a8987cd70df446f44b5f",
-  "fixture": "ec5062833cb8a3824059e98decee4b78bd21b0594276dd085c2a80c0415fa30f"
+  "rules.json": "016c35a2f0b68a5b139836076be37cd5c75930e0df06653ffcb137db3d03c7da",
+  "fixture": "0a47ff28d2c8c7c9b27cfedd2cb10590d37b5b42cbfc2820866b678ce5d78bcb"
  },
  "rules": [
   "a silent broad handler",
@@ -75,7 +75,11 @@
   "a module of an installed package that nothing calls",
   "a call of a function that an installed package does not define",
   "a module of the standard library's whose name is misspelt",
-  "a read of a package that is not installed"
+  "a read of a package that is not installed",
+  "a relative import, and a file of its name in another root",
+  "a module of a package that Python takes first, and a file of its name that is forbidden",
+  "a module of an installed package, and a file of its name",
+  "a module that is installed, and a file of its name in a folder that Python takes after it"
  ],
  "answers": {
   "3.12": {
@@ -2718,6 +2722,94 @@
        "files": 1
       }
      ]
+    },
+    "a relative import, and a file of its name in another root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/near/__init__.py' should be free of cycles",
+       "ruleId": null,
+       "file": "first/src/near/__init__.py",
+       "element": "near",
+       "line": 1,
+       "message": "what `from .util import X` imports is not known: `near.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a package that Python takes first, and a file of its name that is forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/whole.py' should not import files 'old/lib/util.py'",
+       "ruleId": null,
+       "file": "first/src/app/whole.py",
+       "element": "app.whole",
+       "line": 1,
+       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment, though the project's `first/old/lib/util.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of an installed package, and a file of its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/installed.py' should not import files 'old/yaml/page.py'",
+       "ruleId": null,
+       "file": "first/src/app/installed.py",
+       "element": "app.installed",
+       "line": 1,
+       "message": "what `import yaml.page` imports is not known: `yaml.page` is neither a module of the project nor installed in this environment, though the project's `first/old/yaml/page.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that is installed, and a file of its name in a folder that Python takes after it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/twice.py' should not import files 'old/held/**'",
+       "ruleId": null,
+       "file": "first/src/app/twice.py",
+       "element": "app.twice",
+       "line": 1,
+       "message": "what `import held.page` imports is not known: `held.page` is found outside the project, and the project's `first/old/held/page.py` is a module of that name too, in a folder that is not given as one modules are imported from",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -5365,6 +5457,94 @@
        "files": 1
       }
      ]
+    },
+    "a relative import, and a file of its name in another root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/near/__init__.py' should be free of cycles",
+       "ruleId": null,
+       "file": "first/src/near/__init__.py",
+       "element": "near",
+       "line": 1,
+       "message": "what `from .util import X` imports is not known: `near.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a package that Python takes first, and a file of its name that is forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/whole.py' should not import files 'old/lib/util.py'",
+       "ruleId": null,
+       "file": "first/src/app/whole.py",
+       "element": "app.whole",
+       "line": 1,
+       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment, though the project's `first/old/lib/util.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of an installed package, and a file of its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/installed.py' should not import files 'old/yaml/page.py'",
+       "ruleId": null,
+       "file": "first/src/app/installed.py",
+       "element": "app.installed",
+       "line": 1,
+       "message": "what `import yaml.page` imports is not known: `yaml.page` is neither a module of the project nor installed in this environment, though the project's `first/old/yaml/page.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that is installed, and a file of its name in a folder that Python takes after it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/twice.py' should not import files 'old/held/**'",
+       "ruleId": null,
+       "file": "first/src/app/twice.py",
+       "element": "app.twice",
+       "line": 1,
+       "message": "what `import held.page` imports is not known: `held.page` is found outside the project, and the project's `first/old/held/page.py` is a module of that name too, in a folder that is not given as one modules are imported from",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -8029,6 +8209,94 @@
        "files": 1
       }
      ]
+    },
+    "a relative import, and a file of its name in another root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/near/__init__.py' should be free of cycles",
+       "ruleId": null,
+       "file": "first/src/near/__init__.py",
+       "element": "near",
+       "line": 1,
+       "message": "what `from .util import X` imports is not known: `near.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a package that Python takes first, and a file of its name that is forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/whole.py' should not import files 'old/lib/util.py'",
+       "ruleId": null,
+       "file": "first/src/app/whole.py",
+       "element": "app.whole",
+       "line": 1,
+       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment, though the project's `first/old/lib/util.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of an installed package, and a file of its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/installed.py' should not import files 'old/yaml/page.py'",
+       "ruleId": null,
+       "file": "first/src/app/installed.py",
+       "element": "app.installed",
+       "line": 1,
+       "message": "what `import yaml.page` imports is not known: `yaml.page` is neither a module of the project nor installed in this environment, though the project's `first/old/yaml/page.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that is installed, and a file of its name in a folder that Python takes after it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/twice.py' should not import files 'old/held/**'",
+       "ruleId": null,
+       "file": "first/src/app/twice.py",
+       "element": "app.twice",
+       "line": 1,
+       "message": "what `import held.page` imports is not known: `held.page` is found outside the project, and the project's `first/old/held/page.py` is a module of that name too, in a folder that is not given as one modules are imported from",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -10704,6 +10972,94 @@
        "files": 1
       }
      ]
+    },
+    "a relative import, and a file of its name in another root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/near/__init__.py' should be free of cycles",
+       "ruleId": null,
+       "file": "first/src/near/__init__.py",
+       "element": "near",
+       "line": 1,
+       "message": "what `from .util import X` imports is not known: `near.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a package that Python takes first, and a file of its name that is forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/whole.py' should not import files 'old/lib/util.py'",
+       "ruleId": null,
+       "file": "first/src/app/whole.py",
+       "element": "app.whole",
+       "line": 1,
+       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment, though the project's `first/old/lib/util.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of an installed package, and a file of its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/installed.py' should not import files 'old/yaml/page.py'",
+       "ruleId": null,
+       "file": "first/src/app/installed.py",
+       "element": "app.installed",
+       "line": 1,
+       "message": "what `import yaml.page` imports is not known: `yaml.page` is neither a module of the project nor installed in this environment, though the project's `first/old/yaml/page.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that is installed, and a file of its name in a folder that Python takes after it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/twice.py' should not import files 'old/held/**'",
+       "ruleId": null,
+       "file": "first/src/app/twice.py",
+       "element": "app.twice",
+       "line": 1,
+       "message": "what `import held.page` imports is not known: `held.page` is found outside the project, and the project's `first/old/held/page.py` is a module of that name too, in a folder that is not given as one modules are imported from",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   }

@@ -461,12 +461,12 @@ impl<'r, 'p> Condition<'r, 'p> {
             let mut rivals = self.modules.bearing(name, file, &[]).into_iter();
             let forbidden = rivals.find(|rival| names_rival(&target.asks, rival) == Answer::Yes);
             if let Some(path) = forbidden.as_ref().and_then(|rival| rival.paths.first()) {
-                return Some(Borne::of(path, name));
+                return Some(self.modules.borne_whole(path, name));
             }
         }
         let first = names.first()?;
         let turns_on_it = self.settles(target.target, first) == Settled::ButForTheProject;
-        let bearer = self.modules.bears(&first_name(first));
+        let bearer = self.modules.bears(first);
         bearer.filter(|_| turns_on_it)
     }
 
@@ -796,7 +796,7 @@ fn why_open(modules: &Modules<'_>, module: &Module) -> String {
     }
     let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
     if let Some(rival) = rival {
-        let folder = folder_over(rival, name);
+        let folder = modules.root_for(rival, name, name);
         let or = folder.map_or_else(String::new, |folder| {
             format!(", or, {}", on_its_path(&folder, modules.words))
         });

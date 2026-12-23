@@ -850,9 +850,10 @@ SAID = {}
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
-    def __init__(self, found: dict, finds: dict, ask, zipped=None):
-        # `zipped`: which entry of the path is the first that is a file, a zip archive that `zipimporter` searches.
-        self.ask, self.zipped = ask, zipped
+    def __init__(self, found: dict, finds: dict, ask, zipped=None, ask_with=None):
+        # `zipped`: which entry of the path is the first that is a file, a zip archive that `zipimporter` searches. `ask_with`: asks
+        # with one folder more, after the roots.
+        self.ask, self.zipped, self.ask_with, self.held_with = ask, zipped, ask_with, {}
         self.finds = self.unzipped(finds)
         self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): self.unzipped_row(row, finds) for row in rows}
                      for file, rows in found.items()}
@@ -890,6 +891,13 @@ class Reading:
             asked = self.ask({name})
             self.finds |= {each: self.unzipped_row(answer, asked) for each, answer in asked.items()}
         return self.finds.get(name, {"module": name, "found": "not-found"})
+
+    def places_with(self, folder: str, name: str) -> list:
+        """Where Python finds a module with one folder more, put after the roots, as a host puts one its caller names."""
+        if (folder, name) not in self.held_with:
+            answer = self.ask_with(folder, {name}).get(name, {"found": "not-found"})
+            self.held_with[folder, name] = {"file": [answer.get("path")], "namespace": answer.get("portions")}.get(answer["found"], [])
+        return self.held_with[folder, name]
 
 
 class Project:
@@ -1783,10 +1791,17 @@ class Project:
 
     def bears(self, name: str):
         """The file or the folder of the project that bears a name's first part, where no root and no folder of the path holds that;
-        with the folder it would be imported from."""
+        with the folder that would have Python find the name there."""
         first = name.partition(".")[0]
         path = None if self.found(first) else self.names_in_the_tree()[0].get(first)
-        return path and (path, folder_over(path, first))
+        return path and (path, self.root_for(path, first, name))
+
+    def root_for(self, path: str, borne: str, name: str):
+        """The folder that what lies at a path would be imported from as `borne`, where Python, asked with it given, finds `name`
+        there; None where it takes something else first, or finds nothing."""
+        folder, at = folder_over(path, borne), os.path.normpath(self.root / path)
+        found = self.readings[0].places_with(os.path.normpath(self.root / folder), name) if folder else []
+        return folder if any(pathlib.Path(each).is_relative_to(at) for each in found) else None
 
     def keeps_open(self, thing: dict, targets: list, file: str, missing: set):
         """What of the project's bears the name of an import that nothing holds, where that is why each of the targets that leave it
@@ -1796,7 +1811,7 @@ class Project:
             return None
         names, bearers = thing["unplaced"], []
         for kind, texts in targets:
-            rival = next(((rival["paths"][0], folder_over(rival["paths"][0], name)) for name in names for rival in self.bearing(name, file, [])
+            rival = next(((rival["paths"][0], self.root_for(rival["paths"][0], name, name)) for name in names for rival in self.bearing(name, file, [])
                           if self.rivalled(kind, texts, [rival])), None)
             named = kind == "modulesNamed" and self.are_elsewhere(texts, names[0].partition(".")[0], missing) and self.names_in_the_tree()[1]
             bearers.append(rival or (self.bears(names[0]) if named else None))
@@ -1831,7 +1846,7 @@ class Project:
                     "a namespace package (no `__init__.py`)")
         rivals = [path for rival in thing["rivals"] for path in rival["paths"]]
         if rivals:
-            folder = folder_over(rivals[0], thing["module"])
+            folder = self.root_for(rivals[0], thing["module"], thing["module"])
             return (f"`{thing['module']}` is found outside the project, and the project's `{self.from_cwd(rivals[0])}` is a module of that name too, "
                     "in a folder that is not given as one modules are imported from; give the project's another name" + (f", or, {on_its_path(folder)}" if folder else ""))
         for place in thing["places"]:
@@ -2544,9 +2559,10 @@ class Cycles:
 
     def why(self, thing: dict, file: str) -> str:
         """Why a thing is not known. An import that nothing holds leads to no file of the project unless one bears its name, so what
-        bears it is named: what has its first part, or, where a folder of the path holds that, the file that has the whole."""
+        bears it is named: what has its first part, or, where a folder of the path holds that, the file that has the whole. A relative
+        import is of the package its file is in, whatever other root is given."""
         names, project = thing.get("unplaced") or [], self.project
-        whole = ((place["paths"][0], folder_over(place["paths"][0], name)) for name in names for place in project.bearing(name, file, []))
+        whole = ((place["paths"][0], project.root_for(place["paths"][0], name, name)) for name in names for place in project.bearing(name, file, []))
         return project.why(thing, project.bears(names[0]) or next(whole, None) if names and thing["missing"] else None)
 
     def files(self, thing: dict, file: str) -> tuple:
@@ -3669,7 +3685,8 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
             if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
         zipped = next((at for at, entry in enumerate(path) if os.path.isfile(entry)), None)
-        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), zipped)
+        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), zipped,
+                       lambda folder, more: probed(more, python, [*order, folder], path, str(fixture)))
 
     # Each order asks Python on its own, and four roots come in 24.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
