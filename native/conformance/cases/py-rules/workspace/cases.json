@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "daf29d5e89e5ac75b23111f990c0df3af16e2b4eebe3de1638f91c3cdb3b4a12",
+  "rules.json": "9741b137ae6736b6d9cccfb9765a632dc43261aa0fda7582b29356d9c033ef5c",
   "fixture": "2791e62ea460940e214480ba48ff04f7fa783b12ca94cdf0a0f2613b28a64a22"
  },
  "rules": [
@@ -3660,7 +3660,7 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7777,7 +7777,7 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11911,7 +11911,7 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16056,7 +16056,7 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

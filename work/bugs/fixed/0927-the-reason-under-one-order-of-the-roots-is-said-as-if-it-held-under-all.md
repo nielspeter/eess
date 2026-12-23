@@ -52,6 +52,13 @@ evaluator alike.
 
 ## Verification
 
-@VERIFY@
+- [x] Red test written first: two rules of the set `workspace` over the shape above, one asked for imports and one for cycles, recorded by Python 3.12 to 3.15. The engine
+      before answers neither as its verdict, written by hand, says.
+- [x] Project 45 of the seed: 0 of its 6 rules differ.
+- [x] Every recorded set: no verdict and no place moves. Six older rules get other words, one of `cycles`, two of `identity` and three of `workspace`, and so do the verdicts
+      written by hand for them. One had the old way in its note: "of two reasons, the first by its words".
+- [x] One of those six showed that the words could say too much: a file that its package may have moved away from was said to be the one. It is now said to be that "or another
+      file, or none", with the package that sets its own `__path__`.
+- [x] Sabotage: six rows, four of them new, each red.
 
 Deferred: none
