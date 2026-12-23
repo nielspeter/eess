@@ -656,6 +656,48 @@ fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
     assert_eq!(answer["examined"], 1, "{answer}");
 }
 
+/// The same member, where both runs select the function: each of its author's functions is asked of it once, so one that remembers what it
+/// saw has seen nothing before, and a `false` is not lost under a later `true`.
+#[test]
+fn a_function_that_two_runs_select_is_asked_about_once() {
+    let app = project("two-runs", &[("a/p/tests/test_p.py", "def of_p(): ...\n")]);
+    let steps = [
+        predicate(0, "are old"),
+        should(),
+        condition(1, "be new", "was seen before"),
+    ];
+    let mut request = request(&steps);
+    let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+    request["roots"] = json!([]);
+    request["runs"] = json!([
+        { "folder": ".", "reason": "the test's", "roots": [] },
+        { "folder": "a", "reason": "the test's", "roots": [root("a/p/tests")] },
+        { "folder": "a/p", "reason": "the test's", "roots": [root("a/p/tests")] },
+    ]);
+    request["declared"] = json!({ "runs": "members" });
+    for first in [true, false] {
+        let (mut asked, mut seen) = (Vec::new(), BTreeSet::new());
+        let mut host = |call: Value| {
+            let id = call["fn"].as_u64().unwrap();
+            asked.push((id, names(&call)));
+            let answers = names(&call)
+                .into_iter()
+                .map(|name| json!(id == 0 || seen.insert(name) == first));
+            Ok(json!({ "values": answers.collect::<Vec<Value>>() }))
+        };
+        let answer = said(&app, &request, false, Some(&mut host));
+        let once = |id| (id, vec!["of_p".to_owned()]);
+        assert_eq!(asked, [once(0), once(1)], "{answer}");
+        let wanted: &[(&str, &str)] = if first {
+            &[]
+        } else {
+            &[("of_p", "was seen before")]
+        };
+        assert_eq!(found(&answer), pairs(wanted), "{answer}");
+        assert_eq!(answer["examined"], 1, "{answer}");
+    }
+}
+
 /// What `satisfy()` was given is read or refused by name, before anything is asked.
 #[test]
 fn what_is_no_function_of_an_authors_is_refused() {

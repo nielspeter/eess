@@ -1756,15 +1756,18 @@ ROWS = [
     ('author: an empty description passes', AUTHOR, '            text.filter(|text| !text.trim().is_empty())', '            text'),
     ('author: a condition over the whole selection is judged', AUTHOR, '            (Some("condition"), Some(_)) => Kind::Condition,', '            (Some("condition"), _) => Kind::Condition,'),
     ("author: a predicate with a finding's words is one", AUTHOR, '            (Some("predicate"), None) => Kind::Filter,', '            (Some("predicate"), _) => Kind::Filter,'),
-    ('author: what a predicate cannot judge is no cause', JUDGE, '                Some(Said::Unknown(causes)) => causes.clone(),', '                Some(Said::Unknown(_)) => Vec::new(),'),
+    ('author: what a predicate cannot judge is no cause', JUDGE, '            Some(Said::Unknown(causes)) => causes.clone(),', '            Some(Said::Unknown(_)) => Vec::new(),'),
     ('author: what a condition cannot judge is no cause', JUDGE, '                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),', '                Some(Said::Unknown(_)) => {}'),
-    ('author: a predicate that was not asked says no', JUDGE, '                None => vec![not_asked(self.written, element.file, def)],', '                None => Vec::new(),'),
-    ('author: a condition that was not asked holds', JUDGE, '                None => judged.causes.push(not_asked(written, element.file, def)),', '                None => {}'),
+    ('author: a predicate that was not asked says no', JUDGE, '            None => vec![not_asked(self.written, element, self.modules)],', '            None => Vec::new(),'),
+    ('author: a condition that was not asked holds', JUDGE, '                None => judged.causes.push(not_asked(written, element, modules)),', '                None => {}'),
     ('author: an element a filter cannot judge is not asked about', JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        && membership(&filters, Op::All, element) == Membership::Yes;'),
     ("author: what the engine's filters leave out is asked about", JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        ;'),
     ('author: what an earlier predicate leaves out is asked about', JUDGE, '            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));\n', ''),
     ('author: a condition of a rule that asserts nothing is asked', JUDGE, '        if self.asserts_nothing().is_none() {\n            self.ask_conditions', '        if true {\n            self.ask_conditions'),
     ('author: a condition is asked of what the first run selects alone', JUDGE, 'picked.iter().flat_map(|run| &run.selected)', 'picked.iter().take(1).flat_map(|run| &run.selected)'),
+    ('author: a condition is asked twice of what two runs select', JUDGE, '        selected.dedup_by_key(|element| element.nth);\n', ''),
+    ('author: an element with no record passes a predicate', JUDGE, '        if matches!(element.what, What::Unread) {\n            return Vec::new();\n        }\n        match said_of', '        if element.about().is_none() {\n            return Vec::new();\n        }\n        match said_of'),
+    ('author: an element with no record holds of a condition', JUDGE, '            match said_of(written, element, answers) {', '            if element.about().is_none() {\n                continue;\n            }\n            match said_of(written, element, answers) {'),
     ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
     ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
 ]
@@ -1858,7 +1861,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1579
+FLOOR = 1582
 
 
 def self_check() -> list[str]:

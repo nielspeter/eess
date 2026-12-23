@@ -282,44 +282,42 @@ fn as_called(call: &Call) -> String {
 }
 
 /// `satisfy(predicate)`: what the rule's author wrote, by what it said when it was asked ([`PyRule::ask_predicates`]).
-struct ByHand<'r> {
+struct ByHand<'r, 'p> {
     written: &'r Written,
     answers: &'r Answers,
+    modules: &'r Modules<'p>,
 }
 
-impl<'p> Predicate<Element<'p>> for ByHand<'_> {
+impl<'p> Predicate<Element<'p>> for ByHand<'_, '_> {
+    /// Of a file with no facts, whatever it holds ([`Readable`] says so).
     fn test(&self, element: &Element<'p>) -> bool {
-        match element.what {
-            What::Function(def, _) => self.answers.of(self.written, def) == Some(&Said::Yes),
-            _ => true,
-        }
+        matches!(element.what, What::Unread)
+            || said_of(self.written, element, self.answers) == Some(&Said::Yes)
     }
 
     fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
-        match element.what {
-            What::Function(def, _) => match self.answers.of(self.written, def) {
-                Some(Said::Yes | Said::No) => Vec::new(),
-                Some(Said::Unknown(causes)) => causes.clone(),
-                None => vec![not_asked(self.written, element.file, def)],
-            },
-            _ => Vec::new(),
+        if matches!(element.what, What::Unread) {
+            return Vec::new();
+        }
+        match said_of(self.written, element, self.answers) {
+            Some(Said::Yes | Said::No) => Vec::new(),
+            Some(Said::Unknown(causes)) => causes.clone(),
+            None => vec![not_asked(self.written, element, self.modules)],
         }
     }
 }
 
-/// The cause of a function that its author's was never asked about: one that another filter leaves out, whose cause is said nowhere,
-/// for a `no` decides it.
-fn not_asked(written: &Written, file: &PyFile, def: &Def) -> Undecided {
-    Undecided {
-        file: file.named(),
-        line: line_of(def.first_line),
-        element: def.qualname.clone(),
-        message: format!(
-            "\"{}\" was not asked about `{}`",
-            written.description, def.qualname
-        ),
-        advice: None,
-    }
+/// What `written` said of `element`; nothing where it was not asked, and so of one that has no record to be asked by.
+fn said_of<'a>(written: &Written, element: &Element<'_>, answers: &'a Answers) -> Option<&'a Said> {
+    answers.of(written, element.about()?.def)
+}
+
+/// The cause of an element that `written` was never asked about: one that another filter leaves out, whose cause is said nowhere,
+/// for a `no` decides it; or one with no record ([`Element::about`]), which no subject that `satisfy()` is read on has.
+fn not_asked(written: &Written, element: &Element<'_>, modules: &Modules<'_>) -> Undecided {
+    let (name, line) = named(element, modules);
+    let said = format!("\"{}\" was not asked about `{name}`", written.description);
+    cause((element.file.named(), line_of(line)), name, &said)
 }
 
 fn listed(names: &[String]) -> String {
@@ -436,7 +434,11 @@ impl PyRule {
             }
             predicates.push(match (step.name, &step.args) {
                 (_, PyArgs::Written(written)) => match answers {
-                    Some(answers) => Box::new(ByHand { written, answers }),
+                    Some(answers) => Box::new(ByHand {
+                        written,
+                        answers,
+                        modules,
+                    }),
                     None => continue,
                 },
                 ("arePublic", _) => Box::new(Is(is_public)),
@@ -634,26 +636,20 @@ impl PyRule {
         written: &Written,
         selected: &[Element<'_>],
         answers: &Answers,
+        modules: &Modules<'_>,
     ) -> Judged {
         let mut judged = Judged::default();
         for element in selected {
-            let What::Function(def, _) = element.what else {
-                continue;
-            };
-            match answers.of(written, def) {
+            match said_of(written, element, answers) {
                 Some(Said::Yes) => {}
                 Some(Said::No) => {
                     let message = written.each.as_ref().unwrap_or(&written.description);
-                    judged.violations.push(self.found(
-                        &def.qualname,
-                        element.file,
-                        def.first_line,
-                        message.clone(),
-                        None,
-                    ));
+                    let (name, line) = named(element, modules);
+                    let found = self.found(&name, element.file, line, message.clone(), None);
+                    judged.violations.push(found);
                 }
                 Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),
-                None => judged.causes.push(not_asked(written, element.file, def)),
+                None => judged.causes.push(not_asked(written, element, modules)),
             }
         }
         judged
@@ -698,7 +694,7 @@ impl PyRule {
         Ok(answers)
     }
 
-    /// Asks what the rule's author wrote to hold of each function that a run selected.
+    /// Asks what the rule's author wrote to hold of each function that a run selected, once however many runs did.
     fn ask_conditions(
         &self,
         picked: &[Picked<'_>],
@@ -706,7 +702,11 @@ impl PyRule {
         host: &mut Option<&mut Host<'_>>,
     ) -> Result<(), Stopped> {
         let selected = picked.iter().flat_map(|run| &run.selected);
-        let about: Vec<About<'_>> = selected.filter_map(Element::about).collect();
+        let mut selected: Vec<&Element<'_>> = selected.collect();
+        selected.sort_unstable_by_key(|element| element.nth);
+        selected.dedup_by_key(|element| element.nth);
+        let about = selected.into_iter().filter_map(Element::about);
+        let about: Vec<About<'_>> = about.collect();
         for written in self.written(Kind::Condition) {
             answers.ask(host, written, &about, &self.words)?;
         }
@@ -1101,7 +1101,7 @@ impl PyRule {
                     for condition in self.of_kind(Kind::Condition) {
                         let judged = match &condition.args {
                             PyArgs::Written(written) => {
-                                self.evaluate_written(written, &selected, answers)
+                                self.evaluate_written(written, &selected, answers, modules)
                             }
                             _ => self.evaluate(condition, &selected, modules)?,
                         };
@@ -2159,22 +2159,12 @@ mod tests {
     }
 
     /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
-    /// what did would be red, never passed over (plan 0686, task 58).
+    /// what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to be asked by, should
+    /// `satisfy()` ever be read on its subject.
     #[test]
     fn what_an_authors_function_was_not_asked_about_is_not_known() {
         let dir = two_projects("not-asked");
-        std::fs::write(dir.join("one/a.py"), "def one(): ...\n").unwrap();
-        let call = ProjectCall {
-            root: "one".to_owned(),
-            script_dirs: Vec::new(),
-            ignore: Vec::new(),
-            words: TYPESCRIPT,
-        };
-        let project = Held::default()
-            .project(&dir.to_string_lossy(), &call, &[], PyVersion::Py312)
-            .unwrap()
-            .0;
-        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::write(dir.join("one/a.py"), "def one(): ...\n\n\none()\n").unwrap();
         let steps = json!([
             step(
                 "satisfy",
@@ -2186,28 +2176,57 @@ mod tests {
                 json!([{ "host": 1, "as": "condition", "description": "be new", "each": "is old" }])
             ),
         ]);
-        let plan = chain("functions", steps);
-        let rule = crate::plan::read(&plan, &TYPESCRIPT).unwrap();
-        let (elements, answers) = (rule.elements(&project).unwrap(), Answers::default());
-        let written = rule.written(Kind::Filter).next().unwrap();
+        let cwd = dir.join("one").to_string_lossy().into_owned();
+        let environment = crate::request::environment(Some(&bare_environment()), &cwd).unwrap();
+        let mut held = Held::default();
+        let mut load = |plan: Vec<Value>| {
+            let plan = (&json!({ "chain": plan }), &TYPESCRIPT);
+            loaded(
+                plan,
+                &cwd,
+                PyVersion::Py312,
+                &environment,
+                &[],
+                None,
+                &mut held,
+            )
+            .unwrap()
+        };
+        let (rule, project, kept, _) = load(chain("functions", steps));
+        let holds = json!([step("should", json!([])), step("notCall", json!(["eval"]))]);
+        let (of_calls, ..) = load(chain("calls", holds));
+        let _ = std::fs::remove_dir_all(&dir);
+        let names = std::collections::BTreeMap::new();
+        let modules = kept.modules(&project, (PyVersion::Py312, &TYPESCRIPT), &names);
+        let answers = Answers::default();
         let by_hand = ByHand {
-            written,
+            written: rule.written(Kind::Filter).next().unwrap(),
             answers: &answers,
+            modules: &modules[0],
         };
-        let said = |causes: Vec<Undecided>| -> Vec<String> {
-            causes.into_iter().map(|cause| cause.message).collect()
+        let said = |causes: Vec<Undecided>| -> Vec<(String, u32, String)> {
+            let causes = causes.into_iter();
+            causes
+                .map(|cause| (cause.element, cause.line, cause.message))
+                .collect()
         };
-        assert_eq!(
-            said(by_hand.undecided(&elements[0])),
-            ["\"are short\" was not asked about `one`"]
-        );
-        let written = rule.written(Kind::Condition).next().unwrap();
-        let judged = rule.evaluate_written(written, &elements, &answers);
-        assert!(judged.violations.is_empty());
-        assert_eq!(
-            said(judged.causes),
-            ["\"be new\" was not asked about `one`"]
-        );
+        let condition = rule.written(Kind::Condition).next().unwrap();
+        for (of, name, line) in [(&rule, "one", 1), (&of_calls, "one", 4)] {
+            let elements = of.elements(&project).unwrap();
+            assert_eq!(elements.len(), 1);
+            let not_asked = |description: &str| {
+                let said = format!("\"{description}\" was not asked about `{name}`");
+                vec![(name.to_owned(), line, said)]
+            };
+            assert!(!by_hand.test(&elements[0]));
+            assert_eq!(
+                said(by_hand.undecided(&elements[0])),
+                not_asked("are short")
+            );
+            let judged = rule.evaluate_written(condition, &elements, &answers, &modules[0]);
+            assert!(judged.violations.is_empty());
+            assert_eq!(said(judged.causes), not_asked("be new"));
+        }
     }
 
     /// Bug 0934: which root a file is of is asked for each of its imports and each name taken of it, and what holds a module is
