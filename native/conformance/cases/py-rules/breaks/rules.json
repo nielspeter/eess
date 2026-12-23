@@ -2016,7 +2016,7 @@
       "file": "",
       "line": 0,
       "says": [
-       "examined zero units"
+       "`arePublic()`, so this rule checked nothing"
       ]
      }
     ]

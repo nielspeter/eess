@@ -321,7 +321,7 @@ pub fn words_of(host: Option<&Value>) -> Result<Words, String> {
 }
 
 /// `camelCase` as the words a rule's sentence reads: `doNotResideIn` is `do not reside in`.
-fn words(name: &str) -> String {
+pub(crate) fn words(name: &str) -> String {
     let mut out = String::new();
     for c in name.chars() {
         if c.is_ascii_uppercase() {

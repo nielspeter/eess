@@ -6,7 +6,7 @@ use crate::emitter::{
 };
 use crate::format::{FormatOptions, format_shown, format_violations};
 use crate::format_github::{format_shown_github, format_violations_github};
-use crate::format_json::{format_shown_json, format_violations_json};
+use crate::format_json::{Beside, format_shown_json, format_violations_json};
 use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Session};
 use crate::violation::{MemberWriter, Severity, Violation, severity_for};
@@ -224,6 +224,7 @@ pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
                 not_run: evidence.not_run,
                 dead_glob: evidence.dead_glob.clone(),
                 undecided: 0,
+                why_nothing: None,
             },
         );
     }
@@ -267,8 +268,11 @@ pub fn emit_shown(
                 shown,
                 reason,
                 examined,
-                &[],
-                session.comment_suppressions(),
+                Beside {
+                    suppressed: session.comment_suppressions(),
+                    notes: session.notes(),
+                    ..Beside::default()
+                },
                 writer,
             );
             session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
@@ -453,8 +457,11 @@ pub fn write_report_with(
                 violations,
                 reason,
                 None,
-                untested,
-                session.comment_suppressions(),
+                Beside {
+                    untested,
+                    suppressed: session.comment_suppressions(),
+                    notes: session.notes(),
+                },
                 writer,
             );
             session.write_made(made, |s, text| {

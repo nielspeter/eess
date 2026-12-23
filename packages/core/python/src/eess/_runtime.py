@@ -474,10 +474,16 @@ class Terminals(Chain):
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
+        self._checked(format)
+
+    def _checked(self, format: Format = UNSET) -> dict[str, Any]:
+        """`check()`, and of a rule that passes what the engine said."""
+        __tracebackhide__ = True
         said = self._terminal("check", format)
         if said["threw"] is not None:
             raise _failed(said)
         _write(said)
+        return said
 
     def warn(self, *, format: Format = UNSET) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
@@ -655,11 +661,16 @@ def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rul
     def reported(rule: Terminals) -> None:
         __tracebackhide__ = True
         try:
-            rule.check()
-            return
+            said = rule._checked()
         except (ArchRuleError, ArchConfigError) as error:
-            said = str(error)
-        pytest.fail(said, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
+            failed = str(error)
+        else:
+            # What a green rests on, which `pytest -rP` shows; what may be wrong is warned already.
+            for note in said.get("notes", []):
+                if not note["warns"]:
+                    print(note["text"])
+            return
+        pytest.fail(failed, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
 
     def judged(rule: Rule) -> None: reported(rule)  # noqa: E704 - on one line, for that line is then the author's
 

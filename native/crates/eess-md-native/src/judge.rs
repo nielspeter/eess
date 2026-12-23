@@ -2963,6 +2963,7 @@ mod written_tests {
             rule_id: "adr/valid-tiers".into(),
             file: "/adr/1.md".into(),
             comment: eess_kernel::exclusion_comments::SLASHES,
+            line: 0,
         });
         assert_eq!(
             said(&writes),

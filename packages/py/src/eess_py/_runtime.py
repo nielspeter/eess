@@ -46,7 +46,9 @@ class DeclarationContradicted(UserWarning):
 
 class Receipt(eess.Receipt):
     """What `.violations()` returns, and beside it what only a project's read says: the folders the walk left out
-    (`left_out`), and what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did."""
+    (`left_out`), what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did, and all that
+    the verdict rests on (`notes`), each `{"text", "warns"}` as `eess check --format json` writes it, `warns` where it may
+    be wrong."""
 
     def __init__(
         self,
@@ -54,10 +56,12 @@ class Receipt(eess.Receipt):
         evidence: Mapping[str, Any],
         left_out: Sequence[Mapping[str, Any]],
         declared: Mapping[str, Any] | None,
+        notes: Sequence[Mapping[str, Any]],
     ) -> None:
         super().__init__(findings, evidence)
         self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
         self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
+        self.notes: list[dict[str, Any]] = [dict(note) for note in notes]
 
 
 def _listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | None:
@@ -212,6 +216,8 @@ class Project(Dialect, InPlan):
             if roots.contradicts is not None:
                 declared["contradicts"] = roots.contradicts
             request["declared"] = declared
+        if roots.install is not None:
+            request["install"] = roots.install
         return request
 
     def _shown_from(self) -> dict[str, str]:
@@ -274,12 +280,16 @@ class Terminals(internal.Terminals):
         def violations(self) -> Receipt: ...
 
     def _receipt(self, said: Mapping[str, Any]) -> Receipt:
-        return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"))
+        return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"),
+                       [{"text": note["text"], "warns": note["warns"]} for note in said.get("notes", [])])
 
     def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         said = super()._terminal(terminal, format)
-        # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
+        # Of what a verdict rests on, what may be wrong is warned beside a green, and `violations()` hands it back
+        # instead; the rest is said by the report that shows a finding, by `rules_test()` in the test's own output,
+        # and by `eess check`.
         if terminal != "violations":
             for note in said.get("notes", []):
-                warnings.warn(note, DeclarationContradicted, skip_file_prefixes=OURS)
+                if note["warns"]:
+                    warnings.warn(note["text"], DeclarationContradicted, skip_file_prefixes=OURS)
         return said

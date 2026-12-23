@@ -242,8 +242,7 @@ fn format(case: &Value, cwd: &str) -> Result<Value, Fail> {
                 &list,
                 reason,
                 case["examined"].as_i64(),
-                &[],
-                &[],
+                eess_kernel::format_json::Beside::default(),
                 None,
             ),
         }

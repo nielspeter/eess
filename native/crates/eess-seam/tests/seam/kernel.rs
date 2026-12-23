@@ -475,17 +475,17 @@ fn the_words_of_a_host_are_its_requests_and_not_the_handles() {
     assert!(said(&before).contains("a `// eess-exclude` comment"));
     assert!(said(&before).contains(".asSeverity('warn')"));
     let between = said(&between);
-    assert!(between.contains("a `# eess-exclude` comment"), "{between}");
+    assert!(between.contains("No waiver applies to this."), "{between}");
     assert!(!between.contains("asSeverity"), "{between}");
 }
 
-/// The run's list of suppressions says what opened each waiver's comment, where it is not `//`: a host hands the
-/// list on (`record`), and a list without it would make a `#` waiver a `//` one.
+/// The run's list of suppressions says what opened each waiver's comment and the waived finding's line, where it is not
+/// `//`: a host hands the list on (`record`), and a list without them would make a `#` waiver a `//` one, of no line.
 #[test]
 fn a_suppression_is_handed_back_with_what_opened_its_comment() {
     let (schema, engine) = (schema(), Engine::new());
     let dir = scratch("kernel-comment");
-    let recorded = json!([{ "ruleId": "a", "file": "a.py", "comment": "#" }, { "ruleId": "b", "file": "b.ts" }]);
+    let recorded = json!([{ "ruleId": "a", "file": "a.py", "comment": "#", "line": 3 }, { "ruleId": "b", "file": "b.ts" }]);
     let state = ask(
         &engine,
         &schema,
@@ -498,6 +498,10 @@ fn a_suppression_is_handed_back_with_what_opened_its_comment() {
     let notice = state["commentNotice"].as_str().unwrap();
     assert!(
         notice.contains("inline # and // eess-exclude comments"),
+        "{notice}"
+    );
+    assert!(
+        notice.contains("  - a in a.py:3\n") && notice.contains("  - b in b.ts"),
         "{notice}"
     );
 }
@@ -629,6 +633,12 @@ fn what_the_kernel_cannot_read_is_declined() {
             "state",
             json!({ "record": [{ "ruleId": "a", "file": "a.lua", "comment": "--" }] }),
             r#"a suppression whose comment is none: {"ruleId":"a","file":"a.lua","comment":"--"}"#,
+        ),
+        // Written without it, the notice would send its reader to line 0.
+        (
+            "state",
+            json!({ "record": [{ "ruleId": "a", "file": "a.py", "comment": "#", "line": "3" }] }),
+            r##"a suppression whose line is none: {"ruleId":"a","file":"a.py","comment":"#","line":"3"}"##,
         ),
         // A host the kernel has no words for is told so, in whatever it asks, and never answered in TypeScript's.
         (

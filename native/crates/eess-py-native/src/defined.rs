@@ -40,16 +40,64 @@ pub(crate) struct Wanted<'r> {
 
 /// Whether a name names something.
 enum Is {
-    /// What it is, as an expired declaration says it.
-    There(String),
-    /// Why it names nothing, and the fix.
-    Nowhere(String, String),
+    /// What it is, as an expired declaration says it, and as far as which of its names that was asked, where it goes on.
+    There(String, Option<String>),
+    /// Why it names nothing, the fix, and what of it is there.
+    Nowhere(String, String, Part),
     /// What an object has, as a rule says it: found on none.
     OfAnObject(String),
     /// Why that is not known, and what to do.
     Unknown(String),
-    /// Not known, and nothing to say of it: what its module holds is in no source.
-    Unsaid,
+    /// Not known, and no cause: what this module holds is in no source.
+    Unsaid(String),
+}
+
+/// What is there of a name that names nothing.
+enum Part {
+    Nothing,
+    /// This module, or this class of one, which has no such name.
+    Holder(String),
+    /// All of it: it is a module, and the rule asks who calls it. What it is, as a declaration that it is missing is told.
+    Itself(String),
+}
+
+/// What of a `name` the rule asks for no source says: disclosed, and no finding (`judge/rests.rs`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Unchecked {
+    pub name: String,
+    pub what: String,
+}
+
+impl Unchecked {
+    fn of(name: &str, what: String) -> Unchecked {
+        Unchecked {
+            name: name.to_owned(),
+            what,
+        }
+    }
+
+    /// Whether `within`, which is there, has the rest of `name`; and why that is not known, where there is more to say.
+    fn past(name: &str, within: &str, why: &str) -> Unchecked {
+        let past = rest_past(name, within);
+        Unchecked::of(name, format!("whether `{within}` has a `{past}`{why}"))
+    }
+
+    /// `name`, which the rule declares missing, from `module` where that is there: a ban may outlive what it bans, and a name
+    /// written wrong passes as well (bug 0857).
+    fn declared(name: &str, module: Option<&str>) -> Unchecked {
+        let from = module.map_or_else(String::new, |module| format!(" from `{module}`"));
+        Unchecked::of(
+            name,
+            format!("`{name}`, which the rule declares missing{from}"),
+        )
+    }
+}
+
+/// The rest of `name` past `within`, which it starts with; a builtin's may be written past `builtins`.
+fn rest_past<'n>(name: &'n str, within: &str) -> &'n str {
+    let of_builtins = || name.strip_prefix("builtins.")?.strip_prefix(within);
+    let past = name.strip_prefix(within).or_else(of_builtins);
+    past.unwrap_or(name).trim_start_matches('.')
 }
 
 /// How much of `name` is a module that is there: the length of the longest one's name.
@@ -64,7 +112,7 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
     let target = words.called(step, &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (is_there(wanted, modules, &declared), wanted.missing) {
-        (Is::Nowhere(why, fix), false) => Some(Fault::Dead {
+        (Is::Nowhere(why, fix, _), false) => Some(Fault::Dead {
             message: format!("{target} names nothing: {why}"),
             fix,
             found: found_of(name, modules),
@@ -78,17 +126,50 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
             ),
             found: name.len(),
         }),
-        (Is::OfAnObject(what), true) => Some(Fault::Expired(format!(
-            ".{declared} has expired: `{name}` is {what}."
-        ))),
         (Is::Unknown(why), false) => Some(Fault::Open(format!(
             "whether the target {target} names anything is not known: {why}"
         ))),
-        (Is::There(what), true) => Some(Fault::Expired(format!(
-            ".{declared} has expired: `{name}` is {what}."
+        (Is::There(what, None) | Is::OfAnObject(what), true) => {
+            Some(expired(&declared, name, &what))
+        }
+        (Is::There(_, Some(as_far)), true) => {
+            let past = rest_past(name, &as_far);
+            Some(Fault::Expired(format!(
+                ".{declared} has expired: `{as_far}` is there, and whether it has a `{past}` is not checked."
+            )))
+        }
+        // A declaration that a module is missing is false where the module is there, whatever asks for its name (bug 0857). One
+        // that is not there is no better: a module never comes to be called, so the declaration would never expire (bug 0914).
+        (Is::Nowhere(_, _, Part::Itself(what)), true) => Some(expired(&declared, name, &what)),
+        (Is::Nowhere(_, _, Part::Holder(holder)) | Is::Unsaid(holder), true) => {
+            Some(Fault::NotChecked(Unchecked::declared(name, Some(&holder))))
+        }
+        (Is::Nowhere(_, _, Part::Nothing) | Is::Unknown(_), true) => {
+            Some(Fault::NotChecked(Unchecked::declared(name, None)))
+        }
+        (Is::There(_, Some(as_far)), false) => {
+            Some(Fault::NotChecked(Unchecked::past(name, &as_far, "")))
+        }
+        (Is::Unsaid(module), false) => Some(Fault::NotChecked(Unchecked::past(
+            name,
+            &module,
+            ", which its source alone does not say",
         ))),
-        _ => None,
+        (Is::There(_, None), false) => None,
     }
+}
+
+/// That the rule's `declared` has expired, for `name` is `what`.
+pub(crate) fn expired(declared: &str, name: &str, what: &str) -> Fault {
+    Fault::Expired(format!(".{declared} has expired: `{name}` is {what}."))
+}
+
+/// That a module's `name`, which the rule declares missing and nothing has, is not checked; but one the project imports is spelt
+/// as its files spell it.
+pub(crate) fn declared_module(name: &str, modules: &Modules<'_>) -> Option<Unchecked> {
+    let held = longest(name, modules).filter(|(_, found)| !is_open(found, modules));
+    let module = held.as_ref().map(|(module, _)| *module);
+    (!modules.imports_module(name)).then(|| Unchecked::declared(name, module))
 }
 
 fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
@@ -99,8 +180,13 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
     // A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
     let of_a_module = builtin.contains('.') && modules.find_named(&first) != Found::NotFound;
     if known.contains(&first) && !of_a_module {
-        return Is::There("a builtin".to_owned());
+        let as_far = (first != builtin).then(|| first.clone());
+        return Is::There("a builtin".to_owned(), as_far);
     }
+    // An import of the project's says that the name is a module, whatever holds it, or holds the package it is under.
+    let imported = wanted.called && modules.imports_module(name);
+    let of_the_project =
+        || called_itself(name, None, "a module that the project imports".to_owned());
     let mut declined = None;
     for module in prefixes(name) {
         match modules.find_named(module) {
@@ -108,17 +194,21 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
             Found::Declined { reason, by } => {
                 declined = declined.or_else(|| Some(reason.why(module, &by, modules.words)));
             }
+            _ if imported && module != name => return of_the_project(),
             found => return of_the_module(wanted, (module, &found), modules, declared),
         }
     }
     if wanted.as_written && is_bound_somewhere(&first, modules) {
-        return Is::There("a name of the project's".to_owned());
+        return Is::There("a name of the project's".to_owned(), None);
+    }
+    if imported {
+        return of_the_project();
     }
     match declined {
         Some(why) => Is::Unknown(or_declared(&why, declared)),
         None if name.contains('.') => {
             let (why, fix) = of_nobody(&first_name(name), modules, declared);
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Part::Nothing)
         }
         None => {
             let why = format!("`{name}` is no builtin, and no module is named so");
@@ -128,9 +218,22 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
             } else {
                 of_nobody(name, modules, declared).1
             };
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Part::Nothing)
         }
     }
+}
+
+/// That the name a rule asks the calls of is the module `module`'s, with `such` as it defines; `what` it is, for a declaration
+/// that it is missing. What to do is to name one of those, wherever the module is: no declaration makes a call of it.
+fn called_itself(module: &str, such: Option<String>, what: String) -> Is {
+    let such = such.map_or(format!(" (`{module}.…`)"), |name| {
+        format!(", such as `{name}`")
+    });
+    Is::Nowhere(
+        format!("`{module}` is a module, which nothing calls"),
+        format!("Name what the module defines{such}."),
+        Part::Itself(what),
+    )
 }
 
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
@@ -233,7 +336,7 @@ fn is_open(found: &Found, modules: &Modules<'_>) -> bool {
 }
 
 /// Whether what is found lies in the project, every folder of it.
-fn is_ours(found: &Found, modules: &Modules<'_>) -> bool {
+pub(crate) fn is_ours(found: &Found, modules: &Modules<'_>) -> bool {
     let ours =
         |at: &Path, folder: bool| modules.place(at, folder).owner == Some(ModuleOrigin::Project);
     match found {
@@ -346,12 +449,13 @@ fn of_the_module(
     // One under a module that cannot be imported cannot be either.
     let over = prefixes(module).find(|over| said.get(*over) == Some(&None));
     let module_or_over = over.unwrap_or(module);
-    match said.get(module_or_over).filter(|_| of_python) {
+    let itself = first.is_empty() && wanted.called;
+    match said.get(module_or_over).filter(|_| of_python && !itself) {
         Some(None) => {
             let why = format!(
                 "`{module_or_over}` is a module of the standard library that this Python cannot import, as one of another platform"
             );
-            return Is::Nowhere(why, meant_for_nothing(declared));
+            return Is::Nowhere(why, meant_for_nothing(declared), Part::Nothing);
         }
         None if of_python && !first.is_empty() => {
             return Is::Unknown(format!(
@@ -362,16 +466,10 @@ fn of_the_module(
     }
     if first.is_empty() {
         if !wanted.called {
-            return Is::There(format!("the module `{module}`"));
+            return Is::There(format!("the module `{module}`"), None);
         }
-        let name = defined_in(module, found, modules);
-        let such = name.map_or(format!(" (`{module}.…`)"), |name| {
-            format!(", such as `{name}`")
-        });
-        return Is::Nowhere(
-            format!("`{module}` is a module, which nothing calls"),
-            format!("Name what the module defines{such}."),
-        );
+        let such = defined_in(module, found, modules);
+        return called_itself(module, such, format!("the module `{module}`"));
     }
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);
@@ -386,21 +484,33 @@ fn of_the_module(
             return Is::Nowhere(
                 format!("the source of `{class}` gives it no `{attribute}`"),
                 advised("correct the name"),
+                Part::Holder(class.to_owned()),
             );
         }
         None => {}
     }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
-        Some(true) => Is::There(format!("`{module}`'s `{first}`")),
+        Some(true) => {
+            let as_far = (first != inside).then(|| format!("{module}.{first}"));
+            Is::There(format!("`{module}`'s `{first}`"), as_far)
+        }
         Some(false) if is_open(found, modules) => {
             let (why, fix) = of_nobody(&format!("{module}.{first}"), modules, declared);
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Part::Nothing)
         }
-        Some(false) => Is::Nowhere(
-            format!("`{module}` binds no `{first}`"),
-            advised(&correct((module, found), first, false, modules)),
-        ),
-        None => Is::Unsaid,
+        Some(false) => {
+            let fix = advised(&correct((module, found), first, false, modules));
+            // What the interpreter says of the standard library is of this platform's (`os.startfile`).
+            let of_another = of_python.then(|| {
+                format!(" Where another platform's Python has it, declare it with .{declared}.")
+            });
+            Is::Nowhere(
+                format!("`{module}` binds no `{first}`"),
+                fix + &of_another.unwrap_or_default(),
+                Part::Holder(module.to_owned()),
+            )
+        }
+        None => Is::Unsaid(module.to_owned()),
     }
 }
 

@@ -6,6 +6,7 @@
 //! underscores on each side, whose meaning is Python's or a library's and where a dataclass would make a field of an annotated one;
 //! the members of an enumeration, and a name that a call declares a type by (`T = TypeVar("T")`), which type checkers refuse an
 //! annotation of.
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -37,11 +38,16 @@ const DECLARES: [&str; 8] = [
     "typing.TypedDict",
 ];
 
+/// Where a variable is: its file, line and column.
+pub(crate) type At = (PathBuf, usize, usize);
+
 /// Which variables a type hint is asked for, of one project.
 pub(crate) struct Hinted<'r, 'p> {
     enumerations: Asked,
     declares: Asked,
     modules: &'r Modules<'p>,
+    /// Each variable asked for no hint, by where it is (`judge/rests.rs`).
+    none_asked: RefCell<BTreeSet<At>>,
 }
 
 impl<'r, 'p> Hinted<'r, 'p> {
@@ -62,6 +68,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
             enumerations: asked(of(&ENUMERATIONS)),
             declares: asked(declares),
             modules,
+            none_asked: RefCell::default(),
         }
     }
 
@@ -137,6 +144,11 @@ impl<'r, 'p> Hinted<'r, 'p> {
         false
     }
 
+    /// Each variable [`Hinted::lacks`] asked for no hint.
+    pub(crate) fn none_asked(self) -> BTreeSet<At> {
+        self.none_asked.into_inner()
+    }
+
     /// `haveTypeHints()`: what `variable` lacks to be hinted, as the step's options read that; `None` where it is, or where
     /// none is asked for.
     pub(crate) fn lacks(
@@ -147,8 +159,13 @@ impl<'r, 'p> Hinted<'r, 'p> {
         file: &Path,
     ) -> Option<String> {
         let name = &variable.qualname;
+        let none_asked = || {
+            let at = (file.to_owned(), variable.line, variable.col);
+            self.none_asked.borrow_mut().insert(at);
+            None
+        };
         if is_left_alone(&variable.name) {
-            return None;
+            return none_asked();
         }
         if let Some(annotation) = &variable.annotation {
             let vague = step.flag("refuseAny") && is_any(annotation, facts);
@@ -162,7 +179,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
         if declares.is_some_and(|at| self.is(&self.declares, at, facts, file))
             || class.is_some_and(|class| self.is_enumeration(class, facts, file))
         {
-            return None;
+            return none_asked();
         }
         Some(format!("`{name}` has no type hint"))
     }

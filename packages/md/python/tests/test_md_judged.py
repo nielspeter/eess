@@ -257,8 +257,9 @@ def test_a_preset_that_fails_as_a_rule_file_is_loaded_fails_the_run(decided: Cor
 ])
 def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_path: pathlib.Path, judged: str, found: list[tuple[str, str, int]]) -> None:
     """`found` is what `eess-ts check --format json` answers for the same rule files written in TypeScript (`adrEnforcement(…)` and
-    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there. A finding
-    that has no place is given the rule file's here, as both languages give it to a rule's of `RULES`; there it has none."""
+    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there, by the line
+    of the call here (plan 0686, task 42) and by the file's first there. A finding that has no place is given the rule file's here, as
+    both languages give it to a rule's of `RULES`; there it has none."""
     write(tmp_path, DECIDED | {"docs/a.md": "# A\n\n[b](b.md)\n[c](c.md)\n[d](d.md)\n", "docs/b.md": "# B\n", "rules.py": f"""
         from eess_md import corpus, docs, links
         from eess_md.rules.adr import adr_enforcement
@@ -270,7 +271,7 @@ def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_pat
     said = json.loads(ran.stdout)
     places = [(v["ruleId"] or v["rule"], str(pathlib.Path(v["file"]).relative_to(tmp_path)) if v["file"].startswith("/") else v["file"], v["line"])
               for v in said["violations"]]
-    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 1)])
+    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 5)])
     assert said["summary"]["errors"] == len(found) + 1
     terminal = eess(tmp_path, "check", "--format", "terminal", "rules.py")
     assert terminal.returncode == 1 and "a fault of the rule file" not in terminal.stderr, terminal.stderr

@@ -532,6 +532,7 @@ fn finding(
         element,
         file: String::new(),
         line: 0,
+        to_line: 0,
         related_files: None,
         message,
         identity: None,

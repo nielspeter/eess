@@ -394,7 +394,7 @@ pub fn evidenced(
     if examined == 0 {
         // `zeroExaminedFinding`
         let zero = if source_empty {
-            Some(vacuity::zero_loaded_source_violation(&facts))
+            Some(vacuity::zero_loaded_source_violation(&facts, None))
         } else if let Some(f) = &fault {
             Some(vacuity::cardinality_selector_fault_violation(
                 &facts, &f.origin, &f.cause, &f.remedy,
@@ -522,6 +522,7 @@ pub fn terminal_json(r: &Receipt) -> Value {
         not_run: false,
         dead_glob: r.dead_glob.clone(),
         undecided: i64_of(r.undecided),
+        why_nothing: None,
     };
     json!({ "violations": violations, "evidence": evidence })
 }
