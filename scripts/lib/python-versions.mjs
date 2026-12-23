@@ -45,6 +45,15 @@ export const PYTHON_MANIFESTS = [
     on: { eess: '@nielspeter/eess' },
   },
   {
+    file: 'packages/crossvalidate/python/pyproject.toml',
+    version: '@nielspeter/eess-crossvalidate',
+    on: {
+      eess: '@nielspeter/eess',
+      'eess-gherkin': '@nielspeter/eess-gherkin',
+      'eess-md': '@nielspeter/eess-md',
+    },
+  },
+  {
     file: 'packages/py/pyproject.toml',
     version: 'eess-py',
     on: { eess: '@nielspeter/eess' },
@@ -58,24 +67,31 @@ const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
  * A range of npm's as Python writes it: `1.0.4` is `==1.0.4`, and `^1.0.4` is `>=1.0.4,<2` (`^0.3.1` is
- * `>=0.3.1,<0.4`, for before 1.0 a minor version may break). Nothing for any other, which no manifest here asks.
+ * `>=0.3.1,<0.4`, for before 1.0 a minor version may break); `>=1.0.4`, a peer's, is the same in both. Nothing for any
+ * other, which no manifest here asks.
  *
  * @param {string | undefined} range
  * @returns {string | undefined}
  */
 export function pythonRange(range) {
-  const [, caret, version, major, minor] = /^(\^?)((\d+)\.(\d+)\.\d+)$/.exec(range ?? '') ?? []
+  const [, word, version, major, minor] =
+    /^(\^|>=)?((\d+)\.(\d+)\.\d+)$/.exec(range ?? '') ?? []
+  const caret = word === '^'
   if (version === undefined || (caret && major === '0' && minor === '0')) return undefined
+  if (word === '>=') return range
   if (!caret) return `==${version}`
   return `>=${version},<${major === '0' ? `0.${Number(minor) + 1}` : Number(major) + 1}`
 }
+
+/** The range a package asks for another by, as a dependency or as a peer, which its installer adds as well. */
+const rangeOf = (own, npm) => own.dependencies?.[npm] ?? own.peerDependencies?.[npm]
 
 /**
  * What a manifest of `PYTHON_MANIFESTS` is to say: its npm package's version, and the range that one asks for each package it
  * stands on by; `refused`, by name, where it asks for one by a range Python has no such words for.
  *
  * @param {{ version: string, on: Record<string, string> }} manifest
- * @param {ReadonlyMap<string, { version: string, dependencies?: Record<string, string> }>} packages
+ * @param {ReadonlyMap<string, { version: string, dependencies?: Record<string, string>, peerDependencies?: Record<string, string> }>} packages
  * @returns {{ version: string, asks: Record<string, string>, refused: string[] }}
  */
 export function wanted({ version: name, on }, packages) {
@@ -84,7 +100,7 @@ export function wanted({ version: name, on }, packages) {
   const asked = Object.entries(on).map(([py, npm]) => [
     py,
     npm,
-    pythonRange(own.dependencies?.[npm]),
+    pythonRange(rangeOf(own, npm)),
   ])
   return {
     version: own.version,
@@ -93,7 +109,7 @@ export function wanted({ version: name, on }, packages) {
       .filter(([, , range]) => !range)
       .map(
         ([, npm]) =>
-          `${name} depends on ${npm} by ${own.dependencies?.[npm] ?? 'nothing'}, neither a version nor \`^\` and one`,
+          `${name} depends on ${npm} by ${rangeOf(own, npm) ?? 'nothing'}, neither a version nor one after \`^\` or \`>=\``,
       ),
   }
 }

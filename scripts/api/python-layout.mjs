@@ -25,7 +25,19 @@ export const LEFT_OUT = new Map([
     'a question about a corpus or a finding, which no rule is written with (plan 0686, task 115)',
   ],
   ['terminal', "the runtime's, written by hand (`eess.internal.Terminals`)"],
-  ['correspondence', "eess-crossvalidate's ground, written with it (plan 0686, task 82, part c)"],
+  [
+    'eess-ts',
+    "a binding of eess-ts's project, whose builders are not written in Python (plan 0686, out of scope)",
+  ],
+  [
+    'judge',
+    'what a binding counts, or reads of one line: a question, as those of `query`, for a receipt says what was examined',
+  ],
+  [
+    'correspondence',
+    "a rule about two selections, each identified by a function of its author's, which come first (plan 0686, task 117)",
+  ],
+  ['files', 'a selection for `correspondence()`'],
   [
     'RuleBuilder.select',
     "the elements a rule selects, read by code of the author's (plan 0686, task 115)",
@@ -98,6 +110,16 @@ export function layOut(api, kernel) {
   return { api: layout.api(), leftOut: layout.leftOut }
 }
 
+/**
+ * What a function is to an author. One that judges as it is called and hands the findings back is a preset, whichever dialect
+ * has it; one of a project no Python author has is left out by that dialect's name.
+ */
+const standsAs = ({ role, params, returns }) => {
+  if (role !== 'judge') return role
+  if (params.some((p) => p.type.value?.dialect === 'eess-ts')) return 'eess-ts'
+  return returns.value?.name === 'CollectResult' ? 'preset' : role
+}
+
 class Layout {
   #own
   #kernel
@@ -116,7 +138,9 @@ class Layout {
 
   api() {
     const { dialect, package: from, functions } = this.#own
-    const offered = functions.filter((f) => !this.#left(f.name, f.role))
+    const offered = functions
+      .map((f) => ({ ...f, role: standsAs(f) }))
+      .filter((f) => !this.#left(f.name, f.role))
     // The functions first: a dict two of them share is named after the first.
     const laid = offered.map((f) => this.#function(f))
     const classes = this.#isKernel ? [this.#rule()] : offered.flatMap((f) => this.#stages(f))

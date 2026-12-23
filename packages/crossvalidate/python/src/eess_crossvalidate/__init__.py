@@ -1,0 +1,73 @@
+"""eess-crossvalidate: two dialects held to each other, written in Python and judged by eess's native engine (ADR-027). Each
+function judges where it is called, and raises what it found:
+
+    from eess_crossvalidate import scenario_citations_resolve
+    from eess_gherkin import features
+    from eess_md import corpus
+
+    stories = corpus(roots=["docs/**"])
+    scenario_citations_resolve(stories, features(roots=["specs/**/*.feature"]))
+
+Its functions are generated from eess-crossvalidate's description (`native/api/eess-crossvalidate.json`), which is TypeScript's. Those that
+bind a TypeScript project are not here, for no rule about one is written in Python. An option you do not want is left out: `None`
+is refused where it is written. What eess raises is typed, and re-exported here."""
+
+from eess.internal import fits
+
+fits("eess-crossvalidate")  # before anything of `eess` this version needs is asked for
+
+from eess import ArchConfigError as ArchConfigError
+from eess import ArchRuleError as ArchRuleError
+from eess import ArchWarning as ArchWarning
+from eess import Condition as Condition
+from eess import ConditionContext as ConditionContext
+from eess import EngineFault as EngineFault
+from eess import Finding as Finding
+from eess import Pattern as Pattern
+from eess import Predicate as Predicate
+from eess import Receipt as Receipt
+from eess import Refused as Refused
+from eess import Rule as Rule
+from eess import SilentExclusion as SilentExclusion
+from eess import and_ as and_
+from eess import define_condition as define_condition
+from eess import define_predicate as define_predicate
+from eess import not_ as not_
+from eess import or_ as or_
+from eess import pattern as pattern
+from eess import rules_of as rules_of
+from eess import rules_test as rules_test
+from eess import silent as silent
+
+from eess_crossvalidate._builder import *  # noqa: F403
+from eess_crossvalidate._builder import __all__ as _built
+from eess_crossvalidate._runtime import Corpus as Corpus
+from eess_crossvalidate._runtime import FeatureSet as FeatureSet
+
+__all__ = [
+    *_built,
+    "ArchConfigError",
+    "ArchRuleError",
+    "ArchWarning",
+    "Condition",
+    "ConditionContext",
+    "Corpus",
+    "EngineFault",
+    "FeatureSet",
+    "Finding",
+    "Pattern",
+    "Predicate",
+    "Receipt",
+    "Refused",
+    "Rule",
+    "SilentExclusion",
+    "and_",
+    "define_condition",
+    "define_predicate",
+    "not_",
+    "or_",
+    "pattern",
+    "rules_of",
+    "rules_test",
+    "silent",
+]

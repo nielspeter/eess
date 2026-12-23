@@ -366,11 +366,12 @@ export class Laid {
 
   // ─── A file ───────────────────────────────────────────────────────────────────────────────────────────────
 
-  /** The builder of one entry point of the package (`.`, `./rules/adr`): a whole Python file. */
+  /** The builder of one entry point of the package (`.`, `./rules/adr`), or of all it has (`*`): a whole Python file. */
   file(from, entryPoint = '.') {
-    const root = entryPoint === '.'
+    const all = entryPoint === '*'
+    const root = all || entryPoint === '.'
     this.#tables = new Map()
-    const functions = this.#api.functions.filter((f) => f.entryPoint === entryPoint)
+    const functions = this.#api.functions.filter((f) => all || f.entryPoint === entryPoint)
     const classes = root ? this.#api.classes : []
     const written = functions.filter((f) => !(this.#isKernel && BY_HAND.includes(f.name)))
     const callables = [...functions, ...classes.flatMap((c) => c.methods)]
@@ -428,11 +429,11 @@ ${body}`
     return `${this.#api.dialect}'s presets in Python: each judges when it is called.`
   }
 
-  /** Each element a rule's functions are given, by its name. */
-  elements() {
+  /** Each element a rule's functions are given, by its name: this dialect's own, or those of `another`. */
+  elements(another) {
     const found = new Set()
     JSON.stringify(this.#api, (k, v) => {
-      if (k === 'element' && v?.name) found.add(v.name)
+      if (k === 'element' && v?.name && v.dialect === another) found.add(v.name)
       return v
     })
     return [...found].sort()
@@ -472,6 +473,9 @@ ${body}`
             from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, own(this.#values())),
             from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, [['HOOK', '_HOOK']]),
           ],
+      this.#others().map((dialect) =>
+        from(dialect.replaceAll('-', '_'), own(this.elements(dialect).map(named))),
+      ),
     ]
     return lines
       .map((group) => group.filter(Boolean).join('\n'))
@@ -479,7 +483,17 @@ ${body}`
       .join('\n\n')
   }
 
-  /** The dialect's own values, which its runtime declares. */
+  /** The dialects whose elements this one hands to a function of the author's. */
+  #others() {
+    const found = new Set()
+    JSON.stringify(this.#api, (k, v) => {
+      if (k === 'element' && v?.dialect) found.add(v.dialect)
+      return v
+    })
+    return [...found].sort()
+  }
+
+  /** The dialect's own values, and those of others it takes, which its runtime declares. */
   #values() {
     const found = new Set()
     JSON.stringify(this.#api, (k, v) => {

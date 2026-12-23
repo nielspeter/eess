@@ -38,7 +38,12 @@ class Corpus(Value):
     def __init__(self, made: Made) -> None:
         __tracebackhide__ = True
         super().__init__(made)
-        self._ticket, self._key = _loaded(made.chain()[0])
+        [call] = made.chain()
+        if call["name"] == "corpus":
+            # Read from this folder wherever the process stands later; an empty text is the engine's to refuse.
+            folder = call["args"][0].get("cwd")
+            self._folder = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
+        self._ticket, self._key = _loaded(call, self._folder)
         # Not at the end of the process, which holds nothing after it.
         weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
 
@@ -155,21 +160,20 @@ def _written(plan: Mapping[str, Any]) -> str:
     return SPELLING.get(name, name)
 
 
-def _loaded(call: Mapping[str, Any]) -> tuple[int, str]:
-    """The corpus a call of `corpus()` or `corpus_from_text()` says, read and held by the engine: its ticket, and the key of what
-    was read. What it refuses of one is raised in its words."""
+def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str]:
+    """The corpus a call of `corpus()`, read from `folder`, or of `corpus_from_text()` says, held by the engine: its ticket, and the
+    key of what was read. What it refuses of one is raised in its words."""
     __tracebackhide__ = True
     name, args = SPELLING.get(call["name"], call["name"]), call["args"]
     text = call["name"] == "corpusFromText"
     options: dict[str, Any] = dict(args[1] if text and len(args) > 1 else {} if text else args[0])
-    root, folder = options.pop("root", None), options.pop("cwd", None)
+    root = options.pop("root", None)
+    options.pop("cwd", None)
     if text:
         load = _request("load", root=root, texts=args[0], options=options, host=WRITTEN)
     else:
-        # Read from this folder wherever the process stands later; an empty text is the engine's to refuse. `walk`: the folders the
-        # engine does not enter are its own to list, for a copy here would be another verdict where the two part.
-        here = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
-        load = _request("load", root=here, walk=True, options=options, host=WRITTEN)
+        # `walk`: the folders the engine does not enter are its own to list, for a copy here would be another verdict where the two part.
+        load = _request("load", root=folder, walk=True, options=options, host=WRITTEN)
     said = asked(HOOK.engine.judge, load, name)
     if said.get("ok") is not True:
         why = said.get("refused", said.get("reason", f"{said.get('unreadable')} could not be read"))

@@ -26,7 +26,7 @@ const packages = new Map(
 )
 
 test("every Python manifest says its npm package's version, and asks for what it stands on as that does", () => {
-  assert.equal(PYTHON_MANIFESTS.length, 7)
+  assert.equal(PYTHON_MANIFESTS.length, 8)
   for (const m of PYTHON_MANIFESTS) {
     const { version, asks, refused } = wanted(m, packages)
     const r = writeVersions(readFileSync(join(root, m.file), 'utf8'), version, asks)
@@ -50,6 +50,9 @@ test('the kernel alone pins the binding, and a dialect takes a range of the kern
     ['@nielspeter/eess-md', 'eess', '>='],
     ['@nielspeter/eess-gherkin', 'eess', '>='],
     ['@nielspeter/eess-mermaid', 'eess', '>='],
+    ['@nielspeter/eess-crossvalidate', 'eess', '>='],
+    ['@nielspeter/eess-crossvalidate', 'eess-gherkin', '>='],
+    ['@nielspeter/eess-crossvalidate', 'eess-md', '>='],
     ['eess-py', 'eess', '>='],
   ])
 })
@@ -59,11 +62,12 @@ test("npm's ranges in Python's words", () => {
   assert.equal(pythonRange('^1.0.4'), '>=1.0.4,<2')
   assert.equal(pythonRange('^12.3.0'), '>=12.3.0,<13')
   assert.equal(pythonRange('^0.3.1'), '>=0.3.1,<0.4')
-  for (const other of ['^0.0.3', '>=1.0.5', '~1.0.4', '^1', '*', '^1.0.4-rc.1', undefined])
+  assert.equal(pythonRange('>=1.0.4'), '>=1.0.4')
+  for (const other of ['^0.0.3', '>=1.0.5 <2', '>1.0.5', '~1.0.4', '^1', '*', '^1.0.4-rc.1', undefined])
     assert.equal(pythonRange(other), undefined, other)
   const eess = (range) => new Map([['x', { version: '1.0.0', dependencies: { k: range } }]])
   assert.deepEqual(wanted({ version: 'x', on: { eess: 'k' } }, eess('~1.0.4')).refused, [
-    'x depends on k by ~1.0.4, neither a version nor `^` and one',
+    'x depends on k by ~1.0.4, neither a version nor one after `^` or `>=`',
   ])
   assert.deepEqual(wanted({ version: 'x', on: { eess: 'k' } }, new Map()).refused, [
     'no package x under packages/',

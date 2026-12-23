@@ -30,24 +30,12 @@ class FeatureSet(Value):
         folder = options.get("cwd")
         # Read from this folder wherever the process stands when a rule is judged. An empty text is the engine's to refuse, and is
         # handed on as it is: it takes one for the folder the process runs in (bug 0922).
-        self._root = os.path.join(os.getcwd(), folder or "")
-        said = asked(HOOK.engine.judge, _request("features", root=folder and self._root, roots=options["roots"]), "features")
+        self._folder = os.path.join(os.getcwd(), folder or "")
+        said = asked(HOOK.engine.judge, _request("features", root=folder and self._folder, roots=options["roots"]), "features")
         if "error" in said:
             raise ArchConfigError(f"the feature files could not be read: {said['error']}", reason="features-not-read", subject="features")
         if not isinstance(said.get("features"), list):
             raise EngineFault("features", str(said))
-
-    def in_plan(self, writing: Writing) -> dict[str, Any]:
-        """A plan the engine judges says the folder that was read; one that is read says the call as its author wrote it."""
-        plan = super().in_plan(writing)
-        if isinstance(writing, _Judging):
-            [call] = plan["chain"]
-            return {"chain": [{**call, "args": [{**call["args"][0], "cwd": self._root}]}]}
-        return plan
-
-
-class _Judging(Writing):
-    """A plan for the engine."""
 
 
 class Gherkin(Dialect):
@@ -70,7 +58,7 @@ class Gherkin(Dialect):
         return self._engine
 
     def writing(self) -> Writing:
-        return _Judging()
+        return Writing(placed=True)
 
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""

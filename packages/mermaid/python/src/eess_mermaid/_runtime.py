@@ -28,8 +28,8 @@ class Diagram(Value):
         [call] = made.chain()
         given = str(call["args"][0])
         # A path is read from this folder wherever the process stands when a rule is judged.
-        self._folder = os.getcwd()
-        said = asked(HOOK.engine.judge, _request("diagram", self._folder, input=given), "diagram")
+        self._from = os.getcwd()
+        said = asked(HOOK.engine.judge, _request("diagram", self._from, input=given), "diagram")
         if said.get("ok") is True:
             return
         errors = said.get("errors")
@@ -38,15 +38,15 @@ class Diagram(Value):
         why = "; ".join(map(str, errors))
         if "\n" in given.strip():
             why = f"the diagram does not parse: {why}"
-        elif os.path.exists(os.path.join(self._folder, given)) and given:
+        elif os.path.exists(os.path.join(self._from, given)) and given:
             why = f"the diagram in {given!r} cannot be read: {why}"
         else:  # What names no file is read as the text of a diagram: a path misspelt is told so, before what the parser made of it.
-            why = f"{given!r} is no file from {self._folder}, and no text of a class diagram: {why}"
+            why = f"{given!r} is no file from {self._from}, and no text of a class diagram: {why}"
         raise ArchConfigError(why, reason="diagram-not-read", subject="diagram")
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         if isinstance(writing, _Judging):
-            writing.folder = self._folder
+            writing.folder = self._from
         return super().in_plan(writing)
 
 
