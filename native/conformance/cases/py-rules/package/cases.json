@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "dd8db9c8091606220e75663aafb25e6cb8bb58a0f2582678c12b292567ce8cbd",
-  "fixture": "0e21ab20c85047137dc552f1e81d3429c23eaa09d407e6c66967e927f42267c6"
+  "rules.json": "4f6834cf6d47134425786a21ba040e5b3ad89d8ea77a99f7bf3b9bd5b3eedc66",
+  "fixture": "bdb0eeed4b05db056d3d7bd05726c6f1459123ed9d0713ab01c9ce9594e55cff"
  },
  "rules": [
   "a relative import below code that works on its own module's names, hands a frame on or copies names in one function",
@@ -647,7 +647,7 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 37,
+     "examined": 38,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -850,6 +850,18 @@
        "file": "quiet/src/app/own_frame_handed.py",
        "element": "app.own_frame_handed",
        "line": 3,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_frame_in_a_class.py",
+       "element": "app.own_frame_in_a_class",
+       "line": 11,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
        "because": null,
        "docs": null,
@@ -2021,7 +2033,7 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 37,
+     "examined": 38,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2224,6 +2236,18 @@
        "file": "quiet/src/app/own_frame_handed.py",
        "element": "app.own_frame_handed",
        "line": 3,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_frame_in_a_class.py",
+       "element": "app.own_frame_in_a_class",
+       "line": 11,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
        "because": null,
        "docs": null,
@@ -3405,7 +3429,7 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 37,
+     "examined": 38,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3608,6 +3632,18 @@
        "file": "quiet/src/app/own_frame_handed.py",
        "element": "app.own_frame_handed",
        "line": 3,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_frame_in_a_class.py",
+       "element": "app.own_frame_in_a_class",
+       "line": 11,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
        "because": null,
        "docs": null,
@@ -4797,7 +4833,7 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 37,
+     "examined": 38,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -5000,6 +5036,18 @@
        "file": "quiet/src/app/own_frame_handed.py",
        "element": "app.own_frame_handed",
        "line": 3,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_frame_in_a_class.py",
+       "element": "app.own_frame_in_a_class",
+       "line": 11,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
        "because": null,
        "docs": null,
