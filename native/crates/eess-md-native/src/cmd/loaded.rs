@@ -1616,6 +1616,8 @@ mod tests {
                 "{none}"
             );
         }
+        let refused = ask(json!({ "fileIndex": ["docs/a.md", 1] }));
+        assert_eq!(refused["reason"], "a list holds a value that is not text");
         std::fs::remove_dir_all(root).unwrap();
     }
 
