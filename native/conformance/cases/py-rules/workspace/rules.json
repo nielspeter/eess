@@ -6876,10 +6876,100 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "the same as where no other finder is: `apart` is no package, so Python asks no finder for a module of it, and the import raises; it was read as one a finder may serve (bug 0854)",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "a finder may serve what is not found",
+    "because": [
+     {
+      "file": "words/src/app/lacks_beside.py",
+      "line": 1,
+      "says": [
+       "`from apart import X`",
+       "`apart` is `beside/apart.py`, which binds no `X` that can be read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that an installed one puts in `sys.modules` as its own, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/takes_registered.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src",
+    "words/../beside"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`registers` is no package, and Python takes `json`, which `registers` puts there itself: that a module is no package does not say that nothing is imported of it (bug 0854)",
+    "because": [
+     {
+      "file": "words/src/app/takes_registered.py",
+      "line": 3,
+      "says": [
+       "`import registers.sub as sub`",
+       "no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may"
+      ]
+     }
+    ]
    }
   },
   {

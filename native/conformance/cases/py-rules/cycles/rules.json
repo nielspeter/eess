@@ -13912,14 +13912,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "Python asks no finder for a module of one that is no package, so the import raises there and binds nothing, whatever finder the environment has; of one that gives itself a `__path__` it does ask",
+    "note": "Python asks no finder for a module of one that is no package, and the import raises; eess-py does not say so, for such a module may put one there itself, by code it does not read: whether the name is bound is not known, and never a pass (bug 0854)",
     "because": [
      {
       "file": "known/src/absent/plain.py",
       "line": 3,
       "says": [
        "`import absent.plain.util as util`",
-       "`absent.plain.util` is neither a module of the project nor installed in this environment"
+       "`_EditableFinder`"
       ]
      },
      {
@@ -13935,7 +13935,7 @@
       "line": 1,
       "says": [
        "`from absent.plain import util`",
-       "which binds no `util` that can be read"
+       "whether `absent.plain` binds `util` is not read"
       ]
      }
     ]

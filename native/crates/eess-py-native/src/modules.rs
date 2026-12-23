@@ -1073,7 +1073,9 @@ impl<'p> Modules<'p> {
             // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
             // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
             // `__getattr__` may give, and what a module whose source is not read binds, are what another file bears.
-            Binds::Unknown if !served && self.facts_at(path).is_some() => {
+            // So is its own import of a module of its own (`import m.x as x`), which no folder holds for one that is no package: it
+            // raises, or it binds what another finder, or the module itself, puts there (bug 0854).
+            Binds::Unknown | Binds::Itself if !served && self.facts_at(path).is_some() => {
                 let why = not_read(module, name);
                 vec![Other::either(self.perhaps(
                     written,
@@ -1081,14 +1083,14 @@ impl<'p> Modules<'p> {
                     why,
                 ))]
             }
-            Binds::Served { .. } | Binds::Unknown => {
+            Binds::Served { .. } | Binds::Unknown | Binds::Itself => {
                 let why = not_read(module, name);
                 let perhaps = self.perhaps(written, (module, path, name), why);
                 let rivalled =
                     matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
                 Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
             }
-            Binds::Yes | Binds::Itself => Vec::new(),
+            Binds::Yes => Vec::new(),
         }
     }
 
