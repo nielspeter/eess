@@ -25,7 +25,8 @@
 //!
 //! A fault is not a decline (ADR-025 clause 5): it is a finding against the engine. A
 //! handle that faulted answers every later request with `{"fault": "earlier-panic", …}` until it is
-//! dropped, since what it holds may be half-written. A caught panic prints nothing (finding 4159).
+//! dropped, since what it holds may be half-written; [`Handles`] drops it by itself. A caught panic
+//! prints nothing (finding 4159).
 //!
 //! The Node and Python host crates are each a few lines over this crate: neither reads a string, so
 //! the two cannot drift. Each dialect's request handling is its engine library's own function, the
@@ -523,6 +524,11 @@ impl Engine {
             kept: Mutex::default(),
             own: self.own,
         }
+    }
+
+    /// Whether it panicked on a request, so that it answers each later one with that panic.
+    pub(crate) fn faulted(&self) -> bool {
+        self.lock().faulted.is_some()
     }
 
     /// How many threads this handle judges on: its own pool's, or the library's, built or not.
