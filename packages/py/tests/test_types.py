@@ -17,6 +17,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
+from eess import _builder as kernel
 from eess import internal
 from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, calls, files, modules, project, rules_of, rules_test, stdlib
 from eess_py._runtime import Terminals
@@ -53,7 +54,7 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     # `Any` would let every mistake after it through, and the wrong chains above are not one of each step and subject.
-    offered = [f for f in vars(_builder).values() if getattr(f, "__module__", "") == _builder.__name__]
+    offered = [f for module in (_builder, kernel) for f in vars(module).values() if getattr(f, "__module__", "") == module.__name__]
     owners = [c for c in [*offered, Terminals, internal.Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
