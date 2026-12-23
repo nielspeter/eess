@@ -327,6 +327,30 @@ mod tests {
         assert_eq!(answers[5], files[1]);
     }
 
+    /// Bug 0934: the root a file is of is the longest root over it, whatever entry of the interpreter's path lies between the
+    /// two, as an editable install's does; its module is named from there.
+    #[test]
+    fn the_root_a_file_is_of_is_the_longest_root_and_no_entry_of_the_path() {
+        let roots = ["/p", "/p/libs"].map(|at| Root {
+            path: at.into(),
+            reason: "given".to_owned(),
+        });
+        let environment = Environment {
+            sys_path: vec!["/p/libs/inner".into()],
+            ..Environment::default()
+        };
+        let resolver = Resolver::new(
+            std::sync::Arc::new(crate::disk::Reading::new()),
+            environment,
+            roots.to_vec(),
+            crate::PyVersion::Py312,
+        );
+        let own = |file: &str| resolver.own(file.as_ref());
+        assert_eq!(own("/p/libs/inner/a.py"), Some(("inner.a".to_owned(), 1)));
+        assert_eq!(own("/p/a.py"), Some(("a".to_owned(), 0)));
+        assert_eq!(own("/q/a.py"), None);
+    }
+
     #[test]
     fn the_orders_tried_give_every_answer_that_all_orders_give() {
         let files = ["own.py", "one.py", "two/__init__.py", "space/three.py"];
