@@ -56,7 +56,7 @@ def here(path: str) -> str:
     return os.path.join(os.getcwd(), path)
 
 
-def writes(rule: eess_py.Terminals, terminal: str) -> str:
+def writes(rule: eess_py.Rule, terminal: str) -> str:
     """What the kernel's terminal wrote for `rule`, whole, as the engine answered it."""
     said = rule._terminal(terminal, None)
     return "".join(text for _, text in said["writes"])
@@ -85,7 +85,7 @@ def test_a_failing_check_reads_as_a_failed_pytest_test_with_the_report(app: path
     ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py"],
                          cwd=app, capture_output=True, text=True)
     assert ran.returncode == 1, ran.stdout + ran.stderr
-    assert "FAILED test_arch.py::test_no_stdlib - eess_py._refusals.ArchRuleError" in ran.stdout, ran.stdout
+    assert "FAILED test_arch.py::test_no_stdlib - eess.ArchRuleError" in ran.stdout, ran.stdout
     assert "app/a.py:1" in ran.stdout and "`import os` imports `os`, which the rule forbids" in ran.stdout, ran.stdout
 
 
@@ -239,7 +239,7 @@ def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_lin
         from eess_py import files, modules, project
         RULES = [modules(project(".", runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))]
     '''), encoding="utf-8")
-    said = {f: subprocess.run([sys.executable, "-m", "eess_py", "check", "--format", f, "rules.py"], cwd=folder,
+    said = {f: subprocess.run([sys.executable, "-m", "eess", "check", "--format", f, "rules.py"], cwd=folder,
                               capture_output=True, text=True) for f in ("terminal", "json", "github")}
     note = "judged as the caller declared its tests run (runs=\"members\")"
     assert all(ran.returncode == 0 for ran in said.values()), said

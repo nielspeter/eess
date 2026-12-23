@@ -1,7 +1,7 @@
 # eess-py, the Python dialect's Python package (plan 0686, "The layout in eess"): pure Python, the
-# standard library and `eess-binding` only. Its version is `package.json`'s and its pin on
-# `eess-binding` is `packages/binding/package.json`'s version, both written here by
-# `npm run version-packages` and held equal to them by `check:release`.
+# standard library, `eess` (`packages/core/python`) and the `eess-binding` that brings. Its version is
+# `package.json`'s, and it takes the versions of `eess` that the range there takes, both written here by
+# `npm run version-packages` and held equal to it by `check:release`. `eess` alone pins the binding, as in npm.
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
@@ -14,7 +14,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["eess-binding==1.0.4"]
+dependencies = ["eess>=1.0.4,<2"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Programming Language :: Python :: 3 :: Only",
@@ -28,11 +28,6 @@ classifiers = [
 [project.optional-dependencies]
 # What eess-py's own tests run with (py-tests, plan 0686's CI): never a dependency of the package.
 test = ["pytest>=9", "pytest-xdist>=3", "mypy==2.5.0", "jsonschema>=4", "types-jsonschema"]
-
-# The `eess` command (plan 0686, task 57) ships with eess-py until eess's own Python distribution does
-# (task 89), whose command it then is.
-[project.scripts]
-eess = "eess_py._cli:main"
 
 [project.urls]
 Homepage = "https://github.com/nielspeter/eess"

@@ -1,7 +1,8 @@
 """A rule judged in a worker process, from its parent's side (plan 0686, task 82; bug 0887): what the rule raised comes
 out of the worker as it was raised there. Python makes an exception again from what was pickled; where it cannot,
 `multiprocessing.Pool` waits for ever and `ProcessPoolExecutor` says that the pool broke. Each parent is a process of its own,
-with a bound of time, so one that waits fails here."""
+with a bound of time, so one that waits fails here. The runtime and its exceptions are `eess`'s; the file stands with eess-py,
+for a worker judges a rule, and `eess` alone has none. CI runs it beside `eess`'s own tests, on each platform they run on."""
 
 from __future__ import annotations
 
@@ -17,10 +18,8 @@ import sys
 import textwrap
 from typing import Any
 
-import eess_binding
 import pytest
 
-import eess_py
 from eess_py import ArchRuleError
 
 BOUND = 120
@@ -158,20 +157,26 @@ def test_a_suite_that_xdist_runs_is_judged_in_its_workers(tmp_path: pathlib.Path
 
 
 def raised() -> list[type[BaseException]]:
-    """Every exception class of eess's own, wherever its packages define one."""
+    """Every exception class of eess's own, wherever a package of the family that is installed defines one: `eess`, the engine's
+    library and each dialect, whichever they are."""
     found: set[type[BaseException]] = set()
-    for package in (eess_py, eess_binding):
-        names = [package.__name__, *(each.name for each in pkgutil.iter_modules(package.__path__, f"{package.__name__}."))]
+    for package in (importlib.import_module(each.name) for each in pkgutil.iter_modules() if each.ispkg and of_eess(each.name)):
+        names = [package.__name__, *(each.name for each in pkgutil.walk_packages(package.__path__, f"{package.__name__}."))]
         for module in (importlib.import_module(name) for name in names if not name.endswith("__main__")):
             found |= {kind for _, kind in inspect.getmembers(module, inspect.isclass)
-                      if issubclass(kind, BaseException) and kind.__module__.startswith(package.__name__)}
-    return sorted(found, key=lambda kind: kind.__name__)
+                      if issubclass(kind, BaseException) and of_eess(kind.__module__)}
+    return sorted(found, key=lambda kind: (kind.__module__, kind.__name__))
+
+
+def of_eess(module: str) -> bool:
+    root = module.partition(".")[0]
+    return root == "eess" or root.startswith("eess_")
 
 
 @pytest.mark.parametrize("kind", raised(), ids=lambda kind: kind.__name__)
 def test_each_exception_of_eess_is_the_same_after_pickling(kind: type[BaseException]) -> None:
     # A class with no `__init__` of its own takes what its message is made of.
-    own = any("__init__" in vars(each) and each.__module__.startswith("eess") for each in kind.__mro__)
+    own = any("__init__" in vars(each) and of_eess(each.__module__) for each in kind.__mro__)
     takes = [name for name, each in inspect.signature(kind).parameters.items() if each.default is each.empty] if own else ["words"]
     made = kind(*(f"its {name}" for name in takes))
     made.add_note("a note")
@@ -181,6 +186,8 @@ def test_each_exception_of_eess_is_the_same_after_pickling(kind: type[BaseExcept
 
 
 def test_the_exceptions_asked_are_all_of_them() -> None:
-    assert {"ArchConfigError", "ArchRuleError", "Declined", "EngineFault", "Refused", "RootsNotRead"} <= {
-        kind.__name__ for kind in raised()}
+    assert {(kind.__module__.partition(".")[0], kind.__name__) for kind in raised()} >= {
+        ("eess", "ArchConfigError"), ("eess", "ArchRuleError"), ("eess", "ArchWarning"), ("eess", "EngineFault"), ("eess", "Refused"),
+        ("eess_binding", "Declined"),
+        ("eess_py", "DeclarationContradicted"), ("eess_py", "EnvironmentNotRead"), ("eess_py", "RootsNotRead")}
     assert issubclass(ArchRuleError, AssertionError)
