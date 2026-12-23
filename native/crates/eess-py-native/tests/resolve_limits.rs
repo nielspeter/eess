@@ -35,16 +35,23 @@ fn resolver(tree: &Path, sys_path: Vec<PathBuf>) -> Resolver {
 }
 
 fn resolver_in(tree: &Path, environment: Environment) -> Resolver {
+    resolver_of(&[tree.join("root")], environment)
+}
+
+fn resolver_of(roots: &[PathBuf], environment: Environment) -> Resolver {
     Resolver::new(
         std::sync::Arc::new(eess_py_native::disk::Reading::new()),
         Environment {
             stdlib_module_names: ["os".to_owned()].into(),
             ..environment
         },
-        vec![Root {
-            path: tree.join("root"),
-            reason: "given".to_owned(),
-        }],
+        roots
+            .iter()
+            .map(|path| Root {
+                path: path.clone(),
+                reason: "given".to_owned(),
+            })
+            .collect(),
         PyVersion::Py312,
     )
 }
@@ -97,6 +104,49 @@ fn a_search_entry_that_is_a_file_is_declined_by_name() {
     assert_eq!(resolver.find("elsewhere"), declined);
     // Found in the root first, the archive is never reached.
     assert!(matches!(resolver.find("pkg.mod"), Found::File { .. }));
+}
+
+/// Bug 0934: a request may spell a root's folder with `..` or end it in `/`. It is the folder all the same: a file is a module of
+/// it, and its imports are found there, whichever other root is given and in whatever order.
+#[test]
+fn a_root_is_its_folder_however_it_is_spelled() {
+    let tree = tree("spelled-roots");
+    let file = tree.join("root/pkg/mod.py");
+    let given: [&[&str]; 5] = [
+        &["x/../root"],
+        &["", "x/../root"],
+        &["x/../root", "root"],
+        &["root", "x/../root"],
+        &["./root/"],
+    ];
+    for roots in given {
+        let paths: Vec<PathBuf> = roots.iter().map(|root| tree.join(root)).collect();
+        let resolver = resolver_of(&paths, Environment::default());
+        let own = resolver.module_of(&file);
+        assert_eq!(own, Some(("pkg.mod".to_owned(), false)), "{roots:?}");
+        let import = resolver.resolve_import(&file, 1, Some("mod"), None);
+        assert_eq!(import.module.as_deref(), Some("pkg.mod"), "{roots:?}");
+        let Found::File { path, .. } = import.found else {
+            panic!("{roots:?}: {:?}", import.found);
+        };
+        assert_eq!(path, file, "{roots:?}");
+    }
+}
+
+/// The same of a root that is an archive: declined whether or not its path ends in `/`, and before the folder it lies in is read.
+#[test]
+fn a_root_that_is_an_archive_is_declined_however_it_is_spelled() {
+    let tree = tree("spelled-archive");
+    let archive = tree.join("arch.zip");
+    fs::write(&archive, "").unwrap();
+    let declined = Found::Declined {
+        reason: Decline::ZipPathEntry,
+        by: archive.display().to_string(),
+    };
+    for spelled in ["arch.zip", "arch.zip/"] {
+        let resolver = resolver_of(&[tree.join(spelled), tree.clone()], Environment::default());
+        assert_eq!(resolver.find("one"), declined, "{spelled}");
+    }
 }
 
 #[cfg(unix)]

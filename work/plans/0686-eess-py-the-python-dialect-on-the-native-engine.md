@@ -2114,6 +2114,11 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         took 44, the same findings, counted by a test in `judge.rs`. **Left**, each measured and designed:
         [bug 0896](../bugs/0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md) (23% of a first rule there) and
         [bug 0897](../bugs/0897-each-later-eess-py-rule-works-out-again-what-every-import-names.md) (78% of a later one).
+        **A project of many test folders** (2026-12-23, [bug 0934](../bugs/fixed/0934-an-eess-py-import-rules-cost-grows-with-the-imports-times-the-test-folders.md)):
+        each test folder without an `__init__.py` is a root, and which root a file is of, and where a top-level name is, went through every root for every
+        import: 325 s of CPU for one rule over dify, which has 373. Both are looked up by folder and by name now: 59 s, the same answer, and twice the project takes
+        twice the time. **Left**, both measured: [bug 0942](../bugs/0942-eess-py-works-out-again-what-an-import-reaches-for-each-order-of-the-roots.md) (what an import
+        reaches is worked out again for each order of the roots) and [bug 0943](../bugs/0943-the-facts-eess-py-holds-take-some-thirty-times-the-source.md) (the memory of the facts).
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
