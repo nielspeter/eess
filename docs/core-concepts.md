@@ -46,6 +46,8 @@ const p = project('tsconfig.json')
 
 The project is read by eess's native engine and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing. eess makes a [ts-morph](https://ts-morph.com/) `Project` only when it needs one, as when your code reads `_project`.
 
+If the tsconfig takes in a source file that cannot be read (no permission, a name that is not UTF-8, a name in `files` that is not there), no rule can judge the project: each one fails and names the file, the reason and what to do. `tsc` fails on such a project too.
+
 ### Monorepo: `workspace()`
 
 For monorepos with multiple tsconfigs, use `workspace()` to unify the import graph across packages:

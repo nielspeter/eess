@@ -175,6 +175,15 @@ pub fn baseline_not_applied(file: &str, baseline: Option<&str>, changed: bool) -
     }
 }
 
+/// A refusal that says its own remedy, on a line of its own that starts `Fix: ` (a project with a
+/// source file that cannot be read, bug 0910): the message without that line, and the remedy. The rule
+/// file is not at fault then, and an edit to it would not clear the finding.
+fn own_remedy(message: &str) -> Option<(String, &str)> {
+    let (before, rest) = message.split_once("\nFix: ")?;
+    let (remedy, after) = rest.split_once('\n').unwrap_or((rest, ""));
+    Some((format!("{before}\n{after}").trim_end().to_string(), remedy))
+}
+
 /// `ruleFileMisconfigured(file, error, ruleFiles)`: a builder the rule file misconfigured, named.
 fn rule_file_misconfigured(
     file: &str,
@@ -187,18 +196,27 @@ fn rule_file_misconfigured(
         Some(cause) if !message.contains(cause) => format!("{message} ({cause})"),
         _ => message.to_string(),
     };
+    let (message, suggestion) = match own_remedy(&detail) {
+        Some((said, remedy)) => (
+            format!("{subject} could not be judged, so it enforced nothing in this run: {said}"),
+            remedy.to_string(),
+        ),
+        None => (
+            format!(
+                "{subject} is misconfigured in this rule file, so its rules enforced nothing in this run: {detail}"
+            ),
+            format!(
+                "Fix the call to {subject} in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it."
+            ),
+        ),
+    };
     Violation {
         rule: RULE_FILE.to_string(),
         element: subject.to_string(),
         file: file.to_string(),
         line: 1,
-        message: format!(
-            "{subject} is misconfigured in this rule file, so its rules enforced nothing in this run: {detail}{}",
-            others(rule_files)
-        ),
-        suggestion: Some(format!(
-            "Fix the call to {subject} in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it."
-        )),
+        message: format!("{message}{}", others(rule_files)),
+        suggestion: Some(suggestion),
         bypass_filters: true,
         ..Violation::default()
     }
@@ -252,6 +270,25 @@ mod tests {
         let v = failure_or_violations("r.ts", &error, 1.0);
         assert_eq!(v[0].element, "requireGraphQL");
         assert!(v[0].message.ends_with(": graphql failed to load (boom)"));
+    }
+
+    /// Bug 0910: a refusal that says what to do is reported with that as its `Fix:`, not with an edit
+    /// to the rule file, which is not at fault.
+    #[test]
+    fn a_refusal_that_says_its_own_remedy_is_reported_with_it() {
+        let error = Thrown::ConfigError {
+            subject: "no-eval".to_string(),
+            message: "declined: /p/a.ts cannot be read\nFix: let it be read.\nNo other engine."
+                .to_string(),
+            cause: None,
+        };
+        let v = &failure_or_violations("r.ts", &error, 2.0)[0];
+        assert_eq!(
+            v.message,
+            "no-eval could not be judged, so it enforced nothing in this run: declined: /p/a.ts cannot be read\nNo other engine. The other rule files in this run were still checked."
+        );
+        assert_eq!(v.suggestion.as_deref(), Some("let it be read."));
+        assert!(v.bypass_filters);
     }
 
     #[test]

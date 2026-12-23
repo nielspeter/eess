@@ -1,0 +1,248 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { execFileSync, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {
+  call,
+  checkAll,
+  collectViolations,
+  functions,
+  generateBaseline,
+  isArchConfigError,
+  project,
+} from '../../src/index.js'
+import { recommended } from '../../src/presets/index.js'
+
+/**
+ * Bug 0910: a source file the project holds and eess-ts could not read was read as a file with no
+ * code, so every rule passed over it, exit 0. The project is refused instead: by the file, what the
+ * system says, and a remedy that fits. The commands are driven through the BUILT CLI, and the calls a
+ * script makes through the public entry point.
+ */
+
+const BIN = path.resolve(import.meta.dirname, '../../dist/cli/bin.js')
+const CALLS_EVAL = 'export function run(s: string): unknown {\n  return eval(s)\n}\n'
+const RULES =
+  "import { project, functions, call } from '@nielspeter/eess-ts'\n\n" +
+  "const p = project('tsconfig.json')\n\n" +
+  "export default [functions(p).should().notContain(call('eval')).rule({ id: 'demo/no-eval' })]\n"
+
+let dir = ''
+const at = (file: string): string => path.join(dir, file)
+
+/** A project whose one readable file breaks no rule. */
+beforeEach(() => {
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eess-0910-')))
+  fs.mkdirSync(at('src'))
+  fs.writeFileSync(at('package.json'), JSON.stringify({ name: 'demo', type: 'module' }))
+  fs.writeFileSync(at('tsconfig.json'), JSON.stringify({ include: ['src'] }))
+  fs.writeFileSync(at('src/good.ts'), 'export function good(): number {\n  return 1\n}\n')
+  fs.writeFileSync(at('arch.rules.ts'), RULES)
+  fs.mkdirSync(at('node_modules/@nielspeter'), { recursive: true })
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../..'), at('node_modules/@nielspeter/eess-ts'))
+})
+
+afterEach(() => {
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+function eessTs(...args: string[]): { status: number | null; stdout: string; out: string } {
+  const r = spawnSync(process.execPath, [BIN, ...args], { cwd: dir, encoding: 'utf8' })
+  return { status: r.status, stdout: r.stdout, out: `${r.stdout}${r.stderr}` }
+}
+
+/** `src/locked.ts`, which calls `eval` and which this user may not read. */
+function lockOne(): string {
+  fs.writeFileSync(at('src/locked.ts'), CALLS_EVAL)
+  fs.chmodSync(at('src/locked.ts'), 0o000)
+  return at('src/locked.ts')
+}
+
+/** Root reads a file whatever its mode, so there is no file it may not read to test with. */
+const ROOT = process.getuid?.() === 0
+
+describe.skipIf(ROOT)('a source file this user may not read (skipped for root)', () => {
+  const reason = (file: string): string => `EACCES: permission denied, open '${file}'`
+
+  it('fails the check and names the file, the reason and what to do', () => {
+    const file = lockOne()
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.status).toBe(1)
+    expect(r.out).toContain(reason(file))
+    expect(r.out.replace(/\s+/g, ' ')).toContain(
+      'Fix: give the user who runs eess-ts permission to read the file',
+    )
+    // The rule file is not at fault, and an edit to it cures nothing.
+    expect(r.out).not.toContain('misconfigured')
+    expect(r.out).not.toContain('Fix the call to')
+  })
+
+  it('fails in the other formats too', () => {
+    const file = lockOne()
+    const json = eessTs('check', 'arch.rules.ts', '--format', 'json')
+    expect(json.status).toBe(1)
+    const said: unknown = JSON.parse(json.stdout)
+    expect(said).toMatchObject({
+      summary: { errors: 1 },
+      violations: [{ kind: 'configuration', element: 'demo/no-eval' }],
+    })
+    expect(json.stdout).toContain(reason(file))
+    expect(json.stdout).toMatch(/"suggestion":\s*"give the user who runs eess-ts permission/)
+    const github = eessTs('check', 'arch.rules.ts', '--format', 'github')
+    expect(github.status).toBe(1)
+    expect(github.stdout).toMatch(/^::error /)
+    expect(github.stdout).toContain(reason(file))
+  })
+
+  it('is kept by --changed, though the file is not one of the changed ones', () => {
+    const git = (...args: string[]): void => {
+      const env = Object.fromEntries(
+        Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+      )
+      const who = ['-c', 'user.name=eess-test', '-c', 'user.email=eess-test@example.invalid']
+      const quiet = ['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null']
+      execFileSync('git', [...who, ...quiet, ...args], { cwd: dir, stdio: 'pipe', env })
+    }
+    fs.writeFileSync(at('.gitignore'), 'node_modules\n')
+    fs.writeFileSync(at('src/locked.ts'), CALLS_EVAL)
+    git('init', '-q', '-b', 'main')
+    git('add', '-A')
+    git('commit', '-q', '-m', 'main')
+    git('checkout', '-q', '-b', 'feature')
+    fs.writeFileSync(at('src/new.ts'), 'export const added = 1\n')
+    git('add', '-A')
+    git('commit', '-q', '-m', 'feature')
+    const r = eessTs('check', 'arch.rules.ts', '--changed', '--base', 'main')
+    // Read, it holds a finding `--changed` leaves out: green.
+    expect(r.status).toBe(0)
+    const file = lockOne()
+    const locked = eessTs('check', 'arch.rules.ts', '--changed', '--base', 'main')
+    expect(locked.status).toBe(1)
+    expect(locked.out).toContain(reason(file))
+  })
+
+  it('goes into no baseline', () => {
+    const file = lockOne()
+    const made = eessTs('baseline', 'arch.rules.ts', '--output', 'b.json')
+    expect(made.status).toBe(1)
+    expect(made.out).toContain('1 finding(s) could NOT be baselined')
+    const checked = eessTs('check', 'arch.rules.ts', '--baseline', 'b.json')
+    expect(checked.status).toBe(1)
+    expect(checked.out).toContain(reason(file))
+  })
+
+  it('is waived by no exclusion, in the rule or in a comment', () => {
+    const file = lockOne()
+    fs.writeFileSync(
+      at('arch.rules.ts'),
+      '// eess-exclude demo/no-eval: a waiver of the rule\n' +
+        RULES.replace(
+          ".rule({ id: 'demo/no-eval' })",
+          ".rule({ id: 'demo/no-eval' }).excluding(/./)",
+        ),
+    )
+    const r = eessTs('check', 'arch.rules.ts')
+    expect(r.status).toBe(1)
+    expect(r.out).toContain(reason(file))
+  })
+
+  it('is thrown by every call a script makes, and no baseline is written', () => {
+    const file = lockOne()
+    const p = project(at('tsconfig.json'))
+    const rule = () => functions(p).should().notContain(call('eval')).rule({ id: 'demo/no-eval' })
+    const calls: Record<string, () => unknown> = {
+      check: () => rule().check(),
+      'check as JSON': () => rule().check({ format: 'json' }),
+      warn: () => rule().warn(),
+      violations: () => rule().violations(),
+      checkAll: () => checkAll([rule()]),
+      collectViolations: () => collectViolations(rule()),
+      generateBaseline: () => generateBaseline(collectViolations(rule()), at('script.json')),
+      'a preset': () => recommended(p),
+      'a preset that warns': () => recommended(p, { report: 'warn' }),
+      'a preset that returns': () => recommended(p, { report: 'return' }),
+    }
+    for (const [name, made] of Object.entries(calls)) {
+      let thrown: unknown
+      try {
+        made()
+      } catch (error) {
+        thrown = error
+      }
+      expect(isArchConfigError(thrown), name).toBe(true)
+      expect(String(thrown), name).toContain(reason(file))
+      expect(String(thrown), name).toContain('\nFix: ')
+    }
+    expect(fs.existsSync(at('script.json'))).toBe(false)
+  })
+
+  it('reads the project once the file may be read', () => {
+    const file = lockOne()
+    expect(eessTs('check', 'arch.rules.ts').status).toBe(1)
+    fs.chmodSync(file, 0o644)
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.out).toContain('src/locked.ts:2')
+    expect(r.out).not.toContain('EACCES')
+  })
+
+  it('is no matter where the project does not hold the file', () => {
+    lockOne()
+    fs.writeFileSync(
+      at('tsconfig.json'),
+      JSON.stringify({ include: ['src'], exclude: ['src/locked.ts'] }),
+    )
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.out).toContain('0 failing')
+    expect(r.status).toBe(0)
+  })
+})
+
+describe('a source file that is not there under the name eess-ts has for it', () => {
+  /** A file name that is not UTF-8, where the file system takes one: macOS refuses it. */
+  const takesAnyName = ((): boolean => {
+    const probe = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-0910-name-'))
+    try {
+      fs.writeFileSync(Buffer.concat([Buffer.from(`${probe}/caf`), Buffer.from([0xe9])]), '')
+      return true
+    } catch {
+      return false
+    } finally {
+      fs.rmSync(probe, { recursive: true, force: true })
+    }
+  })()
+
+  it.skipIf(!takesAnyName)(
+    'fails on a name that is not UTF-8 (skipped where the file system takes none)',
+    () => {
+      const name = Buffer.concat([
+        Buffer.from(at('src/caf')),
+        Buffer.from([0xe9, 0x2e, 0x74, 0x73]),
+      ])
+      fs.writeFileSync(name, CALLS_EVAL)
+      const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+      expect(r.status).toBe(1)
+      expect(r.out).toContain(`ENOENT: no such file or directory, open '${at('src/caf\uFFFD.ts')}'`)
+      expect(r.out).toContain('Fix: rename the file. Its name is not UTF-8')
+    },
+  )
+
+  it('fails on a file the tsconfig names and the disk does not hold', () => {
+    fs.writeFileSync(
+      at('tsconfig.json'),
+      JSON.stringify({ include: ['src'], files: ['src/gone.ts'] }),
+    )
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.status).toBe(1)
+    expect(r.out).toContain(`ENOENT: no such file or directory, open '${at('src/gone.ts')}'`)
+    expect(r.out.replace(/\s+/g, ' ')).toContain(`\`files\` in ${at('tsconfig.json')}`)
+  })
+
+  it('reads a name with no extension as the file TypeScript finds for it', () => {
+    fs.writeFileSync(at('src/found.ts'), CALLS_EVAL)
+    fs.writeFileSync(at('tsconfig.json'), JSON.stringify({ files: ['src/found', 'src/good.ts'] }))
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.out).toContain('src/found.ts:2')
+    expect(r.status).toBe(1)
+  })
+})

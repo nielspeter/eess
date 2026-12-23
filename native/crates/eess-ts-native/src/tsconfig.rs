@@ -18,6 +18,9 @@ pub struct Config {
     /// The directory the tsconfig sits in: a project root.
     pub root: String,
     pub files: Vec<String>,
+    /// How many of `files` the tsconfig's own `files` names: the first ones, before those its
+    /// include walk found.
+    pub listed: usize,
     /// The directories the include walk visited that an include spec covers, in walk order:
     /// ts-morph registers each of them after the files, whether or not it holds a file.
     pub directories: Vec<String>,
@@ -466,6 +469,15 @@ pub(crate) fn absolute(dir: &Path, spec: &str) -> String {
     format!("/{}", parts.join("/"))
 }
 
+/// The file a name with no extension names (`getSourceFileFromReferenceWorker`): the first of `.ts`,
+/// `.tsx` and `.d.ts` added to `path` that exists.
+pub(crate) fn with_extension(path: &str, door: Door) -> Option<String> {
+    [".ts", ".tsx", ".d.ts"]
+        .iter()
+        .map(|e| format!("{path}{e}"))
+        .find(|candidate| door.is_file(Path::new(candidate)))
+}
+
 const TS_EXTENSIONS: [&str; 7] = [".d.ts", ".d.mts", ".d.cts", ".ts", ".tsx", ".mts", ".cts"];
 const JS_EXTENSIONS: [&str; 4] = [".js", ".jsx", ".mjs", ".cjs"];
 
@@ -521,14 +533,26 @@ fn walk(
     let mut dirs = BTreeSet::new();
     for path in entries {
         let text = path.to_string_lossy().into_owned();
+        // A file or a folder, links followed, as the compiler lists them
+        // (`getAccessibleFileSystemEntries`): a pipe, a socket or a link that leads nowhere is
+        // neither, and is passed over.
         match door.metadata(&path) {
             Ok(meta) if meta.is_dir() => {
                 dirs.insert(text);
             }
-            Ok(_) => {
+            Ok(meta) if meta.is_file() => {
                 files.insert(text);
             }
-            Err(_) => {}
+            // An entry of a folder that may be listed and not entered: the compiler knows it by the
+            // listing alone and then cannot read it, so it is the read's to refuse (bug 0910). A link
+            // whose target may not be asked about is one the compiler passes over.
+            Err(e)
+                if e.kind() == std::io::ErrorKind::PermissionDenied
+                    && door.symlink_metadata(&path).is_err() =>
+            {
+                files.insert(text);
+            }
+            _ => {}
         }
     }
     for file in files {
@@ -589,6 +613,11 @@ pub fn read_through(path: &str, door: Door) -> Result<Config, String> {
     let mut seen: HashMap<String, usize> = HashMap::new();
     for file in raw.files.clone().unwrap_or_default() {
         let file = absolute(&dir, &file);
+        // A name with no extension is the file with one added, as the compiler finds it.
+        let file = match file.rsplit('/').next() {
+            Some(name) if !name.contains('.') => with_extension(&file, door).unwrap_or(file),
+            _ => file,
+        };
         match seen.entry(file_name_key(&file)) {
             Entry::Occupied(at) => files[*at.get()] = file,
             Entry::Vacant(slot) => {
@@ -597,6 +626,7 @@ pub fn read_through(path: &str, door: Door) -> Result<Config, String> {
             }
         }
     }
+    let listed = files.len();
     let (included, directories) = included(path, &raw, &extensions, door)?;
     for file in included {
         if let Entry::Vacant(slot) = seen.entry(file_name_key(&file)) {
@@ -608,6 +638,7 @@ pub fn read_through(path: &str, door: Door) -> Result<Config, String> {
         path: path.to_string(),
         root: dir.to_string_lossy().into_owned(),
         files,
+        listed,
         directories,
         maps_paths: ["paths", "baseUrl", "rootDirs"]
             .iter()

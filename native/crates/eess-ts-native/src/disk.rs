@@ -326,6 +326,11 @@ impl<'a> Door<'a> {
         self.through().metadata(path)
     }
 
+    /// `std::fs::symlink_metadata`: about the path itself, a link not followed.
+    pub fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
+        self.through().symlink_metadata(path)
+    }
+
     /// `Path::is_file`.
     pub fn is_file(self, path: &Path) -> bool {
         self.metadata(path).is_ok_and(|m| m.is_file())
@@ -599,6 +604,7 @@ mod tests {
             "esm",
             "type_directives",
             "typescript_first",
+            "unread",
         ] {
             assert!(
                 project.contains(&format!("\nmod {part};\n")),

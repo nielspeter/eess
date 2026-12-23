@@ -2628,21 +2628,23 @@ pub fn spans(path: &str) -> Vec<(u32, u32, u32, String)> {
         .collect()
 }
 
+/// The facts of a file no project holds (one a project's program reaches outside its own files). A
+/// project's own file is read through its read's door and [`read_held`].
 pub fn read(path: &str, matchers: &Matchers) -> Facts {
-    read_source(path, source_text(path), matchers)
+    match source_text(path) {
+        Ok(source) => read_held(path, source, matchers),
+        Err(_) => unread(path),
+    }
 }
 
-/// [`read`], of the text `source` read of the file at `path` (a project's read reads it through
-/// its door, `crate::disk`): a file that cannot be read has an error and nothing else.
-pub fn read_source(path: &str, source: std::io::Result<String>, matchers: &Matchers) -> Facts {
-    let Ok(source) = source else {
-        return Facts {
-            file: path.to_string(),
-            errors: 1,
-            ..Facts::default()
-        };
-    };
-    read_text(path, source.into(), matchers, true, true)
+/// The facts of a file that cannot be read: an error, and nothing else. A project never reads one its
+/// tsconfig takes in so (`project::unread`, bug 0910).
+pub fn unread(path: &str) -> Facts {
+    Facts {
+        file: path.to_string(),
+        errors: 1,
+        ..Facts::default()
+    }
 }
 
 /// A source file's text as ts-morph reads it (Node's `fs.readFileSync(path, "utf-8")`): each
@@ -2659,7 +2661,8 @@ pub fn lossy(bytes: Vec<u8>) -> String {
     }
 }
 
-/// [`read`], of a text a host holds: a file of a project it built in its memory (`crate::held`).
+/// [`read`], of a text already read: a project's read reads it through its door (`crate::disk`), and a
+/// host holds that of a project it built in its memory (`crate::held`).
 pub fn read_held(path: &str, source: String, matchers: &Matchers) -> Facts {
     read_text(path, source.into(), matchers, true, true)
 }

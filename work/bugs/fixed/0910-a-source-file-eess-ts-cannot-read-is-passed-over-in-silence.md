@@ -1,0 +1,92 @@
+# Bug 0910: a source file eess-ts cannot read is passed over in silence
+
+## Status
+
+- **State:** Fixed — 2026-12-23, on `eess-ts-bugs-0812-0905-0638`: a project whose tsconfig takes in a
+  source file that cannot be read is refused, by the file, the system's reason and a remedy.
+- **Severity:** High — **false green**, and one the engine before 1.0 did not have for a file that may
+  not be opened: every rule passes over such a file's code, and nothing says so. Uncommon in practice:
+  a file the user of the run may not read, or a name that is not UTF-8. The name alone would be Low: of
+  21,907 TypeScript files on one developer's machine (a search cut at 150 s), none had one.
+- **Origin:** self-found · asked while fixing
+  [bug 0812](./0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md), for a changed file whose
+  name is not UTF-8; measured, it is any file that cannot be read, with `--changed` or without. A separate
+  cause, so recorded here and not folded into that fix.
+- **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
+
+## Symptom
+
+A project with `src/good.ts` and one file that calls `eval`, and the rule
+`functions(p).should().notContain(call('eval'))`:
+
+| the file that calls `eval`                  | eess-ts 1.0.5               | stock 8595143           | `tsc`                   |
+| ------------------------------------------- | --------------------------- | ----------------------- | ----------------------- |
+| may not be read (`chmod 000`)               | **`✓ … 0 failing`, exit 0** | `EACCES`, named, exit 1 | `TS6053`, named, exit 2 |
+| has a name that is not UTF-8 (`caf\xe9.ts`) | **`✓ … 0 failing`, exit 0** | the same pass, exit 0   | `TS6053`, named, exit 2 |
+
+A tsconfig whose `files` names a file that is not there passes in the same way, in 1.0.5 and in stock.
+
+**eess-md refuses both**: `corpus()` over a folder with such a document throws
+`EACCES: permission denied, open '…/a.md'`, or `ENOENT: no such file or directory, open '…/bad�.md'`, so
+the run fails and names the file. eess-ts should do what it does.
+
+## Reproduction
+
+The table's rows, with `{ "include": ["src"] }`. The name that is not UTF-8 is made with
+`python3 -c "open(b'src/caf\xe9.ts','w')"`, on Linux: macOS refuses such a name.
+
+## Root cause
+
+`read_source` (`native/crates/eess-ts-native/src/reader.rs`) answers a file that cannot be read with
+empty facts and `errors: 1`, and nothing reads `errors`. So the file is in the project with no function,
+no class and no import, and every rule passes over it. A name that is not UTF-8 comes the same way: the
+folder's listing decodes it with a U+FFFD for each byte that does not decode, and no file has that name.
+
+A folder that may not be listed is skipped too (`walk` in `tsconfig.rs`); `tsc` skips it as well, so it
+is left out of this record.
+
+## Fix
+
+- **The project is refused, by the way that was there.** `load_through` (`native/crates/eess-ts-native/src/project.rs`)
+  already refuses a project it cannot follow, and every door throws that refusal as an `ArchConfigError`;
+  the command line reports it as a configuration finding, which no waiver, no baseline and no `--changed`
+  drops. An unread file is one more reason for it (`project/unread.rs`). eess-md does the same:
+  `corpus()` throws ([ADR-009](../../../adr/009-agent-first-failure-surfaces.md)).
+- **What it says:** the tsconfig that takes the file in, the file, the system's reason in Node's words
+  (`EACCES: permission denied, open '…'`), how many more there are, and a `Fix:` line for the case: no
+  permission, a name that is not UTF-8, a name `files` gives that is not there or is a folder, a file that
+  went between the listing and the read, anything else the system says. The command line shows that line
+  as the finding's `Fix:`, where a refusal's was "Fix the call to … in this rule file", which would have
+  cured nothing here.
+- **Only what `tsc` refuses.** `tsc` fails (`TS6053`) on every unread file a tsconfig takes in by `files` or
+  `include`, also under `noCheck`, `skipLibCheck`, `noResolve` and JavaScript it does not check: nine
+  projects, nine failures. That is what is refused, a missing or a folder's name in `files` with it. Of the
+  2,525 tsconfigs on one developer's machine, 60 name files, and none names one that is not there.
+- **Two things `tsc` accepts are read as it does**, or this fix would have turned them red: a name in
+  `files` with no extension is the file with `.ts`, `.tsx` or `.d.ts` added, and an entry that is neither a
+  file nor a folder (a socket, a named pipe) is passed over. A named pipe used to hang the run.
+- **A file that goes between the listing and the read** refuses that run, and the next lists the files anew.
+
+Not in this fix:
+
+- a file only an import or a reference reaches: `tsc` can accept such a project, so whether to refuse it is
+  a decision: [bug 0945](../0945-a-file-only-an-import-reaches-is-passed-over-when-it-cannot-be-read.md);
+- a project the caller holds through `_project`, whose files are ts-morph's own list:
+  [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md);
+- a declaration file of a package in `node_modules`, which is no source file of the project: as before.
+
+## Verification
+
+- [x] Red test written first: a project with a file that may not be read, through the built CLI, fails
+      and names the file (`packages/ts/tests/cli/a-source-file-that-cannot-be-read.test.ts`, with every
+      other door). Red on 1.0.5's engine, ten of its eleven tests, green after. As root, who can read any
+      file, those tests are skipped and say so.
+- [x] The same for a name that is not UTF-8, on Linux; skipped where the file system takes no such name.
+- [x] The recorded cases looked at: none has a source file that cannot be read or a name in `files` not
+      there, and no recorded answer changed.
+- [x] What `tsc` accepts stays green, each compared with `tsc`: a link that leads nowhere or to itself, a
+      folder named `x.ts`, a socket, a named pipe, an excluded file, one no file reaches, a folder that may
+      not be listed, and one that only an import reaches (`project/unread.rs`).
+
+Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md)
+and [bug 0945](../0945-a-file-only-an-import-reaches-is-passed-over-when-it-cannot-be-read.md), above.

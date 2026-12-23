@@ -18,6 +18,7 @@ mod classic;
 mod esm;
 mod type_directives;
 mod typescript_first;
+mod unread;
 
 /// One module as read: its facts, its edges, the files it leads the compiler to, each with how,
 /// and why the project is refused, where something in it names a file this engine cannot follow
@@ -71,10 +72,7 @@ fn referenced_file(file: &str, written: &str, extensions: &[&str], door: Door) -
         let allowed = extensions.iter().any(|e| path.ends_with(e));
         return (allowed && door.is_file(Path::new(&path))).then_some(path);
     }
-    [".ts", ".tsx", ".d.ts"]
-        .iter()
-        .map(|e| format!("{path}{e}"))
-        .find(|candidate| door.is_file(Path::new(candidate)))
+    crate::tsconfig::with_extension(&path, door)
 }
 
 #[derive(Serialize, Clone)]
@@ -1163,7 +1161,8 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
 /// The project `configs` name, read with the first one's options: a list of none is refused by
 /// each caller before it gets here (finding 5021). A project that holds a form this engine cannot
 /// follow as the compiler does is refused by name: a type reference it cannot look up, a JSDoc
-/// comment of a JavaScript file that names a file the program would add (finding 3850).
+/// comment of a JavaScript file that names a file the program would add (finding 3850); so is one
+/// whose tsconfig takes in a source file that cannot be read ([`unread`], bug 0910).
 pub fn load(
     configs: &[Config],
     per_root_options: bool,
@@ -1214,11 +1213,11 @@ pub fn load_through(
         }
     }
     while !frontier.is_empty() {
-        let read: Vec<ReadModule> = crate::pool::map(&frontier, |path| {
+        let read: Vec<Result<ReadModule, unread::Unread>> = crate::pool::map(&frontier, |path| {
             read_module(path, matchers, &resolver, primary, verbatim_for(path), door)
         });
         let mut next: Vec<String> = Vec::new();
-        for (facts, edges, followed, refused) in read {
+        for (facts, edges, followed, refused) in unread::all_read(read, configs, door)? {
             if let Some(why) = refused {
                 return Err(why);
             }
@@ -1341,7 +1340,8 @@ fn referenced(followed: &[(String, Follow)]) -> Vec<String> {
 
 /// One file read for the project: its facts, its module edges (each resolved, and whether the
 /// compiler erases its request), and what the compiler reads after it, in its order: the files
-/// its reference directives name, then its imports, then the modules it names in expressions.
+/// its reference directives name, then its imports, then the modules it names in expressions. A
+/// file that cannot be read is an error, and [`unread`] says what it makes of the project.
 fn read_module(
     path: &str,
     matchers: &reader::Matchers,
@@ -1349,8 +1349,11 @@ fn read_module(
     primary: &Config,
     verbatim: bool,
     door: Door,
-) -> ReadModule {
-    let mut facts = reader::read_source(path, door.source_text(Path::new(path)), matchers);
+) -> Result<ReadModule, unread::Unread> {
+    let source = door
+        .source_text(Path::new(path))
+        .map_err(|error| unread::Unread::new(path, error))?;
+    let mut facts = reader::read_held(path, source, matchers);
     let texts = |path: &str| door.text(path);
     facts.edges.sort_by_key(|e| e.pos);
     let mut followed: Vec<(String, Follow)> = Vec::new();
@@ -1399,7 +1402,7 @@ fn read_module(
         });
         followed.extend(edge_follows(path, &edges, &tags, &takes_js));
     }
-    (facts, edges, followed, refused)
+    Ok((facts, edges, followed, refused))
 }
 
 /// Whether the program reads the file `edge` resolves to after its importer's imports: one outside

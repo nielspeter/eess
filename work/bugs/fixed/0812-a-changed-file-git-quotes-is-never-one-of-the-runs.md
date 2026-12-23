@@ -62,8 +62,8 @@ eess 8595143 did the same.
   decode is U+FFFD, on both sides, so a finding in such a file is kept. Two files that differ in such a
   byte alone then have one name, which keeps a finding too many and never drops one. No dialect
   reports in such a file today, with `--changed` or without: eess-md refuses to load a corpus that has
-  one (`ENOENT`, naming it), and eess-ts passes over it and says nothing, which is
-  [bug 0910](../0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md).
+  one (`ENOENT`, naming it), and eess-ts passed over it and said nothing until
+  [bug 0910](./0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md), and refuses it since.
 - **The other call to git on this path** (`git rev-parse … --show-cdup`, the way up to the top level)
   prints no changed name: the way up is `../` repeated, and the repository's own path is compared only
   with itself.
