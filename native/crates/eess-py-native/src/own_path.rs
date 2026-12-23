@@ -63,10 +63,10 @@ const NAMESPACES: [&str; 3] = ["globals", "locals", "vars"];
 
 /// How `source`, a package's `__init__`, uses its own path.
 pub(crate) fn read(source: &str, version: PyVersion) -> OwnPath {
-    let Ok(parsed) = crate::module(source, version) else {
+    let Ok((parsed, scopes)) = crate::compiled(source, version) else {
         return OwnPath::not_read();
     };
-    let facts = crate::facts::read(source, &parsed, version);
+    let facts = crate::facts::read(source, &parsed, scopes);
     let body = &parsed.syntax().body;
     let mut walk = Walk {
         names: Names::of(source, &facts),

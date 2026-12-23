@@ -204,6 +204,11 @@ class Dialect(ABC):
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         """`plan` as the sentence that says it (`describeRule()`), judging nothing; anything but a text where it has none."""
 
+    def of_a_function(self, function: Callable[..., object]) -> str:
+        """What a step that was given `function` is told to take in its place, said after the refusal; nothing where a dialect has
+        no word for it."""
+        return ""
+
     def writing(self) -> Writing:
         """What writes a plan for the engine: its own, where a plan names what its request holds."""
         return Writing()
@@ -227,23 +232,25 @@ class Dialect(ABC):
         return made
 
 
-def _value(value: object) -> Any:
+def _value(value: object, dialect: Dialect | None = None) -> Any:
     """What a step was given, as it is kept: data copied, so that what the author changes later is not in the rule, and a value
-    that is more (`InPlan`) itself. What no plan writes is refused here, at the author's line."""
+    that is more (`InPlan`) itself. What no plan writes is refused here, at the author's line; `dialect` says what to write in
+    place of a function."""
     __tracebackhide__ = True  # pytest shows the author's line, which gave a value no plan writes
     if isinstance(value, InPlan):
         return value
     if isinstance(value, re.Pattern):
         raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
-        return {str(k): _value(v) for k, v in value.items()}
+        return {str(k): _value(v, dialect) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_value(v) for v in value]
+        return [_value(v, dialect) for v in value]
     if value is None:
         raise ValueError("a plan writes an absent value by leaving it out, never as null")
     if isinstance(value, (str, bool, int, float)):
         return value
-    raise TypeError(f"{type(value).__name__} is no value a plan writes")
+    of_it = dialect.of_a_function(value) if dialect is not None and callable(value) else ""
+    raise TypeError(f"{type(value).__name__} is no value a plan writes{of_it}")
 
 
 def steps_of(steps: Sequence[Step], package: str | None = None, writing: Writing | None = None) -> list[dict[str, Any]]:
@@ -381,7 +388,7 @@ class Chain:
     @classmethod
     def _start(cls, dialect: Dialect, name: str, *args: Any, asked: bool = False) -> Self:
         __tracebackhide__ = True
-        made = cls(dialect, ((name, tuple(_value(a) for a in args)),))
+        made = cls(dialect, ((name, tuple(_value(a, dialect) for a in args)),))
         return dialect.taken(made) if asked else made
 
     def _step(self, name: str, *args: Any, asked: bool = False) -> Self:
@@ -395,7 +402,7 @@ class Chain:
     def _then[C: Chain](self, kind: type[C], name: str, args: Sequence[Any], asked: bool) -> C:
         """This chain with a step more; `asked`: where the dialect's engine takes it."""
         __tracebackhide__ = True
-        made = kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))
+        made = kind(self._dialect, (*self._steps, (name, tuple(_value(a, self._dialect) for a in args))))
         return self._dialect.taken(made) if asked else made
 
     def __bool__(self) -> NoReturn:

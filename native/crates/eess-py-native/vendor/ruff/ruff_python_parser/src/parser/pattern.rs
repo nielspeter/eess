@@ -746,6 +746,19 @@ impl Parser<'_> {
                     }) = pattern
                     {
                         name
+                    // eess-py-native patch 9: `_` before the `=` is a name, where alone it is a pattern.
+                    } else if let Pattern::MatchAs(ast::PatternMatchAs {
+                        pattern: None,
+                        name: None,
+                        range,
+                        ..
+                    }) = pattern
+                    {
+                        ast::Identifier {
+                            id: Name::new_static("_"),
+                            range,
+                            node_index: AtomicNodeIndex::NONE,
+                        }
                     } else {
                         parser.add_error(
                             ParseErrorType::OtherError(
