@@ -187,7 +187,7 @@ def test_a_silent_handler_that_is_meant_is_waived_as_its_fix_says(app: pathlib.P
 
 
 def eess(folder: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "eess_py", *args], cwd=folder, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "eess", *args], cwd=folder, capture_output=True, text=True,
                           env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "NO_COLOR": "1"})
 
 

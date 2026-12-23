@@ -14,7 +14,7 @@ REPO = pathlib.Path(__file__).resolve().parents[3]
 #: Each rule of the file: the folder it judges, and a module of it to plant an import in.
 JUDGED = {
     "py/the-kernel-knows-no-dialect": ("packages/core/python/src/eess", "_written.py"),
-    "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_cli.py"),
+    "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 
 
@@ -27,7 +27,7 @@ def copy(tmp_path: pathlib.Path) -> pathlib.Path:
 
 
 def eess(folder: pathlib.Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "eess_py", "check", "arch_rules.py"], cwd=folder, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "eess", "check", "arch_rules.py"], cwd=folder, capture_output=True, text=True,
                           env={"PATH": "/usr/bin:/bin", "NO_COLOR": "1"})
 
 

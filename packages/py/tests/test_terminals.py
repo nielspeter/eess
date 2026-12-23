@@ -239,7 +239,7 @@ def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_lin
         from eess_py import files, modules, project
         RULES = [modules(project(".", runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))]
     '''), encoding="utf-8")
-    said = {f: subprocess.run([sys.executable, "-m", "eess_py", "check", "--format", f, "rules.py"], cwd=folder,
+    said = {f: subprocess.run([sys.executable, "-m", "eess", "check", "--format", f, "rules.py"], cwd=folder,
                               capture_output=True, text=True) for f in ("terminal", "json", "github")}
     note = "judged as the caller declared its tests run (runs=\"members\")"
     assert all(ran.returncode == 0 for ran in said.values()), said

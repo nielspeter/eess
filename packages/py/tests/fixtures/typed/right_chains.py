@@ -35,6 +35,7 @@ from eess_py import (
     ReferencesConditions,
     ReferencesFilters,
     ReferencesRule,
+    Rule,
     Variables,
     VariablesConditions,
     VariablesFilters,

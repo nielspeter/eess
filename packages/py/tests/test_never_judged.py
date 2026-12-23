@@ -120,7 +120,7 @@ def test_a_terminal_not_called_of_a_rule_made_elsewhere(folder: pathlib.Path, fo
 def test_the_other_remedy_its_error_names_and_the_name_that_says_it_is_not_judged(folder: pathlib.Path) -> None:
     rule = "modules(p).should().not_import(stdlib())"
     (folder / "arch_rules.py").write_text(f"{HEAD}RULES = [{rule}]\n", encoding="utf-8")
-    said = ran(folder, "-m", "eess_py", "check", "arch_rules.py")
+    said = ran(folder, "-m", "eess", "check", "arch_rules.py")
     assert "app/b.py:1" in said and said.endswith("exit 1"), said
     (folder / "test_arch.py").write_text(f"{HEAD}\n\ndef test():\n    _rule = {rule}\n", encoding="utf-8")
     assert "1 passed" in ran(folder, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py")
@@ -140,7 +140,7 @@ def test_unittest_a_script_and_a_rule_file_say_so_too(folder: pathlib.Path) -> N
     # A rule beside `RULES`, not in it: `eess check` judged the others, and was green.
     (folder / "arch_rules.py").write_text(
         f"{head}from eess_py import files\n{rule}\nRULES = [modules(project('.')).should().not_import(files('app/a.py'))]\n", encoding="utf-8")
-    said = ran(folder, "-m", "eess_py", "check", "arch_rules.py")
+    said = ran(folder, "-m", "eess", "check", "arch_rules.py")
     assert "this rule is never judged" in said and "(at arch_rules.py:3)" in said and said.endswith("exit 1"), said
 
 
@@ -352,7 +352,7 @@ def test_a_rule_its_text_hands_to_anything_is_left_alone(folder: pathlib.Path) -
     said = ran(folder, "-W", "error", "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_held.py")
     assert re.search(r"^21 passed in", said, re.M), said
     (folder / "arch_rules.py").write_text(HELD, encoding="utf-8")
-    said = ran(folder, "-m", "eess_py", "check", "arch_rules.py")
+    said = ran(folder, "-m", "eess", "check", "arch_rules.py")
     assert "2 rules across 1 file · 0 failing" in said and said.endswith("exit 0"), said
 
 
