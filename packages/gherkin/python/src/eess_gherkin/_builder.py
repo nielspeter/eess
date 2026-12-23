@@ -102,6 +102,6 @@ def features(*, roots: list[str] | tuple[str, ...], cwd: str = _UNSET) -> Featur
     return FeatureSet(_Made("features", (*_FeaturesOptions.given(roots=roots, cwd=cwd),), "@nielspeter/eess-gherkin"))
 
 
-def scenarios(set: FeatureSet, /) -> Scenarios:
+def scenarios(features: FeatureSet, /) -> Scenarios:
     """The scenarios of the set, scenario outlines and examples among them."""
-    return Scenarios._start(_HOOK, "scenarios", _Takes(value=FeatureSet)("set", set))
+    return Scenarios._start(_HOOK, "scenarios", _Takes(value=FeatureSet)("features", features))
