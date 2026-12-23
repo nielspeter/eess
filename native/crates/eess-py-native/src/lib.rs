@@ -14,10 +14,12 @@
 mod bindings;
 mod characters;
 mod checks;
+mod classes;
 mod comments;
 mod cycles;
 mod defined;
 pub mod disk;
+pub mod elements;
 mod escapes;
 pub mod facts;
 mod globs;

@@ -103,10 +103,11 @@
  *   api/{builder-method-undescribed,step-without-a-kind,description-edited,
  *                 description-missing,step-class-unrecorded,recorded-and-not-exported,
  *                 builder-in-another-form,type-without-a-word,word-that-says-less,
- *                 type-without-a-name,asked-of-what-is-not-described,exception-stale,doc-no-python-author-reads,
- *                 generated-method-edited,host-without-a-dialect,not-yet-stale,
- *                 not-yet-without-a-home}
- *                 (plan 0686 task 76, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
+ *                 type-without-a-name,asked-of-what-is-not-described,exception-stale,
+ *                 doc-no-python-author-reads,
+ *                 generated-method-edited,element-differs,elements-the-engine-does-not-say,
+ *                 element-not-described,host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
+ *                 (plan 0686 tasks 76 and 108, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
  *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
  *                 its own findings' rule ids and messages, and a row that plants several forms at once
  *                 (builder-in-another-form, word-that-says-less, exception-stale, doc-no-python-author-reads,
@@ -6346,6 +6347,24 @@ const gates = [
     () =>
       gateNode('bad-api.mjs', 'bad-api: api/generated-method-edited reported', [
         'api/generated-method-edited',
+      ]),
+  ],
+  [
+    'api/element-differs',
+    () => gateNode('bad-api.mjs', 'bad-api: api/element-differs reported', ['api/element-differs']),
+  ],
+  [
+    'api/elements-the-engine-does-not-say',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/elements-the-engine-does-not-say reported', [
+        'api/elements-the-engine-does-not-say',
+      ]),
+  ],
+  [
+    'api/element-not-described',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-not-described reported', [
+        'api/element-not-described',
       ]),
   ],
   [
