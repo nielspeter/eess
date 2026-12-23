@@ -260,7 +260,8 @@ class Layout {
         : p,
     )
     const at = `${owner}.${m.name}${brand && m.name === 'satisfy' ? ` (${brand})` : ''}`
-    return { ...this.#callable(m.name, at, m.doc, params), typeParams: m.typeParams, returns }
+    const { asked, typeParams } = m
+    return { ...this.#callable(m.name, at, m.doc, params), asked, typeParams, returns }
   }
 
   // ─── The functions ────────────────────────────────────────────────────────────────────────────────────────
@@ -275,6 +276,7 @@ class Layout {
     return {
       ...this.#callable(f.name, f.name, f.doc ?? doc, params),
       role: f.role,
+      asked: f.asked,
       entryPoint: f.entryPoints[0],
       plan: f.plan,
       typeParams,

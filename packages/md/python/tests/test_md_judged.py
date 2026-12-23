@@ -31,9 +31,12 @@ from eess_md import (
     corpus,
     corpus_from_text,
     docs,
+    in_documents,
     links,
+    mentions,
     pattern,
     pointers,
+    predicate_have_section,
     silent,
     terms,
     vocabulary,
@@ -161,11 +164,32 @@ def test_a_corpus_is_read_from_the_folder_it_is_given(docs_folder: pathlib.Path,
     assert refused.value.subject == "corpus"
 
 
+def test_no_document_is_sent_while_a_rule_is_written(monkeypatch: pytest.MonkeyPatch) -> None:
+    # One that is costs its size at each step that the engine is asked of: 20 rules over 2.5 MB took 5 s to write.
+    c = corpus_from_text({"docs/a.md": "# A\n\nThe marked text.\n\nState: Done\n"})
+    sent, judge = list[str](), eess_binding.Engine.judge
+
+    def asks(self: eess_binding.Engine, request: str) -> str:
+        sent.append(request)
+        return judge(self, request)
+
+    monkeypatch.setattr(eess_binding.Engine, "judge", asks)
+    first = mentions(c, pattern=pattern("bug 1")).that().satisfy(in_documents(predicate_have_section("A"))).should().be_linked()
+    second = docs(c).that().have_field(label="State", forms=["plain"]).should().have_section("A").and_should().have_title()
+    # Asked where TypeScript's builder is: of `mentions`, `predicate_have_section` and `be_linked`, then of `have_field` and `have_section`.
+    assert [json.loads(each)["plan"]["chain"][-1]["name"] for each in sent] == [
+        "mentions", "predicateHaveSection", "beLinked", "haveField", "haveSection"]
+    assert not [each for each in sent if "marked" in each]
+    # Judged, one is sent only where something is found in it, for the comment there that may waive it.
+    assert (first.violations().examined, second.violations().examined, len(second.violations())) == (0, 1, 0)
+    assert not [each for each in sent if "marked" in each]
+
+
 def test_a_check_of_a_step_that_was_not_made_is_no_step_taken(monkeypatch: pytest.MonkeyPatch) -> None:
     rule = docs(corpus_from_text({"a.md": "# A\n"})).should()
     monkeypatch.setattr(_runtime, "asked", lambda ask, request, subject: {} if request["op"] == "judge" else asked(ask, request, subject))
     with pytest.raises(EngineFault, match="validate"):
-        rule.have_title()
+        rule.have_section("A")
 
 
 def test_what_is_no_corpus_is_refused_where_it_is_written(docs_folder: pathlib.Path) -> None:

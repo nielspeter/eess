@@ -79,7 +79,7 @@ class Told(Dialect):
 class Things(eess.Rule):
     def have_depth(self, depth: int) -> Things:
         __tracebackhide__ = True
-        return self._step("haveDepth", NUMBER("depth", depth))
+        return self._step("haveDepth", NUMBER("depth", depth), asked=True)
 
     def given(self, *args: object) -> Things:
         return self._step("given", *args)
@@ -368,8 +368,10 @@ def test_what_the_engine_refuses_of_a_step_is_said_at_the_authors_line_in_python
     assert (refused.value.reason, refused.value.subject) == ("step-not-taken", "have_depth")
     shown = [f for f in traceback.extract_tb(refused.value.__traceback__) if f.filename == __file__]
     assert shown[0].line == "rule.have_depth(9)  # the author's line"
-    # Every step is asked, the first of them too: which of them it checks is the engine's to know.
-    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["things", "haveDepth"]
+    # The engine is asked of this step alone: the builder says which (`asked`), and asks nothing of the others.
+    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["haveDepth"]
+    hook = Told()
+    assert args_of(Things._start(hook, "haveDepth", 2, asked=True).given(3)) == [3] and len(hook.asked) == 1
 
 
 def test_a_function_of_a_dialects_is_asked_of_its_engine_as_a_step_is() -> None:

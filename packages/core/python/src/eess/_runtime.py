@@ -208,20 +208,17 @@ class Dialect(ABC):
         the whole rule, when it is judged."""
         return None
 
-    def taken[M: Made](self, made: M) -> M:
-        """A value a function of the dialect's made, where its engine takes what the function was given."""
-        __tracebackhide__ = True
-        self._ask(made.chain)
-        return made
-
-    def _ask(self, written: Callable[[Writing], list[dict[str, Any]]]) -> None:
-        """Raises what the engine refuses of the last step of a chain, in the words and the spelling its author reads."""
+    def taken[W: (Made | Chain)](self, made: W) -> W:
+        """A chain with a step more, or a value a function of the dialect's made, where the engine takes what that was given; what
+        it refuses is raised as it is written, in the words and the spelling its author reads (ADR-027 clause 4). The generated
+        builder asks it where the TypeScript builder does (`asked` in the dialect's description), so both refuse the same call."""
         __tracebackhide__ = True
         writing = self.writing()
-        chain = written(writing)
+        chain = made._chain(writing) if isinstance(made, Chain) else made.chain(writing)
         why = self.refused({"chain": chain}, writing)
         if why is not None:
             raise ArchConfigError(spelt(why, self.spelling), reason="step-not-taken", subject=spelt(chain[-1]["name"], self.spelling))
+        return made
 
 
 def _value(value: object) -> Any:
@@ -368,7 +365,7 @@ def pattern(text: str, flags: str = UNSET) -> Pattern:
 
 class Chain:
     """A rule as it is written, step by step: each step makes a new chain, so a chain written once can
-    start several rules. What no plan writes, and what the dialect's engine refuses of a step (`Dialect.refused`), is refused as
+    start several rules. What no plan writes, and what the dialect's engine refuses of a step (`Dialect.taken`), is refused as
     the step is written, at the author's line. Only a rule (`Terminals`) is judged."""
 
     def __init__(self, dialect: Dialect, steps: tuple[Step, ...]) -> None:
@@ -376,17 +373,24 @@ class Chain:
         self._steps = steps
 
     @classmethod
-    def _start(cls, dialect: Dialect, name: str, *args: Any) -> Self:
+    def _start(cls, dialect: Dialect, name: str, *args: Any, asked: bool = False) -> Self:
         __tracebackhide__ = True
-        return _taken(cls(dialect, ((name, tuple(_value(a) for a in args)),)))
+        made = cls(dialect, ((name, tuple(_value(a) for a in args)),))
+        return dialect.taken(made) if asked else made
 
-    def _step(self, name: str, *args: Any) -> Self:
+    def _step(self, name: str, *args: Any, asked: bool = False) -> Self:
         __tracebackhide__ = True
-        return _kept(_taken(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
+        return _kept(self._then(type(self), name, args, asked))
 
-    def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
+    def _to[C: Chain](self, kind: type[C], name: str, *args: Any, asked: bool = False) -> C:
         __tracebackhide__ = True
-        return _kept(_taken(kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
+        return _kept(self._then(kind, name, args, asked))
+
+    def _then[C: Chain](self, kind: type[C], name: str, args: Sequence[Any], asked: bool) -> C:
+        """This chain with a step more; `asked`: where the dialect's engine takes it."""
+        __tracebackhide__ = True
+        made = kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))
+        return self._dialect.taken(made) if asked else made
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
@@ -399,14 +403,6 @@ class Chain:
     def _chain(self, writing: Writing | None = None) -> list[dict[str, Any]]:
         """The rule's steps, as the plan writes them."""
         return (writing or Writing()).steps(self._steps, self._dialect.package)
-
-
-def _taken[C: Chain](made: C) -> C:
-    """The chain a step made, where the dialect's engine takes the step; what it refuses of one is raised as it is written, as
-    the TypeScript dialects raise it (ADR-027 clause 4)."""
-    __tracebackhide__ = True
-    made._dialect._ask(made._chain)
-    return made
 
 
 def _kept[C: Chain](made: C) -> C:

@@ -239,15 +239,17 @@ export class Laid {
     ].join('\n')
   }
 
+  /** A step's call of the runtime: the dialect's engine is asked of it where the description says TypeScript's builder asks. */
+  #step = (of, { name, asked }, args) =>
+    `${of}${[quoted(name), ...args, ...(asked ? ['asked=True'] : [])].join(', ')})`
+
   #method(m) {
     const returns = m.returns.self ? 'Self' : m.returns.class.name
-    const step = (args) => [quoted(m.name), ...args].join(', ')
     return this.#callable(m, {
       indent: '    ',
       self: true,
       returns,
-      body: (args) =>
-        m.returns.self ? `self._step(${step(args)})` : `self._to(${returns}, ${step(args)})`,
+      body: (args) => this.#step(m.returns.self ? 'self._step(' : `self._to(${returns}, `, m, args),
     })
   }
 
@@ -266,8 +268,6 @@ export class Laid {
       .filter((t) => !JSON.stringify([f.params, f.options]).includes(`{"typeParam":"${t}"}`))
     this.#any = new Set(free)
     try {
-      // The kernel's functions are the kernel's to judge: no dialect's engine is asked of one alone.
-      const taken = (made) => (this.#isKernel ? made : `_HOOK.taken(${made})`)
       const call = (args, made = '_Made') =>
         `${made}(${quoted(f.name)}, (${args
           .map((a) => `${a}, `)
@@ -279,7 +279,7 @@ export class Laid {
         const { name } = f.returns.class
         return this.#callable(f, {
           returns: name,
-          body: (args) => `${name}._start(_HOOK, ${[quoted(f.name), ...args].join(', ')})`,
+          body: (args) => this.#step(`${name}._start(_HOOK, `, f, args),
         })
       }
       if (f.role === 'preset')
@@ -288,6 +288,7 @@ export class Laid {
           body: (args) => `_HOOK.preset(${call(args)})`,
         })
       const returns = this.#type(f.returns)
+      const taken = (made) => (f.asked ? `_HOOK.taken(${made})` : made)
       if (f.returns.function)
         return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
       return this.#callable(f, {

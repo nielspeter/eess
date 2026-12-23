@@ -87,6 +87,7 @@ fn a_description_a_generator_could_not_read_is_refused() {
     let refused = [
         ("role", json!("helper"), "a role no generator knows"),
         ("kind", json!("predicate"), "a kind of another vocabulary"),
+        ("asked", json!(false), "an asked said to be none"),
         ("returns", json!({}), "a type that says nothing"),
         ("returns", json!("Self"), "a type that is a text"),
         (
@@ -161,7 +162,11 @@ fn a_description_a_generator_could_not_read_is_refused() {
         );
     }
     // What the host's runtime has is listed, and a step that sets the rule up has a kind of its own.
-    for (key, value) in [("runtime", json!(true)), ("kind", json!("setup"))] {
+    for (key, value) in [
+        ("runtime", json!(true)),
+        ("kind", json!("setup")),
+        ("asked", json!(true)),
+    ] {
         let mut method = step();
         method[key] = value;
         schema.check("description", &with_method(method)).unwrap();

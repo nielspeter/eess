@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { descriptions, differenceOf, replayOf, summary, unproved } from './replay.mjs'
+import { asksOf, descriptions, differenceOf, replayOf, summary, unproved } from './replay.mjs'
 import { valuesOf } from './recorded-rules.mjs'
 
 export const by = descriptions()
@@ -183,16 +183,30 @@ export function holds(language, recorded) {
       const own = replay.answers.filter((a) => a.made?.typed).map((a) => `${a.id}: ${a.made.threw}`)
       assert.equal(own.length, typed, own.join('\n'))
       every.push(...replay.answers)
+      // One asked too little takes a call that another language refuses, and one too much costs a parse of the plan each time.
+      const asks = replay.answers.filter((a) => !a.made?.typed)
+      assert.deepEqual(
+        asks
+          .filter((a) => a.made.asked !== asksOf(a, by))
+          .map((a) => `${a.id}: asked ${a.made.asked} times, not ${asksOf(a, by)}\n    ${a.text}`),
+        [],
+      )
+      const marked = [...by.callables(dialect)].filter(({ callable }) => callable.asked).length
+      assert.equal(
+        asks.some((a) => a.made.asked > 0),
+        marked > 0,
+        `${marked} calls are asked of`,
+      )
       // A fault of a builder's in one of these is not seen: a recorded case for it, or its name here.
       assert.deepEqual(unproved(dialect, replay.answers, by), NOT_REPLAYED[language.name][dialect])
 
       const unseen = []
       for (const [what, plant] of PLANTED)
-        for (const answer of replay.answers.filter((a) => Array.isArray(a.made))) {
-          const made = plant(answer.made)
-          if (JSON.stringify(made) === JSON.stringify(answer.made)) continue
+        for (const answer of replay.answers.filter((a) => a.made?.chain)) {
+          const chain = plant(answer.made.chain)
+          if (JSON.stringify(chain) === JSON.stringify(answer.made.chain)) continue
           planted.set(what, planted.get(what) + 1)
-          if (!differenceOf(answer, made, language))
+          if (!differenceOf(answer, { chain }, language))
             unseen.push(`${what}: ${answer.id}\n    ${answer.text}`)
         }
       assert.deepEqual(unseen, [])
