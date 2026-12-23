@@ -11,6 +11,7 @@ import {
   generateBaseline,
   isArchConfigError,
   project,
+  workspace,
 } from '../../src/index.js'
 import { recommended } from '../../src/presets/index.js'
 
@@ -62,6 +63,10 @@ function lockOne(): string {
 /** Root reads a file whatever its mode, so there is no file it may not read to test with. */
 const ROOT = process.getuid?.() === 0
 
+it.skipIf(process.env['CI'] === undefined)('is run in CI by a user permissions bind', () => {
+  expect(ROOT, 'as root the tests below are skipped, so nothing would hold bug 0910').toBe(false)
+})
+
 describe.skipIf(ROOT)('a source file this user may not read (skipped for root)', () => {
   const reason = (file: string): string => `EACCES: permission denied, open '${file}'`
 
@@ -95,6 +100,13 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     expect(github.stdout).toContain(reason(file))
   })
 
+  it('is reported by doctor', () => {
+    const file = lockOne()
+    const r = eessTs('doctor', 'arch.rules.ts')
+    expect(r.status).toBe(1)
+    expect(r.out).toContain(reason(file))
+  })
+
   it('is kept by --changed, though the file is not one of the changed ones', () => {
     const git = (...args: string[]): void => {
       const env = Object.fromEntries(
@@ -110,6 +122,11 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     git('add', '-A')
     git('commit', '-q', '-m', 'main')
     git('checkout', '-q', '-b', 'feature')
+    fs.chmodSync(at('src/locked.ts'), 0o000)
+    const nothing = eessTs('check', 'arch.rules.ts', '--changed', '--base', 'main')
+    expect(nothing.status, 'with nothing changed').toBe(1)
+    expect(nothing.out).toContain(reason(at('src/locked.ts')))
+    fs.chmodSync(at('src/locked.ts'), 0o644)
     fs.writeFileSync(at('src/new.ts'), 'export const added = 1\n')
     git('add', '-A')
     git('commit', '-q', '-m', 'feature')
@@ -175,6 +192,26 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
       expect(String(thrown), name).toContain('\nFix: ')
     }
     expect(fs.existsSync(at('script.json'))).toBe(false)
+  })
+
+  it('refuses a workspace whose second tsconfig holds the file, and names that tsconfig', () => {
+    const file = lockOne()
+    fs.mkdirSync(at('first'))
+    fs.writeFileSync(at('first/tsconfig.json'), JSON.stringify({ include: ['*.ts'] }))
+    fs.writeFileSync(at('first/a.ts'), 'export const a = 1\n')
+    const p = workspace([at('first/tsconfig.json'), at('tsconfig.json')])
+    const rule = functions(p).should().notContain(call('eval')).rule({ id: 'demo/no-eval' })
+    let thrown: unknown
+    try {
+      rule.check()
+    } catch (error) {
+      thrown = error
+    }
+    expect(isArchConfigError(thrown)).toBe(true)
+    expect(String(thrown)).toContain(
+      `${at('tsconfig.json')}: this project holds a source file that cannot be read`,
+    )
+    expect(String(thrown)).toContain(reason(file))
   })
 
   it('fails where only imports reach the file, and counts it once (bug 0945)', () => {
@@ -263,6 +300,25 @@ describe('a source file that is not there under the name eess-ts has for it', ()
     expect(r.status).toBe(1)
     expect(r.out).toContain(`ENOENT: no such file or directory, open '${at('src/gone.ts')}'`)
     expect(r.out.replace(/\s+/g, ' ')).toContain(`\`files\` in ${at('tsconfig.json')}`)
+  })
+
+  it('fails on a folder and on a link to itself the tsconfig names, each with its remedy', () => {
+    fs.mkdirSync(at('src/folder.ts'))
+    fs.symlinkSync('loop.ts', at('src/loop.ts'))
+    const named: [name: string, reason: string, fix: string][] = [
+      ['folder', 'EISDIR: illegal operation on a directory, read', "name the folder's files"],
+      ['loop', 'ELOOP: too many symbolic links encountered, open', 'clear what the system reports'],
+    ]
+    for (const [name, why, fix] of named) {
+      fs.writeFileSync(
+        at('tsconfig.json'),
+        JSON.stringify({ include: ['src/good.ts'], files: [`src/${name}.ts`] }),
+      )
+      const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+      expect(r.status, name).toBe(1)
+      expect(r.out).toContain(`${why} '${at(`src/${name}.ts`)}'`)
+      expect(r.out.replace(/\s+/g, ' ')).toContain(`Fix: ${fix}`)
+    }
   })
 
   it('is no matter where only an import names the file', () => {
