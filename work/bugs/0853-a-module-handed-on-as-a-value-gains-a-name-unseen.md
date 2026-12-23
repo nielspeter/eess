@@ -24,6 +24,7 @@ is **green**.
 | `pkg.__dict__.update(d)`, `.update(dict(util=1))`, `.update([("util", 1)])`, `.update(**{"util": 1})`; `setattr(pkg, *["util", 1])`                                                                                                                            | the same                                                                      |
 | `pkg.util = make()`, `pkg.util = Util()`, `pkg.util = other`, by an attribute, `setattr`, `setdefault`, `update` or an item; `for pkg.util in [1]`, `with nullcontext(1) as pkg.util`, `pkg.util, y = 1, 2`                                                    | what it is given may be the submodule: [what is given](#what-is-given), below |
 | `me = pkg` on one way and an object on another, or under one order of the roots alone, then `me.util = 1`                                                                                                                                                      | what it is set on may be another thing                                        |
+| `import app.core`, then `app.core.db = 1`, where another root holds an `app` with no `core`; the importing file is in both roots, so one order alone loads it                                                                                                  | under one order what it is set on is no module                                |
 | in `pkg`: `f.__globals__["util"] = 1` where `f` is decorated or a method, and `(lambda: 0).__globals__["util"] = 1`; elsewhere: `pkg.f.__globals__["util"] = 1`, or by `from pkg import f`                                                                     | whose globals they are is not certain, or not asked                           |
 | `pkgutil.resolve_name("pkg").util = 1`, `operator.setitem(pkg.__dict__, "util", 1)`                                                                                                                                                                            | what a call gives, or does                                                    |
 | `def go(m): m.util = 1`, then `go(pkg)`; `for m in [pkg]: m.util = 1`; `with nullcontext(pkg) as m: m.util = 1`                                                                                                                                                | a value no name says                                                          |
@@ -75,6 +76,10 @@ installed before, Python binds that and never loads `reactor.py` (a copy of the 
 real cycles through `reactor.py` with it, and told of each of the 304. dask 2026.11.0 writes `dask.config = importlib.reload(dask.config)`,
 which gives the package the module it has. What would settle it: what a call gives where it is a class of the project, or Python's own by its
 name, and what a parameter is given where every call is in view.
+
+The random comparison runs every import by Python, and is red on the last of the table's forms by an order of the roots, whatever the rule says (seed 104900957,
+80 projects of 6 rules, project 5: "Python binds no submodule, and it is read as one alone"). Where the importing file is in one root, the rule itself is a finding, "by which root
+comes first".
 
 And two limits of what is read elsewhere:
 
