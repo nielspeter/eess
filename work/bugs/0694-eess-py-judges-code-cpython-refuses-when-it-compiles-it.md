@@ -70,8 +70,8 @@ than 4,300 decimal digits (`src/checks.rs`), by the limit that Python has where 
   Found in the made programs of 2026-12-23; no set holds one. So with a `*x` in a tuple in parentheses there (`a[(*x,)]: T`);
 - **a keyword in other letters** (`Ｔrue = 1`, `𝕋𝕣𝕦𝕖 = 1`), 3.13 to 3.15: a name is read in its normal form (NFKC), which is then `True`, and CPython raises `ValueError`, "identifier field can't represent 'True'
   constant", of the tree it built. 3.12 runs it;
-- **an asynchronous comprehension in the annotation of a local name**, in a generator that returns a value: "'return' with value in async generator", 3.12 and 3.13, whose symbol
-  table takes the generator for an asynchronous one by what is in the annotation. 3.14 and 3.15 refuse the comprehension itself, and so does eess-py.
+- **an `await` or an asynchronous comprehension in the annotation of a local name**, in a generator that returns a value: "'return' with value in async generator", 3.12 and 3.13, whose symbol
+  table takes the generator for an asynchronous one by what is in the annotation. 3.14 and 3.15 refuse the annotation itself, and so does eess-py.
 
 The last two were found by the review of parts (a) to (c), in made programs (2026-12-23); no set and no real file holds one.
 
