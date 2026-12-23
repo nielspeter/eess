@@ -4,7 +4,7 @@
 use crate::num::i64_of;
 use std::rc::Rc;
 
-use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results};
+use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results_in};
 use eess_kernel::format::{FormatOptions, format_violations};
 use eess_kernel::report::{PresetReportOptions, ReportMode, finish_preset, unknown_override_line};
 use eess_kernel::violation::{Severity, severity_for};
@@ -214,7 +214,7 @@ pub fn adr_enforcement_writing(
             }
         }
     }
-    let merged = merge_collect_results(&parts);
+    let merged = merge_collect_results_in(&parts, &o.words);
     if o.unfinished {
         return Ok((Answer::Returned(merged), session.stderr_writes().to_vec()));
     }

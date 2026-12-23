@@ -10,7 +10,9 @@ import sys
 
 import pytest
 
-#: A dialect no package has, whose engine answers each rule with `SAID`, in a file that eess-py was never imported for.
+from eess import _cli
+
+#: A dialect no package has, whose engine answers each rule of `SAID` as is said there, in a file that eess-py was never imported for.
 RULES = '''
 import json, sys
 from eess.internal import Dialect, Terminals
@@ -18,19 +20,21 @@ from eess.internal import Dialect, Terminals
 class Answers(Dialect):
     engine = property(lambda self: self)
     ends = True
+    def __init__(self, said): self.said = said
     def judge(self, request):
         assert not any(name.partition(".")[0] == "eess_py" for name in sys.modules), "the command asked for eess-py"
-        return json.dumps({"stdout": json.dumps(SAID), "stderr": "", "exitCode": 0})
+        return json.dumps({"stdout": json.dumps(self.said), "stderr": "", "exitCode": 0})
     def request(self, plan, writing): return {"op": "rule", "plan": plan}
     def sentence(self, plan, writing): return None
 
-RULES = [Terminals(Answers(), (("rules", ()), ("rule", ({"id": "a/rule"},))))]
+RULES = [Terminals(Answers(said), (("rules", ()), ("rule", ({"id": id},)))) for id, said in SAID.items()]
 '''
 PASSED = {"judged": True, "writes": [], "threw": None, "result": {"violations": [], "evidence": {"examined": 1}}}
 
 
-def check(folder: pathlib.Path, said: object) -> subprocess.CompletedProcess[str]:
-    (folder / "rules.py").write_text(f"SAID = {said!r}\n{RULES}", encoding="utf-8")
+def check(folder: pathlib.Path, said: object, **others: object) -> subprocess.CompletedProcess[str]:
+    """`eess check` of a file whose rule `a/rule` is answered with `said`, and which holds `others` after it."""
+    (folder / "rules.py").write_text(f"SAID = { {'a/rule': said, **others}!r}\n{RULES}", encoding="utf-8")
     return subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "rules.py"], cwd=folder, capture_output=True, text=True)
 
 
@@ -50,10 +54,35 @@ def test_an_answer_that_is_no_verdict_fails_the_run(tmp_path: pathlib.Path, said
     assert ran.returncode == 1 and "a/rule" in out and "no-verdict" in out and "Traceback" not in out, out
 
 
+def test_a_refused_rule_fails_the_run_beside_one_that_holds(tmp_path: pathlib.Path) -> None:
+    refused = {"judged": False, "reason": "no such step"}
+    for said, others in ((refused, {"b/rule": PASSED}), (PASSED, {"b/rule": refused})):
+        ran = check(tmp_path, said, **others)
+        out = ran.stdout + ran.stderr
+        assert ran.returncode == 1 and "no such step" in out and "✗ eess — 2 rules across 1 file · 1 of 2 rules failing" in out, out
+
+
+@pytest.mark.parametrize("ended", [{}, {"writes": []}, {"count": None}, {"count": "0"}])
+def test_a_run_that_does_not_say_how_many_it_found_fails(monkeypatch: pytest.MonkeyPatch, ended: dict[str, object]) -> None:
+    monkeypatch.setattr(_cli, "_ended", lambda *asked: ended)
+    assert _cli.main(["check", "rules.py"]) == 1
+    monkeypatch.setattr(_cli, "_ended", lambda *asked: {**ended, "count": 0})
+    assert _cli.main(["check", "rules.py"]) == 0
+
+
 def test_what_violations_threw_fails_the_run(tmp_path: pathlib.Path) -> None:
     ran = check(tmp_path, {**PASSED, "result": None, "threw": {"violations": [], "reason": "a configuration finding", "evidence": None}})
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1 and "a configuration finding" in out and "Traceback" not in out, out
+
+
+@pytest.mark.parametrize("found", ["", "Finding('a/rule', 'e', 'a.py', 3, 'broken')", "Finding.of({'rule': 'a/rule'}), 'broken'"])
+def test_a_rule_error_an_author_raised_is_an_error_of_the_rule_file(tmp_path: pathlib.Path, found: str) -> None:
+    """One with no finding of the kernel's to say at its own place would leave the run with nothing to say of it."""
+    (tmp_path / "rules.py").write_text(f"from eess import ArchRuleError, Finding\nraise ArchRuleError('not today', [{found}])\n", encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "rules.py"], cwd=tmp_path, capture_output=True, text=True)
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "could not be evaluated" in out and "ArchRuleError: not today (at rules.py:2)" in out and "Traceback" not in out, out
 
 
 def test_the_command_is_eess_s() -> None:
