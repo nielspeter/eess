@@ -836,7 +836,8 @@
             "file": "quiet/src/app/state/__init__.py",
             "line": 1,
             "says": [
-              "`from .core import CORE` imports `app.state.core`"
+              "`from .core import CORE` imports `app.state.core`",
+              "which the rule forbids: files 'src/app/state/core.py'"
             ]
           }
         ]
@@ -895,14 +896,16 @@
             "file": "quiet/src/app/ring/a.py",
             "line": 1,
             "says": [
-              "`from .b import B` is in an import cycle"
+              "`from .b import B` is in an import cycle",
+              "`quiet/src/app/ring/a.py:1` → `quiet/src/app/ring/b.py:5`"
             ]
           },
           {
             "file": "quiet/src/app/ring/b.py",
             "line": 5,
             "says": [
-              "`from .a import A` is in an import cycle"
+              "`from .a import A` is in an import cycle",
+              "`quiet/src/app/ring/b.py:5` → `quiet/src/app/ring/a.py:1`"
             ]
           }
         ]
