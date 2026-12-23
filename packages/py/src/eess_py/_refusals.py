@@ -13,7 +13,25 @@ from typing import Any
 __all__ = ["ArchConfigError", "ArchRuleError", "EngineFault", "Finding", "Receipt", "Refused"]
 
 
-class ArchConfigError(Exception):
+def _again(kind: type[BaseException], args: tuple[Any, ...], held: Mapping[str, Any]) -> BaseException:
+    made = kind.__new__(kind, *args)
+    made.__dict__.update(held)
+    return made
+
+
+class _Sent:
+    """An exception that comes out of a worker process as it was raised there. Python makes one again by calling its class
+    with its message alone, which is an error of its own where the class takes more: `multiprocessing.Pool` then never
+    answers its caller, and `concurrent.futures` says the pool broke. So it is made without its `__init__`, from its
+    message and what it holds."""
+
+    args: tuple[Any, ...]
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return _again, (type(self), self.args, dict(self.__dict__))
+
+
+class ArchConfigError(_Sent, Exception):
     """A rule eess cannot judge as written, or a project it cannot read: refused by name, never a
     verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, `roots-not-read`
     and `environment-not-read` for what eess-py reads before it asks), `subject` what is refused."""
@@ -46,7 +64,7 @@ class Refused(ArchConfigError):
         self.detail = detail
 
 
-class EngineFault(RuntimeError):
+class EngineFault(_Sent, RuntimeError):
     """The engine faulted while it judged a rule (a panic it caught): a fault of the engine's, never a
     refusal and never a verdict (ADR-025 clause 15)."""
 
@@ -118,7 +136,7 @@ class Receipt(list[Finding]):
         self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
 
 
-class ArchRuleError(AssertionError):
+class ArchRuleError(_Sent, AssertionError):
     """A rule failed: its message is the kernel's report, so a failing rule reads as a failed pytest
     test. `violations` are the findings that failed it, `reason` the reason the kernel gave."""
 

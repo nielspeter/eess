@@ -1,0 +1,49 @@
+# Bug 0887: a child forked while another thread judges can hang
+
+## Status
+
+- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
+- **Severity:** Low. A hang, never a pass. It takes a fork of a process that is judging on another thread, or that has judged a large eess-md corpus. `fork` is `multiprocessing`'s
+  default on Linux up to Python 3.13.
+- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
+- **Reported:** 2026-12-22 · **Fixed:** 2026-12-23
+
+## Symptom
+
+A fork copies the memory and one thread. Python 3.12, on the fixed build of task 84, each child given 8 s:
+
+| the child judges                                                                         | hung    |
+| ---------------------------------------------------------------------------------------- | ------- |
+| the eess-py `Project` that another thread of the parent was judging when it forked       | 5 of 12 |
+| a `Project` of its own                                                                   | 0 of 6  |
+| the project its parent had judged, no other thread judging (3.12 and 3.14)               | 0 of 6  |
+| an eess-md corpus, once the parent had judged one large enough for the library's threads | 2 of 2  |
+
+The last is the same on an engine the child makes itself.
+
+## Root cause
+
+Two things that a fork leaves behind. A handle marked as judging, or a lock taken, by a thread the child does not have: the child waits for it to be free. And the library's pool, which
+the child has in memory and none of its threads: a request handed to it is never taken.
+
+## Fix
+
+The child is told, and does not wait. A fork copies one thread, so the loader (`eess_binding`) asks at the fork what was
+left behind, by `os.register_at_fork(after_in_child=…)`:
+
+- the library had started threads that stay: `threads_started()`, new beside `version()`, which every pool the library
+  keeps is built through (`eess_kernel::pool::kept`: the judging pool, and eess-ts's pool for reading projects);
+- a request was in the library at the fork: the loader keeps a set of the calls that are.
+
+Then every door in the child answers `{"declined": "forked-process", …}` at once, with what to do instead. **Any other
+child judges**, as it did: an eess-py project its parent had judged, or a small eess-md corpus.
+
+A pool of the child's own was left out: another thread's lock would still be held.
+
+**The hang would have moved to the parent.** `multiprocessing.Pool` makes the worker's exception again from its message
+alone, which eess's exceptions did not take, and then waits for ever; `ProcessPoolExecutor` said that the pool broke. A rule
+that failed in a worker did the same with `spawn`. Every exception of eess's now comes out of a worker as it was raised.
+
+## Verification
+
+VERIFIED-0887

@@ -7,7 +7,7 @@
 #![cfg(target_os = "linux")]
 use std::num::NonZeroUsize;
 
-use eess_seam::{Engine, Handles, THREADS};
+use eess_seam::{Engine, Handles, THREADS, threads_started};
 use serde_json::{Value, json};
 
 #[cfg(target_os = "linux")]
@@ -147,6 +147,24 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
             { "name": "rule", "args": [{ "id": "t/hosted-boxes" }] },
         ] } }),
     );
+    // What the library says of its threads is what the process has: a host reads it in a process
+    // forked from this one, where a request for a thread that is not there would wait for ever.
+    let one = Engine::new();
+    let agree = |some: bool, after: &str| {
+        assert_eq!(threads_started(), some, "{after}");
+        assert_eq!(!started().is_empty(), some, "{after}: {:?}", started());
+    };
+    agree(false, "nothing asked");
+    let small = request(
+        "eess-md",
+        "corpus",
+        json!({ "id": "small", "root": "/t", "documents": [["a.md", false, "# A\n"]],
+        "fileIndex": ["a.md"], "roots": ["a.md"], "ignore": [], "texts": { "a.md": "# A\n" } }),
+    );
+    one.judge(&small);
+    agree(false, "one document");
+    one.judge(&built_in);
+    agree(true, "an eess-ts project read");
     // Handles on several threads at once, as a test runner's workers make them.
     std::thread::scope(|s| {
         for _ in 0..4 {

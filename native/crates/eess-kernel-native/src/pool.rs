@@ -12,6 +12,7 @@
 //! runs in rayon's global pool, its own. Work handed on to run after a request answers
 //! ([`spawn`]) and a part that starts threads of its own ([`threads_for`]) follow the same rule.
 use std::cell::Cell;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use rayon::prelude::*;
 
@@ -23,6 +24,28 @@ pub trait Lazy: Sync {
     /// The pool, built when first asked; `None` when it cannot be built.
     fn pool(&self) -> Option<&rayon::ThreadPool>;
 }
+
+/// A pool a library keeps while it is loaded, its threads named `<name>-<n>` so a process's threads
+/// say whose they are; `None` when it cannot be built. Every such pool is built here, so that
+/// [`started`] knows of each.
+pub fn kept(name: &'static str, threads: usize) -> Option<rayon::ThreadPool> {
+    // Said before the first thread starts: a process forked meanwhile has a part of them at most.
+    STARTED.store(true, Ordering::Release);
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .thread_name(move |i| format!("{name}-{i}"))
+        .build()
+        .ok()
+}
+
+/// Whether a pool was [`kept`]: its threads stay. A process forked from this one has the pool in its
+/// memory and none of its threads, so what is handed to it there is never taken (bug 0887). Read
+/// without a lock: one that another thread held at the fork is held in the child for ever.
+pub fn started() -> bool {
+    STARTED.load(Ordering::Acquire)
+}
+
+static STARTED: AtomicBool = AtomicBool::new(false);
 
 /// A handle's pool, as the library names it to the parts of a request.
 pub type Pool = &'static dyn Lazy;

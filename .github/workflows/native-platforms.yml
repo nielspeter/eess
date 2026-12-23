@@ -169,6 +169,8 @@ jobs:
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_py.py'
       - name: The engine's calls back, Python (the wheel as installed; plan 0686, task 84)
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
+      - name: A forked process, Python (the wheel as installed; bugs 0887 and 0888)
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: Load and judge at the floor (glibc 2.28, inside the manylinux_2_28 image)
         if: matrix.image != '' && matrix.hosts == 'highest'
         run: |
