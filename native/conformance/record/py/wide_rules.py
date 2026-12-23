@@ -3,7 +3,7 @@ by the engine, through the seam's own `judge`, and by the reference evaluator (`
 CPython's facts of the same files, each receipt compared whole. The projects and their venvs are
 `wide_resolve.py`'s; nothing is committed but the counts.
 
-    python3 -I wide_rules.py compare <python> [<python> ...] [--update] [--only <project>]
+    python3 -I wide_rules.py compare <python> [<python> ...] [--jobs <n>] [--update] [--only <project>]
 
 It prints, for each project and rule, what was examined, the findings, how many differ, and how long
 the engine took, and holds the counts to `wide-expected.json`'s `rules`: any change is red until
@@ -12,10 +12,14 @@ the engine took, and holds the counts to `wide-expected.json`'s `rules`: any cha
 it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
 venv holds, a call of `import_module`) is counted apart, as its causes. Beside them, each package the projects install is judged as
 the project itself, by the engine alone, for how many causes it gives. `cargo` must be on the PATH.
+
+Each pair of a Python and a project is a job of its own, in a process of its own with its own temporary folders, `--jobs` of them
+side by side, those of the most files first; what is printed and held is in one order however many run, but for the times.
 """
 
 import argparse
 import collections
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -85,7 +89,10 @@ def names(glob: str) -> dict:
             "no environment read": forbids("references", "notRead", "os.environ"),
             "no print, open or eval": forbids("calls", "notCall", "print", "open", "builtins.eval", "exec"),
             "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn"),
-            "no name of seven parts": forbids("references", "notRead", LONG)}
+            "no name of seven parts": forbids("references", "notRead", LONG),
+            # And by the filter that keeps the calls of what is named (task 105).
+            "of the calls that read a variable or print, none prints": chain(
+                "calls", ("that",), ("resideIn", glob), ("call", "os.getenv", "os.environ.get", "print"), ("should",), ("notCall", "print"))}
 
 
 def elements(glob: str) -> dict:
@@ -182,27 +189,22 @@ def view(findings: list) -> collections.Counter:
         for f in findings)
 
 
-def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dict:
-    """Each project's folder, roots, environment, and CPython's facts of its files."""
-    found = {}
-    for project, spec in wide_resolve.projects(cache).items():
-        if project not in RULES or (only and project not in only):
-            continue
-        corpus, folder, roots, _ = spec
-        where = (cache / corpus / folder).resolve()
-        venv = wide_resolve.python_of(wide_resolve.venv_of(cache, project, minor))
-        every = sorted(rules.python_paths(where))
-        reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
-        with tempfile.TemporaryDirectory(prefix="eess-py-wide-rules-") as tmp:
-            facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
-        # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
-        reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
-        # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
-        held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
-                if key in ("builtin_names", "named_stdlib_modules")}
-        found[project] = {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
-                          "reads": reads, "facts": facts}
-    return found
+def project_at(cache: pathlib.Path, python: str, minor: str, project: str, spec: tuple) -> dict:
+    """A project's folder, roots, environment, and CPython's facts of its files."""
+    corpus, folder, roots, _ = spec
+    where = (cache / corpus / folder).resolve()
+    venv = wide_resolve.python_of(wide_resolve.venv_of(cache, project, minor))
+    every = sorted(rules.python_paths(where))
+    reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
+    with tempfile.TemporaryDirectory(prefix="eess-py-wide-rules-") as tmp:
+        facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
+    # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
+    reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
+    # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
+    held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
+            if key in ("builtin_names", "named_stdlib_modules")}
+    return {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
+            "reads": reads, "facts": facts}
 
 
 # The most files of a package that is judged as a project: the few larger ones take as long as the others together.
@@ -262,69 +264,97 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
 
 def wanted_by(plans: list) -> tuple:
     """The dotted names that the steps of some rules ask for."""
-    steps = [step for plan in plans for step in plan["chain"] if step["name"] in ("haveDecorator", "notCall", "notRead")]
+    steps = [step for plan in plans for step in plan["chain"] if step["name"] in rules.DEFINED]
     return tuple(sorted({name for step in steps for name in step["args"]}))
 
 
-def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int:
+def judged(cache: pathlib.Path, python: str, minor: str, project: str, spec: tuple, loaded: bool) -> dict:
+    """One job: a project's rules on one Python, by the engine and by the evaluator, and, where it is `loaded`, what Python has
+    on a cycle as it loads the project. What it says of each, its counts, whether any differ, and the seconds its facts took."""
+    started = time.time()
+    at = project_at(cache, python, minor, project, spec)
+    out = {"facts": time.time() - started, "lines": [], "counts": {}, "failed": False}
+    say, resolutions = out["lines"].append, {}
+    for name, plan in {**RULES[project], **named_as_installed(at["where"], at["environment"])}.items():
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(at["where"]), "plan": plan,
+                   "environment": at["environment"], "roots": [{"path": r, "reason": "wide"} for r in at["roots"]]}
+        started = time.time()
+        said = wide_resolve.native([request])[0]
+        took = time.time() - started
+        rule, refused = rules.read_rule(plan)
+        resolved = None
+        # The names the project's rules ask for, of which Python says whether each is there: asked once for them all.
+        wanted = wanted_by(list(RULES[project].values()))
+        if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
+            facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
+            # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
+            asked = tuple(rules.named_modules(plan))
+            if asked not in resolutions:
+                resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked, wanted)
+            resolved = resolutions[asked]
+        want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
+        if "refusedFor" in want or "notJudged" in want or not said["judged"]:
+            say(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
+            out["failed"] = True
+            continue
+        own = not_the_kernels(said["findings"])
+        mine, theirs = view(own), view(want["findings"])
+        # A rule that examines nothing says so, for both.
+        same = mine == theirs and said["examined"] == want["examined"] and bool(want["kernel"]) == (len(own) < len(said["findings"]))
+        causes = sum(bool(finding.get("bypassFilters")) for finding in own)
+        out["counts"][name] = {"examined": said["examined"], "findings": sum(mine.values()) - causes, **({"causes": causes} if causes else {})}
+        say(f"  {project:10} {name[-58:]:58} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"
+            f"  {'agree' if same else 'DIFFER'}  {took:5.1f} s")
+        if not same:
+            out["failed"] = True
+            for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
+                for row in list(rows)[:3]:
+                    say(f"      {side}: {row[2]}:{row[4]} {row[5]}")
+    if loaded:
+        out["loads"], differ = wide_loads.compare(project, at["where"], at["python"], at["environment"], wide_resolve.native,
+                                                  cycles("**")["no import cycle, deferred imports left out"])
+        out["loaded"] = f"  {project:10} loaded by Python: {out['loads']}  {'agree' if not differ else 'DIFFER ' + str(differ[:5])}"
+        out["failed"] = out["failed"] or bool(differ)
+    return out
+
+
+def each_judged(cache: pathlib.Path, pythons: list, minors: dict, only: list, jobs: int):
+    """Each Python with what `judged` says of each project on it, as the last of them ends: `jobs` side by side, those of the most
+    files first."""
+    specs = {project: spec for project, spec in wide_resolve.projects(cache).items() if project in RULES and (not only or project in only)}
+    files = {project: sum(1 for _ in rules.python_paths((cache / corpus / folder).resolve())) for project, (corpus, folder, _, _) in specs.items()}
+    # The engine is built once, before the jobs that would each wait for it.
+    wide_resolve.native([])
+    # A process for each job: its memory is given back as it ends.
+    pool = concurrent.futures.ProcessPoolExecutor(jobs, max_tasks_per_child=1)
+    try:
+        # What Python has on a cycle as it loads each, on the first interpreter: the others' venvs hold less of what a package
+        # needs to load.
+        started = {(python, project): pool.submit(judged, cache, python, minors[python], project, specs[project], python == pythons[0])
+                   for project in sorted(specs, key=lambda project: -files[project]) for python in pythons}
+        for python in pythons:
+            yield python, {project: started[python, project].result() for project in specs}
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
+def compare(cache: pathlib.Path, pythons: list, update: bool, only: list, jobs: int) -> int:
     wide.check_pins(cache)
     unknown = sorted(set(only) - set(RULES))
     if unknown:
         sys.exit(f"no rule is judged over {', '.join(unknown)}: the projects are {', '.join(RULES)}")
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
     failed = False
-    for python in pythons:
-        minor = ".".join(wide.interpreter_version(python).split(".")[:2])
-        started = time.time()
-        found = projects_of(cache, python, minor, only)
-        print(f"\nCPython {minor}: {len(found)} projects' facts recorded in {time.time() - started:.0f} s")
-        now, resolutions = {}, {}
-        for project, at in found.items():
-            for name, plan in {**RULES[project], **named_as_installed(at["where"], at["environment"])}.items():
-                request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(at["where"]), "plan": plan,
-                           "environment": at["environment"], "roots": [{"path": r, "reason": "wide"} for r in at["roots"]]}
-                started = time.time()
-                said = wide_resolve.native([request])[0]
-                took = time.time() - started
-                rule, refused = rules.read_rule(plan)
-                resolved = None
-                # The names the project's rules ask for, of which Python says whether each is there: asked once for them all.
-                wanted = wanted_by(list(RULES[project].values()))
-                if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
-                    facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
-                    # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
-                    asked = project, tuple(rules.named_modules(plan)), wanted
-                    if asked not in resolutions:
-                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1], wanted)
-                    resolved = resolutions[asked]
-                want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
-                if "refusedFor" in want or "notJudged" in want or not said["judged"]:
-                    print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
-                    failed = True
-                    continue
-                own = not_the_kernels(said["findings"])
-                mine, theirs = view(own), view(want["findings"])
-                # A rule that examines nothing says so, for both.
-                same = mine == theirs and said["examined"] == want["examined"] and bool(want["kernel"]) == (len(own) < len(said["findings"]))
-                causes = sum(bool(finding.get("bypassFilters")) for finding in own)
-                now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values()) - causes,
-                                                     **({"causes": causes} if causes else {})}
-                print(f"  {project:10} {name[-58:]:58} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"
-                      f"  {'agree' if same else 'DIFFER'}  {took:5.1f} s")
-                if not same:
-                    failed = True
-                    for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
-                        for row in list(rows)[:3]:
-                            print(f"      {side}: {row[2]}:{row[4]} {row[5]}")
-        # What Python has on a cycle as it loads each, on the first interpreter: the others' venvs hold less of what a
-        # package needs to load.
+    minors = {python: ".".join(wide.interpreter_version(python).split(".")[:2]) for python in pythons}
+    for python, found in each_judged(cache, pythons, minors, only, jobs):
+        minor = minors[python]
+        print(f"\nCPython {minor}: {len(found)} projects' facts recorded in {sum(job['facts'] for job in found.values()):.0f} s, {jobs} jobs side by side")
+        print("\n".join(line for job in found.values() for line in job["lines"]), flush=True)
+        failed = failed or any(job["failed"] for job in found.values())
+        now = {project: job["counts"] for project, job in found.items() if job["counts"]}
         if python == pythons[0]:
-            loads = {}
-            for project, at in found.items():
-                loads[project], differ = wide_loads.compare(project, at["where"], at["python"], at["environment"], wide_resolve.native,
-                                                            cycles("**")["no import cycle, deferred imports left out"])
-                print(f"  {project:10} loaded by Python: {loads[project]}  {'agree' if not differ else 'DIFFER ' + str(differ[:5])}")
-                failed = failed or bool(differ)
+            loads = {project: job["loads"] for project, job in found.items()}
+            print("\n".join(job["loaded"] for job in found.values()))
             if update and not only:
                 expected["loads"] = loads
             elif not only and expected.get("loads") != loads:
@@ -371,11 +401,12 @@ def main() -> int:
     parser.add_argument("command", choices=["compare"])
     parser.add_argument("pythons", nargs="+")
     parser.add_argument("--update", action="store_true", help="record the counts in wide-expected.json")
+    parser.add_argument("--jobs", type=int, default=4, help="how many pairs of a Python and a project are judged side by side (4); one took 2.4 GB at the most, four together 4.6 GB")
     parser.add_argument("--only", action="append", default=[], help="while iterating: this project only (repeatable), nothing held")
     args = parser.parse_args()
     if args.only and (args.update or os.environ.get("CI")):
         parser.error("--only holds nothing: not with --update, nor where CI is set")
-    return compare(args.cache, args.pythons, args.update, args.only)
+    return compare(args.cache, args.pythons, args.update, args.only, args.jobs)
 
 
 if __name__ == "__main__":
