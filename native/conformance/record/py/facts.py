@@ -752,6 +752,8 @@ CALLED = {}
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
+        # The reads under `if TYPE_CHECKING:`, which never run (bug 0979).
+        self.typing_reads = []
         self.variables, self.handlers, self.type_aliases, self.lazy_modules = [], [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
@@ -923,6 +925,8 @@ class Facts:
             "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
             **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
         })
+        if self.type_checking:
+            self.typing_reads.append((node.lineno, node.col_offset))
 
     def called_as_a_decorator(self, node):
         # One that is a name alone is called with what it decorates: a `CALL` at the name, in the compiled code.
@@ -1353,6 +1357,9 @@ if REMOVED:
 if UNKNOWN_TYPE_COMMENTS or TYPE_IGNORES is None:
     # The lines whose comment CPython's parser could not read as a type comment; `true`: none read.
     answer["type_ignores_unknown"] = sorted(UNKNOWN_TYPE_COMMENTS) if TYPE_IGNORES is not None else True
+if facts.typing_reads:
+    # The reads of names that never run, each by its index: for the rules' evaluator, and no field of the facts.
+    answer["typing_reads"] = sorted(PLACES[at] for at in facts.typing_reads)
 print(json.dumps(answer))
 """
 
@@ -1372,7 +1379,9 @@ def answer(python: str, path: pathlib.Path) -> dict:
     out = subprocess.run(
         [python, "-I", "-c", ORACLE, str(path)], check=True, capture_output=True, text=True
     ).stdout
-    return json.loads(out)
+    facts = json.loads(out)
+    facts.pop("typing_reads", None)
+    return facts
 
 
 def main() -> None:

@@ -2611,6 +2611,83 @@ class Cycles:
                 link |= {"written": as_written(row)} | self.depends(row, path, own)
             if link["any"] or any(link["ways"]):
                 node["links"].append(link)
+        self.reads_through(node, facts, path, own, at)
+
+    def reads_through(self, node: dict, facts: dict, path: str, own, at: str) -> None:
+        """The links that the file's reads make (bug 0979): a read of a name through an import counts as an import of what it reads, made
+        where the read stands. What an import statement of the file leads to already, or an earlier read, is not said twice."""
+        led, perhaps, anywhere = set(), set(), False
+        for link in node["links"]:
+            led |= set.intersection(*link["ways"]) if link["ways"] else set()
+            perhaps, anywhere = perhaps.union(*link["ways"]), anywhere or link["any"]
+        for read, sure, rows in self.through_imports(facts, path, own):
+            written, ways, any_, why = as_called(read), [set()], False, None
+            # A name that the module gives another value too may be that one.
+            doubt = None if sure else (f"what `{written}` reads is not known: this module gives `{read['parts'][0]}` another value too; "
+                                       "give that a name of its own")
+            for row in rows:
+                found = self.depends(row, path, own)
+                doubt = doubt or found["why"] and found["why"].replace(f"what `{written}` imports is", f"what `{written}` reads is", 1)
+                if not found["any"] and set().union(*found["ways"]) <= led:
+                    continue
+                each = found["ways"] + ([set()] if doubt and set() not in found["ways"] else [])
+                ways, any_, why = [way | other for way in ways for other in each], any_ or found["any"], why or doubt
+            ways = [way for nth, way in enumerate(ways) if way not in ways[:nth]]
+            sure, may = set.intersection(*ways), set().union(*ways)
+            if sure <= led and may <= perhaps and (anywhere or not any_):
+                continue
+            node["links"].append({"file": at, "element": own or at, "line": read["line"], "written": written, "read": True, "ways": ways, "any": any_, "why": why})
+            led, perhaps, anywhere = led | sure, perhaps | may, anywhere or any_
+
+    def through_imports(self, facts: dict, path: str, own):
+        """Each read of a name through an import: the read, whether the import alone gives the name, and the imports it counts as."""
+        project, package = self.project, path.endswith("/__init__.py")
+        # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it.
+        # And where a read of the name each binds starts from: the module, and what of it the name is.
+        loaded, bases = set(), {}
+        for index, row in enumerate(facts["imports"]):
+            module = absolute_module(project.located(row, path, own), own, package)
+            if module is None or row["type_checking"] or row["module"] == "__future__" and not row["level"]:
+                continue
+            if not (self.deferred and (row["function"] or row["lazy"] or self.lazy(facts, row, own, path))):
+                loaded |= {".".join(module.split(".")[:n]) for n in range(1, module.count(".") + 2)}
+                loaded |= {f"{module}.{row['name']}"} if row["name"] not in (None, "*") else set()
+            if row["name"] != "*":
+                bases[index] = (module, (row["name"],)) if row["name"] else (module if row["asname"] else module.partition(".")[0], ())
+        typing, itself = set(facts.get("typing_reads", ())), own or project.by_the_path(path)[0]
+        for index, read in enumerate(facts["references"]):
+            function = in_a_function(facts["scopes"], read["scope"])
+            # An annotation that Python never evaluates reads nothing, nor does what stands under `if TYPE_CHECKING:`.
+            if index in typing or read["lookup"] is None or self.deferred and function:
+                continue
+            of = sorted({bases[each] for each in read["imports"] if each in bases and self.of_the_project(bases[each][0].partition(".")[0])})
+            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], loaded, itself, read, function, path, own)]
+            if rows:
+                yield read, not (read.get("aliases") or read.get("opaque") or read.get("value")), rows
+
+    def taken(self, at: str, names: list, loaded: set, itself, read: dict, function: bool, path: str, own):
+        """Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a
+        module of a package is that module, and the package's too where no statement of the file loads it: it has to be there by then."""
+        for name in names:
+            to = f"{at}.{name}"
+            row = {"line": read["line"], "kind": "from", "module": at, "level": 0, "name": name, "asname": None, "lazy": False, "eager": True,
+                   "type_checking": False, "try_import_error": False, "function": function, "call": as_called(read)}
+            others = [named["others"][0] for named in self.project.every_thing(row, path, own) if named["others"]]
+            is_module = any("places" in other and other.get("takes") != "bound" for other in others)
+            if not is_module or to not in loaded:
+                yield {**row, "kind": "import", "name": None}
+            if not is_module:
+                return
+            if to not in loaded or f"{itself}.".startswith(f"{to}."):
+                yield row
+            at = to
+
+    def of_the_project(self, top: str) -> bool:
+        """Whether some module of that first name may be the project's."""
+        tops = self.project.tops
+        if top not in tops:
+            tops[top] = any(place["owner"] in ("project", None) or place["paths"] for answer in self.project.found(top) for place in self.project.module(answer)["places"])
+        return tops[top]
 
     def lazy(self, facts: dict, row: dict, own, path: str) -> bool:
         if self.minor < (3, 15) or row["eager"]:
@@ -2816,7 +2893,7 @@ class Cycles:
         steps = [f"`{link['file']}:{link['line']}`"]
         for at, after in zip(way, way[1:]):
             steps.append(f"`{self.nodes[at]['path']}:{min(each['line'] for each in self.nodes[at]['links'] if after in set.intersection(*each['ways']))}`")
-        return f"`{link['written']}` is in an import cycle: {' → '.join([*steps, '`' + link['file'] + '`'])}"
+        return f"{'the read of ' if 'read' in link else ''}`{link['written']}` is in an import cycle: {' → '.join([*steps, '`' + link['file'] + '`'])}"
 
 
 def turned(to: dict) -> dict:
@@ -4167,6 +4244,8 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
     no cycle, whenever its imports are made. Python's own error says there is one. And how many were asked about: each `half` run, and
     of them each `submodule` that its package has not got yet."""
     cycles, to, any_to = Cycles(project), {}, set()
+    # Whenever its imports are made, and a lazy one is made at last.
+    cycles.deferred = False
     for file, read in facts.items():
         own, _ = module_name(pathlib.Path(file), project.roots)
         code = os.path.realpath(file)
@@ -4180,6 +4259,11 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
             # Where a package sets its own path another file may be found first, and the reading says so (bug 0970).
             moved = any(thing.get("replaced") or thing.get("spans") for thing in [named["module"], *named["others"]])
             any_to |= {code} if any_ or moved else set()
+        for _, sure, rows in cycles.through_imports(read, file, own):
+            for row in rows:
+                ways, any_, _ = cycles.one(project.things(row, reading, file), False, file, "")
+                to.setdefault(code, set()).update(*ways)
+                any_to |= {code} if any_ or not sure else set()
     owns = {module_name(pathlib.Path(file), project.roots)[0] for file in facts} - {None, "__main__"}
     search = [*map(str, order), *path]
     out = interpreter(python, CIRCULAR, repr({"search": search, "names": sorted(owns)}))
