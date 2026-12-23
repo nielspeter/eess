@@ -97,7 +97,9 @@ impl DiffFilter {
 /// names each file from the top level of the work tree wherever it runs, so the names are read from
 /// there ([`top_level`], bug 0811); stock read them from the working directory. The diff is asked
 /// with `diff.relative` off: set in the user's configuration it names files from the working
-/// directory and leaves out the rest.
+/// directory and leaves out the rest. The names are asked with `-z` ([`changed_names`], bug 0812);
+/// stock read lines, where git quotes a name that holds a byte outside ASCII, a `"`, a `\` or a
+/// control character.
 pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
     diff_aware_located(session, base_branch, &Located::of_process())
 }
@@ -149,7 +151,14 @@ pub fn diff_aware_located(
     let ran = located
         .git(
             &session.cwd,
-            &["-c", "diff.relative=false", "diff", "--name-only", &range],
+            &[
+                "-c",
+                "diff.relative=false",
+                "diff",
+                "--name-only",
+                "-z",
+                &range,
+            ],
         )
         .output();
     let ran = match ran {
@@ -163,9 +172,8 @@ pub fn diff_aware_located(
         Ok(output) => output,
         Err(failure) => return could_not_say(session, base_branch, &failure),
     };
-    let output = String::from_utf8_lossy(&ran.stdout).into_owned();
-    let output = crate::js::trim(&output);
-    if output.is_empty() {
+    let names = changed_names(&ran.stdout);
+    if names.is_empty() {
         return DiffFilter::new(Some(HashSet::new()), base_branch);
     }
     let top = match top_level(&session.cwd, located) {
@@ -177,13 +185,25 @@ pub fn diff_aware_located(
     };
     DiffFilter::new(
         Some(
-            output
-                .split('\n')
+            names
+                .iter()
                 .map(|relative| paths::resolve(&top, relative))
                 .collect(),
         ),
         base_branch,
     )
+}
+
+/// The names `git diff --name-only -z` wrote: each as git holds it and ended by a NUL, never quoted,
+/// whatever `core.quotePath` says, so no byte of a name is git's own (bug 0812). A name that is not
+/// UTF-8 is decoded as the paths the engines list are (a byte that does not decode is U+FFFD, finding
+/// 6075): a finding carries that text, so its file is one of the changed ones.
+fn changed_names(written: &[u8]) -> Vec<String> {
+    written
+        .split(|byte| *byte == 0)
+        .filter(|name| !name.is_empty())
+        .map(|name| String::from_utf8_lossy(name).into_owned())
+        .collect()
 }
 
 /// A filter that filters nothing, git having not said what changed, and the line that says so.
@@ -455,6 +475,74 @@ mod tests {
                 cwd.display()
             );
         }
+        std::fs::remove_dir_all(&top).unwrap();
+    }
+
+    /// Every name git writes otherwise than the disk has it under its default configuration
+    /// (`core.quotePath`, set here so that a developer's own setting hides nothing), and one that
+    /// starts and ends with a space, is held as the disk has it (bug 0812).
+    #[cfg(unix)]
+    #[test]
+    fn a_changed_file_whose_name_git_quotes_is_held_by_its_own_name() {
+        let top = a_workspace("quoted");
+        git(&top, &["config", "core.quotePath", "true"]);
+        let src = top.join("packages/app/src");
+        let named = [
+            " spaced ",
+            "a\"b.ts",
+            "a\\b.ts",
+            "café.ts",
+            "new\nline.ts",
+            "tab\t.ts",
+            "日本.ts",
+        ];
+        for name in named {
+            std::fs::write(src.join(name), "export {}\n").unwrap();
+        }
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "-q", "-m", "quoted"]);
+        let mut changed: Vec<String> = named
+            .iter()
+            .map(|name| src.join(name).to_string_lossy().into_owned())
+            .chain([changed_file(&top)])
+            .collect();
+        changed.sort();
+        for cwd in [&top, &src] {
+            assert_eq!(
+                changed_from(cwd),
+                (json!(changed), vec![]),
+                "from {}",
+                cwd.display()
+            );
+        }
+        std::fs::remove_dir_all(&top).unwrap();
+    }
+
+    /// A changed file whose name is not UTF-8 is held under the name the engines' own walk lists it
+    /// by, so a finding in it is kept and never dropped without a word (bug 0812). macOS holds no
+    /// such name.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_changed_file_whose_name_is_not_utf_8_is_held_as_the_walk_names_it() {
+        use std::os::unix::ffi::OsStrExt;
+        let top = a_workspace("bytes");
+        let src = top.join("packages/app/src");
+        std::fs::write(
+            src.join(std::ffi::OsStr::from_bytes(b"caf\xe9.ts")),
+            "export {}\n",
+        )
+        .unwrap();
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "-q", "-m", "bytes"]);
+        let root = top.to_string_lossy();
+        let walked: Vec<String> =
+            crate::file_walk::walk_files(&root, &root, &root, &|d| d == ".git")
+                .into_iter()
+                .filter(|f| !f.ends_with("/a.ts"))
+                .map(|f| format!("{root}/{f}"))
+                .collect();
+        assert!(walked.iter().any(|f| f.ends_with("/caf\u{fffd}.ts")));
+        assert_eq!(changed_from(&top), (json!(walked), vec![]));
         std::fs::remove_dir_all(&top).unwrap();
     }
 

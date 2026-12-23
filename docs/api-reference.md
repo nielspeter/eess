@@ -466,7 +466,7 @@ See [Cross-Layer Validation](/cross-layer) for usage examples.
 | Export              | Signature                                            | Description                                                                                         |
 | ------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `withBaseline`      | `withBaseline(path: string): Baseline`               | Load a baseline file for gradual adoption.                                                          |
-| `generateBaseline`  | `generateBaseline(violations, path): void`           | Write a baseline file from current violations.                                                      |
+| `generateBaseline`  | `generateBaseline(violations, path): BaselineDelta`  | Write a baseline file; `refused` holds the configuration findings it could not accept.              |
 | `collectViolations` | `collectViolations(...rules): ArchViolation[]`       | Collect violations from multiple rules. **Bypasses the evidence gate** — prefer `eess-ts baseline`. |
 | `diffAware`         | `diffAware(base: string): DiffFilter`                | Only report violations in changed files.                                                            |
 | `Baseline`          | class                                                | Baseline instance for filtering known violations.                                                   |

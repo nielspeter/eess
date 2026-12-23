@@ -405,22 +405,34 @@ export function isLibraryRefusal(error: unknown): boolean {
 }
 
 /**
+ * The reason a project is refused by for a source file it holds that cannot be read (bug 0910). An
+ * engine's answer that says why in one text opens with it: `source-file-not-read: …`.
+ */
+const SOURCE_FILE_NOT_READ = 'source-file-not-read'
+
+/**
  * A rule the native engine does not judge: counted by its reason, and a failure. `reason` is one
- * of clause 5's closed list; `detail` says what, for the reader. Where no library eess can use
- * loaded, the refusal is the library's, not `subject`'s.
+ * of clause 5's closed list, or the one `detail` opens with ({@link SOURCE_FILE_NOT_READ}); `detail`
+ * says what, for the reader. Where no library eess can use loaded, the refusal is the library's, not
+ * `subject`'s. Where a source file cannot be read, no engine is at fault, and the refusal speaks
+ * of no other.
  */
 export function decline(dialect: string, subject: string, reason: string, detail: string): never {
+  const opening = `${SOURCE_FILE_NOT_READ}: `
+  if (detail.startsWith(opening))
+    return decline(dialect, subject, SOURCE_FILE_NOT_READ, detail.slice(opening.length))
   if (COUNTS) binding().countDeclined?.(dialect, reason, detail)
-  throw reason === 'no-binary-for-this-platform'
-    ? refusal(
-        'the native library',
-        `eess-native found no native library it can use (${reason}): ${detail}\n${NO_LIBRARY}`,
-        true,
-      )
-    : refusal(
-        subject,
-        `eess-native declined rule "${subject}" (${reason}): ${detail}\nNo JavaScript engine answers in its place.`,
-      )
+  if (reason === 'no-binary-for-this-platform')
+    throw refusal(
+      'the native library',
+      `eess-native found no native library it can use (${reason}): ${detail}\n${NO_LIBRARY}`,
+      true,
+    )
+  const said = `eess-native declined rule "${subject}" (${reason}): ${detail}`
+  throw refusal(
+    subject,
+    reason === SOURCE_FILE_NOT_READ ? said : `${said}\nNo JavaScript engine answers in its place.`,
+  )
 }
 
 /** What the engine's answer must hold, or a refusal that names what it lacked (clause 5). */

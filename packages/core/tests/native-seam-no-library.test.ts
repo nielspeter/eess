@@ -65,4 +65,18 @@ describe('the refusal where no library loads (finding 6109)', () => {
       'eess-native declined rule "subject()" (rule-kind-not-ported): why\nNo JavaScript engine answers in its place.',
     )
   })
+
+  it('names a source file that cannot be read by its own reason, and speaks of no other engine (bug 0910)', () => {
+    const said =
+      'eess-native declined rule "subject()" (source-file-not-read): /p/tsconfig.json: why\nFix: this.'
+    // An engine's answer says why in one text, which opens with the reason.
+    const answered = 'source-file-not-read: /p/tsconfig.json: why\nFix: this.'
+    expect(
+      thrown(() => decline('eess', 'subject()', 'rule-kind-not-ported', answered)).message,
+    ).toBe(said)
+    const named = '/p/tsconfig.json: why\nFix: this.'
+    expect(thrown(() => decline('eess', 'subject()', 'source-file-not-read', named)).message).toBe(
+      said,
+    )
+  })
 })

@@ -40,7 +40,7 @@ disallowed-methods = [
   { path = "eess_kernel::stamp::Stamp::read", reason = "a stat round the project read's door: the door stamps what it reads (bug 0716)" },
   { path = "eess_kernel::stamp::Stamp::read_unfollowed", reason = "a stat round the project read's door: the door stamps what it reads (bug 0716)" },
   { path = "oxc_resolver::ResolverGeneric::new", reason = "its file system would be the disk outside the read: `project::resolver_through` (bug 0716)" },
-  { path = "eess_ts_native::reader::read", reason = "it reads the file round the door: `reader::read_source` of the door's text (bug 0716)" },
+  { path = "eess_ts_native::reader::read", reason = "it reads the file round the door: `reader::read_held` of the door's text (bug 0716)" },
   { path = "eess_ts_native::reader::source_text", reason = "it reads the file round the door: `Door::source_text` (bug 0716)" },
   { path = "eess_ts_native::disk::plain", reason = "the door outside any read records nothing: say why this is outside one (bug 0716)" },
   { path = "eess_ts_native::disk::disk_text", reason = "the door outside any read records nothing: `Door::text` (bug 0716)" },

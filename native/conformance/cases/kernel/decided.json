@@ -34,6 +34,30 @@
      }
     }
    }
+  },
+  "10e198e6e130": {
+   "record": "bug 0812",
+   "cause": "bug 0812: intended, fixed in this repository after the native release: git quotes a changed file's name that holds a byte outside ASCII, a `\"`, a `\\` or a control character, and stock (8595143) read git's lines, trimmed as a whole, so it held the quoted text and dropped every finding in that file. Native asks git for each name as it is, ended by a NUL (`git diff --name-only -z`), and trims nothing, so the space that starts the first name here and the one that ends the last stay part of the names, as the disk has them",
+   "answer": {
+    "stderr": "",
+    "stderrWrites": [],
+    "stdout": "",
+    "stdoutWrites": [],
+    "value": {
+     "$kernelObject": "DiffFilter",
+     "made": {
+      "input": [
+       [
+        "/tmp/eess-5209-diff-spaces-NmKE0q/  lead.ts",
+        "/tmp/eess-5209-diff-spaces-NmKE0q/mid .ts",
+        "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts  "
+       ],
+       "main"
+      ],
+      "new": "DiffFilter"
+     }
+    }
+   }
   }
  }
 }
