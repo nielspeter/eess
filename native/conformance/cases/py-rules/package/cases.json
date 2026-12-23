@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "be3f02f9089d031dccc6ff988f6f226048469438456ecf09ec8df87e06603cf7",
-  "fixture": "d738b62979382dc6305671f2ceb58e64e07b0bb6eb92e1756597d32569979387"
+  "rules.json": "309af5e6067499400f0d61e5509c1f0c1d8703dd884b3d44c0da846bee33f3e1",
+  "fixture": "37c93af5b2421641f8ce4e9dea74ef4b697d8d5a7eb0c269ec3cd3aaddd9e1f5"
  },
  "rules": [
   "a relative import below code that works on its own module's names, hands a frame on or copies names in one function",
@@ -30,6 +30,7 @@
   "a `setattr` where the project spells `__package__` in a file that does not parse",
   "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding",
   "a `setattr` where the project spells `__package__` in a file that the rule leaves out",
+  "a `setattr` where a root outside the project's folder may spell `__package__`",
   "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it"
  ],
  "answers": {
@@ -1451,6 +1452,28 @@
       }
      ]
     },
+    "a `setattr` where a root outside the project's folder may spell `__package__`": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "reads/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
      "sourceEmpty": false,
@@ -2870,6 +2893,28 @@
        "files": 1
       }
      ]
+    },
+    "a `setattr` where a root outside the project's folder may spell `__package__`": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "reads/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
@@ -4300,6 +4345,28 @@
        "files": 1
       }
      ]
+    },
+    "a `setattr` where a root outside the project's folder may spell `__package__`": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "reads/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
@@ -5738,6 +5805,28 @@
        "files": 1
       }
      ]
+    },
+    "a `setattr` where a root outside the project's folder may spell `__package__`": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "reads/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,

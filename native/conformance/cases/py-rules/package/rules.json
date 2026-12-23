@@ -1483,6 +1483,78 @@
       }
     },
     {
+      "name": "a `setattr` where a root outside the project's folder may spell `__package__`",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "reads"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "reads/src",
+        "elsewhere/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what is under that root is not read, and here it hands the name to `State` (bug 0933)",
+        "because": [
+          {
+            "file": "reads/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it",
       "plan": {
         "chain": [

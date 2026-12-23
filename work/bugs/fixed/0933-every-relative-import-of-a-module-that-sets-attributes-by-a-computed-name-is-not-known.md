@@ -109,14 +109,15 @@ the name, whatever its text, which held 40 modules too many.
 
 ## Verification
 
-- [x] Red test written first: the recorded set `package`, 18 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
+- [x] Red test written first: the recorded set `package`, 19 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
       give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 69 modules that
       takes `util` by a relative import, on all four versions, and takes the package the verdict says.
 - [x] Each form that stays a cause, red by its line: 39 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
-      the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse or that the rule leaves out, and where a file in another encoding may.
+      the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse or that the rule leaves out, and where a file in another encoding or under a root outside the project's folder may.
 - [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
 - [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) asked for (a test of the crate), and no answer of the other
       recorded sets moves. Over the 314 projects, no module is in doubt after that was not before.
-- [x] @ROWS@
+- [x] 84 sabotage rows ("own package:"), each broken alone in a copy: all red. Four survived at first. Three had no unit test that saw them, and got one; the fourth got a recorded rule, for a root
+      outside the project's folder.
 
 Deferred: none
