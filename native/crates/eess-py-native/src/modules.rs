@@ -1467,7 +1467,8 @@ impl<'p> Modules<'p> {
     }
 
     /// The file, the line and the module that a store sets its name on, and whether what it gives it is written out: each name of its own
-    /// module, or the one module that what it is set on is for certain; none of what may be another thing.
+    /// module, or the one module that what it is set on is for certain, under each order of the roots that makes it one (bug 0973); none of
+    /// what may be another thing.
     fn set_by(&self, (at, each): &(usize, usize)) -> Vec<(String, usize, String, bool)> {
         let set = || {
             let (file, facts) = (self.project.files.get(*at)?, self.facts_of_file(*at)?);
@@ -1483,7 +1484,7 @@ impl<'p> Modules<'p> {
                 };
                 let own = names::OfItsOwn::ByItsModule;
                 let meant = names::Meant::of(on, &file.absolute, own, self)?;
-                meant.module().iter().map(ToString::to_string).collect()
+                meant.modules().iter().map(ToString::to_string).collect()
             };
             let place = |module| {
                 let path = project::from_cwd(&self.project.root, &file.path);

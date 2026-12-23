@@ -1409,9 +1409,8 @@ class Project:
         on, own = read["references"][store["reference"]], self.name_of(file)
         parts = on["parts"][:on["parts"].index("__dict__")] if "__dict__" in on["parts"] else on["parts"]
         meanings = self.meanings((), False)[1]
-        # The same under each order of the roots that loads the file.
-        each = {meanings[id(reading)].module(on, parts, file, own) for reading in self.orders(file, own) or self.readings}
-        return each - {None} if len(each) == 1 else set()
+        # Under each order of the roots that loads the file: what one of them makes of it is enough (bug 0973).
+        return {meanings[id(reading)].module(on, parts, file, own) for reading in self.orders(file, own) or self.readings} - {None}
 
     def what_from_takes(self, answer: dict, name: str, finds: dict) -> str:
         """What `from m import x` takes, `answer` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x` by

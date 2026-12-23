@@ -511,7 +511,8 @@ ROWS = [
     ('stores: what may be a value is the module', WALK_OF_NAMES, 'let alone = modules.next().is_none() && !self.besides && !self.value;', 'let alone = modules.next().is_none() && !self.besides;'),
     ("stores: a function by a module's name is the module", WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.gaps.is_empty())'),
     ('stores: what is not known is the module', WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.defined.is_empty())'),
-    ('stores: what is a module under one order of the roots is it under each', WALK_OF_NAMES, 'first.filter(|_| all.iter().all(|each| each.is_the_module() == first));', 'first;'),
+    ('stores: what a name is under another order of the roots than the first is not asked', WALK_OF_NAMES, 'let is_one = all.iter().filter_map(', 'let is_one = all.iter().take(1).filter_map('),
+    ('stores: a module under one order of the roots alone is none', WALK_OF_NAMES, 'let is_one = is_one.cloned().collect();', 'let is_one = is_one.cloned().filter(|_| all.iter().all(|each| each.is_the_module().is_some())).collect();'),
     ("stores: what is taken of a value is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = !held.defined.is_empty();'),
     ("stores: what is taken of a class is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = held.value;'),
     ("stores: what is taken of what may be anything else is the module's", WALK_OF_NAMES, '(ground.other, ground.besides) = (held.other, held.besides || otherwise);', '(ground.other, ground.besides) = (held.other, otherwise);'),
@@ -1529,7 +1530,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1270
+FLOOR = 1271
 
 
 def self_check() -> list[str]:
