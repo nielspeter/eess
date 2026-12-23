@@ -1226,6 +1226,9 @@ ROWS = [
     ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
     ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
     ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
+    ("rule file: what a preset found left out", WORDS, 'attribute_to_rule_file(held(&rule["violations"])?, file);', 'attribute_to_rule_file(held(&rule["violations"])?.into_iter().take(0).collect(), file);'),
+    ("rule file: a finding of no place left with none", WORDS, 'eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file)', 'held(&rule["violations"])?'),
+    ("rule file: that it stopped not said", WORDS, "        found.push(finding(\n", "        let _ = (finding(\n"),
     ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
     ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
     ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),
@@ -1508,7 +1511,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1250
+FLOOR = 1253
 
 
 def self_check() -> list[str]:

@@ -76,6 +76,15 @@ def test_what_violations_threw_fails_the_run(tmp_path: pathlib.Path) -> None:
     assert ran.returncode == 1 and "a configuration finding" in out and "Traceback" not in out, out
 
 
+@pytest.mark.parametrize("found", ["", "Finding('a/rule', 'e', 'a.py', 3, 'broken')", "Finding.of({'rule': 'a/rule'}), 'broken'"])
+def test_a_rule_error_an_author_raised_is_an_error_of_the_rule_file(tmp_path: pathlib.Path, found: str) -> None:
+    """One with no finding of the kernel's to say at its own place would leave the run with nothing to say of it."""
+    (tmp_path / "rules.py").write_text(f"from eess import ArchRuleError, Finding\nraise ArchRuleError('not today', [{found}])\n", encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "rules.py"], cwd=tmp_path, capture_output=True, text=True)
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "could not be evaluated" in out and "ArchRuleError: not today (at rules.py:2)" in out and "Traceback" not in out, out
+
+
 def test_the_command_is_eess_s() -> None:
     (script,) = importlib.metadata.entry_points(group="console_scripts", name="eess")
     assert script.value == "eess._cli:main" and script.dist is not None and script.dist.name == "eess"

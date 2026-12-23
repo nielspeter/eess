@@ -149,13 +149,129 @@ def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -
     assert refused.value.subject == "(no id)", "the engine gives no sentence of a chain it does not take"
 
 
-def test_a_preset_passes_nothing_until_it_is_judged(docs_folder: pathlib.Path) -> None:
-    c = corpus(roots=["docs/**"])
-    presets: list[Callable[[], object]] = [lambda: adr_enforcement(c), lambda: honesty_at_close(c, report="return")]
-    for preset in presets:
-        with pytest.raises(ArchConfigError, match="judges no preset yet, so nothing was checked") as refused:
-            preset()
-        assert refused.value.reason == "not-judged-yet"
+# ---- a preset -----------------------------------------------------------------------------------------------------------------------
+
+#: A decision record whose table cites a file that is not there and has a tier that is none, and one with no table.
+DECIDED = {
+    "adr/001.md": "# 1\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| --- | --- | --- | --- |\n| **1** | 9 | `src/gone.ts` | gated |\n",
+    "adr/002.md": "# 2\n\nNo table.\n",
+}
+LANE = {"lane/completed/1.md": "# 1\n\n**State:** Done\n\n- [ ] open\n", "lane/2.md": "# 2\n\n**State:** Draft\n\n- [ ] open\n"}
+
+
+@pytest.fixture
+def decided(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Corpus:
+    write(tmp_path, DECIDED | LANE)
+    monkeypatch.chdir(tmp_path)
+    return corpus(roots=["**/*.md"])
+
+
+def test_a_preset_that_fails_raises_what_it_found(decided: Corpus) -> None:
+    with pytest.raises(ArchRuleError, match="cites missing file") as failed:
+        adr_enforcement(decided, dir="adr/**", reason="it is decided")
+    assert [(one.rule_id, pathlib.Path(one.file or "").name) for one in failed.value.violations] == [
+        ("adr/enforcement-declared", "002.md"), ("adr/valid-tiers", "001.md"), ("adr/citations-resolve", "001.md")]
+    assert failed.value.reason == "it is decided" and "it is decided" in str(failed.value)
+    with pytest.raises(ArchRuleError, match="ledger/silent-open-box") as failed:
+        honesty_at_close(decided, done_folders=["completed"])
+    assert [one.line for one in failed.value.violations] == [5]
+
+
+def test_a_preset_hands_back_or_warns_what_it_found(decided: Corpus, recwarn: pytest.WarningsRecorder) -> None:
+    found = adr_enforcement(decided, dir="adr/**", report="return")
+    assert (len(found), found.examined) == (3, 6) and not recwarn.list
+    assert adr_enforcement(decided, dir="adr/**", report="warn") == found
+    (told,) = recwarn.list
+    assert told.category is ArchWarning and "[3 of 3]" in str(told.message) and told.filename == __file__
+
+
+def test_a_preset_over_nothing_fails_and_warns_of_nothing_instead(decided: Corpus) -> None:
+    for report in ("raise", "warn"):
+        with pytest.raises(ArchRuleError, match="examined zero units"):
+            adr_enforcement(decided, dir="no-such/**", report=report)
+    found = adr_enforcement(decided, dir="no-such/**", report="return")
+    assert found and found.examined == 0
+    lane = corpus_from_text({"lane/README.md": "# The board\n"})
+    with pytest.raises(ArchRuleError, match="examined zero units"):
+        honesty_at_close(lane, board_files=["README.md"])
+    assert honesty_at_close(lane, board_files=["README.md"], expect_empty_headers=True) == []
+
+
+def test_a_preset_takes_its_options(decided: Corpus) -> None:
+    third = corpus_from_text({"adr/001.md": DECIDED["adr/001.md"].replace("| 9 |", "| 3 |")})
+    held = adr_enforcement(third, dir="adr/**", tiers=[3], verify_citations=False)
+    assert held == [] and held.examined == 2
+    with pytest.raises(ArchRuleError, match="no valid tier"):
+        adr_enforcement(third, dir="adr/**", tiers=[1, 2], verify_citations=False)
+    with pytest.warns(ArchWarning, match="adr/valid-tiers"):
+        left = adr_enforcement(decided, dir="adr/001.md", overrides={"adr/valid-tiers": "warn", "adr/citations-resolve": "off"})
+    assert [one.rule_id for one in left] == []
+
+
+def test_a_preset_refuses_what_it_does_not_take_in_pythons_words(decided: Corpus) -> None:
+    with pytest.raises(ArchConfigError, match="^honesty_at_close was given `states` without `terminal_states`") as refused:
+        honesty_at_close(decided, states=["Draft"], report="return")
+    assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "honesty_at_close")
+
+
+def test_a_preset_reads_a_waiver_where_its_corpus_is(tmp_path: pathlib.Path) -> None:
+    waiver = "<!-- eess-exclude-start adr/valid-tiers: later -->\n\n"
+    waived = DECIDED["adr/001.md"].replace("## Enf", f"{waiver}## Enf") + "\n<!-- eess-exclude-end -->\n"
+    root = tmp_path / "claimed"
+    for text, ids in ((DECIDED["adr/001.md"], ["adr/valid-tiers"]), (waived, [])):
+        found = adr_enforcement(corpus_from_text({"adr/001.md": text}), dir="adr/**", verify_citations=False, report="return")
+        assert [one.rule_id for one in found] == ids
+    # A file on disk at the path of a text waives nothing of it.
+    c = corpus_from_text({"adr/001.md": DECIDED["adr/001.md"]}, root=str(root))
+    write(root, {"adr/001.md": waived})
+    assert len(adr_enforcement(c, dir="adr/**", verify_citations=False, report="return")) == 1
+
+
+def test_a_preset_that_fails_as_a_rule_file_is_loaded_fails_the_run(decided: Corpus, tmp_path: pathlib.Path) -> None:
+    write(tmp_path, {"adr/001.md": DECIDED["adr/001.md"].replace("| 9 |", "| 3 |"), "rules.py": """
+        from eess_md import corpus, docs
+        from eess_md.rules.adr import adr_enforcement
+
+        c = corpus(roots=["adr/**"])
+        adr_enforcement(c, dir="adr/**", overrides={"adr/enforcement-declared": "off", "adr/citations-resolve": "off"})
+        RULES = [docs(c).should().have_title().rule(id="adr/titles")]
+        """})
+    assert eess(tmp_path, "check", "--format", "terminal", "rules.py").returncode == 0
+    write(tmp_path, {"adr/001.md": DECIDED["adr/001.md"]})
+    ran = eess(tmp_path, "check", "--format", "terminal", "rules.py")
+    assert ran.returncode == 1 and 'no valid tier' in ran.stderr, ran.stdout + ran.stderr
+
+
+@pytest.mark.parametrize(("judged", "found"), [
+    pytest.param("adr_enforcement(corpus(roots=['adr/**']), dir='adr/**')",
+                 [("adr/enforcement-declared", "adr/002.md", 1), ("adr/valid-tiers", "adr/001.md", 5), ("adr/citations-resolve", "adr/001.md", 5)],
+                 id="a preset"),
+    pytest.param("links(corpus(roots=['docs/**'])).should().resolve().rule(id='docs/links').check()",
+                 [("docs/links", "docs/a.md", 4), ("docs/links", "docs/a.md", 5)], id="a check"),
+    pytest.param("adr_enforcement(corpus(roots=['adr/**']), dir='nowhere/**', overrides={'adr/enforcement-declared': 'off', 'adr/citations-resolve': 'off'})",
+                 [("adr/valid-tiers", "rules.py", 1)], id="a preset over nothing"),
+])
+def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_path: pathlib.Path, judged: str, found: list[tuple[str, str, int]]) -> None:
+    """`found` is what `eess-ts check --format json` answers for the same rule files written in TypeScript (`adrEnforcement(…)` and
+    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there. A finding
+    that has no place is given the rule file's here, as both languages give it to a rule's of `RULES`; there it has none."""
+    write(tmp_path, DECIDED | {"docs/a.md": "# A\n\n[b](b.md)\n[c](c.md)\n[d](d.md)\n", "docs/b.md": "# B\n", "rules.py": f"""
+        from eess_md import corpus, docs, links
+        from eess_md.rules.adr import adr_enforcement
+
+        {judged}
+        RULES = [docs(corpus(roots=["docs/**"])).should().have_title().rule(id="docs/titles")]
+        """})
+    ran = eess(tmp_path, "check", "--format", "json", "rules.py")
+    said = json.loads(ran.stdout)
+    places = [(v["ruleId"] or v["rule"], str(pathlib.Path(v["file"]).relative_to(tmp_path)) if v["file"].startswith("/") else v["file"], v["line"])
+              for v in said["violations"]]
+    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 1)])
+    assert said["summary"]["errors"] == len(found) + 1
+    terminal = eess(tmp_path, "check", "--format", "terminal", "rules.py")
+    assert terminal.returncode == 1 and "a fault of the rule file" not in terminal.stderr, terminal.stderr
+    at = [terminal.stderr.index(f"{file}:{line}") for _, file, line in found]
+    assert max(at) < terminal.stderr.index("This rule file stopped at what is found above"), terminal.stderr
 
 
 # ---- a corpus -----------------------------------------------------------------------------------------------------------------------

@@ -23,6 +23,7 @@ from eess._runtime import host as host
 from eess._runtime import kept_in_run as kept_in_run
 from eess._runtime import not_given as not_given
 from eess._runtime import one_run as one_run
+from eess._runtime import preset as preset
 from eess._runtime import some as some
 from eess._runtime import steps_of as steps_of
 from eess._values import FLAG as FLAG
@@ -65,6 +66,7 @@ __all__ = [
     "kept_in_run",
     "not_given",
     "one_run",
+    "preset",
     "referred",
     "refusing",
     "register_source_text",

@@ -27,7 +27,7 @@ from typing import Any, Final, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
-from eess._engine import judged, kernel, reported, spelt
+from eess._engine import finished, judged, kernel, reported, spelt
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
@@ -451,7 +451,7 @@ class Terminals(Chain):
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
         said = self._terminal("check", format)
         if said["threw"] is not None:
-            raise self._failed(said, said["threw"])
+            raise _failed(said)
         _write(said)
 
     def warn(self, *, format: Format = UNSET) -> None:
@@ -460,7 +460,7 @@ class Terminals(Chain):
         __tracebackhide__ = True
         said = self._terminal("warn", format)
         if said["threw"] is not None:
-            raise self._failed(said, said["threw"])
+            raise _failed(said)
         _write(said)
 
     def violations(self) -> Receipt:
@@ -475,13 +475,12 @@ class Terminals(Chain):
         """What `violations()` returned, as the engine answers it; what it threw is raised, as `check()` raises it."""
         said = self._terminal("violations")
         if said["threw"] is not None:
-            raise self._failed(said, said["threw"])
+            raise _failed(said)
         return said
 
     def _receipt(self, said: Mapping[str, Any]) -> Receipt:
         """The receipt of what `_received()` answers. A dialect whose engine says more beside it gives its own."""
-        result = said["result"]
-        return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
+        return _receipt(said["result"])
 
     def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         """What the kernel's terminal says of the rule; a refusal raised. The one path of every terminal of every dialect: the
@@ -516,23 +515,45 @@ class Terminals(Chain):
             return f"{type(self).__name__}(id={self.id!r})"
         return f"{type(self).__name__}({len(self._steps)} steps)"
 
-    def _failed(self, said: Mapping[str, Any], threw: Mapping[str, Any]) -> ArchRuleError:
-        """What a terminal threw, raised: the kernel's report its message, which it then does not write."""
-        report = "".join(text for _, text in said.get("writes", []) if isinstance(text, str)).rstrip("\n")
-        reason = threw.get("reason")
-        found = [Finding.of(v) for v in threw.get("violations", [])]
-        return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found,
-                             reason if isinstance(reason, str) else None)
+
+def preset(dialect: Dialect, request: Mapping[str, Any], name: str, options: Mapping[str, Any]) -> Receipt:
+    """What the preset `name` finds, judged as it is called: its rules by the dialect's engine, which `request` asks, and their
+    findings ended by the kernel, as `options` say (`report`, `expectEmpty`, `format`, `reason`). One that fails raises
+    `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them."""
+    __tracebackhide__ = True
+    said = judged(dialect.engine.judge, {**request, "stdoutIsTerminal": sys.stdout.isatty()}, name, dialect.spelling)
+    ends = {each: options[each] for each in ("report", "expectEmpty", "format", "reason") if each in options}
+    done = _verdict(finished(said, name, host=host(dialect.spelling), **ends), "finish-preset")
+    # What its rules said beside what they found (a comment that waives nothing, for one) comes first, as it was said.
+    told = "".join(line if line.endswith("\n") else f"{line}\n" for line in said.get("stderr", []))
+    done["writes"] = [*([["stderr", told]] if told else []), *done.get("writes", [])]
+    if done["threw"] is not None:
+        raise _failed(done)
+    _write(done, os.path.join(os.path.dirname(sys.modules[type(dialect).__module__].__file__ or ""), ""))
+    return _receipt(done["result"])
+
+
+def _failed(said: Mapping[str, Any]) -> ArchRuleError:
+    """What the kernel threw of a rule or a preset, raised: its report the message, which is then not written."""
+    threw = said["threw"]
+    report = "".join(text for _, text in said.get("writes", []) if isinstance(text, str)).rstrip("\n")
+    reason = threw.get("reason")
+    found = [Finding.of(v) for v in threw.get("violations", [])]
+    return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found, reason if isinstance(reason, str) else None)
+
+
+def _receipt(result: Mapping[str, Any]) -> Receipt:
+    return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
 
 
 def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
-    """`said`, where it is what the kernel's terminal says of a rule: that it returned (`result`, and from `violations()` what
-    the rule examined) or threw (`threw`), one of the two. Any other answer is a fault, never a verdict: a pass is what the
+    """`said`, where it is what the kernel's terminal says of a rule: that it returned (`result`, and where its findings are
+    handed back what was examined) or threw (`threw`), one of the two. Any other answer is a fault, never a verdict: a pass is what the
     terminal said, not what an answer lacks (ADR-010, ADR-014)."""
     result, threw = said.get("result"), said.get("threw")
     returned, thrown = (isinstance(end, Mapping) and isinstance(end.get("violations"), list) for end in (result, threw))
     said_one = returned != thrown and "threw" in said and (threw if returned else result) is None
-    if said_one and returned and terminal == "violations":
+    if said_one and returned and terminal in ("violations", "finish-preset"):
         evidence = said["result"].get("evidence")
         if not isinstance(evidence, Mapping) or type(evidence.get("examined")) is not int:
             raise EngineFault("no-verdict", f"`{terminal}` answered findings and not how many elements the rule examined, so none is no pass")
@@ -541,17 +562,17 @@ def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
     return said
 
 
-def _write(said: Mapping[str, Any]) -> None:
+def _write(said: Mapping[str, Any], *through: str) -> None:
     """Each write the kernel's terminal made, in order: a report on stdout (`format="json"`) written there, and what
     it says on stderr beside a verdict that passed warned as an `ArchWarning`, attributed to the line that called the
-    terminal."""
+    terminal: the first outside eess's own files, and outside those of `through`, a dialect's whose function called it."""
     for stream, text in said.get("writes", []):
         if not isinstance(text, str):
             continue
         if stream == "stdout":
             sys.stdout.write(text)
         else:
-            warnings.warn(text.rstrip("\n"), ArchWarning, skip_file_prefixes=OURS)
+            warnings.warn(text.rstrip("\n"), ArchWarning, skip_file_prefixes=(*OURS, *through))
 
 
 def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]], where: str = "") -> list[Rule]:
