@@ -406,7 +406,7 @@ jobs:
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
             "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/py
-            "$venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
+            "$venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess's tests
         working-directory: packages/core/python
@@ -453,7 +453,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: The case replay in Python
-        run: npm run check:api-python
+        run: node --test scripts/api/replay-python.test.mjs
         env:
           EESS_PYTHON: ${{ runner.temp }}/venv/bin/python
 

@@ -32,8 +32,12 @@ The child is told, and does not wait. A fork copies one thread, so the loader (`
 left behind, by `os.register_at_fork(after_in_child=…)`:
 
 - the library had started threads that stay: `threads_started()`, new beside `version()`, which every pool the library
-  keeps is built through (`eess_kernel::pool::kept`: the judging pool, and eess-ts's pool for reading projects);
-- a request was in the library at the fork: the loader keeps a set of the calls that are.
+  keeps is built through (`eess_kernel::pool::kept`: the judging pool, and eess-ts's pool for reading projects). A part that
+  an engine asks for where it names no pool runs in rayon's global one, and says so at the same door (`of_rayon`): eess-py,
+  eess-mermaid, eess-gherkin and eess-crossvalidate have no other way to a thread;
+- a request, or a `clear()`, was in the library at the fork: the loader keeps a set of the calls that are. One that a
+  signal's handler interrupts is taken out as well: before, 252 of 30,000 interrupted calls of `judge()` stayed, and every
+  later child was refused.
 
 Then every door in the child answers `{"declined": "forked-process", …}` at once, with what to do instead. **Any other
 child judges**, as it did: an eess-py project its parent had judged, or a small eess-md corpus.
@@ -46,10 +50,15 @@ that failed in a worker did the same with `spawn`. Every exception of eess's now
 
 ## Verification
 
-- [x] A child forked while another thread judges, and one forked after the library started its threads, is refused by name
-      (`forked-process`), and one forked where neither holds judges: `native/crates/eess-seam-python/tests/test_forked.py`, each
+- [x] A child forked while another thread judges or clears, and one forked after the library started its threads, is refused
+      by name (`forked-process`), and one forked where neither holds judges, beside a thread that makes engines too; and what
+      the refusal says to write instead (`get_context("spawn")`, `set_start_method("spawn")`, pytest-xdist, the first process)
+      judges, on Python 3.12 and 3.14: `native/crates/eess-seam-python/tests/test_forked.py`, each
       case in a process of its own, on Python 3.12 here and in CI on each platform.
 - [x] What a rule raises in a worker is what its parent catches, with `Pool` and `ProcessPoolExecutor`, by `fork` and by `spawn`
       (`packages/py/tests/test_forked.py`). Red with Python's own pickling put back: with `Pool` the parent waited past the test's
       120 seconds, by `spawn` too, and with `ProcessPoolExecutor` it was told that the pool broke.
-- [x] Each branch broken by hand is red: nine in Python, and in Rust the three `pool:` rows of the sabotage matrix.
+- [x] Each branch broken by hand is red: twenty changes in Python, two of which the review of this fix found that no test held
+      (a child forked beside `clear()`, of which 16 of 40 waited, and `judge_texts_with`), and in Rust the eight `pool:` rows of
+      the sabotage matrix. One of the eight is the slip that the flag alone could not tell: a part asked for in eess-py's own
+      reading of its files, in rayon's global pool.
