@@ -7,6 +7,7 @@
 //! two equal, both ways.
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
+use serde_json::json;
 
 use crate::facts::{Def, DefKind, Param, ParamKind};
 
@@ -19,15 +20,22 @@ pub struct ElementDef {
     pub fields: &'static [FieldDef],
 }
 
-/// A field, as the record writes it. An `optional` one is written too, `null` where the element has none: a field that
-/// is not there is one the engine did not send, and a host refuses it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub struct FieldDef {
-    pub name: &'static str,
-    #[serde(rename = "type")]
-    pub gives: Gives,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub optional: bool,
+/// A field, by its name, and what it holds. It is always written: a field that is not there is one the engine did not send, and a
+/// host refuses it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FieldDef(pub &'static str, pub Gives);
+
+impl Serialize for FieldDef {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let FieldDef(name, gives) = self;
+        let mut field = serializer.serialize_map(None)?;
+        field.serialize_entry("name", name)?;
+        field.serialize_entry("type", gives)?;
+        if matches!(gives, Gives::OrNull(_)) {
+            field.serialize_entry("optional", &true)?;
+        }
+        field.end()
+    }
 }
 
 /// What a field holds, written in the words of the descriptions (`native/api/eess-api-1.schema.json`, `type`).
@@ -39,37 +47,21 @@ pub enum Gives {
     OneOf(&'static [&'static str]),
     /// A list of the records of this name.
     Records(&'static str),
+    /// This, or `null` where the element has none.
+    OrNull(&'static Gives),
 }
 
 impl Serialize for Gives {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut word = serializer.serialize_map(Some(1))?;
         match self {
-            Gives::Text => word.serialize_entry("is", "text")?,
-            Gives::Number => word.serialize_entry("is", "number")?,
-            Gives::Flag => word.serialize_entry("is", "flag")?,
-            Gives::OneOf(texts) => word.serialize_entry("oneOf", texts)?,
+            Gives::Text => json!({ "is": "text" }).serialize(serializer),
+            Gives::Number => json!({ "is": "number" }).serialize(serializer),
+            Gives::Flag => json!({ "is": "flag" }).serialize(serializer),
+            Gives::OneOf(texts) => json!({ "oneOf": texts }).serialize(serializer),
             Gives::Records(name) => {
-                word.serialize_entry("list", &serde_json::json!({ "element": { "name": name } }))?
+                json!({ "list": { "element": { "name": name } } }).serialize(serializer)
             }
-        }
-        word.end()
-    }
-}
-
-impl FieldDef {
-    const fn of(name: &'static str, gives: Gives) -> FieldDef {
-        FieldDef {
-            name,
-            gives,
-            optional: false,
-        }
-    }
-
-    const fn or_null(name: &'static str, gives: Gives) -> FieldDef {
-        FieldDef {
-            optional: true,
-            ..FieldDef::of(name, gives)
+            Gives::OrNull(it) => it.serialize(serializer),
         }
     }
 }
@@ -89,25 +81,25 @@ pub const ELEMENTS: &[ElementDef] = &[
         name: "Function",
         subject: Some("functions"),
         fields: &[
-            FieldDef::of("name", Gives::Text),
-            FieldDef::of("qualname", Gives::Text),
-            FieldDef::of("isAsync", Gives::Flag),
-            FieldDef::of("inClass", Gives::Flag),
-            FieldDef::of("params", Gives::Records("Parameter")),
-            FieldDef::or_null("returns", Gives::Text),
-            FieldDef::of("file", Gives::Text),
-            FieldDef::of("path", Gives::Text),
-            FieldDef::of("line", Gives::Number),
+            FieldDef("name", Gives::Text),
+            FieldDef("qualname", Gives::Text),
+            FieldDef("isAsync", Gives::Flag),
+            FieldDef("inClass", Gives::Flag),
+            FieldDef("params", Gives::Records("Parameter")),
+            FieldDef("returns", Gives::OrNull(&Gives::Text)),
+            FieldDef("file", Gives::Text),
+            FieldDef("path", Gives::Text),
+            FieldDef("line", Gives::Number),
         ],
     },
     ElementDef {
         name: "Parameter",
         subject: None,
         fields: &[
-            FieldDef::of("name", Gives::Text),
-            FieldDef::of("kind", Gives::OneOf(KINDS)),
-            FieldDef::or_null("annotation", Gives::Text),
-            FieldDef::of("hasDefault", Gives::Flag),
+            FieldDef("name", Gives::Text),
+            FieldDef("kind", Gives::OneOf(KINDS)),
+            FieldDef("annotation", Gives::OrNull(&Gives::Text)),
+            FieldDef("hasDefault", Gives::Flag),
         ],
     },
 ];
@@ -182,7 +174,7 @@ impl<'f> Parameter<'f> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::{Value, json};
+    use serde_json::Value;
     use std::collections::BTreeSet;
 
     fn records(source: &str) -> Vec<Value> {
@@ -202,6 +194,7 @@ mod tests {
             Gives::Number => value.is_u64(),
             Gives::Flag => value.is_boolean(),
             Gives::OneOf(texts) => value.as_str().is_some_and(|text| texts.contains(&text)),
+            Gives::OrNull(it) => value.is_null() || is(value, *it),
             Gives::Records(name) => value.as_array().unwrap().iter().all(|one| {
                 held_to_the_table(name, one);
                 true
@@ -219,15 +212,14 @@ mod tests {
             .collect();
         assert_eq!(
             sent,
-            def.fields.iter().map(|f| f.name).collect(),
+            def.fields.iter().map(|field| field.0).collect(),
             "{name}'s fields"
         );
-        for field in def.fields {
-            let value = &record[field.name];
+        for FieldDef(field, gives) in def.fields {
+            let value = &record[field];
             assert!(
-                is(value, field.gives) || field.optional && value.is_null(),
-                "{name}.{} is {value}, and the table says {field:?}",
-                field.name
+                is(value, *gives),
+                "{name}.{field} is {value}, and the table says {gives:?}"
             );
         }
     }
@@ -279,7 +271,7 @@ def plain(): ...
         let held: BTreeSet<&str> = ELEMENTS
             .iter()
             .flat_map(|def| def.fields)
-            .filter_map(|field| match field.gives {
+            .filter_map(|field| match field.1 {
                 Gives::Records(name) => Some(name),
                 _ => None,
             })
