@@ -910,7 +910,8 @@ ROWS = [
     ("elements: a parameter by name alone said to be by either", ELEMENTS, "ParamKind::KeywordOnly => \"keyword-only\"", "ParamKind::KeywordOnly => \"positional-or-keyword\""),
     ("elements: a parameter by place alone said to be by either", ELEMENTS, "ParamKind::PositionalOnly => \"positional-only\"", "ParamKind::PositionalOnly => \"positional-or-keyword\""),
     ("elements: a field that is none left out", ELEMENTS, "    returns: Option<&'f str>,\n", "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    returns: Option<&'f str>,\n"),
-    ("elements: a field the table does not name", ELEMENTS, "            FieldDef::of(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field the table does not name", ELEMENTS, "            FieldDef(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field that may be null not said to be", ELEMENTS, "        if matches!(gives, Gives::OrNull(_)) {", "        if false {"),
     ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
@@ -1228,6 +1229,9 @@ ROWS = [
     ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
     ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
     ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
+    ("rule file: what a preset found left out", WORDS, 'attribute_to_rule_file(held(&rule["violations"])?, file);', 'attribute_to_rule_file(held(&rule["violations"])?.into_iter().take(0).collect(), file);'),
+    ("rule file: a finding of no place left with none", WORDS, 'eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file)', 'held(&rule["violations"])?'),
+    ("rule file: that it stopped not said", WORDS, "        found.push(finding(\n", "        let _ = (finding(\n"),
     ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
     ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
     ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),
@@ -1403,6 +1407,11 @@ ROWS = [
     ('under a class: what an object has passes', DEFINED, '        (Is::OfAnObject(what), false) => Some(', '        (Is::OfAnObject(what), false) if what.is_empty() => Some('),
     ('under a class: a name an object has may be declared missing', DEFINED, '        (Is::OfAnObject(what), true) => Some(', '        (Is::OfAnObject(what), true) if what.is_empty() => Some('),
     ("under a class: a name that no class has passes", DEFINED, "        Some(Under::Nothing) => {", "        Some(Under::Nothing) if !attribute.is_empty() => {}\n        Some(Under::Nothing) => {"),
+    ('under a class: an `except` that names the class hands it on', CLASSES, '        let ExceptHandler::ExceptHandler(handler) = handler;\n', '        let ExceptHandler::ExceptHandler(handler) = handler;\n        handler.type_.iter().for_each(|named| self.visit_expr(named));\n'),
+    ('under a class: what an `except` does is not read', CLASSES, '        self.visit_body(&handler.body);\n', '        self.visit_body(&handler.body[..0]);\n'),
+    ('under a class: what only asks is not read in its keywords', CLASSES, '                    let given = call.arguments.args.iter().chain(keywords);', '                    let given = call.arguments.args.iter().chain(keywords.take(0));'),
+    ('under a class: a class met by a second way is not known', CLASSES, '        if !met.insert((path.clone(), first.clone())) {\n            continue;', '        if !met.insert((path.clone(), first.clone())) {\n            return None;'),
+    ('under a class: a base inside a class taken from elsewhere is not read', CLASSES, '                    None => classes(\n                        &module,\n                        &resolution.found,\n                        &format!("{taken}.{rest}"),\n                        modules,\n                    )?,', '                    None => return None,'),
 ]
 
 
@@ -1494,7 +1503,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1236
+FLOOR = 1245
 
 
 def self_check() -> list[str]:

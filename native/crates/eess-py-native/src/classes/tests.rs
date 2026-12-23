@@ -92,12 +92,14 @@ fn what_an_object_has_is_told_from_what_the_class_has() {
 #[test]
 fn a_name_of_a_base_is_the_class_s() {
     let base = "from typing import Generic\nclass Base(Generic[T]):\n    value = 1\n    def close(self): ...\n    def both(self): ...\n    \
-        @classmethod\n    def make(cls): ...\n";
-    let m = "import base\nimport base as b\nimport gone\nfrom base import Base as Taken, Base\nfrom abc import ABC, ABCMeta\n\
+        @classmethod\n    def make(cls): ...\n\
+        class Outer:\n    class Inner:\n        def close(self): ...\n";
+    let m = "import base\nimport base as b\nimport gone\nfrom base import Base as Taken, Base, Outer\nfrom abc import ABC, ABCMeta\n\
         class A(Base):\n    def __init__(self): self.value = 2\n    def make(self): ...\n\
         class Dotted(base.Base): ...\nclass As(b.Base): ...\nclass Of(Taken[int]): ...\n\
         class Two(Unknown, Base): ...\nclass Gone(gone.Base): ...\n\
-        class Mixed(A, ABC, object): ...\nclass Meta(Base, metaclass=ABCMeta): ...\nclass Taken(Taken): ...\n";
+        class Mixed(A, ABC, object): ...\nclass Meta(Base, metaclass=ABCMeta): ...\nclass Taken(Taken): ...\n\
+        class Nested(Outer.Inner): ...\n";
     says(
         "bases",
         m,
@@ -109,6 +111,7 @@ fn a_name_of_a_base_is_the_class_s() {
             ("Of.close", METHOD),
             ("Mixed.close", METHOD),
             ("Meta.close", METHOD),
+            ("Nested.close", METHOD),
             // The class's own says it, whatever its base does.
             ("A.make", METHOD),
             ("Mixed.make", METHOD),
@@ -148,11 +151,14 @@ fn a_class_taken_from_elsewhere_is_read_there() {
         ("some.py", "from adds import *\nfrom pack import *\n"),
         ("adds.py", "__all__ = ['X'] + names\nglobals()['X'] = 1\n"),
         ("system.py", "from nt import *\nfrom pack import *\n"),
+        ("round.py", "from about import R\n"),
+        ("about.py", "from round import R\n"),
     ];
-    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nfrom system import B as Os\nclass Here: ...\nHere = B\n\
+    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nfrom system import B as Os\nfrom round import R\nclass Here: ...\nHere = B\n\
         class Again:\n    def close(self): ...\nAgain = C\n\
         try:\n    from pack import B as Either\nexcept ImportError:\n    from two import C as Either\n\
-        try:\n    from pack import B as Same\nexcept ImportError:\n    from pack.one import A as Same\n";
+        try:\n    from pack import B as Same\nexcept ImportError:\n    from pack.one import A as Same\n\
+        try:\n    from pack import B as Twice\nexcept ImportError:\n    from pack.star import B as Twice\n";
     says(
         "taken",
         m,
@@ -162,6 +168,10 @@ fn a_class_taken_from_elsewhere_is_read_there() {
             ("B.close", METHOD),
             ("Same.close", METHOD),
             ("Same.nothing", NOTHING),
+            // One class by two ways, and a name that two modules take from each other.
+            ("Twice.close", METHOD),
+            ("Twice.nothing", NOTHING),
+            ("R.close", UNTOLD),
             ("Many.close", METHOD),
             // Another module that it takes all of may give it that name.
             ("Some.close", UNTOLD),
@@ -211,10 +221,19 @@ fn a_class_that_may_be_given_more_names_has_none_it_lacks() {
             "class B:\n    def f(self): self.nothing = 1; self.__dict__.update({})\n    @classmethod\n    def g(cls): helper.f(cls)\n",
         ),
         of("class A:\n    __slots__ = ['x', 'y']", ""),
+        // What an `except` names is asked of what was raised, as by `isinstance`.
+        of(
+            plain,
+            "try: A()\nexcept A: ...\nexcept (A, ValueError) as error: raise error\n",
+        ),
+        of(plain, "print(1, file=A)\n"),
     ];
     let untold = [
         of(plain, "helper.fill(A)\n"),
         of(plain, "ALL = [A]\n"),
+        of(plain, "try: ...\nexcept ValueError: helper.fill(A)\n"),
+        of(plain, "print(1, file=helper.fill(A))\n"),
+        of(plain, "type('B', (A,), {})\n"),
         of(plain, "A.nothing = 1\n"),
         of(plain, "type(A()).nothing = 1\n"),
         of(plain, "@helper.fill(A)\nclass B: ...\n"),

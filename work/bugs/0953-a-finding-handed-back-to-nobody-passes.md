@@ -32,13 +32,19 @@ drops a finding by mistake.
 
 ## Fix
 
-Not built. Two ways to weigh:
+Not built. The way to go, in Python: refuse the statement where it is written, as [bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md) refuses a rule left with no
+terminal, wherever it stands but inside a `with` or a `try`. There the text is certain again: what is handed back goes to nobody, and nobody waits for what is raised.
 
-- Refuse the bare statement only at the top of a file that `eess check` loads, where nothing catches what is raised. It says nothing of a test function.
-- Let the run count what was handed back as a rule file was loaded, and say it beside the summary, in both languages. It is no verdict, so it cannot be wrong about what the author did
-  with the findings.
+- `left()` already tells a call that is left to nothing, or given a name that its function never reads. It would be asked by `.violations()` and by a preset that was given
+  `report="return"`, and would pass over a statement in a `with` or a `try`.
+- It says what to write: `.check()`, the rule in `RULES`, or the preset without `report`.
+- The two statements in `packages/py/tests/test_terminals.py` that are outside a `with` get a name that is read.
+
+The other way is a line beside the summary of `eess check` for findings that were made and handed back. It would serve both languages, but it fails nothing, it cannot know whether the
+author read them, and it says nothing in a test function, where a preset with `report="return"` passes just as silently. TypeScript has no reading of the author's text, so there that
+line is what is left; it is decided apart from this.
 
 ## Verification
 
-- [ ] The rule file above is not a silent green in either language.
-- [ ] `with pytest.raises(ArchConfigError): rule.violations()` stays as it is.
+- [ ] The rule file above is refused by `eess check`, and the same two statements in a test function fail the test.
+- [ ] `with pytest.raises(ArchConfigError): rule.violations()` stays as it is, and so does a value that is read.
