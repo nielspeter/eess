@@ -96,7 +96,7 @@ class FunctionsFilters(Chain):
         return self._step("areAsync")
 
     def have_decorator(self, name: str, /, *names: str) -> Self:
-        """Keeps the functions decorated by one of these dotted names, each resolved to what it defines."""
+        """Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`)."""
         return self._step("haveDecorator", name, *names)
 
     def and_(self) -> Self:
@@ -244,7 +244,7 @@ class CallsConditions(Chain):
     """The conditions of `calls`."""
 
     def not_call(self, name: str, /, *names: str) -> CallsRule:
-        """Calls none of these dotted names, however the code names them."""
+        """Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`)."""
         return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:
@@ -300,7 +300,7 @@ class ReferencesConditions(Chain):
     """The conditions of `references`."""
 
     def not_read(self, name: str, /, *names: str) -> ReferencesRule:
-        """Reads none of these dotted names."""
+        """Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`)."""
         return self._to(ReferencesRule, "notRead", name, *names)
 
     def expect_empty(self) -> ReferencesRule:

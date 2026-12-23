@@ -1,6 +1,7 @@
 //! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `haveDecorator`; plan 0686, task 39):
 //! one that names nothing can match nothing, so the rule that asks for it passes for ever. A name is asked of as far as
-//! its first part past its module; what is in that, no module's source says.
+//! its first part past its module, and under a class as far as the class's source says what an object of it has
+//! ([`crate::classes`]): a rule that asks for that passes over each object (bug 0898).
 //!
 //! And what to do about it. A name whose first part something holds is a mistake, so the fix corrects it, by what its module
 //! has: declared missing, it would leave the rule green over the code it was written for (the adopter's review of task 43, its
@@ -11,6 +12,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
+use crate::classes::{Under, under_a_class};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
 use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing};
@@ -42,6 +44,8 @@ enum Is {
     There(String),
     /// Why it names nothing, and the fix.
     Nowhere(String, String),
+    /// What an object has, as a rule says it: found on none.
+    OfAnObject(String),
     /// Why that is not known, and what to do.
     Unknown(String),
     /// Not known, and nothing to say of it: what its module holds is in no source.
@@ -59,6 +63,17 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
             message: format!("{target} names nothing: {why}"),
             fix,
         }),
+        (Is::OfAnObject(what), false) => Some(Fault::Dead {
+            message: format!(
+                "{target} passes over every object: `{name}` is {what}, and eess-py does not follow which class an object is of"
+            ),
+            fix: format!(
+                "Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py asks it of every object."
+            ),
+        }),
+        (Is::OfAnObject(what), true) => Some(Fault::Expired(format!(
+            ".{declared} has expired: `{name}` is {what}."
+        ))),
         (Is::Unknown(why), false) => Some(Fault::Open(format!(
             "whether the target {target} names anything is not known: {why}"
         ))),
@@ -341,6 +356,20 @@ fn of_the_module(
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);
     }
+    let (class, attribute) = wanted.name.rsplit_once('.').unwrap_or_default();
+    let inside = wanted.name[module.len()..].trim_start_matches('.');
+    match under_a_class(module, found, inside, modules) {
+        Some(Under::OfAnObject(what)) => {
+            return Is::OfAnObject(format!("{} of `{class}`'s objects", what.shown()));
+        }
+        Some(Under::Nothing) => {
+            return Is::Nowhere(
+                format!("the source of `{class}` gives it no `{attribute}`"),
+                advised("correct the name"),
+            );
+        }
+        None => {}
+    }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
         Some(true) => Is::There(format!("`{module}`'s `{first}`")),
         Some(false) if is_open(found, modules) => {
@@ -391,7 +420,7 @@ fn is_of_python(module: &str, found: &Found, modules: &Modules<'_>) -> bool {
 
 /// Whether the module `module`, found as `found`, binds the name `first`, where its source or the interpreter says. The
 /// modules it takes `*` from wait on the heap, for a chain of them can be of any length.
-fn holds(
+pub(crate) fn holds(
     module: &str,
     found: &Found,
     first: &str,
@@ -492,15 +521,12 @@ fn holding(
     {
         return Held::Said(Some(names.contains(first)));
     }
-    let path = match found {
-        Found::File { path, .. } => path.clone(),
-        // A folder binds nothing: what is no module of it is not there.
-        Found::Namespace { .. } => return Held::Said(Some(false)),
-        // One that Python holds frozen is read from its source, where a folder has it.
-        _ => match modules.resolver.source_of(module) {
-            Some(path) => path,
-            None => return Held::Said(None),
-        },
+    // A folder binds nothing: what is no module of it is not there.
+    if matches!(found, Found::Namespace { .. }) {
+        return Held::Said(Some(false));
+    }
+    let Some(path) = source(module, found, modules) else {
+        return Held::Said(None);
     };
     if !met.insert(path.clone()) {
         // Modules that take all of each other: this one is asked of already.
@@ -529,7 +555,16 @@ fn holding(
     })
 }
 
-fn is_init(path: &Path) -> bool {
+/// Where the source of the module `module`, found as `found`, is: one that Python holds frozen is read from its file, where a
+/// folder has it.
+pub(crate) fn source(module: &str, found: &Found, modules: &Modules<'_>) -> Option<PathBuf> {
+    match found {
+        Found::File { path, .. } => Some(path.clone()),
+        _ => modules.resolver.source_of(module),
+    }
+}
+
+pub(crate) fn is_init(path: &Path) -> bool {
     path.file_stem().is_some_and(|stem| stem == "__init__")
 }
 

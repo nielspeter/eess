@@ -51,6 +51,11 @@
           "description": "The named option shapes: what a parameter takes, or a function judged at the call answers (`{ ts, options: <name> }`).",
           "type": "array",
           "items": { "$ref": "#/$defs/shape" }
+        },
+        "elements": {
+          "description": "What the engine hands a caller's function, where that is a record of data and no view a host makes: each record a type names as its `element`, and those they hold. The engine says the same of what it sends (eess-py's `steps.json`), and `check:api` holds the two equal. Every field is sent: an `optional` one is `null` where the element has none.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/record" }
         }
       }
     },
@@ -324,6 +329,21 @@
         "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } }
       }
     },
+    "record": {
+      "description": "A record of one element, or of a part of one, field by field.",
+      "type": "object",
+      "required": ["name", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "subject": {
+          "description": "The subject (one of `subjects`) whose elements it is; left out for a part of another record.",
+          "type": "string"
+        },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/field" } }
+      }
+    },
     "field": {
       "type": "object",
       "required": ["name", "type"],
@@ -338,6 +358,10 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string" }
+        },
+        "host": {
+          "description": "The one host language that has this field of a record, which its runtime makes and the engine does not send (Python's own `ast` node).",
+          "enum": ["typescript", "python"]
         }
       }
     }
