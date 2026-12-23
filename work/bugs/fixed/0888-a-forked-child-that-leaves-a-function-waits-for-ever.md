@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Measured; not built.
+- **State:** Fixed — 2026-12-23, by task 82 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-forked`.
 - **Severity:** Low. A hang of the child, never a pass. `multiprocessing`'s children do not meet it: they end inside the function, by `os._exit`.
-- **Origin:** self-found · the review of task 84 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
-- **Reported:** 2026-12-22
+- **Origin:** self-found · the review of task 84 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its finding 9
+- **Reported:** 2026-12-22 · **Fixed:** 2026-12-23
 
 ## Symptom
 
@@ -24,9 +24,15 @@ By reading, every eess-py rule with a function of the author's will be on this p
 
 ## Fix
 
-Undecided, and it comes due with task 58. The process that asked is known when the request begins, so a function that returns in another process can be told so, before anything waits: the child then
-ends with a sentence that says what happened. By reading; not tried.
+`judge_with` notes which process asked. A function that ends in another one, by returning, `sys.exit()` or an exception, ends
+that process there: one sentence on stderr and the exit code 70 (`os._exit`). Python's own way out would run the parent's exit
+handlers and write what the parent has not yet written.
+
+This holds for a rule judged on the calling thread too, whose child did not hang: it went on in its parent's request, and
+which of the two a rule is judged on is not the author's to know.
+
+A child that ends inside the function, by `os._exit()` or as `multiprocessing`'s do, ends as before.
 
 ## Verification
 
-- [ ] Red first: an eess-py rule whose function forks and leaves by `sys.exit(0)`, the child given a bound of time.
+VERIFIED-0888

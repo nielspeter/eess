@@ -13,7 +13,7 @@ replacement, and the crate's unit tests, its parse, facts, resolution and rule c
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
-row that breaks the seam's relay or its handles (task 84), the seam's unit tests: a row that
+row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests and its `tests/threads.rs`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -93,6 +93,7 @@ DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
 HANDLES = f"{SEAM}/src/handles.rs"
+POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 
 # (what the row breaks, file, the text, its replacement)
@@ -115,6 +116,11 @@ ROWS = [
     ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
     ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
     ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
+    # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
+    # process by the seam's `tests/threads.rs`.
+    ("pool: a pool whose threads stay not said", POOL, "    STARTED.store(true, Ordering::Release);\n", ""),
+    ("pool: the library's threads not said to a host", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    false\n"),
+    ("pool: threads said to a host that has none", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    true\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -1253,14 +1259,19 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
+def of_seam(path: str) -> bool:
+    """Whether the seam's tests are the ones that must go red under a row that breaks this file."""
+    return path.startswith((SEAM, POOL))
+
+
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
-    either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
-    other crate's tests reach it."""
+    either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
+    alone: no other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
-    if broken.startswith(SEAM):
+    if of_seam(broken):
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib", "--test", "threads"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     crate = subprocess.run(
@@ -1293,7 +1304,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1077
+FLOOR = 1080
 
 
 def self_check() -> list[str]:
@@ -1348,7 +1359,7 @@ def main() -> int:
         started = time.time()
         # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
         # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
-        for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
+        for broken in sorted({SEAM if of_seam(path) else "" for _, path, _, _ in rows}):
             baseline = run(tree, args.target, broken, None)
             if baseline.returncode != 0:
                 print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
