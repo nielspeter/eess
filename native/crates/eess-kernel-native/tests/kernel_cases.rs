@@ -1166,7 +1166,7 @@ fn call(
                     return Err("the untested/suppressed lists are not mapped".into());
                 }
             }
-            value(json!(eess_kernel::format_json::format_violations_json(&violations(&first)?, text(&arg(input, 1)).as_deref(), examined, &[], &[], None).map_err(|t| t.to_string())?))
+            value(json!(eess_kernel::format_json::format_violations_json(&violations(&first)?, text(&arg(input, 1)).as_deref(), examined, Default::default(), None).map_err(|t| t.to_string())?))
         }
         "parseExclusionComments" => {
             if !arg(input, 2).is_null() {

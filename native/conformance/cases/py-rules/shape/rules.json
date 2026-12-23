@@ -399,6 +399,38 @@
    }
   },
   {
+   "name": "a source whose Python all lies in folders the walk leaves out, declared empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hidden"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
    "name": "the caller's ignore",
    "plan": {
     "chain": [

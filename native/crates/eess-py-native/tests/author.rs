@@ -397,13 +397,9 @@ fn a_cause_of_the_authors_is_said_whole() {
 #[test]
 fn a_rule_whose_predicate_keeps_nothing_is_red() {
     let app = project("nothing", &APP);
-    let rule = |filter: Value| [filter, should(), step("haveTypeHints", json!([]))];
+    let of = |filter: Value| [filter, should(), step("haveTypeHints", json!([]))];
     let nothing = |id: u64, _: &str| json!(id != 0);
-    let of_the_engine = judged(
-        &app,
-        &rule(step("resideIn", json!(["app/a.py",]))),
-        &nothing,
-    );
+    let of_the_engine = judged(&app, &of(step("resideIn", json!(["app/a.py"]))), &nothing);
     assert_ne!(of_the_engine["examined"], 0, "{of_the_engine}");
     // `areMethods` over `app/b.py` keeps nothing.
     let in_b = |filter: Value| {
@@ -417,8 +413,32 @@ fn a_rule_whose_predicate_keeps_nothing_is_red() {
     let engine = judged(&app, &in_b(step("areMethods", json!([]))), &nothing);
     let author = judged(&app, &in_b(predicate(0, "are methods")), &nothing);
     assert_eq!(engine["examined"], 0, "{engine}");
-    assert_eq!(found(&author), found(&engine));
-    assert_eq!(found(&author).len(), 1, "{author}");
+    let rule = "functions that reside in 'app/b.py' and are methods should have type hints";
+    let left = "the only function left by `resideIn('app/b.py')` is not one that passes";
+    for (said, filter) in [
+        (&engine, "`areMethods()`"),
+        (&author, "the predicate `are methods`"),
+    ] {
+        let why = format!("{left} {filter}, so this rule checked nothing");
+        assert_eq!(found(said), pairs(&[(rule, &why)]), "{said}");
+    }
+    let mend = author.to_string();
+    assert!(mend.contains("correct the predicate"), "{author}");
+    // What an author wrote is asked last, wherever it is written: a filter of the engine's that keeps nothing is the one named.
+    let (short, methods) = (predicate(0, "are short"), step("areMethods", json!([])));
+    let in_b = step("resideIn", json!(["app/b.py"]));
+    let first = [
+        short,
+        in_b,
+        methods,
+        should(),
+        step("haveTypeHints", json!([])),
+    ];
+    let never = |_: u64, name: &str| -> Value { panic!("asked of {name}") };
+    let said = judged(&app, &first, &never);
+    let why = format!("{left} `areMethods()`, so this rule checked nothing");
+    assert_eq!(found(&said).len(), 1, "{said}");
+    assert_eq!(found(&said)[0].1, why, "{said}");
     assert!(
         author
             .to_string()
@@ -432,7 +452,7 @@ fn a_rule_whose_predicate_keeps_nothing_is_red() {
             json!(false)
         }
     };
-    let said = judged(&app, &rule(predicate(0, "are methods")), &but_one);
+    let said = judged(&app, &of(predicate(0, "are methods")), &but_one);
     let findings = found(&said);
     assert_eq!(said["examined"], 0, "{said}");
     assert!(

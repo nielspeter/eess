@@ -2,11 +2,11 @@
 
 ## Status
 
-- **State:** Draft — recorded 2026-12-22 from the adopter's review of task 43 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (its finding 3); built with task 42
+- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 3).
 - **Severity:** Medium — an honesty gap (`BUGS.md`'s Medium row): the advice, followed as it is written, turns a mistyped
   decorator's rule green. The finding itself is right, and red.
 - **Origin:** self-found · the review of the pull request that built task 43
-- **Reported:** 2026-12-22
+- **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom
 
@@ -35,18 +35,25 @@ knows which filter kept nothing, of how many subjects and files.
 
 ## Fix
 
-The kernel lets a dialect say its reason. eess-py says which filter kept nothing, of how much, and what to do:
+The dialect says its reason and the kernel puts it in the finding (`Evidence::why_nothing`, and `nothing_selected_violation` in
+the kernel's `vacuity.rs`). eess-py asks its filters one after another which of them kept nothing, and of how many
+(`native/crates/eess-py-native/src/judge/kept_nothing.rs`):
 
 ```
-no except handler in the N files read passes catch_broadly(), so this rule checked nothing
-Fix: If that is how it should be, add .expect_empty(). If not, correct the filter.
+the only except handler in the 3 Python files read is not one that passes `catch_broadly()`, so this rule checked nothing
+Fix: If that is how it should be, add .expect_empty(). If not, correct the filter. No waiver applies to this.
 ```
 
-And of a decorator that nothing has: "no function is decorated with click.comand". eess-ts's text does not change.
+And of a decorator that nothing has: "none of the 3 functions in the 3 Python files read is decorated with `click.comand`; correct
+the name". A filter that cannot judge a subject has left it in, so it is never the one that is blamed, and a rule some of whose
+subjects are undecided says that and not this. The text for every other dialect is the kernel's, unchanged.
 
 ## Verification
 
-- [ ] Red first: each rule above names the filter that kept nothing, and how many files were read.
-- [ ] A request with no `host`, and each other dialect's, says what it said.
+- [x] Red first: the evaluator says which filter kept nothing for every recorded rule that examined nothing, and the engine agrees
+      in each set; the two rules above are "a decorator that no function has" of the set `remedies`, whose remedy corrects the name,
+      and a test each in `native/crates/eess-py-native/tests/rests.rs`.
+- [x] A request with no `host`, and each other dialect's, says what it said: the kernel's own cases and every other dialect's are
+      as they were.
 
 Deferred: none

@@ -1,7 +1,8 @@
 """The rules of the case replay run on Python's builders (`replay-python.mjs`; plan 0686, task 82): each is an expression as an
 author writes it, evaluated, and the plan the rule makes is written as a request has it, but that a corpus, a function and an
 element of the author's own are named as the recorded plan names them. A corpus is loaded by the call its case records, for the
-engine is asked of some steps as they are written. No rule is judged.
+engine is asked of some steps as they are written. What it refuses is asked for in TypeScript's words, in which the cases hold it;
+what Python's author reads is held by eess-md's own tests (`test_md_words.py`). No rule is judged.
 
 It reads the rules on stdin, `[{id, corpus?, text}]`, and answers each on stdout by its id: the plan's `{chain}`, or `{threw}`, what
 it was refused with; and how often the engine was `asked` of a step meanwhile, counted where a request leaves for it."""
@@ -16,9 +17,11 @@ from typing import Any
 import eess
 import eess.internal
 import eess_binding
+import eess_gherkin
 import eess_md
 import eess_md.rules.adr
 import eess_md.rules.ledger
+import eess_mermaid
 from eess_md import _runtime
 
 
@@ -46,7 +49,7 @@ class Stage:
 
     def made(self, text: str) -> Any:
         """What an author's expression makes."""
-        return eval(text, {"eess": eess, "eess_md": eess_md, "hand": Hand, "held": self.held})
+        return eval(text, {"eess": eess, "eess_gherkin": eess_gherkin, "eess_md": eess_md, "eess_mermaid": eess_mermaid, "hand": Hand, "held": self.held})
 
 
 class Recorded(_runtime._Naming):
@@ -117,6 +120,7 @@ def of(stage: Stage, text: str) -> dict[str, Any]:
 def main() -> None:
     _runtime.HOOK.preset = called  # type: ignore[method-assign]
     eess_binding.Engine.judge = counted  # type: ignore[method-assign]
+    _runtime.WRITTEN = {"language": "typescript", "spelling": {}}
     rules = json.load(sys.stdin)
     stage = Stage(rules)
     json.dump({rule["id"]: planned(stage, rule["text"]) for rule in rules}, sys.stdout)

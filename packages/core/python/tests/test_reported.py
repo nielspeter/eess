@@ -13,7 +13,7 @@ import eess_binding
 import pytest
 
 from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Receipt, Refused, _engine
-from eess.internal import Dialect, Terminals, Writing, preset, register_source_text
+from eess.internal import Dialect, Terminals, Writing, host, preset, register_source_text
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -40,7 +40,7 @@ RULE = {"describe": "things should hold", "exclusions": []}
 class Judges(Dialect):
     """A dialect whose engine answers a rule with `said`."""
 
-    spelling = {"haveDepth": "have_depth"}
+    host = host({"haveDepth": "have_depth"})
 
     def __init__(self, said: Mapping[str, Any]) -> None:
         self._said = {"judged": True, **said}
@@ -93,13 +93,13 @@ def test_a_receipt_without_its_rule_is_no_verdict(terminal: Callable[[Terminals]
 @pytest.mark.parametrize("terminal", TERMINALS)
 def test_a_rule_taken_for_misconfigured_is_refused_in_the_engines_words(terminal: Callable[[Terminals], object]) -> None:
     with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
-        terminal(rule(refused="haveDepth: no such thing"))
+        terminal(rule(refused="have_depth: no such thing"))
     assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "things should hold")
 
 
 @pytest.mark.parametrize("terminal", TERMINALS)
 def test_a_rule_the_engine_does_not_judge_is_refused_in_its_words(terminal: Callable[[Terminals], object]) -> None:
-    for said, words in (({"reason": "haveDepth with no depth"}, "have_depth with no depth"), ({}, "the engine judged nothing")):
+    for said, words in (({"reason": "have_depth with no depth"}, "have_depth with no depth"), ({}, "the engine judged nothing")):
         with pytest.raises(Refused, match=words) as refused:
             terminal(rule(judged=False, **said))
         assert (refused.value.reason, refused.value.subject) == ("rule-kind-not-ported", "things should hold")
@@ -204,7 +204,8 @@ def test_what_the_kernel_takes_for_no_root_is_refused(tmp_path: pathlib.Path) ->
 
 
 def a_preset(options: Mapping[str, object] | None = None, **said: object) -> Receipt:
-    return preset(Judges({"receipt": receipt(finding(1), finding(2)), **said}), {"op": "judge"}, "a_preset", options or {})
+    dialect = Judges({"receipt": receipt(finding(1), finding(2)), **said})
+    return preset(dialect, {"op": "judge"}, dialect.writing(), "a_preset", options or {})
 
 
 @pytest.mark.parametrize("report", ["throw", "warn", "return"])
@@ -217,7 +218,7 @@ def test_a_preset_without_its_evidence_is_no_verdict(report: str) -> None:
 
 def test_a_preset_the_engine_refuses_is_refused() -> None:
     with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
-        a_preset({"report": "return"}, refused="haveDepth: no such thing")
+        a_preset({"report": "return"}, refused="have_depth: no such thing")
     assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "a_preset")
     with pytest.raises(Refused, match="no preset of mine") as declined:
         a_preset({"report": "return"}, judged=False, reason="no preset of mine")

@@ -4,6 +4,7 @@
 //! `fixesThatKeepTheDocument` (`model/fix-check.ts`). The fix's functions are the stand-ins of
 //! `stand_in.rs`; its records are data.
 use crate::num::{isize_of, usize_of};
+use eess_kernel::words::Words;
 use std::collections::HashSet;
 
 use serde_json::{Value, json};
@@ -146,14 +147,15 @@ impl MentionFix {
     }
 
     /// `checkedFix`: the foreign pattern, without `g` and `y`, that may not match the empty string.
-    pub fn checked(&self) -> Result<Pat, RunError> {
+    pub fn checked(&self, words: &Words) -> Result<Pat, RunError> {
         let copy = self.foreign.derived(
             &self.foreign.source,
             &self.foreign.flags.replace(['g', 'y'], ""),
         );
         if copy.re.test(&[]) {
             return Err(RunError::Config(format!(
-                "beLinked: the fix's foreign {} matches the empty string, so it would refuse every fix. Write a pattern that needs at least one character.",
+                "{}: the fix's foreign {} matches the empty string, so it would refuse every fix. Write a pattern that needs at least one character.",
+                words.step("beLinked"),
                 self.foreign.written()
             )));
         }
@@ -220,7 +222,12 @@ pub fn config_findings(fix: &MentionFix, keys: &[Option<String>], ctx: &Ctx) -> 
     let finding = |message: String, suggestion: &str| {
         let mut f = md_violation(
             &ctx.with_suggestion(Some(suggestion.to_string())),
-            &format!("{}: beLinked fix over {}", ctx.rule, fix.label),
+            &format!(
+                "{}: {} fix over {}",
+                ctx.rule,
+                ctx.words.step("beLinked"),
+                fix.label
+            ),
             "",
             0,
             &message,

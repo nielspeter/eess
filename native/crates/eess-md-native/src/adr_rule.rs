@@ -4,10 +4,11 @@
 use crate::num::i64_of;
 use std::rc::Rc;
 
-use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results};
+use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results_in};
 use eess_kernel::format::{FormatOptions, format_violations};
 use eess_kernel::report::{PresetReportOptions, ReportMode, finish_preset, unknown_override_line};
 use eess_kernel::violation::{Severity, severity_for};
+use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
 
 use crate::builder::{Meta, Receipt, RunError};
@@ -35,6 +36,8 @@ pub struct AdrOptions {
     pub reason: Option<String>,
     /// The merged receipt before `finishPreset`, for a caller that finishes it (the seam's host).
     pub unfinished: bool,
+    /// The words of the host that called the preset, which its rules are said in.
+    pub words: Words,
 }
 
 impl Default for AdrOptions {
@@ -54,6 +57,7 @@ impl Default for AdrOptions {
             expect_empty: false,
             reason: None,
             unfinished: false,
+            words: Words::default(),
         }
     }
 }
@@ -67,6 +71,7 @@ pub enum Answer {
 /// `docs(corpus).that().resideInFolder(dir).satisfy(notIndexDoc).should()…`
 fn rule_of(o: &AdrOptions, cond: DocCond, id: &str) -> Result<DocRule, String> {
     let mut r = DocRule::default();
+    r.t.words = o.words.clone();
     r.t.that();
     r.predicate(Pred::Leaf(DocLeaf::located(true, &o.dir)?));
     r.predicate(Pred::Not(Box::new(Pred::Leaf(DocLeaf::NameMatching(
@@ -203,12 +208,13 @@ pub fn adr_enforcement_writing(
             "error" => parts.push(collected(docs_rule::violations(rule, c)?)),
             other => {
                 return Err(RunError::Unsupported(format!(
-                    "adrEnforcement: the severity `{other}`"
+                    "{}: the severity `{other}`",
+                    o.words.step("adrEnforcement")
                 )));
             }
         }
     }
-    let merged = merge_collect_results(&parts);
+    let merged = merge_collect_results_in(&parts, &o.words);
     if o.unfinished {
         return Ok((Answer::Returned(merged), session.stderr_writes().to_vec()));
     }

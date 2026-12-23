@@ -896,20 +896,29 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
     declared["declared"] = json!({ "runs": "together" });
     let green = said(&contradicted);
     assert!(green["threw"].is_null(), "{green}");
-    assert_eq!(green["notes"], json!([note]), "{green}");
-    assert_eq!(said(&declared)["notes"], json!([]));
-    // The command's run: each builder's declaration beside its receipt, said once beside the summary line.
+    let noted = &green["notes"];
+    assert_eq!(noted[0], json!({ "text": note, "warns": true }), "{green}");
+    let of = |answer: &Value| answer["notes"].as_array().unwrap().clone();
+    assert!(
+        of(&said(&declared))
+            .iter()
+            .all(|note| note["warns"] == false),
+        "{declared}"
+    );
+    // The command's run: what each rule's verdict rests on, said once beside the summary line.
     let mut violations = contradicted.clone();
     violations["terminal"] = json!("violations");
-    let result = said(&violations)["result"].clone();
-    let builder = json!({ "receipt": result, "declared": contradicted["declared"] });
+    let judged = said(&violations);
+    assert_eq!(&judged["notes"], noted, "each terminal says the same");
+    let builder = json!({ "receipt": judged["result"] });
+    let twice = [of(&judged), of(&judged)].concat();
     let run = |format: &str| {
         let ended = request(
             "eess",
             "run",
             Some(&dir),
-            json!({ "run": "eess", "format": format, "started": 0,
-                    "ruleFiles": [{ "file": "rules.py", "builders": [builder, builder, { "receipt": result }] }] }),
+            json!({ "run": "eess", "format": format, "started": 0, "notes": twice,
+                    "ruleFiles": [{ "file": "rules.py", "builders": [builder, builder, builder] }] }),
         );
         said(&ended)
     };
@@ -935,7 +944,7 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         1,
         "{writes:?}"
     );
-    // In JSON, a `notes` list the document opens with; on GitHub, a warning annotation.
+    // In JSON, the document's `notes`; on GitHub, an annotation of the one that warns, and lines of the log.
     let document = json_run["writes"]
         .as_array()
         .unwrap()
@@ -944,7 +953,22 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         .and_then(|w| w[1].as_str())
         .unwrap();
     let document: Value = serde_json::from_str(document).unwrap();
-    assert_eq!(document["notes"], json!([note]), "{json_run}");
+    let texts: Vec<Value> = noted
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| json!({ "text": n["text"], "warns": n["warns"] }))
+        .collect();
+    // Of two rules alike the one that looked at least is either; each is among the document's `rules`.
+    assert_eq!(document["notes"].as_array().unwrap()[..3], texts[..3]);
+    assert_eq!(
+        texts.len(),
+        4,
+        "the declaration, the walk, the environment, the rule: {texts:?}"
+    );
+    assert_eq!(document["notes"].as_array().unwrap().len(), 4, "{json_run}");
+    let looked = json!({ "rule": judged["notes"][3]["looked"]["rule"], "ruleId": null, "examined": 2, "of": 2 });
+    assert_eq!(document["rules"], json!([looked, looked]), "{json_run}");
     assert!(document["summary"].is_object(), "{json_run}");
     let annotation = format!("::warning title=eess::{note}\n");
     assert!(
@@ -955,6 +979,7 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
             .any(|w| w[1] == annotation.as_str()),
         "{github}"
     );
+    assert_eq!(github.to_string().matches("::").count(), 2, "{github}");
 }
 
 /// What a preset or a rule's `.check()` found as a rule file was loaded is in the run's report as the kernel wrote it,
@@ -1088,7 +1113,6 @@ fn what_eess_py_says_names_no_typescript_spelling() {
                     ".expect_non_empty()",
                     "project(ignore=…)",
                     "be_free_of_cycles(ignoring=\"deferred-imports\")",
-                    "`# eess-exclude`",
                 ] {
                     spelt.extend(words.contains(step).then_some(step));
                 }
@@ -1119,7 +1143,7 @@ fn what_eess_py_says_names_no_typescript_spelling() {
     assert!(asked > 3000, "too few answers read: {asked}");
     assert_eq!(
         spelt.len(),
-        9,
+        8,
         "not every step is met as Python writes it: {spelt:?}"
     );
     assert!(

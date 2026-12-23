@@ -8,11 +8,12 @@ use serde_json::Value;
 
 use eess_kernel::code_frame::generate_code_frame;
 use eess_kernel::collect_result::{CollectResult, Evidence};
-use eess_kernel::filters::{Exclusion, Flavor, WaiverSource, Waivers, apply_filters};
+use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
 use eess_kernel::recorded_rule::{self, ConditionContext, Host, Stopped, read_exclusion};
 use eess_kernel::terminal::{
-    TerminalRule, assertion_advice, assertion_less_violation, evidenced, filter_context,
+    TerminalRule, assertion_advice, assertion_less_violation_in, evidenced, filter_context,
 };
+use eess_kernel::words::{TYPESCRIPT, Words};
 use eess_kernel::{Session, Violation};
 
 /// Something the judge cannot do without JavaScript, or a crash of the real CLI it does not
@@ -138,6 +139,9 @@ pub struct Rule {
     expect_empty: Option<bool>,
     /// `.expectAllExcluded()` (eess bug 0233).
     expect_all_excluded: bool,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how what is said of it names a
+    /// step or a waiver.
+    words: Words,
 }
 
 /// A recorded argument that must be a string; the name is used both in the sentence and in a
@@ -304,6 +308,7 @@ impl Rule {
             exclusions: Vec::new(),
             expect_empty: None,
             expect_all_excluded: false,
+            words: TYPESCRIPT,
         };
         for step in &chain[1..] {
             r.read(step)?;
@@ -439,7 +444,7 @@ impl Rule {
     fn terminal(&self) -> TerminalRule {
         let meta = self.metadata.as_ref();
         TerminalRule {
-            words: eess_kernel::words::TYPESCRIPT,
+            words: self.words.clone(),
             description: self.description(),
             id: self.id().cloned(),
             reason: self.reason.clone(),
@@ -521,7 +526,7 @@ impl Rule {
                 });
                 let advice =
                     assertion_advice(self.reached_should, &self.misplaced, self.conditions.len());
-                found.push(assertion_less_violation(&id, &advice));
+                found.push(assertion_less_violation_in(&id, &advice, &self.words));
             } else {
                 let judging = Judging {
                     rule: self,
@@ -554,6 +559,17 @@ impl Rule {
         ))
     }
 
+    /// The rule as the host that has these words wrote it.
+    pub fn in_words(mut self, words: Words) -> Rule {
+        self.words = words;
+        self
+    }
+
+    /// The rule as the kernel's `terminal` takes it, with what it is filtered by.
+    pub fn filtered_by(&self) -> RuleContext {
+        filter_context(&self.terminal(), self.exclusions.clone())
+    }
+
     /// `violations()`: collect, add the vacuity findings, apply the filters. What the kernel
     /// writes to stderr on the way goes to the session.
     pub fn violations(&self, p: &Project, session: &mut Session) -> Result<CollectResult, Refused> {
@@ -570,14 +586,14 @@ impl Rule {
                 Waivers::Absent
             }
         }
-        let ctx = filter_context(
-            &self.terminal(),
-            self.exclusions
-                .iter()
-                .map(|(e, silent)| (e.clone(), *silent))
-                .collect(),
-        );
-        let found = apply_filters(session, found, &ctx, &mut NoComments, Flavor::KERNEL).kept;
+        let found = apply_filters(
+            session,
+            found,
+            &self.filtered_by(),
+            &mut NoComments,
+            Flavor::KERNEL,
+        )
+        .kept;
         // The waivers a file's comments declare: a diagram file is neither code nor Markdown to
         // the kernel, so it blanks the whole text and reads no directive. A diagram named like
         // code or Markdown would be lexed for comments, and those lexers are not ported.

@@ -9,6 +9,7 @@ from __future__ import annotations
 import difflib
 import inspect
 import json
+import os
 import re
 from collections.abc import Callable, Mapping, Sequence, Sized
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
@@ -25,14 +26,33 @@ __all__ = ["FLAG", "NUMBER", "TEXT", "Condition", "MadeFunction", "OneOf", "Pred
 T_contra = TypeVar("T_contra", contravariant=True)
 
 
+def seen_from(here: str, stood: str, path: str) -> str:
+    """`path`, which was written where the process stood in `stood`, as it is written in `here`. A whole one is the same anywhere."""
+    return path if os.path.isabs(path) else os.path.relpath(os.path.join(stood, path), here)
+
+
 class Value(InPlan):
     """A value with a type of its own, which a function of eess's makes: the plan writes the call that made it."""
+
+    #: Where the process stood as its call was made, where that call reads a path from there.
+    _stood: str | None = None
 
     def __init__(self, made: InPlan) -> None:
         self._made = made
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
-        return self._made.in_plan(writing)
+        """The call as its author wrote it, where the process stands where he wrote it; from another folder, each path it reads is
+        written from there, so the same files are judged, and a finding's file leads to its own (`madeHere` in TypeScript)."""
+        plan = self._made.in_plan(writing)
+        if not writing.placed or self._stood is None or self._stood == writing.here:
+            return plan
+        [call] = plan["chain"]
+        return {"chain": [{**call, "args": self._seen_from(writing.here, self._stood, call["args"])}]}
+
+    def _seen_from(self, here: str, stood: str, args: Sequence[Any]) -> list[Any]:
+        """The arguments of its call, made in `stood`, as `here` reads them: those of a call that names the folder it reads, `cwd`."""
+        cwd = args[0].get("cwd")
+        return [{**args[0], "cwd": stood if cwd is None else seen_from(here, stood, cwd)}]
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({json.dumps(self.in_plan(Writing()))})"

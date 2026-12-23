@@ -286,53 +286,53 @@ const SCENARIOS = {
     ].map((says) => ['api/element-not-described', says]),
   }),
   'api/host-without-a-dialect': () => ({
-    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-mermaid')),
-    gives: [['api/host-without-a-dialect', 'Python eess-mermaid: the host has no generated builders']],
+    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-ts')),
+    gives: [['api/host-without-a-dialect', 'Python eess-ts: the host has no generated builders']],
   }),
   'api/not-yet-stale': () => ({
     notYet: new Map([...NOT_YET, ['Python eess-py', { plan: PLAN, task: 82 }]]),
     gives: [['api/not-yet-stale', 'NOT_YET names Python eess-py, which is there now']],
   }),
-  'api/not-yet-without-a-home': () => ({
-    notYet: new Map([
-      ...NOT_YET,
-      ['Python eess-crossvalidate', { plan: 'work/plans/9999-planted.md', task: 1 }],
-      ['TypeScript eess-py', { plan: CLOSED, task: 1 }],
-      ['Python eess-gherkin', { plan: PLAN, task: 9999 }],
-      ['Python eess-mermaid', { plan: PLAN, task: 75 }],
-      ['Python eess-ts', { plan: PLAN, outOfScope: '**Planted.**' }],
-    ]),
-    gives: [
-      ['Python eess-crossvalidate', 'work/plans/9999-planted.md is not there'],
-      ['TypeScript eess-py', `${CLOSED} is closed`],
-      ['Python eess-gherkin', `${PLAN} has no task 9999`],
-      ['Python eess-mermaid', `${PLAN} has built its task 75`],
-      ['Python eess-ts', `${PLAN}, "Out of scope", does not say **Planted.**`],
-    ].map(([what, why]) => ['api/not-yet-without-a-home', `NOT_YET says where ${what} is planned, and ${why}`]),
-  }),
+  // Each a case of its own: a host whose dialect is there now is stale, and where it is planned is not asked.
+  'api/not-yet-without-a-home': () =>
+    [
+      [{ plan: 'work/plans/9999-planted.md', task: 1 }, 'work/plans/9999-planted.md is not there'],
+      [{ plan: CLOSED, task: 1 }, `${CLOSED} is closed`],
+      [{ plan: PLAN, task: 9999 }, `${PLAN} has no task 9999`],
+      [{ plan: PLAN, task: 75 }, `${PLAN} has built its task 75`],
+      [{ plan: PLAN, outOfScope: '**Planted.**' }, `${PLAN}, "Out of scope", does not say **Planted.**`],
+    ].map(([home, why]) => ({
+      notYet: new Map([...NOT_YET, ['Python eess-ts', home]]),
+      gives: [['api/not-yet-without-a-home', `NOT_YET says where Python eess-ts is planned, and ${why}`]],
+    })),
 }
 
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCENARIOS)
 try {
   for (const id of chosen) {
     if (!Object.hasOwn(SCENARIOS, id)) throw new Error(`no scenario ${id}`)
-    const { overlay, gives, notYet, undescribed, not } = SCENARIOS[id]()
-    const { findings } = apiFindings(overlay, notYet, undescribed)
-    if (not && findings.some((f) => f.message.includes(not))) {
-      console.error(`${NAME}: ${id} reported ${not}, which is right as it is: ${JSON.stringify(findings)}`)
-      process.exit(0)
-    }
-    for (const [ruleId, says] of gives) {
-      const found = findings.find((f) => f.ruleId === ruleId && f.message.includes(says))
-      if (!found) {
-        console.error(`${NAME}: ${id} stayed green, or was red for another reason than "${says}": ${JSON.stringify(findings)}`)
+    const cases = [SCENARIOS[id]()].flat()
+    const asked = []
+    for (const { overlay, gives, notYet, undescribed, not } of cases) {
+      const { findings } = apiFindings(overlay, notYet, undescribed)
+      if (not && findings.some((f) => f.message.includes(not))) {
+        console.error(`${NAME}: ${id} reported ${not}, which is right as it is: ${JSON.stringify(findings)}`)
         process.exit(0)
       }
-      if (!found.file || !found.suggestion) {
-        console.error(`${NAME}: ${id} names no file or no fix`)
-        process.exit(0)
+      asked.push([gives, findings])
+      for (const [ruleId, says] of gives) {
+        const found = findings.find((f) => f.ruleId === ruleId && f.message.includes(says))
+        if (!found) {
+          console.error(`${NAME}: ${id} stayed green, or was red for another reason than "${says}": ${JSON.stringify(findings)}`)
+          process.exit(0)
+        }
+        if (!found.file || !found.suggestion) {
+          console.error(`${NAME}: ${id} names no file or no fix`)
+          process.exit(0)
+        }
       }
     }
+    const [gives, findings] = [0, 1].map((of) => asked.flatMap((each) => each[of]))
     console.error(`${NAME}: ${id} reported (${String(gives.length)} of ${String(findings.length)} finding(s) asked for): ${gives[0][1]}`)
   }
 } catch (error) {

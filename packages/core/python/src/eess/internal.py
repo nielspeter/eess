@@ -4,7 +4,6 @@ it breaks. A dialect takes the versions of `eess` its npm package takes, and ask
 
 from eess._engine import asked as asked
 from eess._engine import register_source_text as register_source_text
-from eess._engine import spelt as spelt
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
 from eess._runtime import UNSET as UNSET
@@ -35,6 +34,7 @@ from eess._values import Shape as Shape
 from eess._values import Takes as Takes
 from eess._values import Value as Value
 from eess._values import referred as referred
+from eess._values import seen_from as seen_from
 from eess._values import there as there
 from eess._versions import fits as fits
 
@@ -70,8 +70,8 @@ __all__ = [
     "referred",
     "refusing",
     "register_source_text",
+    "seen_from",
     "some",
-    "spelt",
     "steps_of",
     "there",
 ]

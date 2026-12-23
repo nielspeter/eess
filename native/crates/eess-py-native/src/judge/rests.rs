@@ -1,0 +1,420 @@
+//! What the verdict of an eess-py rule rests on (plan 0686, task 42), said beside it and never a finding
+//! (`eess_kernel::notes`): what the walk read and what it left out, which environment the rule was judged in and what that
+//! holds nothing for, what of a rule's names no source says, and of how many variables a rule asks no hint. A green that says
+//! none of them reads the same over an empty environment as over the right one.
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use eess_kernel::notes::{Looked, Note, Told, listed};
+
+use crate::PyVersion;
+use crate::defined::{Unchecked, is_ours};
+use crate::globs::python_files;
+use crate::modules::Modules;
+use crate::project::{Left, Marker, Project, Read, from_cwd, named, normal};
+use crate::resolve::{Decline, Environment, Found};
+
+/// How many of the names that are no package's to give a note says, the rest of them counted.
+const OTHERS: usize = 3;
+
+/// What the walk left out that holds Python, or may, as a sentence lists it: each path from the working directory with why and
+/// how many Python files it holds. `None`: it left no Python out, and a folder that holds none (a `__pycache__`) is not said.
+fn left_out(project: &Project) -> Option<String> {
+    // A venv is in nobody's doubt, and `leftOut` holds it.
+    let held = (project.left_out.iter())
+        .filter(|left| left.files != Some(0) && left.what != Left::Folder(Marker::Venv));
+    let items: Vec<String> = held
+        .map(|left| {
+            // An `ignore` is a glob from the project's root, and no path.
+            let path = match left.what {
+                Left::Ignored => left.path.clone(),
+                Left::Folder(_) | Left::Link | Left::Unreadable => {
+                    from_cwd(&project.root, &left.path)
+                }
+            };
+            let files = left
+                .files
+                .map_or_else(String::new, |n| format!(", {}", python_files(n)));
+            format!("`{path}` ({}{files})", left.reason)
+        })
+        .collect();
+    (!items.is_empty()).then(|| listed(&items, ", "))
+}
+
+/// Why a project whose walk kept no Python file is one, said after the kernel's own words of a source that loaded nothing.
+pub(super) fn no_python(project: &Project) -> String {
+    let nothing = format!(
+        "No Python file lies under the project's root `{}`",
+        project.root
+    );
+    left_out(project).map_or_else(
+        || format!("{nothing}."),
+        |left| format!("{nothing} but in what the walk leaves out: {left}."),
+    )
+}
+
+/// What the walk read, and what it left out.
+pub(super) fn walked(project: &Project) -> Note {
+    let left = left_out(project).map_or_else(String::new, |left| format!("; left out {left}"));
+    Note::says(format!(
+        "read {} under `{}`{left}",
+        python_files(project.files.len()),
+        named(&normal(&project.root_path))
+    ))
+}
+
+/// How a module is held: by none of the runs, by one, or it is not known. What the environment's own finders might serve, though
+/// no folder holds it, is held by none: which they are is the environment's ([`servers`]), and one that starts a tool serves nothing.
+#[derive(Clone, Copy)]
+enum Held {
+    Yes,
+    No(Apart),
+    NotKnown,
+}
+
+/// Whose a module is that no run holds, where no package is missing.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Apart {
+    No,
+    /// The project's own: a package of its lacks it, or a file of its is on no path given.
+    Own,
+    /// The standard library's by its name, which this Python does not have: another platform's, for one.
+    Python,
+}
+
+/// Whether `module` is held, asked by its whole name: what a namespace package holds of it is not known from the package's.
+fn held(module: &str, runs: &[Modules<'_>]) -> Held {
+    let mut not_known = false;
+    let mut apart = Apart::No;
+    for modules in runs {
+        match modules.find_named(module) {
+            // Where the folder of the standard library is read, what is its own by the name alone is no module of this Python's.
+            Found::Stdlib if !module.contains('.') => {
+                if !matches!(modules.find_named("json"), Found::File { .. }) {
+                    return Held::Yes;
+                }
+                apart = Apart::Python;
+            }
+            Found::NotFound
+            | Found::Declined {
+                reason: Decline::MetaPathFinder | Decline::PthImport,
+                ..
+            } => {
+                let over = module.rsplit_once('.');
+                match over.map(|(over, _)| modules.find_named(over)) {
+                    // A module that is no package holds none, but by what it does as it runs (`six.moves`).
+                    Some(Found::File { package: false, .. }) => not_known = true,
+                    Some(found) if is_ours(&found, modules) => apart = Apart::Own,
+                    _ => {}
+                }
+            }
+            Found::Declined { .. } => not_known = true,
+            _ => return Held::Yes,
+        }
+    }
+    if not_known {
+        Held::NotKnown
+    } else {
+        Held::No(apart)
+    }
+}
+
+/// The shortest part of `module` that is not held, and how that is not: a package that nothing holds holds none of its modules.
+fn lacking<'m>(module: &'m str, runs: &[Modules<'_>]) -> Option<(&'m str, Held)> {
+    if matches!(held(module, runs), Held::Yes) {
+        return None;
+    }
+    let dots = module.match_indices('.').map(|(at, _)| at);
+    let (part, how) = dots.chain([module.len()]).find_map(|end| {
+        let part = &module[..end];
+        match held(part, runs) {
+            Held::Yes => None,
+            not => Some((part, not)),
+        }
+    })?;
+    let is_own = || runs.iter().any(|modules| modules.is_off_the_path(module));
+    let how = match how {
+        Held::No(Apart::No) if is_own() => Held::No(Apart::Own),
+        how => how,
+    };
+    Some((part, how))
+}
+
+/// What of the environment's own might serve a module that no folder holds: its import finders, and what its `.pth` files run.
+fn servers(environment: &Environment) -> Option<String> {
+    let finders = environment.meta_path_finders.iter();
+    let finders = finders.map(|finder| format!("the import finder `{finder}`"));
+    let files = environment.pth_import_files.iter();
+    let files = files.map(|file| format!("what `{file}` runs"));
+    let unnamed =
+        environment.pth_import_files.is_empty() && !environment.pth_import_lines.is_empty();
+    let unnamed = unnamed.then(|| "what a `.pth` line runs".to_owned());
+    let mut each: Vec<String> = finders.chain(files).chain(unnamed).collect();
+    let more = each.len().saturating_sub(OTHERS);
+    each.truncate(OTHERS);
+    each.extend((more > 0).then(|| format!("{more} more")));
+    let last = each.pop()?;
+    Some(if each.is_empty() {
+        last
+    } else {
+        format!("{} or {last}", each.join(", "))
+    })
+}
+
+/// What the files import of a name that is not held.
+struct Lacked {
+    /// How the first of them is not held.
+    how: Held,
+    modules: BTreeSet<String>,
+    files: BTreeSet<usize>,
+    /// Whether each import of it is under `TYPE_CHECKING`; and whether each is there or in a `try` that catches `ImportError`.
+    for_types: bool,
+    may_fail: bool,
+}
+
+/// Names that are not held, as a note says them.
+#[derive(Default)]
+struct Names {
+    /// Each with how many files import it.
+    names: Vec<(usize, String)>,
+    modules: usize,
+}
+
+impl Names {
+    fn add(&mut self, name: &str, lacked: &Lacked) {
+        self.names.push((lacked.files.len(), format!("`{name}`")));
+        self.modules += lacked.modules.len();
+    }
+
+    /// The names, those most files import first.
+    fn in_order(mut self) -> (usize, Vec<String>) {
+        self.names
+            .sort_by(|(more, one), (less, other)| (less, one).cmp(&(more, other)));
+        let names = self.names.into_iter().map(|(_, name)| name).collect();
+        (self.modules, names)
+    }
+}
+
+/// What the files import by its name, and which of it is not held.
+#[derive(Default)]
+struct Imported<'p> {
+    modules: usize,
+    /// By the part of the name that is not held.
+    lacked: BTreeMap<&'p str, Lacked>,
+    /// How many files say nothing of what they import.
+    without_facts: usize,
+}
+
+impl<'p> Imported<'p> {
+    fn by(project: &'p Project, runs: &[Modules<'_>]) -> Self {
+        let mut imported = Self::default();
+        let mut asked: BTreeMap<&str, Option<(&str, Held)>> = BTreeMap::new();
+        for (at, file) in project.files.iter().enumerate() {
+            let Read::Facts(facts) = &file.read else {
+                imported.without_facts += 1;
+                continue;
+            };
+            for import in facts.imports.iter().filter(|import| import.level == 0) {
+                let Some(module) = import.module.as_deref() else {
+                    continue;
+                };
+                let answer = asked.entry(module).or_insert_with(|| lacking(module, runs));
+                let Some((part, how)) = answer else {
+                    continue;
+                };
+                let lacked = imported.lacked.entry(part).or_insert_with(|| Lacked {
+                    how: *how,
+                    modules: BTreeSet::new(),
+                    files: BTreeSet::new(),
+                    for_types: true,
+                    may_fail: true,
+                });
+                lacked.modules.insert(module.to_owned());
+                lacked.files.insert(at);
+                let context = import.context;
+                lacked.for_types &= context.type_checking;
+                lacked.may_fail &= context.type_checking || context.try_import_error;
+            }
+        }
+        imported.modules = asked.len();
+        imported
+    }
+}
+
+/// Which environment the rules were judged in, by the folders of installed packages on its path, and which of the modules the
+/// project's files import it holds, each asked by its whole name, as no run's roots do either: on a workspace of many members
+/// the number of lines not judged was the only sign of an environment with four of them installed (plan 0686, the trial on a
+/// workspace). `install`: the command that installs every package of the project, where its host knows one. None where no file
+/// imports a module by its name.
+pub(super) fn environment(
+    project: &Project,
+    runs: &[Modules<'_>],
+    environment: &Environment,
+    version: PyVersion,
+    install: Option<&str>,
+) -> Option<Note> {
+    let Imported {
+        modules: imported,
+        lacked,
+        without_facts,
+    } = Imported::by(project, runs);
+    if imported == 0 {
+        return None;
+    }
+    let (mut missing, mut not_known) = (Names::default(), Names::default());
+    let mut others = [
+        ("of the project's own", Names::default()),
+        ("for type checkers only", Names::default()),
+        ("in a `try` that catches `ImportError`", Names::default()),
+        (
+            "that this Python's standard library lacks",
+            Names::default(),
+        ),
+    ];
+    for (part, lacked) in &lacked {
+        let into = match lacked.how {
+            Held::NotKnown => &mut not_known,
+            Held::No(Apart::Own) => &mut others[0].1,
+            _ if lacked.for_types => &mut others[1].1,
+            _ if lacked.may_fail => &mut others[2].1,
+            Held::No(Apart::Python) => &mut others[3].1,
+            Held::No(Apart::No) | Held::Yes => &mut missing,
+        };
+        into.add(part, lacked);
+    }
+    let mut said = Vec::new();
+    // A package that is missing takes each of its modules with it, so there may be fewer names than modules.
+    let under = |modules: usize, names: &[String]| {
+        let fewer = names.len() < modules;
+        let name = if names.len() == 1 { "name" } else { "names" };
+        fewer.then(|| format!(", under {} {name}", names.len()))
+    };
+    let (lacking, names) = missing.in_order();
+    if lacking > 0 {
+        let under = under(lacking, &names).unwrap_or_default();
+        let with = install.map_or_else(String::new, |command| format!(" (`{command}`)"));
+        let names = listed(&names, ", ");
+        let imported =
+            format!("{lacking} of the {imported} modules the files import{under} ({names})");
+        let what = match servers(environment) {
+            None => format!("nothing holds {imported}"),
+            Some(by) => {
+                let them = if lacking == 1 { "it" } else { "them" };
+                format!("no folder holds {imported}, and whether {by} serves {them} is not known")
+            }
+        };
+        said.push(format!(
+            "{what}: run the rules where their packages are installed{with}"
+        ));
+    }
+    let (unknown, names) = not_known.in_order();
+    if unknown > 0 {
+        let under = under(unknown, &names).unwrap_or_default();
+        said.push(format!(
+            "it is not known whether the environment holds {unknown} of the {imported} modules the files import{under} ({})",
+            listed(&names, ", ")
+        ));
+    }
+    let apart: usize = others.iter().map(|(_, names)| names.modules).sum();
+    if said.is_empty() {
+        let found = imported - apart;
+        said.push(if apart == 0 {
+            format!("every module the files import is found ({imported})")
+        } else {
+            format!("{found} of the {imported} modules the files import are found")
+        });
+    }
+    if apart > 0 {
+        let each = others.into_iter().filter(|(_, names)| names.modules > 0);
+        let each = each.map(|(whose, names)| {
+            let (_, names) = names.in_order();
+            let count = names.len();
+            let more = names.len().saturating_sub(OTHERS);
+            let mut first: Vec<String> = names.into_iter().take(OTHERS).collect();
+            first.extend((more > 0).then(|| format!("and {more} more")));
+            format!("{count} {whose} ({})", first.join(", "))
+        });
+        said.push(format!(
+            "counted apart: {}",
+            each.collect::<Vec<_>>().join(", ")
+        ));
+    }
+    if without_facts > 0 {
+        said.push(format!(
+            "the imports of {} that could not be read as Python are not counted",
+            python_files(without_facts)
+        ));
+    }
+    let judged = format!(
+        "imports resolved as Python {} does, with {}",
+        version.name(),
+        packages(project, environment)
+    );
+    Some(Note {
+        project: Some(named(&normal(&project.root_path))),
+        ..Note::says(format!("{judged}: {}", said.join("; ")))
+    })
+}
+
+/// The folders of installed packages on the environment's path, as a note says them.
+fn packages(project: &Project, environment: &Environment) -> String {
+    let holds_packages = |path: &&std::path::PathBuf| {
+        let name = path.file_name().and_then(std::ffi::OsStr::to_str);
+        matches!(name, Some("site-packages" | "dist-packages"))
+    };
+    let shown = |path: &std::path::PathBuf| {
+        let from_here = path
+            .strip_prefix(&project.cwd)
+            .map_or(path.as_path(), Path::new);
+        format!("`{}`", from_here.display())
+    };
+    let folders = environment.sys_path.iter().filter(holds_packages);
+    let folders: Vec<String> = folders.map(shown).collect();
+    if folders.is_empty() {
+        "no folder of installed packages on its path".to_owned()
+    } else {
+        format!("the packages in {}", listed(&folders, ", "))
+    }
+}
+
+/// What no source says of the names the rule asks for, so that one of them that names nothing passes; but for a name that the
+/// rule found used (`used`), which is spelt as the code spells it.
+pub(super) fn not_checked(names: &[Unchecked], used: &BTreeSet<String>) -> Option<Note> {
+    let names = names.iter().filter(|name| !used.contains(&name.name));
+    let names: Vec<String> = names.map(|name| name.what.clone()).collect();
+    (!names.is_empty()).then(|| Note {
+        told: Told::Together(names),
+        ..Note::says("not checked, so that a misspelling would pass: ".to_owned())
+    })
+}
+
+/// How much of what it is about the rule `looked` at: `subjects` in as many of the Python files as `files`.
+pub(super) fn looked(project: &Project, looked: Looked, subjects: &str, files: usize) -> Note {
+    let count = match (looked.examined, looked.of) {
+        (1, 1) => "the only".to_owned(),
+        (examined, of) if examined == of => format!("all {of}"),
+        (examined, of) => format!("{examined} of the {of}"),
+    };
+    let read = project.files.len();
+    let file = if read == 1 { "file" } else { "files" };
+    let text = if matches!(subjects, "module" | "modules") {
+        format!("{count} Python {file} read")
+    } else if read == 1 {
+        format!("{count} {subjects}, in the Python file read")
+    } else {
+        format!("{count} {subjects}, in {files} of the {read} Python files read")
+    };
+    Note {
+        told: Told::Least(looked),
+        ..Note::says(text)
+    }
+}
+
+/// Of how many of the variables examined the rule `named` asks no hint.
+pub(super) fn asked_no_hint(named: &str, none: usize, examined: usize) -> Option<Note> {
+    (none > 0).then(|| {
+        Note::says(format!(
+            "`{named}` asks no hint of {none} of the {examined} variables it examined: members of an enumeration, types a call declares, `_`, and names like `__all__`"
+        ))
+    })
+}

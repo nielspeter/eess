@@ -358,7 +358,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "examined zero units"
+       "`type: ignore` comments in the",
+       "passes `resideIn('app/clean.py')`, so this rule checked nothing"
       ]
      }
     ]
