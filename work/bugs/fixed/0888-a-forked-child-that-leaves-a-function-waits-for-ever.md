@@ -35,4 +35,6 @@ A child that ends inside the function, by `os._exit()` or as `multiprocessing`'s
 
 ## Verification
 
-VERIFIED-0888
+- [x] A child that leaves the function it was forked in ends with exit code 70 and one sentence on stderr, whichever thread the
+      rule was judged on, and one that ends itself inside it ends as before: `native/crates/eess-seam-python/tests/test_forked.py`.
+- [x] Red without it: a child that goes on, and one that ends with exit code 0.
