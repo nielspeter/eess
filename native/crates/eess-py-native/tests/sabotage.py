@@ -424,7 +424,7 @@ ROWS = [
     ("stores: what sets the __package__ of any thing sets the module's", BINDINGS, 'store.name == "__package__" && is_its_own(facts, store)', 'store.name == "__package__"'),
     ("stores: any item of a function's is one of its globals", BINDINGS, 'globals == "__globals__"\n', '(globals == "__globals__" || true)\n'),
     ("stores: a function that is imported too is the module's own", BINDINGS, 'resolved.binder == Binder::Local\n        && !resolved.in_a_function', '!resolved.in_a_function'),
-    ('stores: a parameter by the name of a function is that function', BINDINGS, '\n        && !resolved.in_a_function\n        && !resolved.value', '\n        && !resolved.value'),
+    ('stores: a function within another is the module\'s of its name', BINDINGS, '\n        && !resolved.in_a_function\n        && !resolved.value', '\n        && !resolved.value'),
     ("stores: a function that is given what a call gives is the module's own", BINDINGS, '\n        && !resolved.value\n        && resolved.aliases.is_empty()', '\n        && resolved.aliases.is_empty()'),
     ("stores: a function that is given another is the module's own", BINDINGS, '\n        && resolved.aliases.is_empty();', ';'),
     ("stores: a decorated function is the module's own", BINDINGS, 'matches!(def.kind, DefKind::Function { .. }) && def.decorators.is_empty();', 'matches!(def.kind, DefKind::Function { .. });'),
