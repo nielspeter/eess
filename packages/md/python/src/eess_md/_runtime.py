@@ -16,13 +16,16 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, preset, refusing, register_source_text, spelt
+from eess.internal import Dialect, Made, Value, Writing, asked, host, preset, refusing, register_source_text
 
 from eess_md._steps import SPELLING
 
 __all__ = ["HOOK", "AnchorRule", "Corpus", "ParsedCodeBlocks", "Vocabulary"]
 
 __tracebackhide__ = refusing
+
+#: Who writes the rules, and what opens a comment in the files they judge: a waiver is written `<!-- eess-exclude <id>: <why> -->`.
+WRITTEN = host(SPELLING, comment="<!--")
 
 #: The tickets of the corpora that are gone. A finaliser runs wherever Python collects, inside another request of this thread's
 #: too, so it only leaves the ticket here, and the next request gives it back.
@@ -83,7 +86,7 @@ class Markdown(Dialect):
     """What eess-md gives the runtime of its rules."""
 
     package = "@nielspeter/eess-md"
-    spelling = SPELLING
+    host = WRITTEN
 
     def __init__(self) -> None:
         self._engine: eess_binding.Engine | None = None
@@ -148,7 +151,7 @@ def _request(op: str, **members: object) -> dict[str, Any]:
 
 def _judging(kind: str, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
     corpora = writing.corpora() if isinstance(writing, _Naming) else {}
-    return _request("judge", kind=kind, plan=dict(plan), corpora=corpora)
+    return _request("judge", kind=kind, plan=dict(plan), corpora=corpora, host=WRITTEN)
 
 
 def _written(plan: Mapping[str, Any]) -> str:
@@ -166,16 +169,16 @@ def _loaded(call: Mapping[str, Any]) -> tuple[int, str]:
     options: dict[str, Any] = dict(args[1] if text and len(args) > 1 else {} if text else args[0])
     root, folder = options.pop("root", None), options.pop("cwd", None)
     if text:
-        load = _request("load", root=root, texts=args[0], options=options)
+        load = _request("load", root=root, texts=args[0], options=options, host=WRITTEN)
     else:
         # Read from this folder wherever the process stands later; an empty text is the engine's to refuse. `walk`: the folders the
         # engine does not enter are its own to list, for a copy here would be another verdict where the two part.
         here = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
-        load = _request("load", root=here, walk=True, options=options)
+        load = _request("load", root=here, walk=True, options=options, host=WRITTEN)
     said = asked(HOOK.engine.judge, load, name)
     if said.get("ok") is not True:
         why = said.get("refused", said.get("reason", f"{said.get('unreadable')} could not be read"))
-        raise ArchConfigError(spelt(str(why), SPELLING), reason="corpus-not-taken", subject=name)
+        raise ArchConfigError(str(why), reason="corpus-not-taken", subject=name)
     ticket, key, at = said.get("ticket"), said.get("key"), said.get("root")
     if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str):
         raise EngineFault("load", str(said))

@@ -27,7 +27,7 @@ from typing import Any, Final, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
-from eess._engine import finished, judged, kernel, reported, spelt
+from eess._engine import finished, judged, kernel, reported
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
@@ -87,10 +87,11 @@ Step = tuple[str, tuple[Any, ...]]
 Format = Literal["terminal", "json", "github", "auto"]
 
 
-def host(spelling: Mapping[str, str]) -> dict[str, Any]:
-    """Who writes the rules, as each request says it, so that what the kernel says of one is said as its author writes it (plan
-    0686, task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's."""
-    return {"language": "python", "spelling": dict(spelling)}
+def host(spelling: Mapping[str, str], comment: str | None = None) -> dict[str, Any]:
+    """Who writes the rules, as each request says it, so that what is said of one is said as its author writes it (plan 0686,
+    task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's, and `comment` opens a comment in
+    the files the dialect judges, where that is not Python's `#`."""
+    return {"language": "python", "spelling": dict(spelling), **({} if comment is None else {"comment": comment})}
 
 
 #: The host of a run (`eess check`), which knows no dialect, and names of the steps those every rule has.
@@ -179,8 +180,8 @@ class Dialect(ABC):
     #: The npm package a plan says its first step is from, where the dialect's plans say it: a chain given as a value may
     #: be another dialect's.
     package: str | None = None
-    #: How Python spells the names what the engine refuses of a step is said in, where it says them as a plan does.
-    spelling: Mapping[str, str] = {}
+    #: Who writes its rules (`host`), said in each request, for both engines to say what they say in that author's words.
+    host: Mapping[str, Any] = HOST
     #: Whether the engine ends a rule itself, in the request that judges it, as eess-py's does until task 99.
     ends: bool = False
 
@@ -215,14 +216,15 @@ class Dialect(ABC):
 
     def taken[W: (Made | Chain)](self, made: W) -> W:
         """A chain with a step more, or a value a function of the dialect's made, where the engine takes what that was given; what
-        it refuses is raised as it is written, in the words and the spelling its author reads (ADR-027 clause 4). The generated
+        it refuses is raised as it is written, in the words its author reads (ADR-027 clause 4). The generated
         builder asks it where the TypeScript builder does (`asked` in the dialect's description), so both refuse the same call."""
         __tracebackhide__ = True
         writing = self.writing()
         chain = made._chain(writing) if isinstance(made, Chain) else made.chain(writing)
         why = self.refused({"chain": chain}, writing)
         if why is not None:
-            raise ArchConfigError(spelt(why, self.spelling), reason="step-not-taken", subject=spelt(chain[-1]["name"], self.spelling))
+            name = str(chain[-1]["name"])
+            raise ArchConfigError(why, reason="step-not-taken", subject=self.host["spelling"].get(name, name))
         return made
 
 
@@ -498,12 +500,12 @@ class Terminals(Chain):
         if self._dialect.ends:
             said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members})
         else:
-            said = reported(terminal, self._judged(request), host=host(self._dialect.spelling), **members)
+            said = reported(terminal, self._judged(request), host=self._dialect.host, **members)
         return _verdict(said, terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
         """What the dialect's engine said of `request`; a refusal and a fault raised by name."""
-        return judged(self._dialect.engine.judge, request, self._subject, self._dialect.spelling)
+        return judged(self._dialect.engine.judge, request, self._subject)
 
     def _subject(self) -> str:
         """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""
@@ -528,9 +530,9 @@ def preset(dialect: Dialect, request: Mapping[str, Any], name: str, options: Map
     findings ended by the kernel, as `options` say (`report`, `expectEmpty`, `format`, `reason`). One that fails raises
     `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them."""
     __tracebackhide__ = True
-    said = judged(dialect.engine.judge, {**request, "stdoutIsTerminal": sys.stdout.isatty()}, name, dialect.spelling)
+    said = judged(dialect.engine.judge, {**request, "stdoutIsTerminal": sys.stdout.isatty()}, name)
     ends = {each: options[each] for each in ("report", "expectEmpty", "format", "reason") if each in options}
-    done = _verdict(finished(said, name, host=host(dialect.spelling), **ends), "finish-preset")
+    done = _verdict(finished(said, name, host=dialect.host, **ends), "finish-preset")
     # What its rules said beside what they found (a comment that waives nothing, for one) comes first, as it was said.
     told = "".join(line if line.endswith("\n") else f"{line}\n" for line in said.get("stderr", []))
     done["writes"] = [*([["stderr", told]] if told else []), *done.get("writes", [])]

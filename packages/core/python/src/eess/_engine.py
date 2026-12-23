@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
@@ -15,7 +14,7 @@ import eess_binding
 
 from eess._refusals import ArchConfigError, EngineFault, Refused, refusing
 
-__all__ = ["asked", "finished", "judged", "kernel", "register_source_text", "reported", "reporter", "reset", "spelt"]
+__all__ = ["asked", "finished", "judged", "kernel", "register_source_text", "reported", "reporter", "reset"]
 
 __tracebackhide__ = refusing
 
@@ -51,26 +50,21 @@ def asked(ask: Door, request: Mapping[str, Any], subject: Subject) -> dict[str, 
     return said
 
 
-def judged(ask: Door, request: Mapping[str, Any], subject: Subject, spelling: Mapping[str, str]) -> dict[str, Any]:
+def judged(ask: Door, request: Mapping[str, Any], subject: Subject) -> dict[str, Any]:
     """What a dialect's engine said of the rule or the preset it was asked to judge. One it does not judge is refused, and one it
-    takes for misconfigured is an `ArchConfigError`, in its words with the names spelt as the author writes them."""
+    takes for misconfigured is an `ArchConfigError`, each in the engine's words."""
     __tracebackhide__ = True
     said = asked(ask, request, subject)
     if said.get("judged") is not True:
         detail = said.get("reason", said.get("threw", "the engine judged nothing"))
-        raise Refused(_named(subject), "rule-kind-not-ported", spelt(str(detail), spelling))
+        raise Refused(_named(subject), "rule-kind-not-ported", str(detail))
     if said.get("refused") is not None:
-        raise ArchConfigError(spelt(str(said["refused"]), spelling), reason="rule-misconfigured", subject=_named(subject))
+        raise ArchConfigError(str(said["refused"]), reason="rule-misconfigured", subject=_named(subject))
     return said
 
 
 def _named(subject: Subject) -> str:
     return subject if isinstance(subject, str) else subject()
-
-
-def spelt(text: str, spelling: Mapping[str, str]) -> str:
-    """What the engine says, each name as Python writes it (`haveSection` → `have_section`)."""
-    return re.sub(r"\b[a-z]+[A-Z][A-Za-z]*\b", lambda name: spelling.get(name[0], name[0]), text)
 
 
 def kernel(function: str, *args: object) -> Any:

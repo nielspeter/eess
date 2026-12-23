@@ -46,6 +46,7 @@ from eess.internal import (
     Value,
     Writing,
     given,
+    host,
     referred,
     some,
     there,
@@ -56,7 +57,7 @@ class Told(Dialect):
     """A dialect whose engine refuses the steps of this name."""
 
     package = "@nielspeter/told"
-    spelling = {"noSuch": "no_such", "haveDepth": "have_depth"}
+    host = host({"noSuch": "no_such", "haveDepth": "have_depth"})
 
     def __init__(self, refuses: str = "") -> None:
         self.refuses, self.asked = refuses, list[Mapping[str, Any]]()
@@ -73,7 +74,7 @@ class Told(Dialect):
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         self.asked.append(plan)
         step = plan["chain"][-1]
-        return f"{step['name']}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
+        return f"{self.host['spelling'][step['name']]}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
 
 
 class Things(eess.Rule):

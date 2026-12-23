@@ -79,6 +79,8 @@ class Project(Dialect, InPlan):
     after an `os.chdir()`, of any thread's, is judged on its own project (bug 0965). Its report shows each path from the folder
     the process stands in by then, where a reader follows it, as a rule of every dialect's does."""
 
+    host = HOST
+
     def __init__(
         self,
         root: str = UNSET,

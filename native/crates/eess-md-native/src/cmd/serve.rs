@@ -32,6 +32,7 @@ use std::io::{self, BufRead, Write};
 use std::time::Instant;
 
 use eess_kernel::fail::{Context, Fail};
+use eess_kernel::words::Words;
 use serde_json::{Value, json};
 
 use crate::cmd::named::{Named, Unheld};
@@ -317,6 +318,11 @@ fn answer(
                 Err(why) => return json!({ "judged": false, "reason": why.words() }),
             };
             let held = named.as_ref().unwrap_or(held);
+            // The words of the host that wrote the plan, which every sentence is said in.
+            let words = match Words::of_host(request.get("host")) {
+                Ok(words) => words,
+                Err(why) => return json!({ "judged": false, "reason": why }),
+            };
             let kind = request["kind"].as_str().unwrap_or("rule");
             // What the kernel's `terminal` takes is the receipt before its filters.
             let context = request["context"].as_bool() == Some(true);
@@ -338,7 +344,7 @@ fn answer(
             // stdout is a terminal, as it does for the kernel's writes.
             let mut run = run.clone();
             run.stdout_is_terminal = request["stdoutIsTerminal"].as_bool() == Some(true);
-            let j = judge::judge_with(kind, &request["plan"], held, unfiltered, host, &run);
+            let j = judge::judge_with(kind, &request["plan"], held, unfiltered, host, &run, &words);
             #[cfg(feature = "nonvacuity-mutants")]
             crate::mutants::set_mutants(Vec::new());
             let mut a = if context {

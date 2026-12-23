@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use eess_kernel::glob::Glob;
+use eess_kernel::words::{Language, Words};
 
 use crate::builder::{Ctx, Found, RunError, md_violation};
 use crate::corpus_rule::{self, M, Pat, SectionDecl, Undecided, picomatch};
@@ -266,9 +267,9 @@ impl FolderAgreement {
 
     /// `refuse(options)`
     fn refuse(&self) -> Result<(), RunError> {
-        let fail = |option: &str, why: String| {
-            Err(RunError::Config(format!("agreeWithFolder: {option} {why}")))
-        };
+        let step = self.field.spec.words().step("agreeWithFolder");
+        let fail =
+            |option: &str, why: String| Err(RunError::Config(format!("{step}: {option} {why}")));
         if self.direction.is_err() {
             return fail(
                 "direction",
@@ -436,10 +437,11 @@ impl FolderAgreement {
 
     /// `findings(context)`: the declaration findings, and the agreement that judged none.
     pub fn findings(&self, ctx: &Ctx) -> Vec<Found> {
+        let step = ctx.words.step("agreeWithFolder");
         let mut out: Vec<Found> = self.prepared.borrow().as_ref().map_or(Vec::new(), |p| {
             p.reports
                 .iter()
-                .map(|(e, m)| declaration(ctx, &format!("agreeWithFolder → {e}"), m, "", 0))
+                .map(|(e, m)| declaration(ctx, &format!("{step} → {e}"), m, "", 0))
                 .collect()
         });
         if let Some((selected, judged, count, values)) = self.last.borrow().as_ref()
@@ -458,7 +460,7 @@ impl FolderAgreement {
             };
             out.push(declaration(
                 ctx,
-                &format!("agreeWithFolder → {}", self.field.label),
+                &format!("{step} → {}", self.field.label),
                 &message,
                 "",
                 0,
@@ -708,7 +710,12 @@ impl FolderAgreement {
         let (ga, gb) = (&self.groups[a], &self.groups[b]);
         declaration(
             ctx,
-            &format!("agreeWithFolder → {} and {}", ga.values[0], gb.values[0]),
+            &format!(
+                "{} → {} and {}",
+                ctx.words.step("agreeWithFolder"),
+                ga.values[0],
+                gb.values[0]
+            ),
             &format!(
                 "{} ({}) and {} ({}) both bind {} document(s), first {}; bind each folder to one group, or make one group 'rest'",
                 self.globs_of(a),
@@ -732,6 +739,8 @@ pub struct PathAgreement {
     /// `normalize`: the caller's own function, called back on each value read (`host.rs`).
     pub normalize: Option<std::rc::Rc<crate::host::HostCall>>,
     last: RefCell<Option<Last>>,
+    /// The words of the rule that declares it.
+    words: Words,
 }
 
 #[derive(Clone)]
@@ -753,11 +762,12 @@ enum Side {
 
 impl PathAgreement {
     /// The constructor's refusal: each pattern needs a named group `value`.
-    pub fn new(path: Pat, title: Pat) -> Result<PathAgreement, RunError> {
+    pub fn new(path: Pat, title: Pat, words: &Words) -> Result<PathAgreement, RunError> {
         for (option, re) in [("path", &path), ("title", &title)] {
             if corpus_rule::named_group_indices(&re.source, "value").is_empty() {
                 return Err(RunError::Config(format!(
-                    "agreeWithPath: {option} {} has no named group `value`; write the part to compare as (?<value>…)",
+                    "{}: {option} {} has no named group `value`; write the part to compare as (?<value>…)",
+                    words.step("agreeWithPath"),
                     re.written()
                 )));
             }
@@ -767,6 +777,7 @@ impl PathAgreement {
             title,
             normalize: None,
             last: RefCell::new(None),
+            words: words.clone(),
         })
     }
 
@@ -797,13 +808,20 @@ impl PathAgreement {
                 && Made::of(&answer).is_none()
             {
                 return Err(RunError::Unsupported(format!(
-                    "agreeWithPath: normalize returned {}, which this reader cannot compare as `!==` does or write as a template literal does",
+                    "{}: normalize returned {}, which this reader cannot compare {} does",
+                    self.words.step("agreeWithPath"),
                     match &answer {
                         serde_json::Value::Object(o) if o.contains_key(crate::host::UNTAGGED) =>
                             "null from a host that does not tell null from NaN, an infinity, a function or a symbol",
                         serde_json::Value::Object(o) if o.contains_key("$opaque") =>
                             "a function or a symbol",
                         _ => "an object",
+                    },
+                    match self.words.language() {
+                        Language::TypeScript => {
+                            "as `!==` does or write as a template literal"
+                        }
+                        Language::Python => "as `!=` does or write as an f-string",
                     }
                 )));
             }
@@ -954,7 +972,11 @@ impl PathAgreement {
         let (file, line) = last.first.map_or((String::new(), 0), |d| (c.file(d), 1));
         vec![declaration(
             ctx,
-            &format!("agreeWithPath → {}", self.path.written()),
+            &format!(
+                "{} → {}",
+                ctx.words.step("agreeWithPath"),
+                self.path.written()
+            ),
             &format!(
                 "selected {} documents, judged none: {}",
                 last.selected,

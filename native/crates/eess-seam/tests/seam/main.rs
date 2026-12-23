@@ -17,6 +17,7 @@ mod host_callback;
 mod kernel;
 mod kernel_cases;
 mod loaded;
+mod md_words;
 mod mermaid_verdicts;
 mod mutants;
 mod named_corpora;

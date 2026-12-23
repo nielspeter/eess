@@ -14,8 +14,9 @@ use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
-use eess_kernel::terminal::assertion_less_violation;
+use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
+use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
 use serde_json::{Value, json};
 
@@ -76,6 +77,8 @@ pub struct Ctx {
     pub rule_id: Option<String>,
     pub suggestion: Option<String>,
     pub docs: Option<String>,
+    /// The words a condition's findings are said in: the rule's ([`Terminal::words`]).
+    pub words: Words,
 }
 
 impl Ctx {
@@ -106,6 +109,9 @@ pub struct Terminal {
     /// The receipt is wanted before the kernel's filters (`evidencedViolations()`), for a caller
     /// that runs the filters itself (`judge.rs`); `violations()` then hands the evidence back as is.
     pub unfiltered: bool,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how its findings and its
+    /// refusals name a step, an option or a waiver.
+    pub words: Words,
 }
 
 impl Terminal {
@@ -185,6 +191,7 @@ impl Terminal {
             rule_id: m.id,
             suggestion: m.suggestion,
             docs: m.docs,
+            words: self.words.clone(),
         }
     }
 
@@ -235,7 +242,7 @@ impl Terminal {
             }
         });
         // The object `assertionLessViolation` makes: its keys, in its order (finding 5474).
-        let v = assertion_less_violation(&id, &self.advice(conditions));
+        let v = assertion_less_violation_in(&id, &self.advice(conditions), &self.words);
         let given = v
             .keys
             .as_ref()
@@ -248,7 +255,7 @@ impl Terminal {
 
     fn facts<'a>(&'a self, sentence: &'a str) -> RuleFacts<'a> {
         RuleFacts {
-            words: &eess_kernel::words::TYPESCRIPT,
+            words: &self.words,
             rule: Some(sentence),
             id: self.id(),
             class_name: "",
@@ -469,7 +476,7 @@ pub fn violations(
     }
     let m = t.metadata.clone().unwrap_or_default();
     let ctx = RuleContext {
-        words: eess_kernel::words::TYPESCRIPT,
+        words: t.words.clone(),
         reason: t.reason.clone(),
         describe: Some(sentence.to_string()),
         id: m.id,
