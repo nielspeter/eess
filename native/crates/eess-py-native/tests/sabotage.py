@@ -12,7 +12,8 @@ replacement, and the crate's unit tests, its parse, facts, resolution and rule c
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters` and `undecided` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters` and `undecided` tests must go red under it, or, for a
+row that breaks the seam's relay or its handles (task 84), the seam's unit tests: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -89,10 +90,30 @@ EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
+SEAM = "crates/eess-seam"
+HANDLES = f"{SEAM}/src/handles.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
+    # What a call back to a host's function crosses, and which handle a request made meanwhile is judged on (task 84):
+    # the seam's, held by its own unit tests.
+    ("handles: a request waits for a handle inside a function", HANDLES, "handles.iter().all(|h| h.doing == Doing::Asking)", "handles.iter().all(|_| false)"),
+    ("handles: a handle made for a request that only had to wait", HANDLES, "handles.iter().all(|h| h.doing == Doing::Asking)", "handles.iter().all(|_| true)"),
+    ("handles: a waiting request not told that the handle came to a function", HANDLES, "        self.lock()[at].doing = doing;\n        self.changed.notify_all();", "        self.lock()[at].doing = doing;"),
+    ("handles: a waiting request not told that a handle is free", HANDLES, "        handle.doing = Doing::Nothing;\n        self.changed.notify_all();", "        handle.doing = Doing::Nothing;"),
+    ("handles: a handle whose function answered given to another", HANDLES, "self.0.of.says(self.0.at, Doing::Judging);", "self.0.of.says(self.0.at, Doing::Nothing);"),
+    ("handles: a handle asked to forget while it judges keeps what it read", HANDLES, "                handle.forget = true;", "                handle.forget = handle.doing == Doing::Nothing;"),
+    ("handles: a handle free again before it forgot", HANDLES, "        if std::mem::take(&mut handle.forget) {", "        if std::mem::take(&mut handle.forget) && false {"),
+    ("handles: a free handle asked to forget keeps what it read", HANDLES, "let free = |handle: &Handle| handle.doing == Doing::Nothing;", "let free = |handle: &Handle| handle.doing == Doing::Asking;"),
+    ("relay: a host's panic passed over", f"{SEAM}/src/relay.rs", "Ok(panicked.map_or(judged, Err))", "drop(panicked);\n        Ok(judged)"),
+    ("relay: where a panic on another thread happened is lost", f"{SEAM}/src/quiet.rs", "    WHERE.with(|w| w.set(caught.at));", "    drop(caught.at);"),
+    ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,'),
+    ("relay: a kernel request written as json.dumps writes it handed to the pool", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess-py") => Place::Here,'),
+    ("handles: a request judged on top of one that waits in the pool", HANDLES, ".judged(request, texts, Some(&mut asked), Waits::Apart)", ".judged(request, texts, Some(&mut asked), Waits::InThePool)"),
+    ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
+    ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
+    ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -1202,21 +1223,27 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
-def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
+def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
-    either is."""
+    either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
+    other crate's tests reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    if broken.startswith(SEAM):
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
          "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "reads_once"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
         return crate
     # The laws take longest, so they are asked only of a row the cases pass.
     laws = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--test", "rule_laws", "--test", "rule_runs"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if laws.returncode != 0:
         return laws
@@ -1224,7 +1251,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
          "exclusion_comments", "derived::", "filters::", "undecided::", "--skip", "both_copies_filter_as_eess_does"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
 
 
@@ -1236,7 +1263,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1033
+FLOOR = 1049
 
 
 def self_check() -> list[str]:
@@ -1289,17 +1316,20 @@ def main() -> int:
         if dead:
             return 2
         started = time.time()
-        baseline = run(tree, args.target)
-        if baseline.returncode != 0:
-            print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
-            return 2
+        # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
+        # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
+        for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
+            baseline = run(tree, args.target, broken, None)
+            if baseline.returncode != 0:
+                print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
+                return 2
         print(f"baseline green ({time.time() - started:.0f} s)")
         survived = []
         for what, path, old, new in rows:
             (tree / path).write_text(originals[path].replace(old, new))
             started = time.time()
             try:
-                result = run(tree, args.target)
+                result = run(tree, args.target, path)
             except subprocess.TimeoutExpired:
                 print(f"red: ran past {LONGEST} s{'':14} {time.time() - started:4.1f} s  {what}", flush=True)
                 continue

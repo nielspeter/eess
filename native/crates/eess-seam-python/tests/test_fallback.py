@@ -17,7 +17,15 @@ import unittest
 import eess_binding
 
 REPO = pathlib.Path(__file__).resolve().parents[4]
-NAMES = ("judge", "Engine().judge", "judge_async", "Engine().judge_async")
+NAMES = (
+    "judge",
+    "Engine().judge",
+    "judge_async",
+    "Engine().judge_async",
+    "Engine().judge_with",
+    "Engine().judge_texts",
+    "Engine().judge_texts_with",
+)
 
 
 class Fallback(unittest.TestCase):
@@ -43,8 +51,12 @@ class Fallback(unittest.TestCase):
             eess_binding.Engine().judge(request),
             asyncio.run(eess_binding.judge_async(request)),
             asyncio.run(eess_binding.Engine(threads=2).judge_async(request)),
+            # No function is called where nothing judges.
+            eess_binding.Engine().judge_with(request, self.fail),
+            eess_binding.Engine().judge_texts(request, [""]),
+            eess_binding.Engine().judge_texts_with(request, [""], self.fail),
         ]
-        for name, answer in zip(NAMES, answers):
+        for name, answer in zip(NAMES, answers, strict=True):
             self.assertEqual(json.loads(answer), {"declined": "no-binary-for-this-platform", "detail": why}, name)
         with self.assertRaises(eess_binding.Declined) as raised:
             eess_binding.Predicates([1, 0, 0, 3], 3)
