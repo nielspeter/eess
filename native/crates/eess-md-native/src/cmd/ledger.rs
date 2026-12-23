@@ -670,7 +670,7 @@ fn sabotage_dead_members(lanes: &[Lane], parts: &mut [Receipt]) {
 struct EmitterFindings(Vec<V>);
 
 fn gate_verdict(parts: Vec<Receipt>) -> EmitterFindings {
-    let (merged, by_merge) = kernel::merge(parts);
+    let (merged, by_merge) = kernel::merge(parts, &eess_kernel::words::TYPESCRIPT);
     let (verdict, by_gate) = kernel::evidence_gate(merged);
     let own = (by_merge + by_gate).min(verdict.v.len());
     let start = verdict.v.len() - own;

@@ -91,6 +91,7 @@ def nothing() -> Any:
 
 VALUE = pattern(r"(?<value>\w+)")
 BOLD: Any = {"label": "Status", "forms": ["bold"]}
+WAIVED = "# 1\n\nState: Done\n\n<!-- eess-exclude ledger/silent-open-box: owed elsewhere -->\n- [ ] one\n"
 FOLDERS: Any = [{"values": ["Open"], "folders": ["docs/*.md"]}]
 UNTYPED: Any = "no pattern"
 
@@ -138,6 +139,9 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
     "a vocabulary of states that is half": (
         lambda: honesty_at_close(everything(), states=["Open"]), "`states` without `terminal_states`"),
     "a label that is empty": (lambda: honesty_at_close(everything(), label=""), """e.g. label="Status"."""),
+    "a waiver of a rule that is a preset's": (
+        lambda: honesty_at_close(corpus_from_text({"plans/completed/1.md": WAIVED}), report="return"),
+        "If one was meant for this rule, clear what it finds: it is a rule of honesty_at_close(), which no comment excludes;"),
     "a preset over a folder of nothing": (lambda: adr_enforcement(everything(), dir="nowhere/**"), "expect_empty"),
     "a rule over a corpus that holds nothing": (lambda: docs(nothing()).should().have_title(), "roots that hold no file"),
     "a preset over a corpus that holds nothing": (lambda: adr_enforcement(nothing()), "the project, its roots, or the glob"),

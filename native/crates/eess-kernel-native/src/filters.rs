@@ -1132,7 +1132,7 @@ pub(crate) fn say_no_id(
                     .join(", ")
             )
         };
-        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, give the rule an id with .{}; directives naming other rules are not this rule's to honour.", ctx.words.with_option("rule", "id", "<your-id>")));
+        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, {}; directives naming other rules are not this rule's to honour.", ctx.words.without_id()));
     }
 }
 

@@ -437,12 +437,10 @@ class Terminals(Chain):
 
     @property
     def id(self) -> str | None:
-        """The id `rule(id=…)` gave it, where it has one."""
-        found: str | None = None
-        for name, args in self._steps:
-            if name == "rule" and args and isinstance(args[0], Mapping) and isinstance(args[0].get("id"), str):
-                found = args[0]["id"]
-        return found
+        """The id its last `rule(id=…)` gave it, where it has one: a `rule()` without one takes away what an earlier one gave."""
+        said = next((args[0] for name, args in reversed(self._steps) if name == "rule" and args), None)
+        found = said.get("id") if isinstance(said, Mapping) else None
+        return found if isinstance(found, str) else None
 
     def plan(self) -> dict[str, Any]:
         """The rule's plan (`eess-plan/1`'s `plan`), as TypeScript's builder would write it."""
