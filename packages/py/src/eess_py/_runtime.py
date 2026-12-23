@@ -75,6 +75,8 @@ class Project(Dialect, InPlan):
     (bugs 0797 and 0832). The interpreter's environment is read again for each rule, but once in a run of `eess check`.
     `clear()` forgets them all."""
 
+    host = HOST
+
     def __init__(
         self,
         root: str = UNSET,
