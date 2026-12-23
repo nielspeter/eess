@@ -79,7 +79,8 @@ def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: p
     pth = pathlib.Path(site.getsitepackages()[0]) / f"eessprobe{os.getpid()}.pth"
     pth.write_text("import sys; sys.dont_write_bytecode\nimport sys\n", encoding="utf-8")
     try:
-        ran = subprocess.run([sys.executable, "-m", "eess", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+        ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app,
+                             capture_output=True, text=True)
     finally:
         pth.unlink()
     assert "no folder holds 1 of the 2 modules the files import (`nobodys_package`), and whether " in ran.stderr, ran.stderr
@@ -132,7 +133,8 @@ def test_two_projects_are_each_named_and_a_workspace_is_told_how_to_install_its_
         from eess_py import modules, project
         RULES = [modules(project(at)).should().be_free_of_cycles() for at in (".", "app")]
     '''), encoding="utf-8")
-    ran = subprocess.run([sys.executable, "-m", "eess", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "arch_rules.py"], cwd=app,
+                         capture_output=True, text=True)
     of = [line for line in ran.stderr.splitlines() if "imports resolved as" in line]
     assert ran.returncode == 0 and len(of) == 2, ran.stderr
     whole, part = of
