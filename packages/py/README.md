@@ -129,6 +129,15 @@ That is all you need. The rest is what else there is, and the
 Your editor lists the filters and the conditions of each subject, for each step is typed: mypy `--strict` and pyright refuse
 a chain written in the wrong order, or a step given nothing where it takes a name.
 
+An option you do not want is left out. `None` is refused where it is written, so a setting that is gone stops the rule and does
+not weaken it. A function of yours that passes an option on leaves it out too:
+
+```python
+def typed(project, refuse_any=None):
+    options = {} if refuse_any is None else {"refuse_any": refuse_any}
+    return functions(project).should().have_type_hints(**options)
+```
+
 ## Judging a rule yourself
 
 A rule is judged only by one of three calls. `eess check` and `rules_test(RULES)` make it for you.

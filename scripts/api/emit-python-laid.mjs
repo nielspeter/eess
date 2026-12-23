@@ -168,7 +168,8 @@ export class Laid {
   // ─── The calls ────────────────────────────────────────────────────────────────────────────────────────────
 
   #parameter = (name, type) => `${this.#snake(name)}: ${this.#type(type)}`
-  #optional = (name, type) => `${this.#parameter(name, type)} | None = None`
+  /** One its author may leave out: `None` is given, and refused. */
+  #optional = (name, type) => `${this.#parameter(name, type)} = _UNSET`
 
   /** What a callable takes and gives its step: the signatures, one for each option where it needs one of them, and the arguments. */
   #call({ name, params, options, named }) {
@@ -457,14 +458,14 @@ ${body}`
       this.#isKernel
         ? [
             from('eess._runtime', own(['Pattern', 'Terminals'])),
-            from('eess._runtime', as(['Made'])),
+            from('eess._runtime', as(['Made', 'UNSET'])),
             from('eess._values', own(['Predicate', 'SilentExclusion'])),
             from('eess._values', as(RUNTIME)),
           ]
         : [
             from('eess', own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Rule'])),
             from('eess.internal', own(['Chain'])),
-            from('eess.internal', as(['Made', ...RUNTIME])),
+            from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),
           ],
       this.#isKernel
         ? []

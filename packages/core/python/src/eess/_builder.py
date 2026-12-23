@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import NotRequired, Self, TypedDict, overload
 
 from eess._runtime import Pattern, Terminals
-from eess._runtime import Made as _Made
+from eess._runtime import Made as _Made, UNSET as _UNSET
 from eess._values import Predicate, SilentExclusion
 from eess._values import Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
@@ -68,21 +68,21 @@ class Rule(Terminals):
         return self._step("because", _TEXT("reason", reason))
 
     @overload
-    def rule(self, *, id: str, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
+    def rule(self, *, id: str, because: str = _UNSET, suggestion: str = _UNSET, docs: str = _UNSET, imperative: str = _UNSET) -> Self: ...
 
     @overload
-    def rule(self, *, id: str | None = None, because: str, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
+    def rule(self, *, id: str = _UNSET, because: str, suggestion: str = _UNSET, docs: str = _UNSET, imperative: str = _UNSET) -> Self: ...
 
     @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str, docs: str | None = None, imperative: str | None = None) -> Self: ...
+    def rule(self, *, id: str = _UNSET, because: str = _UNSET, suggestion: str, docs: str = _UNSET, imperative: str = _UNSET) -> Self: ...
 
     @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str, imperative: str | None = None) -> Self: ...
+    def rule(self, *, id: str = _UNSET, because: str = _UNSET, suggestion: str = _UNSET, docs: str, imperative: str = _UNSET) -> Self: ...
 
     @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str) -> Self: ...
+    def rule(self, *, id: str = _UNSET, because: str = _UNSET, suggestion: str = _UNSET, docs: str = _UNSET, imperative: str) -> Self: ...
 
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
+    def rule(self, *, id: str = _UNSET, because: str = _UNSET, suggestion: str = _UNSET, docs: str = _UNSET, imperative: str = _UNSET) -> Self:
         """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`).
         - `id`: What a report, a waiver and a baseline name the rule by: `app/no-raw-sql`.
         - `because`: Why the rule holds.

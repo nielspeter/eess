@@ -141,7 +141,7 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
     (given,) = head["args"]
     (project_step,) = given["chain"]
     options = project_step["args"][0] if project_step["args"] else {}
-    p = project(options.get("root"), script_dirs=options.get("scriptDirs"), ignore=options.get("ignore"))
+    p = project(**{snake(name): value for name, value in options.items()})
     chain: Any = getattr(eess_py, snake(head["name"]))(p)
     for step in rest:
         args: list[Any] = []
