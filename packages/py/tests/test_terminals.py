@@ -115,13 +115,13 @@ def test_warn_writes_and_raises_only_for_what_no_warning_passes(app: pathlib.Pat
     rule.project.clear()
     with pytest.raises(ArchRuleError) as failed:
         rule.warn()
-    assert [f.file for f in failed.value.violations] == [here("app/d.py")] and "has no facts" in str(failed.value)
+    assert [f.file for f in failed.value.violations] == [here("app/d.py")] and "cannot be parsed" in str(failed.value)
 
 
 def test_an_undecided_subject_fails_check_and_is_handed_back_by_violations(app: pathlib.Path) -> None:
     (app / "app" / "d.py").write_text("def f(:\n", encoding="utf-8")
     rule = modules(project()).that().reside_in("app/{b,d}.py").should().not_import(stdlib())
-    with pytest.raises(ArchRuleError, match="`app/d.py` has no facts"):
+    with pytest.raises(ArchRuleError, match="`app/d.py` cannot be parsed"):
         rule.check()
     found = rule.violations()
     assert found.examined == 1 and found.evidence["undecided"] == 1 and [f.file for f in found] == [here("app/d.py")]
@@ -148,7 +148,7 @@ def test_a_refusal_is_typed_and_named(app: pathlib.Path, monkeypatch: pytest.Mon
     # A project folder that is not there is refused by the engine, which reads it from the working directory (bug 0787).
     with pytest.raises(Refused) as gone:
         modules(project("nothere")).should().not_import(stdlib()).check()
-    assert 'project({ root: "nothere" }) is no folder in ' in gone.value.detail
+    assert 'project(root="nothere") is no folder in ' in gone.value.detail
     # Where no library is used, every request is declined by name, and each terminal raises it.
     rule = modules(project()).should().not_import(stdlib())
 

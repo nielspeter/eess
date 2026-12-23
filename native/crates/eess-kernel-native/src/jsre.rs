@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
 
+use crate::words::Words;
+
 /// A rule file's pattern compiled, for each of the family's matchers ([`JsRegex`], [`crate::jsre16::Re`] and eess-md's
 /// mentions): `source` with its `flags`, or why it is refused, naming the pattern. What `RegExp` refuses of the flags is
 /// refused here (one that ECMAScript lacks, one written twice, `u` with `v`), for the reader beneath skips what it does
@@ -31,25 +33,28 @@ pub fn compiled(source: &str, flags: &str, read: Option<&str>) -> Result<regress
 }
 
 /// Why a plan was refused, as a dialect says it: where the plan holds a pattern that is refused, that one and the step it
-/// was given to (bug 0866); else `why`, the reader's own reason. A reader that takes a text or a pattern says of one it
+/// was given to, as the rule's host spells it (bug 0866); else `why`, the reader's own reason. A reader that takes a text or a pattern says of one it
 /// could not compile that it is neither, or says the compiler's words alone, in a rule that may hold several.
-pub fn why_refused(plan: &Value, why: String) -> String {
-    refused_pattern(plan, None).unwrap_or(why)
+pub fn why_refused(plan: &Value, words: &Words, why: String) -> String {
+    refused_pattern(plan, None, words).unwrap_or(why)
 }
 
 /// The first pattern of a plan (`{ regex, flags }`) that is refused, with the innermost step it was given to.
-fn refused_pattern(value: &Value, step: Option<&str>) -> Option<String> {
+fn refused_pattern(value: &Value, step: Option<&str>, words: &Words) -> Option<String> {
     match value {
-        Value::Array(items) => items.iter().find_map(|v| refused_pattern(v, step)),
+        Value::Array(items) => items.iter().find_map(|v| refused_pattern(v, step, words)),
         Value::Object(fields) => {
             if let Some(source) = fields.get("regex").and_then(Value::as_str) {
                 let flags = fields.get("flags").and_then(Value::as_str);
                 let why = compiled(source, flags.unwrap_or_default(), None).err()?;
-                return Some(step.map_or_else(|| why.clone(), |step| format!("{step}(): {why}")));
+                let Some(step) = step else { return Some(why) };
+                return Some(format!("{}(): {why}", words.step(step)));
             }
             let named = fields.get("args").and(fields.get("name"));
             let step = named.and_then(Value::as_str).or(step);
-            fields.values().find_map(|v| refused_pattern(v, step))
+            fields
+                .values()
+                .find_map(|v| refused_pattern(v, step, words))
         }
         _ => None,
     }
@@ -306,8 +311,9 @@ mod python;
 
 #[cfg(test)]
 mod tests {
-    use super::JsRegex;
-    use serde_json::Value;
+    use super::{JsRegex, why_refused};
+    use crate::words::{TYPESCRIPT, Words};
+    use serde_json::{Value, json};
 
     /// Node's `RegExp` (`tests/eess_pool/record.mjs`), each pattern handed over as its `source` and
     /// `flags`: `String(pattern)`, and each `test` in turn with the `lastIndex` it leaves (`g`,
@@ -352,14 +358,21 @@ mod tests {
                 { "name": "notContain", "args": [{ "chain": [{ "name": "call", "args": [{ "regex": regex, "flags": "" }] }] }] },
             ] })
         };
-        let named = super::why_refused(&plan("(a"), "the reader's".into());
+        let why =
+            |regex: &str, words: &Words| why_refused(&plan(regex), words, "the reader's".into());
+        let named = why("(a", &TYPESCRIPT);
         assert!(
             named.starts_with("call(): pattern /(a/ is not read"),
             "{named}"
         );
-        assert_eq!(
-            super::why_refused(&plan("a"), "the reader's".into()),
-            "the reader's"
+        assert_eq!(why("a", &TYPESCRIPT), "the reader's");
+        // Named as the rule's host spells it (plan 0686, task 43).
+        let spelling = json!({ "notContain": "not_contain", "call": "a_call" });
+        let python = json!({ "language": "python", "spelling": spelling });
+        let named = why("(a", &Words::of_host(Some(&python)).unwrap());
+        assert!(
+            named.starts_with("a_call(): pattern /(a/ is not read"),
+            "{named}"
         );
     }
 

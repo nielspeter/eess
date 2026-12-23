@@ -26,10 +26,12 @@ from typing import Any, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
-from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
 
-__all__ = ["ArchWarning", "Chain", "Dialect", "Format", "InPlan", "Made", "Pattern", "Step", "Terminals", "given", "kept_in_run",
-           "one_run", "pattern", "rules_of", "some", "steps_of"]
+__all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "InPlan", "Made", "Pattern", "Step", "Terminals", "given",
+           "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
+
+__tracebackhide__ = refusing
 
 
 class _Run:
@@ -79,6 +81,19 @@ Step = tuple[str, tuple[Any, ...]]
 #: The formats a terminal's report is written in: `auto` is GitHub's annotations in a GitHub Actions
 #: run, as the kernel tells it, and `terminal` anywhere else.
 Format = Literal["terminal", "json", "github", "auto"]
+
+
+def host(spelling: Mapping[str, str]) -> dict[str, Any]:
+    """Who writes the rules, as each request says it, so that what the kernel says of one is said as its author writes it (plan
+    0686, task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's."""
+    return {"language": "python", "spelling": dict(spelling)}
+
+
+#: The host of a run (`eess check`), which knows no dialect: of the steps, what the kernel says of a run names this one alone.
+HOST = host({"excluding": "excluding"})
+
+#: eess's own files: a warning is attributed to the first line outside them and the dialect's, which is the author's.
+OURS = (os.path.join(os.path.dirname(__file__), ""),)
 
 
 class ArchWarning(UserWarning):
@@ -414,27 +429,24 @@ def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
 def _write(said: Mapping[str, Any]) -> None:
     """Each write the kernel's terminal made, in order: a report on stdout (`format="json"`) written there, and what
     it says on stderr beside a verdict that passed warned as an `ArchWarning`, attributed to the line that called the
-    terminal (`_write`, the terminal, its caller)."""
+    terminal."""
     for stream, text in said.get("writes", []):
         if not isinstance(text, str):
             continue
         if stream == "stdout":
             sys.stdout.write(text)
         else:
-            warnings.warn(text.rstrip("\n"), ArchWarning, stacklevel=3)
+            warnings.warn(text.rstrip("\n"), ArchWarning, skip_file_prefixes=OURS)
 
 
 def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]], where: str = "") -> list[Rule]:
     """The rules a rule file holds (its `RULES`: a list or tuple of rules, or a function that returns one),
-    as `eess check` reads them and as a pytest test is to take them:
-
-        @pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
-        def test_architecture(rule):
-            rule.check()
+    as `eess check` reads them, `rules_test` makes tests of them, and a test written by hand is to take them.
 
     Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
     pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
     of tasks 97, 56 and 57, its B2)."""
+    __tracebackhide__ = True  # pytest shows the line that asked for the rules
     if callable(held):
         held = held()
     if not isinstance(held, (list, tuple)):
@@ -446,9 +458,52 @@ def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]
             "were none. Give it its rules, or delete the rule file.",
             reason="rule-file-has-no-rules", subject="RULES")
     for index, item in enumerate(held):
+        if item is None:
+            raise ArchConfigError(
+                f"{where}RULES[{index}] is None, which is what `.check()` returns: write the rule in `RULES` without it, "
+                "for what reads `RULES` judges each rule itself.",
+                reason="rule-file-has-no-rules", subject="RULES")
         if not isinstance(item, Terminals):
             raise ArchConfigError(
                 f"{where}RULES[{index}] is not a rule (got {type(item).__name__}). Every entry must be a rule with a "
                 "condition after its `should()`; a chain with no condition is none.",
                 reason="rule-file-has-no-rules", subject="RULES")
     return [*held]
+
+
+def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]]) -> Callable[[Rule], None]:
+    """The pytest test of the rules a rule file holds, one test for each, named by its id (bug 0891):
+
+        test_architecture = rules_test(RULES)
+
+    eess judges each rule here, so the author has no `.check()` to forget. What is no rules, or none, fails as `rules_of` says;
+    a call whose text leaves the test to nothing (inside another test, or with no name) raises a `TypeError`, for it judges no rule.
+    A plain function parametrized by pytest's own mark, so pytest runs, chooses and stops it as any other. What fails a rule, or
+    refuses it, is the whole of what pytest prints, so the exception pytest holds is its own."""
+    __tracebackhide__ = True
+    # eess-exclude py/the-kernel-knows-no-dialect: called in a file pytest runs, so pytest is there; nothing else of eess's asks for it
+    import pytest
+
+    rules = rules_of(held)
+    author = sys._getframe(1)
+    if _written.left(author, "rules_test") is not None:
+        raise TypeError("rules_test() makes a test and judges no rule itself, and this text leaves the test to nothing: "
+                        "write `test_architecture = rules_test(RULES)` at the top of the test file")
+
+    def reported(rule: Terminals) -> None:
+        __tracebackhide__ = True
+        try:
+            rule.check()
+            return
+        except (ArchRuleError, ArchConfigError) as error:
+            said = str(error)
+        pytest.fail(said, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
+
+    def judged(rule: Rule) -> None: reported(rule)  # noqa: E704 - on one line, for that line is then the author's
+
+    # Placed where the author wrote the test: `--tb=line`, a warning, a CI annotation and an editor's jump to the test open that line.
+    judged.__code__ = judged.__code__.replace(co_filename=author.f_code.co_filename, co_firstlineno=author.f_lineno)
+    return pytest.mark.parametrize("rule", rules, ids=[rule.id or repr(rule) for rule in rules])(judged)
+
+
+setattr(rules_test, "__test__", False)  # noqa: B010 - pytest: no test itself, where a project's tests are named `*_test`

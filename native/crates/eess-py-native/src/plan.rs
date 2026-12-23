@@ -11,10 +11,11 @@ use serde_json::Value;
 use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{RuleStep, RuleSteps, described_answer, read_rule_steps};
 use eess_kernel::terminal::TerminalRule;
+use eess_kernel::words::Words;
 
 use crate::project::{self, ProjectCall};
 use crate::resolve::is_dotted;
-use crate::targets::{self, Target, factories};
+use crate::targets::{self, Target, factories, in_place_of};
 
 /// The subjects, as a plan names them.
 pub const SUBJECTS: &[&str] = &[
@@ -297,6 +298,20 @@ pub struct PyRule {
     pub subject: &'static str,
     pub project: ProjectCall,
     pub steps: RuleSteps<PyStep>,
+    /// The words its findings are said in: its host's spelling, and Python's `#` (plan 0686, task 43).
+    pub words: Words,
+}
+
+/// What a project of eess-py's is read from, as the kernel's message of one that loaded no file names
+/// it (plan 0686, task 43).
+pub const CONFIGURED_BY: &str = "a project() whose folder holds no Python file";
+
+/// The words of a rule eess-py judges, in its host's spelling (`host`, a request's): Python's files open a
+/// comment with `#`.
+pub fn words_of(host: Option<&Value>) -> Result<Words, String> {
+    Ok(Words::of_host(host)?
+        .commenting("#")
+        .configured_by(CONFIGURED_BY))
 }
 
 /// `camelCase` as the words a rule's sentence reads: `doNotResideIn` is `do not reside in`.
@@ -361,8 +376,9 @@ impl PyStep {
 }
 
 /// A step's arguments read by what the table says it takes, or refused by name.
-fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> {
+fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<PyArgs, String> {
     let given = || Value::from(args.to_vec());
+    let name = words.step(name);
     match (takes, args) {
         (Args::None, []) => Ok(PyArgs::None),
         (Args::None, _) => Err(format!("{name}() takes nothing; it was given {}", given())),
@@ -389,19 +405,28 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
             }),
         (Args::Names(_), []) => Err(format!("{name}() takes at least one name")),
         (Args::MadeValues(admitted), args) => {
-            let takes = || format!("{name}() takes one or more of {}", factories(admitted));
+            let takes = || {
+                format!(
+                    "{name}() takes one or more of {}",
+                    factories(admitted, words)
+                )
+            };
             if args.is_empty() {
                 return Err(takes());
             }
             args.iter()
-                .map(|arg| Target::read(arg, admitted))
+                .map(|arg| Target::read(arg, admitted, words))
                 .collect::<Result<Vec<_>, _>>()
                 .map(PyArgs::Targets)
-                .map_err(|why| format!("{}: {why}", takes()))
+                .map_err(|why| match args.iter().find_map(Value::as_str) {
+                    // The first mistake an author makes: a text where the target it is meant as goes.
+                    Some(text) => format!("{name}() takes {}", in_place_of(text, words)),
+                    None => format!("{}: {why}", takes()),
+                })
         }
         (Args::Options(_), []) => Ok(PyArgs::Options(Vec::new())),
         (Args::Options(defs), [Value::Object(given)]) => {
-            read_options(name, defs, given).map(PyArgs::Options)
+            read_options(name, defs, given, words).map(PyArgs::Options)
         }
         (Args::Options(_), _) => Err(format!(
             "{name}() takes at most one options object; it was given {}",
@@ -416,12 +441,14 @@ fn read_options(
     step: &str,
     defs: &[OptionDef],
     given: &serde_json::Map<String, Value>,
+    words: &Words,
 ) -> Result<Vec<(&'static str, Value)>, String> {
     if let Some(unknown) = given
         .keys()
         .find(|key| !defs.iter().any(|d| d.name == *key))
     {
-        let reads: Vec<&str> = defs.iter().map(|d| d.name).collect();
+        let unknown = words.step(unknown);
+        let reads: Vec<&str> = defs.iter().map(|d| words.step(d.name)).collect();
         return Err(format!(
             "{step}() has no option `{unknown}`: it reads {}",
             reads.join(", ")
@@ -442,19 +469,19 @@ fn read_options(
             (OptionKind::Flag, Some(other)) => {
                 return Err(format!(
                     "{step}()'s option `{}` is {other}, not true or false",
-                    def.name
+                    words.step(def.name)
                 ));
             }
             (OptionKind::Folder | OptionKind::Folders | OptionKind::Globs, Some(_)) => {
                 return Err(format!(
                     "{step}()'s option `{}` is project()'s to take",
-                    def.name
+                    words.step(def.name)
                 ));
             }
             (OptionKind::OneOf(texts), Some(other)) => {
                 return Err(format!(
                     "{step}()'s option `{}` is {other}, not one of '{}'",
-                    def.name,
+                    words.step(def.name),
                     texts.join("', '")
                 ));
             }
@@ -464,7 +491,12 @@ fn read_options(
 }
 
 /// An option that says nothing of `subject` is refused by name: a rule given one would read as if it asked for less.
-fn options_read_on(subject: &str, def: &StepDef, args: &PyArgs) -> Result<(), String> {
+fn options_read_on(
+    subject: &str,
+    def: &StepDef,
+    args: &PyArgs,
+    words: &Words,
+) -> Result<(), String> {
     let (Args::Options(defs), PyArgs::Options(given)) = (def.args, args) else {
         return Ok(());
     };
@@ -474,12 +506,16 @@ fn options_read_on(subject: &str, def: &StepDef, args: &PyArgs) -> Result<(), St
             .subjects
             .filter(|subjects| !subjects.contains(&subject))
         {
-            let readers: Vec<String> = subjects.iter().map(|s| format!("{s}()")).collect();
+            let readers: Vec<String> = subjects
+                .iter()
+                .map(|s| format!("{}()", words.step(s)))
+                .collect();
             return Err(format!(
-                "{}()'s option `{}` reads on {}, not on {subject}()",
-                def.name,
-                option.name,
-                readers.join(", ")
+                "{}()'s option `{}` reads on {}, not on {}()",
+                words.step(def.name),
+                words.step(option.name),
+                readers.join(", "),
+                words.step(subject)
             ));
         }
     }
@@ -487,26 +523,38 @@ fn options_read_on(subject: &str, def: &StepDef, args: &PyArgs) -> Result<(), St
 }
 
 /// One of eess-py's steps on `subject`, read or refused by name.
-fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep, String> {
+fn read_step(
+    subject: &'static str,
+    name: &str,
+    args: &[Value],
+    words: &Words,
+) -> Result<PyStep, String> {
     if name == "satisfy" {
         return Err(
             "satisfy() hands eess-py a function the caller wrote, which is not judged yet: a hand-written function over a Python element is plan 0686's task 58".to_owned(),
         );
     }
     let Some(def) = STEPS.iter().find(|d| d.name == name) else {
-        return Err(format!("the builder step `{name}()` is not eess-py's"));
+        return Err(format!(
+            "the builder step `{}()` is not eess-py's",
+            words.step(name)
+        ));
     };
     if !def.subjects.contains(&subject) {
         let readers = def
             .subjects
             .iter()
-            .map(|s| format!("{s}()"))
+            .map(|s| format!("{}()", words.step(s)))
             .collect::<Vec<_>>()
             .join(", ");
-        return Err(format!("{name}() reads on {readers}, not on {subject}()"));
+        return Err(format!(
+            "{}() reads on {readers}, not on {}()",
+            words.step(name),
+            words.step(subject)
+        ));
     }
-    let args = read_args(name, def.args, args)?;
-    options_read_on(subject, def, &args)?;
+    let args = read_args(name, def.args, args, words)?;
+    options_read_on(subject, def, &args, words)?;
     Ok(PyStep {
         name: def.name,
         kind: def.kind,
@@ -516,18 +564,21 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
 
 /// Which comments a rule means is said by a filter: eess-py reads one kind today, and a rule that named none would mean others
 /// with each kind that it learns to read.
-fn which_comments(subject: &str, steps: &RuleSteps<PyStep>) -> Result<(), String> {
+fn which_comments(subject: &str, steps: &RuleSteps<PyStep>, words: &Words) -> Result<(), String> {
     let says = |step: &RuleStep<PyStep>| matches!(step, RuleStep::Dialect(step) if step.name == "areTypeIgnores");
     if subject != "comments" || steps.steps.iter().any(says) {
         return Ok(());
     }
-    Err("comments() does not say which comments: write .areTypeIgnores(), the one kind that eess-py reads".to_owned())
+    Err(format!(
+        "comments() does not say which comments: write .{}(), the one kind that eess-py reads",
+        words.step("areTypeIgnores")
+    ))
 }
 
 /// A condition is written after `.should()`, which is what makes it assert: one written before it, or
 /// after a second `.that()`, is refused by name rather than counted as asserting (the re-checks of
 /// tasks 30 to 32).
-fn conditions_assert(steps: &RuleSteps<PyStep>) -> Result<(), String> {
+fn conditions_assert(steps: &RuleSteps<PyStep>, words: &Words) -> Result<(), String> {
     let mut asserting = false;
     for step in &steps.steps {
         match step {
@@ -536,7 +587,7 @@ fn conditions_assert(steps: &RuleSteps<PyStep>) -> Result<(), String> {
             RuleStep::Dialect(step) if step.kind == Kind::Condition && !asserting => {
                 return Err(format!(
                     "`{}()` is a condition, written before .should(): a condition asserts, so write .should() before it",
-                    step.name
+                    words.step(step.name)
                 ));
             }
             RuleStep::Dialect(_) => {}
@@ -546,34 +597,39 @@ fn conditions_assert(steps: &RuleSteps<PyStep>) -> Result<(), String> {
 }
 
 /// The rule a chain writes: its subject, the `project()` it reads, and every step after it.
-pub fn read(chain: &[Value]) -> Result<PyRule, String> {
+pub fn read(chain: &[Value], words: &Words) -> Result<PyRule, String> {
     let (head, steps) = chain.split_first().ok_or("an empty chain")?;
     let name = head["name"].as_str().unwrap_or_default();
     let Some(&subject) = SUBJECTS.iter().find(|subject| **subject == name) else {
         let subjects = SUBJECTS
             .iter()
-            .map(|subject| format!("{subject}()"))
+            .map(|subject| format!("{}()", words.step(subject)))
             .collect::<Vec<_>>()
             .join(", ");
         return Err(format!(
-            "a rule that starts with `{name}()`, which is no subject of eess-py's: {subjects}"
+            "a rule that starts with `{}()`, which is no subject of eess-py's: {subjects}",
+            words.step(name)
         ));
     };
     let project = match head["args"].as_array().map(Vec::as_slice) {
-        Some([value]) => project::project_call(value)?,
+        Some([value]) => project::project_call(value, words)?,
         _ => {
+            let spelt = words.step(subject);
             return Err(format!(
-                "{subject}() takes one project(), as `{subject}(project(…))`"
+                "{spelt}() takes one project(), as `{spelt}(project(…))`"
             ));
         }
     };
-    let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
-    which_comments(subject, &steps)?;
-    conditions_assert(&steps)?;
+    let steps = read_rule_steps(steps, &mut |name, args| {
+        read_step(subject, name, args, words)
+    })?;
+    which_comments(subject, &steps, words)?;
+    conditions_assert(&steps, words)?;
     let rule = PyRule {
         subject,
         project,
         steps,
+        words: words.clone(),
     };
     rule.missing_is_named()?;
     Ok(rule)
@@ -622,7 +678,9 @@ impl PyRule {
         });
         match stale {
             Some(name) => Err(format!(
-                "expectMissing('{name}') declares a name no condition of the rule has in modulesNamed(), and no step of it asks for: remove it"
+                "{} declares a name no condition of the rule has in {}(), and no step of it asks for: remove it",
+                self.words.called("expectMissing", &[name]),
+                self.words.step("modulesNamed")
             )),
             None => Ok(()),
         }
@@ -632,7 +690,8 @@ impl PyRule {
     /// "should".
     pub fn description(&self) -> String {
         let (filters, conditions) = self.phases();
-        let mut parts = vec![self.subject.to_owned()];
+        // In words, as each step's name is: a sentence, not the plan's own name of it (`exceptHandlers`).
+        let mut parts = vec![words(self.subject)];
         if !filters.is_empty() {
             parts.push(format!("that {}", filters.join(" and ")));
         }
@@ -705,6 +764,7 @@ impl PyRule {
     /// What the kernel's terminal reads of the rule.
     pub fn terminal(&self) -> TerminalRule {
         TerminalRule {
+            words: self.words.clone(),
             description: self.description(),
             id: self.steps.id.clone(),
             reason: self.steps.because.clone(),
@@ -720,13 +780,25 @@ impl PyRule {
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()`
 /// read off the plan, loading nothing.
 pub fn describe_answer(plan: &Value) -> Value {
-    described_answer(plan, |chain| read(chain).map(|rule| rule.describe()))
+    described_answer(plan, |chain| {
+        read(chain, &eess_kernel::words::TYPESCRIPT).map(|rule| rule.describe())
+    })
 }
 
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
     use crate::targets::VALUES;
+    use eess_kernel::words::TYPESCRIPT;
+
+    /// The plan read in TypeScript's words, as a rule with no host is.
+    fn read(chain: &[Value]) -> Result<PyRule, String> {
+        super::read(chain, &TYPESCRIPT)
+    }
+
+    fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> {
+        super::read_args(name, takes, args, &TYPESCRIPT)
+    }
     use serde_json::json;
 
     pub(crate) fn chain(subject: &str, steps: Value) -> Vec<Value> {
@@ -821,7 +893,7 @@ pub(crate) mod tests {
                 "modules",
                 json!([step("should", json!([])), step("notImport", json!(["os"]))])
             ))
-            .contains("takes one or more of files(), modulesNamed()")
+            .contains("notImport() takes modulesNamed('os'), not 'os'")
         );
         assert!(
             refused(chain("modules", json!([step("expectMissing", json!([]))])))
@@ -921,16 +993,21 @@ pub(crate) mod tests {
                 Target::Files(vec!["a.py".to_owned()])
             ]))
         );
-        for not_made in [
-            vec![],
-            vec![json!("os")],
-            vec![made("stdlib", json!([])), json!({})],
-        ] {
+        let refused = |not_made: &[Value]| {
+            read_args("notImport", Args::MadeValues(IMPORTED), not_made).unwrap_err()
+        };
+        for not_made in [vec![], vec![made("stdlib", json!([])), json!({})]] {
             assert!(
-                read_args("notImport", Args::MadeValues(IMPORTED), &not_made)
-                    .unwrap_err()
+                refused(&not_made)
                     .contains("notImport() takes one or more of files(), modulesNamed()")
             );
+        }
+        // A text is told the target it is meant as, alone and beside others.
+        for texts in [
+            vec![json!("os")],
+            vec![made("stdlib", json!([])), json!("os")],
+        ] {
+            assert!(refused(&texts).ends_with("notImport() takes modulesNamed('os'), not 'os'"));
         }
         let options = Args::Options(HINT_OPTIONS);
         assert_eq!(

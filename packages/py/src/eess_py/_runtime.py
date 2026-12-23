@@ -24,9 +24,18 @@ from eess import Pattern, internal
 from eess.internal import Chain, Dialect, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of
 
 from eess_py import _environment, _roots
+from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
 __all__ = ["Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
+
+__tracebackhide__ = internal.refusing
+
+#: Who writes the rules, with the spelling generated beside the builder (`eess_py._steps`).
+HOST = internal.host(SPELLING)
+
+#: What a warning is never attributed to: eess's files and eess-py's.
+OURS = (*internal.OURS, os.path.join(os.path.dirname(__file__), ""))
 
 
 class DeclarationContradicted(UserWarning):
@@ -170,6 +179,7 @@ class Project(Dialect, InPlan):
             "plan": dict(plan),
             "environment": dict(environment) if environment is not None else self.environment(plan),
             "roots": shared,
+            "host": HOST,
         }
         if roots.runs:
             paths = {root.path for root in roots.shared}
@@ -237,6 +247,5 @@ class Terminals(internal.Terminals):
         # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
         if terminal != "violations":
             for note in said.get("notes", []):
-                # Attributed to the line that called the terminal: this, the terminal, its caller.
-                warnings.warn(note, DeclarationContradicted, stacklevel=3)
+                warnings.warn(note, DeclarationContradicted, skip_file_prefixes=OURS)
         return said

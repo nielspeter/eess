@@ -17,7 +17,7 @@ import pytest
 
 import eess_py
 from eess import internal
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, files, modules, project, rules_of, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, files, modules, project, rules_of, rules_test, stdlib
 from eess_py._runtime import Terminals
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
@@ -47,7 +47,7 @@ def test_each_step_of_a_right_chain_gives_the_type_it_should(errors: list[tuple[
 def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(errors: list[tuple[str, str]]) -> None:
     said = [(where, message) for where, message in errors if where.startswith("wrong_chains.py")]
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
-    assert len(CHAINS) == 35
+    assert len(CHAINS) == 36
 
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
@@ -56,7 +56,7 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     owners = [c for c in [*offered, Terminals, internal.Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
-    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of]
+    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of, rules_test]
              for each in [f, *get_overloads(f)] for name, kind in each.__annotations__.items()}
     assert {name for name, kind in typed.items() if "Any" in kind or "object" in kind} == {
         # The plan and the request are JSON objects.
@@ -85,7 +85,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
     modules(p).should().not_import(stdlib()).check()
     wrong: list[tuple[Callable[[], object], type[Exception], str]] = [
         (lambda: modules(p).should().not_import("psycopg").check(),  # type: ignore[arg-type]
-         Refused, '"psycopg" is none of files'),
+         Refused, r'not_import\(\) takes modules_named\("psycopg"\), not "psycopg"'),
         (lambda: modules(project(two, runs="member")).should().not_import(files("m/**")).check(),  # type: ignore[arg-type]
          RootsNotRead, "`runs` is 'member', which is neither"),
         (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]

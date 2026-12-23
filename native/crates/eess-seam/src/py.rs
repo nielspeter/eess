@@ -69,11 +69,8 @@ pub fn answer(
         if planted {
             crate::planted::on_this_thread("eess-py's thread");
         }
-        // What the author reads is in Python's spelling (plan 0686, task 43's part).
-        judge(&op, &request, &run, &held).map(|mut answer| {
-            eess_py_native::words::answer_in_python(&mut answer);
-            answer
-        })
+        // What the author reads is said in the rule's host's words where it is built (task 43).
+        judge(&op, &request, &run, &held)
     })
     .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
     .and_then(|judged| judged);
@@ -153,8 +150,10 @@ fn not_parsed(file: &str, answer: Parse) -> Value {
         Parse::SyntaxError { message, offset } => {
             json!({ "file": file, "syntax": { "message": message, "offset": offset } })
         }
-        Parse::Declined { reason } => declined(file, &reason, &reason.message()),
-        Parse::Module { .. } => declined(file, &Declined::NotRead, &Declined::NotRead.message()),
+        Parse::Declined { reason } => declined(file, &reason, &reason.message(file)),
+        Parse::Module { .. } => {
+            declined(file, &Declined::NotRead, &Declined::NotRead.message(file))
+        }
     }
 }
 

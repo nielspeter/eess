@@ -1259,7 +1259,7 @@
    "methods": [
     {
      "name": "notBeSilent",
-     "doc": "The handler raises, returns, or tells someone (a call).",
+     "doc": "The handler raises, calls something (a log's method, say) or uses the exception it caught. One that only returns is silent.",
      "role": "step",
      "kind": "condition",
      "params": [],

@@ -1,6 +1,7 @@
 //! The walk of names over small projects: what it says turns on nothing but the source, and takes no more of the stack for a
 //! longer chain.
 
+use eess_kernel::words::TYPESCRIPT;
 use serde_json::json;
 
 use super::{Asked, Asks, Meant, Names, OfItsOwn, Read};
@@ -38,7 +39,7 @@ fn over<T>(
     let version = PyVersion::Py312;
     let cwd = dir.to_string_lossy();
     let (_, project, kept, _) = loaded(
-        &plan,
+        (&plan, &eess_kernel::words::TYPESCRIPT),
         &cwd,
         version,
         &environment,
@@ -47,7 +48,11 @@ fn over<T>(
         &mut crate::judge::Held::default(),
     )
     .unwrap();
-    let mut modules = kept.modules(&project, version, &environment.named_stdlib_modules);
+    let mut modules = kept.modules(
+        &project,
+        (version, &TYPESCRIPT),
+        &environment.named_stdlib_modules,
+    );
     let modules = modules.remove(0);
     let file = project
         .files

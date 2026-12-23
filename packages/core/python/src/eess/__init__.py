@@ -17,6 +17,7 @@ from eess._runtime import Pattern as Pattern
 from eess._runtime import Terminals as Rule
 from eess._runtime import pattern as pattern
 from eess._runtime import rules_of as rules_of
+from eess._runtime import rules_test as rules_test
 
 __all__ = [
     "ArchConfigError",
@@ -30,6 +31,7 @@ __all__ = [
     "Rule",
     "pattern",
     "rules_of",
+    "rules_test",
 ]
 
 # Where an author finds them, and so what a traceback and pytest's summary call them: not the file they are written in.

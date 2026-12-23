@@ -9,6 +9,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use eess_kernel::words::TYPESCRIPT;
 use eess_py_native::PyVersion;
 use eess_py_native::facts;
 use eess_py_native::resolve::{Decline, Environment, Found, Resolver, Root, dynamic_imports};
@@ -195,7 +196,7 @@ fn the_running_script_and_a_package_that_assigns_its_path_are_declined() {
         Decline::AssignsPath,
         Decline::Main,
     ] {
-        assert!(!decline.remedy().is_empty());
+        assert!(!decline.remedy(&TYPESCRIPT).is_empty());
     }
 }
 

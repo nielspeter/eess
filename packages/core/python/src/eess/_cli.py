@@ -23,6 +23,7 @@ import sys
 import time
 import traceback
 from collections.abc import Sequence
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -30,7 +31,7 @@ from typing import Any
 import eess_binding
 
 from eess._refusals import ArchConfigError, EngineFault
-from eess._runtime import Terminals, one_run, rules_of
+from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -114,6 +115,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         "stdoutIsTerminal": sys.stdout.isatty(),
         "format": _resolved(format),
         "started": started,
+        "host": HOST,
         "ruleFiles": rule_files,
     }
     answer = eess_binding.parse(run.judge(json.dumps(request)))
@@ -186,7 +188,13 @@ def _loaded(path: Path, file: str) -> list[Terminals]:
     before = set(sys.modules)
     sys.path.insert(0, str(folder))
     try:
-        spec.loader.exec_module(module)
+        if isinstance(spec.loader, SourceFileLoader):
+            # Its source, compiled each time, as `python <file>` compiles the file it is given: Python's bytecode cache tells
+            # a changed file by its time in whole seconds and its size, and gave the rules of before an edit (bug 0901).
+            source = spec.loader.get_data(spec.loader.path)
+            exec(spec.loader.source_to_code(source, spec.loader.path), module.__dict__)
+        else:
+            spec.loader.exec_module(module)
         return _rules(module, file)
     finally:
         if sys.path and sys.path[0] == str(folder):
@@ -221,7 +229,11 @@ def _said(error: BaseException, file: str) -> str:
         if frame.filename == resolved:
             where = f" (at {file}:{frame.lineno})"
             break
-    return f"{type(error).__name__}: {error}{where}"
+    words = str(error)
+    if isinstance(error, (AttributeError, NameError, ImportError)):
+        # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.
+        words = "".join(traceback.TracebackException.from_exception(error).format_exception_only()).strip().partition(": ")[2] or words
+    return f"{type(error).__name__}: {words}{where}"
 
 
 def _resolved(format: str) -> str:

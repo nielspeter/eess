@@ -26,6 +26,7 @@ from eess import EngineFault as EngineFault
 from eess import Finding as Finding
 from eess import Refused as Refused
 from eess import rules_of as rules_of
+from eess import rules_test as rules_test
 
 from eess_py._builder import *  # noqa: F403
 from eess_py._builder import __all__ as _built
@@ -47,6 +48,7 @@ __all__ = [
     "Refused",
     "RootsNotRead",
     "rules_of",
+    "rules_test",
 ]
 
 # Where an author finds them, and so what pytest's filters and a traceback call them: not the file each is written in.
