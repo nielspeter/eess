@@ -75,7 +75,7 @@ second half was a list of what is harmful again. Two more forms of it were tried
 - **2b** took the list from Python: which attributes of a module, a function and a frame are its names, give them or write to them. It let pass a builtin by another module's name
   (`codecs.builtins.exec(…)`), other code in a function (`here.__code__ = compile(…)`), another value in a closure's cell, a class's `__match_args__`, all attributes at once
   (`inspect.getmembers(here)`), and a private method taken off its class (`Mix._Mix__put`).
-- **2c** put every name with two underscores in doubt unless it is known to be harmless. None of 97 further probes passed but for what a library does. It frees the least, and by its measure 257 of 2,357
+- **2c** put every name with two underscores in doubt unless it is known to be harmless. Of 97 further probes only what a library does passed, and a `__match_args__` written as a property. It frees the least, and by its measure 257 of 2,357
   modules that are known today, drawn by lot, would be in doubt: a module with a harmless place would be judged harder than one with none.
 
 **3. Harmless places alone.** A module whose every place is harmless was to be judged as one that has no place. The claim is narrow: no place that the rule calls harmless is itself what writes the
@@ -85,7 +85,8 @@ package. It did not hold either.
   a closure's cell, `put.__defaults__`, and `module.__class__ = Lazy` each make it so.
 - **3b**, without that form: a review of an hour found 18 modules in which the harmless place does the writing. A starred part shifts the place of a name in a tuple
   (`for a, b in [(*(), "safe", "__package__")]`); a comprehension's name was taken for the function's; a class body reads the module's name where its own is not bound yet; a place behind a parenthesis was no place
-  (`(sys).modules`); and an attribute of the module sets the name that a loop gave. 3b does not free httpx, the case this bug was opened for: that is a method's own object.
+  (`(sys).modules`); and an attribute of the module sets the name that a loop gave. In 14 more the module or its names left a place that only read them,
+  nine of them by `in`, which hands its left side to the code of its right. 3b does not free httpx, the case this bug was opened for: that is a method's own object.
 
 ## What follows from it
 
