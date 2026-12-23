@@ -71,8 +71,10 @@ The evaluator read the first form as an import of a name the package lacks, and 
   `__path__` first and asks no finder where there is none. Read otherwise, `import m.x as x` was fixed in a bare environment alone, and still passed beside an editable
   install's finder. One that gives itself a `__path__` is asked for.
 
-No answer moves to a pass that Python contradicts. Most move from a pass to a finding. One moves the other way: where the package that has the `*` holds a module of
-the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. A package that cannot be loaded at all
+No answer moves to a pass that Python contradicts. Most move from a pass to a finding. Two kinds move the other way. Where the package that has the `*` holds a module of
+the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. And beside another finder, an import of a name that a plain module outside
+the project lacks was not known to a rule that names a module (`modulesNamed`), for the finder might serve it; it is read now as it is where no other finder is, and passes. The import raises, and Python asks
+that finder nothing. The verdict of a rule in `workspace` that said otherwise is turned. A package that cannot be loaded at all
 still gives its importers no finding of their own.
 
 ## Verification
@@ -85,6 +87,7 @@ still gives its importers no finding of their own.
 - [x] "the same where the package that has the star holds a module of the name, that module alone allowed": a finding before, green now, and Python takes the module on 3.12 to 3.15.
 - [x] "a plain module that imports a module of its own, beside another finder": the taker passed before. Python was run with a finder that writes down what it is asked: never for the module of
       a plain one, and for that of one with a `__path__`.
+- [x] "a name that is not in what is found, under a root beside the project and beside another finder", in `workspace`: turned from red to green, by Python with a finder that writes down what it is asked.
 - [x] Eight sabotage rows, "binds: …" and "absent: …", each red.
 - [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). Seeds 8541, 8542, 8544 and 5401, 80 projects each: none differs.
 - [x] One import rule over the 327 packages of the wide comparison (27,055 modules), by the engine before and after: 34,899 findings, none new and none gone.

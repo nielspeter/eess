@@ -13830,7 +13830,11 @@
     "red": false,
     "kind": "none",
     "note": "what the star is of binds no such name, for its own import of it raises, so Python takes the module of the package that has the star: was not known, as the star was read to give the name (bug 0854)",
-    "leftOut": []
+    "leftOut": [
+     {
+      "path": "src/lib"
+     }
+    ]
    }
   },
   {
@@ -13914,6 +13918,7 @@
       "file": "known/src/absent/plain.py",
       "line": 3,
       "says": [
+       "`import absent.plain.util as util`",
        "`absent.plain.util` is neither a module of the project nor installed in this environment"
       ]
      },
@@ -13921,6 +13926,7 @@
       "file": "known/src/absent/plain_with_a_path.py",
       "line": 4,
       "says": [
+       "`import absent.plain_with_a_path.util as util`",
        "`_EditableFinder`"
       ]
      },
@@ -13928,7 +13934,7 @@
       "file": "known/src/takes_absent/plain.py",
       "line": 1,
       "says": [
-       "imports is not known",
+       "`from absent.plain import util`",
        "which binds no `util` that can be read"
       ]
      }
