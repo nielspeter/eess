@@ -265,7 +265,7 @@ export const WORDS = new Map([
   ...['AdrEnforcementOptions', 'HonestyAtCloseOptions'].flatMap((of) => [
     [
       `${of}.report`,
-      'What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.',
+      'What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.',
     ],
     [
       `${of}.expectEmpty`,
