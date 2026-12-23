@@ -5,7 +5,7 @@
 - **State:** Draft. Reproduced and counted; next in line after [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
 - **Severity:** High. A false green over what is there, and written out: the module's own `__package__` is set, and its relative imports are read as if it were not. No module of
   the 314 projects of the reviews that has a `*` import beside one of the builtins below spells `__package__`.
-- **Origin:** self-found · building bug 0933
+- **Origin:** self-found · building [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -36,7 +36,7 @@ For what a module _may_ do, a name that is one of the builtins unless the `*` bi
 ## Measured
 
 By Python's parse of the 314 projects: 83 modules in 31 projects have a `*` import beside a use of `globals`, `locals`, `vars`, `exec`, `eval`, `setattr` or `__import__`; 44 of them have a
-relative import. With bug 0933's rule, 16 of those become a cause that are none today, in 6 projects: settings of Django that write `globals()`, scripts that call `eval`, and httpx's `__init__`, which
+relative import. With [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s rule, 16 of those become a cause that are none today, in 6 projects: settings of Django that write `globals()`, scripts that call `eval`, and httpx's `__init__`, which
 keeps `locals()` in a name and only reads it. The last is harmless, and is to stay green: what is kept and only read is asked of a frame already.
 
 `inspect.stack()`, its frame's names taken: 10 modules in 8 projects, 3 of them with a relative import.

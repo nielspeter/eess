@@ -3,9 +3,9 @@
 ## Status
 
 - **State:** Draft. A known limit, accepted by the owner on 2026-12-23 with [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s fix.
-- **Severity:** Low. A false green, of forms that were not met: 30 of the 571 modules that bug 0933's fix frees in the 314 projects of the reviews (102,414 modules), drawn by lot,
+- **Severity:** Low. A false green, of forms that were not met: 30 of the 571 modules that [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s fix frees in the 314 projects of the reviews (102,414 modules), drawn by lot,
   were read and run in a minimal copy, and none sets its own `__package__`. No file of those projects that is not Python holds the name.
-- **Origin:** self-found · measuring what bug 0933's rule lets pass
+- **Origin:** self-found · measuring what [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s rule lets pass
 - **Reported:** 2026-12-23
 
 ## Symptom

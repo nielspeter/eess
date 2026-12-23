@@ -104,7 +104,7 @@ not show, so it counts as spelling it. It has a finding of its own; left out by 
 every relative import takes the module's own package.
 
 The count found two mistakes of the fix's first form, each now with a case that was red first and a row. Beside a `*` import `globals()` was not recognised as a way to work on the
-module's own names, so a module that has another way on bug 0846's list as well was in doubt before and not after, a false green in netbox's settings; `own_beside_a_star.py` in the set `package` holds it now. And any file that does not parse counted as spelling
+module's own names, so a module that has another way on [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md)'s list as well was in doubt before and not after, a false green in netbox's settings; `own_beside_a_star.py` in the set `package` holds it now. And any file that does not parse counted as spelling
 the name, whatever its text, which held 40 modules too many.
 
 ## Verification
@@ -115,7 +115,7 @@ the name, whatever its text, which held 40 modules too many.
 - [x] Each form that stays a cause, red by its line: 39 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
       the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse or that the rule leaves out, and where a file in another encoding may.
 - [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
-- [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways bug 0846 asked for (a test of the crate), and no answer of the other
+- [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) asked for (a test of the crate), and no answer of the other
       recorded sets moves. Over the 314 projects, no module is in doubt after that was not before.
 - [x] @ROWS@
 
