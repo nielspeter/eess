@@ -211,6 +211,22 @@ def test_what_eess_md_refuses_of_a_step_is_refused_on_its_line(write: Callable[[
     assert mine[-1].name == "<lambda>"
 
 
+def test_the_two_commonest_mistakes_are_told_what_to_write() -> None:
+    wrong: Any
+    predicate = "`predicate` takes a `Predicate`, and was given a function"
+    mistakes: list[tuple[Callable[[], object], str]] = [
+        (lambda: docs(c).that().have_name_matching(wrong), '`pattern` takes a `Pattern`, and was given "^ADR": write `pattern(r"^ADR")`'),
+        (lambda: docs(c).that().satisfy(wrong), f"{predicate}: write `are_live()`"),
+        (lambda: eess_md.not_(wrong), f"{predicate}: write `are_live()`"),
+        (lambda: in_documents(wrong), f"{predicate} that makes a `Condition`"),
+        (lambda: in_documents(wrong), f'{predicate}: write `define_predicate("what it says", …)`'),
+    ]
+    for wrong, (write, told) in zip(("^ADR", are_live, are_live, eess_md.have_title, lambda each: True), mistakes, strict=True):
+        with pytest.raises(TypeError) as refused:
+            write()
+        assert str(refused.value) == told
+
+
 def test_a_corpus_is_what_a_rule_is_about() -> None:
     wrong: Any
     for wrong in ("docs", {"a.md": "# A"}, are_live()):

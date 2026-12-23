@@ -63,6 +63,16 @@ const BY_FUNCTION = new Set(['Predicate', 'Condition', 'ArchViolation'])
 /** Those no function of Python's makes yet (`RuleBuilder.select`), so that an author writes them by hand alone. */
 const BY_HAND = new Set(['Selection'])
 
+/**
+ * An argument given by its place whose name says nothing to an author, as Python calls it: what is wrong with one is
+ * told by it.
+ */
+const NAMED_FOR = new Map([
+  ['re', 'pattern'],
+  ['p', 'predicate'],
+  ['input', 'predicate'],
+])
+
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
 
@@ -80,6 +90,8 @@ class Layout {
   #isKernel
   /** The named dicts of options and the dicts within them, by their name in Python, each once. */
   #dicts = new Map()
+  /** The unions of dicts that have a name, by it. */
+  #unions = new Map()
   leftOut = new Map()
 
   constructor(own, kernel) {
@@ -94,7 +106,8 @@ class Layout {
     // The functions first: a dict two of them share is named after the first.
     const laid = offered.map((f) => this.#function(f))
     const classes = this.#isKernel ? [this.#rule()] : offered.flatMap((f) => this.#stages(f))
-    return { dialect, package: from, classes, functions: laid, dicts: [...this.#dicts.values()] }
+    const [dicts, unions] = [[...this.#dicts.values()], [...this.#unions.values()]]
+    return { dialect, package: from, classes, functions: laid, dicts, unions }
   }
 
   /** Whether Python leaves a thing out, by its name or by what it is; noted with the reason. */
@@ -141,6 +154,7 @@ class Layout {
       // Before what stands on them, as Python reads a class's bases.
       {
         name: at.filters,
+        at: at.filters,
         doc: says('The filters'),
         methods: [
           ...placed(of(['filter', 'dual']), { self: true }, 'Predicate'),
@@ -150,12 +164,14 @@ class Layout {
       },
       {
         name,
+        at: name,
         doc: says('The rules'),
         extends: [{ name: at.filters }],
         methods: placed([phase('that')], to('filters')),
       },
       {
         name: at.conditions,
+        at: at.conditions,
         doc: says('The conditions'),
         methods: [
           ...placed(of(['condition', 'dual']), to('rule'), 'Condition'),
@@ -167,6 +183,7 @@ class Layout {
       },
       {
         name: at.rule,
+        at: at.rule,
         doc: says('A rule'),
         extends: [{ name: 'Rule', dialect: 'kernel' }],
         methods: placed([phase('andShould')], to('conditions')),
@@ -224,7 +241,9 @@ class Layout {
       return own ? { value: { name: brand, typeArgs: [{ element: { name: element } }] } } : type
     }
     const params = m.params.map((p) =>
-      brand && m.name === 'satisfy' ? { ...p, type: branded(p.type) } : p,
+      brand && m.name === 'satisfy'
+        ? { ...p, name: brand.toLowerCase(), type: branded(p.type) }
+        : p,
     )
     const at = `${owner}.${m.name}${brand && m.name === 'satisfy' ? ` (${brand})` : ''}`
     return { ...this.#callable(m.name, at, m.doc, params), typeParams: m.typeParams, returns }
@@ -275,7 +294,7 @@ class Layout {
       at,
       doc,
       params: placed.map(({ name: p, type, rest, optional }) => ({
-        name: p,
+        name: NAMED_FOR.get(p) ?? p,
         type: this.#type(type, capital(name) + capital(p)),
         rest,
         optional,
@@ -308,6 +327,7 @@ class Layout {
 
   /** A type with each dict in it named, as Python has no type for one that is not; `at` names one that has no name. */
   #type(type, at) {
+    if (type.either && type.name) return this.#union(type)
     if (type.either) return { either: type.either.map((t) => this.#type(t, at)) }
     if (type.list) return { list: this.#type(type.list, at) }
     if (type.map) return { map: { ...type.map, values: this.#type(type.map.values, at) } }
@@ -342,6 +362,20 @@ class Layout {
         typeof type.options === 'string' ? stem(type.options) : at,
       )
     return type
+  }
+
+  /**
+   * A union of shapes that has a name: its dicts are named after it and the one word that tells each from the others
+   * (`{ outcome: 'valid' }` of `CodeBlockVerdict`: `CodeBlockVerdictValid`).
+   */
+  #union({ name, either }) {
+    const dicts = either.map((t) => {
+      const [word] = t.options.flatMap((f) => (f.type.oneOf?.length === 1 ? f.type.oneOf : []))
+      if (!word) throw new Error(`python-layout: a shape of ${name} has no word that tells it`)
+      return this.#dict(t.options, undefined, name + capital(word))
+    })
+    this.#unions.set(name, { name, at: name, dicts: dicts.map((d) => d.dict.name) })
+    return { union: { name }, either: dicts }
   }
 
   /** The dict of a shape, by its name; one of equal fields that has another name already is that one. */

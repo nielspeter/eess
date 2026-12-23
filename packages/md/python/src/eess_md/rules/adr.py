@@ -21,10 +21,13 @@ __all__ = [
 
 
 class AdrEnforcementColumns(TypedDict):
-    """A dict whose keys are eess's."""
+    """How the table's columns are told from each other: a pattern for each heading. A dict whose keys are eess's."""
 
+    #: The column of the tier. Default: `pattern("tier", "i")`.
     tier: Pattern
+    #: The column of what checks the clause. Default: `pattern("mechanism", "i")`.
     mechanism: Pattern
+    #: The column of the status. Default: `pattern("status", "i")`.
     status: Pattern
 
 
@@ -51,12 +54,13 @@ _AdrEnforcementOptions = _Shape({
 def adr_enforcement(corpus: Corpus, /, *, dir: str | None = None, section: str | Pattern | None = None, columns: AdrEnforcementColumns | None = None, tiers: Sequence[int] | None = None, verify_citations: bool | None = None, overrides: Mapping[str, Literal["error", "off", "warn"]] | None = None, report: Literal["return", "raise", "warn"] | None = None, expect_empty: bool | None = None, format: Literal["github", "json", "terminal"] | None = None, reason: str | None = None) -> Receipt:
     """A preset: each decision record of the corpus has its `## Enforcement` table, each clause in it a tier, and, unless `verify_citations` is `False`, each file it cites is there. A tier that says no machine checks the clause passes. Each check has an id, which `overrides` turns down or off. It resolves a backticked path to a file and nothing else: a test's title, a rule's id or a job's name is not resolved.
     - `dir`: Glob selecting ADR files. Default `docs/adr/**`.
-    - `section`: The heading the table stands under. Default: `Enforcement`, in any letter case.
+    - `section`: The heading the table stands under. Default: `"Enforcement"`, in any letter case.
     - `columns`: Header patterns locating the tier/mechanism/status columns.
     - `tiers`: Valid tier numbers. Default `[1,2,3,4,5]`.
     - `verify_citations`: Whether each file a mechanism cites is looked up. A cited title of a test is not.
+    - `overrides`: A severity for a check by its id, `{"adr/citations-resolve": "warn"}`; `"off"` leaves it out. The checks: `"adr/enforcement-declared"` (the table is there), `"adr/valid-tiers"` (each clause has a tier) and `"adr/citations-resolve"` (each file cited is there).
     - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.
-    - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then.
+    - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""
     return _HOOK.preset(_Made("adrEnforcement", (_Takes(value=Corpus)("corpus", corpus), *_AdrEnforcementOptions.given(dir=dir, section=section, columns=columns, tiers=tiers, verify_citations=verify_citations, overrides=overrides, report=report, expect_empty=expect_empty, format=format, reason=reason),), "@nielspeter/eess-md/rules/adr"))

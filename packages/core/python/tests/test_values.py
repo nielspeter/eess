@@ -14,7 +14,21 @@ import eess_binding
 import pytest
 
 import eess
-from eess import ArchConfigError, and_, define_condition, define_predicate, not_, or_, pattern, silent
+from eess import (
+    ArchConfigError,
+    Condition,
+    ConditionContext,
+    Finding,
+    Pattern,
+    Predicate,
+    and_,
+    define_condition,
+    define_predicate,
+    not_,
+    or_,
+    pattern,
+    silent,
+)
 from eess.internal import FLAG, NUMBER, TEXT, Chain, Dialect, Made, MadeFunction, OneOf, Shape, Takes, Value, Writing, referred, there
 
 
@@ -187,10 +201,10 @@ def test_the_kernels_values_are_written_as_its_calls() -> None:
 def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
     wrong: Any
     # A function by itself is what an author writes first: it has no sentence for the rule, so it is told how to give it one.
-    with pytest.raises(TypeError, match=r'takes a `Predicate`, and was given function: write `define_predicate\("what it says", …\)`$'):
+    with pytest.raises(TypeError, match=r'takes a `Predicate`, and was given a function: write `define_predicate\("what it says", …\)`$'):
         not_(lambda each: True)  # type: ignore[arg-type]
     for wrong in (lambda x: True, "x", define_condition("c", lambda found, context: [])):
-        with pytest.raises(TypeError, match=r"^`input` takes a `Predicate`, and was given "):
+        with pytest.raises(TypeError, match=r"^`predicate` takes a `Predicate`, and was given "):
             not_(wrong)
     with pytest.raises(TypeError, match="missing 1 required positional argument"):
         and_()  # type: ignore[call-arg]
@@ -198,6 +212,48 @@ def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
         wrong = (described, test)
         with pytest.raises(TypeError, match=r"^define_predicate\(\) takes what it is called in the rule's sentence, a text, and then the function$"):
             define_predicate(*wrong)
+
+
+def test_a_function_that_makes_a_predicate_is_to_be_called() -> None:
+    def are_mine() -> Predicate[object]:
+        return define_predicate("mine", bool)
+
+    def in_folder(folder: str) -> Predicate[object]:
+        return define_predicate(folder, bool)
+
+    def told() -> bool:
+        return True
+
+    def holds(found: list[object], context: ConditionContext) -> list[Finding]:
+        return []
+
+    wrong: Any
+    # What an author gave without calling it is one already, so `define_predicate()` around it would be a rule that judges nothing.
+    for wrong, write in ((are_mine, "are_mine()"), (in_folder, "in_folder(…)"), (told, "told()")):
+        with pytest.raises(TypeError) as refused:
+            not_(wrong)
+        assert str(refused.value) == f"`predicate` takes a `Predicate`, and was given a function: write `{write}`"
+        with pytest.raises(TypeError) as refused:
+            define_predicate("it is", wrong)
+        assert str(refused.value) == (f"define_predicate() takes a function that is given what the rule judges, which `{wrong.__name__}` "
+                                      f"is not: write `{write}`")
+    # One that makes the other kind is not to be called there: its call would be refused as well.
+    with pytest.raises(TypeError, match=r"^`condition` takes a `Condition`, and was given a function that makes a `Predicate`$"):
+        Takes(value=Condition)("condition", are_mine)
+    # One that is given the elements is what the two take; a class or a function with no signature to read is taken for one.
+    for wrong in (holds, bool):
+        with pytest.raises(TypeError, match=r'write `define_condition\("what it says", …\)`$'):
+            Takes(value=Condition)("condition", wrong)
+    assert define_condition("holds", holds) and define_predicate("true", bool)
+
+
+def test_a_text_where_a_pattern_stands_is_told_the_pattern_to_write() -> None:
+    for text, write in (("^ADR", 'pattern(r"^ADR")'), (r"\d", r'pattern(r"\d")'), ('say "x"', """pattern('say "x"')""")):
+        with pytest.raises(TypeError) as refused:
+            Takes(value=Pattern)("pattern", text)
+        assert str(refused.value) == f"`pattern` takes a `Pattern`, and was given {json.dumps(text)}: write `{write}`"
+    with pytest.raises(TypeError, match=r"^`columns\[1\]` takes a `Pattern`, and was given \"x\": write `pattern\(r\"x\"\)`$"):
+        Takes(listed=Takes(value=Pattern))("columns", [pattern("a"), "x"])
 
 
 def test_a_function_the_engine_answers_is_not_called_from_python() -> None:

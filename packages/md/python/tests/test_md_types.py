@@ -45,8 +45,8 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
 
 
-#: What only a type checker sees: the values are right, and one of them is about another element.
-TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())")
+#: What only a type checker sees: the values are right, one of them is about another element, and a parser is not asked yet.
+TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())", "parse_code_blocks(")
 
 
 @pytest.mark.parametrize("chain", [chain for _, chain, _ in CHAINS if not chain.startswith(TYPES_ALONE)])
