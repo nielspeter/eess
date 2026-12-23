@@ -50,7 +50,7 @@ alarm where the roots do come in the harmless order, and the finding does not sa
 - [x] Python decides: both projects run by 3.12 to 3.15 under each order of the roots. The recorded set `identity` has the new project (`fixture/orders`) as a rule of its
       own, and the rule of [bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md) has its verdict turned, with the reason.
 - [x] The seed's own project, thirty files, by the comparison's law: red with the evaluator before, silent with it now.
-- [x] Two sabotage rows, one for each half: the first order alone is asked, and all orders must agree. They replace the one row that held the old answer. @ROWS@
+- [x] Two sabotage rows, one for each half: the first order alone is asked, and all orders must agree. They replace the one row that held the old answer. Both seen red against the rules as Python recorded them.
 - [x] Over 314 public projects (106,380 modules; each pinned to a version or a commit), one import rule and `beFreeOfCycles`, by the engine before and after: 362,630 and
       138,798 findings each time, none new and none gone. **None of them reaches what changed**, so this shows only that no project of the kind is common: of 368,693 stores on something by its
       name, 839 (in 13 projects) are read under more than one order of the roots, 9 of those (in one project) are on a module, and it is the same module under every order.
