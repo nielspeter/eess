@@ -1,6 +1,6 @@
 // The case replay in Python (plan 0686, task 82): every plan recorded of a dialect Python has builders for, but those
 // counted here with why, written as a Python author would, makes the same plan (`replay-law.mjs`). It needs an interpreter
-// with eess's packages for Python installed, named by `EESS_PYTHON`: `npm run check:api-python`.
+// with eess's packages for Python installed, named by `EESS_PYTHON`: `node --test scripts/api/replay-python.test.mjs`.
 import { holds } from './replay-law.mjs'
 import { python } from './replay-python.mjs'
 

@@ -9,6 +9,7 @@ started them, no other could fork without. Each child has `BOUND` seconds and is
 hangs fails here instead of holding the run."""
 
 import asyncio
+import concurrent.futures
 import json
 import multiprocessing
 import os
@@ -112,8 +113,45 @@ def threads() -> int:
 
 def told(answer: Any) -> str:
     assert answer["declined"] == eess_binding.FORKED == "forked-process", answer
-    assert 'multiprocessing.set_start_method("spawn")' in answer["detail"], answer
+    # What it says to write instead is run by `case_a_worker_started_as_…`, `case_where_a_library_…` and eess-py's own tests.
+    for advice in ('get_context("spawn")', 'set_start_method("spawn")', "pytest-xdist", "in the first process"):
+        assert advice in answer["detail"], answer
     return str(answer["detail"])
+
+
+def in_worker() -> Any:
+    """What a worker judges: a corpus of its own."""
+    engine = eess_binding.Engine()
+    engine.judge(corpus(3))
+    return judged(engine)
+
+
+def wide() -> eess_binding.Engine:
+    """An engine that judged a corpus with work for two threads, so the library's are started: a child is refused."""
+    engine = eess_binding.Engine()
+    engine.judge(corpus(64))
+    assert judged(engine)["examined"] == 64
+    told(forked(lambda: json.loads(engine.judge(LINKS))))
+    return engine
+
+
+def beside(work: Callable[[], object], forks: int, child: Callable[[], Any]) -> list[Any]:
+    """What so many children answer, each forked while two threads do `work` over and over."""
+    done = threading.Event()
+
+    def again() -> None:
+        while not done.is_set():
+            work()
+
+    busy = [threading.Thread(target=again, daemon=True) for _ in range(2)]
+    for thread in busy:
+        thread.start()
+    try:
+        return [forked(child) for _ in range(forks)]
+    finally:
+        done.set()
+        for thread in busy:
+            thread.join(BOUND)
 
 
 def case_a_child_judges_where_no_thread_was_left_behind() -> None:
@@ -148,7 +186,8 @@ def case_a_child_is_told_where_the_librarys_threads_were_left_behind() -> None:
             asyncio.run(eess_binding.judge_async(KERNEL)),
             *(
                 answer
-                for each in (engine, new, eess_binding.Engine(threads=1))
+                # The last is not asked of the library, which might wait for a lock there: it would not take the number.
+                for each in (engine, new, eess_binding.Engine(threads=0))
                 for answer in (
                     each.judge(LINKS),
                     each.judge_with(SELECTED, all_of_them),
@@ -213,8 +252,66 @@ def case_a_call_that_raised_is_no_longer_in_the_library() -> None:
     assert forked(lambda: judged(engine))["examined"] == 3
 
 
-def left_by(leave: Callable[[str], str], documents: int) -> None:
-    """A rule whose function forks, the child leaving it by `leave`."""
+def case_a_child_forked_beside_a_thread_that_clears_is_not_left_to_wait() -> None:
+    engine = eess_binding.Engine()
+
+    def in_child() -> Any:
+        engine.clear()
+        return json.loads(engine.judge(KERNEL))
+
+    # A child that is not told waits for the handle that `clear()` had: 16 of 40 did. Whether it is told or judges is the moment's.
+    for answer in beside(engine.clear, 40, in_child):
+        assert "stdout" in answer or "while eess was judging there" in told(answer), answer
+
+
+def case_a_child_forked_beside_a_thread_that_makes_an_engine_judges() -> None:
+    # No fork comes inside `Engine()`: a child told of it would be refused for nothing, as 206 of 300 were.
+    assert [said["examined"] for said in beside(eess_binding.Engine, 20, in_worker)] == [3] * 20
+
+
+def case_a_call_that_a_signal_interrupts_is_no_longer_in_the_library() -> None:
+    class Late(BaseException):
+        """What a deadline raises, wherever Python is."""
+
+    def late(*_: object) -> None:
+        raise Late
+
+    engine = eess_binding.Engine()
+    signal.signal(signal.SIGALRM, late)
+    # Of so many short calls interrupted, one in 16 of `clear()` was left behind for ever, and one in 120 of `judge()`.
+    for work, times in ((engine.clear, 1000), (lambda: engine.judge(KERNEL), 2000)):
+        for n in range(times):
+            try:
+                signal.setitimer(signal.ITIMER_REAL, (n % 300 + 1) / 1_000_000)
+                while True:
+                    work()
+            except Late:
+                pass
+    assert forked(in_worker)["examined"] == 3
+
+
+def case_a_worker_started_as_the_refusal_says_judges() -> None:
+    # What settles the default for good, so that `set_start_method()` would come too late.
+    multiprocessing.Queue()
+    engine = wide()
+    spawn = multiprocessing.get_context("spawn")
+    with spawn.Pool(1) as pool:
+        assert pool.apply(in_worker)["examined"] == 3
+    with concurrent.futures.ProcessPoolExecutor(1, mp_context=spawn) as workers:
+        assert workers.submit(in_worker).result(BOUND)["examined"] == 3
+    assert judged(engine)["examined"] == 64, "the first process judges on"
+
+
+def case_where_a_library_starts_the_workers_the_default_is_set_first() -> None:
+    multiprocessing.set_start_method("spawn")
+    wide()
+    with multiprocessing.Pool(1) as pool:
+        assert pool.apply(in_worker)["examined"] == 3
+
+
+def left_by(leave: Callable[[str], str], documents: int, says: bytes, texts: bool) -> None:
+    """A rule whose function forks, the child leaving it by `leave`, whose own words come first; asked through both doors that
+    take a function."""
     engine = eess_binding.Engine()
     engine.judge(corpus(documents))
     children: list[tuple[int, bytes]] = []
@@ -230,12 +327,16 @@ def left_by(leave: Callable[[str], str], documents: int) -> None:
             children.append((ended(child), os.read(read, 1 << 16)))
         return all_of_them(text)
 
-    said = judged(engine, SELECTED, host)
+    try:
+        raise KeyError("another's")
+    except KeyError:  # what is being handled where the rule is judged is not what the child raised
+        answer = json.loads(engine.judge_texts_with(SELECTED, [""], host) if texts else engine.judge_with(SELECTED, host))
     (code, words), = children
     assert code == 70, code
-    assert words.startswith(b"eess: a rule's function forked") and b"os._exit()" in words, words
-    assert words.count(b"\n") == 1, words
-    assert said["examined"] == documents, said
+    *raised, last = words.splitlines()
+    assert last.startswith(b"eess: a rule's function forked") and b"os._exit()" in last, words
+    assert (raised[0], raised[-1]) == (b"Traceback (most recent call last):", says) if says else raised == [], words
+    assert json.loads(answer["stdout"])["examined"] == documents, answer
 
 
 def case_a_function_is_not_left_in_a_child_on_the_calling_thread() -> None:
@@ -250,8 +351,12 @@ def each_way(documents: int) -> None:
     def raises(_: str) -> str:
         raise ValueError("mine")
 
-    for leave in (all_of_them, lambda _: sys.exit(0), raises):
-        left_by(leave, documents)
+    def ends(_: str) -> str:
+        sys.exit("no owners file")
+
+    for leave, says in ((all_of_them, b""), (ends, b"SystemExit: no owners file"), (raises, b"ValueError: mine")):
+        for texts in (False, True):
+            left_by(leave, documents, says, texts)
 
 
 def case_a_child_that_ends_inside_the_function_ends_as_it_says() -> None:

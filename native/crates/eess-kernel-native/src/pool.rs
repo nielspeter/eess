@@ -38,14 +38,20 @@ pub fn kept(name: &'static str, threads: usize) -> Option<rayon::ThreadPool> {
         .ok()
 }
 
-/// Whether a pool was [`kept`]: its threads stay. A process forked from this one has the pool in its
-/// memory and none of its threads, so what is handed to it there is never taken (bug 0887). Read
-/// without a lock: one that another thread held at the fork is held in the child for ever.
+/// Whether a pool was [`kept`], or a part ran where none is named ([`of_rayon`]): its threads stay. A
+/// process forked from this one has the pool in its memory and none of its threads, so what is handed
+/// to it there is never taken (bug 0887). Read without a lock: one that another thread held at the
+/// fork is held in the child for ever.
 pub fn started() -> bool {
     STARTED.load(Ordering::Acquire)
 }
 
 static STARTED: AtomicBool = AtomicBool::new(false);
+
+/// No pool is named, so rayon's global one is asked: its threads stay as a kept one's do.
+fn of_rayon() {
+    STARTED.store(true, Ordering::Release);
+}
 
 /// A handle's pool, as the library names it to the parts of a request.
 pub type Pool = &'static dyn Lazy;
@@ -97,7 +103,10 @@ fn place(items: usize) -> Where {
         return Where::Current;
     }
     match ASKED.get() {
-        None => Where::Current,
+        None => {
+            of_rayon();
+            Where::Current
+        }
         Some(asked) if items < 2 * PER_THREAD || asked.threads() < 2 => Where::Here,
         Some(asked) => asked.pool().map_or(Where::Here, Where::In),
     }
@@ -150,7 +159,10 @@ pub fn threads_for(items: usize) -> usize {
         return rayon::current_num_threads();
     }
     match ASKED.get() {
-        None => rayon::current_num_threads(),
+        None => {
+            of_rayon();
+            rayon::current_num_threads()
+        }
         Some(_) if items < 2 * PER_THREAD => 1,
         Some(asked) => asked.threads().min(items / PER_THREAD).max(1),
     }
@@ -159,9 +171,15 @@ pub fn threads_for(items: usize) -> usize {
 /// How many threads this thread's parallel parts may run on: the named pool's, else the current
 /// one's.
 pub fn threads() -> usize {
+    if rayon::current_thread_index().is_some() {
+        return rayon::current_num_threads();
+    }
     match ASKED.get() {
-        Some(asked) if rayon::current_thread_index().is_none() => asked.threads(),
-        _ => rayon::current_num_threads(),
+        Some(asked) => asked.threads(),
+        None => {
+            of_rayon();
+            rayon::current_num_threads()
+        }
     }
 }
 
