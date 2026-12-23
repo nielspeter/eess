@@ -1,6 +1,6 @@
-//! A rule judged from its recorded plan (eess-gherkin's) answers, where its request asks so
-//! (`context`), its receipt and the rule in the form the kernel's `terminal` takes (plan 0686,
-//! task 82). A host hands both on unread, so what a rule excludes, is named by or demands reaches
+//! A rule judged from its recorded plan (eess-gherkin's, eess-mermaid's) answers, where its request
+//! asks so (`context`), its receipt and the rule in the form the kernel's `terminal` takes (plan
+//! 0686, task 82). A host hands both on unread, so what a rule excludes, is named by or demands reaches
 //! the verdict only by what stands there.
 use eess_seam::Engine;
 use serde_json::{Value, json};
@@ -8,33 +8,69 @@ use serde_json::{Value, json};
 use crate::named_corpora::said;
 use crate::support::{request, scratch};
 
-/// Two scenarios of one title in one feature file, asked for unique titles with what `more` writes.
-fn asked(name: &str, more: &[Value], members: Value) -> Value {
-    let folder = scratch(name);
+/// A rule of a dialect's that finds two things, and what names the first of them: a text, and a
+/// pattern that has a flag.
+struct Finds {
+    dialect: &'static str,
+    chain: fn() -> Vec<Value>,
+    first: &'static str,
+    pattern: &'static str,
+}
+
+/// Two scenarios of one title in one feature file, asked for unique titles; two classes of a diagram,
+/// asked for a base that is none.
+const BOTH: [Finds; 2] = [
+    Finds {
+        dialect: "eess-gherkin",
+        chain: || {
+            vec![
+                json!({ "name": "scenarios", "args": [{ "chain": [{ "name": "features", "args": [{ "roots": ["**"] }] }] }] }),
+                step("should", json!([])),
+                step("haveUniqueTitles", json!([])),
+            ]
+        },
+        first: "a.feature:3 › Retry",
+        pattern: "FEATURE:3",
+    },
+    Finds {
+        dialect: "eess-mermaid",
+        chain: || {
+            let from = "@nielspeter/eess-mermaid";
+            let drawn = "classDiagram\nclass Mail\nclass Order";
+            vec![
+                json!({ "name": "classes", "from": from, "args": [{ "chain": [{ "name": "diagram", "from": from, "args": [drawn] }] }] }),
+                step("should", json!([])),
+                step("extend", json!(["Base"])),
+            ]
+        },
+        first: "Mail",
+        pattern: "^MAIL",
+    },
+];
+
+/// The rule of `of` with what `more` writes after it.
+fn asked(of: &Finds, name: &str, more: &[Value], members: Value) -> Value {
+    let folder = scratch(&format!("{name}-{}", of.dialect));
     std::fs::write(
         folder.join("a.feature"),
         "Feature: A\n\n  Scenario: Retry\n\n  Scenario: Retry\n",
     )
     .unwrap();
-    let mut chain = vec![
-        json!({ "name": "scenarios", "args": [{ "chain": [{ "name": "features", "args": [{ "roots": ["**"] }] }] }] }),
-        json!({ "name": "should", "args": [] }),
-        json!({ "name": "haveUniqueTitles", "args": [] }),
-    ];
+    let mut chain = (of.chain)();
     chain.extend(more.iter().cloned());
     let mut body = members;
     body["plan"] = json!({ "chain": chain });
-    request("eess-gherkin", "rule", Some(&folder), body)
+    request(of.dialect, "rule", Some(&folder), body)
 }
 
 /// What the kernel's `terminal` answers of the rule, its receipt and its rule handed on as they came.
-fn ended(name: &str, more: &[Value]) -> Value {
-    ended_by("violations", name, more)
+fn ended(of: &Finds, name: &str, more: &[Value]) -> Value {
+    ended_by("violations", of, name, more)
 }
 
-fn ended_by(terminal: &str, name: &str, more: &[Value]) -> Value {
+fn ended_by(terminal: &str, of: &Finds, name: &str, more: &[Value]) -> Value {
     let engine = Engine::new();
-    let judged = said(&engine, &asked(name, more, json!({ "context": true })));
+    let judged = said(&engine, &asked(of, name, more, json!({ "context": true })));
     assert_eq!(judged["judged"], true, "{judged}");
     let body =
         json!({ "terminal": terminal, "receipt": judged["receipt"], "rule": judged["rule"] });
@@ -60,70 +96,82 @@ fn step(name: &str, args: Value) -> Value {
     json!({ "name": name, "args": args })
 }
 
-const FIRST: &str = "a.feature:3 › Retry";
-
 #[test]
 fn a_rule_reaches_its_terminal_with_all_that_its_verdict_hangs_on() {
-    let meta = json!({ "id": "a/titles", "because": "cited", "suggestion": "rename one", "docs": "https://d" });
-    let told = ended_by("check", "context-meta", &[step("rule", json!([meta]))]).to_string();
-    for part in ["a/titles", "cited", "rename one", "https://d"] {
-        assert!(told.contains(part), "`{part}` is not in {told}");
-    }
-    let answer = ended("context-all-kept", &[]);
-    assert_eq!(kept(&answer), 2, "{answer}");
-    assert_eq!(answer["result"]["evidence"]["examined"], 2, "{answer}");
-    for excluded in [json!(FIRST), json!({ "regex": "FEATURE:3", "flags": "i" })] {
-        let answer = ended("context-excluded", &[step("excluding", json!([excluded]))]);
-        assert_eq!(kept(&answer), 1, "{answer}");
+    for of in &BOTH {
+        let meta = json!({ "id": "a/titles", "because": "cited", "suggestion": "rename one", "docs": "https://d" });
+        let told = ended_by("check", of, "context-meta", &[step("rule", json!([meta]))]);
+        for part in ["a/titles", "cited", "rename one", "https://d"] {
+            assert!(told.to_string().contains(part), "`{part}` is not in {told}");
+        }
+        let answer = ended(of, "context-all-kept", &[]);
+        assert_eq!(kept(&answer), 2, "{answer}");
+        assert_eq!(answer["result"]["evidence"]["examined"], 2, "{answer}");
+        for excluded in [
+            json!(of.first),
+            json!({ "regex": of.pattern, "flags": "i" }),
+        ] {
+            let answer = ended(
+                of,
+                "context-excluded",
+                &[step("excluding", json!([excluded]))],
+            );
+            assert_eq!(kept(&answer), 1, "{answer}");
+        }
     }
 }
 
 #[test]
 fn a_stale_exclusion_is_told_and_a_silent_one_is_not() {
-    let gone = |x: Value| ended("context-silent", &[step("excluding", json!([x]))]).to_string();
-    assert!(gone(json!("gone")).contains("Unused exclusion 'gone'"));
-    let silent = json!({ "chain": [{ "name": "silent", "args": ["gone"] }] });
-    assert!(
-        !gone(silent.clone()).contains("Unused exclusion"),
-        "{}",
-        gone(silent)
-    );
+    for of in &BOTH {
+        let gone =
+            |x: Value| ended(of, "context-silent", &[step("excluding", json!([x]))]).to_string();
+        assert!(gone(json!("gone")).contains("Unused exclusion 'gone'"));
+        let silent = json!({ "chain": [{ "name": "silent", "args": ["gone"] }] });
+        let told = gone(silent);
+        assert!(!told.contains("Unused exclusion"), "{told}");
+    }
 }
 
 #[test]
 fn a_rule_that_excludes_all_it_found_fails_but_where_it_says_so() {
     let all = step("excluding", json!([{ "regex": ".", "flags": "" }]));
-    let ended = |more: &[Value]| ended("context-all", more).to_string();
-    assert!(ended(std::slice::from_ref(&all)).contains("suppressed every one of them"));
-    let said_so = ended(&[all, step("expectAllExcluded", json!([]))]);
-    assert!(
-        !said_so.contains("suppressed every one of them"),
-        "{said_so}"
-    );
+    for of in &BOTH {
+        let ended = |more: &[Value]| ended(of, "context-all", more).to_string();
+        assert!(ended(std::slice::from_ref(&all)).contains("suppressed every one of them"));
+        let said_so = ended(&[all.clone(), step("expectAllExcluded", json!([]))]);
+        assert!(
+            !said_so.contains("suppressed every one of them"),
+            "{said_so}"
+        );
+    }
 }
 
 #[test]
 fn what_it_says_is_in_its_hosts_words_and_a_host_that_is_none_is_refused() {
     let engine = Engine::new();
-    let judged = |host: Value| {
-        let nothing = step("expectEmpty", json!([]));
-        let request = asked(
-            "context-host",
-            &[nothing],
-            json!({ "context": true, "host": host }),
+    for of in &BOTH {
+        let judged = |host: Value| {
+            let nothing = step("expectEmpty", json!([]));
+            let request = asked(
+                of,
+                "context-host",
+                &[nothing],
+                json!({ "context": true, "host": host }),
+            );
+            said(&engine, &request)
+        };
+        let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
+        let told = judged(python).to_string();
+        assert!(
+            told.contains(".expect_empty()") && !told.contains("expectEmpty"),
+            "{told}"
         );
-        said(&engine, &request)
-    };
-    let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
-    let told = judged(python).to_string();
-    assert!(
-        told.contains(".expect_empty()") && !told.contains("expectEmpty"),
-        "{told}"
-    );
-    let refused = judged(json!({ "language": "cobol" }));
-    assert_eq!(refused["judged"], false, "{refused}");
-    assert!(
-        refused["reason"].as_str().unwrap().contains("cobol"),
-        "{refused}"
-    );
+        let refused = judged(json!({ "language": "cobol" }));
+        assert_eq!(refused["judged"], false, "{refused}");
+        assert!(
+            refused["reason"].as_str().unwrap().contains("cobol"),
+            "{refused}"
+        );
+    }
 }
