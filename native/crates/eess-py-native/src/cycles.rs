@@ -231,6 +231,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// The links of the file `at`, whose facts are `facts`.
     fn link(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts) {
+        let mut known = Known::default();
         for importing in imports::importing(&at.absolute, facts, self.modules) {
             // What is imported for type checking alone never runs: it is how such a cycle is broken.
             let import = importing.import.as_ref();
@@ -249,21 +250,24 @@ impl<'r, 'p> Cycles<'r, 'p> {
                     link.why = Some((link.line, self.unnamed(&importing.written, later)));
                 }
             }
+            if let Some(statement) = importing.at {
+                known.statements.insert(statement, link.why.clone());
+            }
             if link.any || link.ways.iter().any(|way| !way.is_empty()) {
                 self.nodes[node].links.push(link);
             }
         }
-        self.link_reads(node, at, facts);
+        self.link_reads(node, at, facts, known);
     }
 
     /// The links that the reads of the file `at` make ([`reads`]). What an import statement of the file leads to already, or an earlier
     /// read, is not said twice.
-    fn link_reads(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts) {
+    fn link_reads(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts, mut known: Known) {
         let ignoring = self.ignoring_deferred;
         let later = |scope: &str| ignoring && is_in_a_function(&facts.scopes, scope);
         let lazily = |import: &Import| ignoring && self.is_made_later(import, &at.absolute, facts);
         let readings = reads::through_imports(&at.absolute, facts, self.modules, later, lazily);
-        let (mut led, mut known) = (Led::default(), Known::default());
+        let mut led = Led::default();
         for link in &self.nodes[node].links {
             led.add(link);
         }
@@ -305,9 +309,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let statement = known.statements.entry(index).or_insert_with(|| {
                 let mut link = Link::new(at, import.line, imports::statement(import));
                 self.depend(&mut link, import);
-                link
+                link.why
             });
-            doubt = doubt.or_else(|| statement.why.clone());
+            doubt = doubt.or_else(|| statement.clone());
         }
         for import in reading.counts_as {
             let key = (import.module.clone(), import.name.clone());
@@ -786,12 +790,12 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 }
 
-/// The links of the imports that the reads of one file ask of, each read once.
+/// What the reads of one file ask of its imports, each worked out once.
 #[derive(Default)]
 struct Known {
-    /// Of an import statement that a read starts from, by its index in the facts.
-    statements: BTreeMap<usize, Link>,
-    /// Of an import that a read counts as, by its module and what it takes of it: written as nothing, for each read says it in its own words.
+    /// Why what an import statement imports is not known, where it is not, by its index in the facts.
+    statements: BTreeMap<usize, Option<(usize, String)>>,
+    /// The link of an import that a read counts as, by its module and what it takes of it: written as nothing, for each read says it in its own words.
     counted: BTreeMap<(Option<String>, Option<String>), Link>,
 }
 

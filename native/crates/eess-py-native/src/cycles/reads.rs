@@ -183,7 +183,7 @@ impl Counting<'_, '_> {
                 ..import_of(&at, line)
             };
             let known = self.known.get(&to).copied();
-            let taken = known.unwrap_or_else(|| self.asked(&takes));
+            let taken = known.unwrap_or_else(|| self.asked(&to, &takes));
             self.known.insert(to.clone(), taken);
             let is_loaded = self.statements.loaded.contains(&to)
                 || !taken.either && self.statements.taken.contains(&to);
@@ -202,7 +202,15 @@ impl Counting<'_, '_> {
         imports
     }
 
-    fn asked(&self, takes: &Import) -> Taken {
+    /// What the package has by the name `to`, which `takes` takes of it.
+    fn asked(&self, to: &str, takes: &Import) -> Taken {
+        // What a module binds takes long to work out, and what no order of the roots finds is no module, whatever binds the name.
+        if self.modules.resolver.found_in_any(to).is_empty() {
+            return Taken {
+                is_module: false,
+                either: false,
+            };
+        }
         let (readings, _) = self.modules.readings(self.file, takes);
         let others = readings.iter().filter_map(|named| named.others.first());
         let others: Vec<_> = others.collect();
