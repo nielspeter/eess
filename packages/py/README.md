@@ -83,7 +83,9 @@ It exits 1 where a rule fails, and 0 where none does. `--format github` writes a
 program.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
-`project(str(Path(__file__).parents[2]))` in the rule file.
+`project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an
+`os.chdir()` after it changes nothing of what a rule judges. The report writes each path from the folder you stand in by
+then.
 
 An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
 environment has installed. Where the program runs with another folder on its path, as a script does with its own, name

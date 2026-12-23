@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import threading
 import warnings
 from typing import Any
 
@@ -307,6 +308,46 @@ def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: path
         rule.check()
     assert f"{found}:1" in str(failed.value) and "examined zero" not in str(failed.value), str(failed.value)
     assert [f.file for f in failed.value.violations] == [here(found)]
+
+
+@pytest.mark.parametrize(("where", "root"), [("one", "."), ("one", None), (".", "one"), ("two", "../one")])
+@pytest.mark.parametrize("by", ["this thread", "another thread"])
+def test_a_rule_is_judged_in_the_folder_its_project_was_written_in(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                   where: str, root: str | None, by: str) -> None:
+    # Bug 0965: the project was looked for where the process stood as the rule was judged, which any thread may change, so
+    # a rule that fails in `one` passed on what each root names from `away/two`, and said that it had examined a module there.
+    clean = {f"{at}/app/{name}.py": "" for at in ("away/two", "away/two/one", "away/one") for name in "ab"}
+    for name, text in {"one/app/a.py": "from app import b\n", "one/app/b.py": "", "two/a.py": "", **clean}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path / where)
+    rule = modules(project() if root is None else project(root)).that().reside_in("app/a.py").should().not_import(files("app/b.py")).rule(id="app/no-b")
+    if by == "another thread":
+        moves = threading.Thread(target=os.chdir, args=(tmp_path / "away/two",))
+        moves.start()
+        moves.join()
+    else:
+        os.chdir(tmp_path / "away/two")
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    found = rule.violations()
+    assert [f.file for f in failed.value.violations] == [f.file for f in found] == [str(tmp_path / "one/app/a.py")]
+    assert found.examined == 1 and found[0].message.startswith("`from app import b` imports `app.b`"), found[0].message
+    # The report leads to that file from where its reader stands: `app/a.py` would name a clean one here.
+    assert "  ../../one/app/a.py:1 " in str(failed.value), str(failed.value)
+
+
+def test_a_project_made_in_a_folder_that_is_gone_is_refused_by_name(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/a.py").should().not_import(stdlib())
+    (app / "gone").mkdir()
+    os.chdir(app / "gone")
+    (app / "gone").rmdir()
+    with pytest.raises(Refused, match="no longer there") as refused:
+        project()
+    assert (refused.value.reason, refused.value.subject) == ("no-working-directory", "project")
+    # One made before is judged as it was, and its paths are shown from its own folder, for there is no other.
+    with pytest.raises(ArchRuleError, match=r"(?m)^  app/a\.py:1 "):
+        rule.check()
 
 
 def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_leads(tmp_path: pathlib.Path,
