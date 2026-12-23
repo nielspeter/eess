@@ -578,7 +578,7 @@ export const WORDS = new Map([
   ],
   [
     'tableErAgree',
-    "The table of properties in a document and the entity in its own ER diagram agree: the diagram has the entity, each attribute of it is a row of the table, and the types are the same where you name their column. A document with no ER diagram, or of which `entity` answers `None`, is passed over in silence: ask for the diagram by a rule beside it.",
+    'The table of properties in a document and the entity in its own ER diagram agree: the diagram has the entity, each attribute of it is a row of the table, and the types are the same where you name their column. A document with no ER diagram, or of which `entity` answers `None`, is passed over in silence: ask for the diagram by a rule beside it.',
   ],
   [
     'TableErAgreeOptions.table',

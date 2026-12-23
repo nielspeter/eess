@@ -7,6 +7,7 @@ kernel = project("packages/core/python")
 md = project("packages/md/python")
 gherkin = project("packages/gherkin/python")
 mermaid = project("packages/mermaid/python")
+crossvalidate = project("packages/crossvalidate/python")
 p = project("packages/py")
 
 RULES = [
@@ -37,6 +38,14 @@ RULES = [
         id="py/eess-mermaid-stands-on-the-kernel-alone",
         because="a project that writes eess-mermaid's rules in Python installs eess-mermaid, and no other dialect (ADR-027, plan 0089)",
         suggestion="write it with the standard library, or give the kernel's runtime what two dialects need (`eess.internal`)",
+    ),
+    modules(crossvalidate).that().reside_in("src/eess_crossvalidate/**")
+    .should().only_import(
+        stdlib(), modules_named("eess", "eess_binding", "eess_md", "eess_gherkin"), files("src/eess_crossvalidate/**"))
+    .rule(
+        id="py/eess-crossvalidate-stands-on-what-it-binds",
+        because="it holds two dialects to each other, so those are installed with it, and nothing else is (ADR-027, plan 0089)",
+        suggestion="write it with the standard library, or name the dialect it binds among its dependencies and here",
     ),
     modules(p).that().reside_in("src/eess_py/**")
     .should().only_import(stdlib(), modules_named("eess", "eess_binding"), files("src/eess_py/**"))

@@ -74,8 +74,7 @@ const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  * @returns {string | undefined}
  */
 export function pythonRange(range) {
-  const [, word, version, major, minor] =
-    /^(\^|>=)?((\d+)\.(\d+)\.\d+)$/.exec(range ?? '') ?? []
+  const [, word, version, major, minor] = /^(\^|>=)?((\d+)\.(\d+)\.\d+)$/.exec(range ?? '') ?? []
   const caret = word === '^'
   if (version === undefined || (caret && major === '0' && minor === '0')) return undefined
   if (word === '>=') return range
@@ -97,11 +96,7 @@ const rangeOf = (own, npm) => own.dependencies?.[npm] ?? own.peerDependencies?.[
 export function wanted({ version: name, on }, packages) {
   const own = packages.get(name)
   if (!own) return { version: '', asks: {}, refused: [`no package ${name} under packages/`] }
-  const asked = Object.entries(on).map(([py, npm]) => [
-    py,
-    npm,
-    pythonRange(rangeOf(own, npm)),
-  ])
+  const asked = Object.entries(on).map(([py, npm]) => [py, npm, pythonRange(rangeOf(own, npm))])
   return {
     version: own.version,
     asks: Object.fromEntries(asked.flatMap(([py, , range]) => (range ? [[py, range]] : []))),

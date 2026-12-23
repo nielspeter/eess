@@ -14,6 +14,7 @@ from eess import Receipt
 from eess.internal import Dialect, Made, Writing, host, preset, refusing
 from eess_gherkin import FeatureSet as FeatureSet
 from eess_md import Corpus as Corpus
+from eess_md._steps import SPELLING as _OF_A_CORPUS
 
 from eess_crossvalidate._steps import SPELLING
 
@@ -26,7 +27,8 @@ class Crossvalidate(Dialect):
     """What eess-crossvalidate gives the runtime of its functions."""
 
     package = "@nielspeter/eess-crossvalidate"
-    host = host(SPELLING)
+    # What a corpus of the call's is refused with names eess-md's options.
+    host = host({**_OF_A_CORPUS, **SPELLING})
 
     def __init__(self) -> None:
         self._engine: eess_binding.Engine | None = None
@@ -44,7 +46,7 @@ class Crossvalidate(Dialect):
         """The request a call is judged by. `context` asks for the receipt as the kernel takes it."""
         [call] = plan["chain"]
         return {"version": "eess-plan/1", "dialect": "eess-crossvalidate", "op": "call", "cwd": os.getcwd(),
-                "function": call["name"], "args": call["args"], "context": True}
+                "function": call["name"], "args": call["args"], "context": True, "host": self.host}
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         """None: it has no rules, so nothing asks for the sentence of one."""
@@ -56,7 +58,7 @@ class Crossvalidate(Dialect):
         writing = self.writing()
         plan = {"chain": made.chain(writing)}
         [call] = plan["chain"]
-        options = next((each for each in call["args"] if "chain" not in each), {})
+        options: dict[str, Any] = next((each for each in call["args"] if "chain" not in each), {})
         return preset(self, self.request(plan, writing), SPELLING.get(call["name"], call["name"]), options)
 
 

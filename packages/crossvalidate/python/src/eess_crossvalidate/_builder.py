@@ -78,7 +78,7 @@ def scenario_citations_resolve(corpus: Corpus, features: FeatureSet, /, *, dir: 
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""
-    return _HOOK.preset(_Made("scenarioCitationsResolve", (_Takes(value=Corpus)("corpus", corpus), _Takes(value=FeatureSet)("features", features), *_ScenarioCitationsResolveOptions.given(dir=dir, extract=extract, report=report, expect_empty=expect_empty, format=format, reason=reason),), undefined))
+    return _HOOK.preset(_Made("scenarioCitationsResolve", (_Takes(value=Corpus)("corpus", corpus), _Takes(value=FeatureSet)("features", features), *_ScenarioCitationsResolveOptions.given(dir=dir, extract=extract, report=report, expect_empty=expect_empty, format=format, reason=reason),)))
 
 
 def table_er_agree(corpus: Corpus, /, *, table: TableErAgreeTable, entity: Callable[[MdDocument], str | None], docs: str = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
@@ -90,4 +90,4 @@ def table_er_agree(corpus: Corpus, /, *, table: TableErAgreeTable, entity: Calla
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""
-    return _HOOK.preset(_Made("tableErAgree", (_Takes(value=Corpus)("corpus", corpus), *_TableErAgreeOptions.given(table=table, entity=entity, docs=docs, report=report, expect_empty=expect_empty, format=format, reason=reason),), undefined))
+    return _HOOK.preset(_Made("tableErAgree", (_Takes(value=Corpus)("corpus", corpus), *_TableErAgreeOptions.given(table=table, entity=entity, docs=docs, report=report, expect_empty=expect_empty, format=format, reason=reason),)))

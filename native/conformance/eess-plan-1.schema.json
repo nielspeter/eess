@@ -610,7 +610,7 @@
         {
           "type": "object",
           "required": ["cwd", "function", "args"],
-          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" }, "context": { "$ref": "#/$defs/context" } }
+          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" }, "context": { "$ref": "#/$defs/context" }, "host": { "$ref": "#/$defs/host" } }
         }
       ]
     },

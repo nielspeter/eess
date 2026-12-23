@@ -17,6 +17,7 @@ JUDGED = {
     "py/eess-md-stands-on-the-kernel-alone": ("packages/md/python/src/eess_md", "_runtime.py"),
     "py/eess-gherkin-stands-on-the-kernel-alone": ("packages/gherkin/python/src/eess_gherkin", "_runtime.py"),
     "py/eess-mermaid-stands-on-the-kernel-alone": ("packages/mermaid/python/src/eess_mermaid", "_runtime.py"),
+    "py/eess-crossvalidate-stands-on-what-it-binds": ("packages/crossvalidate/python/src/eess_crossvalidate", "_runtime.py"),
     "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 

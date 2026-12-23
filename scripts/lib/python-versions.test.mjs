@@ -63,7 +63,16 @@ test("npm's ranges in Python's words", () => {
   assert.equal(pythonRange('^12.3.0'), '>=12.3.0,<13')
   assert.equal(pythonRange('^0.3.1'), '>=0.3.1,<0.4')
   assert.equal(pythonRange('>=1.0.4'), '>=1.0.4')
-  for (const other of ['^0.0.3', '>=1.0.5 <2', '>1.0.5', '~1.0.4', '^1', '*', '^1.0.4-rc.1', undefined])
+  for (const other of [
+    '^0.0.3',
+    '>=1.0.5 <2',
+    '>1.0.5',
+    '~1.0.4',
+    '^1',
+    '*',
+    '^1.0.4-rc.1',
+    undefined,
+  ])
     assert.equal(pythonRange(other), undefined, other)
   const eess = (range) => new Map([['x', { version: '1.0.0', dependencies: { k: range } }]])
   assert.deepEqual(wanted({ version: 'x', on: { eess: 'k' } }, eess('~1.0.4')).refused, [

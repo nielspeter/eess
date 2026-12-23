@@ -278,7 +278,7 @@ export class Laid {
         `${made}(${quoted(f.name)}, (${args
           .map((a) => `${a}, `)
           .join('')
-          .trimEnd()}), ${quoted(f.plan.from)})`
+          .trimEnd()})${f.plan.from === undefined ? '' : `, ${quoted(f.plan.from)}`})`
       if (f.role === 'entry') {
         if (f.plan.from !== this.#api.package)
           throw new Error(`emit-python: ${f.name}() starts a rule from ${f.plan.from}`)

@@ -2,7 +2,7 @@
 //! (its tables, its code blocks, its prose lines).
 use eess_kernel::glob::Glob;
 use eess_kernel::source_roots::SourceText;
-use eess_kernel::words::TYPESCRIPT;
+use eess_kernel::words::Words;
 use eess_kernel::{js, paths};
 use serde_json::Value;
 use std::cell::OnceCell;
@@ -76,11 +76,13 @@ pub fn walk_files(cwd: &str, root: &str, ignore: &[&str]) -> Vec<String> {
 /// What a `corpus()` call declares beside its `roots`, `cwd` and `ignore`: its `frozen` globs (`None`
 /// is the default, which is not judged), `expectEmptyRoots` and `expectEmptyFrozen`. No binding reads
 /// a document's frozen flag; each is read for the refusals eess-md makes of them.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declared {
     pub frozen: Option<Vec<String>>,
     pub expect_empty_roots: Vec<String>,
     pub expect_empty_frozen: Vec<String>,
+    /// The words of the host that wrote the call, which it is refused in.
+    pub words: Words,
 }
 
 /// `corpus({ roots, cwd, ignore })`, run in the working directory `from` (finding 4153): `Err` is the
@@ -125,8 +127,9 @@ pub fn corpus_declared(
         .collect::<Result<_, _>>()?;
     let ignored = |rel: &str| ignores.iter().any(|g| g.is_match(rel));
     let empty = corpus_load::declared_empty(&declared.expect_empty_roots);
-    let faults = corpus_load::declared_empty_faults(roots, &empty, &paths, &ignored, &TYPESCRIPT)
-        .map_err(refused)?;
+    let faults =
+        corpus_load::declared_empty_faults(roots, &empty, &paths, &ignored, &declared.words)
+            .map_err(refused)?;
     if !faults.is_empty() {
         return Err(faults.join(" "));
     }
@@ -147,9 +150,10 @@ pub fn corpus_declared(
         .collect();
     if !dead.is_empty() && dead.len() < roots.len() {
         return Err(format!(
-            "corpus root{} {} — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose.",
+            "corpus root{} {} — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in {} if it is empty on purpose.",
             if dead.len() > 1 { "s" } else { "" },
-            dead.join("; ")
+            dead.join("; "),
+            declared.words.step("expectEmptyRoots")
         ));
     }
     let docs = paths
@@ -176,7 +180,7 @@ pub fn corpus_declared(
         declared.frozen.as_deref(),
         &declared.expect_empty_frozen,
         &loaded,
-        &TYPESCRIPT,
+        &declared.words,
     )
     .map_err(refused)?
     {

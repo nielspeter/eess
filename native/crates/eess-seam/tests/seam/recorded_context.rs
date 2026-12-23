@@ -243,6 +243,33 @@ fn a_bindings_receipt_reaches_the_kernels_end_of_a_preset_as_it_came() {
     );
     in_the_schema(&refused);
     assert_eq!(refused["judged"], false, "{refused}");
+    // A corpus of its own is refused in the words of the host that wrote the call.
+    let made = |name: &str, roots: Value| json!({ "chain": [{ "name": name, "args": [{ "roots": roots }] }] });
+    let args = json!([
+        made("corpus", json!(["*.md", "gone/**"])),
+        made("features", json!(["**"]))
+    ]);
+    let python =
+        json!({ "language": "python", "spelling": { "expectEmptyRoots": "expect_empty_roots" } });
+    for (host, spelt) in [
+        (Value::Null, "expectEmptyRoots"),
+        (python, "expect_empty_roots"),
+    ] {
+        let mut members = json!({ "context": true, "args": args });
+        if host.is_object() {
+            members["host"] = host;
+        }
+        let said = said(
+            &engine,
+            &citations(&format!("context-call-{spelt}"), &members),
+        );
+        in_the_schema(&said);
+        let threw = said["threw"].as_str().unwrap_or_default();
+        assert!(
+            threw.contains("'gone/**' matches no file") && threw.contains(spelt),
+            "{said}"
+        );
+    }
     let plain = said(&engine, &citations("context-call-plain", &json!({})));
     assert_eq!(plain["receipt"]["examined"], 2, "{plain}");
 }

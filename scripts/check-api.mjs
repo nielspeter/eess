@@ -49,7 +49,6 @@ const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md
  * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.
  */
 export const NOT_YET = new Map([
-  ['Python eess-crossvalidate', { plan: PLAN, task: 82 }],
   ['Python eess-ts', { plan: PLAN, outOfScope: "**eess-ts's Python builders.**" }],
   ['TypeScript eess-py', { plan: PLAN, outOfScope: "**eess-py's TypeScript builders**" }],
 ])
