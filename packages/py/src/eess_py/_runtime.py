@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import eess
 import eess_binding
-from eess import Pattern, internal
+from eess import Pattern, Refused, internal
 from eess.internal import UNSET, Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, not_given, one_run, some, steps_of
 
 from eess_py import _environment, _roots
@@ -76,7 +76,8 @@ class Project(Dialect, InPlan):
     `clear()` forgets them all.
 
     Its folder is the one the process stood in when it was made, as a TypeScript project's is and a corpus's: a rule judged
-    after an `os.chdir()`, of any thread's, is judged on its own project (bug 0965)."""
+    after an `os.chdir()`, of any thread's, is judged on its own project (bug 0965). Its report shows each path from the folder
+    the process stands in by then, where a reader follows it, as a rule of every dialect's does."""
 
     def __init__(
         self,
@@ -87,8 +88,12 @@ class Project(Dialect, InPlan):
     ) -> None:
         __tracebackhide__ = True
         self.root: str | None = None if not_given("root", root) else root
-        #: The folder the process stood in then, which every request's paths are read from.
-        self._from = os.getcwd()
+        try:
+            #: The folder the process stood in then, which every request's paths are read from.
+            self._from = os.getcwd()
+        except FileNotFoundError:
+            raise Refused("project", "no-working-directory", "the folder this process stands in is no longer there, and a project is "
+                          "read from it: move to one that is (`os.chdir()`), or start again from there") from None
         self.script_dirs = _listed("script_dirs", script_dirs)
         self.ignore = _listed("ignore", ignore)
         self.runs: Literal["members", "together"] | None = None if not_given("runs", runs) else runs
@@ -172,7 +177,7 @@ class Project(Dialect, InPlan):
         """The request the engine judges a rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
         the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read from the
-        folder the project was made in, which the report shows a path from. Every verdict is judged from this
+        folder the project was made in, and shown from where the process stands (`reportFrom`). Every verdict is judged from this
         request, so it asks first whether what the roots and the environment were derived from still holds (`fresh()`;
         the enforcement review of #399, its re-check's N2)."""
         self.fresh()
@@ -188,6 +193,7 @@ class Project(Dialect, InPlan):
             "environment": dict(environment) if environment is not None else self.environment(plan),
             "roots": shared,
             "host": HOST,
+            **self._shown_from(),
         }
         if roots.runs:
             paths = {root.path for root in roots.shared}
@@ -205,6 +211,15 @@ class Project(Dialect, InPlan):
                 declared["contradicts"] = roots.contradicts
             request["declared"] = declared
         return request
+
+    def _shown_from(self) -> dict[str, str]:
+        """Where the process stands, for the report's paths, where that is another folder than the project was made in: said from
+        that one, a path would name another file of the same place here. One that is no longer there leaves the project's."""
+        try:
+            here = os.getcwd()
+        except FileNotFoundError:
+            return {}
+        return {} if here == self._from else {"reportFrom": here}
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": self._from, "plan": dict(plan), "describe": True}

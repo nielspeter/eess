@@ -287,7 +287,7 @@ def test_a_reporting_engine_that_faulted_says_what_is_lost_with_it(monkeypatch: 
 
     monkeypatch.setattr(_engine, "_REPORTER", BreaksOnce())
     with pytest.raises(EngineFault, match="planted: this rule was not reported. The rules after it are, "
-                                          "and the run's count of what comments waived starts again at none$"):
+                                          "and the run's counts start again at none: what comments waived, what a diff hid, and the allowlists that nothing tested$"):
         rule(receipt=receipt(finding(1)), rule=RULE).check()
     with pytest.raises(ArchRuleError):
         rule(receipt=receipt(finding(1)), rule=RULE).check()

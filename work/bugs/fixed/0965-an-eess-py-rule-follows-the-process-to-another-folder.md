@@ -34,8 +34,10 @@ eess-md's `corpus()` reads there.
 ## Fix
 
 A `Project` keeps the folder the process stood in as it was made, and everything about it is read from there: its folder, the paths of its roots and runs, the question whether what they
-were derived from still holds, and the request. The engine is unchanged. A root that is a link is kept as written and followed as each rule is judged, as before. A report shows its paths
-from the kept folder.
+were derived from still holds, and the request. A root that is a link is kept as written and followed as each rule is judged, as before.
+
+A report shows each path from where the process stands by then (`reportFrom` in the request, `report_from()` in `native/crates/eess-py-native/src/judge.rs`): `../one/app/api.py`, as a rule
+of eess-md's and of eess-ts's does. From the kept folder it was `app/api.py`, which in `two` names another file. A project made where the working folder is gone is refused by name.
 
 This turns round what the enforcement review of #399 asked for as its P3 ([bug 0832](./0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md)): that a held project
 answer for the folder the process had moved to. What that was after, that a held read is never stale, holds as before: a change under the kept folder is read again.
