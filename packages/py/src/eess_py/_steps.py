@@ -53,6 +53,7 @@ SPELLING: dict[str, str] = {
     "notImport": "not_import",
     "notRead": "not_read",
     "onlyImport": "only_import",
+    "pattern": "pattern",
     "project": "project",
     "reason": "reason",
     "references": "references",

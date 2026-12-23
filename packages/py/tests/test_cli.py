@@ -35,7 +35,7 @@ def app(tmp_path: pathlib.Path) -> pathlib.Path:
 
 
 def eess(folder: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "eess_py", *args], cwd=folder, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "eess", *args], cwd=folder, capture_output=True, text=True,
                           env={"PATH": "/usr/bin:/bin", "NO_COLOR": "1"})
 
 
@@ -140,7 +140,7 @@ def test_a_command_line_that_is_none_exits_1(app: pathlib.Path, args: list[str])
 
 def test_the_command_is_installed_as_eess() -> None:
     (script,) = importlib.metadata.entry_points(group="console_scripts", name="eess")
-    assert script.value == "eess_py._cli:main"
+    assert script.value == "eess._cli:main" and script.dist is not None and script.dist.name == "eess"
     installed = pathlib.Path(sys.executable).parent / "eess"
     ran = subprocess.run([str(installed), "--help"], capture_output=True, text=True)
     assert ran.returncode == 0 and "eess check" in ran.stdout, ran.stdout + ran.stderr
@@ -278,7 +278,7 @@ class Answering:
 def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
                                               what: str, instead: Callable[[dict[str, Any]], str | None], says: str) -> None:
     # The enforcement review's F4: each fail-closed branch of the command, pinned.
-    from eess_py import _cli
+    from eess import _cli
 
     file = rules(app, '''
         RULES = [
@@ -293,10 +293,10 @@ def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: py
     assert code == 1 and says in out.out + out.err, (what, out)
 
 
-def test_the_version_names_the_build_of_eess_py_and_of_the_engine(app: pathlib.Path) -> None:
+def test_the_version_names_the_build_of_eess_of_the_engine_and_of_each_dialect(app: pathlib.Path) -> None:
     # A preview wheel rebuilt is another version, `+<commits>.g<sha>` (`wheels.py --preview`), and the
-    # version says which ran: eess-py's, and the one the engine's library reports (the customer re-check).
+    # version says which ran: eess's, the one the engine's library reports, and each dialect's (the customer re-check).
     ran = eess(app, "--version")
     engine = json.loads(eess_binding.version())["binding"]
     assert ran.returncode == 0, ran.stdout + ran.stderr
-    assert ran.stdout == f"eess-py {importlib.metadata.version('eess-py')}, eess-binding {engine}\n", ran.stdout
+    assert ran.stdout == f"eess {importlib.metadata.version('eess')}, eess-binding {engine}, eess-py {importlib.metadata.version('eess-py')}\n", ran.stdout

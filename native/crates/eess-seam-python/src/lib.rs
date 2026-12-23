@@ -29,6 +29,13 @@ fn version() -> String {
     eess_seam::version()
 }
 
+/// Whether the library has started threads that stay: a process forked from this one has none of
+/// them (bug 0887). It takes no lock, so it may be asked there.
+#[pyfunction]
+fn threads_started() -> bool {
+    eess_seam::threads_started()
+}
+
 /// A handle: projects and corpora stay loaded between its requests until `clear()` or collection.
 /// Any Python thread may use it, and other Python threads run while it judges (finding 4154); a
 /// call made while another judges waits for it, except where that one is inside a function of its
@@ -353,6 +360,7 @@ impl<'py> Host for PyHost<'py> {
 fn eess_binding(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(judge, m)?)?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
+    m.add_function(wrap_pyfunction!(threads_started, m)?)?;
     m.add_class::<Engine>()?;
     m.add_class::<Predicates>()?;
     Ok(())
