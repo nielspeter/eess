@@ -780,11 +780,14 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
             )
         );
     }
-    let (_, _, notes) = told("missing-none", &files, imports("gone"));
-    assert!(
-        notes[3].ends_with("pass: `gone`, which the rule declares missing"),
-        "{notes:?}"
-    );
+    // What is installed may add a module to a namespace package that is not the project's, so nothing is missing from it.
+    let open = ("site/site-packages/google/storage.py", "");
+    let files = [files[0], files[1], open, ("site/pyvenv.cfg", "")];
+    for (at, gone) in ["gone", "google.gone"].into_iter().enumerate() {
+        let (_, _, notes) = told(&format!("missing-none-{at}"), &files, imports(gone));
+        let of_all = format!("pass: `{gone}`, which the rule declares missing");
+        assert!(notes[3].ends_with(&of_all), "{notes:?}");
+    }
 }
 
 /// A module that a finder of the environment may serve is a module all the same: asked for as a call, it is never declared
@@ -1000,19 +1003,27 @@ fn in_runs(dir: &Path, mut request: Value, folders: &[(&str, &[&str])]) -> RuleA
 }
 
 /// A function that only the outer of two runs selects is one the rule looked at, and one that a filter kept (bug 0960): `cache` is
-/// `functools.cache` in the run that has `apps/a/tests` on its path, and nothing the plugin's own run can find.
+/// `functools.cache` in the run that has `apps/a/tests` on its path, and in the plugin's own run nothing it can find, or another.
 #[test]
 fn what_only_an_outer_run_selects_is_looked_at_and_kept_by_a_filter() {
-    let dir = project(
-        "outer",
-        &[
-            ("apps/a/tests/marks_x.py", "from functools import cache\n"),
-            (
-                "apps/a/plugins/p/tests/test_p.py",
-                "from marks_x import cache\n\n\n@cache\ndef outer(): ...\n\n\ndef plain(): ...\n",
-            ),
-        ],
-    );
+    let files = [
+        ("apps/a/tests/marks_x.py", "from functools import cache\n"),
+        (
+            "apps/a/plugins/p/tests/test_p.py",
+            "from marks_x import cache\n\n\n@cache\ndef outer(): ...\n\n\ndef plain(): ...\n",
+        ),
+        (
+            "apps/a/plugins/p/lib/marks_x.py",
+            "from enum import unique as cache\n",
+        ),
+    ];
+    only_the_outer_run_selects("outer", &files[..2], &[]);
+    only_the_outer_run_selects("outer-other", &files, &["apps/a/plugins/p/lib"]);
+}
+
+/// `its_own`: the roots that the plugin's own run has and the outer one has not.
+fn only_the_outer_run_selects(name: &str, files: &[(&str, &str)], its_own: &[&str]) {
+    let dir = project(name, files);
     let of = |filters: &[Value]| {
         let mut steps = vec![json!({ "name": "that", "args": [] })];
         steps.extend_from_slice(filters);
@@ -1027,7 +1038,7 @@ fn what_only_an_outer_run_selects_is_looked_at_and_kept_by_a_filter() {
         request["environment"]["named_stdlib_modules"] = json!({ "functools": ["cache"] });
         let inner = "apps/a/plugins/p";
         let its = "apps/a/plugins/p/tests";
-        in_runs(&dir, request, &[("apps/a", &[its]), (inner, &[])])
+        in_runs(&dir, request, &[("apps/a", &[its]), (inner, its_own)])
     };
     let decorated = json!({ "name": "haveDecorator", "args": ["functools.cache"] });
     let selects = of(std::slice::from_ref(&decorated));
@@ -1038,9 +1049,12 @@ fn what_only_an_outer_run_selects_is_looked_at_and_kept_by_a_filter() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(selects.said["examined"], 1, "{}", selects.said);
     let looked = notes(&selects);
+    let of_all = format!(
+        "looked at 1 of the 2 functions, in 1 of the {} Python files read",
+        files.len()
+    );
     assert!(
-        looked.iter().any(|note| note
-            .ends_with("looked at 1 of the 2 functions, in 1 of the 2 Python files read")),
+        looked.iter().any(|note| note.ends_with(&of_all)),
         "{looked:#?}"
     );
     assert_eq!(keeps.said["examined"], 0, "{}", keeps.said);
