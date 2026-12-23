@@ -105,6 +105,7 @@ DECLARATIONS = {
 # What may not stand in the scopes that the compiler makes for itself.
 HIDDEN = {
     "yield-in-a-bound": ("def f[T: (yield)](): pass\n", "def f[T](a=lambda: (yield)): pass\n"),
+    "yield-in-a-constraint": ("class C[T: ((yield), a)]: pass\n", "class C[T: (b, a)]: pass\n"),
     "yield-in-a-default": ("def f():\n    class C[T = (yield)]: pass\n", "def f():\n    class C[T = int]: pass\n    yield\n"),
     "yield-in-a-paramspec-default": (
         "def f():\n    type A[**P = (yield)] = 1\n",
@@ -181,7 +182,7 @@ PLACES = {
     "return-in-a-class": ("def f():\n    class C:\n        return 1\n", "def f():\n    class C: pass\n    return 1\n"),
     "return-from-an-async-generator": (
         "async def f():\n    return 1\n    yield\n",
-        "async def f():\n    return\n    yield\n",
+        "async def f():\n    return\n    yield\ndef g():\n    return 1\n    yield\n",
     ),
     "return-from-an-async-generator-later": (
         "async def f():\n    yield\n    if a:\n        return\n    return 1\n    return 2\n",
@@ -322,6 +323,12 @@ DEBUG = {
 ONCE = {
     "keyword-in-a-call": ("f(a=1, b=2, a=3)\n", "f(a=1, b=2, **{'a': 3})\n"),
     "keyword-in-a-call-in-a-call": ("f(a=g(a=1), b=g(b=1, b=1))\n", "f(a=g(a=1), b=g(b=1))\n"),
+    # An annotation that is never evaluated has no code.
+    "keyword-in-an-annotation": (
+        "def f(a: g(b=1, b=2)): pass\n",
+        "from __future__ import annotations\ndef f(a: g(b=1, b=2)): pass\n",
+    ),
+    "keyword-in-an-annotation-of-a-module": ("a: g(b=1, b=2)\n", "def f():\n    a: g(b=1, b=2)\n"),
     "keyword-in-a-class": ("class C(a=1, a=2): pass\n", "class C(a=1, b=2): pass\n"),
     "bare-except": (
         "try: pass\nexcept: pass\nexcept a: pass\n",
@@ -393,6 +400,11 @@ ORDER = {
         "def f(b, c=lambda b: b): pass\n",
     ),
     "code-first-in-the-source": ("break\nreturn\n", "while a: break\n"),
+    # Whether a function yields is known at its end.
+    "return-before-the-code-below-it": (
+        "async def f():\n    return 1\n    yield\n    break\n",
+        "async def f():\n    return\n    yield\n    while a: break\n",
+    ),
 }
 
 GROUPS = {

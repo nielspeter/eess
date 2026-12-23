@@ -4220,6 +4220,76 @@
    }
   },
   {
+   "file": "hidden-yield-in-a-constraint-ok.py",
+   "bytes": 25,
+   "sha256": "602a1deb87a49aae20db5114ecec6f4beefcbcbe11ff8a7fc03e6c0b0d993170",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-yield-in-a-constraint.py",
+   "bytes": 31,
+   "sha256": "956149ded95329d51684112821185f7c7e4b1876cefda62cebb27d54f3980ef1",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "yield expression cannot be used within a TypeVar bound",
+      "lineno": 1,
+      "offset": 14,
+      "end_lineno": 1,
+      "end_offset": 19
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "yield expression cannot be used within a TypeVar constraint",
+      "lineno": 1,
+      "offset": 14,
+      "end_lineno": 1,
+      "end_offset": 19
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "yield expression cannot be used within a TypeVar constraint",
+      "lineno": 1,
+      "offset": 14,
+      "end_lineno": 1,
+      "end_offset": 19
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "yield expression cannot be used within a TypeVar constraint",
+      "lineno": 1,
+      "offset": 14,
+      "end_lineno": 1,
+      "end_offset": 19
+     }
+    }
+   }
+  },
+  {
    "file": "hidden-yield-in-a-default-ok.py",
    "bytes": 46,
    "sha256": "2f06b3d967b859841632b230de29057763f1a4d222a27e23f0b9fc380efff130",
@@ -6891,6 +6961,146 @@
    }
   },
   {
+   "file": "once-keyword-in-an-annotation-of-a-module-ok.py",
+   "bytes": 28,
+   "sha256": "0ef90ceb1c61aa2d935bb2c5ac0980121836934cab1be7d1ef848dccc99c086d",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "once-keyword-in-an-annotation-of-a-module.py",
+   "bytes": 15,
+   "sha256": "8ae448c7b39c6605795d7ddeae49e6a9506558da75aff0e730cc171abba114ec",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 11,
+      "end_lineno": 1,
+      "end_offset": 14
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 11,
+      "end_lineno": 1,
+      "end_offset": 14
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 11,
+      "end_lineno": 1,
+      "end_offset": 14
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 11,
+      "end_lineno": 1,
+      "end_offset": 14
+     }
+    }
+   }
+  },
+  {
+   "file": "once-keyword-in-an-annotation-ok.py",
+   "bytes": 63,
+   "sha256": "b01bb1bb147c83cd9a20a24a65719fa9315da1bbd9c2245b06fec49f93c61a6a",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "once-keyword-in-an-annotation.py",
+   "bytes": 28,
+   "sha256": "fe4290bd539281e87ef2c47fd6dfa3a854b76ed0adf4822fdf2bc2678ecbc260",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 17,
+      "end_lineno": 1,
+      "end_offset": 20
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 17,
+      "end_lineno": 1,
+      "end_offset": 20
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 17,
+      "end_lineno": 1,
+      "end_offset": 20
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "keyword argument repeated: b",
+      "lineno": 1,
+      "offset": 17,
+      "end_lineno": 1,
+      "end_offset": 20
+     }
+    }
+   }
+  },
+  {
    "file": "once-starred-in-a-list-target-ok.py",
    "bytes": 27,
    "sha256": "ab666217b43e715fe0ed32bda653495bdd5859b1d45c764793b7b8f6bafbd29d",
@@ -7429,6 +7639,76 @@
      "offset": 5,
      "end_lineno": 2,
      "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "order-return-before-the-code-below-it-ok.py",
+   "bytes": 55,
+   "sha256": "e5c679771e5577b2f6a93eb1082427eab4f5a5e09c45702e7da6b89d13dcccf7",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "order-return-before-the-code-below-it.py",
+   "bytes": 48,
+   "sha256": "e3cc43baf54a9612af982dd6f89bc63e704f2d5183e7c69e745cb8ad2cdfa21a",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' with value in async generator",
+      "lineno": 2,
+      "offset": 5,
+      "end_lineno": 2,
+      "end_offset": 13
+     }
+    },
+    "3.13": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' with value in async generator",
+      "lineno": 2,
+      "offset": 5,
+      "end_lineno": 2,
+      "end_offset": 13
+     }
+    },
+    "3.14": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' with value in async generator",
+      "lineno": 2,
+      "offset": 5,
+      "end_lineno": 2,
+      "end_offset": 13
+     }
+    },
+    "3.15": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "'return' with value in async generator",
+      "lineno": 2,
+      "offset": 5,
+      "end_lineno": 2,
+      "end_offset": 13
+     }
     }
    }
   },
@@ -10233,8 +10513,8 @@
   },
   {
    "file": "place-return-from-an-async-generator-ok.py",
-   "bytes": 36,
-   "sha256": "3d04f784e01f43e6d6c280610633b9748fd1009048709fa687e55c73c7767afd",
+   "bytes": 68,
+   "sha256": "e5c01ecc40e258b2cde248f17963b7eacfd16adfcfc50f58fb38f4ea588a6b7d",
    "answers": {
     "3.12": {
      "valid": true

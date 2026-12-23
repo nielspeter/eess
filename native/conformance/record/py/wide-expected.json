@@ -3,8 +3,8 @@
   "facts": 1509235,
   "files": 10405,
   "kinds": {
-   "CPython refuses, eess-py reads": 188,
-   "both refuse": 462,
+   "CPython refuses, eess-py reads": 4,
+   "both refuse": 646,
    "declined for its encoding": 2,
    "same": 9753
   },
@@ -17,8 +17,8 @@
   "facts": 1514706,
   "files": 10405,
   "kinds": {
-   "CPython refuses, eess-py reads": 205,
-   "both refuse": 359,
+   "CPython refuses, eess-py reads": 4,
+   "both refuse": 560,
    "declined for its encoding": 2,
    "same": 9839
   },
