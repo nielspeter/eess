@@ -172,8 +172,7 @@ fn what_the_judge_answers_is_what_the_terminal_reads() {
     assert_eq!(kept["result"]["violations"][0]["to"], 3, "{kept}");
     assert_eq!(kept["result"]["evidence"]["examined"], 3, "{kept}");
     // One is excluded by its words and one by a pattern: the reader's exclusions are the terminal's.
-    let excluded =
-        json!({ "name": "excluding", "args": ["one.md", { "regex": "THREE", "flags": "i" }] });
+    let excluded = json!({ "name": "excluding", "args": ["a.md → one.md", { "regex": "THREE", "flags": "i" }] });
     let (judged, kept) = told(&[meta.clone(), excluded]);
     assert_eq!(elements(&judged).len(), 3, "before the filters: {judged}");
     let left = &kept["result"]["violations"];

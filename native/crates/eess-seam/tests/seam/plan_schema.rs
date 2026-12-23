@@ -109,7 +109,27 @@ fn same_framed(schema: &Schema, plain: &str, answer: &Value, framed: &str) {
         .check("judged-head", &head)
         .unwrap_or_else(|e| panic!("a head outside the schema: {e}\n{head}"));
     let unframed = json!({ "stdout": stdout, "stderr": head["stderr"], "exit": head["exit"] });
-    assert_eq!(blank(&unframed.to_string()), blank(plain));
+    assert_eq!(
+        but_for_the_ticket(blank(&unframed.to_string())),
+        but_for_the_ticket(blank(plain))
+    );
+}
+
+/// An answer to a load of eess-md's without its ticket and what is held then: each load takes a
+/// ticket of its own, so the same request asked twice is answered with two. Any other as it is.
+fn but_for_the_ticket(answer: String) -> String {
+    let mut whole: Value = serde_json::from_str(&answer).unwrap();
+    let said = whole["stdout"].as_str().map(serde_json::from_str::<Value>);
+    let Some(Ok(mut said)) = said else {
+        return answer;
+    };
+    if said.get("ticket").is_none() {
+        return answer;
+    }
+    said["ticket"] = json!("its own");
+    said["held"] = json!("with it");
+    whole["stdout"] = json!(said.to_string());
+    whole.to_string()
 }
 
 fn fixtures() -> (PathBuf, PathBuf) {
