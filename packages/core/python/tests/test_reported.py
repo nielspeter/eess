@@ -265,6 +265,12 @@ def test_an_exclusion_that_waives_nothing_is_said() -> None:
         rule(receipt=receipt(), rule={**NAMED, "exclusions": [{"text": "gone"}]}).check()
 
 
+def test_a_report_is_coloured_as_the_authors_terminal_asks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    with pytest.raises(ArchRuleError, match="\x1b\\["):
+        rule(receipt=receipt(finding(1)), rule=RULE).check()
+
+
 def test_a_reporting_engine_that_faulted_says_that_nothing_more_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     class Broken:
         def judge(self, _request: str) -> str:

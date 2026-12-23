@@ -87,6 +87,16 @@ def test_a_rule_that_fails_says_what_and_where(docs_folder: pathlib.Path) -> Non
         rule.warn()
 
 
+def test_a_rule_over_nothing_fails_as_a_warning_too(docs_folder: pathlib.Path) -> None:
+    c = corpus(roots=["docs/**"])
+    for rule in (docs(c).that().reside_in_folder("gone/**").should().have_title(), docs(corpus(roots=[])).should().have_title()):
+        for terminal in (rule.warn, rule.check):
+            with pytest.raises(ArchRuleError, match="zero units"):
+                terminal()
+        (one,) = rule.violations()
+        assert "zero units" in one.message
+
+
 def test_a_rule_that_holds_says_nothing_and_what_it_examined(docs_folder: pathlib.Path, capfd: pytest.CaptureFixture[str]) -> None:
     rule = docs(corpus(roots=["docs/**"])).should().have_title()
     assert rule.check() is None  # type: ignore[func-returns-value]
@@ -123,6 +133,10 @@ def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: 
         with pytest.raises(Refused, match=r"silent\(\)") as refused:
             judge()
         assert refused.value.subject == "docs/links"
+    # A later `rule()` without an id takes the first one's away, from the refusal as from the findings.
+    with pytest.raises(Refused, match=r"silent\(\)") as refused:
+        rule.rule(because="a reader follows them").check()
+    assert refused.value.subject == "(no id)"
 
 
 def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -> None:
@@ -226,6 +240,38 @@ def test_a_preset_that_fails_as_a_rule_file_is_loaded_fails_the_run(decided: Cor
     write(tmp_path, {"adr/001.md": DECIDED["adr/001.md"]})
     ran = eess(tmp_path, "check", "--format", "terminal", "rules.py")
     assert ran.returncode == 1 and 'no valid tier' in ran.stderr, ran.stdout + ran.stderr
+
+
+@pytest.mark.parametrize(("judged", "found"), [
+    pytest.param("adr_enforcement(corpus(roots=['adr/**']))",
+                 [("adr/enforcement-declared", "adr/002.md", 1), ("adr/valid-tiers", "adr/001.md", 5), ("adr/citations-resolve", "adr/001.md", 5)],
+                 id="a preset"),
+    pytest.param("links(corpus(roots=['docs/**'])).should().resolve().rule(id='docs/links').check()",
+                 [("docs/links", "docs/a.md", 4), ("docs/links", "docs/a.md", 5)], id="a check"),
+    pytest.param("adr_enforcement(corpus(roots=['adr/**']), dir='nowhere/**', overrides={'adr/enforcement-declared': 'off', 'adr/citations-resolve': 'off'})",
+                 [("adr/valid-tiers", "rules.py", 1)], id="a preset over nothing"),
+])
+def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_path: pathlib.Path, judged: str, found: list[tuple[str, str, int]]) -> None:
+    """`found` is what `eess-ts check --format json` answers for the same rule files written in TypeScript (`adrEnforcement(…)` and
+    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there. A finding
+    that has no place is given the rule file's here, as both languages give it to a rule's of `RULES`; there it has none."""
+    write(tmp_path, DECIDED | {"docs/a.md": "# A\n\n[b](b.md)\n[c](c.md)\n[d](d.md)\n", "docs/b.md": "# B\n", "rules.py": f"""
+        from eess_md import corpus, docs, links
+        from eess_md.rules.adr import adr_enforcement
+
+        {judged}
+        RULES = [docs(corpus(roots=["docs/**"])).should().have_title().rule(id="docs/titles")]
+        """})
+    ran = eess(tmp_path, "check", "--format", "json", "rules.py")
+    said = json.loads(ran.stdout)
+    places = [(v["ruleId"] or v["rule"], str(pathlib.Path(v["file"]).relative_to(tmp_path)) if v["file"].startswith("/") else v["file"], v["line"])
+              for v in said["violations"]]
+    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 1)])
+    assert said["summary"]["errors"] == len(found) + 1
+    terminal = eess(tmp_path, "check", "--format", "terminal", "rules.py")
+    assert terminal.returncode == 1 and "a fault of the rule file" not in terminal.stderr, terminal.stderr
+    at = [terminal.stderr.index(f"{file}:{line}") for _, file, line in found]
+    assert max(at) < terminal.stderr.index("This rule file stopped at what is found above"), terminal.stderr
 
 
 # ---- a corpus -----------------------------------------------------------------------------------------------------------------------

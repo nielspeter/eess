@@ -37,6 +37,8 @@ pub struct Words {
     /// What a project of the rule's dialect is read from, as the message of a source that loaded
     /// nothing names it.
     configured_by: &'static str,
+    /// The preset whose own rule is spoken of, by its name in the plan: no author gives that rule an id.
+    preset: Option<&'static str>,
 }
 
 /// TypeScript's words: the plan's own names, and `//`.
@@ -45,6 +47,7 @@ pub const TYPESCRIPT: Words = Words {
     spelling: None,
     comment: SLASHES,
     configured_by: "an unreadable tsconfig",
+    preset: None,
 };
 
 impl Default for Words {
@@ -118,6 +121,7 @@ impl Words {
                 // Until a dialect says what its own is read from: no source of Python's is a tsconfig's.
                 Language::Python => "roots that hold no file",
             },
+            preset: None,
         })
     }
 
@@ -137,6 +141,30 @@ impl Words {
         Words {
             configured_by,
             ..self
+        }
+    }
+
+    /// These words, of a rule with no id that is the preset `name`'s own.
+    #[must_use]
+    pub fn of_preset(self, name: &'static str) -> Words {
+        Words {
+            preset: Some(name),
+            ..self
+        }
+    }
+
+    /// What to do about an exclusion comment meant for a rule with no id: to give it one, or, for a
+    /// preset's rule, which its author can give none, to clear what it finds.
+    pub fn without_id(&self) -> String {
+        match self.preset {
+            Some(preset) => format!(
+                "clear what it finds: it is a rule of {}(), which no comment excludes",
+                self.step(preset)
+            ),
+            None => format!(
+                "give the rule an id with .{}",
+                self.with_option("rule", "id", "<your-id>")
+            ),
         }
     }
 
@@ -399,6 +427,14 @@ mod tests {
             "{\"outcome\": \"invalid\", \"do_not_reside_in\": …}"
         );
         assert_eq!(python.entry("-", "open"), "{\"-\": \"open\"}");
+        assert_eq!(
+            python.without_id(),
+            "give the rule an id with .rule(id=\"<your-id>\")"
+        );
+        assert_eq!(
+            python.clone().of_preset("doNotResideIn").without_id(),
+            "clear what it finds: it is a rule of do_not_reside_in(), which no comment excludes"
+        );
         assert_eq!(python.configured_by("x").configuration(), "x");
     }
 
