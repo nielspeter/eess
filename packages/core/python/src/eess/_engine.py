@@ -142,8 +142,10 @@ def _ended(op: str, said: Mapping[str, Any], found: Sequence[Mapping[str, Any]],
     try:
         answer = asked(_REPORTER.judge, _kernels(op, receipt=said["receipt"], env=eess_binding.environment(), **members), subject)
     except EngineFault as fault:
-        # The handle refuses all it is asked from now on, and what the run counted is on it.
-        raise EngineFault(fault.fault, f"{fault.detail}: no rule of this process can be reported from here on, so start it again", fault.at) from None
+        # The handle has a new engine for its next request (bug 0886), and what the run counted was the old one's (`reset()` names it).
+        raise EngineFault(fault.fault, f"{fault.detail}: this rule was not reported. The rules after it are, "
+                                       "and the run's counts start again at none: what comments waived, what a diff hid, "
+                                       "and the allowlists that nothing tested", fault.at) from None
     ends = {end: answer.get(end) for end in ("result", "threw")}
     return {**answer, **{end: {**one, "violations": [*_placed(one["violations"], found)]}
                          for end, one in ends.items() if isinstance(one, Mapping) and isinstance(one.get("violations"), list)}}

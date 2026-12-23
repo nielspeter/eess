@@ -380,6 +380,36 @@ def test_a_member_nested_in_another_is_collected_by_both_runs_and_judged_in_both
     assert rule.violations().examined == 3
 
 
+def test_what_only_the_outer_run_selects_in_a_nested_member_is_examined(tmp_path: pathlib.Path) -> None:
+    # Bug 0960. `marks_x` lies in `apps/a`'s tests alone, so the plugin's `@mark` is `functools.cache` in the run of
+    # `apps/a`, which collects the plugin's tests too, and no decorator that its own run finds. The function was judged,
+    # and not counted: a rule that holds was red for examining nothing, and `.expect_empty()` was green.
+    from eess_py import functions, project
+
+    folder = tmp_path / "nested"
+    texts = {
+        "pyproject.toml": '[project]\nname = "nested"\nversion = "0"\n[tool.uv]\npackage = false\n'
+                          '[tool.uv.workspace]\nmembers = ["apps/a", "apps/a/plugins/*"]\n',
+        "apps/a/pyproject.toml": '[project]\nname = "a"\nversion = "0"\n[tool.pytest.ini_options]\n',
+        "apps/a/tests/marks_x.py": "from functools import cache as mark\n",
+        "apps/a/tests/test_a.py": "from marks_x import mark\n\n\ndef test_a() -> None:\n    assert mark\n",
+        "apps/a/plugins/p/pyproject.toml": '[project]\nname = "p"\nversion = "0"\n[tool.pytest.ini_options]\n',
+        "apps/a/plugins/p/tests/test_p.py": "from marks_x import mark\n\n\n@mark\ndef of_p(x: int) -> None: ...\n",
+    }
+    for name, text in texts.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    p = project(str(folder), runs="members")
+    cached = functions(p).that().have_decorator("functools.cache").should()
+
+    rules = {"holds": cached.have_type_hints(), "fails": cached.not_have_type_hints(),
+             "expects none": cached.have_type_hints().expect_empty(), "of both members": functions(p).should().have_type_hints()}
+    said = {name: rule.violations() for name, rule in rules.items()}
+    told = {name: ([finding.element if finding.file else "the rule" for finding in of], of.examined) for name, of in said.items()}
+    # Of both members, `of_p` is counted once, though two runs select it.
+    assert told == {"holds": ([], 1), "fails": (["of_p"], 1), "expects none": (["the rule"], 1), "of both members": ([], 2)}
+
+
 def test_a_derivation_lists_each_folder_once(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Bug 0797: members named one by one, a glob over the same folder, and a member nested in another that two runs
     # collect. pathlib's glob lists a literal member's folder once for each member, and each run's walk lists what it

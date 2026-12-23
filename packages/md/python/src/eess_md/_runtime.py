@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from typing import Any, NoReturn
 
 import eess_binding
-from eess import ArchConfigError, EngineFault, Receipt
+from eess import ArchConfigError, EngineFault, Receipt, Refused
 from eess.internal import Dialect, Made, Value, Writing, asked, preset, refusing, register_source_text, spelt
 
 from eess_md._steps import SPELLING
@@ -102,7 +102,12 @@ class Markdown(Dialect):
                 ticket = _LEFT.popleft()
             except IndexError:  # another thread gave the last one back
                 break
-            asked(self._engine.judge, _request("release", ticket=ticket), "a corpus")
+            try:
+                asked(self._engine.judge, _request("release", ticket=ticket), "a corpus")
+            except Refused as refused:
+                # A forked process that cannot judge can give nothing back either, and what is asked of it next says so by its own name.
+                if refused.reason != eess_binding.FORKED:
+                    raise
         return self._engine
 
     def writing(self) -> Writing:
