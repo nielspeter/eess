@@ -893,12 +893,13 @@ impl PyRule {
         // An element is examined where any run selects it, and counted once however many do (bug 0960).
         examined.sort_unstable();
         examined.dedup();
+        let examined = examined.len();
         let subjects = self.told(&undecided, &violations, project);
         let evidence = Evidence {
-            examined: counted(examined.len())?,
+            examined: counted(examined)?,
             source_empty: project.source_empty(),
             undecided: counted(subjects.len())?,
-            dead_glob: (examined.is_empty() && !selecting.is_empty()).then(|| selecting.join("; ")),
+            dead_glob: (examined == 0 && !selecting.is_empty()).then(|| selecting.join("; ")),
             ..Evidence::default()
         };
         violations.extend(subjects);
