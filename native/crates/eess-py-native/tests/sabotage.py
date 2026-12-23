@@ -647,7 +647,10 @@ ROWS = [
     ('own package: what works on its own names is asked whether the project spells it', BINDINGS, 'facts.own_package.by_its_names || self.spells_package()', 'self.spells_package()'),
     ('own package: what the project spells is not asked', BINDINGS, 'facts.own_package.by_its_names || self.spells_package()', 'facts.own_package.by_its_names'),
     ('own package: every way to give itself names may set it', BINDINGS, 'may_add(facts) && may_set()', 'may_add(facts)'),
-    ('own package: a file that does not parse spells nothing', MODULES, '                Read::Facts(facts) => facts.own_package.spelled,\n                _ => true,', '                Read::Facts(facts) => facts.own_package.spelled,\n                _ => false,'),
+    ('own package: a file that does not parse spells nothing', MODULES, '                Read::Syntax { .. } => holds(&file.path),', '                Read::Syntax { .. } => false,'),
+    ('own package: every file that does not parse spells it', MODULES, '                Read::Syntax { .. } => holds(&file.path),', '                Read::Syntax { .. } => true,'),
+    ('own package: a file that is declined spells nothing', MODULES, '                Read::Declined(_) => true,\n            }) || self', '                Read::Declined(_) => false,\n            }) || self'),
+    ('own package: what works on its own names is not seen to beside a `*` import', NAMES, 'matches!(self.binder, Binder::StarImport).then', '(false && matches!(self.binder, Binder::StarImport)).then'),
     ('own package: a file the walk left out spells nothing', MODULES, '|| self.files_not_kept().iter().any(holds)', '|| false && self.files_not_kept().iter().any(holds)'),
     ('own package: every file the walk left out spells it', MODULES, 'memchr::memmem::find(&text, b"__package__").is_some()', 'memchr::memmem::find(&text, b"__package__").is_some() || true'),
     ('own package: a root outside the project spells nothing', MODULES, '|| !self.resolver.roots_lie_in(&self.real_root)\n        })\n    }\n\n    /// Whether what `import`', '|| false && !self.resolver.roots_lie_in(&self.real_root)\n        })\n    }\n\n    /// Whether what `import`'),
@@ -1532,7 +1535,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1296
+FLOOR = 1299
 
 
 def self_check() -> list[str]:

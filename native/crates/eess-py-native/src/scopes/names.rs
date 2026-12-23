@@ -2,6 +2,7 @@
 //! compiled code looks it up, the scope whose binding that lookup reads, and what that binding is.
 //! One owner for the policy: the scope tree is `scopes.rs`'s, the facts' fields are made here.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use ruff_text_size::TextSize;
@@ -153,6 +154,17 @@ pub struct Resolution {
     pub(crate) import_at: Vec<TextSize>,
     #[serde(skip)]
     pub(crate) alias_at: Vec<TextSize>,
+}
+
+impl Resolution {
+    /// What the dotted name `parts` may name: what it is resolved to; and what it says as it is written where a `*` import may bind it,
+    /// for the `*` may as well leave it Python's own.
+    pub(crate) fn may_name(&self, parts: &[String]) -> Option<Cow<'_, str>> {
+        match self.qualified.as_deref() {
+            Some(named) => Some(Cow::Borrowed(named)),
+            None => matches!(self.binder, Binder::StarImport).then(|| Cow::Owned(parts.join("."))),
+        }
+    }
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted

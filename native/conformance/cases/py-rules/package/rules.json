@@ -61,6 +61,14 @@
         "note": "Python takes `other/util.py` in each, for each sets its own `__package__`, by a name nothing spells (bugs 0846 and 0933)",
         "because": [
           {
+            "file": "quiet/src/app/own_beside_a_star.py",
+            "line": 8,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
             "file": "quiet/src/app/own_comprehension_globals.py",
             "line": 2,
             "says": [
@@ -1223,7 +1231,7 @@
       }
     },
     {
-      "name": "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse",
+      "name": "a `setattr` where the project spells `__package__` in a file that does not parse",
       "plan": {
         "chain": [
           {
@@ -1284,6 +1292,77 @@
         "because": [
           {
             "file": "broken/src/app/state.py",
+            "line": 6,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "declined"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/state.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "declined/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "what sets it there may be handed this one (bug 0933)",
+        "because": [
+          {
+            "file": "declined/src/app/state.py",
             "line": 6,
             "says": [
               "this module may set its own `__package__`",
@@ -1368,7 +1447,7 @@
       }
     },
     {
-      "name": "a `setattr` where the project only reads `__package__`",
+      "name": "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it",
       "plan": {
         "chain": [
           {
@@ -1424,7 +1503,7 @@
       ],
       "verdict": {
         "red": false,
-        "note": "an attribute and a name that are read set nothing, and a comment is no text (bug 0933)"
+        "note": "an attribute and a name that are read set nothing, a comment is no text, and what does not parse does not run (bug 0933)"
       }
     }
   ]

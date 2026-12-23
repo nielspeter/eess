@@ -11,6 +11,7 @@
 //! `__all__` and the `eess-exclude` comments are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
@@ -504,7 +505,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
     let named = |expr: &Expr| {
         let parts = dotted_parts(expr).filter(|_| may_add)?;
         let named = collector.resolution(first_name_start(expr), Some(&parts));
-        named.qualified
+        named.may_name(&parts).map(Cow::into_owned)
     };
     collector.facts.own_package = crate::own_package::read(&parsed.syntax().body, scopes, &named);
     collector.facts

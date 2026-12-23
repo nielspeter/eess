@@ -1516,7 +1516,8 @@ impl<'p> Modules<'p> {
     }
 
     /// Whether some Python file of the project spells `__package__` where it may be set ([`crate::own_package`]), or is not read, and so
-    /// may: one that does not parse, one the walk did not keep whose text holds it, or one under a root outside the project's folder.
+    /// may: one that does not parse or that the walk did not keep, where its text holds the name; one that is declined, whose text may
+    /// say it in other letters; or one under a root outside the project's folder.
     pub(crate) fn spells_package(&self) -> bool {
         *self.spells_package.get_or_init(|| {
             let holds = |path: &String| {
@@ -1526,7 +1527,8 @@ impl<'p> Modules<'p> {
             let mut files = self.project.files.iter();
             files.any(|file| match &file.read {
                 Read::Facts(facts) => facts.own_package.spelled,
-                _ => true,
+                Read::Syntax { .. } => holds(&file.path),
+                Read::Declined(_) => true,
             }) || self.files_not_kept().iter().any(holds)
                 || !self.resolver.roots_lie_in(&self.real_root)
         })

@@ -69,7 +69,8 @@ the source spells it. Put together, 11 more are green: the module's own import o
 The second rule. `sets_own_package` (`native/crates/eess-py-native/src/bindings.rs`) still asks first whether a module may give itself names (`may_add`), so the rule only
 narrows. Then one of two must hold: its code works on its own names, hands a frame on or copies names in one function; or some file of the project spells `__package__` where it may
 be set. The first is read from the parse once, with the module's facts (`native/crates/eess-py-native/src/own_package.rs`), as `own_path.rs` reads what a package does with its
-`__path__`. The second counts a file that does not parse, one the walk left out whose text holds the name, and a root outside the project's folder, as spelling it.
+`__path__`. For the second, a file that does not parse or that the walk left out
+spells it where its text holds the name; one that eess-py declines (another encoding, nested too deeply) and a root outside the project's folder always do.
 
 Three things were settled as it was built:
 
@@ -89,11 +90,11 @@ Counted by the engine over the same 314 projects, the import rule and the cycles
 
 ## Verification
 
-- [x] Red test written first: the recorded set `package`, 17 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
-      give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 68 modules that
+- [x] Red test written first: the recorded set `package`, 18 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
+      give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 69 modules that
       takes `util` by a relative import, on all four versions, and takes the package the verdict says.
-- [x] Each form that stays a cause, red by its line: 38 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
-      the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse, and in one the rule leaves out.
+- [x] Each form that stays a cause, red by its line: 39 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
+      the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse or that the rule leaves out, and where a file in another encoding may.
 - [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
 - [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways bug 0846 asked for (a test of the crate), and no answer of the other
       recorded sets moves. @NARROW@

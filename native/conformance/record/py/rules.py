@@ -948,7 +948,7 @@ class Project:
         # Each name the project's code sets on what a reference gives, and on which modules.
         self.stores, self.stored = None, {}
         # What each module does of its own `__package__`, and whether anything of the project spells it.
-        self.packages_read, self.package_spelled = {}, None
+        self.packages_read, self.package_spelled, self.not_parsed = {}, None, set()
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
 
@@ -1290,12 +1290,13 @@ class Project:
         """What the project's module at `path` does of its own `__package__` (`own_package.py`), read once."""
         path = os.path.realpath(path)
         if path not in self.packages_read:
-            self.packages_read[path] = own_package.Reading(path, self.facts_by_file.get(path))
+            self.packages_read[path] = own_package.Reading(path, self.facts_by_file.get(path), path in self.not_parsed)
         return self.packages_read[path]
 
     def spells_package(self) -> bool:
         """Whether some Python file of the project spells `__package__` where it may be set, or is not read, and so may: one that does
-        not parse, one the walk did not keep whose text holds it, or one under a root outside the project's folder."""
+        not parse or that the walk did not keep, where its text holds the name; one that is declined; or one under a root outside the
+        project's folder."""
         if self.package_spelled is None:
             unread = any(not (self.root / path).is_file() or b"__package__" in (self.root / path).read_bytes() for path in self.not_kept)
             beyond = any(not pathlib.Path(os.path.realpath(root)).is_relative_to(self.real) for root in self.roots)
@@ -3464,6 +3465,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     imports = Project(fixture, root, project, files, left_out, seen, at_roots, resolved, named) if resolved and files else None
     if imports:
         imports.declared = missing_of(rule)
+        imports.not_parsed = {os.path.realpath(path) for path, read in reads.items() if isinstance(read, dict) and "syntax" in read}
     for path in files:
         if not admitted_path(rule, path):
             continue

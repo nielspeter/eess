@@ -568,6 +568,7 @@ mod tests {
     fn what_works_on_its_own_names_may_set_it_whatever_is_spelled() {
         for source in [
             "exec(text)",
+            "import sys\nfrom x import *\nsys.modules[name].a = 1\nglobals()[name] = 1",
             "run = eval",
             "import builtins\nbuiltins.exec(text)",
             "globals()[name] = 1",

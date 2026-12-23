@@ -20,21 +20,22 @@ BOUND = {"assigned", "imported", "parameter"}
 
 class Reading:
     """`by_its_names`: whether the module may set it whatever is spelled; `spelled`: whether it spells the name where it may be
-    set. A file that is not read may do both."""
+    set. A file with no facts may do both; one that does not parse (`is_syntax`) spells it where its text holds it."""
 
-    def __init__(self, path: str, facts=None):
+    def __init__(self, path: str, facts, is_syntax: bool):
         self.by_its_names = self.spelled = True
+        if facts is None:
+            self.spelled = not is_syntax or NAME.encode() in pathlib.Path(path).read_bytes()
+            return
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 self.tree = ast.parse(pathlib.Path(path).read_bytes())
-        except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
-            return
-        if facts is None:
+        except SyntaxError:  # What only a later version reads than the one that runs this.
             return
         nodes = list(ast.walk(self.tree))
         self.over = {child: node for node in nodes for child in ast.iter_child_nodes(node)}
-        self.resolved = {(read["line"], read["col"], tuple(read["parts"])): read["qualified"] for read in facts["references"]}
+        self.resolved = {(read["line"], read["col"], tuple(read["parts"])): may_name(read) for read in facts["references"]}
         self.spelled = binds(facts["scopes"]) or any(map(self.spells, nodes))
         self.by_its_names = any(map(self.reaches, nodes)) or self.copies(nodes) or self.hands_on_a_kept_frame(nodes)
 
@@ -202,6 +203,12 @@ class Reading:
         if thing is None or self.asked(node) or isinstance(over, ast.Attribute) and over.attr in WRITES or isinstance(over, ast.AugAssign):
             return False
         return not (isinstance(over, ast.Subscript) and over.value is node and (not isinstance(over.ctx, ast.Load) or is_another(over.slice)))
+
+
+def may_name(read: dict) -> str | None:
+    """What a dotted name may name, as its facts say: what it is resolved to; and what it says as it is written where a `*` import may bind
+    it, for the `*` may as well leave it Python's own."""
+    return ".".join(read["parts"]) if read["declined"] == "star-import" else read["qualified"]
 
 
 def binds(scope: dict) -> bool:
