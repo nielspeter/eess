@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from eess import Condition, EngineFault, Predicate, define_condition, define_predicate
+from eess import Condition, EngineFault, Predicate, Refused, define_condition, define_predicate
 from eess.internal import Dialect, Element, Terminals, Writing, each
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
@@ -68,9 +68,14 @@ def test_a_call_the_runtime_does_not_know_is_a_fault_and_never_an_answer() -> No
         rule(Letters({"call": "evaluate", "fn": 1, "elements": []})).check()
 
 
-def test_a_dialect_that_reads_no_element_says_so() -> None:
+def test_the_engine_of_a_dialect_that_reads_no_element_says_itself_that_it_judges_none() -> None:
     class Mute(Letters):
         element = Dialect.element
 
+        def judge(self, request: str) -> str:
+            return json.dumps({"stdout": json.dumps({"judged": False, "reason": "a function of the author's"})})
+
+    with pytest.raises(Refused, match="a function of the author's"):
+        rule(Mute()).check()
     with pytest.raises(NotImplementedError, match="Mute reads no element that its engine sends"):
-        rule(Mute({"call": "test", "fn": 0, "elements": [{"letter": "a", "line": 1}]})).check()
+        Mute().element({"letter": "a", "line": 1})

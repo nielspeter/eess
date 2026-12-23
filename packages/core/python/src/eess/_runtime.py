@@ -515,9 +515,10 @@ class Terminals(Chain):
 
     def _judged(self, request: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """What the dialect's engine said of `request`, asked back of each function of the author's that `writing` named in it; a
-        refusal and a fault raised by name."""
+        refusal and a fault raised by name. Where the dialect reads no element its engine is asked alone, and says by name what it does not
+        judge."""
         engine = self._dialect.engine
-        if not writing.functions:
+        if not writing.functions or type(self._dialect).element is Dialect.element:
             return judged(engine.judge, request, self._subject, self._dialect.spelling)
         mine = [Asked(function, writing.roles.get(number, "the function")) for number, function in enumerate(writing.functions)]
         answering = Answering(mine, self._dialect.element, self._subject)
