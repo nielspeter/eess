@@ -5,10 +5,11 @@
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::glob::Glob;
 use eess_kernel::jsre::why_refused;
-use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
+use eess_kernel::recorded_rule::{Host, RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
-    Door, Predicate, RuleOf, Undecided, advised, partition, refuse_undecided, undecided_violations,
+    Door, Membership, Op, Predicate, RuleOf, Undecided, advised, membership, partition,
+    refuse_undecided, undecided_violations,
 };
 use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
 use eess_kernel::violation::{Violation, add_key, written_keys};
@@ -16,6 +17,7 @@ use eess_kernel::words::Words;
 use serde_json::{Value, json};
 
 use crate::PyVersion;
+use crate::author::{About, Answers, Said, Written};
 use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
@@ -57,6 +59,19 @@ enum What<'p> {
     Reference(&'p Reference),
     Handler(&'p Handler, &'p Facts),
     Comment(&'p Comment),
+}
+
+impl<'p> Element<'p> {
+    /// What a function of the rule's author is asked about, where the element has a record: a file with no facts has none.
+    fn about(&self) -> Option<About<'p>> {
+        match self.what {
+            What::Function(def, _) => Some(About {
+                def,
+                file: self.file,
+            }),
+            _ => None,
+        }
+    }
 }
 
 /// A file with no facts cannot be judged, whatever the rule asks of what it holds.
@@ -263,6 +278,47 @@ fn as_called(call: &Call) -> String {
     }
 }
 
+/// `satisfy(predicate)`: what the rule's author wrote, by what it said when it was asked ([`PyRule::ask_predicates`]).
+struct ByHand<'r> {
+    written: &'r Written,
+    answers: &'r Answers,
+}
+
+impl<'p> Predicate<Element<'p>> for ByHand<'_> {
+    fn test(&self, element: &Element<'p>) -> bool {
+        match element.what {
+            What::Function(def, _) => self.answers.of(self.written, def) == Some(&Said::Yes),
+            _ => true,
+        }
+    }
+
+    fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
+        match element.what {
+            What::Function(def, _) => match self.answers.of(self.written, def) {
+                Some(Said::Yes | Said::No) => Vec::new(),
+                Some(Said::Unknown(causes)) => causes.clone(),
+                None => vec![not_asked(self.written, element.file, def)],
+            },
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// The cause of a function that its author's was never asked about: one that another filter leaves out, whose cause is said nowhere,
+/// for a `no` decides it.
+fn not_asked(written: &Written, file: &PyFile, def: &Def) -> Undecided {
+    Undecided {
+        file: file.named(),
+        line: line_of(def.first_line),
+        element: def.qualname.clone(),
+        message: format!(
+            "\"{}\" was not asked about `{}`",
+            written.description, def.qualname
+        ),
+        advice: None,
+    }
+}
+
 fn listed(names: &[String]) -> String {
     let quoted: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
     quoted.join(" or ")
@@ -345,15 +401,21 @@ const FOUND: [&str; 10] = [
 
 impl PyRule {
     /// The rule's filters as predicates, in the order written: a filter after `.should()` narrows
-    /// the selection too, as `recordPredicate` does.
+    /// the selection too, as `recordPredicate` does. Those its author wrote are among them by what they said, `answers`; without
+    /// it, the engine's own alone.
     fn predicates<'s, 'p>(
         &'s self,
         modules: &'s Modules<'_>,
+        answers: Option<&'s Answers>,
     ) -> Result<Vec<Box<dyn Predicate<Element<'p>> + 's>>, String> {
         let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 's>> =
             vec![Box::new(Readable(&self.words))];
         for step in self.of_kind(Kind::Filter) {
             predicates.push(match (step.name, &step.args) {
+                (_, PyArgs::Written(written)) => match answers {
+                    Some(answers) => Box::new(ByHand { written, answers }),
+                    None => continue,
+                },
                 ("resideIn" | "doNotResideIn", PyArgs::Glob(glob)) => Box::new(Path {
                     glob: Glob::negatable(glob, false)?,
                     inside: step.name == "resideIn",
@@ -421,13 +483,13 @@ impl PyRule {
     }
 
     /// A condition's finding about `element`.
-    fn found(
+    fn found<'f>(
         &self,
         name: &str,
         file: &PyFile,
         line: usize,
         message: String,
-        fix: &str,
+        fix: impl Into<Option<&'f str>>,
     ) -> Violation {
         let mut violation = Violation {
             rule: self.description(),
@@ -441,7 +503,7 @@ impl PyRule {
                 .steps
                 .suggestion
                 .clone()
-                .or_else(|| Some(fix.to_owned())),
+                .or_else(|| fix.into().map(str::to_owned)),
             docs: self.steps.docs.clone(),
             code_frame: file.code_frame(line_of(line)),
             ..Violation::default()
@@ -536,6 +598,95 @@ impl PyRule {
         let hinted = hinted.iter().flat_map(Hinted::ran_out);
         self.ran_out(hinted.chain(modules.imports_by_name_ran_out()), &mut judged);
         Ok(judged)
+    }
+
+    /// What a condition of its author's said of each of `selected`: a finding where it said no, on the element's line and in the
+    /// author's words, for eess-py knows of nothing to do about it that the rule does not say itself.
+    fn evaluate_written(
+        &self,
+        written: &Written,
+        selected: &[Element<'_>],
+        answers: &Answers,
+    ) -> Judged {
+        let mut judged = Judged::default();
+        for element in selected {
+            let What::Function(def, _) = element.what else {
+                continue;
+            };
+            match answers.of(written, def) {
+                Some(Said::Yes) => {}
+                Some(Said::No) => {
+                    let message = written.each.clone();
+                    let message = message.unwrap_or_else(|| written.description.clone());
+                    judged.violations.push(self.found(
+                        &def.qualname,
+                        element.file,
+                        def.first_line,
+                        message,
+                        None,
+                    ));
+                }
+                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),
+                None => judged.causes.push(not_asked(written, element.file, def)),
+            }
+        }
+        judged
+    }
+
+    /// Asks what the rule's author wrote to select by, once for each function and the rule: the engine's own filters first, in every
+    /// run, for they are the cheaper; then each of the author's, of what no filter before it leaves out. One that a filter
+    /// cannot judge is asked about too, for a `no` decides it (ADR-021 clause 4).
+    fn ask_predicates(
+        &self,
+        project: &Project,
+        runs: &[Modules<'_>],
+        owners: &Owners,
+        host: &mut Option<&mut Host<'_>>,
+    ) -> Result<Answers, Stopped> {
+        let mut answers = Answers::default();
+        if self.written(Kind::Filter).next().is_none() {
+            return Ok(answers);
+        }
+        let elements = self.elements(project).map_err(Stopped::Refused)?;
+        let mut open = vec![false; elements.len()];
+        for (at, modules) in runs.iter().enumerate() {
+            let run = owners.run(at);
+            let filters = self.predicates(modules, None).map_err(Stopped::Refused)?;
+            let filters: Vec<&dyn Predicate<Element<'_>>> =
+                filters.iter().map(|p| &**p as _).collect();
+            for (element, open) in elements.iter().zip(&mut open) {
+                *open = *open
+                    || run.judges(element.place)
+                        && membership(&filters, Op::All, element) != Membership::No;
+            }
+        }
+        let open = elements
+            .iter()
+            .zip(open)
+            .filter_map(|(e, open)| open.then_some(e));
+        let mut about: Vec<About<'_>> = open.filter_map(Element::about).collect();
+        for written in self.written(Kind::Filter) {
+            answers.ask(host, written, &about, &self.words)?;
+            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));
+        }
+        Ok(answers)
+    }
+
+    /// Asks what the rule's author wrote to hold of each function that a run selected.
+    fn ask_conditions(
+        &self,
+        picked: &[Picked<'_>],
+        answers: &mut Answers,
+        host: &mut Option<&mut Host<'_>>,
+    ) -> Result<(), Stopped> {
+        let selected = picked
+            .iter()
+            .flat_map(|run| run.owned.iter().chain(&run.also));
+        let about: Vec<About<'_>> = selected.filter_map(Element::about).collect();
+        for written in self.written(Kind::Condition) {
+            answers.ask(host, written, &about, &self.words)?;
+        }
+        Ok(())
     }
 
     /// The cause `said` of the rule itself, about no file.
@@ -759,8 +910,9 @@ impl PyRule {
         project: &'p Project,
         modules: &Modules<'_>,
         run: Ran<'_>,
+        answers: &Answers,
     ) -> Result<Picked<'p>, String> {
-        let predicates = self.predicates(modules)?;
+        let predicates = self.predicates(modules, Some(answers))?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let every = self.elements(project)?;
@@ -842,6 +994,28 @@ impl PyRule {
         project: &Project,
         runs: &[Modules<'_>],
         owners: &Owners,
+        host: &mut Option<&mut Host<'_>>,
+    ) -> Result<CollectResult, Stopped> {
+        let mut answers = self.ask_predicates(project, runs, owners, host)?;
+        let picked = runs.iter().enumerate();
+        let picked = picked
+            .map(|(at, modules)| self.select(project, modules, owners.run(at), &answers))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(Stopped::Refused)?;
+        if self.asserts_nothing().is_none() {
+            self.ask_conditions(&picked, &mut answers, host)?;
+        }
+        self.told_of(project, runs, picked, &answers)
+            .map_err(Stopped::Refused)
+    }
+
+    /// [`PyRule::collect`], once what the rule's author wrote has said what it says.
+    fn told_of(
+        &self,
+        project: &Project,
+        runs: &[Modules<'_>],
+        picked: Vec<Picked<'_>>,
+        answers: &Answers,
     ) -> Result<CollectResult, String> {
         let reading = reading_of(runs)?;
         let dead = globs::dead(
@@ -872,9 +1046,7 @@ impl PyRule {
         }
         let mut undecided = Vec::new();
         let mut examined = 0;
-        for (at, modules) in runs.iter().enumerate() {
-            let run = owners.run(at);
-            let picked = self.select(project, modules, run)?;
+        for (picked, modules) in picked.into_iter().zip(runs) {
             let selected: Vec<Element<'_>> =
                 picked.owned.iter().chain(&picked.also).copied().collect();
             let said_before = violations.len();
@@ -884,7 +1056,12 @@ impl PyRule {
                     said.violations.push(finding);
                 } else {
                     for condition in self.of_kind(Kind::Condition) {
-                        let judged = self.evaluate(condition, &selected, modules)?;
+                        let judged = match &condition.args {
+                            PyArgs::Written(written) => {
+                                self.evaluate_written(written, &selected, answers)
+                            }
+                            _ => self.evaluate(condition, &selected, modules)?,
+                        };
                         said.violations.extend(judged.violations);
                         said.causes.extend(judged.causes);
                     }
@@ -980,10 +1157,11 @@ impl PyRule {
         project: &Project,
         runs: &[Modules<'_>],
         owners: &Owners,
+        answers: &Answers,
     ) -> Result<Value, String> {
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
-            let picked = self.select(project, modules, owners.run(at))?;
+            let picked = self.select(project, modules, owners.run(at), answers)?;
             let of_the_run = picked.owned.into_iter().chain(picked.also);
             selected.extend(of_the_run.map(|element| (element, at)));
             undecided.extend(picked.undecided);
@@ -1577,6 +1755,17 @@ pub fn rule_request_held(
     cwd: &str,
     held: &mut Held,
 ) -> Result<RuleAnswer, String> {
+    rule_request_with(request, select, cwd, held, &mut None)
+}
+
+/// [`rule_request_held`] with the `host` that what the rule's author wrote is called back on (task 58).
+pub fn rule_request_with(
+    request: &serde_json::Map<String, Value>,
+    select: bool,
+    cwd: &str,
+    held: &mut Held,
+    host: &mut Option<&mut Host<'_>>,
+) -> Result<RuleAnswer, String> {
     let environment = crate::request::environment_of_a_rule(request.get("environment"), cwd)?;
     let roots = crate::request::roots(request.get("roots"), std::path::Path::new(cwd))?;
     let runs = crate::request::runs(request.get("runs"), std::path::Path::new(cwd))?;
@@ -1590,7 +1779,10 @@ pub fn rule_request_held(
         declared: declared.as_ref(),
     };
     let answer = match crate::request::version(request.get("environment"))? {
-        Ok(version) => answered(plan, select, cwd, version, &environment, &given, held),
+        Ok(version) => {
+            let on = (&mut *held, host);
+            answered(plan, select, cwd, version, &environment, &given, on)
+        }
         Err(refused) => RuleAnswer {
             said: stopped_answer(Stopped::Refused(refused)),
             judged: None,
@@ -1613,9 +1805,9 @@ fn answered(
     version: PyVersion,
     environment: &Environment,
     given: &Given<'_>,
-    held: &mut Held,
+    (held, host): (&mut Held, &mut Option<&mut Host<'_>>),
 ) -> RuleAnswer {
-    let mut answer = || -> Result<RuleAnswer, String> {
+    let mut answer = || -> Result<RuleAnswer, Stopped> {
         let (rule, project, kept, at) = loaded(
             (plan, given.words),
             cwd,
@@ -1624,8 +1816,10 @@ fn answered(
             given.shared,
             given.runs,
             held,
-        )?;
-        let said = judged_on(&rule, &project, &kept, select, version, environment);
+        )
+        .map_err(Stopped::Refused)?;
+        let of = (select, &mut *host);
+        let said = judged_on(&rule, &project, &kept, of, version, environment);
         held.keep_runs(&at, kept);
         let (mut said, judged) = said?;
         let judged = judged.map(|collected| (rule, collected, std::sync::Arc::clone(&project)));
@@ -1637,8 +1831,11 @@ fn answered(
         }
         Ok(RuleAnswer { said, judged })
     };
-    answer().unwrap_or_else(|why| RuleAnswer {
-        said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),
+    answer().unwrap_or_else(|stopped| RuleAnswer {
+        said: stopped_answer(match stopped {
+            Stopped::Refused(why) => Stopped::Refused(why_refused(plan, given.words, why)),
+            threw @ Stopped::Threw(_) => threw,
+        }),
         judged: None,
     })
 }
@@ -1649,19 +1846,21 @@ fn judged_on(
     rule: &PyRule,
     project: &Project,
     kept: &KeptRuns,
-    select: bool,
+    (select, host): (bool, &mut Option<&mut Host<'_>>),
     version: PyVersion,
     environment: &Environment,
-) -> Result<(Value, Option<CollectResult>), String> {
+) -> Result<(Value, Option<CollectResult>), Stopped> {
     let modules = kept.modules(
         project,
         (version, &rule.words),
         &environment.named_stdlib_modules,
     );
     if select {
-        return Ok((rule.selection(project, &modules, &kept.owners)?, None));
+        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;
+        let selected = rule.selection(project, &modules, &kept.owners, &answers);
+        return Ok((selected.map_err(Stopped::Refused)?, None));
     }
-    let collected = rule.collect(project, &modules, &kept.owners)?;
+    let collected = rule.collect(project, &modules, &kept.owners, host)?;
     let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
     Ok((receipt_answer(&receipt), Some(collected)))
 }
@@ -1817,7 +2016,7 @@ mod tests {
                 PyVersion::Py312,
                 &environment,
                 &given(&roots),
-                held,
+                (held, &mut None),
             );
             assert_eq!(said.said["judged"], true, "{}", said.said);
             held.trim()
@@ -1889,7 +2088,7 @@ mod tests {
                 PyVersion::Py312,
                 &environment,
                 &given(&roots),
-                &mut held,
+                (&mut held, &mut None),
             );
             let found = answer.said["findings"].as_array().map(Vec::len);
             (found, crate::defined::READS_LOOKED_AT.get() - before)
@@ -1902,6 +2101,58 @@ mod tests {
             (again.1, another.1),
             (0, 0),
             "looked at again by a later rule"
+        );
+    }
+
+    /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
+    /// what did would be red, never passed over (plan 0686, task 58).
+    #[test]
+    fn what_an_authors_function_was_not_asked_about_is_not_known() {
+        let dir = two_projects("not-asked");
+        std::fs::write(dir.join("one/a.py"), "def one(): ...\n").unwrap();
+        let call = ProjectCall {
+            root: "one".to_owned(),
+            script_dirs: Vec::new(),
+            ignore: Vec::new(),
+            words: TYPESCRIPT,
+        };
+        let project = Held::default()
+            .project(&dir.to_string_lossy(), &call, &[], PyVersion::Py312)
+            .unwrap()
+            .0;
+        let _ = std::fs::remove_dir_all(&dir);
+        let steps = json!([
+            step(
+                "satisfy",
+                json!([{ "host": 0, "as": "predicate", "description": "are short" }])
+            ),
+            step("should", json!([])),
+            step(
+                "satisfy",
+                json!([{ "host": 1, "as": "condition", "description": "be new", "each": "is old" }])
+            ),
+        ]);
+        let plan = chain("functions", steps);
+        let rule = crate::plan::read(&plan, &TYPESCRIPT).unwrap();
+        let (elements, answers) = (rule.elements(&project).unwrap(), Answers::default());
+        let written = rule.written(Kind::Filter).next().unwrap();
+        let by_hand = ByHand {
+            written,
+            answers: &answers,
+        };
+        let said = |causes: Vec<Undecided>| -> Vec<String> {
+            causes.into_iter().map(|cause| cause.message).collect()
+        };
+        assert_eq!(
+            said(by_hand.undecided(&elements[0])),
+            ["\"are short\" was not asked about `one`"]
+        );
+        let written = rule.written(Kind::Condition).next().unwrap();
+        let judged = rule.evaluate_written(written, &elements, &answers);
+        assert!(judged.violations.is_empty());
+        assert_eq!(
+            said(judged.causes),
+            ["\"be new\" was not asked about `one`"]
         );
     }
 
@@ -1978,7 +2229,7 @@ mod tests {
             PyVersion::Py312,
             environment,
             &given(roots),
-            &mut Held::default(),
+            (&mut Held::default(), &mut None),
         )
         .said
     }
@@ -2038,7 +2289,7 @@ mod tests {
             PyVersion::Py312,
             &environment,
             &given(&roots),
-            &mut Held::default(),
+            (&mut Held::default(), &mut None),
         );
         std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o755)).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
@@ -2075,7 +2326,7 @@ mod tests {
             PyVersion::Py312,
             &with_os(),
             &given(&roots),
-            &mut Held::default(),
+            (&mut Held::default(), &mut None),
         );
         let _ = std::fs::remove_dir_all(&dir);
         let (_, collected, _) = answer.judged.unwrap();
@@ -2346,7 +2597,7 @@ mod tests {
                     PyVersion::Py312,
                     environment,
                     &given(roots),
-                    held,
+                    (held, &mut None),
                 )
                 .said
             };

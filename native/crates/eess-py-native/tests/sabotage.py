@@ -85,6 +85,7 @@ CHARACTERS = f"{CRATE}/src/characters.rs"
 ESCAPES = f"{CRATE}/src/escapes.rs"
 TEXT = f"{CRATE}/src/text.rs"
 LIB = f"{CRATE}/src/lib.rs"
+AUTHOR = f"{CRATE}/src/author.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
@@ -1408,6 +1409,31 @@ ROWS = [
     ('under a class: what an object has passes', DEFINED, '        (Is::OfAnObject(what), false) => Some(', '        (Is::OfAnObject(what), false) if what.is_empty() => Some('),
     ('under a class: a name an object has may be declared missing', DEFINED, '        (Is::OfAnObject(what), true) => Some(', '        (Is::OfAnObject(what), true) if what.is_empty() => Some('),
     ("under a class: a name that no class has passes", DEFINED, "        Some(Under::Nothing) => {", "        Some(Under::Nothing) if !attribute.is_empty() => {}\n        Some(Under::Nothing) => {"),
+    ('author: an element without an answer is passed over', AUTHOR, '            if values.len() != asked.len() {', '            if values.len() > asked.len() {'),
+    ('author: one answer too many is passed over', AUTHOR, '            if values.len() != asked.len() {', '            if values.len() < asked.len() {'),
+    ('author: what is none of the three answers is a no', AUTHOR, '        _ => None,\n    }\n}', '        _ => Some(Said::No),\n    }\n}'),
+    ('author: a list of no cause is an answer', AUTHOR, '        Value::Array(causes) if !causes.is_empty() => {', '        Value::Array(causes) => {'),
+    ('author: a cause that says nothing is one', AUTHOR, '                (!cause.message.trim().is_empty()).then_some(Undecided {', '                true.then_some(Undecided {'),
+    ('author: a cause with more to it is read as one', AUTHOR, '#[serde(deny_unknown_fields)]\nstruct Cause {', 'struct Cause {'),
+    ('author: a function is asked of an element again', AUTHOR, '            .filter(|about| !said.contains_key(&std::ptr::from_ref(about.def)))', '            .filter(|_| true)'),
+    ('author: what two functions say is one', AUTHOR, '        let said = self.said.entry(written.id).or_default();', '        let said = self.said.entry(written.id.min(0)).or_default();'),
+    ('author: a call asks of all at once', AUTHOR, 'const AT_ONCE: usize = 2048;', 'const AT_ONCE: usize = 1 << 20;'),
+    ('author: satisfy on a subject with no record is read', AUTHOR, '        if !has_a_record.contains(&subject) {', '        if false && !has_a_record.contains(&subject) {'),
+    ('author: what a function carries that nothing reads passes', AUTHOR, '        if let Some(other) = given.keys().find(|key| !known.contains(&key.as_str())) {', '        if let Some(other) = given.keys().find(|key| key.is_empty()) {'),
+    ('author: an empty description passes', AUTHOR, '            text.filter(|text| !text.trim().is_empty())', '            text'),
+    ('author: a condition over the whole selection is judged', AUTHOR, '            (Some("condition"), Some(_)) => Kind::Condition,', '            (Some("condition"), _) => Kind::Condition,'),
+    ("author: a predicate with a finding's words is one", AUTHOR, '            (Some("predicate"), None) => Kind::Filter,', '            (Some("predicate"), _) => Kind::Filter,'),
+    ('author: what a predicate cannot judge is no cause', JUDGE, '                Some(Said::Unknown(causes)) => causes.clone(),', '                Some(Said::Unknown(_)) => Vec::new(),'),
+    ('author: what a condition cannot judge is no cause', JUDGE, '                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),', '                Some(Said::Unknown(_)) => {}'),
+    ('author: a predicate that was not asked says no', JUDGE, '                None => vec![not_asked(self.written, element.file, def)],', '                None => Vec::new(),'),
+    ('author: a condition that was not asked holds', JUDGE, '                None => judged.causes.push(not_asked(written, element.file, def)),', '                None => {}'),
+    ('author: an element a filter cannot judge is not asked about', JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        && membership(&filters, Op::All, element) == Membership::Yes;'),
+    ("author: what the engine's filters leave out is asked about", JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        ;'),
+    ('author: what an earlier predicate leaves out is asked about', JUDGE, '            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));\n', ''),
+    ('author: a condition of a rule that asserts nothing is asked', JUDGE, '        if self.asserts_nothing().is_none() {\n            self.ask_conditions', '        if true {\n            self.ask_conditions'),
+    ('author: a condition is not asked of what a run judges beside its own', JUDGE, '            .flat_map(|run| run.owned.iter().chain(&run.also));', '            .flat_map(|run| run.owned.iter());'),
+    ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
+    ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
 ]
 
 
@@ -1450,7 +1476,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
-         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "reads_once"],
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "reads_once", "--test", "author"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
@@ -1482,7 +1508,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1245
+FLOOR = 1270
 
 
 def self_check() -> list[str]:

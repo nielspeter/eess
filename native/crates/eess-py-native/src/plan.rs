@@ -13,6 +13,7 @@ use eess_kernel::recorded_rule::{RuleStep, RuleSteps, described_answer, read_rul
 use eess_kernel::terminal::TerminalRule;
 use eess_kernel::words::Words;
 
+use crate::author::{self, Written};
 use crate::project::{self, ProjectCall};
 use crate::resolve::is_dotted;
 use crate::targets::{self, Target, factories, in_place_of};
@@ -288,6 +289,8 @@ pub enum PyArgs {
     /// The options given, in the table's order, each with its value; a flag that is `false` is not
     /// given.
     Options(Vec<(&'static str, Value)>),
+    /// A predicate or a condition that the rule's author wrote.
+    Written(Written),
 }
 
 /// A step of eess-py's own, as read: its definition and its arguments.
@@ -360,6 +363,7 @@ impl PyStep {
             PyArgs::Targets(targets) => {
                 format!("{} {}", words(self.name), targets::described(targets))
             }
+            PyArgs::Written(written) => written.description.clone(),
             PyArgs::None | PyArgs::Options(_) => words(self.name),
         }
     }
@@ -544,10 +548,13 @@ fn read_step(
     args: &[Value],
     words: &Words,
 ) -> Result<PyStep, String> {
-    if name == "satisfy" {
-        return Err(
-            "satisfy() hands eess-py a function the caller wrote, which is not judged yet: a hand-written function over a Python element is plan 0686's task 58".to_owned(),
-        );
+    if name == author::SATISFY {
+        let (kind, written) = Written::read(subject, args, words)?;
+        return Ok(PyStep {
+            name: author::SATISFY,
+            kind,
+            args: PyArgs::Written(written),
+        });
     }
     let Some(def) = STEPS.iter().find(|d| d.name == name) else {
         return Err(format!(
@@ -783,6 +790,14 @@ impl PyRule {
         })
     }
 
+    /// The functions of its author's among the rule's steps of `kind`, in order.
+    pub(crate) fn written(&self, kind: Kind) -> impl Iterator<Item = &Written> {
+        self.of_kind(kind).filter_map(|step| match &step.args {
+            PyArgs::Written(written) => Some(written),
+            _ => None,
+        })
+    }
+
     /// `describeRule()`: the sentence, and each of the rule's metadata and reason that is given.
     pub fn describe(&self) -> Value {
         let mut out = serde_json::Map::new();
@@ -922,7 +937,7 @@ pub(crate) mod tests {
                 "modules",
                 json!([step("satisfy", json!([{ "host": 0 }]))])
             ))
-            .contains("task 58")
+            .contains("satisfy() reads on functions(), not on modules()")
         );
         assert!(
             refused(chain("modules", json!([step("resideIn", json!([1]))]))).contains("one glob")

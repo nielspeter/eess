@@ -710,7 +710,7 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
             json!([step("satisfy", json!([{ "host": 0 }]))]),
             12
         ))
-        .contains("task 58")
+        .contains("satisfy() reads on functions(), not on modules()")
     );
     assert!(
         refused(rule_request(
@@ -1155,4 +1155,75 @@ fn what_it_says(said: &Value) -> (String, Vec<String>) {
 /// `said` less what stands between two of `quote`: the code, or a text the rule or the project gives.
 fn unquoted(said: &str, quote: char) -> String {
     said.split(quote).step_by(2).collect::<Vec<_>>().join(" ")
+}
+
+/// A rule that holds functions of its author's (plan 0686, task 58), whole and by its description: the request, each call the engine makes, each
+/// answer and the line are the schema's, and what the functions say is what the rule finds. With no host to ask, it is refused by name.
+#[test]
+fn an_authors_function_is_called_back_as_the_schema_says() {
+    let path = conformance().join("eess-plan-1.schema.json");
+    let schema = crate::support::schema::Schema::read(&path);
+    let dir = scratch("py-author");
+    let source = b"def one(flag: bool = True, /, *rest, k): ...\n\n\ndef _two() -> int: ...\n";
+    project_files(&dir, &[("app/a.py", source)]);
+    let steps = json!([
+        step(
+            "satisfy",
+            json!([{ "host": 0, "as": "predicate", "description": "are public" }])
+        ),
+        step("should", json!([])),
+        step(
+            "satisfy",
+            json!([{ "host": 1, "as": "condition", "description": "be short", "each": "is long", "source": null }])
+        ),
+    ]);
+    let request = rule_request(&dir, "functions", json!({}), steps, 12);
+    let check = |def: &str, value: &Value| {
+        let wrong = schema.check(def, value).err();
+        assert_eq!(wrong, None, "{def}: {value}");
+    };
+    check("request", &request);
+    let engine = eess_seam::Engine::new();
+    let with = |request: &Value, answers: &[Value]| -> Value {
+        let mut answers = answers.iter();
+        let said = engine.judge_with(&request.to_string(), &mut |call: String| {
+            check("eess-py-host-call", &serde_json::from_str(&call).unwrap());
+            let answer = answers.next().unwrap();
+            check("eess-py-host-answer", answer);
+            Ok(answer.to_string())
+        });
+        assert_eq!(answers.next(), None, "every answer was asked for");
+        let said: Value = serde_json::from_str(&said).unwrap();
+        check("answer", &said);
+        let line = serde_json::from_str(said["stdout"].as_str().unwrap()).unwrap();
+        check("eess-dialect-rule-said", &line);
+        line
+    };
+    let cause = json!([{ "file": "/x/a.py", "line": 3, "element": "one", "message": "no idea" }]);
+    let keeps_one = json!({ "values": [true, false] });
+    let messages = |said: &Value| -> Vec<Value> {
+        let findings = said["findings"].as_array().unwrap();
+        findings.iter().map(|f| f["message"].clone()).collect()
+    };
+    let no = with(&request, &[keeps_one.clone(), json!({ "values": [false] })]);
+    assert_eq!(
+        (messages(&no), &no["examined"]),
+        (vec![json!("is long")], &json!(1))
+    );
+    let unknown = with(&request, &[keeps_one.clone(), json!({ "values": [cause] })]);
+    assert_eq!(messages(&unknown), [json!("no idea")]);
+    let threw = with(&request, &[keeps_one, json!({ "threw": "KeyError: 'x'" })]);
+    assert_eq!(threw, json!({ "judged": false, "threw": "KeyError: 'x'" }));
+    let mut described = request.clone();
+    described["describe"] = json!(true);
+    let described = said(&described);
+    assert_eq!(
+        described["described"]["rule"], "functions that are public should be short",
+        "{described}"
+    );
+    let alone = said(&request);
+    assert_eq!(
+        alone["reason"], "a function the caller wrote, and no host to call it on",
+        "{alone}"
+    );
 }
