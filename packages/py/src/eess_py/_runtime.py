@@ -164,7 +164,10 @@ class Project(Dialect, InPlan):
         except (ValueError, UnicodeError):
             return False
 
-    def request(self, plan: Mapping[str, Any], environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    #: Its engine ends a rule in the request that judges it, for the waivers are in the read that judged (until task 99).
+    ends = True
+
+    def request(self, plan: Mapping[str, Any], writing: Writing, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges a rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
         the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read, as every
@@ -214,7 +217,7 @@ class Project(Dialect, InPlan):
         function = Function._of(dict(sent))
         return Element(function, function.file, function.line, function.qualname)
 
-    def refused(self, plan: Mapping[str, Any]) -> str | None:
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """A condition over all the elements at once, which the engine refuses when the rule is judged (task 109): said as it is
         written, with the form to write."""
         last = plan["chain"][-1]
@@ -224,8 +227,10 @@ class Project(Dialect, InPlan):
         return ('a condition of your own judges one element at a time here: write `define_condition("…", each(test, "what a finding says"))`, with '
                 "a `test` that answers True or False of one element. One over all the elements at once is not there yet.")
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}
+        described = internal.asked(eess_binding.judge, request, "(no id)").get("described")
+        return described.get("rule") if isinstance(described, Mapping) else None
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -260,7 +265,7 @@ class Terminals(internal.Terminals):
     def request(self, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges this rule by, `Project.request`'s, with the environment of the interpreter running
         this or the one given."""
-        return self._dialect.request(self.plan(), environment)
+        return self._dialect.request(self.plan(), self._dialect.writing(), environment)
 
     if TYPE_CHECKING:
         def violations(self) -> Receipt: ...

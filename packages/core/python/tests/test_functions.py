@@ -10,13 +10,15 @@ from typing import Any
 import pytest
 
 from eess import Condition, EngineFault, Predicate, define_condition, define_predicate
-from eess.internal import Dialect, Element, Terminals, each
+from eess.internal import Dialect, Element, Terminals, Writing, each
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
 
 
 class Letters(Dialect):
     """A dialect of letters, whose engine makes `calls` and then answers that the rule holds."""
+
+    ends = True
 
     def __init__(self, *calls: Mapping[str, Any]) -> None:
         self.calls = calls
@@ -35,11 +37,11 @@ class Letters(Dialect):
         self.answers = [json.loads(host(json.dumps(call))) for call in self.calls]
         return json.dumps({"stdout": json.dumps(VERDICT)})
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         return {"plan": plan}
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return {"plan": plan}
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        return None
 
     def element(self, sent: Mapping[str, Any]) -> Element:
         return Element(sent["letter"], "alphabet.txt", sent["line"], sent["letter"].upper())

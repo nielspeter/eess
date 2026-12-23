@@ -325,6 +325,7 @@
      "doc": "What a condition of your own (`defineCondition`) asks of each. One it answers `False` for is a finding.",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "condition",

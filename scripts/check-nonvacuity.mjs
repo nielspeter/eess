@@ -103,7 +103,8 @@
  *   api/{builder-method-undescribed,step-without-a-kind,description-edited,
  *                 description-missing,step-class-unrecorded,recorded-and-not-exported,
  *                 builder-in-another-form,type-without-a-word,word-that-says-less,
- *                 type-without-a-name,exception-stale,doc-no-python-author-reads,
+ *                 type-without-a-name,asked-of-what-is-not-described,exception-stale,
+ *                 doc-no-python-author-reads,
  *                 generated-method-edited,element-differs,elements-the-engine-does-not-say,
  *                 element-not-described,host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
  *                 (plan 0686 tasks 76 and 108, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
@@ -6324,6 +6325,13 @@ const gates = [
       ]),
   ],
   [
+    'api/asked-of-what-is-not-described',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/asked-of-what-is-not-described reported', [
+        'api/asked-of-what-is-not-described',
+      ]),
+  ],
+  [
     'api/exception-stale',
     () => gateNode('bad-api.mjs', 'bad-api: api/exception-stale reported', ['api/exception-stale']),
   ],
@@ -6982,6 +6990,7 @@ const GATE_FOR = {
     'api/type-without-a-word',
     'api/word-that-says-less',
     'api/type-without-a-name',
+    'api/asked-of-what-is-not-described',
     'api/exception-stale',
     'api/doc-no-python-author-reads',
     'api/generated-method-edited',

@@ -513,6 +513,43 @@ function isHidden(member) {
 }
 
 /**
+ * What a builder asks its engine of as it is written: each `refusedAtCall(builder, '<name>', args)` of the package, by the
+ * step (`<class>.<name>`, on a chain) or the function (`<name>`, on none) it is about. `refuseUnasked` holds that each is
+ * described.
+ */
+function askedOf(p) {
+  const asked = new Map()
+  for (const file of p.files)
+    for (const call of callsUnder(file)) {
+      if (!ts.isIdentifier(call.expression) || call.expression.text !== 'refusedAtCall') continue
+      const [on, name] = call.arguments
+      const cls = ts.findAncestor(call, ts.isClassDeclaration)?.name?.text
+      const own = on.kind === ts.SyntaxKind.ThisKeyword
+      if (!ts.isStringLiteral(name) || (own ? !cls : on.getText() !== 'undefined'))
+        p.refuse(
+          call,
+          'what the engine is asked of here cannot be read: write `refusedAtCall(this, …)` in a builder, or `refusedAtCall(undefined, …)`, and the name as a literal',
+        )
+      else asked.set(own ? `${cls}.${name.text}` : name.text, call)
+    }
+  return asked
+}
+
+/** Every step or function the source asks the engine of that no description has. */
+function refuseUnasked(p, { classes, functions }) {
+  const described = new Set([
+    ...functions.map((f) => f.plan?.name ?? f.name),
+    ...classes.flatMap((c) => c.methods.map((m) => `${c.name}.${m.name}`)),
+  ])
+  for (const [name, call] of p.asked)
+    if (!described.has(name))
+      p.refuse(
+        call,
+        `${name} is asked of the engine here, and the description of ${p.dialect} has none`,
+      )
+}
+
+/**
  * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds; none
  * where none of these says it.
  */
@@ -577,6 +614,7 @@ function describeClass(p, symbol, decl) {
       ...withDoc(c.doc),
       role,
       ...(kind ? { kind } : {}),
+      ...(p.asked.has(by) ? { asked: true } : {}),
       ...without(c, 'doc'),
     }
     methods.push(described)
@@ -887,6 +925,7 @@ function describeFunction(
     ...withDoc(c.doc),
     role,
     ...(constant ? { constant: true } : {}),
+    ...(p.asked.has(site?.name ?? name) ? { asked: true } : {}),
     file: relative(ROOT, decl.getSourceFile().fileName),
     entryPoints: from,
     ...(site ? { plan: { name: site.name, ...(site.from ? { from: site.from } : {}) } } : {}),
@@ -1027,6 +1066,7 @@ export function extractAll(overlay) {
   const packages = PACKAGES.map(([pkg, dialect]) => {
     const p = new Package(shared, pkg, dialect)
     p.sites = recorded.sites.filter((s) => p.files.includes(s.call.getSourceFile()))
+    p.asked = askedOf(p)
     refuseUnrecordedClasses(p)
     const exported = readExports(p)
     for (const s of typesMade(p, exported)) shared.madeByFunction.add(s)
@@ -1039,6 +1079,7 @@ export function extractAll(overlay) {
     const described = own.map(([symbol, c]) => describeClass(p, symbol, c.decl))
     const { functions, reExports, unrecorded } = describeFunctions(p, exported)
     refuseUnattached(p, functions)
+    refuseUnasked(p, { classes: described, functions })
     return {
       format: 'eess-api/1',
       dialect,

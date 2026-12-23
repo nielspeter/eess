@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { descriptions, differenceOf, replayOf, summary, unproved } from './replay.mjs'
+import { asksOf, descriptions, differenceOf, replayOf, summary, unproved } from './replay.mjs'
 import { valuesOf } from './recorded-rules.mjs'
 
 export const by = descriptions()
@@ -154,7 +154,9 @@ const PLANTED = [
 
 /**
  * The tests of one language, by how many plans and corpora of each dialect's cases it replays at least, and how many it
- * leaves out, by why: `{ plans, corpora, left, typed }`, `typed` how many of the refused it refuses in words of its own.
+ * leaves out, by why: `{ plans, corpora, left, refused, typed }`, `refused` how many it refuses as they are written, and
+ * `typed` how many of those in words of its own. A rule that is made though its case was refused has the recorded plan
+ * all the same, for most cases were refused as they were judged: only the number says that one is no longer refused.
  */
 export function holds(language, recorded) {
   const planted = new Map(PLANTED.map(([what]) => [what, 0]))
@@ -163,7 +165,7 @@ export function holds(language, recorded) {
     test(`each plan recorded of ${dialect} is the one its rule makes in ${language.name}`, async () => {
       const replay = await replayOf(language, dialect, undefined, by)
       console.log(summary(language, dialect, replay))
-      const { plans, corpora, left, typed = 0 } = recorded.get(dialect)
+      const { plans, corpora, left, refused, typed = 0 } = recorded.get(dialect)
       assert.deepEqual(
         replay.answers.filter((a) => a.differs).map((a) => `${a.id}: ${a.differs}\n    ${a.text}`),
         [],
@@ -175,20 +177,36 @@ export function holds(language, recorded) {
       )
       assert.ok(loaded >= corpora, `${loaded} corpora replayed`)
       assert.deepEqual(Object.fromEntries(replay.left), left)
+      const threw = replay.answers.filter((a) => a.made?.threw !== undefined).map((a) => a.id)
+      assert.equal(threw.length, refused, threw.join('\n'))
       // These are not held to the recorded words, so a rule more among them is read before the number is raised.
       const own = replay.answers.filter((a) => a.made?.typed).map((a) => `${a.id}: ${a.made.threw}`)
       assert.equal(own.length, typed, own.join('\n'))
       every.push(...replay.answers)
+      // One asked too little takes a call that another language refuses, and one too much costs a parse of the plan each time.
+      const asks = replay.answers.filter((a) => !a.made?.typed)
+      assert.deepEqual(
+        asks
+          .filter((a) => a.made.asked !== asksOf(a, by))
+          .map((a) => `${a.id}: asked ${a.made.asked} times, not ${asksOf(a, by)}\n    ${a.text}`),
+        [],
+      )
+      const marked = [...by.callables(dialect)].filter(({ callable }) => callable.asked).length
+      assert.equal(
+        asks.some((a) => a.made.asked > 0),
+        marked > 0,
+        `${marked} calls are asked of`,
+      )
       // A fault of a builder's in one of these is not seen: a recorded case for it, or its name here.
       assert.deepEqual(unproved(dialect, replay.answers, by), NOT_REPLAYED[language.name][dialect])
 
       const unseen = []
       for (const [what, plant] of PLANTED)
-        for (const answer of replay.answers.filter((a) => Array.isArray(a.made))) {
-          const made = plant(answer.made)
-          if (JSON.stringify(made) === JSON.stringify(answer.made)) continue
+        for (const answer of replay.answers.filter((a) => a.made?.chain)) {
+          const chain = plant(answer.made.chain)
+          if (JSON.stringify(chain) === JSON.stringify(answer.made.chain)) continue
           planted.set(what, planted.get(what) + 1)
-          if (!differenceOf(answer, made, language))
+          if (!differenceOf(answer, { chain }, language))
             unseen.push(`${what}: ${answer.id}\n    ${answer.text}`)
         }
       assert.deepEqual(unseen, [])

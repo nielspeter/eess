@@ -298,7 +298,7 @@ class Answering:
 def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
                                               what: str, instead: Callable[[dict[str, Any]], str | None], says: str) -> None:
     # The enforcement review's F4: each fail-closed branch of the command, pinned.
-    from eess import _cli
+    from eess import _cli, _engine
 
     file = rules(app, '''
         RULES = [
@@ -308,6 +308,7 @@ def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: py
     ''')
     monkeypatch.chdir(app)
     monkeypatch.setattr(eess_binding, "Engine", lambda *a, **k: Answering(instead))
+    monkeypatch.setattr(_engine, "_REPORTER", Answering(instead))  # the run's, and every rule's end, made as eess is imported
     code = _cli.main(["check", "--format", "terminal", file])
     out = capsys.readouterr()
     assert code == 1 and says in out.out + out.err, (what, out)

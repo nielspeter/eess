@@ -142,7 +142,7 @@ class FunctionsConditions(Chain):
 
     def satisfy(self, condition: Condition[Function], /) -> FunctionsRule:
         """What a condition of your own (`define_condition`) asks of each. One it answers `False` for is a finding."""
-        return self._to(FunctionsRule, "satisfy", _Takes(value=Condition)("condition", condition))
+        return self._to(FunctionsRule, "satisfy", _Takes(value=Condition)("condition", condition), asked=True)
 
     def expect_empty(self) -> FunctionsRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""

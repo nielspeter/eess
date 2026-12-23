@@ -216,7 +216,8 @@ function emitMethod(c, m, names) {
   const returns = pyType(m.returns)
   if (!m.returns.self && !names.has(returns))
     throw new Error(`emit-python: ${c.name}.${m.name} returns ${returns}, which no class is`)
-  const step = [JSON.stringify(m.name), ...args].join(', ')
+  // Asked of the project as it is written, where the description says so: what it refuses is raised at the author's line.
+  const step = [JSON.stringify(m.name), ...args, ...(m.asked ? ['asked=True'] : [])].join(', ')
   const body = m.returns.self ? `self._step(${step})` : `self._to(${returns}, ${step})`
   const def = (given) => `def ${snake(m.name)}(${['self', ...given].join(', ')}) -> ${returns}:`
   const each = overloads.map((given) => `\n    @overload\n    ${def(given)} ...\n`)
