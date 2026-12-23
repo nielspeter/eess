@@ -128,6 +128,10 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "import {t}\n{t}.missing = 1\n",
          # A relative import under a `__package__` the module sets through its globals, which its code does not spell (bug 0846).
          "globals()['__package__'] = '{t}.inner'\nfrom .. import {m}\n",
+         # One beside names set on an object, whose package is the module's own unless the project spells `__package__`, and one beside
+         # names copied from one thing to another, which may be this module (bug 0933).
+         "class Held:\n    def put(self, name, value):\n        setattr(self, name, value)\nHeld().put('a', 1)\nfrom .. import {m}\n",
+         "def _copy(one, other):\n    for name, value in vars(one).items():\n        setattr(other, name, value)\nfrom .. import {m}\n",
          # A name bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
          "for _ in [1]:\n    break\n    {m} = 1\n", "for _ in [1]:\n    continue\n    X = 1\n")
 

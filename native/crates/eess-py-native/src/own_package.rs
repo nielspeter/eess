@@ -710,4 +710,40 @@ mod tests {
             assert!(!of(source).spelled, "{source}");
         }
     }
+
+    /// The rule only narrows: a module of a recorded answer that "may set" its own `__package__` has a way to give itself names, or a
+    /// function whose globals are given that one, and both were asked before bug 0933. What the engine answers is what is recorded
+    /// (`tests/rule_cases.rs`).
+    #[test]
+    fn nothing_is_in_doubt_that_was_not() {
+        let sets = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../conformance/cases/py-rules");
+        let mut files = BTreeSet::new();
+        for set in std::fs::read_dir(sets).unwrap() {
+            let set = set.unwrap().path();
+            let recorded = std::fs::read(set.join("cases.json")).unwrap();
+            let recorded: serde_json::Value = serde_json::from_slice(&recorded).unwrap();
+            for of_version in recorded["answers"].as_object().unwrap().values() {
+                for answer in of_version["rules"].as_object().unwrap().values() {
+                    let findings = answer["findings"].as_array().into_iter().flatten();
+                    let may_set = |finding: &&serde_json::Value| {
+                        let message = finding["message"].as_str().unwrap();
+                        message.contains("this module may set its own `__package__`")
+                    };
+                    for finding in findings.filter(may_set) {
+                        files.insert(set.join("fixture").join(finding["file"].as_str().unwrap()));
+                    }
+                }
+            }
+        }
+        assert!(files.len() > 40, "{} files", files.len());
+        for file in files {
+            let source = std::fs::read_to_string(&file).unwrap();
+            let version = PyVersion::Py315;
+            let facts =
+                crate::facts::read(&source, &crate::module(&source, version).unwrap(), version);
+            let by_a_function = facts.stores.iter().any(|store| store.name == NAME);
+            assert!(facts.may_add || by_a_function, "{}", file.display());
+        }
+    }
 }

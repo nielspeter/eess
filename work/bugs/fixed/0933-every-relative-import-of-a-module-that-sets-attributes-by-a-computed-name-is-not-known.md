@@ -2,11 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Measured; two rules are worked out and counted, neither is built. The second leaves a known gap, so which of them is taken, if any, is the
-  owner's to decide.
+- **State:** Fixed. The owner decided on 2026-12-23: the rule by where the name comes from, with its small gap written down ([bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md)).
 - **Severity:** Medium. A false red that no waiver applies to, on code that every Python author writes: 916 modules of 102,414, in 135 of 314 projects.
-- **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
-- **Reported:** 2026-12-23
+- **Origin:** self-found · the review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
+- **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 
 ## Symptom
 
@@ -25,7 +24,7 @@ full name". Python, on 3.12 to 3.15, keeps the module's own package. The finding
 
 ## Root cause
 
-[Bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that may give itself names (`may_add_by`,
+[Bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that may give itself names (`may_add_by`,
 `native/crates/eess-py-native/src/defined.rs`) for one that may set its own `__package__`. `may_add` is broad: any `setattr`, any `vars`, any read of
 `sys.modules`, any `import_module`. What is set, and on what, it does not ask.
 
@@ -65,11 +64,39 @@ What the second lets pass is a name that the project's source does not spell whe
 the source spells it. Put together, 11 more are green: the module's own import of itself (two forms) or `import_module` of its name written out (two), `inspect.getmodule(f)`, a function's
 `__globals__`, a frame handed to a function that writes its globals, what a call answers, and a parameter or a method that is handed the module (three).
 
-## Next
+## Fix
 
-The owner's decision. The scripts that counted and ran the forms are not kept in the repository: a build writes its own cases.
+The second rule. `sets_own_package` (`native/crates/eess-py-native/src/bindings.rs`) still asks first whether a module may give itself names (`may_add`), so the rule only
+narrows. Then one of two must hold: its code works on its own names, hands a frame on or copies names in one function; or some file of the project spells `__package__` where it may
+be set. The first is read from the parse once, with the module's facts (`native/crates/eess-py-native/src/own_package.rs`), as `own_path.rs` reads what a package does with its
+`__path__`. The second counts a file that does not parse, one the walk left out whose text holds the name, and a root outside the project's folder, as spelling it.
+
+Three things were settled as it was built:
+
+- **A keyword counts as spelled** (`State(__package__="other")`), as a parameter does.
+- **A copy in one function is a cause, a method's own `self` as well.** `R.copy(other, me)`, called by hand, hands a module to a method as its `self`, and Python takes the other
+  package. It costs seven files, in four projects: in five of them a method makes a
+  clone of its object (moto's `__deepcopy__`, Jinja2's `Frame.copy`, a `copy` of Mercurial's, two of SQLAlchemy's), in one it merges another object's values into its own
+  (SQLAlchemy's reflection), and in one it empties its object's `__dict__` and fills it again (Jinja2's nodes).
+- **`inspect.stack()[0].frame.f_globals[…]` stays unseen**, as it was before: `may_add` does not know it, nor any builtin beside a `*` import. That is
+  [bug 0948](../0948-a-module-that-gives-itself-names-beside-a-star-import-is-not-seen-to.md), a false green of its own.
+
+## What it changes
+
+Counted by the engine over the same 314 projects, the import rule and the cycles rule: @COUNT@
+
+@LOT@
 
 ## Verification
 
-- [ ] The rule is decided
-- [ ] Red test written first: the module above, green; and each form that stays a cause, red
+- [x] Red test written first: the recorded set `package`, 17 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
+      give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 67 modules that
+      takes `util` by a relative import, on all four versions, and takes the package the verdict says.
+- [x] Each form that stays a cause, red by its line: 37 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
+      the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse, and in one the rule leaves out.
+- [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
+- [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways bug 0846 asked for (a test of the crate), and no answer of the other
+      recorded sets moves. @NARROW@
+- [x] @ROWS@
+
+Deferred: none

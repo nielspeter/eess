@@ -583,7 +583,7 @@
    "methods": [
     {
      "name": "notImport",
-     "doc": "Imports none of the targets: files of the project, modules by name, the standard library or third-party code.",
+     "doc": "Imports none of the targets: files of the project, modules by name, the standard library or third-party code. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name.",
      "role": "step",
      "kind": "condition",
      "params": [
@@ -620,7 +620,7 @@
     },
     {
      "name": "onlyImport",
-     "doc": "Imports nothing but the targets.",
+     "doc": "Imports nothing but the targets. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name.",
      "role": "step",
      "kind": "condition",
      "params": [
@@ -657,7 +657,7 @@
     },
     {
      "name": "beFreeOfCycles",
-     "doc": "No module is on a cycle of imports; `ignoring=\"deferred-imports\"` leaves out the imports made inside a function.",
+     "doc": "No module is on a cycle of imports; `ignoring=\"deferred-imports\"` leaves out the imports made inside a function. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name.",
      "role": "step",
      "kind": "condition",
      "params": [

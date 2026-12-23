@@ -216,15 +216,15 @@ class ModulesConditions(Chain):
     """The conditions of `modules`."""
 
     def not_import(self, target: Made, /, *targets: Made) -> ModulesRule:
-        """Imports none of the targets: files of the project, modules by name, the standard library or third-party code."""
+        """Imports none of the targets: files of the project, modules by name, the standard library or third-party code. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name."""
         return self._to(ModulesRule, "notImport", target, *targets)
 
     def only_import(self, target: Made, /, *targets: Made) -> ModulesRule:
-        """Imports nothing but the targets."""
+        """Imports nothing but the targets. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name."""
         return self._to(ModulesRule, "onlyImport", target, *targets)
 
     def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] | None = None) -> ModulesRule:
-        """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
+        """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function. Not seen: a module that sets its own `__package__`, from which Python reads its relative imports, by a name put together at run time, copied from another module in two steps or read from data; write the name out where it is set, or import by the module's full name."""
         return self._to(ModulesRule, "beFreeOfCycles", *_given({"ignoring": ignoring}))
 
     def expect_empty(self) -> ModulesRule:

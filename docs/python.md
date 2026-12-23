@@ -76,6 +76,8 @@ In the examples a finding stands on each line marked `found`, and on no other. A
 
 What holds for all of them: a name is followed through its imports, through `as` and an assignment, and through the project's own modules. It is not followed through what an object, a list or a dict holds, through a parameter, or through a text. These are the common forms, not every one.
 
+A relative import is read from the module's own package. Where a module may set another one, `__package__`, eess-py says that what it imports is not known. One case can pass unnoticed, for `not_import`, `only_import` and `be_free_of_cycles`: the name `__package__` is put together at run time, copied from another module in two steps (collected in one function, set in another) or read from data. Write the name out where it is set, or import by the module's full name.
+
 ### `one-driver`
 
 Who may import what.
