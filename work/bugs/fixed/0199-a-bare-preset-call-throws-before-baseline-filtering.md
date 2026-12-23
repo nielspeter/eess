@@ -5,6 +5,8 @@
 - **State:** Fixed — the run now says the baseline did not apply, instead of
   failing in silence. Option 2 of the three below, chosen deliberately; the root
   cause is [bug 0201](./0201-executecheck-prints-before-the-caller-can-filter.md).
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · measured end-to-end from a packed install while verifying 0198
 - **Deferred:** [0201](./0201-executecheck-prints-before-the-caller-can-filter.md) — the root cause
 - **Found:** 2026-08-21, while measuring ts-archunit → eess-ts baseline
   compatibility for [bug 0198](./0198-no-migration-path-from-ts-archunit.md).

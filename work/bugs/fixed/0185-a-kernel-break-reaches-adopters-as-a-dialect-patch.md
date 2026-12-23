@@ -3,6 +3,7 @@
 ## Status
 
 - **State:** Fixed — gated, sabotage-verified on the real repo.
+- **Origin:** self-found · adopter review of the [bug 0184](./0184-nothing-checks-that-a-breaking-changeset-bumps-minor.md) fix
 - **Deferred:** none
 - **Found:** 2026-08-20, adopter review of the [bug 0184](./0184-nothing-checks-that-a-breaking-changeset-bumps-minor.md) fix.
 - **Severity:** the silent path 0184 was opened about, one level up. Every gate is

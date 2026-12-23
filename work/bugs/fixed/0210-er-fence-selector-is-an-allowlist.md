@@ -6,6 +6,8 @@
   in the same PR that closes both: `md-mermaid-er` now tests the declared kind (`diagramKind()`,
   moved into eess-mermaid) instead of the raw fence body. Filed because "needs its own record" with
   no record is how a measured finding evaporates.
+- **Severity:** Medium — as the board's row carried it, where it was judged.
+- **Origin:** self-found · six-persona review of 0209's fix
 - **Found:** 2026-08-22, six-persona review of
   [bug 0209](./0209-md-mermaid-crashes-on-a-non-classdiagram-fence.md)'s fix.
 

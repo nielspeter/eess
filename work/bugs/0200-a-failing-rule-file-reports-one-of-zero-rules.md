@@ -3,6 +3,7 @@
 ## Status
 
 - **State:** Draft — one-line reproduction.
+- **Origin:** self-found · same measurement
 - **Severity:** Medium. Filed Low, raised on review: this record argues the
   impossible ratio is _worse_ than printing no denominator, ties it to CLAUDE.md's
   instruction that agents read these lines as evidence and to [bug 0174](./0174-eess-ts-reports-a-clean-gate-with-no-denominator.md) — and then

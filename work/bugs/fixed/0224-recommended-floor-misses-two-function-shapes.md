@@ -4,6 +4,7 @@
 
 - **State:** Fixed — red test first, both causes fixed, all five shapes verified through the
   real gate. `Deferred: none`.
+- **Severity:** High — as the board's row carried it, where it was judged.
 - **Priority:** High — `recommended` is the preset every adopter installs, described in
   `scripts/check-baseline.mjs` as "the universal safety floor every consumer gets, applied to
   us". Two ordinary TypeScript shapes pass straight through it, and this repo's own

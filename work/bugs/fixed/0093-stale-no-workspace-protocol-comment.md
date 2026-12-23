@@ -5,6 +5,8 @@
 - **State:** Fixed — 2026-12-09. Already fixed before 8595143: the comment at
   scripts/check-workspace-integrity.mjs lines 24-25 now names the `workspace:*` protocol npm 11.x
   supports instead of saying npm has none.
+- **Severity:** Low — as the board's row carried it, where it was judged.
+- **Origin:** self-found · [plan 0091](../../plans/completed/0091-cross-dialect-examples-checked.md) review
 - **Reported:** 2026-08-12 — self-found during the [plan 0091](../../plans/completed/0091-cross-dialect-examples-checked.md)
   review, when the comment's claim was used to justify a bare version pin.
 

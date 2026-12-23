@@ -4,6 +4,8 @@
 
 - **State:** Draft — root cause located and read directly from the source; no
   red test written yet.
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · architect review of [proposal 001](../proposals/001-md-corpus-rule-coverage.md)
 - **Reported:** 2026-08-08 — self-found during the architect review of
   [proposal 001](../proposals/001-md-corpus-rule-coverage.md), which proposes
   `correspondence().agree()` as a sibling of `preserveRelations` and would have

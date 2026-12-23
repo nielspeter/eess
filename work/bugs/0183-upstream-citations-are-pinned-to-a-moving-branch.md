@@ -3,6 +3,8 @@
 ## Status
 
 - **State:** Draft — the rot channel is open; nothing is broken yet.
+- **Severity:** Low — as the board's row carried it, where it was judged.
+- **Origin:** self-found · architect + devops review of the [bug 0179](./fixed/0179-adopted-doc-tests-resolve-the-repo-root-one-level-short.md) fix
 - **Found:** 2026-08-20, architect and devops review of the [bug 0179](./fixed/0179-adopted-doc-tests-resolve-the-repo-root-one-level-short.md) fix.
 
 ## Symptom

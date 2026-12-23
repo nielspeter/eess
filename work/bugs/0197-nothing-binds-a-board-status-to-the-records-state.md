@@ -3,6 +3,8 @@
 ## Status
 
 - **State:** Draft — one live instance; the gap is the finding, not the count.
+- **Severity:** Low — as the board's row carried it, where it was judged.
+- **Origin:** self-found · testing review of PR #73
 - **Deferred:** none
 - **Found:** 2026-08-21, testing review of PR #73 (noticed on [bug 0186](./fixed/0186-two-security-rules-cannot-fail.md)'s row,
   which this PR fixed by hand).

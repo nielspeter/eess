@@ -4,6 +4,8 @@
 
 - **State:** Draft — the rule already went wrong once at one of the four sites, and
   that instance shipped as a fake green before review caught it.
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · architecture review of PR #75
 - **Deferred:** none
 - **Found:** 2026-08-21, architecture review of PR #75.
 

@@ -51,7 +51,8 @@
     "check:release": "node scripts/check-release.mjs && node --test scripts/lib/peer-floors.test.mjs scripts/lib/readme-status.test.mjs scripts/lib/python-versions.test.mjs",
     "postinstall": "patch-package",
     "check:numbers": "node kit/scripts/next-number.mjs --check",
-    "next-number": "node kit/scripts/next-number.mjs"
+    "next-number": "node kit/scripts/next-number.mjs",
+    "bugs": "node scripts/bugs-board.mjs"
   },
   "author": "Niels Peter",
   "license": "MIT",

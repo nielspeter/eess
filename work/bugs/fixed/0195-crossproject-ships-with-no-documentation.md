@@ -6,6 +6,8 @@
   compiled examples and a migration table; `crossLayer` carries an `@deprecated` tag
   naming the successor; and finding 3's open design question is settled by
   measurement.
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · adopter-persona review of PR #73
 - **Priority:** High. Raised from Medium on review of PR #74: this **blocks**
   [bug 0198](./0198-no-migration-path-from-ts-archunit.md), the release blocker
   for retiring `@nielspeter/ts-archunit`. The rename is the one API change a

@@ -8,6 +8,8 @@
   behavior-preserving patch to `jsonschema` (via `patch-package`) makes Node 26 build
   again — no Node pin needed. Full `build` + `validate` green on Node 26.5.0 (146 test
   files, 1934 tests). **Deferred: none.**
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · the build, on Node 26
 - **Found:** 2026-07-24, in passing, while running `npm run validate` for
   [plan 0082](../../plans/completed/0082-doc-code-fence-typecheck.md) — the build step
   failed before any gate ran. Local machine had moved to Node 26.

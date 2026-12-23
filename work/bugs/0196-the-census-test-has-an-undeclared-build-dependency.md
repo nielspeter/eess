@@ -4,6 +4,8 @@
 
 - **State:** Draft — reproduced on demand; the mechanism is now measured rather
   than inferred.
+- **Severity:** Medium — as the board's row carried it, where it was judged.
+- **Origin:** self-found · enforcement + testing review of PR #73, hit independently from two worktrees
 - **Deferred:** none
 - **Found:** 2026-08-21, enforcement + testing review of PR #73. Both reviewers
   hit it independently, from separate worktrees, while measuring margin.

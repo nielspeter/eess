@@ -4,6 +4,8 @@
 
 - **State:** Fixed — 2026-10-14. Front matter parses to a `yaml` node, through one parser that
   `corpus()` and the prose readers share.
+- **Severity:** Medium — as the board's row carried it, where it was judged.
+- **Origin:** self-found · checking [proposal 001](../../proposals/001-md-corpus-rule-coverage.md)'s frontmatter support
 - **Reported:** 2026-08-09 — self-found while checking whether
   [proposal 001](../../proposals/001-md-corpus-rule-coverage.md) could support
   frontmatter cheaply. It can; the parser is the problem, not the extractor.

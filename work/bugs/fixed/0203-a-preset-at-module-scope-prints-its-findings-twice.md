@@ -6,6 +6,8 @@
   so the double print is gone and the CLI reports each finding once. **Rewritten
   once** before that: the first version framed this as a kernel-only filtering
   concern and got both halves wrong; see "What this record used to say".
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · split from 0201, re-scoped by the architecture + product reviews of PR #74
 - **Deferred:** none
 - **Found:** 2026-08-21, split from
   [bug 0201](./0201-executecheck-prints-before-the-caller-can-filter.md) once

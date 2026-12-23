@@ -39,7 +39,9 @@ template.**
 3. **Write it in the house shape** at `work/bugs/NNN-slug.md` — symptom, repro,
    root cause, fix, plus a **verification** ledger. Header:
    `**State:** Draft — <free prose>`. Cite code as `path:line` (the corpus pointer
-   gate grounds it). Put it on `BUGS.md`.
+   gate grounds it). Give it the `Severity` and `Origin` lines of the template: where the
+   board is written from the records (in eess: `npm run bugs`, and no row is written by
+   hand), they are its row. Where the board is kept by hand, put it on `BUGS.md`.
 
 4. **Reproduce with a RED test first.** Write a failing test that captures the
    defect _before_ touching the fix. This is the one discipline models skip — a fix

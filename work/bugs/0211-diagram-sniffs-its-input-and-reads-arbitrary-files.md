@@ -3,6 +3,8 @@
 ## Status
 
 - **State:** Draft — reproduced against the shipped build; not yet fixed.
+- **Severity:** High — as the board's row carried it, where it was judged.
+- **Origin:** self-found · architect review of [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md)
 - **Deferred:** none
 - **Found:** 2026-08-22, architect review of
   [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md).
