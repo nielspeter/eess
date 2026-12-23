@@ -30,6 +30,11 @@ export const PYTHON_MANIFESTS = [
     on: { 'eess-binding': '@nielspeter/eess-binding' },
   },
   {
+    file: 'packages/md/python/pyproject.toml',
+    version: '@nielspeter/eess-md',
+    on: { eess: '@nielspeter/eess' },
+  },
+  {
     file: 'packages/py/pyproject.toml',
     version: 'eess-py',
     on: { eess: '@nielspeter/eess' },
