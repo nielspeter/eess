@@ -41,6 +41,14 @@ impl Asked {
         })
     }
 
+    /// Whether what is said to be `answer` is one of these: `No` is not known once there was too much to look for.
+    pub(crate) fn unless_it_ran_out(&self, answer: Names) -> Names {
+        match answer {
+            Names::No => self.ran_out().map_or(Names::No, Names::Open),
+            known => known,
+        }
+    }
+
     /// `missing`: the names that the rule declares missing.
     pub(crate) fn of<'m>(
         names: &[String],

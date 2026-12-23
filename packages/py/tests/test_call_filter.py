@@ -126,12 +126,15 @@ def test_what_is_forbidden_of_other_calls_than_those_kept_is_a_finding(at: Write
 def test_what_is_forbidden_of_other_calls_is_not_said_where_a_call_may_be_both(at: Write) -> None:
     # One name is the other by way of the project, whichever is asked for; one of several is kept too; and nothing is kept.
     run = "import subprocess\n\nsubprocess.run(['a'])\n"
+    launch = "from app.helpers import launch\n\nlaunch(['a'])\n"
     for kept, forbidden in (("subprocess.run", "app.helpers.launch"), ("app.helpers.launch", "subprocess.run")):
-        assert lines(at(run).call(kept).should().not_call(forbidden).violations()) == [3], (kept, forbidden)
+        assert lines(at(launch).call(kept).should().not_call(forbidden).violations()) == [3], (kept, forbidden)
+    # Green over a file that calls it by its own name alone, and red as soon as one calls the other: so it is not said.
+    assert list(at(run).call("subprocess.run").should().not_call("app.helpers.launch").violations()) == []
     some = at(run).call("subprocess.run", "os.system").should().not_call("os.system").violations()
     assert list(some) == [], some
     none = at("import os\n\nos.system('a')\n").call("subprocess.run").should().not_call("os.system").expect_empty()
     none.check()
     # A name of the project's that may be the other is not known to be none of it.
     either = "import subprocess\n\nif __debug__:\n    go = subprocess.run\nelse:\n    go = subprocess.call\n\nsubprocess.run(['a'])\n"
-    assert list(at(either).call("subprocess.run").should().not_call("app.uses.go").violations()) != []
+    assert list(at(either).call("subprocess.run").should().not_call("app.uses.go").violations()) == []

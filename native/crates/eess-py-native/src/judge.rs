@@ -223,11 +223,8 @@ impl ByName<'_, '_> {
         let Some(callee) = NameRead::of_call(call) else {
             return Names::No;
         };
-        match named_among(callee, file, &self.asked, self.modules) {
-            // Not asked all of what is asked for, it is not known here either.
-            Names::No => self.asked.ran_out().map_or(Names::No, Names::Open),
-            known => known,
-        }
+        let answer = named_among(callee, file, &self.asked, self.modules);
+        self.asked.unless_it_ran_out(answer)
     }
 }
 
@@ -932,7 +929,7 @@ impl PyRule {
             let mut each = names
                 .iter()
                 .map(|name| Meant::of_a_name(name, modules).is_one_of(of));
-            each.all(|answer| matches!(answer, Names::No)) && of.ran_out().is_none()
+            each.all(|answer| matches!(of.unless_it_ran_out(answer), Names::No))
         };
         let apart = |names: &Vec<String>| {
             // Whichever of the two leads to the other.
@@ -2675,6 +2672,19 @@ mod tests {
         assert_eq!(
             ask(json!(["os.putenv", "os.getenv"]), json!(["os.putenv"]), &[]),
             none
+        );
+        // What the rule found is said, and not that beside it.
+        let found = ask(
+            json!(["os.getenv"]),
+            json!(["os.putenv"]),
+            &[
+                step("andShould", json!([])),
+                step("notCall", json!(["os.getenv"])),
+            ],
+        );
+        assert_eq!(
+            found,
+            ["`os.getenv()` calls `os.getenv`, which the rule forbids"]
         );
         // Nothing is kept, which is the kernel's to say.
         assert_eq!(
