@@ -215,7 +215,7 @@ pub(crate) enum Settled {
 }
 
 /// What to do about a name that nothing holds, where something of the project's bears it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum WhereBorne {
     /// What the reason says to do, and nothing else.
     AsSaid,
@@ -1759,6 +1759,38 @@ impl<'p> Modules<'p> {
         bearer.map(|path| Borne {
             path: path.clone(),
             folder: self.root_for(path, &first, name),
+        })
+    }
+
+    /// Whether a package of the project's would hold `module`, which nothing does: the project has the first part of its name, in
+    /// more than folders with no Python in them (`docs/yaml/`), which say nothing of whose a name is. What a module there imports by
+    /// that name it only hands on: whose that is, the import says.
+    pub(crate) fn is_in_a_package_of_its_own(&self, module: &str) -> bool {
+        if self.is_imported_there(module) {
+            return false;
+        }
+        let first = first_name(module);
+        let found = self.resolver.found_in_any(&first);
+        let mut held = found.iter().filter(|found| !self.is_empty(found));
+        held.any(|found| {
+            let places = self.module(&first, found).places;
+            places
+                .iter()
+                .any(|place| place.owner == Some(ModuleOrigin::Project))
+        })
+    }
+
+    /// Whether the module that has `full` for a name of its own, its last part, takes it by an import.
+    fn is_imported_there(&self, full: &str) -> bool {
+        let Some((module, name)) = full.rsplit_once('.') else {
+            return false;
+        };
+        self.resolver.found_in_any(module).iter().any(|found| {
+            let Found::File { path, .. } = found else {
+                return false;
+            };
+            let facts = self.facts_at(path);
+            facts.is_some_and(|facts| facts.imported.iter().any(|given| given.name == name))
         })
     }
 

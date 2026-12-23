@@ -21,7 +21,8 @@ Thing = collections.namedtuple("Thing", "names module doubted counts by")
 Way = collections.namedtuple("Way", "to doubted counts why")
 # A module nobody knows that a name is taken from: whether its name may settle what it is not, why, the parts taken of it, the
 # last of them, and whether that is a module that is found, whose package may bind it to another.
-Gap = collections.namedtuple("Gap", "module missing why parts last of_a_module")
+# `lacked`: where nothing holds the module, what a rule of imports says of it, and what to do where the project bears its name.
+Gap = collections.namedtuple("Gap", "module missing why parts last of_a_module lacked", defaults=[None])
 # What a binding says: its ways, the gaps, whether it may be what none of them says, why it is not known which of several it
 # is, whether it may be a value, and whether a class or a function is defined by the name.
 Ways = collections.namedtuple("Ways", "ways gaps rest parted value defined")
@@ -211,7 +212,7 @@ class Meaning:
             if gives:
                 names.add(f"{absolute}.{first}")
             elif gives is None:
-                unread.append(f"{absolute}.{first}")
+                unread.append((f"{absolute}.{first}", answer["found"] == "file"))
         ways = [Way(("dotted", name), False, True, None) for name in sorted(names)]
         for alias in facts["aliases"]:
             if alias["name"] == first:
@@ -231,10 +232,13 @@ class Meaning:
         elif not ways:
             rest, why = True, project.not_said(over, first, self.reading)
             gaps += [Gap(f"{module}.{first}", False, why, frozenset([first]), first, False)] if why else []
+            # What a `*` import of a module that nothing holds gives it, which may be all of it.
+            stars = (project.asked_of(row, over, self.reading) for row in facts["imports"] if row["name"] == "*")
+            gaps += [gap for row in stars for gap in self.gaps(row, first, path) if gap.lacked]
         defined = any(each["qualname"] == first for each in facts["defs"])
-        if ways or defined or first in facts["values"]:
-            # What a `*` import that is not read may give, where the module binds the name otherwise too.
-            ways += [Way(("dotted", name), True, False, may_be_starred(first)) for name in unread]
+        # What a `*` import that is not read may give: where nothing else gives the name, what nothing holds is a gap already.
+        otherwise = bool(ways or defined or first in facts["values"])
+        ways += [Way(("dotted", name), True, False, may_be_starred(first)) for name, followed in unread if otherwise or followed]
         return Ways(ways, gaps, rest, parted, first in facts["values"], (project.source_path(over), first) if defined else None)
 
     def own_module(self, path: str, first: str, bound):
@@ -250,8 +254,8 @@ class Meaning:
         return Gap("", False, why, frozenset([name] if name else []), name, False)
 
     def gaps(self, row: dict, part, path: str) -> list:
-        return [Gap(module, missing, why, frozenset([part] if part else []), part, False)
-                for module, missing, why in self.project.not_known(row, self.reading, path)]
+        return [Gap(module, missing, why, frozenset([part] if part else []), part, False, lacked)
+                for module, missing, why, lacked in self.project.not_known(row, self.reading, path)]
 
     def stars(self, path: str, facts: dict, own, first: str) -> dict:
         """What the `*` imports of a file may give a name: for certain, or where one is not read."""

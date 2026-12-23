@@ -18143,6 +18143,1242 @@
      "site"
     ]
    }
+  },
+  {
+   "name": "of a module of the project's in a folder that is no root",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_root.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`tools/marks.py` gives `os.getenv` by that name, once `tools` is a root",
+    "because": [
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module of the project's in a folder that is given",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_root.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked",
+    "lacked/tools"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`mark` is `os.getenv`",
+    "because": [
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 3,
+      "says": [
+       "`mark()` calls `os.getenv`",
+       "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module of the project's in a folder that is no root: kept, and none expected",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_root.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "os.getenv"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the filter cannot say that none is `os.getenv`",
+    "because": [
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 3,
+      "says": [
+       "whether `mark()` calls `os.getenv` is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read of a module of the project's in a folder that is no root",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_root.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a read is not known as a call is not",
+    "because": [
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 3,
+      "says": [
+       "what `mark` uses is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     },
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 4,
+      "says": [
+       "what `mark` uses is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "decorated by a module of the project's in a folder that is no root: none expected",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/decorated.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "os.getenv"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the filter cannot say that none is so decorated",
+    "because": [
+     {
+      "file": "lacked/app/decorated.py",
+      "line": 4,
+      "says": [
+       "whether a decorator of `kept` is `os.getenv` is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken of a module of the project's in a folder that is no root",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_its_module.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whatever is taken of it",
+    "because": [
+     {
+      "file": "lacked/app/by_its_module.py",
+      "line": 3,
+      "says": [
+       "what `marks.mark()` calls is not known",
+       "it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add",
+       "tools"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module of the project's in a folder that is no root, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_root.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "meta_path_finders": [
+     "EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the finder may serve it, and so may the folder",
+    "because": [
+     {
+      "file": "lacked/app/by_root.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "though the project's `lacked/tools/marks.py` bears the name",
+       "if the program runs with `tools` on its path, add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_name.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it is the project's to have",
+    "because": [
+     {
+      "file": "lacked/app/by_name.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module that the project's package lacks, by a relative import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/by_dot.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a relative import is of the project's own package",
+    "because": [
+     {
+      "file": "lacked/app/by_dot.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a module of the project's lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/no_such_name.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing says what gives it the name",
+    "because": [
+     {
+      "file": "lacked/app/no_such_name.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app.util.mark`",
+       "which binds no `mark` that can be read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a star import of a module that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may bind each name that the module does not",
+    "because": [
+     {
+      "file": "lacked/app/starred.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it may come from `app.gone`"
+      ]
+     },
+     {
+      "file": "lacked/app/starred.py",
+      "line": 3,
+      "says": [
+       "what `len()` calls is not known",
+       "it may come from `app.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "handed on by a module of the project's, of one that its package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/handed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "through whichever module",
+    "because": [
+     {
+      "file": "lacked/app/handed.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of a module that the project's package lacks, where the import may fail",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/either.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "where it is built, it is that module's",
+    "because": [
+     {
+      "file": "lacked/app/either.py",
+      "line": 6,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app._speed`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "of another's module that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/anothers.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what another's hands on is a limit, installed or not; that `deep/acme/plotly.py` and the folder `yaml/` have a name of theirs makes them none of the project's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "handed on by a module of the project's, of another's module that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/of_compat.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`app/compat.py` hands on what is another's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "handed on by a `*` import of a module that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/of_all.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`app/all_of_it.py` takes all of `app.gone`",
+    "because": [
+     {
+      "file": "lacked/app/of_all.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "`app.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "handed on by two `*` imports, of a module that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/of_second.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "through each of them",
+    "because": [
+     {
+      "file": "lacked/app/of_second.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "`app.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a star import of a module whose own is of one that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/star_of_all.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "through each of them",
+    "because": [
+     {
+      "file": "lacked/app/star_of_all.py",
+      "line": 3,
+      "says": [
+       "what `mark()` calls is not known",
+       "`app.gone`"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {

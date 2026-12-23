@@ -21,7 +21,7 @@ use crate::names::{self, Meant, Names};
 use crate::project;
 use crate::resolve::{Found, ModuleOrigin, first_name, is_dotted};
 use crate::targets::Target;
-use crate::words::{on_its_path, on_one_line, or_its_folder, parted, scripts_in};
+use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scripts_in};
 
 /// What a condition says of one import, or of one call that imports.
 #[derive(Debug, PartialEq, Eq)]
@@ -826,22 +826,61 @@ pub(crate) fn cause(
                 ..
             },
             Some(bearer),
-        ) => {
-            let (why, as_said) = parted(why);
-            let advice = match where_borne {
-                WhereBorne::AsSaid => as_said.unwrap_or_default().to_owned(),
-                WhereBorne::OrItsFolder(actions) => {
-                    or_its_folder(*actions, bearer.folder.as_deref(), modules.words)
-                }
-            };
-            format!("{why}, {}; {advice}", bearer.said(modules))
-        }
+        ) => why_borne(modules, why, *where_borne, bearer),
         (Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. }, _) => {
             why.clone()
         }
         (Thing::Module(module), _) => why_open(modules, module),
     };
     format!("what `{written}` imports is not known: {why}")
+}
+
+/// `why` nothing holds a name, with what of the project's bears it, and what to do.
+fn why_borne(modules: &Modules<'_>, why: &str, where_borne: WhereBorne, bearer: &Borne) -> String {
+    let (why, as_said) = parted(why);
+    let advice = match where_borne {
+        WhereBorne::AsSaid => as_said.unwrap_or_default().to_owned(),
+        WhereBorne::OrItsFolder(actions) => {
+            or_its_folder(actions, bearer.folder.as_deref(), modules.words)
+        }
+    };
+    format!("{why}, {}; {advice}", bearer.said(modules))
+}
+
+/// What a rule of imports says of a module that nothing holds, to a rule of what is taken of it.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Lacked {
+    /// Why it is not known, and what to do.
+    pub why: Arc<str>,
+    pub where_borne: Option<WhereBorne>,
+}
+
+/// Why nobody says what `module` gives by any name, where it is the project's own and nothing here holds it: another run of pytest
+/// finds it, a file of the project is it once its folder is given as one modules are imported from, or a package of the project's
+/// would hold it. `None` for another's: what that hands on is followed nowhere, installed or not (a limit the plan states).
+pub(crate) fn why_its_own_is_lacked(
+    modules: &Modules<'_>,
+    module: &str,
+    lacked: &Lacked,
+) -> Option<String> {
+    let bearer = modules.bears(module);
+    let given = bearer.as_ref().and_then(|bearer| bearer.folder.as_deref());
+    match (lacked.where_borne, &bearer, given) {
+        (Some(where_borne), Some(bearer), Some(_)) => {
+            Some(why_borne(modules, &lacked.why, where_borne, bearer))
+        }
+        // What a finder or a `.pth` line may serve is the project's too where a folder of it, given, holds it.
+        (None, Some(bearer), Some(folder)) => {
+            let (why, to_do) = parted(&lacked.why);
+            let why = format!("{why}, {}", bearer.said(modules));
+            let why = to_do.map_or(why.clone(), |to_do| format!("{why}; {to_do}"));
+            Some(or_else(&why, &on_its_path(folder, modules.words)))
+        }
+        (Some(WhereBorne::AsSaid), ..) => Some(lacked.why.to_string()),
+        _ => modules
+            .is_in_a_package_of_its_own(module)
+            .then(|| lacked.why.to_string()),
+    }
 }
 
 /// Why a module that is found is not known to be what a target names.

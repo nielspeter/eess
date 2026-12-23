@@ -8,7 +8,7 @@ use std::sync::Arc;
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
 use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
-use crate::imports::import_of;
+use crate::imports::{Lacked, import_of};
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 
@@ -116,6 +116,8 @@ pub(super) struct Gap {
     pub last: bool,
     /// Whether the part is a module that is found, which its package may bind to another: what is taken of it is the module's.
     pub of_a_module: bool,
+    /// Where nothing holds the module.
+    pub lacked: Option<Lacked>,
 }
 
 /// What gives one name what it is.
@@ -148,6 +150,7 @@ impl Ways {
             part: part.map(Into::into),
             last: true,
             of_a_module: false,
+            lacked: None,
         }));
         (self.rest, self.parted) = (true, Some(why));
     }
@@ -551,7 +554,7 @@ impl Reading<'_, '_, '_> {
                 None => past.push(import.name.as_deref()),
             }
         }
-        // What a `*` import that is not read may give, where the module binds the name otherwise too.
+        // What a `*` import that is not read may give.
         let mut unread = Vec::new();
         for star in stars_of(self.facts) {
             let resolution = self.modules.resolve_in_it(module, star, self.order);
@@ -573,7 +576,10 @@ impl Reading<'_, '_, '_> {
             };
             match binds {
                 Binds::Yes => drop(names.insert(format!("{from}.{first}"))),
-                Binds::Unknown => unread.push(format!("{from}.{first}")),
+                Binds::Unknown => {
+                    let followed = matches!(resolution.found, Found::File { .. });
+                    unread.push((format!("{from}.{first}"), followed));
+                }
                 Binds::No | Binds::Itself | Binds::Served { .. } => {}
             }
         }
@@ -604,10 +610,17 @@ impl Reading<'_, '_, '_> {
         } else if ways.ways.is_empty() {
             ways.rest = true;
             ways.gaps.extend(self.not_said(module.0, first));
+            for star in stars_of(self.facts) {
+                let located = self.modules.located(self.file, star);
+                let gaps = self.gaps_of(&located, Some(first)).into_iter();
+                ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));
+            }
         }
-        if !ways.ways.is_empty() || ways.defined || ways.value {
-            let why: Word = may_be_starred(first).into();
-            for name in unread {
+        // Where nothing else gives the name, what nothing holds is a gap already.
+        let otherwise = !ways.ways.is_empty() || ways.defined || ways.value;
+        let why: Word = may_be_starred(first).into();
+        for (name, followed) in unread {
+            if otherwise || followed {
                 ways.add(To::Dotted(name), Stand::ASIDE, Some(&why));
             }
         }
@@ -635,6 +648,7 @@ impl Reading<'_, '_, '_> {
             part: Some(first.into()),
             last: true,
             of_a_module: false,
+            lacked: None,
         })
     }
 
@@ -654,12 +668,29 @@ impl Reading<'_, '_, '_> {
             part: part.map(Into::into),
             last: true,
             of_a_module: false,
+            lacked: None,
+        };
+        let comes = match import.name.as_deref() {
+            Some("*") => "may come",
+            _ => "comes",
         };
         let gaps = named.things().filter_map(|thing| match thing {
-            Thing::Unplaced { names, missing, .. } => {
+            Thing::Unplaced {
+                names,
+                missing,
+                why: as_an_import,
+                where_borne,
+            } => {
                 let module = names.first()?;
                 let why = format!("`{module}`, which it comes from, is no module eess-py finds");
-                Some(gap(module, *missing, why))
+                let lacked = Lacked {
+                    why: format!("it {comes} from `{module}`, and {as_an_import}").into(),
+                    where_borne: *where_borne,
+                };
+                Some(Gap {
+                    lacked: Some(lacked),
+                    ..gap(module, *missing, why)
+                })
             }
             Thing::Module(module) if !module.is_the_one() => {
                 let module = &module.name;

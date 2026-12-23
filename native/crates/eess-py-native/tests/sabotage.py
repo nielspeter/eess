@@ -379,7 +379,7 @@ ROWS = [
     ("call: two filters taken", PLAN, "    if calls.len() < 2 {", "    if calls.len() < 3 {"),
     ("call: a name written with its () told as any other text", PLAN, "match called.filter(|name| is_dotted(name)) {", "match called.filter(|_| false) {"),
     ("call: a module may be asked for", JUDGE, 'called: step.name != "notRead",', 'called: !matches!(step.name, "notRead" | "call"),'),
-    ("call: not told what the rule declares missing", JUDGE, "                    asked: Asked::of(names, self.missing(), Asks::It, modules),\n                    modules,\n                }),\n                (name, _)", "                    asked: Asked::of(names, std::iter::empty(), Asks::It, modules),\n                    modules,\n                }),\n                (name, _)"),
+    ("call: not told what the rule declares missing", JUDGE, "                    asked: Asked::of(names, self.missing(), Asks::It, modules).of_the_lacked_too(),", "                    asked: Asked::of(names, std::iter::empty(), Asks::It, modules).of_the_lacked_too(),"),
     # What is forbidden of other calls than those kept.
     ("forbids nothing: never said", JUDGE, "            violations.extend(self.asks_of_none_kept(runs));", "            let _ = self.asks_of_none_kept(runs);"),
     ("forbids nothing: said where nothing is kept", JUDGE, "        if examined > 0 && violations.is_empty()", "        if violations.is_empty()"),
@@ -893,8 +893,8 @@ ROWS = [
     ('aliases: an annotated assignment gives nothing', SCOPES, '                if assign.value.is_some() {\n', '                if false {\n'),
     ('aliases: a bare annotation gives what no name says', SCOPES, '                if assign.value.is_some() {\n', '                if true {\n'),
     ("aliases: what functions give the module's name not read by it", NAMES, 'let by_functions = (index == 0)', 'let by_functions = (index == usize::MAX)'),
-    ('calls: what is in a name is called by it', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::It, modules))', '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))'),
-    ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
+    ('calls: what is in a name is called by it', JUDGE, '("notCall", PyArgs::Names(names)) => Some((names, Asks::It)),', '("notCall", PyArgs::Names(names)) => Some((names, Asks::WhatItHolds)),'),
+    ('reads: only the whole name is read', JUDGE, '("notRead", PyArgs::Names(names)) => Some((names, Asks::WhatItHolds)),', '("notRead", PyArgs::Names(names)) => Some((names, Asks::It)),'),
     ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
     ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
     ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if false {"),
@@ -1186,6 +1186,21 @@ ROWS = [
     ("review: running out of the enumerations is no cause", JUDGE, "        let hinted = hinted.iter().flat_map(Hinted::ran_out);", "        let hinted = hinted.iter().flat_map(Hinted::ran_out).filter(|_| false);"),
     ("review: a decorator asked of after running out is passed", JUDGE, "        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)", "        open.map_or(Names::No, Names::Open)"),
     ("review: an __init__'s own module beside a `*` import not read", WAYS, "!matches!(told.binding, Binding::Unbound | Binding::Star)", "!matches!(told.binding, Binding::Unbound)"),
+    # Bug 0969: what is taken of a module of the project's own that is not found, by whatever name.
+    ("lacked: no filter asks", JUDGE, "Asks::It, modules).of_the_lacked_too(),", "Asks::It, modules),"),
+    ("lacked: no condition asks", JUDGE, "            Asked::of(names, self.missing(), asks, modules).of_the_lacked_too()", "            Asked::of(names, self.missing(), asks, modules)"),
+    ("lacked: what another run finds passes", IMPORTS, "        (Some(WhereBorne::AsSaid), ..) => Some(lacked.why.to_string()),\n", ""),
+    ("lacked: what a folder of the project would give passes", IMPORTS, "        (Some(where_borne), Some(bearer), Some(_)) => {", "        (Some(where_borne), Some(bearer), Some(_)) if false => {"),
+    ("lacked: a name borne where no folder gives it is the project's", IMPORTS, "        (Some(where_borne), Some(bearer), Some(_)) => {", "        (Some(where_borne), Some(bearer), _) => {"),
+    ("lacked: beside a finder the folder is not said", IMPORTS, "        (None, Some(bearer), Some(folder)) => {", "        (None, Some(bearer), Some(folder)) if false => {"),
+    ("lacked: what the project's package lacks passes", IMPORTS, "            .is_in_a_package_of_its_own(module)\n            .then(|| lacked.why.to_string()),", "            .is_in_a_package_of_its_own(module)\n            .then(|| lacked.why.to_string())\n            .filter(|_| false),"),
+    ("lacked: a folder with no Python is a package of the project's", MODULES, "        let mut held = found.iter().filter(|found| !self.is_empty(found));\n        held.any(|found| {\n            let places = self.module(&first, found).places;", "        let mut held = found.iter();\n        held.any(|found| {\n            let places = self.module(&first, found).places;"),
+    ("lacked: a library's package is the project's", MODULES, "                .any(|place| place.owner == Some(ModuleOrigin::Project))\n        })\n    }\n\n    /// Whether the module that has `full`", "                .any(|_| true)\n        })\n    }\n\n    /// Whether the module that has `full`"),
+    ("lacked: what a module of the project's imports is the project's", MODULES, "        if self.is_imported_there(module) {", "        if false {"),
+    ("lacked: what a `*` import may give is said to come of it", WAYS, "            Some(\"*\") => \"may come\",", "            Some(\"*\") => \"comes\","),
+    ("lacked: what a module's own `*` import would give it passes", WAYS, "                ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));", "                drop(gaps);"),
+    ("lacked: a module's `*` import of one with such a `*` is not followed", WAYS, "            if otherwise || followed {", "            if otherwise {"),
+    ("lacked: the last of two reasons is said", MEANT, "        whys.min()\n    }\n\n    /// Why one of `asked` may be what it takes", "        whys.max()\n    }\n\n    /// Why one of `asked` may be what it takes"),
     # Task 41: which variables are asked for a hint, and which comments for a reason.
     ("variables: `_` asked", VARIABLES, "name == \"_\" || ", ""),
     ("variables: a dunder asked", VARIABLES, "(name.len() > 4 && name.starts_with(\"__\") && name.ends_with(\"__\"))", "false"),
@@ -1342,7 +1357,7 @@ ROWS = [
     ('folder: `__init__` is a part of the name', MODULES, '    parts.pop_if(|last| stem(last) == "__init__");\n', '    parts.pop_if(|last| stem(last) == "__init__" && false);\n'),
     ("folder: another file than the module's gives its folder", MODULES, '    names.then(|| {\n        if over.is_empty() {', '    (names || true).then(|| {\n        if over.is_empty() {'),
     ("folder: the project's own has no name", MODULES, '            ".".to_owned()\n        } else {\n            over.join("/")', '            String::new()\n        } else {\n            over.join("/")'),
-    ('folder: not offered where what bears the name is why', IMPORTS, 'or_its_folder(*actions, bearer.folder.as_deref(), modules.words)', 'or_its_folder(*actions, bearer.folder.as_deref().filter(|_| false), modules.words)'),
+    ('folder: not offered where what bears the name is why', IMPORTS, 'or_its_folder(actions, bearer.folder.as_deref(), modules.words)', 'or_its_folder(actions, bearer.folder.as_deref().filter(|_| false), modules.words)'),
     ('folder: not offered for a file of a name that is installed', IMPORTS, "        let folder = modules.root_for(rival, name, name);", "        let folder = modules.root_for(rival, name, name).filter(|_| false);"),
     # A folder is offered where Python, asked with it given, finds the name there (random rules, seed 243515407).
     ("folder: offered without asking what Python finds with it given", MODULES, "is_there.then_some(folder)", "(is_there || true).then_some(folder)"),
@@ -1856,7 +1871,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1568
+FLOOR = 1582
 
 
 def self_check() -> list[str]:
