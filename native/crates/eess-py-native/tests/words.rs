@@ -114,7 +114,7 @@ fn a_cause_shows_its_line_and_says_first_what_to_do_in_the_hosts_words() {
     assert!(
         fix.starts_with(
             "Install the package that provides it in this environment, correct the name, or, if the program runs with `.gen` on its path, add project(script_dirs=[\".gen\"])."
-        ) && fix.contains(" This finding cannot be suppressed: not by .warn(), .excluding(), or a `# eess-exclude` comment."),
+        ) && fix.ends_with(" No waiver applies to this."),
         "{fix}"
     );
     assert!(
@@ -171,7 +171,7 @@ fn a_comments_waiver_is_counted_as_its_language_writes_one() {
     let said = terminal_answer(
         &rule,
         collected,
-        ("violations", &project),
+        ("violations", &project, &[]),
         OutputFormat::Terminal,
         &cwd,
     );

@@ -1114,6 +1114,7 @@ fn evidenced(
         not_run: false,
         dead_glob: collected.dead_glob.clone(),
         undecided: collected.undecided,
+        why_nothing: None,
     };
     let made = if examined == 0 {
         if collected.source_empty {
@@ -1143,7 +1144,7 @@ fn evidenced(
         let (described, id) = rule.described(asker)?;
         let facts = rule.facts(&described, id.as_deref());
         found.push(Found::Made(match made {
-            Vacuity::ZeroLoaded => zero_loaded_source_violation(&facts),
+            Vacuity::ZeroLoaded => zero_loaded_source_violation(&facts, None),
             Vacuity::Fault(fault) => {
                 let part = |k: &str| fault.get(k).and_then(Value::as_str).unwrap_or("");
                 cardinality_selector_fault_violation(

@@ -133,14 +133,14 @@ impl Lift {
         Some(match self {
             Lift::Plain(_) => return None,
             Lift::Documents(p) => Scope {
-                label: format!("inDocuments({})", p.description()),
+                description: p.description(),
                 sections: false,
                 reads_sections: p
                     .leaf()
                     .is_some_and(|l| Leaf::<usize>::sections(l).is_some()),
             },
             Lift::Sections(p) => Scope {
-                label: format!("inSections({})", p.description()),
+                description: p.description(),
                 sections: true,
                 reads_sections: false,
             },

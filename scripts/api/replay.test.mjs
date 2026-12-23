@@ -27,6 +27,8 @@ const RECORDED = new Map([
       },
     },
   ],
+  ['eess-gherkin', { plans: 14, corpora: 0, refused: 0, left: {} }],
+  ['eess-mermaid', { plans: 30, corpora: 0, refused: 0, left: {} }],
   [
     'eess-ts',
     {

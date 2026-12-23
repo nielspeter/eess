@@ -15,6 +15,10 @@
   [0242](./fixed/0242-a-waiver-on-a-non-anchor-file-silently-does-not-apply.md),
   when its own board row still read `🔴 Draft` after the record read `Fixed`.
 - **Reported:** 2026-09-04
+- **2026-12-23, the bug board:** the cell this record is about is gone from `work/bugs/BUGS.md`. The bug
+  board is written from the records (`npm run bugs`), so its State is each record's own and cannot
+  differ from it; two rows that said Draft over a closed or parked record went with the table (0692,
+  0694). What this record still holds open is a board kept by hand: `work/plans/ROADMAP.md`.
 
 ## Symptom
 

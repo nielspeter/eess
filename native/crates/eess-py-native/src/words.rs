@@ -66,6 +66,15 @@ pub(crate) fn listed(names: &[&str]) -> String {
     }
 }
 
+/// Names of which one is meant, as a sentence lists them, each between backticks: `` `a`, `b` or `c` ``.
+pub(crate) fn or_listed(names: &[&str]) -> String {
+    let each: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
+    match each.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),
+        _ => each.concat(),
+    }
+}
+
 /// What is read or called, as a finding writes it: as `written`, but a dotted name (`parts`) written over several lines on
 /// one, for a report names an element beside its place.
 pub(crate) fn on_one_line(written: &str, parts: &[String]) -> String {
@@ -95,7 +104,8 @@ pub(crate) fn cause((file, line): (String, u32), element: String, said: &str) ->
 /// `{"fault": {"subject", "message"}}`, the engine faulted on one rule, which is eess's to fix and leaves
 /// the file's other rules judged; `{"rule": {"violations"}}`, what a preset or a rule's `.check()` found as the
 /// file was loaded, each finding as it is (read by `held`, as eess-ts's command reads a rule error's) and one
-/// more, that the file stopped there. `total`: how many rule files the run names. `Err`: a throw that is none.
+/// more, that the file stopped there. Each may say its `line` in the file. `total`: how many rule files the run names.
+/// `Err`: a throw that is none.
 pub fn rule_file_findings(
     file: &str,
     thrown: &serde_json::Value,
@@ -113,13 +123,15 @@ pub fn rule_file_findings(
             .map(str::to_owned)
             .ok_or_else(|| format!("a thrown {what} that is not text: {value}"))
     };
+    let line = thrown.get("line").and_then(serde_json::Value::as_u64);
+    let line = line.and_then(|line| u32::try_from(line).ok()).unwrap_or(1);
     let base = file.trim_end_matches('/');
     let name = base.rsplit('/').next().unwrap_or(base);
     let finding = |element: &str, message: String, suggestion: &str| eess_kernel::Violation {
         rule: "eess: rule file".to_owned(),
         element: element.to_owned(),
         file: file.to_owned(),
-        line: 1,
+        line,
         message,
         suggestion: Some(suggestion.to_owned()),
         bypass_filters: true,
@@ -253,6 +265,14 @@ mod tests {
             error[0].message,
             "This rule file could not be evaluated, so its rules enforced nothing in this run: RULES holds no rule."
         );
+        // Where Python says the line, an editor opens the file there; else at its first.
+        let at = |line: serde_json::Value| {
+            let thrown = serde_json::json!({ "error": "it raised", "line": line });
+            one(thrown, 1.0).unwrap()[0].line
+        };
+        assert_eq!(error[0].line, 1);
+        assert_eq!(at(7.into()), 7);
+        assert_eq!(at((1_u64 << 40).into()), 1);
         // Of several files, the others are said to be checked; a sentence that ends is not ended twice.
         let error = one(serde_json::json!({ "error": "it raised!" }), 2.0).unwrap();
         assert!(
@@ -297,9 +317,9 @@ mod tests {
                 .starts_with("This is a fault of eess's engine")
         );
         // What a preset or a `.check()` found as the file was loaded: each finding at its own place, one of no place
-        // at the rule file, and that the file stopped there.
+        // at the rule file, and that the file stopped, at the line of that call.
         let found = one(
-            serde_json::json!({ "rule": { "message": "m", "violations": ["adr/001.md", ""] } }),
+            serde_json::json!({ "rule": { "message": "m", "violations": ["adr/001.md", ""] }, "line": 9 }),
             2.0,
         )
         .unwrap();
@@ -309,7 +329,7 @@ mod tests {
             [
                 ("adr/001.md", 5),
                 ("tools/eess/arch_rules.py", 1),
-                ("tools/eess/arch_rules.py", 1)
+                ("tools/eess/arch_rules.py", 9)
             ]
         );
         let stopped = &found[2];

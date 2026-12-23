@@ -1,0 +1,39 @@
+# eess-crossvalidate for Python (ADR-027, plan 0686, task 82): two dialects held to each other, written in Python. Pure
+# Python, the standard library, `eess` (`packages/core/python`) and the dialects it binds. Its version is
+# `../package.json`'s, and it takes the versions of each that the ranges there take, both written here by
+# `npm run version-packages` and held equal to it by `check:release`. `eess` alone pins the binding, as in npm.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eess-crossvalidate"
+version = "1.0.5"
+description = "Two dialects held to each other, written in Python and judged by eess's native engine (in the making)."
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["eess>=1.0.4,<2", "eess-gherkin>=1.0.0", "eess-md>=1.0.4"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/nielspeter/eess"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eess_crossvalidate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider"]
+
+[tool.mypy]
+strict = true
+exclude = ["tests/fixtures/"]

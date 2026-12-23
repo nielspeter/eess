@@ -30,7 +30,7 @@ import { elementClasses } from './python-elements.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export { wordOf }
 /** The dialects whose descriptions are TypeScript's, with a builder in Python. */
-const LAID = ['eess-md']
+const LAID = ['eess-md', 'eess-gherkin', 'eess-mermaid', 'eess-crossvalidate']
 const BUILDER = '_builder.py'
 /** The files of a dialect laid out for Python: its builder's, one for each entry point, and its spelling's. */
 const laid = (dialect, folder, entryPoints) => [
@@ -51,6 +51,12 @@ export const TARGETS = [
     [BUILDER]: '.',
     'rules/adr.py': './rules/adr',
     'rules/ledger.py': './rules/ledger',
+  }),
+  ...laid('eess-gherkin', 'packages/gherkin/python/src/eess_gherkin', { [BUILDER]: '.' }),
+  ...laid('eess-mermaid', 'packages/mermaid/python/src/eess_mermaid', { [BUILDER]: '.' }),
+  // npm's package has an entry point for each two dialects it binds, and none that has them all.
+  ...laid('eess-crossvalidate', 'packages/crossvalidate/python/src/eess_crossvalidate', {
+    [BUILDER]: '*',
   }),
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
   [
@@ -418,13 +424,6 @@ export const descriptionOf = (name) =>
 /** The module an entry point of a dialect is in Python: `./rules/adr` → `eess_md.rules.adr`. */
 export const moduleOf = (dialect, entryPoint) =>
   `${dialect === 'kernel' ? 'eess' : dialect.replaceAll('-', '_')}${entryPoint.slice(1).replaceAll('/', '.')}`
-/** A text of the engine's about a dialect's steps, in the names Python has for them. */
-export const spelled = (text, dialect) =>
-  text.replace(/\b[a-z]+[A-Z][A-Za-z]*\b/g, (name) => spellingOf(dialect).get(name) ?? name)
-const spellingOf = (dialect) => {
-  const read = (of) => JSON.parse(readFileSync(join(ROOT, `native/api/${of}.json`), 'utf8'))
-  return new Laid(read(dialect), read('kernel'), { snake }).spelling()
-}
 
 /** The names a dialect's package and the kernel's export to an author, as their `__init__.py` write them. */
 const exportedBy = ({ dialect }, read) =>

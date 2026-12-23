@@ -14,6 +14,7 @@
   [0541](../plans/completed/0541-this-repositorys-record-mentions-are-gated.md)), which needed a per-file count that
   falls and stays down.
 - **Reported:** 2026-10-21
+- **Origin, as the board's row said it:** self-found · choosing [plan 0539](../plans/completed/0539-a-mention-of-a-record-is-a-link.md)'s ratchet (from the board's row, 2026-12-23)
 
 ## Symptom
 

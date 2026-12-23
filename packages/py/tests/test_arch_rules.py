@@ -15,6 +15,9 @@ REPO = pathlib.Path(__file__).resolve().parents[3]
 JUDGED = {
     "py/the-kernel-knows-no-dialect": ("packages/core/python/src/eess", "_written.py"),
     "py/eess-md-stands-on-the-kernel-alone": ("packages/md/python/src/eess_md", "_runtime.py"),
+    "py/eess-gherkin-stands-on-the-kernel-alone": ("packages/gherkin/python/src/eess_gherkin", "_runtime.py"),
+    "py/eess-mermaid-stands-on-the-kernel-alone": ("packages/mermaid/python/src/eess_mermaid", "_runtime.py"),
+    "py/eess-crossvalidate-stands-on-what-it-binds": ("packages/crossvalidate/python/src/eess_crossvalidate", "_runtime.py"),
     "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 
@@ -38,7 +41,7 @@ def test_the_package_as_it_is_passes_and_each_of_its_modules_is_examined(copy: p
     judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(*(rule.violations().examined for rule in RULES))"],
                             cwd=copy, capture_output=True, text=True, check=True)
     there = [len(list((REPO / folder).rglob("*.py"))) for folder, _ in JUDGED.values()]
-    assert [int(examined) for examined in judged.stdout.split()] == there and min(there) > 4
+    assert [int(examined) for examined in judged.stdout.split()] == there and min(there) > 3
 
 
 @pytest.mark.parametrize("rule", JUDGED)

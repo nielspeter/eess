@@ -80,8 +80,9 @@ class EngineFault(_Sent, RuntimeError):
 class Finding:
     """One finding, as the kernel wrote it: what is wrong (`message`) with which element of which file
     and line, under which rule, why the rule holds (`because`) and what to do (`suggestion`). `file` is
-    the file's absolute path, as eess-ts's findings name theirs; the report writes it from the working
-    directory. `data` is the finding whole, every key the kernel wrote."""
+    the file's absolute path, as eess-ts's findings name theirs; or, of a corpus or a feature set its author read
+    from a folder named from where the process stands (`cwd="docs"`), the path from there, `docs/a.md`. The report
+    writes it from the working directory. `data` is the finding whole, every key the kernel wrote."""
 
     rule: str
     element: str

@@ -36,9 +36,8 @@ from eess_py import (
 from eess_py._builder import CommentsRule
 from eess_py._steps import SPELLING
 
-#: What does not suppress a finding that nothing does, as a Python author has it: the ways the builder has, and no other.
-NOTHING = ("This finding cannot be suppressed: not by .warn(), .excluding(), or a `# eess-exclude` comment. Deleting the rule does "
-           "remove it — that is not a suppression, it is a permanent decision that never expires.")
+#: What a finding that nothing suppresses says of that to a Python author.
+NOTHING = "No waiver applies to this."
 
 #: A step or a remedy only another host has.
 ANOTHERS = re.compile(r"\b[a-z]+[A-Z][A-Za-z]*\b|// eess-exclude|overrides|a baseline|diff-aware|tsconfig")
@@ -180,7 +179,7 @@ def test_every_name_the_host_sends_is_one_the_builder_has() -> None:
     pytest.param(lambda: comments_with_no_reason().expect_non_empty(),
                  "this rule declared .expect_non_empty() but examined zero units", id="a-selection-that-should-not-be-empty"),
     pytest.param(lambda: comments_with_no_reason(),
-                 "only then declare it with .expect_empty()", id="a-selection-that-is-empty"),
+                 "  Fix: If that is how it should be, add .expect_empty(). If not, ", id="a-selection-that-is-empty"),
     pytest.param(lambda: modules(project()).should().not_import(files("app/**")).excluding("app.a"),
                  "declare it with .expect_all_excluded()", id="every-finding-excluded"),
 ])
@@ -250,7 +249,7 @@ def test_eess_check_says_what_was_waived_and_what_expired_in_pythons_words(app: 
     ran = eess(app, "check", "--format", "terminal", "arch_rules.py")
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1 and "this rule declared .expect_empty() but examined 1 unit(s)" in out, out
-    assert NOTHING in out and not ANOTHERS.search(out), out
+    assert out.count("the declaration has expired") == 1 and not ANOTHERS.search(out), out
 
 
 def test_a_rules_sentence_names_its_subject_in_words(app: pathlib.Path) -> None:
@@ -411,6 +410,23 @@ def test_an_import_that_nothing_holds_names_what_bears_its_name(app: pathlib.Pat
     # Followed as it reads, for the last of the three: the folder given is walked, and what the import names is known.
     given = modules(project(script_dirs=[over])).that().reside_in("app/**").should().not_import(modules_named("json"))
     assert given.violations() == [], given.violations()
+
+
+@pytest.mark.parametrize("name, what, called", [
+    ("subprocess", "the module `subprocess`", "subprocess.run"),
+    ("yaml_of_nobody", "a module that the project imports", "yaml_of_nobody.load"),
+])
+def test_a_module_named_as_a_call_is_no_missing_name(app: pathlib.Path, name: str, what: str, called: str) -> None:
+    """Bug 0914: a module never comes to be called, so a declaration that it is missing would never expire, over every call of
+    what it defines. It is not offered, and one that is written is told."""
+    module(app, f"import {name}\n\n{called}('x')\n")
+    asked = calls(project()).should()
+    dead, = asked.not_call(name).violations()
+    assert dead.suggestion is not None and dead.suggestion.startswith(f"Name what the module defines (`{name}.…`)."), dead
+    declared, = asked.not_call(name).expect_missing(name).violations()
+    assert declared.message == f'this rule\'s .expect_missing("{name}") has expired: `{name}` is {what}.', declared
+    # What it says to do finds what the rule was written for.
+    assert [each.line for each in asked.not_call(called).violations() if "forbids" in each.message] == [3]
 
 
 @pytest.mark.parametrize(("written", "files"), [

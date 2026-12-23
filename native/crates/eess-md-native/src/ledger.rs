@@ -1,5 +1,6 @@
 //! eess-md's `rules/ledger.ts`: the State reader, the done-item test, `ledgerStats` and the three
 //! rules of `honestyAtClose`, with `model/label.ts` and the part of `model/fields.ts` they use.
+use eess_kernel::words::{Language, Words};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, PoisonError};
 
@@ -514,6 +515,8 @@ pub struct Lane {
     pub close_in_place: bool,
     /// `expectEmptyHeaders`: the header rule may examine no record.
     pub expect_empty_headers: bool,
+    /// The words of the host that wrote the lane's options, which its findings are said in.
+    pub words: Words,
 }
 
 /// The label eess's own lanes read, and every caller that names none.
@@ -1111,7 +1114,8 @@ pub fn stats(read: &[DocLane]) -> Stats {
     s
 }
 
-const NOT_A_BOX: &str = "If it is not a box, write the bracket escaped (`\\[`) or in inline code.";
+pub(crate) const NOT_A_BOX: &str =
+    "If it is not a box, write the bracket escaped (`\\[`) or in inline code.";
 
 fn list_lines(lines: &[u64]) -> String {
     let s: Vec<String> = lines.iter().map(u64::to_string).collect();
@@ -1123,7 +1127,7 @@ fn list_lines(lines: &[u64]) -> String {
 }
 
 /// `unreadFindings` (builders/box-mark-findings.ts)
-fn unread_findings(boxes: &[(&Doc, &TaskBox)], examined_nothing: bool) -> Vec<V> {
+fn unread_findings(boxes: &[(&Doc, &TaskBox)], examined_nothing: bool, words: &Words) -> Vec<V> {
     let why = if examined_nothing {
         " They are why this rule examined nothing."
     } else {
@@ -1178,15 +1182,24 @@ fn unread_findings(boxes: &[(&Doc, &TaskBox)], examined_nothing: bool) -> Vec<V>
                 if one { "it is" } else { "they are" },
                 if one { "it" } else { "them" }
             ),
-            suggestion: Some(format!(
-                "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): {{ '{}': 'open' }} if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. {NOT_A_BOX}",
-                first.mark
-            )),
+            suggestion: Some(undeclared_mark_remedy(&first.mark, words)),
             bypass: true,
             ..V::default()
         });
     }
     out
+}
+
+/// What to do about boxes marked `mark`, which no rule was told of.
+pub(crate) fn undeclared_mark_remedy(mark: &str, words: &Words) -> String {
+    format!(
+        "Declare the state it means in the rule's `marks`, passed to {}() or {}(): {} if the work is not finished (in a closed record an open box then needs a disposition), {} only if it is, or {} only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. {NOT_A_BOX}",
+        words.step("taskItems"),
+        words.step("honestyAtClose"),
+        words.entry(mark, "open"),
+        words.text("done"),
+        words.text("unjudged")
+    )
 }
 
 pub const HEADER_RULE: &str =
@@ -1217,7 +1230,13 @@ pub fn honesty_at_close_receipt(
     stderr: &mut crate::ledger_findings::Writes,
 ) -> Receipt {
     let named = labels_named(&lane.labels);
+    // The three rules are the preset's, so no author gives one an id. In TypeScript the published sentence stands (bug 0955).
+    let words = match lane.words.language() {
+        Language::TypeScript => lane.words.clone(),
+        Language::Python => lane.words.clone().of_preset("honestyAtClose"),
+    };
     let free = |description: &'static str, expect_empty: bool| Rule {
+        words: &words,
         description,
         id: None,
         expect_empty,
@@ -1289,7 +1308,7 @@ pub fn honesty_at_close_receipt(
             }
         }
     }
-    silent.extend(unread_findings(&reached, examined == 0));
+    silent.extend(unread_findings(&reached, examined == 0, &lane.words));
     let silent = kernel::violations(
         &free(SILENT_RULE, examined == 0),
         Receipt::of(silent, examined),
@@ -1313,7 +1332,7 @@ pub fn honesty_at_close_receipt(
         stderr,
     );
 
-    kernel::merge(vec![header, silent, deferred]).0
+    kernel::merge(vec![header, silent, deferred], &lane.words).0
 }
 
 #[cfg(test)]
@@ -1335,6 +1354,7 @@ mod tests {
             labels: vec!["State".into()],
             close_in_place: false,
             expect_empty_headers: false,
+            words: Words::default(),
         }
     }
 
