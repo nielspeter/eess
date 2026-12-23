@@ -63,6 +63,7 @@ describe('a loop in a loop in a name pattern (bug 0905)', () => {
     })
     expect(r.signal).toBeNull()
     expect(r.status).toBe(1)
-    expect(r.stdout.match(/"element": *"a+c?"/g)).toHaveLength(3)
+    const named = [...r.stdout.matchAll(/"element": *"(\w+)"/g)].map((found) => found[1])
+    expect(named).toEqual(['aaaa', 'aaaaa', 'aaaac'])
   }, 30_000)
 })
