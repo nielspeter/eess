@@ -81,12 +81,19 @@ pub(super) fn through_imports<'f>(
         let rest = read.parts.get(1..).unwrap_or_default();
         let sure = is_only_an_import(read);
         // Where it starts, and the names it takes one after another from there, by each import that binds its first name.
-        let bases = by.iter().filter_map(|index| statements.bases.get(index));
-        let of = bases.map(|(at, taken)| (at, taken.iter().chain(rest).collect()));
-        let of: BTreeSet<(&String, Vec<&String>)> = of.collect();
-        let counts_as = of.iter();
-        let counts_as = counts_as.flat_map(|(at, names)| counting.taken(at, names, read));
-        let counts_as: Vec<Import> = counts_as.collect();
+        let mut of: BTreeMap<&Base, Vec<&Import>> = BTreeMap::new();
+        for index in &by {
+            if let (Some(base), Some(import)) =
+                (statements.bases.get(index), facts.imports.get(*index))
+            {
+                of.entry(base).or_default().push(import);
+            }
+        }
+        let mut counts_as = Vec::new();
+        for ((at, taken), givers) in of {
+            let names: Vec<&String> = taken.iter().chain(rest).collect();
+            counts_as.extend(counting.taken(at, &names, read, &givers));
+        }
         // What the first of those that ask the same by the same imports leads to, the next leads to as well, so it is looked into once.
         let asks = |import: &Import| (import.module.clone(), import.name.clone());
         let asks: Vec<_> = counts_as.iter().map(asks).collect();
@@ -149,6 +156,14 @@ impl<'f> Statements<'f> {
     }
 }
 
+/// Whether each of `givers`, the imports that give a read its name, is one of those of the name `to` in `loads`: the read goes by one of
+/// them, which has then been made, wherever it stands.
+fn is_given(loads: [&BTreeMap<String, Vec<&Import>>; 2], to: &str, givers: &[&Import]) -> bool {
+    let by = loads.map(|names| names.get(to));
+    let by = || by.iter().flatten().flat_map(|by| by.iter());
+    (givers.iter()).all(|giver| by().any(|import| std::ptr::eq(*import, *giver)))
+}
+
 /// Whether one of the imports `by` has always been made before `read`: it stands above it, in the same block or in one around that. One in
 /// another function, below, or on one way only (under an `if`, in a `try`), may have loaded nothing by then.
 fn is_made(by: Option<&Vec<&Import>>, read: &Reference) -> bool {
@@ -183,8 +198,14 @@ struct Taken {
 
 impl Counting<'_, '_> {
     /// Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a
-    /// module of a package is that module, and the package's too where no statement has loaded it by then: it has to be there.
-    fn taken(&mut self, at: &str, names: &[&String], read: &Reference) -> Vec<Import> {
+    /// module of a package is that module, and the package's too where no statement has loaded it by then: it has to be there. `givers`: the imports that give the first name.
+    fn taken(
+        &mut self,
+        at: &str,
+        names: &[&String],
+        read: &Reference,
+        givers: &[&Import],
+    ) -> Vec<Import> {
         let (mut at, mut imports) = (at.to_owned(), Vec::new());
         let (statements, line) = (self.statements, read.line);
         for name in names {
@@ -198,7 +219,8 @@ impl Counting<'_, '_> {
             let taken = known.unwrap_or_else(|| self.asked(&to, &takes));
             self.known.insert(to.clone(), taken);
             let is_loaded = is_made(statements.modules.get(&to), read)
-                || !taken.either && is_made(statements.taken.get(&to), read);
+                || !taken.either && is_made(statements.taken.get(&to), read)
+                || is_given([&statements.modules, &statements.taken], &to, givers);
             if !taken.is_module || !is_loaded {
                 imports.push(import_of(&at, line));
             }

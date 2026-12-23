@@ -804,7 +804,7 @@ fn module_of(
 }
 
 /// What the reads of the module `file` import, each by its line, as the rule's guide says it: a read of a name through an import counts as
-/// an import of what it reads, made where the read stands, and what a statement has loaded that always ran before it adds nothing. Written from that
+/// an import of what it reads, made where the read stands, and what a statement has loaded that always ran before it, or that gives the name, adds nothing. Written from that
 /// sentence and from what finds a module by its name, and not from what the engine makes of a read. What a `from` import takes is taken
 /// for its module: where it may be something else, the rule says so and finds no cycle by it.
 fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<(i64, String)> {
@@ -835,7 +835,7 @@ fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<
     };
     // What each import statement binds: a module, or a name of one. And what each loads, with where in the file it has.
     let (mut binds, mut loads) = (Vec::new(), Vec::new());
-    for import in &read.imports {
+    for (index, import) in read.imports.iter().enumerate() {
         let module = module_of(context, resolver, &path, import);
         let name = import.name.as_ref();
         if let Some(module) = &module
@@ -845,7 +845,7 @@ fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<
             let over = over.map(|(end, _)| module[..end].to_owned());
             let taken = name.map(|name| format!("{module}.{name}"));
             let all = over.chain(taken).chain([module.clone()]);
-            loads.extend(all.map(|loaded| (loaded, import.made.clone())));
+            loads.extend(all.map(|loaded| (loaded, index, import.made.clone())));
         }
         binds.push(module.map(|module| match (name, &import.asname) {
             (None, None) => (module.split('.').next().unwrap().to_owned(), None),
@@ -855,13 +855,14 @@ fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<
     let mut imported = Vec::new();
     for reference in &read.references {
         let by = reference.resolved.imports.iter();
-        for (mut at, taken) in by.filter_map(|index| binds[*index].clone()) {
+        for (by, (mut at, taken)) in by.filter_map(|index| Some((*index, binds[*index].clone()?))) {
             for name in taken.into_iter().chain(&reference.parts[1..]) {
                 let to = format!("{at}.{name}");
                 let is_there = is_there(&at, name);
                 let has_it = is_there
-                    && (loads.iter())
-                        .any(|(loaded, made)| *loaded == to && made.contains(&reference.at));
+                    && (loads.iter()).any(|(loaded, index, made)| {
+                        *loaded == to && (*index == by || made.contains(&reference.at))
+                    });
                 let of_the_package = (!has_it || sets(&at, name)).then_some(&at);
                 let of_itself = (is_there && (!has_it || is_running(&to))).then_some(&to);
                 for module in of_the_package.into_iter().chain(of_itself) {

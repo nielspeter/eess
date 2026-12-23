@@ -2678,8 +2678,8 @@ class Cycles:
         project, package = self.project, path.endswith("/__init__.py")
         # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it; with the
         # places in the file where that has been done for certain. And where a read of the name each binds starts from: the module, and what of
-        # it the name is.
-        loaded, takes, bases = collections.defaultdict(list), collections.defaultdict(list), {}
+        # it the name is; and all that each loads.
+        loaded, takes, bases, gives = collections.defaultdict(list), collections.defaultdict(list), {}, {}
         for index, row in enumerate(facts["imports"]):
             module = absolute_module(project.located(row, path, own), own, package)
             if module is None or row["type_checking"] or row["module"] == "__future__" and not row["level"]:
@@ -2687,6 +2687,7 @@ class Cycles:
             for n in range(1, module.count(".") + 2):
                 loaded[".".join(module.split(".")[:n])].append(facts["made"][index])
             takes[f"{module}.{row['name']}"].append(facts["made"][index])
+            gives[index] = {f"{module}.{row['name']}", *(".".join(module.split(".")[:n]) for n in range(1, module.count(".") + 2))}
             if row["name"] != "*":
                 bases[index] = (module, (row["name"],)) if row["name"] else (module if row["asname"] else module.partition(".")[0], ())
         typing, itself = set(facts.get("typing_reads", ())), own or project.by_the_path(path)[0]
@@ -2697,7 +2698,11 @@ class Cycles:
                 continue
             of = sorted({bases[each] for each in read["imports"] if each in bases and self.of_the_project(bases[each][0].partition(".")[0])})
             has = [{name for name, places in names.items() if any(start < [read["line"], read["col"]] < end for start, end in places)} for names in (loaded, takes)]
-            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], has, itself, read, function, path, own)] if of else []
+            rows = []
+            for base, taken in of:
+                # The read goes by one of the imports that give its name so, and that one has been made then, wherever it stands.
+                given = set.intersection(*(gives[each] for each in read["imports"] if bases.get(each) == (base, taken)))
+                rows += self.taken(base, [*taken, *read["parts"][1:]], [has[0] | given, has[1]], itself, read, function, path, own)
             if not rows:
                 continue
             doubt, written = None, as_called(read)

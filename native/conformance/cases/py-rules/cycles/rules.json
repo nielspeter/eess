@@ -16150,6 +16150,126 @@
    }
   },
   {
+   "name": "a read of a name that an import in a handler gives",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/handed/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "where the read is of that, the import has been made",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a name that each arm imports, with what is read",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/either/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whichever ran has loaded it",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
    "name": "a read above the statement that loads what it reads",
    "plan": {
     "chain": [

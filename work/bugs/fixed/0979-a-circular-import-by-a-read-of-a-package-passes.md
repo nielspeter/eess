@@ -61,7 +61,7 @@ A read of a name through an import counts as an import of what it reads, made wh
 - `lib.db.db` asks `lib` for `db`, which is there once `lib.db` has run to its end, and `lib.db` for its `db`. `pkg.X` asks `pkg`.
 - What a statement has loaded that always ran before the read adds nothing: `import pkg.sub`, and `pkg.sub` read, asks nothing of `pkg`. A package over the module that reads is never loaded by then, for it is running.
 - "Always ran before the read": it stands above the read, in the same block or in one around that. One below, in another function, in the other arm of an `if`, or in an `if`, a `try` or a `with` that ends
-  above the read may have loaded nothing by then, and Python refuses each of those where it has not. The facts of an import say from where to where it has been made (`Import::made`).
+  above the read may have loaded nothing by then, and Python refuses each of those where it has not. The import that gives the read its name counts wherever it stands, for the read is of that only once it has run. The facts of an import say from where to where it has been made (`Import::made`).
 - A read in a function counts as an import there does, and `ignoring="deferred-imports"` leaves out both. Of a function that nothing calls while the module loads that is a finding where Python loads, as it is of an import.
 - A read is no surer than the import it starts from. Where that is not known, the cause is the import's own, at its line, and is said once.
 
