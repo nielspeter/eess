@@ -858,7 +858,7 @@ def main() -> int:
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
-          f"let pass: {counted['served']} names that only a `__getattr__` may give and does not, {counted['submodule']} of {counted['half']} modules half run a submodule its package has not got yet; "
+          f"let pass: {counted['served']} names that only a `__getattr__` may give, which gave none; asked for a cycle: {counted['half']} modules half run, {counted['submodule']} of them a submodule its package had not got yet; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
           f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:

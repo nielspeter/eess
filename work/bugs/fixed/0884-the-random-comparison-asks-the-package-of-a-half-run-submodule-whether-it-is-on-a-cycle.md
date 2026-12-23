@@ -48,6 +48,11 @@ The step prints how many modules were asked about, and for how many of them it w
 
 ## Verification
 
-@V884@
+- [x] Red first: the three files above under the law as it was say the finding above, in the words of the seed, on 3.12 to 3.15.
+- [x] The step runs those files each time, before its random projects (`LETS_PASS`, `native/conformance/record/py/random_rules.py`): silent as they are read, and red
+      with the evaluator broken there, the cycle not told. That second half found the hole of `find_spec`, in this fix's first version.
+- [x] Each half of the law taken out is red there: the package asked and not the submodule; a submodule passed over.
+- [x] Seeds 8511, 8512, 9271, 9272, 8841 and 9351, 80 projects each: 0 differ. 308 modules were asked about, 143 of them a submodule that its package had not got yet.
+- [x] The imports of every recorded set run by Python 3.12 and 3.15 against the changed laws: none is read otherwise. No recorded answer is asked again, for the laws give none.
 
 Deferred: none

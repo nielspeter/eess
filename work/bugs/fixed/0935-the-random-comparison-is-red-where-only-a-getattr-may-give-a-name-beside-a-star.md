@@ -42,6 +42,11 @@ The step prints how many names were let pass so.
 
 ## Verification
 
-@V935@
+- [x] Red first: the two files above under the law as it was say the finding of the seed, on 3.12 to 3.15.
+- [x] The step runs those files each time, before its random projects (`LETS_PASS`, `native/conformance/record/py/random_rules.py`): silent as they are read, and red
+      with the evaluator broken there: `util` has no `__getattr__`, nothing gives the name, and the evaluator says that a `__getattr__` may.
+- [x] Each half of the law taken out is red there: another question than the reading's; Python not asked; every `ImportError` of a plain module let pass.
+- [x] Seeds 8511, 8512, 9271, 9272, 8841 and 9351, 80 projects each: 0 differ. 18 names were let pass so.
+- [x] The imports of every recorded set run by Python 3.12 and 3.15 against the changed laws: none is read otherwise.
 
 Deferred: none
