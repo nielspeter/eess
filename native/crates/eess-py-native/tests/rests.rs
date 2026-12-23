@@ -712,12 +712,15 @@ fn a_filter_is_not_named_where_something_else_is_why() {
 }
 
 /// `.expect_missing()` of a module that is there has expired, whatever asks for the name; one of a name that its module does
-/// not have holds, and the run says that it rests on it (bug 0857).
+/// not have holds, and the run says that it rests on it (bug 0857), and so does one that no class of it has (bug 0898).
 #[test]
 fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
     let files = [
         ("app/a.py", "import app.b\n"),
-        ("app/b.py", "def held(): ...\n"),
+        (
+            "app/b.py",
+            "def held(): ...\n\nclass Kept:\n    def go(self): ...\n",
+        ),
     ];
     let missing = |name: &str, args: Value, declared: &str| {
         let mut steps = should(name, args).as_array().unwrap().clone();
@@ -748,21 +751,17 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
             "Remove the declaration. No waiver applies to this."
         ]
     );
-    for (at, rule) in [calls("app.b.gone"), imports("app.gone")]
-        .into_iter()
-        .enumerate()
-    {
-        let gone = if at == 0 {
-            ("app.b.gone", "app.b")
-        } else {
-            ("app.gone", "app")
-        };
+    let of = [
+        (calls("app.b.gone"), "app.b.gone", "app.b"),
+        (calls("app.b.Kept.goo"), "app.b.Kept.goo", "app.b.Kept"),
+        (imports("app.gone"), "app.gone", "app"),
+    ];
+    for (at, (rule, gone, from)) in of.into_iter().enumerate() {
         let (_, _, notes) = told(&format!("missing-{at}"), &files, rule);
         assert_eq!(
             notes[3],
             format!(
-                "not checked, so that a misspelling would pass: `{}`, which the rule declares missing from `{}`",
-                gone.0, gone.1
+                "not checked, so that a misspelling would pass: `{gone}`, which the rule declares missing from `{from}`"
             )
         );
     }

@@ -14,7 +14,7 @@ use crate::project;
 use crate::resolve::{Environment, Root};
 
 /// What `ask` answers of the facts of `m.py` in a project of `files`, in a folder of its own.
-fn over<T>(
+pub(crate) fn over<T>(
     name: &str,
     files: &[(&str, &str)],
     mut ask: impl FnMut(&Facts, &std::path::Path, &Modules<'_>) -> T,
@@ -27,7 +27,7 @@ fn over<T>(
     }
     let plan = json!({ "chain": chain("calls", json!([step("should", json!([])), step("notCall", json!(["os.getenv"]))])) });
     let environment = Environment {
-        stdlib_module_names: ["os".to_owned()].into(),
+        stdlib_module_names: ["os".to_owned(), "nt".to_owned()].into(),
         builtin_module_names: ["os".to_owned()].into(),
         builtin_names: ["open".to_owned()].into(),
         ..Environment::default()

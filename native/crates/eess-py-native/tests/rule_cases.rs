@@ -620,6 +620,8 @@ fn copy_folder(from: &Path, to: &Path) {
         let (at, kind) = (to.join(entry.file_name()), entry.file_type().unwrap());
         if kind.is_dir() {
             copy_folder(&entry.path(), &at);
+        } else if kind.is_symlink() {
+            std::os::unix::fs::symlink(std::fs::read_link(entry.path()).unwrap(), at).unwrap();
         } else {
             std::fs::copy(entry.path(), at).unwrap();
         }

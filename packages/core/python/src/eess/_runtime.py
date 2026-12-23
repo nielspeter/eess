@@ -1,0 +1,629 @@
+"""eess's runtime for Python (ADR-027 clause 2): what every dialect's generated builder stands on, written by hand once. It
+knows no dialect: it holds a rule as the steps of its plan, each with what it was given, writes the plan of them (a made value
+as the chain that made it, a pattern as ECMAScript's text and flags, a function of the author's by its number, an option left out
+as absent, never `null`), and judges a rule by its terminals. What a dialect adds is its hook (`Dialect`): the engine its rules
+are judged on, what that refuses of a step as it is written, and the request each rule is judged by. The dialects read this from
+`eess.internal`; an author reads it from the dialect, which re-exports what a rule
+file needs, so that installing one dialect is enough (plan 0089).
+
+The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`Terminals`), so a chain with no condition
+has none, as its type says. They mean what the TypeScript dialects' mean, for they are the kernel's: the engine judges the
+rule and hands its receipt to the kernel's terminal, whose report, and whose verdict, this writes and raises as they are.
+Standard library and `eess_binding` only."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import warnings
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Literal, NoReturn, Self
+
+import eess_binding
+
+from eess import _written
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
+from eess._steps import SPELLING
+
+__all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "Function", "InPlan", "Made", "Pattern", "Referred", "Step", "Terminals",
+           "Writing", "given", "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
+
+__tracebackhide__ = refusing
+
+
+class _Run:
+    """One run of `eess check`: what the dialects read once for it, each by its key, while it is open."""
+
+    def __init__(self) -> None:
+        self.open = True
+        self.kept: dict[Hashable, Any] = {}
+
+
+#: The run of `eess check` under way: what a dialect reads for its rules is read once for it, as one tool run reads its
+#: inputs once; outside a run, nothing is kept (`kept_in_run`).
+_RUN: ContextVar[_Run | None] = ContextVar("eess_run", default=None)
+
+
+@contextmanager
+def one_run() -> Iterator[None]:
+    """One tool run (`eess check`): within it a dialect reads its inputs once, for all its rules (`kept_in_run`). Ended, it is
+    closed and keeps nothing, so a context copied from it (a thread a rule file started, which inherits the context under
+    `-X thread_inherit_context=1`, the default on free-threaded builds) reads them afresh (the enforcement review's third
+    re-check of #399)."""
+    run = _Run()
+    token = _RUN.set(run)
+    try:
+        yield
+    finally:
+        run.open = False
+        run.kept.clear()
+        _RUN.reset(token)
+
+
+def kept_in_run[T](key: Hashable, read: Callable[[], T]) -> T:
+    """What `read` gives, once in a run (`one_run`) for each `key`, which a dialect begins with its own name; afresh each time
+    outside one."""
+    run = _RUN.get()
+    if run is None or not run.open:
+        return read()
+    if key not in run.kept:
+        run.kept[key] = read()
+    kept: T = run.kept[key]
+    return kept
+
+
+#: A step of a plan: its name, as the plan writes it, and what it was given (`_value`): data, and the values that are more than
+#: that, each itself (`InPlan`), so that a rule keeps what it refers to, wherever in an argument it stands.
+Step = tuple[str, tuple[Any, ...]]
+
+#: The formats a terminal's report is written in: `auto` is GitHub's annotations in a GitHub Actions
+#: run, as the kernel tells it, and `terminal` anywhere else.
+Format = Literal["terminal", "json", "github", "auto"]
+
+
+def host(spelling: Mapping[str, str]) -> dict[str, Any]:
+    """Who writes the rules, as each request says it, so that what the kernel says of one is said as its author writes it (plan
+    0686, task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's."""
+    return {"language": "python", "spelling": dict(spelling)}
+
+
+#: The host of a run (`eess check`), which knows no dialect, and names of the steps those every rule has.
+HOST = host(SPELLING)
+
+#: eess's own files: a warning is attributed to the first line outside them and the dialect's, which is the author's.
+OURS = (os.path.join(os.path.dirname(__file__), ""),)
+
+
+class ArchWarning(UserWarning):
+    """What the kernel's terminal said beside a verdict that does not fail it: a notice (an `.excluding()` that waives
+    nothing, `[eess] Unused exclusion …`) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
+    shows only for a failing test: a notice nobody reads has not been said (ADR-009 rule 1; the enforcement review of
+    bug 0789, its F1). pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
+    dialect's command line does."""
+
+
+class Writing:
+    """One plan being written (`steps_of`): it writes each value a rule was given, and numbers what a plan names and does not
+    hold, a function of the author's and an element of a selection of theirs, in the order the plan names them, as every host of
+    the family does."""
+
+    def __init__(self) -> None:
+        #: The author's functions the plan names, each at its number.
+        self.functions: list[Callable[..., object]] = []
+        #: The values of the author's own the plan names by reference, each at its number.
+        self.values: list[object] = []
+
+    def function(self, call: Callable[..., object]) -> int:
+        """The number the plan names a function of the author's by."""
+        self.functions.append(call)
+        return len(self.functions) - 1
+
+    def referred(self, value: object) -> Any:
+        """How the plan names a value of the author's own, which it never copies."""
+        self.values.append(value)
+        return {"$host": len(self.values) - 1}
+
+    def value(self, value: Any) -> Any:
+        """A value a step was given, as the plan writes it."""
+        if isinstance(value, InPlan):
+            return value.in_plan(self)
+        if isinstance(value, dict):
+            return {key: self.value(each) for key, each in value.items()}
+        return [self.value(each) for each in value] if isinstance(value, list) else value
+
+    def steps(self, steps: Sequence[Step], package: str | None = None) -> list[dict[str, Any]]:
+        """The steps as the plan writes them, the first from the `package` that offers it, where the dialect's plans say it."""
+        return [{"name": name, **({"from": package} if package is not None and not at else {}), "args": [self.value(each) for each in args]}
+                for at, (name, args) in enumerate(steps)]
+
+
+class InPlan(ABC):
+    """A value of a rule that is more than data, a project or what a function makes: it says how the plan writes it."""
+
+    @abstractmethod
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        """The value as the plan being written writes it."""
+
+
+class Function(InPlan):
+    """A function of the author's a rule was given (`key=lambda d: …`): the plan names it by its number, and the engine calls it
+    back."""
+
+    def __init__(self, call: Callable[..., object]) -> None:
+        self.call = call
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        return {"host": writing.function(self.call), "as": "function", "description": ""}
+
+
+class Referred(InPlan):
+    """A value of the author's own in a rule, an element of a selection they made: the plan names it, and holds nothing of it."""
+
+    def __init__(self, value: object) -> None:
+        self.value = value
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        said: dict[str, Any] = writing.referred(self.value)
+        return said
+
+
+class Dialect(ABC):
+    """What a dialect gives the runtime of its rules, its hook (ADR-027 clause 2): written by hand, one for each dialect."""
+
+    #: The npm package a plan says its first step is from, where the dialect's plans say it: a chain given as a value may
+    #: be another dialect's.
+    package: str | None = None
+    #: How Python spells the names what the engine refuses of a step is said in, where it says them as a plan does.
+    spelling: Mapping[str, str] = {}
+
+    @property
+    @abstractmethod
+    def engine(self) -> eess_binding.Engine:
+        """The engine handle its rules are judged on."""
+
+    @abstractmethod
+    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+        """The request the engine judges `plan` by. It says all the verdict rests on, for `eess_binding.Engine` answers a
+        request on the first of its handles that is free: what an earlier one left on another is not there, or is older."""
+
+    @abstractmethod
+    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+        """The request the engine answers with `plan`'s sentence (`describeRule()`), judging nothing."""
+
+    def refused(self, plan: Mapping[str, Any]) -> str | None:
+        """What the engine refuses of the last step of `plan` as it is written; nothing where it takes it, or says it only of
+        the whole rule, when it is judged."""
+        return None
+
+    def taken[M: Made](self, made: M) -> M:
+        """A value a function of the dialect's made, where its engine takes what the function was given."""
+        __tracebackhide__ = True
+        self._ask(made.chain())
+        return made
+
+    def _ask(self, chain: list[dict[str, Any]]) -> None:
+        """Raises what the engine refuses of the last step of `chain`, in the words and the spelling its author reads."""
+        __tracebackhide__ = True
+        why = self.refused({"chain": chain})
+        if why is not None:
+            raise ArchConfigError(_spelt(why, self.spelling), reason="step-not-taken", subject=_spelt(chain[-1]["name"], self.spelling))
+
+
+def _spelt(text: str, spelling: Mapping[str, str]) -> str:
+    """What the engine says of a step, each name as Python writes it (`haveSection` → `have_section`)."""
+    return re.sub(r"\b[a-z]+[A-Z][A-Za-z]*\b", lambda name: spelling.get(name[0], name[0]), text)
+
+
+def _value(value: object) -> Any:
+    """What a step was given, as it is kept: data copied, so that what the author changes later is not in the rule, and a value
+    that is more (`InPlan`) itself. What no plan writes is refused here, at the author's line."""
+    __tracebackhide__ = True  # pytest shows the author's line, which gave a value no plan writes
+    if isinstance(value, InPlan):
+        return value
+    if isinstance(value, re.Pattern):
+        raise TypeError(_of_python(value.pattern, value.flags))
+    if isinstance(value, Mapping):
+        return {str(k): _value(v) for k, v in value.items() if v is not None}
+    if isinstance(value, (list, tuple)):
+        return [_value(v) for v in value]
+    if value is None:
+        raise ValueError("a plan writes an absent value by leaving it out, never as null")
+    if isinstance(value, (str, bool, int, float)):
+        return value
+    raise TypeError(f"{type(value).__name__} is no value a plan writes")
+
+
+def steps_of(steps: Sequence[Step], package: str | None = None, writing: Writing | None = None) -> list[dict[str, Any]]:
+    """The steps as the plan writes them."""
+    return (writing or Writing()).steps([(name, tuple(_value(a) for a in args)) for name, args in steps], package)
+
+
+def given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
+    """The options a builder's method was given, as one argument, or none where none is: an option left out is absent."""
+    there = {k: v for k, v in options.items() if v is not None}
+    return (there,) if there else ()
+
+
+def some(step: str, options: dict[str, Any]) -> dict[str, Any]:
+    """The options given, of which `step` takes at least one."""
+    there = given(options)
+    if not there:
+        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
+    return there[0]
+
+
+class Made(InPlan):
+    """A value a function of the dialect makes, such as `files("app/**")`: written as the chain that
+    made it, from the `package` whose function it is, where the dialect's plans say it."""
+
+    def __init__(self, name: str, args: Sequence[Any], package: str | None = None) -> None:
+        __tracebackhide__ = True
+        self._step: Step = (name, tuple(_value(a) for a in args))
+        self._package = package
+
+    def chain(self, writing: Writing | None = None) -> list[dict[str, Any]]:
+        return steps_of([self._step], self._package, writing)
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        return {"chain": self.chain(writing)}
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({json.dumps(self.chain())})"
+
+
+def _of_python(text: object, flags: int) -> str:
+    """Why a pattern of `re`'s, or its flags, is refused, with the pattern to write; where that one would be refused as well,
+    with what the kernel says of it."""
+    if not isinstance(text, str):
+        return "a pattern of bytes: an element, a file and a message are texts"
+    letters = "".join(letter for flag, letter in ((re.I, "i"), (re.M, "m"), (re.S, "s")) if flags & flag)
+    write = raw_pattern(text, letters)
+    verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
+    fault = _kernel("patternFault", text, letters)
+    return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
+            f"write `{write}`{verbose}" + (f", and in it, what this says: {fault}" if fault is not None else ""))
+
+
+def raw_pattern(text: str, letters: str = "") -> str:
+    """The call that writes this text as a pattern, raw where it can be."""
+    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
+    return f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
+
+
+class Pattern(InPlan):
+    """A pattern of a rule (`pattern()`): the text and the flags of an ECMAScript regular expression, in every language a rule
+    is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
+    so one that would waive another finding, or none, is refused at the author's line and never held."""
+
+    def __init__(self, text: str, flags: str | None = None) -> None:
+        __tracebackhide__ = True
+        if isinstance(text, re.Pattern):
+            raise TypeError(_of_python(text.pattern, text.flags))
+        if isinstance(flags, int):
+            raise TypeError(_of_python(text, flags))
+        if not isinstance(text, str) or not isinstance(flags, (str, type(None))):
+            given = text if not isinstance(text, str) else flags
+            raise TypeError(f"pattern() takes a text and its flags as a text, and was given {type(given).__name__}")
+        self._written = {"regex": text, "flags": flags or ""}
+        fault = _kernel("patternFault", text, flags or "")
+        if fault is not None:
+            raise ArchConfigError(str(fault), reason="pattern-not-read", subject=repr(self))
+
+    def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
+        return dict(self._written)
+
+    def __repr__(self) -> str:
+        return f"pattern({self._written['regex']!r}, {self._written['flags']!r})"
+
+
+def pattern(text: str, flags: str | None = None) -> Pattern:
+    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
+    What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
+    Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
+    - `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.
+    - `\\S` at U+0085 and U+001C to U+001F, and `\\s` at U+FEFF.
+    - `[^s]`, `[^k]`, `[^i]` and their like with the flag `i`, at a letter that Python alone takes for one of theirs (`ſ`, the Kelvin sign, `İ`).
+    - `.` and a class, which take a character beyond U+FFFF, such as an emoji, as two: `^.{2}$` matches one.
+    - `^` and `$` with the flag `m`, which know `\\r` and U+2028 as line breaks too.
+    The same forms waive less the other way round (`\\w` and `\\d` match ASCII alone, `.` matches neither `\\r` nor U+2028), and `$` is the end of the text, never the place before its last line break."""
+    __tracebackhide__ = True
+    return Pattern(text, flags)
+
+
+def _kernel(function: str, *args: object) -> Any:
+    """What the kernel's `function` answers of `args`. Anything but its answer (a binding without the function, a fault) is
+    raised: a check that could not be made is not one that passed."""
+    request = {"version": "eess-plan/1", "dialect": "eess", "op": "call", "cwd": os.getcwd(), "function": function, "args": list(args)}
+    answer = eess_binding.answered(eess_binding.judge(json.dumps(request)))
+    said = json.loads(answer["stdout"]) if "stdout" in answer else {}
+    if "value" not in said:
+        raise EngineFault(function, str(answer.get("detail", said or answer)))
+    return said["value"]
+
+
+class Chain:
+    """A rule as it is written, step by step: each step makes a new chain, so a chain written once can
+    start several rules. What no plan writes, and what the dialect's engine refuses of a step (`Dialect.refused`), is refused as
+    the step is written, at the author's line. Only a rule (`Terminals`) is judged."""
+
+    def __init__(self, dialect: Dialect, steps: tuple[Step, ...]) -> None:
+        self._dialect = dialect
+        self._steps = steps
+
+    @classmethod
+    def _start(cls, dialect: Dialect, name: str, *args: Any) -> Self:
+        __tracebackhide__ = True
+        return _taken(cls(dialect, ((name, tuple(_value(a) for a in args)),)))
+
+    def _step(self, name: str, *args: Any) -> Self:
+        __tracebackhide__ = True
+        return _kept(_taken(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
+
+    def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
+        __tracebackhide__ = True
+        return _kept(_taken(kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
+
+    def __bool__(self) -> NoReturn:
+        """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
+        raise TypeError("a rule is neither true nor false before it is judged: call its `.check()`, or `assert not rule.violations()`; "
+                        "to ask whether there is a rule, write `rule is not None`")
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({json.dumps({'chain': self._chain()})})"
+
+    def _chain(self, writing: Writing | None = None) -> list[dict[str, Any]]:
+        """The rule's steps, as the plan writes them."""
+        return (writing or Writing()).steps(self._steps, self._dialect.package)
+
+
+def _taken[C: Chain](made: C) -> C:
+    """The chain a step made, where the dialect's engine takes the step; what it refuses of one is raised as it is written, as
+    the TypeScript dialects raise it (ADR-027 clause 4)."""
+    __tracebackhide__ = True
+    made._dialect._ask(made._chain())
+    return made
+
+
+def _kept[C: Chain](made: C) -> C:
+    """The chain a step made, or a `TypeError` where the text that wrote the step leaves it to nothing that could judge it
+    (`_written`): raised as it is written, for the author is standing there, as eess-ts refuses a rule that contradicts itself."""
+    __tracebackhide__ = True  # pytest shows the author's line, not eess's frames
+    step = sys._getframe(2)  # the builder's method, called by the author
+    uncalled = _written.left(step.f_back, step.f_code.co_name) if step.f_back else None
+    if uncalled is None:
+        return made
+    if uncalled and isinstance(made, Terminals):
+        raise TypeError(f"{uncalled} is not called, so this rule is never judged and can never fail: write its parentheses there")
+    if isinstance(made, Terminals):
+        raise TypeError("this rule is never judged, so it can never fail: end it with `.check()`, or put it in the `RULES` that `eess check` judges")
+    raise TypeError("this chain is no rule yet, and nothing judges it: give it a condition after `should()`, and end it with `.check()`")
+
+
+class Terminals(Chain):
+    """A rule: a chain with a condition, or a declaration of what it selects. It is judged by its
+    terminals, which mean what eess-ts's mean, for the kernel's terminal decides: `.check()` raises
+    `ArchRuleError` (an `AssertionError`) with the kernel's report where the rule fails, `.warn()`
+    writes the report and raises only for what no warning may pass, and `.violations()` returns the
+    findings with the evidence beside them. A rule that examines nothing, an undecided subject and a
+    declaration the selection breaks are findings of the kernel's; a rule the engine does not judge is
+    refused (`Refused`), never passed."""
+
+    @property
+    def id(self) -> str | None:
+        """The id `rule(id=…)` gave it, where it has one."""
+        found: str | None = None
+        for name, args in self._steps:
+            if name == "rule" and args and isinstance(args[0], Mapping) and isinstance(args[0].get("id"), str):
+                found = args[0]["id"]
+        return found
+
+    def plan(self) -> dict[str, Any]:
+        """The rule's plan (`eess-plan/1`'s `plan`), as TypeScript's builder would write it."""
+        return {"chain": self._chain()}
+
+    def request(self) -> dict[str, Any]:
+        """The request the engine judges this rule by, its dialect's (`Dialect.request`)."""
+        return self._dialect.request(self.plan())
+
+    def check(self, *, format: Format | None = None) -> None:
+        """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
+        a pass returns. `format` is the report's (`terminal` where it is left out)."""
+        __tracebackhide__ = True  # pytest shows the report, not eess's frames
+        self._checked(format)
+
+    def _checked(self, format: Format | None = None) -> dict[str, Any]:
+        """`check()`, and of a rule that passes what the engine said."""
+        __tracebackhide__ = True
+        said = self._terminal("check", format)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
+        _write(said)
+        return said
+
+    def warn(self, *, format: Format | None = None) -> None:
+        """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
+        warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
+        __tracebackhide__ = True
+        said = self._terminal("warn", format)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
+        _write(said)
+
+    def violations(self) -> Receipt:
+        """Judges the rule and returns its findings, the filters applied, with what it examined beside
+        them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
+        said = self._received()
+        # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
+        _write(said)
+        return self._receipt(said)
+
+    def _received(self) -> dict[str, Any]:
+        """What `violations()` returned, as the engine answers it; what it threw is raised, as `check()` raises it."""
+        said = self._terminal("violations", None)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
+        return said
+
+    def _receipt(self, said: Mapping[str, Any]) -> Receipt:
+        """The receipt of what `_received()` answers. A dialect whose engine says more beside it gives its own."""
+        result = said["result"]
+        return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
+
+    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+        """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised. The one path of every
+        terminal of every dialect. The terminal is asked in the rule's own request, which eess-py's engine answers; task 99
+        makes it the kernel's `terminal` op, here."""
+        request = self.request()
+        request["terminal"] = terminal
+        request["env"] = eess_binding.environment()
+        if format is not None:
+            request["format"] = format
+        return _verdict(self._judged(request), terminal)
+
+    def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        """What the engine said of `request`; a refusal and a fault raised by name."""
+        answer = eess_binding.answered(self._dialect.engine.judge(json.dumps(request)))
+        if "declined" in answer:
+            raise Refused(self._subject(), str(answer["declined"]), str(answer.get("detail", "")))
+        if "fault" in answer:
+            at = answer.get("at")
+            raise EngineFault(str(answer["fault"]), str(answer.get("detail", "")), at if isinstance(at, str) else None)
+        said: dict[str, Any] = json.loads(answer["stdout"])
+        if said.get("judged") is not True:
+            detail = said.get("reason", said.get("threw", "the engine judged nothing"))
+            raise Refused(self._subject(), "rule-kind-not-ported", str(detail))
+        return said
+
+    def _subject(self) -> str:
+        """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""
+        if self.id is not None:
+            return self.id
+        try:
+            said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(self._dialect.describing(self.plan()))))["stdout"])
+            described = said["described"]["rule"]
+        except (KeyError, TypeError, ValueError):
+            return "(no id)"
+        return described if isinstance(described, str) else "(no id)"
+
+    def __repr__(self) -> str:
+        """Short, as pytest shows a failing test's parameter: the rule's id, or its first step."""
+        if self.id is not None:
+            return f"{type(self).__name__}(id={self.id!r})"
+        return f"{type(self).__name__}({len(self._steps)} steps)"
+
+    def _failed(self, said: Mapping[str, Any], threw: Mapping[str, Any]) -> ArchRuleError:
+        """What a terminal threw, raised: the kernel's report its message, which it then does not write."""
+        report = "".join(text for _, text in said.get("writes", []) if isinstance(text, str)).rstrip("\n")
+        reason = threw.get("reason")
+        found = [Finding.of(v) for v in threw.get("violations", [])]
+        return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found,
+                             reason if isinstance(reason, str) else None)
+
+
+def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
+    """`said`, where it is what the kernel's terminal says of a rule: that it returned (`result`, and from `violations()` what
+    the rule examined) or threw (`threw`), one of the two. Any other answer is a fault, never a verdict: a pass is what the
+    terminal said, not what an answer lacks (ADR-010, ADR-014)."""
+    result, threw = said.get("result"), said.get("threw")
+    returned, thrown = (isinstance(end, Mapping) and isinstance(end.get("violations"), list) for end in (result, threw))
+    said_one = returned != thrown and "threw" in said and (threw if returned else result) is None
+    if said_one and returned and terminal == "violations":
+        evidence = said["result"].get("evidence")
+        if not isinstance(evidence, Mapping) or type(evidence.get("examined")) is not int:
+            raise EngineFault("no-verdict", f"`{terminal}` answered findings and not how many elements the rule examined, so none is no pass")
+    if not said_one:
+        raise EngineFault("no-verdict", f"`{terminal}` was asked of the kernel, and the answer says neither what it returned nor what it threw")
+    return said
+
+
+def _write(said: Mapping[str, Any]) -> None:
+    """Each write the kernel's terminal made, in order: a report on stdout (`format="json"`) written there, and what
+    it says on stderr beside a verdict that passed warned as an `ArchWarning`, attributed to the line that called the
+    terminal."""
+    for stream, text in said.get("writes", []):
+        if not isinstance(text, str):
+            continue
+        if stream == "stdout":
+            sys.stdout.write(text)
+        else:
+            warnings.warn(text.rstrip("\n"), ArchWarning, skip_file_prefixes=OURS)
+
+
+def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]], where: str = "") -> list[Rule]:
+    """The rules a rule file holds (its `RULES`: a list or tuple of rules, or a function that returns one),
+    as `eess check` reads them, `rules_test` makes tests of them, and a test written by hand is to take them.
+
+    Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
+    pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
+    of tasks 97, 56 and 57, its B2)."""
+    __tracebackhide__ = True  # pytest shows the line that asked for the rules
+    if callable(held):
+        held = held()
+    if not isinstance(held, (list, tuple)):
+        raise ArchConfigError(f"{where}RULES is {type(held).__name__}, not a list of rules.",
+                              reason="rule-file-has-no-rules", subject="RULES")
+    if not held:
+        raise ArchConfigError(
+            f"{where}RULES holds no rule, so it enforces nothing: a green would mean every rule passed where there "
+            "were none. Give it its rules, or delete the rule file.",
+            reason="rule-file-has-no-rules", subject="RULES")
+    for index, item in enumerate(held):
+        if item is None:
+            raise ArchConfigError(
+                f"{where}RULES[{index}] is None, which is what `.check()` returns: write the rule in `RULES` without it, "
+                "for what reads `RULES` judges each rule itself.",
+                reason="rule-file-has-no-rules", subject="RULES")
+        if not isinstance(item, Terminals):
+            raise ArchConfigError(
+                f"{where}RULES[{index}] is not a rule (got {type(item).__name__}). Every entry must be a rule with a "
+                "condition after its `should()`; a chain with no condition is none.",
+                reason="rule-file-has-no-rules", subject="RULES")
+    return [*held]
+
+
+def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]]) -> Callable[[Rule], None]:
+    """The pytest test of the rules a rule file holds, one test for each, named by its id (bug 0891):
+
+        test_architecture = rules_test(RULES)
+
+    eess judges each rule here, so the author has no `.check()` to forget. What is no rules, or none, fails as `rules_of` says;
+    a call whose text leaves the test to nothing (inside another test, or with no name) raises a `TypeError`, for it judges no rule.
+    A plain function parametrized by pytest's own mark, so pytest runs, chooses and stops it as any other. What fails a rule, or
+    refuses it, is the whole of what pytest prints, so the exception pytest holds is its own."""
+    __tracebackhide__ = True
+    # eess-exclude py/the-kernel-knows-no-dialect: called in a file pytest runs, so pytest is there; nothing else of eess's asks for it
+    import pytest
+
+    rules = rules_of(held)
+    author = sys._getframe(1)
+    if _written.left(author, "rules_test") is not None:
+        raise TypeError("rules_test() makes a test and judges no rule itself, and this text leaves the test to nothing: "
+                        "write `test_architecture = rules_test(RULES)` at the top of the test file")
+
+    def reported(rule: Terminals) -> None:
+        __tracebackhide__ = True
+        try:
+            said = rule._checked()
+        except (ArchRuleError, ArchConfigError) as error:
+            failed = str(error)
+        else:
+            # What a green rests on, which `pytest -rP` shows; what may be wrong is warned already.
+            for note in said.get("notes", []):
+                if not note["warns"]:
+                    print(note["text"])
+            return
+        pytest.fail(failed, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
+
+    def judged(rule: Rule) -> None: reported(rule)  # noqa: E704 - on one line, for that line is then the author's
+
+    # Placed where the author wrote the test: `--tb=line`, a warning, a CI annotation and an editor's jump to the test open that line.
+    judged.__code__ = judged.__code__.replace(co_filename=author.f_code.co_filename, co_firstlineno=author.f_lineno)
+    return pytest.mark.parametrize("rule", rules, ids=[rule.id or repr(rule) for rule in rules])(judged)
+
+
+setattr(rules_test, "__test__", False)  # noqa: B010 - pytest: no test itself, where a project's tests are named `*_test`

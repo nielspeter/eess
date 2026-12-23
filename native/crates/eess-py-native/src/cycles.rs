@@ -13,7 +13,7 @@ use std::sync::Arc;
 use crate::PyVersion;
 use crate::facts::{AllOp, Facts, Import};
 use crate::imports::{self, Importing};
-use crate::modules::{Depends, Modules, Named, Place, Thing};
+use crate::modules::{Depends, Either, Modules, Named, Place, Thing};
 use crate::project::{self, PyFile, Read};
 use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
@@ -269,23 +269,24 @@ impl<'r, 'p> Cycles<'r, 'p> {
     fn depend(&mut self, link: &mut Link, import: &Import) {
         let at = link.at.clone();
         let (readings, every) = self.modules.readings(&at.absolute, import);
-        // Of several reasons, under several orders, the first by its words: which order is tried first says nothing. Where one order
-        // reads it as known and another does not, which root comes first decides, as the import rules say it (bug 0790).
-        let (mut doubt, mut known): (Option<String>, bool) = (None, false);
+        // One reason under every order is the reason. Where the orders have reasons of their own (bug 0927), or one has none (bug 0790),
+        // which root comes first decides, as the import rules say it.
+        let mut reasons = BTreeSet::new();
         for named in &readings {
             let (ways, any, why) = self.ways(named, &link.written, &at.absolute);
             link.ways.extend(ways);
             link.any |= any;
-            known |= why.is_none();
-            doubt = [doubt, why].into_iter().flatten().min();
+            reasons.insert(why);
         }
-        if known && doubt.is_some() {
-            doubt = Some(format!(
+        let mut doubt = if reasons.len() > 1 {
+            Some(format!(
                 "what `{}` imports is not known: {}",
                 link.written,
                 imports::turns_on_the_roots(self.modules, &readings)
-            ));
-        }
+            ))
+        } else {
+            reasons.pop_first().flatten()
+        };
         link.ways.sort();
         link.ways.dedup();
         if !every {
@@ -357,9 +358,18 @@ impl<'r, 'p> Cycles<'r, 'p> {
             .takes_either()
             .or_else(|| named.star_takes_either(thing));
         match (either, thing) {
-            (Some((package, module)), Thing::Module(_)) => Some(format!(
-                "what `{written}` imports is not known: `{package}` may bind that name to something else than its module `{module}`; import the module as `{module}`, or give one of them another name"
-            )),
+            (Some(either), Thing::Module(_)) => {
+                let Either {
+                    package, module, ..
+                } = either;
+                let instead = either.set.map_or_else(
+                    || format!("`{package}` may bind that name to something else than its module `{module}`"),
+                    |set| format!("{set}, so it may take that and not the module `{module}`"),
+                );
+                Some(format!(
+                    "what `{written}` imports is not known: {instead}; import the module as `{module}`, or give one of them another name"
+                ))
+            }
             (None, Thing::Module(module)) if module.is_known() => None,
             _ => Some(self.cause(written, thing, importing)),
         }

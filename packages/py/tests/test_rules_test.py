@@ -77,8 +77,8 @@ def test_a_rule_eess_py_refuses_prints_its_reason_alone_and_an_engine_fault_its_
     code, said = ran(folder)
     assert code == 1 and "app/db" in said and "_runtime.py" not in said and "def " not in said, said
     (folder / "conftest.py").write_text(
-        "from eess_py import EngineFault, Terminals\n\n\ndef broken(self, request):\n    raise EngineFault('panic', 'the engine broke', None)\n\n\n"
-        "Terminals._judged = broken\n", encoding="utf-8")
+        "from eess_py import EngineFault, Rule\n\n\ndef broken(self, request):\n    raise EngineFault('panic', 'the engine broke', None)\n\n\n"
+        "Rule._judged = broken\n", encoding="utf-8")
     code, said = ran(folder)
     assert code == 1 and "conftest.py:5: EngineFault" in said and "the engine broke" in said, said
 

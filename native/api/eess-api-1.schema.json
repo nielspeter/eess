@@ -33,7 +33,7 @@
           "items": { "$ref": "#/$defs/function" }
         },
         "reExports": {
-          "description": "What another package's entry points export and this one's export too (eess-md's `not`, the kernel's): the functions, constants and classes of `dialect`'s, so that one package is all a rule file imports. A host's module for this dialect exports what that description has from that description's.",
+          "description": "What another package's entry points export and this one's export too (eess-md's `not`, the kernel's): the functions, constants and classes of `dialect`'s, so that one package is all a rule file imports; or what that dialect's half in the host has where TypeScript has a literal and no name (`pattern`, the kernel's in Python). A host's module for this dialect exports what that description has from that description's.",
           "type": "array",
           "items": {
             "type": "object",
@@ -51,6 +51,11 @@
           "description": "The named option shapes: what a parameter takes, or a function judged at the call answers (`{ ts, options: <name> }`).",
           "type": "array",
           "items": { "$ref": "#/$defs/shape" }
+        },
+        "elements": {
+          "description": "What the engine hands a caller's function, where that is a record of data and no view a host makes: each record a type names as its `element`, and those they hold. The engine says the same of what it sends (eess-py's `steps.json`), and `check:api` holds the two equal. Every field is sent: an `optional` one is `null` where the element has none.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/record" }
         }
       }
     },
@@ -211,6 +216,7 @@
         },
         "oneOf": { "description": "One of these texts.", "type": "array", "minItems": 1, "items": { "type": "string" } },
         "either": { "description": "A value of any of these types.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/type" } },
+        "name": { "description": "The name an author has for an `either` whose types have none of their own.", "type": "string" },
         "list": { "description": "A list of values of this type; with `written: set`, a set of them.", "$ref": "#/$defs/type" },
         "map": {
           "description": "Values of one type by a text the author chooses, or by one of `keys`; with `written: map`, JavaScript's `Map`.",
@@ -323,6 +329,21 @@
         "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } }
       }
     },
+    "record": {
+      "description": "A record of one element, or of a part of one, field by field.",
+      "type": "object",
+      "required": ["name", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "doc": { "type": "string" },
+        "subject": {
+          "description": "The subject (one of `subjects`) whose elements it is; left out for a part of another record.",
+          "type": "string"
+        },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/field" } }
+      }
+    },
     "field": {
       "type": "object",
       "required": ["name", "type"],
@@ -337,6 +358,10 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string" }
+        },
+        "host": {
+          "description": "The one host language that has this field of a record, which its runtime makes and the engine does not send (Python's own `ast` node).",
+          "enum": ["typescript", "python"]
         }
       }
     }

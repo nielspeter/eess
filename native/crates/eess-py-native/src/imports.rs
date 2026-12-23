@@ -28,8 +28,36 @@ use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scr
 pub(crate) struct Said {
     pub line: usize,
     pub message: String,
+    /// What to do about it, where the condition finds it wrong and what it always says is not that. A cause's own words say it.
+    pub advice: Option<String>,
     /// Whether the condition cannot judge it, rather than finds it wrong.
     pub cause: bool,
+}
+
+/// What the condition says of an import under one order of the roots, as [`Said`] does.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Answered {
+    message: String,
+    advice: Option<String>,
+    cause: bool,
+}
+
+impl Answered {
+    fn found(message: String, advice: Option<String>) -> Answered {
+        Answered {
+            message,
+            advice,
+            cause: false,
+        }
+    }
+
+    fn cause(message: String) -> Answered {
+        Answered {
+            message,
+            advice: None,
+            cause: true,
+        }
+    }
 }
 
 /// What is wrong with a target of the rule, whatever the modules import.
@@ -337,6 +365,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                 None => Some(Said {
                     line: importing.line,
                     message: importing.not_known(),
+                    advice: None,
                     cause: true,
                 }),
             })
@@ -352,10 +381,11 @@ impl<'r, 'p> Condition<'r, 'p> {
             return Some(Said {
                 line: import.line,
                 message: format!("what `{written}` imports is not known: {TOO_MANY}"),
+                advice: None,
                 cause: true,
             });
         }
-        let mut answers: Vec<Option<(String, bool)>> = readings
+        let mut answers: Vec<Option<Answered>> = readings
             .iter()
             .map(|named| {
                 if self.only {
@@ -367,32 +397,38 @@ impl<'r, 'p> Condition<'r, 'p> {
             .collect();
         answers.sort();
         answers.dedup();
-        let (message, cause) = match answers.as_slice() {
+        let answered = match answers.as_slice() {
             [one] => one.clone()?,
-            // Found wrong, or not known, under each of them: whichever it is, it is said once.
-            [Some((message, cause)), ..]
+            // Found wrong under each of them: whichever it is, it is said once.
+            [Some(first), ..]
                 if answers
                     .iter()
-                    .all(|answer| matches!(answer, Some((_, other)) if other == cause)) =>
+                    .all(|answer| matches!(answer, Some(Answered { cause: false, .. }))) =>
             {
-                (message.clone(), *cause)
+                first.clone()
             }
+            // Not known under each for a reason of its own, too: the reason of one order is not said as if it held under all (bug 0927).
             _ => {
                 let which = turns_on_the_roots(self.modules, &readings);
-                let message = format!("what `{written}` imports is not known: {which}");
-                (message, true)
+                Answered::cause(format!("what `{written}` imports is not known: {which}"))
             }
         };
+        let Answered {
+            message,
+            advice,
+            cause,
+        } = answered;
         Some(Said {
             line: import.line,
             message,
+            advice,
             cause,
         })
     }
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
     /// it is imported from; or why that is not known.
-    fn forbidden(&self, file: &Path, written: &str, named: &Named) -> Option<(String, bool)> {
+    fn forbidden(&self, file: &Path, written: &str, named: &Named) -> Option<Answered> {
         let depends = named.depends_on();
         let (module, others) = depends.split_first()?;
         let holds_one = others
@@ -419,7 +455,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                             self.shown(thing, &is_it),
                             self.matched(target.target, thing)
                         );
-                        return Some((message, false));
+                        return Some(Answered::found(message, None));
                     }
                     Answer::Unknown => match &mut open {
                         None => open = Some((thing, vec![target])),
@@ -432,8 +468,7 @@ impl<'r, 'p> Condition<'r, 'p> {
         }
         open.map(|(thing, by)| {
             let bearer = self.bearer(file, thing, &by);
-            let said = cause(self.modules, written, thing, bearer.as_ref());
-            (said, true)
+            Answered::cause(cause(self.modules, written, thing, bearer.as_ref()))
         })
     }
 
@@ -474,7 +509,7 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
     /// the submodule alone where the package binds nothing else by its name.
-    fn allowed(&self, written: &str, import: &Import, named: &Named) -> Option<(String, bool)> {
+    fn allowed(&self, written: &str, import: &Import, named: &Named) -> Option<Answered> {
         let mut open = None;
         let asked = named.depends_on().into_iter();
         for Dependency { thing, .. } in asked.filter(|named| !named.runs_only) {
@@ -493,16 +528,25 @@ impl<'r, 'p> Condition<'r, 'p> {
                         };
                         !self.targets.iter().any(names)
                     };
+                    // Where the package is what is not allowed, and is taken from only for what another file sets on it.
+                    let set = named.takes_what_is_set();
+                    let set = set.filter(|_| std::ptr::eq(thing, &named.module));
+                    let advice = set.map(|(_, module)| format!("import the module as `{module}`"));
+                    let set = set.map_or_else(String::new, |(set, module)| {
+                        format!(
+                            ". {set}, so this import may take that and not the module `{module}`"
+                        )
+                    });
                     let message = format!(
-                        "`{written}` imports {}, which is none of what the rule allows: {}",
+                        "`{written}` imports {}, which is none of what the rule allows: {}{set}",
                         self.shown(thing, &is_it),
                         targets.join(" or ")
                     );
-                    return Some((message, false));
+                    return Some(Answered::found(message, advice));
                 }
             }
         }
-        open.map(|thing| (cause(self.modules, written, thing, None), true))
+        open.map(|thing| Answered::cause(cause(self.modules, written, thing, None)))
     }
 
     /// A target that names `thing`, as the finding says it: whole where it has a few names, and else the first that does.
@@ -708,7 +752,16 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
         .first()
         .map_or(&named.module, |other| &other.thing);
     if let Thing::Module(module) = thing {
-        return lying(modules, module);
+        // It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
+        let elsewhere = module
+            .replaced
+            .as_ref()
+            .map_or_else(String::new, |package| {
+                format!(
+                    " (or another file, or none: `{package}` sets, or may set, its own `__path__`)"
+                )
+            });
+        return lying(modules, module) + &elsewhere;
     }
     let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
     if let Thing::Module(module) = &named.module {

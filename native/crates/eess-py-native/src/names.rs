@@ -12,7 +12,7 @@ mod nodes;
 mod reasons;
 mod sought;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod walk;
 mod ways;
 

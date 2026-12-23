@@ -12,7 +12,15 @@
  *   row and each asked for: a builder written in another form than a class of methods, and a type
  *   whose word would say less than it does;
  * - a step whose kind the source does not say, past the number pinned;
+ * - a type of the API no entry point exports, so an author has no name for it, and an exception that is stale: to
+ *   that, or to what a function of the author's is said to answer;
  * - a method of a generated builder edited by hand;
+ * - a doc no Python author reads: one that is missing, that keeps what only TypeScript writes or the number of a
+ *   record, or that names what Python does not have;
+ * - a record of what the engine hands a caller's function: a field it sends that the description lacks, one it
+ *   does not send, one of another type, one said to be the host's, a whole record; an engine that says nothing; and
+ *   an element that is given to a function and described nowhere, a list of those that names one too many, and one whose
+ *   task is not there;
  * - a dialect a host has no builders for with no record saying when, a record of one it has, and a record
  *   that is not there, is closed, or does not say it.
  *
@@ -25,15 +33,20 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { KINDLESS, NOT_YET, apiFindings } from '../check-api.mjs'
+import { KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
 import { ROOT } from '../api/recorders.mjs'
 
 const NAME = 'bad-api'
 const DOCS = 'packages/md/src/builders/docs.ts'
 const DESCRIPTION = 'native/api/eess-md.json'
 const BUILDER = 'packages/py/src/eess_py/_builder.py'
+const PY = 'native/api/eess-py.json'
+const SENT = 'native/crates/eess-py-native/steps.json'
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
+const PARSE = 'packages/md/src/model/code-block-parse.ts'
+const TS_INDEX = 'packages/ts/src/index.ts'
+const ORPHANS = 'packages/ts/src/core/orphan-exclusions.ts'
 const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
 const CLOSED = 'work/plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md'
 /** Where a member is planted: before `DocsRuleBuilder.haveTable()`. */
@@ -49,6 +62,13 @@ function edited(file, ...edits) {
     text = text.replace(from, () => to)
   }
   return new Map([[path, text]])
+}
+
+/** The overlay that holds the JSON of `file` as `change` leaves it. */
+function rewritten(file, change) {
+  const value = JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
+  change(value)
+  return new Map([[join(ROOT, file), JSON.stringify(value)]])
 }
 
 /** The overlay that holds `docs.ts` with members planted in `DocsRuleBuilder`, and declarations after it. */
@@ -107,9 +127,34 @@ const SAYS_LESS = [
   ['{ depth, name }: { depth: number; name: string }', 'a parameter is taken apart where it is declared'],
 ]
 
+/** Each doc a description may give that no Python author reads: `DocsRuleBuilder.planted…()`'s, and a word of what is told. */
+const DOCS_REFUSED = [
+  [undefined, 'has no doc'],
+  ['A document has a title. Plan 0503 decided it.', 'says "Plan 0503"'],
+  ['A document has a title. ADR-021 decided it.', 'says "ADR-021"'],
+  ["With `label: 'Status'` a document has a title.", `says "\`label: '"`],
+  ['A document has a title, of `new Map(titles)`.', 'says "`new Map(titles)`"'],
+  ['A document has a title, a `string | number`.', 'says "`string | number`"'],
+  ['A document has a title where `x === y || !z`.', 'says "`x === y || !z`"'],
+  ['A document has a title.\n\nSee `ctx.get(role)`.', 'names `ctx`, which Python does not have'],
+  ['A document has a title, as `plantedRoots` finds it.', 'says "plantedRoots"'],
+  ['A document has a title, as `presentExternalRoots()` finds it.', 'names `present_external_roots`, which'],
+]
+
+/** eess-md's description with a step for each of `docs`, before `DocsRuleBuilder.haveTitle()`. */
+function described(docs) {
+  const path = join(ROOT, DESCRIPTION)
+  const api = JSON.parse(readFileSync(path, 'utf8'))
+  const { methods } = api.classes.find((c) => c.name === 'DocsRuleBuilder')
+  const at = methods.findIndex((m) => m.name === 'haveTitle')
+  const [like] = methods.slice(at)
+  methods.splice(at, 0, ...docs.map((doc, i) => ({ ...like, name: `planted${'ABCDEFGHIJKL'[i]}`, doc })))
+  return new Map([[path, JSON.stringify(api)]])
+}
+
 /**
  * Each scenario: what is planted, and each finding it must give (`[rule id, a word of its message]`);
- * `notYet`, in place of the gate's own.
+ * `notYet` and `undescribed`, in place of the gate's own.
  */
 const SCENARIOS = {
   'api/builder-method-undescribed': () => ({
@@ -163,13 +208,79 @@ const SCENARIOS = {
     ),
     gives: SAYS_LESS.map(([, says]) => ['api/not-read', says]),
   }),
+  'api/type-without-a-name': () => ({
+    overlay: planted('  havePlanted(_p: Planted): this {\n    return this.copy()\n  }', [['interface Planted {\n  readonly depth?: number\n}']]),
+    gives: [['api/not-read', 'Planted is a type of the API and no entry point exports it']],
+  }),
+  'api/exception-stale': () => ({
+    overlay: together(
+      edited(TS_INDEX, "export type { OrphanExclusion } from './core/orphan-exclusions.js'", "export type { OrphanExclusion, OrphanExclusionOptions } from './core/orphan-exclusions.js'"),
+      edited(ORPHANS, 'interface OrphanExclusionOptions {', 'export interface OrphanExclusionOptions {'),
+      edited(PARSE, '  ): readonly unknown[] | PromiseLike<readonly unknown[]>', '  ): readonly CodeBlockVerdict[] | PromiseLike<readonly CodeBlockVerdict[]>'),
+    ),
+    gives: [
+      ['api/not-read', 'NOT_EXPORTED names OrphanExclusionOptions, which an entry point exports now'],
+      ['api/not-read', 'MEANT says what CodeBlockParser.parse() answers, and its declaration does'],
+    ],
+  }),
+  'api/doc-no-python-author-reads': () => ({
+    overlay: described(DOCS_REFUSED.map(([doc]) => doc)),
+    gives: DOCS_REFUSED.map(([, says], i) => ['api/builder-differs', `DocsRuleBuilder.planted${'ABCDEFGHIJKL'[i]} ${says}`]),
+  }),
   'api/generated-method-edited': () => ({
     overlay: edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),
     gives: [['api/builder-differs', `${BUILDER} is not what its description gives`]],
   }),
+  'api/element-differs': () => ({
+    overlay: rewritten(PY, (api) => {
+      const [made, held] = api.elements
+      const field = (name) => made.fields.find((f) => f.name === name)
+      made.fields = made.fields.filter((f) => f.name !== 'inClass')
+      made.fields.push({ name: 'planted', type: { is: 'text' } }, { name: 'node', type: { untyped: 'planted' }, host: 'python' })
+      field('line').type = { is: 'text' }
+      delete field('returns').optional
+      field('path').host = 'python'
+      made.subject = 'modules'
+      held.name = 'Planted'
+    }),
+    gives: [
+      `the engine sends Function.inClass, and ${PY} lacks it`,
+      `${PY} has Function.planted, which the engine does not send`,
+      'Function.line is {"optional":false,"type":{"is":"number"}} as the engine sends it',
+      'Function.returns is {"optional":true,"type":{"is":"text"}} as the engine sends it',
+      `the engine sends Function.path, which ${PY} says python's runtime makes`,
+      'Function is {"of":"functions"} as the engine sends it',
+      `the engine sends Parameter, and ${PY} lacks it`,
+      `${PY} has Planted, which the engine does not send`,
+    ].map((says) => ['api/element-differs', says]),
+    // A field its host makes is not asked of the engine.
+    not: 'Function.node',
+  }),
+  'api/elements-the-engine-does-not-say': () => ({
+    overlay: together(
+      rewritten(SENT, (table) => delete table.elements),
+      rewritten(DESCRIPTION, (api) => (api.elements = [])),
+    ),
+    gives: [
+      ['api/element-differs', `${SENT} does not say what the engine sends`],
+      ['api/element-differs', "nothing says what eess-md's sends"],
+    ],
+  }),
+  'api/element-not-described': () => ({
+    undescribed: {
+      plan: PLAN,
+      task: 9999,
+      elements: [...UNDESCRIBED.elements.filter((name) => name !== 'eess-md MdLink'), 'eess-py Function'],
+    },
+    gives: [
+      "eess-md MdLink: a caller's function is given one, and no description says what it holds",
+      'UNDESCRIBED names eess-py Function, which is described now',
+      `${PLAN} has no task 9999`,
+    ].map((says) => ['api/element-not-described', says]),
+  }),
   'api/host-without-a-dialect': () => ({
-    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-md')),
-    gives: [['api/host-without-a-dialect', 'Python eess-md: the host has no generated builders']],
+    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-mermaid')),
+    gives: [['api/host-without-a-dialect', 'Python eess-mermaid: the host has no generated builders']],
   }),
   'api/not-yet-stale': () => ({
     notYet: new Map([...NOT_YET, ['Python eess-py', { plan: PLAN, task: 82 }]]),
@@ -178,15 +289,15 @@ const SCENARIOS = {
   'api/not-yet-without-a-home': () => ({
     notYet: new Map([
       ...NOT_YET,
-      ['Python kernel', { plan: 'work/plans/9999-planted.md', task: 1 }],
-      ['Python eess-md', { plan: CLOSED, task: 1 }],
+      ['Python eess-crossvalidate', { plan: 'work/plans/9999-planted.md', task: 1 }],
+      ['TypeScript eess-py', { plan: CLOSED, task: 1 }],
       ['Python eess-gherkin', { plan: PLAN, task: 9999 }],
       ['Python eess-mermaid', { plan: PLAN, task: 75 }],
       ['Python eess-ts', { plan: PLAN, outOfScope: '**Planted.**' }],
     ]),
     gives: [
-      ['Python kernel', 'work/plans/9999-planted.md is not there'],
-      ['Python eess-md', `${CLOSED} is closed`],
+      ['Python eess-crossvalidate', 'work/plans/9999-planted.md is not there'],
+      ['TypeScript eess-py', `${CLOSED} is closed`],
       ['Python eess-gherkin', `${PLAN} has no task 9999`],
       ['Python eess-mermaid', `${PLAN} has built its task 75`],
       ['Python eess-ts', `${PLAN}, "Out of scope", does not say **Planted.**`],
@@ -198,8 +309,12 @@ const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCE
 try {
   for (const id of chosen) {
     if (!Object.hasOwn(SCENARIOS, id)) throw new Error(`no scenario ${id}`)
-    const { overlay, gives, notYet } = SCENARIOS[id]()
-    const { findings } = apiFindings(overlay, notYet)
+    const { overlay, gives, notYet, undescribed, not } = SCENARIOS[id]()
+    const { findings } = apiFindings(overlay, notYet, undescribed)
+    if (not && findings.some((f) => f.message.includes(not))) {
+      console.error(`${NAME}: ${id} reported ${not}, which is right as it is: ${JSON.stringify(findings)}`)
+      process.exit(0)
+    }
     for (const [ruleId, says] of gives) {
       const found = findings.find((f) => f.ruleId === ruleId && f.message.includes(says))
       if (!found) {

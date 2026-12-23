@@ -698,7 +698,9 @@ A library's `version()` names the plan formats it reads (`reads`); a request in 
 change to what a request or an answer means is a new version, in a new file beside this one.
 `handle-already-judging` (finding 5048) was added to the closed list of declines without one: it
 answers a request that got no answer before (a host function that asked the handle judging it
-waited for itself for ever), and no answer the library gave changed.
+waited for itself for ever), and no answer the library gave changed. `forked-process` (plan 0686, task 82) joined it
+the same way: it answers in a process forked from one whose library threads or judging thread it does not have, where a
+request could wait for ever.
 Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
 judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
 its shape does not validate, and the schema's closed lists are the seam's own.
@@ -1065,6 +1067,16 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
   given such a value;
+- `stores` (bug 0850): each name, written out, that the module sets on what a dotted name gives, `{ "line", "reference", "name", "written" }`: the
+  line that sets it; what it is set on, by its index in `references` (`pkg`, `pkg.__dict__`, `pkg.__dict__.update`, `f.__globals__`); the
+  name; and whether what it is given is written out there, so that it is no module: a literal, with a sign or without, an f-string, a list, a
+  tuple, a set or a dictionary, a comprehension or a lambda. What a call or a name gives is not, nor what a loop, a `with` or a tuple of
+  targets shares out. It is set by an assignment, a `for`, a `with` or a comprehension (`pkg.util = 1`); by the builtin
+  `setattr(pkg, "util", 1)`, which a `*` import may bind too, and by no method of that name; and by what puts it in a dictionary of names,
+  `pkg.__dict__`, `vars(pkg)` or `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`, and each that `.update(util=1)` or
+  `.update({"util": 1})` writes. Ordered by line, by `reference`, by `name` and by `written`. A name that is not written out is not listed
+  (bug 0853). An annotation alone sets nothing, and an augmented assignment only what is there; what is set on no dotted name (`f().x = 1`)
+  is not listed;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1179,6 +1191,20 @@ a file no root holds, and the declines of task 27, each by name, never "not foun
 3): a path entry that is a file, a module no file was found for while another finder is on
 `sys.meta_path` or a `.pth` line runs code, `__main__`, a submodule of a package that assigns its
 own `__path__`; and the calls that import by a computed name.
+
+# Python patterns — schema `eess-py-patterns/1`
+
+`cases/py-patterns/cases.json`, recorded by `record/py/patterns.py` (plan 0686, task 112;
+[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4) on each CPython eess-py
+claims: `{ schema, pythons, texts, beyond, patterns }`, each of `patterns` `[source, flags, said]`, `said` a `0`
+or `1` for each of `texts` (whether `re.search` finds the pattern in it), `null` where `re` refuses the
+pattern, or an object of these by version where the versions differ (`\z`, and `\B` in an empty text).
+`beyond` is what the builder's docstring says is taken and read otherwise, each `[source, flags, text, said]`.
+All of it is CPython's answer; the patterns and texts are the recorder's, which says what they leave out.
+
+Replayed by `crates/eess-kernel-native/src/jsre/python.rs`: a pattern the kernel's `pattern_fault` takes
+answers every text as the newest of the versions does, or it is refused, and enough of them are taken and
+enough refused; and each of `beyond` is taken and answers otherwise, so the docstring says no more than is so.
 
 # Python rules — schema `eess-py-rules/1`
 
@@ -1339,7 +1365,7 @@ loaded the name of what it caught. Each is as the evaluator reads it, but for `l
 the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`.
 
-`remedies`, in the `rules.json` of the set of that name, are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
+`remedies`, in the `rules.json` of a set (most in the set of that name), are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
 fixture (`edits`, `write`, `remove`) or of the rule (`steps`, `without`, `roots`, `project`, `environment`). The runner requires the finding gone and no other in its place (`clears`: how many go; `left`: a cause
 that is a finding then); the recorder, that what was changed loads in each Python (but for `runs: false`) and that mypy accepts it (`mypy`), which it runs by `uvx`.
 

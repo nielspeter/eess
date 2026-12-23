@@ -4,11 +4,12 @@
 //! ADR-021): a file eess-py has no facts for is a subject no filter but a path's can judge.
 use eess_kernel::collect_result::{CollectResult, Evidence, WhyNothing};
 use eess_kernel::glob::Glob;
+use eess_kernel::jsre::why_refused;
 use eess_kernel::notes::{Looked, Note};
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
-    Door, Predicate, RuleOf, Undecided, partition, refuse_undecided, undecided_violations,
+    Door, Predicate, RuleOf, Undecided, advised, partition, refuse_undecided, undecided_violations,
 };
 use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
 use eess_kernel::violation::{Violation, written_keys};
@@ -686,6 +687,8 @@ impl PyRule {
                 ));
                 continue;
             }
+            let advice = said.advice.as_deref().map(advised);
+            let fix = advice.as_deref().unwrap_or(fix);
             judged
                 .violations
                 .push(self.found(&name, file, said.line, said.message, fix));
@@ -1680,8 +1683,8 @@ fn answered(
             notes,
         })
     };
-    answer().unwrap_or_else(|reason| RuleAnswer {
-        said: stopped_answer(Stopped::Refused(reason)),
+    answer().unwrap_or_else(|why| RuleAnswer {
+        said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),
         judged: None,
         notes: Vec::new(),
     })
@@ -1714,10 +1717,11 @@ fn judged_on(
 
 /// What the kernel's terminal `terminal` (`check`, `warn` or `violations`) says of a rule eess-py judged
 /// (plan 0686, task 56): the receipt evidenced and filtered by the rule's own `.excluding()`, each write
-/// the terminal made in order, and what it returned (`violations`: the findings left, and the
-/// evidence) or threw (`check` and `warn`: the findings and the reason, and the evidence where what it
-/// throws is the receipt itself). A host raises what is thrown and writes nothing of its own: the
-/// report is the kernel's. `Err`: a terminal that is none of the three.
+/// the terminal made in order, and either what it returned (`violations`: the findings left, and the
+/// evidence; `check` and `warn`: no finding, as the kernel's own `terminal` answers them) or what it threw
+/// (`check` and `warn`: the findings and the reason, and the evidence where what it throws is the receipt
+/// itself). One of the two is there, so a host takes no answer that lacks both for a pass. It raises what is
+/// thrown and writes nothing of its own: the report is the kernel's. `Err`: a terminal that is none of the three.
 ///
 /// The waivers are the project's, read from the comments its read holds ([`crate::waivers`], task 44): the file a
 /// finding is judged on is the file that waives it, and the disk is not read again.
@@ -1728,17 +1732,11 @@ pub fn terminal_answer(
     format: eess_kernel::report::OutputFormat,
     cwd: &str,
 ) -> Result<Value, String> {
-    use eess_kernel::filters::{Exclusion, Flavor, apply_filters};
+    use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
     use eess_kernel::violation::host_answer;
     let facts = rule.terminal();
-    let exclusions = rule
-        .steps
-        .exclusions
-        .iter()
-        .map(|text| (Exclusion::Text(text.clone()), false))
-        .collect();
-    let ctx = terminal::filter_context(&facts, exclusions);
+    let ctx = terminal::filter_context(&facts, rule.steps.exclusions.clone());
     // An exclusion that waives nothing is the kernel's notice, as in every dialect (`filters.rs`), and no finding of
     // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
     let receipt = terminal::evidenced(&facts, collected);
@@ -1750,7 +1748,7 @@ pub fn terminal_answer(
     // What the verdict rests on: in a JSON report, and beside any other that shows a finding (task 42).
     notes.iter().for_each(|note| session.note(note.clone()));
     let mut waivers = crate::waivers::HeldWaivers::of(project);
-    let (returned, threw) = match terminal {
+    let ended = match terminal {
         "violations" => {
             let evidence = receipt.evidence;
             let filtered = apply_filters(
@@ -1760,17 +1758,14 @@ pub fn terminal_answer(
                 &mut waivers,
                 Flavor::KERNEL,
             );
-            (Some((filtered.kept, evidence)), None)
+            Ok((filtered.kept, Some(evidence)))
         }
-        "check" => (
-            None,
-            terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options).err(),
-        ),
-        "warn" => (
-            None,
+        "check" => terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options)
+            .map(|()| (Vec::new(), None)),
+        "warn" => {
             terminal::execute_warn_receipt(&mut session, receipt, &ctx, &mut waivers, &options)
-                .err(),
-        ),
+                .map(|()| (Vec::new(), None))
+        }
         other => {
             return Err(format!(
                 "`terminal` is {other:?}: a rule's terminal is \"check\", \"warn\" or \"violations\""
@@ -1778,7 +1773,7 @@ pub fn terminal_answer(
         }
     };
     let mut writes = session.take_writes();
-    if threw.is_some() || terminal == "warn" && !writes.is_empty() {
+    if ended.is_err() || terminal == "warn" && !writes.is_empty() {
         session.say_notes(format);
         // With what was found, for a host warns each write by itself.
         for (stream, text) in session.take_writes() {
@@ -1800,8 +1795,8 @@ pub fn terminal_answer(
         "terminal": terminal,
         "writes": writes,
         "suppressions": session.comment_suppressions(),
-        "result": returned.map(|(found, evidence)| json!({ "violations": listed(&found), "evidence": evidence })),
-        "threw": threw.map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
+        "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
+        "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))
 }
 
@@ -2702,6 +2697,42 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A rule that asks for what an object of a class has finds it on none, and says so (bug 0898); so does one that declares the
+    /// name missing, for it is there.
+    #[test]
+    fn what_an_object_has_is_a_finding_of_the_rule_that_asks_for_it() {
+        let dir = std::env::temp_dir().join(format!("eess-py-objects-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let m = "class A:\n    def go(self): ...\n    @classmethod\n    def make(cls): ...\n\na = A()\na.go()\nA.make()\n";
+        std::fs::write(dir.join("m.py"), m).unwrap();
+        let over = "passes over every object: `m.A.go` is a method of `m.A`'s objects";
+        let expired =
+            ".expectMissing('m.A.go') has expired: `m.A.go` is a method of `m.A`'s objects";
+        let nothing = "names nothing: the source of `m.A` gives it no `goo`";
+        for (name, missing, line, words) in [
+            ("m.A.go", false, 0, over),
+            ("m.A.go", true, 0, expired),
+            ("m.A.goo", false, 0, nothing),
+            ("m.A.make", false, 8, "`m.A.make`"),
+            // What the finding says to write.
+            ("m.a.go", false, 7, "`m.a.go`"),
+        ] {
+            let mut steps = vec![step("should", json!([])), step("notCall", json!([name]))];
+            steps.extend(missing.then(|| step("expectMissing", json!([name]))));
+            let plan = json!({ "chain": chain("calls", Value::from(steps)) });
+            let answer = findings(&plan, &dir, &root_at(&dir), &with_os());
+            let [found] = answer["findings"].as_array().unwrap().as_slice() else {
+                panic!("{name}: {answer}")
+            };
+            assert!(
+                says(found, words) && found["line"] == line,
+                "{name}: {answer}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A folder the walk cannot read is a cause where the path filters may select a file in it, and
     /// only there (spike 0695, point 3), disclosed either way; a target that may name a file in it is
     /// not known to name nothing, and a glob that may match one is not dead.
@@ -3117,7 +3148,8 @@ mod tests {
     fn the_terminals_are_the_kernels_with_the_rules_exclusions() {
         let dir = two_members("terminal");
         let files = json!({ "chain": [step("files", json!(["apps/b/src/**"]))] });
-        let asked = |more: Value| {
+        let cwd = dir.to_string_lossy().into_owned();
+        let answered = |more: Value| {
             let mut steps = vec![
                 step("that", json!([])),
                 step("resideIn", json!(["tools/**"])),
@@ -3129,9 +3161,10 @@ mod tests {
                 "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
                 "roots": [{ "path": "apps/a/src", "reason": "r" }, { "path": "apps/b/src", "reason": "r" }],
             });
-            let cwd = dir.to_string_lossy().into_owned();
-            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
-            let (rule, collected, project) = answered.judged.unwrap();
+            rule_request(request.as_object().unwrap(), false, &cwd).unwrap()
+        };
+        let asked = |more: Value| {
+            let (rule, collected, project) = answered(more).judged.unwrap();
             let format = eess_kernel::report::OutputFormat::Terminal;
             let at = |terminal| (terminal, &*project, &[] as &[Note]);
             let check =
@@ -3156,11 +3189,31 @@ mod tests {
             let wrote = said["writes"].as_array().unwrap();
             assert!(wrote.contains(&json!(["stderr", notice])), "{said}");
         }
+        // A rule that passed returned, and its answer says so: a host takes none that says neither for a pass (task 82).
         assert!(stale["threw"].is_null(), "{stale}");
+        assert_eq!(
+            stale["result"],
+            json!({ "violations": [], "evidence": null })
+        );
+        assert!(all_waived["result"].is_null(), "{all_waived}");
         assert_eq!(
             stale_left["result"]["violations"],
             json!([]),
             "{stale_left}"
+        );
+        // A pattern waives as a text does (task 112), by its flag too; one that is not read is refused by its text and its step.
+        let pattern = |regex: &str, flags: &str| {
+            step("excluding", json!([{ "regex": regex, "flags": flags }]))
+        };
+        let declared = |given: Value| asked(json!([given, step("expectAllExcluded", json!([]))])).1;
+        for (flags, left) in [("i", 0), ("", 1)] {
+            let said = declared(pattern("^TOOLS/check", flags));
+            let found = said["result"]["violations"].as_array().unwrap();
+            assert_eq!(found.len(), left, "{said}");
+        }
+        assert_eq!(
+            answered(json!([pattern("(?P<x>a)", "")])).said["reason"],
+            "excluding(): pattern /(?P<x>a)/ is not read by the native engine: Invalid group modifier"
         );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
         let message = all_waived["threw"]["violations"][0]["message"]

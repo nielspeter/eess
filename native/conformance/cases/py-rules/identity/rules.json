@@ -23558,7 +23558,7 @@
       "line": 1,
       "says": [
        "`import star_one.gone`",
-       "is neither a module of the project nor installed in this environment"
+       "what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first"
       ]
      },
      {
@@ -23644,7 +23644,7 @@
       "line": 1,
       "says": [
        "`import odd.gone`",
-       "is neither a module of the project nor installed in this environment"
+       "`many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first"
       ]
      }
     ]
@@ -24291,6 +24291,1145 @@
      }
     ]
    }
+  },
+  {
+   "name": "a name of a package's that the project's code sets on it, the submodules alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/*/util.py",
+           "src/*/_set.py",
+           "src/*/app/util.py",
+           "src/*/sub/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the project sets `util` on each of these packages, from its own code or from another module's: Python gives the import that value, and never loads the submodule, wherever the code that sets it has run (bug 0850). Whether it has is not read: in `by_other`, `by_a_test` and `by_function_uncalled` it has not, and Python takes the submodule. What is set on an object, a class, another module or a parameter is no name of the package's, whatever that is called: `called` is a package and a variable of four modules. A name that is not written out is not read (bug 0853). Nor is one given what is not written out, for that may be the submodule itself, as what a reload gives back is, or what a test puts back: `given_by_reload`, `given_back`, `given_back_every_way`. A method that is called `setattr` is not Python's own, and what only reads a function's globals sets nothing: those are green",
+    "because": [
+     {
+      "file": "stored/src/takes/by_a_test.py",
+      "line": 1,
+      "says": [
+       "`from by_a_test import util` imports `by_a_test` (`stored/src/by_a_test/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/tests/conftest.py:5` sets `util` on `by_a_test`, so this import may take that and not the module `by_a_test.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_alias.py",
+      "line": 1,
+      "says": [
+       "`from by_alias import util` imports `by_alias` (`stored/src/by_alias/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_alias/_set.py:3` sets `util` on `by_alias`, so this import may take that and not the module `by_alias.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_alias_elsewhere.py",
+      "line": 1,
+      "says": [
+       "`from by_alias_elsewhere import util` imports `by_alias_elsewhere` (`stored/src/by_alias_elsewhere/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_alias_elsewhere/_set.py:2` sets `util` on `by_alias_elsewhere`, so this import may take that and not the module `by_alias_elsewhere.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_ann.py",
+      "line": 1,
+      "says": [
+       "`from by_ann import util` imports `by_ann` (`stored/src/by_ann/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_ann/_set.py:2` sets `util` on `by_ann`, so this import may take that and not the module `by_ann.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_aug.py",
+      "line": 1,
+      "says": [
+       "`from by_aug import util` imports `by_aug` (`stored/src/by_aug/__init__.py`)",
+       "none of what the rule allows"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_builtin_setattr.py",
+      "line": 1,
+      "says": [
+       "`from by_builtin_setattr import util` imports `by_builtin_setattr` (`stored/src/by_builtin_setattr/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_builtin_setattr/_set.py:2` sets `util` on `by_builtin_setattr`, so this import may take that and not the module `by_builtin_setattr.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_dict.py",
+      "line": 1,
+      "says": [
+       "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_either_and_it.py",
+      "line": 1,
+      "says": [
+       "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_from.py",
+      "line": 1,
+      "says": [
+       "`from by_from import util` imports `by_from` (`stored/src/by_from/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_from/_set.py:3` sets `util` on `by_from`, so this import may take that and not the module `by_from.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_function.py",
+      "line": 1,
+      "says": [
+       "`from by_function import util` imports `by_function` (`stored/src/by_function/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_function/_set.py:3` sets `util` on `by_function`, so this import may take that and not the module `by_function.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_function_arg.py",
+      "line": 1,
+      "says": [
+       "`from by_function_arg import util` imports `by_function_arg` (`stored/src/by_function_arg/__init__.py`)",
+       "none of what the rule allows"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_function_uncalled.py",
+      "line": 1,
+      "says": [
+       "`from by_function_uncalled import util` imports `by_function_uncalled` (`stored/src/by_function_uncalled/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_function_uncalled/_set.py:3` sets `util` on `by_function_uncalled`, so this import may take that and not the module `by_function_uncalled.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_import.py",
+      "line": 1,
+      "says": [
+       "`from by_import import util` imports `by_import` (`stored/src/by_import/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_import/_set.py:2` sets `util` on `by_import`, so this import may take that and not the module `by_import.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_name_and_written.py",
+      "line": 1,
+      "says": [
+       "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_optional.py",
+      "line": 1,
+      "says": [
+       "`from by_optional import util` imports `by_optional` (`stored/src/by_optional/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_optional/_set.py:5` sets `util` on `by_optional`, so this import may take that and not the module `by_optional.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_other.py",
+      "line": 1,
+      "says": [
+       "`from by_other import util` imports `by_other` (`stored/src/by_other/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_other/_set.py:2` sets `util` on `by_other`, so this import may take that and not the module `by_other.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_setattr.py",
+      "line": 1,
+      "says": [
+       "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_setdefault.py",
+      "line": 1,
+      "says": [
+       "`from by_setdefault import util` imports `by_setdefault` (`stored/src/by_setdefault/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_setdefault/_set.py:2` sets `util` on `by_setdefault`, so this import may take that and not the module `by_setdefault.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_sub_import.py",
+      "line": 1,
+      "says": [
+       "`from by_sub_import import util` imports `by_sub_import` (`stored/src/by_sub_import/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_sub_import/_set.py:2` sets `util` on `by_sub_import`, so this import may take that and not the module `by_sub_import.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_two.py",
+      "line": 1,
+      "says": [
+       "`from by_two import util` imports `by_two` (`stored/src/by_two/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_two/_later.py:2` sets `util` on `by_two`, so this import may take that and not the module `by_two.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_update.py",
+      "line": 1,
+      "says": [
+       "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_update/_set.py:2` sets `util` on `by_update`, so this import may take that and not the module `by_update.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_update_dict.py",
+      "line": 1,
+      "says": [
+       "`from by_update_dict import util` imports `by_update_dict` (`stored/src/by_update_dict/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_update_dict/_set.py:2` sets `util` on `by_update_dict`, so this import may take that and not the module `by_update_dict.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_vars.py",
+      "line": 1,
+      "says": [
+       "`from by_vars import util` imports `by_vars` (`stored/src/by_vars/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_vars/_set.py:2` sets `util` on `by_vars`, so this import may take that and not the module `by_vars.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_vars_update.py",
+      "line": 1,
+      "says": [
+       "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_vars_update/_set.py:2` sets `util` on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/given_what_is_written.py",
+      "line": 1,
+      "says": [
+       "`from given_what_is_written import util` imports `given_what_is_written` (`stored/src/given_what_is_written/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/given_what_is_written/_set.py:2` sets `util` on `given_what_is_written`, so this import may take that and not the module `given_what_is_written.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/in_a_namespace.py",
+      "line": 2,
+      "says": [
+       "`from in_a_namespace import util` imports `in_a_namespace`",
+       "none of what the rule allows",
+       "`stored/src/in_a_namespace/_set.py:2` sets `util` on `in_a_namespace`, so this import may take that and not the module `in_a_namespace.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/on_a_starred.py",
+      "line": 1,
+      "says": [
+       "`from on_a_starred import util` imports `on_a_starred` (`stored/src/on_a_starred/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/on_a_starred/_set.py:2` sets `util` on `on_a_starred._other`, so this import may take that and not the module `on_a_starred.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/on_both.py",
+      "line": 1,
+      "says": [
+       "`from on_both import util` imports `on_both` (`stored/src/on_both/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/on_both/_also.py:2` sets `util` on `on_both._other`, so this import may take that and not the module `on_both.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/over_a_getattr.py",
+      "line": 1,
+      "says": [
+       "`from over_a_getattr import util` imports `over_a_getattr` (`stored/src/over_a_getattr/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/over_a_getattr/_set.py:2` sets `util` on `over_a_getattr`, so this import may take that and not the module `over_a_getattr.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/over_an_import.py",
+      "line": 1,
+      "says": [
+       "`from over_an_import import util` imports `over_an_import` (`stored/src/over_an_import/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/over_an_import/_set.py:2` sets `util` on `over_an_import`, so this import may take that and not the module `over_an_import.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/own_fglobals.py",
+      "line": 1,
+      "says": [
+       "`from own_fglobals import util` imports `own_fglobals` (`stored/src/own_fglobals/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/own_fglobals/__init__.py:2` sets `util` on `own_fglobals`, so this import may take that and not the module `own_fglobals.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/own_fglobals_update.py",
+      "line": 1,
+      "says": [
+       "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/own_fglobals_update/__init__.py:2` sets `util` on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/own_setdefault.py",
+      "line": 1,
+      "says": [
+       "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, each package's own names allowed too",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/*/util.py",
+           "src/*/_set.py",
+           "src/*/app/util.py",
+           "src/*/sub/util.py",
+           "src/*/__init__.py",
+           "src/in_a_namespace/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "which of the two an import takes is not known, and both are allowed",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "the same of one, its package's own names alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes/by_import.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/by_import/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what is not allowed is the module, which the import takes where nothing has set the name yet: the finding says no more of it (bug 0850)",
+    "because": [
+     {
+      "file": "stored/src/takes/by_import.py",
+      "line": 1,
+      "says": [
+       "`from by_import import util` imports `by_import.util` (`stored/src/by_import/util.py`)",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/uses/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what a `*` import or a `__getattr__` gives is the module's whatever has run, so what is set on it from elsewhere changes nothing: green, as before the stores were read (bug 0850). Where nothing in the module binds the name, the import raises unless what sets it has run. Whatever it is given: `given`, by a call",
+    "because": [
+     {
+      "file": "stored/src/uses/bare.py",
+      "line": 1,
+      "says": [
+       "`bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`",
+       "bind it in `bare` too, generate or install the module, or import it from"
+      ]
+     },
+     {
+      "file": "stored/src/uses/filled.py",
+      "line": 1,
+      "says": [
+       "`filled` is `stored/src/filled.py`, which binds no `DB` that can be read",
+       "correct the name"
+      ]
+     },
+     {
+      "file": "stored/src/uses/given.py",
+      "line": 1,
+      "says": [
+       "what `from given import DB` imports is not known",
+       "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
+      ]
+     },
+     {
+      "file": "stored/src/uses/plain.py",
+      "line": 1,
+      "says": [
+       "`plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known",
+       "bind it in `plain` too"
+      ]
+     },
+     {
+      "file": "stored/src/uses/spaced.py",
+      "line": 1,
+      "says": [
+       "`spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`",
+       "generate or install the module, or import it from the module that defines it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, asked only whether they import another module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/uses/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/takes/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "that other code sets the name does not make it known that it is there: each stays told of, as before the stores were read, by a rule that asks only which other module is imported (duplicity's `duplicity._librsync = …`, set after the import that lacks it)",
+    "because": [
+     {
+      "file": "stored/src/uses/bare.py",
+      "line": 1,
+      "says": [
+       "`bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`",
+       "bind it in `bare` too"
+      ]
+     },
+     {
+      "file": "stored/src/uses/filled.py",
+      "line": 1,
+      "says": [
+       "`filled` is `stored/src/filled.py`, which binds no `DB` that can be read",
+       "correct the name"
+      ]
+     },
+     {
+      "file": "stored/src/uses/given.py",
+      "line": 1,
+      "says": [
+       "what `from given import DB` imports is not known",
+       "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
+      ]
+     },
+     {
+      "file": "stored/src/uses/plain.py",
+      "line": 1,
+      "says": [
+       "`plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known",
+       "bind it in `plain` too"
+      ]
+     },
+     {
+      "file": "stored/src/uses/spaced.py",
+      "line": 1,
+      "says": [
+       "`spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`",
+       "import it from the module that defines it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the relative imports of a module that reads a frame's or a function's globals",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/reads/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/reads/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "reading them says nothing of what the module sets, and what `sets.py` and `moved_by_name.py` set is no `__package__`, nor is what `patches.py` sets in the globals of another module's functions, or `of_an_object.py` on an object: Python reads those imports from the package, and they are green (bug 0850). `moved.py` sets its own `__package__`: Python takes `x` from `elsewhere.util`",
+    "because": [
+     {
+      "file": "stored/src/reads/moved.py",
+      "line": 5,
+      "says": [
+       "what `from .util import x` imports is not known",
+       "this module may set its own `__package__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cycle that is one only where the import takes the module, and a name set on its package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/ring/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`late.py` sets `b` on `ring`, so that `a.py` may take that and not the module `ring.b` (bug 0850)",
+    "because": [
+     {
+      "file": "stored/src/ring/a.py",
+      "line": 1,
+      "says": [
+       "what `from ring import b` imports is not known",
+       "`stored/src/ring/late.py:5` sets `b` on `ring`, so it may take that and not the module `ring.b`; import the module as `ring.b`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same of a package with no `__init__`",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/loop/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a package with no `__init__` binds nothing itself, and what another module sets on it an import takes all the same (bug 0850)",
+    "because": [
+     {
+      "file": "stored/src/loop/a.py",
+      "line": 1,
+      "says": [
+       "what `from loop import b` imports is not known",
+       "`stored/src/loop/late.py:5` sets `b` on `loop`, so it may take that and not the module `loop.b`; import the module as `loop.b`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name set on a module that two roots hold, one of them forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/late/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "one/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src",
+    "stored/one",
+    "stored/two"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which `state` is imported turns on the order of the roots, and one of the two has no such name: not known, as before the stores were read. That other code sets it on whichever it is settles nothing",
+    "because": [
+     {
+      "file": "stored/src/late/takes.py",
+      "line": 1,
+      "says": [
+       "`stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name set on what is a package only where one root comes first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/by_order/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/by_order/util.py",
+           "src/by_order/_set.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src",
+    "stored/one",
+    "stored/two"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: what it is set on is not the package under each order of the roots, so the import takes the module, also where `one` does come first (bugs 0850 and 0853)",
+    "leftOut": []
+   }
+  }
+ ],
+ "remedies": [
+  {
+   "rule": "a name of a package's that the project's code sets on it, the submodules alone allowed",
+   "file": "stored/src/takes/by_two.py",
+   "line": 1,
+   "try": "import the module itself",
+   "says": "Import the module as `by_two.util`.",
+   "edits": [
+    [
+     "stored/src/takes/by_two.py",
+     "from by_two import util",
+     "import by_two.util as util"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a name set on a module that has it by a `*` import, by its `__getattr__`, or by nothing",
+   "file": "stored/src/uses/plain.py",
+   "line": 1,
+   "try": "bind the name where it is taken from",
+   "says": "Bind it in `plain` too",
+   "write": {
+    "stored/src/plain.py": "DB = None\n"
+   },
+   "edits": [],
+   "clears": 1
+  },
+  {
+   "rule": "a cycle that is one only where the import takes the module, and a name set on its package",
+   "file": "stored/src/ring/a.py",
+   "line": 1,
+   "try": "import the module itself",
+   "says": "Import the module as `ring.b`",
+   "edits": [
+    [
+     "stored/src/ring/a.py",
+     "from ring import b",
+     "import ring.b as b"
+    ]
+   ],
+   "clears": 0,
+   "left": "the cycle, which is one now"
   }
  ]
 }
