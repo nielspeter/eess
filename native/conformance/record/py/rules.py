@@ -1237,12 +1237,13 @@ class Project:
             entry = os.path.normpath(self.cwd / self.environment["sys_path"][zipped])
             return f"`{entry}` on the path is a file, whose modules eess-py does not read; unpack the archive onto a folder of the path, or leave it off the path"
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
+        # What provides it first: most often it is not installed, and what is there serves something else (bug 0940).
         if finders:
-            return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
-                    "project as a plain package, or name the folder the finder serves in project({ scriptDirs })")
+            return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; {INSTALL_OR_CORRECT[0]}, or, "
+                    "where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs })")
         if lines:
-            return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; leave the `.pth` import "
-                    "line out of the environment eess-py reads, or name the folder it serves in project({ scriptDirs })")
+            return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; {INSTALL_OR_CORRECT[0]}, or, "
+                    "where that line serves it, name the folder it serves in project({ scriptDirs })")
         return None
 
     def nowhere(self, names: list, finds: dict, absolute: bool) -> dict:

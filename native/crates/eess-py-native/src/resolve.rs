@@ -27,6 +27,7 @@ use serde::Serialize;
 use crate::PyVersion;
 use crate::disk::Reading;
 use crate::facts::{Facts, ImportKind};
+use crate::modules::INSTALL_OR_CORRECT;
 use crate::own_path::{self, PathUse};
 use crate::project::normal;
 use eess_kernel::stamp::Kind;
@@ -157,16 +158,18 @@ impl Decline {
             let option = words.option_of("project", "scriptDirs");
             format!("name the folder {folder} in {option}")
         };
+        // What provides it first: most often it is not installed, and what is there serves something else (bug 0940).
+        let [install, _] = INSTALL_OR_CORRECT;
         match self {
             Decline::ZipPathEntry => {
                 "unpack the archive onto a folder of the path, or leave it off the path".to_owned()
             }
             Decline::MetaPathFinder => format!(
-                "install the project as a plain package, or {}",
+                "{install}, or, where the finder serves it, install the project as a plain package or {}",
                 named("the finder serves")
             ),
             Decline::PthImport => format!(
-                "leave the `.pth` import line out of the environment eess-py reads, or {}",
+                "{install}, or, where that line serves it, {}",
                 named("it serves")
             ),
             Decline::AssignsPath => format!(

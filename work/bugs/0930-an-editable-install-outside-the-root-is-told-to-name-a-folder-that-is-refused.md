@@ -14,7 +14,7 @@ A package installed from a checkout beside the project by an import hook (setupt
 
 ```
 what `import absent` imports is not known: no folder holds `absent`, and the environment's own import finder (`…`) may
-Fix: Install the project as a plain package, or name the folder the finder serves in project(script_dirs=…).
+Fix: Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project(script_dirs=…).
 ```
 
 With `script_dirs=["../outside"]`:

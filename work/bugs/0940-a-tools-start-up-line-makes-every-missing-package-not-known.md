@@ -27,8 +27,8 @@ with the project's packages:
 
 Over freqtrade the rule against `sqlite3` alone goes from 31 findings to 276.
 
-The finding holds the line whole, 230 characters with its line breaks in it, and its remedy is "Leave the `.pth` import line out of the
-environment eess-py reads", which nobody who measures coverage will do.
+The finding holds the line whole, 230 characters with its line breaks in it. What it says to do first is to install the package, since task
+42, and that settles it beside the line.
 
 `setuptools` is the second such case: `distutils-precedence.pth` puts `_distutils_hack.DistutilsMetaFinder` on `sys.meta_path`, which serves
 `distutils` and nothing else of a project's.

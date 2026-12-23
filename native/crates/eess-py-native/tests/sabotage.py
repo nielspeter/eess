@@ -1095,6 +1095,8 @@ ROWS = [
     ("rests: a package nothing holds not said", RESTS, '    if lacking > 0 {', '    if lacking > usize::MAX - 1 {'),
     ("rests: what a package that sets its path holds said to be missing", RESTS, '            Found::Declined { .. } => not_known = true,', '            Found::Declined { .. } => {}'),
     ("rests: the file of a start-up line not named", REQUEST, 'Some(files) => texts(Some(files), "pth_import_files")?,', 'Some(_) => Vec::new(),'),
+    ("resolve: a missing package beside a finder told to be installed as the project", RESOLVE, '"{install}, or, where the finder serves it, install', '"{0}, or, where the finder serves it, install'),
+    ("resolve: a missing package beside a start-up line told of the line alone", RESOLVE, '"{install}, or, where that line serves it, {}",\n', '"where that line serves it, {}",\n'),
     ("rests: every finder of the environment named", RESTS, '    each.truncate(OTHERS);\n', '    each.truncate(usize::MAX);\n'),
     ("rests: what may serve the missing not named", RESTS, 'let what = match servers(environment) {', 'let what = match servers(environment).filter(|by| by.is_empty()) {'),
     ("rests: what a start-up line may serve said with no word of what to do", RESTS, 'reason: Decline::MetaPathFinder | Decline::PthImport,', 'reason: Decline::MetaPathFinder,'),
@@ -1366,7 +1368,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1142
+FLOOR = 1144
 
 
 def self_check() -> list[str]:
