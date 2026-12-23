@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { descriptionOf, layouts, moduleOf, snake, spelled, wordOf } from './emit-python.mjs'
+import { descriptionOf, layouts, moduleOf, snake, wordOf } from './emit-python.mjs'
 import { isChain } from './recorded-rules.mjs'
 
 const isObject = (v) => typeof v === 'object' && v !== null
@@ -26,8 +26,8 @@ export const python = {
     ["a call Python's builders leave out, each with why (`python-layout.mjs`)", leftOut],
     ["steps in an order that Python's stages do not have", stray],
   ],
-  // What the engine refuses of a call is said in the names an author reads, and of the pattern as it was written.
-  refusal: (threw) => spelled(threw, 'eess-md').replace(/\/[dgy]+(?=[\s,.])/g, '/'),
+  // What the engine refuses of a call is said of the pattern as it was written.
+  refusal: (threw) => threw.replace(/\/[dgy]+(?=[\s,.])/g, '/'),
   write: (chain) => call(chain),
   run,
 }
