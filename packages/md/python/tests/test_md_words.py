@@ -21,7 +21,6 @@ from eess_md import (
     Receipt,
     Refused,
     _steps,
-    code_blocks,
     corpus,
     corpus_from_text,
     define_condition,
@@ -141,14 +140,14 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
 }
 
 
-#: A rule of each entry, over a document that holds nothing of what it selects.
+#: A rule of each entry, over a document that holds nothing of what it selects. `code_blocks()` asks for a parser, which is refused by
+#: name until an author's own functions are called (plan 0686, task 117).
 EMPTY: dict[str, Callable[[Any], Terminals]] = {
     "links": lambda c: links(c).should().resolve(),
     "docs": lambda c: docs(c).that().have_name_matching(pattern("^zzz$")).should().have_title(),
-    "sections": lambda c: sections(c).that().are_at_depth(6).should().have_table(),
+    "sections": lambda c: sections(c).that().are_at_depth(6).should().have_table(columns=[pattern(".")]),
     "pointers": lambda c: pointers(c).should().resolve(),
-    "task_items": lambda c: task_items(c).should().not_exist(),
-    "code_blocks": lambda c: code_blocks(c, language="mermaid").should().satisfy(define_condition("hold", lambda found, context: [])),
+    "task_items": lambda c: task_items(c).should().have_text_matching(pattern("x")),
     "mentions": lambda c: mentions(c, pattern=pattern("zzz")).should().be_linked(),
     "terms": lambda c: terms(c, label=pattern("^zzz$")).should().resolve_against(pattern("x")),
     "fields": lambda c: fields(c, **BOLD).should().resolve_against(pattern("x")),
