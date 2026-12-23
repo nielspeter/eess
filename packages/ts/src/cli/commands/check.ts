@@ -4,7 +4,7 @@ import { withBaseline } from '../../helpers/baseline.js'
 import { diffAware } from '../../helpers/diff-aware.js'
 import type { OutputFormat } from '@nielspeter/eess'
 import { withCallerAggregating, violationsWritten, noteWritten } from '../../core/execute-rule.js'
-import { nativeRuleFiles } from '@nielspeter/eess/internal'
+import { nativeRuleFiles, standIn } from '@nielspeter/eess/internal'
 import { resetEdgeCoverage } from '@nielspeter/eess/internal'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
@@ -108,6 +108,8 @@ async function runCheckInner(
     found.loaded(file)
     for (const builder of builders) {
       try {
+        // Each rule is judged standing where the run began: the file's load, or the rule before, may have moved.
+        standIn(from)
         found.receipt(inRuleFile(path.resolve(from, file), () => builder.violations()))
       } catch (error: unknown) {
         found.threw(error)
@@ -121,6 +123,8 @@ async function runCheckInner(
   // comments' notices as footnotes (bug 0015), and on the terminal the summary line, whose mark,
   // count and exit code are three renderings of one fact, the error-severity findings left (bug
   // 0174's denominator). Its value is that count: warns are reported but never fail.
+  // The run ends where it began: its report, and in watch mode the next run.
+  standIn(from)
   const finished = found.finish(
     format,
     started,

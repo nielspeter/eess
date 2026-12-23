@@ -72,6 +72,7 @@ export type { WatchOptions } from './watch.js'
 // these; every dialect's CLI does, and did so from its own copy until now.
 export {
   findConfigFile,
+  standIn,
   extractSharedConfig,
   isModuleFormatRefusal,
   isTypeScriptSpecifierMiss,

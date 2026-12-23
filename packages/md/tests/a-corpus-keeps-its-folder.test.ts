@@ -1,6 +1,9 @@
 // Bug 0971's control: a corpus is read when `corpus()` is called and the engine holds what it read,
-// so a rule over it is judged over the folder it was made in wherever the process stands. The other
-// dialects were brought to this; this test holds eess-md to it.
+// so a rule over it is judged over the documents of the folder it was made in wherever the process
+// stands. That is all this file holds: which documents are judged, by a link's resolution. It does
+// not cover what is read by path at judging. With a relative `cwd`, a finding's waiver and a
+// pointer's target are read from where the process stands, and such a rule passes over another
+// folder's files: bug 0989, not fixed. The second test here asks only how many findings there are.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

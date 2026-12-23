@@ -2,6 +2,7 @@ import path from 'node:path'
 import { createJiti } from 'jiti'
 import { ArchConfigError } from '@nielspeter/eess'
 import type { RuleBuilderLike } from '@nielspeter/eess'
+import { standIn } from '@nielspeter/eess/internal'
 
 /**
  * **The kernel's shape, re-exported rather than re-declared** — bug 0269's
@@ -56,6 +57,8 @@ export async function loadRuleFiles(
 
   for (const file of files) {
     const resolved = path.resolve(from, file)
+    // Each file loads standing where the run began, whatever the one before it did.
+    standIn(from)
     const mod: unknown = await jiti.import(resolved)
 
     const exported = extractDefault(mod)

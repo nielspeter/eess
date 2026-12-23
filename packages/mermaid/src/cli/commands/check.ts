@@ -1,6 +1,6 @@
 import { detectFormat, isArchConfigError } from '@nielspeter/eess'
 import type { ArchViolation, OutputFormat } from '@nielspeter/eess'
-import { nativeReportingRun } from '@nielspeter/eess/internal'
+import { nativeReportingRun, standIn } from '@nielspeter/eess/internal'
 import { basename } from 'node:path'
 import { loadRuleFiles, type LoadOptions, type RuleBuilderLike } from '../load-rules.js'
 
@@ -76,7 +76,8 @@ export async function runCheck(args: CheckArgs): Promise<number> {
   const format: OutputFormat = args.format === 'auto' ? detectFormat() : args.format
 
   // Where the run began: every rule file is looked for from here, whatever one of them does (bug 0971).
-  const loadOptions: LoadOptions = { fresh: args.fresh, from: process.cwd() }
+  const from = process.cwd()
+  const loadOptions: LoadOptions = { fresh: args.fresh, from }
 
   // **Per rule file, and through the receipt** — bug 0269: each builder's `violations()`, the
   // receipt every builder carries, handed to the kernel's gate, never a `check()` whose throws are
@@ -104,8 +105,14 @@ export async function runCheck(args: CheckArgs): Promise<number> {
       run.fileFinding(file, contributedNoRules(file))
       continue
     }
-    for (const builder of builders) run.rule(file, builder.violations())
+    for (const builder of builders) {
+      // Each rule is judged standing where the run began: the file's load, or the rule before, may have moved.
+      standIn(from)
+      run.rule(file, builder.violations())
+    }
   }
+  // The run ends where it began: in watch mode, the next run.
+  standIn(from)
 
   // The denominator, so a fast green is provably non-vacuous, on the terminal only (JSON and
   // GitHub annotations on stdout stay machine-clean); the count of what failed.

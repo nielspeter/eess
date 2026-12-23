@@ -2,7 +2,7 @@ import { ArchConfigError } from '@nielspeter/eess'
 import path from 'node:path'
 import { importRuleModule } from './import-rule-module.js'
 import { enterRuleFile } from '../native-readers.js'
-import { isNullaryCallable } from '@nielspeter/eess/internal'
+import { isNullaryCallable, standIn } from '@nielspeter/eess/internal'
 import type { RuleBuilderLike } from '@nielspeter/eess'
 
 // Re-exported for existing importers; the type lives in core so presets can
@@ -37,6 +37,8 @@ export async function loadRuleFiles(
 
   for (const file of files) {
     const resolved = path.resolve(from, file)
+    // Each file loads standing where the run began, whatever the one before it did.
+    standIn(from)
     // What the file runs while it loads (a bare `.check()`, a factory) is its own (bug 0736).
     const leave = enterRuleFile(resolved)
     let items: unknown[]

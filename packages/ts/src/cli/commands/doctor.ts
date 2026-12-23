@@ -4,7 +4,7 @@ import { diagnose } from '../../core/diagnose.js'
 import { isArchRuleError } from '@nielspeter/eess'
 import { loadRuleFiles } from '../load-rules.js'
 import { inRuleFile, inRunOf } from '../../native-readers.js'
-import { nativeCommandEnded } from '@nielspeter/eess/internal'
+import { nativeCommandEnded, standIn } from '@nielspeter/eess/internal'
 import { orphanExclusions } from '../../core/orphan-exclusions.js'
 
 interface DoctorArgs {
@@ -54,6 +54,7 @@ export async function runDoctor(args: DoctorArgs): Promise<number> {
         // One at a time: a rule file may export more rules than a call takes arguments (bug 0667).
         for (const rule of loaded) rules.push(rule)
         count = loaded.length
+        standIn(from)
         const findings = inRuleFile(path.resolve(from, file), () => diagnose(loaded))
         files.push({ file, rules: count, findings })
       } catch (error: unknown) {

@@ -24,6 +24,13 @@ const MOVER =
   "export default [classes(d).that().haveNameMatching(/^Foo$/).should().haveStereotype('kernel').rule({ id: 'demo/mover' })]\n"
 const FOO = 'classDiagram\n  class Foo {\n    <<kernel>>\n  }\n'
 
+// The review's own shape: each rule file names its diagram by a relative path, as most do.
+const REVIEW_IMPORTS = "import { diagram, classes } from '@nielspeter/eess-mermaid'\n"
+const REVIEW_PLAIN = `${REVIEW_IMPORTS}export default [classes(diagram('d.mmd')).should().haveStereotype('kernel').rule({ id: 'demo/kernel' })]\n`
+const REVIEW_MOVER =
+  `${REVIEW_IMPORTS}const d = diagram('d.mmd')\nprocess.chdir('../b')\n` +
+  "export default [classes(d).that().haveNameMatching(/^Foo$/).should().haveStereotype('kernel').rule({ id: 'demo/mover' })]\n"
+
 let top = ''
 
 beforeAll(() => {
@@ -38,6 +45,8 @@ beforeAll(() => {
     fs.writeFileSync(at('d.mmd'), text ?? '')
     fs.writeFileSync(at('plain.rules.ts'), PLAIN)
     fs.writeFileSync(at('mover.rules.ts'), MOVER)
+    fs.writeFileSync(at('review-plain.rules.ts'), REVIEW_PLAIN)
+    fs.writeFileSync(at('review-mover.rules.ts'), REVIEW_MOVER)
     fs.writeFileSync(
       at('eess-mermaid.config.ts'),
       "export default { rules: ['mover.rules.ts', 'plain.rules.ts'] }\n",
@@ -80,6 +89,15 @@ describe('every rule file is found from the folder the run began in (bug 0971)',
 
   it("check reads the config's rule files from where it began", () => {
     const r = inA('check')
+    expect(r.out).toContain('1 of 2 rules across 2 files failing')
+    expect(r.status).toBe(1)
+  })
+})
+
+describe('the command line stands in the folder the run began in for each rule file (bug 0971)', () => {
+  it("the second rule file's diagram('d.mmd') is the run's folder's", () => {
+    const r = inA('check', 'review-mover.rules.ts', 'review-plain.rules.ts')
+    expect(r.out).toContain('Extra')
     expect(r.out).toContain('1 of 2 rules across 2 files failing')
     expect(r.status).toBe(1)
   })
