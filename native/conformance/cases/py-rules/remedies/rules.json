@@ -5538,6 +5538,207 @@
      }
     ]
    }
+  },
+  {
+   "name": "a function that another platform's Python has",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.startfile"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it can match nothing here, and the rule may be judged on Windows too",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`os` binds no `startfile`",
+       "Where another platform's Python has it, declare it with .expectMissing('os.startfile')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module under one that another platform's Python has",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "winreg.OpenKey"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no folder here says what `winreg` holds",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target modulesNamed('winreg.OpenKey') names a module is not known",
+       "declare it with .expectMissing('winreg.OpenKey')"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declaration of what no source says is missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.environ.gett"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "os.environ.gett"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "`os.environ` is there, so nothing says that its attribute is not",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "has expired: `os.environ` is there, and whether it has a `gett` is not checked",
+       "Remove the declaration."
+      ]
+     }
+    ]
+   }
   }
  ],
  "remedies": [
@@ -7531,6 +7732,71 @@
    ],
    "left": "violation",
    "runs": false
+  },
+  {
+   "rule": "a function that another platform's Python has",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('os.startfile')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "os.startfile"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "os.startfile"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a module under one that another platform's Python has",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('winreg.OpenKey')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "winreg.OpenKey"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a declaration of what no source says is missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "without": "expectMissing"
   }
  ]
 }

@@ -2180,13 +2180,13 @@ class Project:
 
     def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
-        its source does not say (`UNKNOWN`); and what it is, or why not."""
+        its source does not say (`UNKNOWN`); and what it is, with how far of a name past it is there; or why not."""
         builtins, parts = set(self.environment["builtin_names"]), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
         # A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
         if parts[0] in builtins and not (len(parts) > 1 and self.known(parts[0])):
-            return True, "a builtin"
+            return True, "a builtin", parts[0] if len(parts) > 1 else None
         declined = None
         # A module is never called, and that one is missing would never expire (bug 0914).
         imported = called and name in self.imported_modules and (
@@ -2206,7 +2206,7 @@ class Project:
                 return False, (f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform", meant_for_nothing(name))
             if not inside:
                 if not called:
-                    return True, f"the module `{module}`"
+                    return True, f"the module `{module}`", None
                 own = self.defined_in(answers)
                 return False, (f"`{module}` is a module, which nothing calls",
                                f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.", f"the module `{module}`")
@@ -2230,14 +2230,16 @@ class Project:
                 if own and not set_elsewhere(top, inside) and not binds_on_every_way(self.source_path(answers[0]), inside):
                     return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it; correct the name, or bind it on every way"
             if there["holds"] or written:
-                return True, f"`{module}`'s `{inside}`"
+                return True, f"`{module}`'s `{inside}`", f"{module}.{inside}" if f"{module}.{inside}" != name else None
             if says and self.is_open(answers):
                 return False, self.of_nobody(f"{module}.{inside}", name)
-            return (False, (f"`{module}` binds no `{inside}`", advised(self.correct(module, answers, inside, False)))) if says else (UNKNOWN, None)
+            # What the interpreter says of the standard library is of this platform's (`os.startfile`).
+            of_another = f" Where another platform's Python has it, declare it with .expectMissing('{name}')." if of_python else ""
+            return (False, (f"`{module}` binds no `{inside}`", advised(self.correct(module, answers, inside, False)) + of_another)) if says else (UNKNOWN, None)
         # A file of the project with no facts may bind it: what it binds is not read.
         unread = any(os.path.realpath(self.root / path) not in self.facts_by_file for path in self.kept_files)
         if as_written and (unread or any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values())):
-            return True, "a name of the project's"
+            return True, "a name of the project's", None
         if imported:
             return imported
         if declined:
@@ -3091,7 +3093,7 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                 parent = text.rpartition(".")[0]
                 if not project.found(parent):
                     declined = (f"`{parent}` is the standard library's by its name alone, and no folder of the environment's path holds it; "
-                                "send the path of the interpreter the rules run in")
+                                f"run the rules with a Python that has it, or declare it with .expectMissing('{text}')")
                 elif project.stdlib[text] != "missing":
                     raise SystemExit(f"{text}: the interpreter has it, and the fixture's standard library does not")
             if known:
@@ -3141,9 +3143,11 @@ def names_faults(rule, project: Project):
     missing = missing_of(rule)
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
-            is_there, said = project.is_defined(name, step != "notRead", step == "haveDecorator")
+            is_there, said, *as_far = project.is_defined(name, step != "notRead", step == "haveDecorator")
             if is_there is True and name in missing:
-                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
+                far = as_far[0]
+                what = f"`{far}` is there, and whether it has a `{name.partition(far + '.')[2]}` is not checked" if far else f"`{name}` is {said}"
+                yield f"this rule's .expectMissing('{name}') has expired: {what}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
             elif is_there is False and len(said) == 3:
