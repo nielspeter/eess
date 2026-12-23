@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "efc81ac845cb2c065716af5be841d10c74de87939d22280a4d755d77b8cfdc80",
+  "rules.json": "aa52bbec259938536887c22b00c2374a5c3bbffcd1b450a4497c8f9daeab8c28",
   "fixture": "f994066d25736f611a09e5d988702402cc1a39ac2edbace1ee1e65cafa787317"
  },
  "rules": [
@@ -1486,7 +1486,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `empty-root`."
      ],
      "findings": [],
      "red": true,
@@ -1653,7 +1653,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('options/private.py')` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -3426,7 +3426,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `empty-root`."
      ],
      "findings": [],
      "red": true,
@@ -3593,7 +3593,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('options/private.py')` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -5383,7 +5383,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `empty-root`."
      ],
      "findings": [],
      "red": true,
@@ -5550,7 +5550,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('options/private.py')` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -7351,7 +7351,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `empty-root`."
      ],
      "findings": [],
      "red": true,
@@ -7518,7 +7518,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('options/private.py')` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,

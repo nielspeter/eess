@@ -18057,8 +18057,8 @@
       "file": "",
       "line": 0,
       "says": [
-       "examined zero units",
-       "a dead selector"
+       "is decorated with `proj.celery.shared_task`, so this rule checked nothing",
+       "correct the name"
       ]
      }
     ]

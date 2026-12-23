@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "016c35a2f0b68a5b139836076be37cd5c75930e0df06653ffcb137db3d03c7da",
-  "fixture": "0a47ff28d2c8c7c9b27cfedd2cb10590d37b5b42cbfc2820866b678ce5d78bcb"
+  "rules.json": "c0b2d1c80dd71e03de68ed16cab714979b3bb4c13d50f300ff98fc3d72e180eb",
+  "fixture": "5e4169490e8a02518a39d3eb9f62f51ce43c03813d8db613801a42ed646aea7c"
  },
  "rules": [
   "a silent broad handler",
@@ -79,7 +79,9 @@
   "a relative import, and a file of its name in another root",
   "a module of a package that Python takes first, and a file of its name that is forbidden",
   "a module of an installed package, and a file of its name",
-  "a module that is installed, and a file of its name in a folder that Python takes after it"
+  "a module that is installed, and a file of its name in a folder that Python takes after it",
+  "a module that nothing calls, declared missing",
+  "a decorator that no function has"
  ],
  "answers": {
   "3.12": {
@@ -1809,7 +1811,7 @@
        "message": "`import two` is in an import cycle: `cycles/one.py:2` → `cycles/two.py:1` → `cycles/one.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in '{one,two}.py' should be free of cycles",
@@ -1820,7 +1822,7 @@
        "message": "`import one` is in an import cycle: `cycles/two.py:1` → `cycles/one.py:2` → `cycles/two.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2808,6 +2810,45 @@
        "unsuppressable": true
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that nothing calls, declared missing": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "line": 0,
+       "message": "this rule's .expectMissing('orders.db') has expired: `orders.db` is the module `orders.db`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a decorator that no function has": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`; correct the name"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }
@@ -4544,7 +4585,7 @@
        "message": "`import two` is in an import cycle: `cycles/one.py:2` → `cycles/two.py:1` → `cycles/one.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in '{one,two}.py' should be free of cycles",
@@ -4555,7 +4596,7 @@
        "message": "`import one` is in an import cycle: `cycles/two.py:1` → `cycles/one.py:2` → `cycles/two.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -5543,6 +5584,45 @@
        "unsuppressable": true
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that nothing calls, declared missing": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "line": 0,
+       "message": "this rule's .expectMissing('orders.db') has expired: `orders.db` is the module `orders.db`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a decorator that no function has": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`; correct the name"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }
@@ -7296,7 +7376,7 @@
        "message": "`import two` is in an import cycle: `cycles/one.py:2` → `cycles/two.py:1` → `cycles/one.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in '{one,two}.py' should be free of cycles",
@@ -7307,7 +7387,7 @@
        "message": "`import one` is in an import cycle: `cycles/two.py:1` → `cycles/one.py:2` → `cycles/two.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8295,6 +8375,45 @@
        "unsuppressable": true
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that nothing calls, declared missing": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "line": 0,
+       "message": "this rule's .expectMissing('orders.db') has expired: `orders.db` is the module `orders.db`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a decorator that no function has": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`; correct the name"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }
@@ -10059,7 +10178,7 @@
        "message": "`import two` is in an import cycle: `cycles/one.py:2` → `cycles/two.py:1` → `cycles/one.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in '{one,two}.py' should be free of cycles",
@@ -10070,7 +10189,7 @@
        "message": "`import one` is in an import cycle: `cycles/two.py:1` → `cycles/one.py:2` → `cycles/two.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11058,6 +11177,45 @@
        "unsuppressable": true
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that nothing calls, declared missing": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/page.py' should not call 'orders.db'",
+       "line": 0,
+       "message": "this rule's .expectMissing('orders.db') has expired: `orders.db` is the module `orders.db`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a decorator that no function has": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`; correct the name"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }

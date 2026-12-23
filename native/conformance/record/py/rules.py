@@ -251,6 +251,22 @@ def from_cwd(project: dict, path: str) -> str:
     return path if root in (".", "") else f"{root}/{path}"
 
 
+def python_said(count: int) -> str:
+    return f"{count} Python file{'' if count == 1 else 's'}"
+
+
+def no_python(project: dict, left_out: list) -> str:
+    """Why a project whose walk kept no Python file is one: what the walk left out that holds a Python file or may, the first
+    eight, then how many more."""
+    ignored = "the project's ignore"
+    held = [left for left in left_out if left.get("files") != 0]
+    at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
+    items = [f"`{at(left)}` ({left['reason']}{', ' + python_said(left['files']) if 'files' in left else ''})" for left in held]
+    items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
+    nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
+    return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
+
+
 def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
     """The folders the rule names under the project's root (its `scriptDirs`, the request's roots),
     each from the root with `/`, or why the rule is refused: a `scriptDirs` entry must be a folder
@@ -695,7 +711,7 @@ FIXES = {
     "onlyImport": "Remove the import, or allow what it names.",
     "notCall": "Remove the call, or move what needs it to a module the rule does not select.",
     "notRead": "Remove the use, or move what needs it to a module the rule does not select.",
-    "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them.",
+    "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
 }
 # A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
@@ -3122,6 +3138,9 @@ def names_faults(rule, project: Project):
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
+            elif is_there is False and said[0].endswith("` is a module, which nothing calls"):
+                # It is there, whatever asks for it (bug 0857).
+                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is the module {said[0].split(' ')[0]}.", "Remove the declaration."
             elif is_there is UNKNOWN and said and name not in missing:
                 yield f"whether the target {step}('{name}') names anything is not known: {said}", None
 
@@ -3302,6 +3321,15 @@ def no_facts(file: str, path: str, read) -> dict:
             "message": f"`{file}` {why}; {mend}, or leave it out: project({{ ignore: ['{path}'] }})"}
 
 
+def elements_of(subject: str, read: dict) -> list:
+    """The elements of a rule's subject in a file, by its facts; a module is its file, and has no fact of its own."""
+    if subject == "functions":
+        return [d for d in read["defs"] if d["kind"] == "function"]
+    if subject in ("variables", "calls", "references", "comments", "exceptHandlers"):
+        return read[{"exceptHandlers": "handlers"}.get(subject, subject)]
+    return [None]
+
+
 def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, resolved=None):
     """The receipt the engine must give, the kernel's outcome for the rule's shape among it; `resolved`: what
     importlib finds each import of each file as, and each module the rule names, in its environment."""
@@ -3344,12 +3372,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             undecided.append(no_facts(from_cwd(project, path), path, reads[str(root / path)]))
             continue
         read = facts[str(root / path)]
-        if rule["subject"] == "functions":
-            elements = [d for d in read["defs"] if d["kind"] == "function"]
-        elif rule["subject"] in ("variables", "calls", "references", "comments", "exceptHandlers"):
-            elements = read[{"exceptHandlers": "handlers"}.get(rule["subject"], rule["subject"])]
-        else:
-            elements = [None]
+        elements = elements_of(rule["subject"], read)
         own, _ = module_name(root / path, at_roots)
         for element in elements:
             holds = admitted(rule, element, read, imports, str(root / path), own)
@@ -3434,13 +3457,13 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     findings += told.values()
     if examined == 0:
         if source_empty:
-            outcome.append("zero-loaded")
+            outcome.append("zero-loaded: " + no_python(project, left_out))
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
         elif rule["expect"] is None and selecting and not selected:
             outcome.append("dead-glob: " + "; ".join(selecting))
         elif rule["expect"] is None and not counted:
-            outcome.append("zero-examined")
+            outcome.append("zero-examined: " + kept_nothing(rule, files, root, reads, facts, imports, at_roots))
     elif asserts_nothing:
         outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
     elif rule["expect"] == "expectEmpty":
@@ -3448,6 +3471,37 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
             "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
+    """Which of the rule's filters, in the order they are written, was the first to leave none of its subjects, and what to do
+    about it, of a rule that examined nothing over files that were read and left nothing undecided (bug 0858)."""
+    def subjects(count):
+        every = "`type: ignore` comments" if rule["subject"] == "comments" else words(rule["subject"])
+        return every[:-1] if count == 1 else every
+    read = [path for path in files if reads[str(root / path)] == "facts"]
+    # Of the comments a rule reads, the one kind it may ask for: a waiver is no subject of it.
+    left = [(path, element) for path in read for element in elements_of(rule["subject"], facts[str(root / path)])
+            if rule["subject"] != "comments" or element["kind"] == "type_ignore"]
+    if not left:
+        return (f"the {python_said(len(read))} read {'holds' if len(read) == 1 else 'hold'} no {subjects(1)}; "
+                "give project({ root }) the folder the rule is about")
+    among, others = f"in the {python_said(len(read))} read", [step for step in rule["steps"] if step[0] not in FILTERS]
+    for name, args in rule["steps"]:
+        if name not in FILTERS:
+            continue
+        before, alone = len(left), {**rule, "steps": [[name, args], *others]}
+        left = [(path, element) for path, element in left if admitted_path(alone, path) and admitted(
+            alone, element, facts[str(root / path)], imports, str(root / path), module_name(root / path, at_roots)[0]) is not False]
+        given_ = ', '.join(f"'{arg}'" for arg in args)
+        written = f"`{name}({given_})`"
+        if not left:
+            decorated = name == "haveDecorator"
+            passes = "is decorated with " + " or ".join(filter(None, [", ".join(f"`{arg}`" for arg in args[:-1]), f"`{args[-1]}`"])) if decorated else f"passes {written}"
+            none = f"the only {subjects(1)} {among} is not one that" if before == 1 else f"none of the {before} {subjects(before)} {among}"
+            return f"{none} {passes}; correct the {('name' if len(args) == 1 else 'names') if decorated else 'filter'}"
+        among = f"left by {written}"
+    raise SystemExit(f"{rule['id']}: examined nothing, and each of its filters leaves a subject")
 
 
 def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):

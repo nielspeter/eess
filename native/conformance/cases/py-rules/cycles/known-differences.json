@@ -12,7 +12,7 @@
       "file": "written/src/app/a.py",
       "line": 1,
       "message": "`lazy import app.b` is in an import cycle: `written/src/app/a.py:1` → `written/src/app/b.py:1` → `written/src/app/a.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | lazy import app.b",
       "keys": [
        "rule",
@@ -30,7 +30,7 @@
       "file": "written/src/app/b.py",
       "line": 1,
       "message": "`import app.a` is in an import cycle: `written/src/app/b.py:1` → `written/src/app/a.py:1` → `written/src/app/b.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | import app.a",
       "keys": [
        "rule",
@@ -59,7 +59,7 @@
       "file": "written/src/app/a.py",
       "line": 1,
       "message": "`lazy import app.b` is in an import cycle: `written/src/app/a.py:1` → `written/src/app/b.py:1` → `written/src/app/a.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | lazy import app.b",
       "keys": [
        "rule",
@@ -77,7 +77,7 @@
       "file": "written/src/app/b.py",
       "line": 1,
       "message": "`import app.a` is in an import cycle: `written/src/app/b.py:1` → `written/src/app/a.py:1` → `written/src/app/b.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | import app.a",
       "keys": [
        "rule",
@@ -106,7 +106,7 @@
       "file": "written/src/app/a.py",
       "line": 1,
       "message": "`lazy import app.b` is in an import cycle: `written/src/app/a.py:1` → `written/src/app/b.py:1` → `written/src/app/a.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | lazy import app.b",
       "keys": [
        "rule",
@@ -124,7 +124,7 @@
       "file": "written/src/app/b.py",
       "line": 1,
       "message": "`import app.a` is in an import cycle: `written/src/app/b.py:1` → `written/src/app/a.py:1` → `written/src/app/b.py`",
-      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them.",
+      "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
       "codeFrame": "  > 1 | import app.a",
       "keys": [
        "rule",

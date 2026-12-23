@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d1536e234ced4cf39f03a54531aee4be97f5d13129378ecaa0d5dd9214c63681",
+  "rules.json": "2c1888d36b1ed787024cefd995c7ebb374100caa66c13b085c2d9a18c7595b14",
   "fixture": "415c590ff816f15b76faa0ceb256e218dd8638ab76031d0c0a09ebddfe65385b"
  },
  "rules": [
@@ -8313,7 +8313,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -17953,7 +17953,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -27612,7 +27612,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -37267,7 +37267,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,

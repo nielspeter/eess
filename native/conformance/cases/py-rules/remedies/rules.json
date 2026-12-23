@@ -4610,6 +4610,134 @@
      }
     ]
    }
+  },
+  {
+   "name": "a module that nothing calls, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders.db"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "orders.db"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is there, whatever asks for it, so the declaration is false",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('orders.db') has expired",
+       "`orders.db` is the module `orders.db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator that no function has",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tasks"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "jobs.tasks"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tasks"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the filter's name is a letter off another that the module defines",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`",
+       "correct the name"
+      ]
+     }
+    ]
+   }
   }
  ],
  "remedies": [
@@ -6275,6 +6403,45 @@
    "write": {
     "first/old/held/other.py": "X = 1\n"
    }
+  },
+  {
+   "rule": "a module that nothing calls, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what the module defines",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "orders.db.connect"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false,
+   "without": "expectMissing"
+  },
+  {
+   "rule": "a decorator that no function has",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule judges what it was written for",
+   "says": "correct the name",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "haveDecorator",
+     "args": [
+      "jobs.task"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
   }
  ]
 }

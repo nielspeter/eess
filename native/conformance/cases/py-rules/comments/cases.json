@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "2512cdf2025cfcf19cd5287bfe73ceee40acb393c22d5863b28ae5abb919c596",
+  "rules.json": "67b63a5e8585c77e16593ad5821b51232c4a1dd6b068f81e01d777ef321b5c9d",
   "fixture": "9b4a8c4224c8dc2d16684eeeb1c923c6e31c1ee8a935ccc06e89fba152f9cfae"
  },
  "rules": [
@@ -845,7 +845,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 22 `type: ignore` comments in the 4 Python files read passes `resideIn('app/clean.py')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -1794,7 +1794,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 22 `type: ignore` comments in the 4 Python files read passes `resideIn('app/clean.py')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -2753,7 +2753,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 22 `type: ignore` comments in the 4 Python files read passes `resideIn('app/clean.py')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -3720,7 +3720,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 22 `type: ignore` comments in the 4 Python files read passes `resideIn('app/clean.py')`; correct the filter"
      ],
      "findings": [],
      "red": true,

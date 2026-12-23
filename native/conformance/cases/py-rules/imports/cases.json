@@ -5564,7 +5564,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `proj/docs`."
      ],
      "findings": [],
      "red": true,
@@ -13663,7 +13663,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `proj/docs`."
      ],
      "findings": [],
      "red": true,
@@ -21772,7 +21772,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `proj/docs`."
      ],
      "findings": [],
      "red": true,
@@ -29889,7 +29889,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `proj/docs`."
      ],
      "findings": [],
      "red": true,
