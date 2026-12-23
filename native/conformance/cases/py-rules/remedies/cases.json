@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "05f4d608a44932a76358bad455a6ed76c9043dcc3f99bc813c1448d50803f8be",
-  "fixture": "f25ee1627bf9320c4812bcdc518a3cfa374cfc3af66862acdc017ce92f094554"
+  "rules.json": "daa343e0055f52a4177b1f087762e352ec5afea39ad5d0ff5aac39076f64ac45",
+  "fixture": "73ebf560fb1e88a89087c055652ffc25761702846d72c86e84f9dd5587a550b1"
  },
  "rules": [
   "a silent broad handler",
@@ -46,6 +46,7 @@
   "a forbidden read",
   "a name that names nothing",
   "a file that is not UTF-8",
+  "a file whose cookie names another codec",
   "a computed import that may close a cycle",
   "a computed import that may close a cycle, deferred imports left out",
   "a module of a package that sets its path",
@@ -1727,7 +1728,7 @@
        "file": "old/py2.py",
        "element": "old/py2.py",
        "line": 2,
-       "message": "`old/py2.py` cannot be parsed: a syntax error",
+       "message": "`old/py2.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['py2.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1947,6 +1948,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['accented.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['old.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4658,7 +4693,7 @@
        "file": "old/py2.py",
        "element": "old/py2.py",
        "line": 2,
-       "message": "`old/py2.py` cannot be parsed: a syntax error",
+       "message": "`old/py2.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['py2.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4878,6 +4913,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['accented.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['old.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7606,7 +7675,7 @@
        "file": "old/py2.py",
        "element": "old/py2.py",
        "line": 2,
-       "message": "`old/py2.py` cannot be parsed: a syntax error",
+       "message": "`old/py2.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['py2.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7826,6 +7895,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['accented.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['old.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -10565,7 +10668,7 @@
        "file": "old/py2.py",
        "element": "old/py2.py",
        "line": 2,
-       "message": "`old/py2.py` cannot be parsed: a syntax error",
+       "message": "`old/py2.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['py2.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10785,6 +10888,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file whose cookie names another codec": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/accented.py",
+       "element": "cookies/accented.py",
+       "line": 1,
+       "message": "`cookies/accented.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['accented.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import modules named 'json'",
+       "ruleId": null,
+       "file": "cookies/old.py",
+       "element": "cookies/old.py",
+       "line": 1,
+       "message": "`cookies/old.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['old.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

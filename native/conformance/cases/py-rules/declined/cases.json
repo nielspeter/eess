@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "7e87e05a9ad8c9bb03cd0e9241fc5a7c6dd53962670991d4d147bb1854d2103b",
-  "fixture": "b0b1193283d30e95bfa58b7a331484b6c5e8164ccd854b48319aa9c1b53d80bd"
+  "rules.json": "857152535bc5fbbab153b1fa7c3e56216ee9394526dbfeda637086cc2eccb33f",
+  "fixture": "57159e7a085512c2ef7548e9e7628f58fb46557284ebe2b095b18fe251d9f378"
  },
  "rules": [
   "a folder whose files read",
@@ -26,7 +26,10 @@
   "functions of what does not read",
   "with a reason and an id",
   "a selection that holds what does not read",
-  "a selection that leaves out what does not read"
+  "a selection that leaves out what does not read",
+  "comments of what does not read",
+  "references of what does not read",
+  "variables of what does not read"
  ],
  "answers": {
   "3.12": {
@@ -666,7 +669,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -678,7 +681,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -711,9 +714,9 @@
      "leftOut": []
     },
     "the whole project": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -724,7 +727,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -736,7 +739,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -753,19 +756,68 @@
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
      "leftOut": []
     },
     "everything but what does not read": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 2,
      "kernel": [
       "asserts-nothing: no condition"
      ],
-     "findings": [],
+     "findings": [
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
      "red": true,
      "leftOut": []
     },
@@ -781,7 +833,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -793,7 +845,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -804,9 +856,9 @@
      "leftOut": []
     },
     "what does not read, judged by a condition": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [],
      "findings": [
       {
@@ -815,7 +867,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -827,7 +879,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -843,6 +895,30 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -861,7 +937,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -873,7 +949,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -895,7 +971,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -907,7 +983,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -931,7 +1007,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -943,7 +1019,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -965,7 +1041,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -977,7 +1053,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1011,7 +1087,7 @@
     },
     "a selection that holds what does not read": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "`broken/bad.py` cannot be parsed: a syntax error; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
+     "path": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
     },
     "a selection that leaves out what does not read": {
      "selected": [
@@ -1022,6 +1098,108 @@
       }
      ],
      "sourceEmpty": false,
+     "leftOut": []
+    },
+    "comments of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "references of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "variables of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -1654,7 +1832,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1666,7 +1844,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1699,9 +1877,9 @@
      "leftOut": []
     },
     "the whole project": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1712,7 +1890,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1724,7 +1902,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1741,19 +1919,68 @@
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
      "leftOut": []
     },
     "everything but what does not read": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 2,
      "kernel": [
       "asserts-nothing: no condition"
      ],
-     "findings": [],
+     "findings": [
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
      "red": true,
      "leftOut": []
     },
@@ -1769,7 +1996,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1781,7 +2008,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1792,9 +2019,9 @@
      "leftOut": []
     },
     "what does not read, judged by a condition": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [],
      "findings": [
       {
@@ -1803,7 +2030,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1815,7 +2042,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1831,6 +2058,30 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1849,7 +2100,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1861,7 +2112,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1883,7 +2134,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1895,7 +2146,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1919,7 +2170,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1931,7 +2182,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1953,7 +2204,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1965,7 +2216,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -1999,7 +2250,7 @@
     },
     "a selection that holds what does not read": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "`broken/bad.py` cannot be parsed: a syntax error; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
+     "path": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
     },
     "a selection that leaves out what does not read": {
      "selected": [
@@ -2010,6 +2261,108 @@
       }
      ],
      "sourceEmpty": false,
+     "leftOut": []
+    },
+    "comments of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "references of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "variables of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.13, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -2652,7 +3005,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2664,7 +3017,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2697,9 +3050,9 @@
      "leftOut": []
     },
     "the whole project": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2710,7 +3063,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2722,7 +3075,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2739,19 +3092,68 @@
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
      "leftOut": []
     },
     "everything but what does not read": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 2,
      "kernel": [
       "asserts-nothing: no condition"
      ],
-     "findings": [],
+     "findings": [
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
      "red": true,
      "leftOut": []
     },
@@ -2767,7 +3169,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2779,7 +3181,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2790,9 +3192,9 @@
      "leftOut": []
     },
     "what does not read, judged by a condition": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [],
      "findings": [
       {
@@ -2801,7 +3203,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2813,7 +3215,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2829,6 +3231,30 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2847,7 +3273,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2859,7 +3285,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2881,7 +3307,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2893,7 +3319,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2917,7 +3343,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2929,7 +3355,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2951,7 +3377,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2963,7 +3389,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2997,7 +3423,7 @@
     },
     "a selection that holds what does not read": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "`broken/bad.py` cannot be parsed: a syntax error; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
+     "path": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
     },
     "a selection that leaves out what does not read": {
      "selected": [
@@ -3008,6 +3434,108 @@
       }
      ],
      "sourceEmpty": false,
+     "leftOut": []
+    },
+    "comments of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "references of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "variables of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.14, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -3658,7 +4186,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3670,7 +4198,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3703,9 +4231,9 @@
      "leftOut": []
     },
     "the whole project": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3716,7 +4244,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3728,7 +4256,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3745,19 +4273,68 @@
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
      "leftOut": []
     },
     "everything but what does not read": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 2,
      "kernel": [
       "asserts-nothing: no condition"
      ],
-     "findings": [],
+     "findings": [
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that do not reside in 'broken/**' and do not reside in 'latin/**'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
      "red": true,
      "leftOut": []
     },
@@ -3773,7 +4350,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3785,7 +4362,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3796,9 +4373,9 @@
      "leftOut": []
     },
     "what does not read, judged by a condition": {
-     "examined": 1,
+     "examined": 2,
      "sourceEmpty": false,
-     "undecided": 3,
+     "undecided": 5,
      "kernel": [],
      "findings": [
       {
@@ -3807,7 +4384,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3819,7 +4396,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3835,6 +4412,30 @@
        "because": null,
        "docs": null,
        "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin/l.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['refused/app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3853,7 +4454,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3865,7 +4466,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3887,7 +4488,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3899,7 +4500,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3923,7 +4524,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3935,7 +4536,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3957,7 +4558,7 @@
        "file": "broken/bad.py",
        "element": "broken/bad.py",
        "line": 1,
-       "message": "`broken/bad.py` cannot be parsed: a syntax error",
+       "message": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/bad.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3969,7 +4570,7 @@
        "file": "broken/late.py",
        "element": "broken/late.py",
        "line": 4,
-       "message": "`broken/late.py` cannot be parsed: a syntax error",
+       "message": "`broken/late.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
        "because": null,
        "docs": null,
        "suggestion": "Correct it, or leave it out: project({ ignore: ['broken/late.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4003,7 +4604,7 @@
     },
     "a selection that holds what does not read": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "`broken/bad.py` cannot be parsed: a syntax error; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
+     "path": "`broken/bad.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules; correct it, or leave it out: project({ ignore: ['broken/bad.py'] })"
     },
     "a selection that leaves out what does not read": {
      "selected": [
@@ -4014,6 +4615,108 @@
       }
      ],
      "sourceEmpty": false,
+     "leftOut": []
+    },
+    "comments of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "comments that reside in 'app/**' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "references of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/**' should not read 'app.named.HOME'",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "variables of what does not read": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/parsed.py",
+       "element": "refused/app/parsed.py",
+       "line": 3,
+       "message": "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/parsed.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "variables that reside in 'app/**' should have type hints",
+       "ruleId": null,
+       "file": "refused/app/returned.py",
+       "element": "refused/app/returned.py",
+       "line": 3,
+       "message": "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.15, which runs these rules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['app/returned.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }

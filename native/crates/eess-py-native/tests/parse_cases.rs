@@ -7,9 +7,13 @@
 //! chains the parser builds in a loop, whose links count toward the depth guard (bug 0688; its
 //! inputs written by `record/py/chain_inputs.py`); `escapes`, the escapes a string may hold, the
 //! character names of each version's Unicode among them (task 6); and `encodings`, what a source's
-//! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); and `ruff`, the
-//! corpus: the sources Ruff's own parser is tested on, valid and not (tasks 9 and 10; copied by
-//! `record/py/ruff_inputs.py`).
+//! bytes are in (task 8; its inputs written by `record/py/encoding_inputs.py`); `grammar`, the
+//! forms one version has and another does not, tabs and spaces, and brackets never closed (task 7);
+//! `compile`, what CPython parses and its compiler refuses, each beside its nearest form that runs
+//! (task 7; its inputs written by `record/py/compile_inputs.py`);
+//! and two corpora: `ruff`, the sources Ruff's own parser is tested on, valid and not (tasks 9 and
+//! 10; copied by `record/py/ruff_inputs.py`), and `cpython`, what CPython's own tests of its grammar
+//! and compiler give to it (task 7; taken by `record/py/cpython_sources.py`).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
 //! 1-based column (CPython's `offset`; `IndentationError` is a `SyntaxError`, and `Parse` does not
@@ -17,7 +21,7 @@
 //! to parse" (`MemoryError`) and a tree too deep for it to build (`RecursionError`) as eess-py's
 //! decline `nested-too-deeply`. A source CPython parses and does not compile is that error (`compiled`;
 //! bug 0694). A source in an encoding eess-py does not read is its decline whatever
-//! CPython answers (`declined_by_decision`). The corpus is compared by the line of a syntax error
+//! CPython answers (`declined_by_decision`). The corpora are compared by the line of a syntax error
 //! alone ([`Compared::ByLine`]). A case that differs fails unless `known-differences.json` names it,
 //! with its cause.
 #![expect(
@@ -26,11 +30,13 @@
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
+use std::collections::BTreeMap;
+
 use eess_py_native::{Declined, Parse, PyVersion, facts, parse, text};
 use serde_json::{Value, json};
 
 mod common;
-use common::{Kind, STACK, json_file, version};
+use common::{Kind, STACK, json_file, place, version};
 
 const PARSE: Kind = Kind {
     folder: "py-parse",
@@ -95,7 +101,7 @@ fn declined_by_decision(source: &[u8], answer: &Value) -> Option<Declined> {
 enum Compared {
     /// Its message, line and column: a set of what eess-py itself refuses, in CPython's words.
     Whole,
-    /// Its line: the corpus, whose errors are the parser's own, in Ruff's words at Ruff's column. That
+    /// Its line: a corpus, whose errors are the parser's own, in Ruff's words at Ruff's column. That
     /// both refuse is the verdict, and the line is the finding's; the words are bug 0860's.
     ByLine,
 }
@@ -114,8 +120,10 @@ fn expected(source: &[u8], answer: &Value) -> Value {
     match answer["error"].as_str().unwrap() {
         // Too complex to parse, or a tree too deep to build.
         "MemoryError" | "RecursionError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
-        "SyntaxError" | "IndentationError" | "TabError"
-            if answer["lineno"].as_i64() >= Some(1) && answer["offset"].as_i64() >= Some(1) =>
+        // Of a block not indented, column 0 is a line's start.
+        error @ ("SyntaxError" | "IndentationError" | "TabError")
+            if answer["lineno"].as_i64() >= Some(1)
+                && answer["offset"].as_i64() >= Some(i64::from(error == "SyntaxError")) =>
         {
             json!({
                 "message": answer["message"],
@@ -123,33 +131,53 @@ fn expected(source: &[u8], answer: &Value) -> Value {
                 "column": answer["offset"],
             })
         }
-        "SyntaxError" | "UnicodeDecodeError" => json!({ "message": answer["message"] }),
+        // Of a `SystemError`, a fault of CPython's compiler, no line is known: it differs from any
+        // answer, and is a known difference.
+        // Of a number of too many digits, column 0 is no column: its line is known.
+        "SyntaxError" if answer["lineno"].as_i64() >= Some(1) => {
+            json!({ "message": answer["message"], "line": answer["lineno"] })
+        }
+        "SyntaxError" | "UnicodeDecodeError" | "UnicodeEncodeError" | "SystemError" => {
+            json!({ "message": answer["message"] })
+        }
         other => panic!("an answer this runner does not compare: {other}"),
     }
 }
 
-/// Native's answer, as compared: the line and 1-based column, in characters, of the error's offset
-/// in the source's `text`, a byte-order mark no part of it, and each of Python's line breaks one.
+/// Native's answer, as compared: of an error, its words and its place in the source's `text`.
 fn native(answer: &Parse, text: &str) -> Value {
     match answer {
         Parse::Module { .. } => json!({ "valid": true }),
         Parse::Declined { reason } => json!({ "declined": reason.code() }),
         Parse::SyntaxError { message, offset } => {
-            let before = text[..usize::try_from(*offset).unwrap()]
-                .replace("\r\n", "\n")
-                .replace('\r', "\n");
-            let line_start = before.rfind('\n').map_or(0, |i| i + 1);
-            json!({
-                "message": message,
-                "line": before.matches('\n').count() + 1,
-                "column": before[line_start..].chars().count() + 1,
-            })
+            let (line, column) = place(text, *offset);
+            json!({ "message": message, "line": line, "column": column })
         }
     }
 }
 
-/// Replays the set `name`; a set with no `known-differences.json` lists none.
-fn replay(name: &str, compared_as: Compared) {
+/// `want` and `got`, CPython's answer and native's, as `compared_as` compares them: whether each reads
+/// the source, declines it or refuses it, always; and of an error that both have, what is compared, a
+/// place where CPython gives one.
+fn as_compared(want: Value, got: Value, compared_as: Compared) -> (Value, Value) {
+    let refused = want["message"].is_string();
+    let unsaid = ["line", "column"].map(|part| (part, refused && want[part].is_null()));
+    let kept = |answer: Value| match answer {
+        Value::Object(mut error) if error.contains_key("message") => {
+            error.retain(|key, _| {
+                let asked = compared_as == Compared::Whole || key == "line";
+                asked && !unsaid.contains(&(key.as_str(), true))
+            });
+            json!({ "refused": error })
+        }
+        read_or_declined => read_or_declined,
+    };
+    (kept(want), kept(got))
+}
+
+/// Replays the set `name` and gives how many sources it holds; a set with no
+/// `known-differences.json` lists none.
+fn replay(name: &str, compared_as: Compared) -> usize {
     let dir = PARSE.set(name);
     let doc = json_file(&dir.join("cases.json"));
     PARSE.check_the_set_is_whole(name, &dir, &doc);
@@ -175,31 +203,27 @@ fn replay(name: &str, compared_as: Compared) {
         for (name, answer) in case["answers"].as_object().unwrap() {
             let version = version(name);
             let parsed = parse_on_small_stack(source.clone(), version);
-            let mut want = expected(&source, answer);
-            let mut got = native(&parsed, text(&source, version).unwrap_or_default());
-            if want["message"].is_string()
-                && want["line"].is_null()
-                && let Some(got) = got.as_object_mut()
-            {
-                // CPython gives no place.
-                got.retain(|key, _| key == "message");
-            }
+            let want = expected(&source, answer);
+            let got = native(&parsed, text(&source, version).unwrap_or_default());
             if want["message"].is_string() && got["message"].is_string() {
                 refused_by_both += 1;
                 in_other_words += usize::from(want["message"] != got["message"]);
             }
-            if compared_as == Compared::ByLine {
-                for answer in [&mut want, &mut got] {
-                    if let Some(answer) = answer.as_object_mut() {
-                        answer.retain(|key, _| key != "message" && key != "column");
-                    }
-                }
-            }
+            let (want, got) = as_compared(want, got, compared_as);
             let key = format!("{file} · {name}");
             let differs = want != got;
             known.saw(&key, Ok(differs), &|| got.clone());
-            if differs && !listed.contains_key(&key) {
-                failures.push(format!("  {key}: CPython {want}, native {got}"));
+            // A listed difference is the one listed, on both sides: another is no known one.
+            let as_listed = listed
+                .get(&key)
+                .is_some_and(|listed| listed["cpython"] == want && listed["engine"] == got);
+            if differs && !as_listed {
+                let otherwise = if listed.contains_key(&key) {
+                    ", otherwise than known-differences.json records"
+                } else {
+                    ""
+                };
+                failures.push(format!("  {key}: CPython {want}, native {got}{otherwise}"));
             }
             compared += 1;
         }
@@ -214,10 +238,64 @@ fn replay(name: &str, compared_as: Compared) {
         failures.join("\n")
     );
     known.check(true);
+    doc["cases"].as_array().unwrap().len()
+}
+
+/// A source that CPython refuses and names no place for is still refused: read or declined, it
+/// differs, whatever the set compares of an error.
+#[test]
+fn a_source_refused_with_no_place_and_read_differs() {
+    let answers = [
+        json!({ "error": "SyntaxError", "message": "m", "lineno": null, "offset": null }),
+        json!({ "error": "SyntaxError", "message": "m", "lineno": 0, "offset": -1 }),
+        json!({ "valid": true, "compiled": { "error": "SyntaxError", "message": "m", "lineno": 0, "offset": 0 } }),
+    ];
+    let refused = json!({ "message": "other words", "line": 7, "column": 3 });
+    for answer in &answers {
+        let differs = |got: &Value, compared_as| {
+            let (want, got) = as_compared(expected(b"x", answer), got.clone(), compared_as);
+            want != got
+        };
+        for got in [json!({ "valid": true }), json!({ "declined": "encoding" })] {
+            assert!(differs(&got, Compared::Whole), "{answer}, {got}");
+            assert!(differs(&got, Compared::ByLine), "{answer}, {got}");
+        }
+        assert!(
+            differs(&refused, Compared::Whole),
+            "{answer}: in other words"
+        );
+        assert!(
+            !differs(&refused, Compared::ByLine),
+            "{answer}: no line to compare"
+        );
+    }
+}
+
+/// Of an error with a line and no column, the line is compared.
+#[test]
+fn a_source_refused_with_a_line_alone_is_compared_by_it() {
+    let answer = json!({ "error": "SyntaxError", "message": "m", "lineno": 2, "offset": 0 });
+    for (line, differs) in [(2, false), (3, true)] {
+        let got = json!({ "message": "m", "line": line, "column": 3 });
+        for compared_as in [Compared::Whole, Compared::ByLine] {
+            let (want, got) = as_compared(expected(b"x", &answer), got.clone(), compared_as);
+            assert_eq!(want != got, differs, "{want}, {got}");
+        }
+    }
 }
 
 /// The sets the tests below replay.
-const SETS: [&str; 6] = ["chains", "encodings", "escapes", "forms", "nesting", "ruff"];
+const SETS: [&str; 9] = [
+    "chains",
+    "compile",
+    "cpython",
+    "encodings",
+    "escapes",
+    "forms",
+    "grammar",
+    "nesting",
+    "ruff",
+];
 
 /// Every set recorded under `cases/py-parse` is one the tests replay, so a set added without its
 /// test, or a test removed, fails here rather than leave a set unread.
@@ -227,33 +305,68 @@ fn every_recorded_set_is_replayed() {
 }
 
 #[test]
-fn the_parser_corpus_answers_as_cpython_does() {
-    replay(SETS[5], Compared::ByLine);
+fn the_chain_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[0], Compared::Whole);
 }
 
+// A source and its case taken out together leave a set whole, so the two sets that are copied hold their size.
 #[test]
-fn the_nesting_cases_answer_as_cpython_does() {
-    replay(SETS[4], Compared::Whole);
-}
-
-#[test]
-fn the_forms_ruff_accepts_answer_as_cpython_does() {
-    replay(SETS[3], Compared::Whole);
-}
-
-#[test]
-fn the_escapes_answer_as_cpython_does() {
-    replay(SETS[2], Compared::Whole);
+fn cpythons_own_tests_answer_as_cpython_does() {
+    assert_eq!(replay(SETS[2], Compared::ByLine), 5363);
 }
 
 #[test]
 fn the_encodings_answer_as_cpython_and_decision_3_do() {
-    replay(SETS[1], Compared::Whole);
+    let _ = replay(SETS[3], Compared::Whole);
+}
+
+/// What CPython's compiler refuses is refused, and its nearest form that runs is read; and there is
+/// one of each, so that no check is held by its refusals alone.
+#[test]
+fn what_cpython_refuses_to_compile_is_refused_and_its_nearest_form_is_read() {
+    let _ = replay(SETS[1], Compared::Whole);
+    let doc = json_file(&PARSE.set(SETS[1]).join("cases.json"));
+    let answers: BTreeMap<&str, &Value> = (doc["cases"].as_array().unwrap().iter())
+        .map(|case| (case["file"].as_str().unwrap(), &case["answers"]))
+        .collect();
+    let runs = |answer: &Value| answer["valid"] == json!(true) && answer["compiled"].is_null();
+    let (nearest, refused): (Vec<&str>, Vec<&str>) =
+        answers.keys().partition(|file| file.ends_with("-ok.py"));
+    assert_eq!(nearest.len(), refused.len());
+    for file in refused {
+        let nearest = answers[format!("{}-ok.py", file.strip_suffix(".py").unwrap()).as_str()];
+        let by_version = answers[file].as_object().unwrap();
+        assert!(by_version.values().any(|answer| !runs(answer)), "{file}");
+        for (version, answer) in by_version {
+            let compared = version == "3.15" || !answer["compiled"].is_null();
+            assert!(!compared || runs(&nearest[version]), "{file} · {version}");
+        }
+    }
 }
 
 #[test]
-fn the_chain_cases_answer_as_cpython_does() {
-    replay(SETS[0], Compared::Whole);
+fn the_escapes_answer_as_cpython_does() {
+    let _ = replay(SETS[4], Compared::Whole);
+}
+
+#[test]
+fn the_forms_ruff_accepts_answer_as_cpython_does() {
+    let _ = replay(SETS[5], Compared::Whole);
+}
+
+#[test]
+fn the_grammar_of_each_version_answers_as_cpython_does() {
+    let _ = replay(SETS[6], Compared::Whole);
+}
+
+#[test]
+fn the_nesting_cases_answer_as_cpython_does() {
+    let _ = replay(SETS[7], Compared::Whole);
+}
+
+#[test]
+fn the_parser_corpus_answers_as_cpython_does() {
+    assert_eq!(replay(SETS[8], Compared::ByLine), 565);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
