@@ -70,20 +70,25 @@ Both are looked up now, in what is made once for a resolver from its roots and t
 
 - the roots and the path's entries are held by their folder, as given and with links followed, and the entry over a file is
   the first of the folders over that file which is one. eess-ts finds a file's `tsconfig.json` and `package.json` the same way;
-- the roots that have an entry of a name (before its first dot) are held by that name, on the first question. A search goes
-  through these, in the order asked, and through the roots that are no folder, where Python would look inside an archive and the
-  engine declines.
+- the roots that hold a folder of a name, or a file of the name and a loader's suffix, are held by that name, on the first question.
+  A search goes through these, in the order asked, and through the roots that are no folder, where Python would look inside an
+  archive and the engine declines.
 
 **Why no answer can change.** Neither holds an answer, and both are made of the roots and the read alone, so no rule, and no order
 of rules, is in them. They go with the resolver.
 
 - The entries over a file are the same, in another order. What a file is named goes into a set, or is taken where it is the only
   one, so no order shows. Whose a file is was and is the longest entry's, and of two at one folder the first given.
-- Which root a file is of was the last of two at one folder and is the first now. No run has two: its roots are each once, by their
-  path (`each_once`, `judge.rs`). The one resolver that may have two (`find_with`) is asked where a name is; and two roots at one
-  folder give a file one name and hold the same modules, whichever is taken.
-- The second leaves out only roots whose listing has nothing that begins with the name: a search there ended in nothing and
-  found no part of a namespace package.
+- Which root a file is of was the last of two at one folder and is the first now. A run has no two: its roots are each once, by
+  their path (`each_once`, `judge.rs`). Two resolvers may have: one made to ask where a name is with a folder more (`find_with`),
+  and that of the `resolve` operation, which the recorders ask and eess-py does not, of the roots its request gives. Two roots at
+  one folder give a file one name and hold the same modules, whichever is taken.
+- The second leaves out only roots where a search finds nothing: what is held is what `search` reads of a root, its folders
+  and its files less each suffix of a loader's, whatever the suffix begins with.
+
+**One answer does change, of the `resolve` operation, and was wrong.** It gave the resolver its roots as the request spells them, and a
+file under `x/../src` alone was a module of none. The resolver takes each root in one spelling now, `..` and a last `/` applied, as
+a rule's always were.
 
 ## After
 
@@ -123,12 +128,15 @@ roots. Of its 13 s, 37% reads the project and 15% parses a text again for one na
 - [x] `a_root_that_holds_nothing_of_what_a_rule_asks_for_costs_it_nothing` (`judge.rs`) judges one project with 1 and with
       60 empty test folders as roots, and counts the folders asked: the same number. A count, never a time.
 - [x] `a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other` (`resolve/orders.rs`): a module, a package, a namespace
-      package, a root that is a file and a name that only begins alike, under six orders.
+      package, a suffix that begins with no dot, a root that is a file and a file that no loader reads, under seven orders; and
+      that what says so is weighed with what a read keeps.
+- [x] `a_root_is_its_folder_however_it_is_spelled` and `a_root_that_is_an_archive_is_declined_however_it_is_spelled`
+      (`tests/resolve_limits.rs`), red before.
 - [x] `the_root_a_file_is_of_is_the_longest_root_and_no_entry_of_the_path` (`resolve/orders.rs`), written for a row that nothing
       saw: a path entry between a file and its root.
-- [x] The rows `many roots:` of `tests/sabotage.py`, six of six red: each scan back, the shortest root, a path entry for a root,
-      a root that is a file left out, a name looked for by a file's whole name. The rows that quoted the code before quote the
-      new, and are red.
+- [x] The rows `many roots:` of `tests/sabotage.py`, ten of ten red: each scan back, the shortest root, a path entry for a root, a
+      root that is a file left out, a root as it is spelled, no weight, and a name looked for by a file's whole name, by what
+      stands before its first dot, or by no folder. The rows that quoted the code before quote the new, and are red.
 - [x] The same answer, by its hash, before and after, on dify, saleor, freqtrade and each synthetic project.
 - [x] The crate's recorded cases, laws and runs green, none of them changed; and `random_rules.py` over 80 projects and a new
       seed (93420261), 0 differ.
