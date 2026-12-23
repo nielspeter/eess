@@ -665,7 +665,7 @@ fn compile_test(test: &Test) -> Result<CompiledTest, String> {
             .as_ref()
             .map(|pattern| {
                 crate::jsre::JsRegex::new(pattern, test.flags.as_deref().unwrap_or(""))
-                    .map_err(|e| format!("matcher regex /{pattern}/: {e}"))
+                    .map_err(|e| format!("a matcher's {e}"))
             })
             .transpose()?,
         one_of: test.one_of.clone(),

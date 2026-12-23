@@ -4,6 +4,7 @@
 //! ADR-021): a file eess-py has no facts for is a subject no filter but a path's can judge.
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::glob::Glob;
+use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
@@ -1561,8 +1562,8 @@ fn answered(
         }
         Ok(RuleAnswer { said, judged })
     };
-    answer().unwrap_or_else(|reason| RuleAnswer {
-        said: stopped_answer(Stopped::Refused(reason)),
+    answer().unwrap_or_else(|why| RuleAnswer {
+        said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),
         judged: None,
     })
 }
@@ -1606,17 +1607,11 @@ pub fn terminal_answer(
     format: eess_kernel::report::OutputFormat,
     cwd: &str,
 ) -> Result<Value, String> {
-    use eess_kernel::filters::{Exclusion, Flavor, apply_filters};
+    use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
     use eess_kernel::violation::host_answer;
     let facts = rule.terminal();
-    let exclusions = rule
-        .steps
-        .exclusions
-        .iter()
-        .map(|text| (Exclusion::Text(text.clone()), false))
-        .collect();
-    let ctx = terminal::filter_context(&facts, exclusions);
+    let ctx = terminal::filter_context(&facts, rule.steps.exclusions.clone());
     // An exclusion that waives nothing is the kernel's notice, as in every dialect (`filters.rs`), and no finding of
     // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
     let receipt = terminal::evidenced(&facts, collected);
@@ -2957,7 +2952,8 @@ mod tests {
     fn the_terminals_are_the_kernels_with_the_rules_exclusions() {
         let dir = two_members("terminal");
         let files = json!({ "chain": [step("files", json!(["apps/b/src/**"]))] });
-        let asked = |more: Value| {
+        let cwd = dir.to_string_lossy().into_owned();
+        let answered = |more: Value| {
             let mut steps = vec![
                 step("that", json!([])),
                 step("resideIn", json!(["tools/**"])),
@@ -2969,9 +2965,10 @@ mod tests {
                 "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
                 "roots": [{ "path": "apps/a/src", "reason": "r" }, { "path": "apps/b/src", "reason": "r" }],
             });
-            let cwd = dir.to_string_lossy().into_owned();
-            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
-            let (rule, collected, project) = answered.judged.unwrap();
+            rule_request(request.as_object().unwrap(), false, &cwd).unwrap()
+        };
+        let asked = |more: Value| {
+            let (rule, collected, project) = answered(more).judged.unwrap();
             let format = eess_kernel::report::OutputFormat::Terminal;
             let at = |terminal| (terminal, &*project);
             let check =
@@ -3001,6 +2998,20 @@ mod tests {
             stale_left["result"]["violations"],
             json!([]),
             "{stale_left}"
+        );
+        // A pattern waives as a text does (task 112), by its flag too; one that is not read is refused by its text and its step.
+        let pattern = |regex: &str, flags: &str| {
+            step("excluding", json!([{ "regex": regex, "flags": flags }]))
+        };
+        let declared = |given: Value| asked(json!([given, step("expectAllExcluded", json!([]))])).1;
+        for (flags, left) in [("i", 0), ("", 1)] {
+            let said = declared(pattern("^TOOLS/check", flags));
+            let found = said["result"]["violations"].as_array().unwrap();
+            assert_eq!(found.len(), left, "{said}");
+        }
+        assert_eq!(
+            answered(json!([pattern("(?P<x>a)", "")])).said["reason"],
+            "excluding(): pattern /(?P<x>a)/ is not read by the native engine: Invalid group modifier"
         );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
         let message = all_waived["threw"]["violations"][0]["message"]

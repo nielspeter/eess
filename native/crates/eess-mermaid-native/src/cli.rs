@@ -3,8 +3,10 @@
 use crate::rules::{Project, Refused, Rule, load_diagram};
 use eess_kernel::cli::Reporting;
 use eess_kernel::collect_result::CollectResult;
+use eess_kernel::jsre::why_refused;
 use eess_kernel::paths::basename;
 use eess_kernel::report::OutputFormat;
+use eess_kernel::words::TYPESCRIPT;
 use eess_kernel::{Invocation, Session, Violation};
 use serde_json::{Value, json};
 use std::io::Write;
@@ -188,7 +190,7 @@ fn load(file: &str, plans: &Path) -> Load {
                 used[r.project] = true;
                 rules.push(Builder::Rule(r));
             }
-            Err(Refused(m)) => refuse(&m),
+            Err(Refused(m)) => refuse(&why_refused(&json!(chain), &TYPESCRIPT, m)),
         }
     }
     Load::Rules(Loaded { projects, rules })
