@@ -1,0 +1,6861 @@
+{
+ "schema": "eess-py-parse/1",
+ "oracle": "ast.parse(source bytes, path), then compile() of what it parses, each file in its own process",
+ "recorder": "native/conformance/record/py/parse.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
+ },
+ "cases": [
+  {
+   "file": "bracket-a-call-then-a-definition.py",
+   "bytes": 28,
+   "sha256": "8c3a38240c130a8d472314249c296f4d36b56f51012bf913e8ab7575cecd057f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-a-definition-then-no-level.py",
+   "bytes": 32,
+   "sha256": "26a2c4103e33b2da8656d02d8debd7ca5e18a659dfff0b814c1f7e07303ba7f8",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-a-definition.py",
+   "bytes": 18,
+   "sha256": "11e70a532b4b2b556fda072ae9f63fb725776fdeea76795d7745c64966f23007",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-a-dict.py",
+   "bytes": 35,
+   "sha256": "b41406409e81536989abfcf388c58a72f36006301d7091a326194b7c338437f7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-a-field.py",
+   "bytes": 9,
+   "sha256": "19bcd6ebc2b0412ad2a544d60a359f0e8053ee73e374b2817a79cbabfdf2b74c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'{' was never closed",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-after-an-error.py",
+   "bytes": 11,
+   "sha256": "d63cc7e990222d73f9150a888d34be3780b136ae4a541e442bd6edd408e0803b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "bracket-after-an-open-string.py",
+   "bytes": 17,
+   "sha256": "c6122fcbea043f612398feb8d5bcf37a038ee85c58eb664d7f00a6b03051ff70",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "bracket-after-closed-ones.py",
+   "bytes": 22,
+   "sha256": "74353aae3792a204b90295863cc939b2a66a8cf144643dc2b54fa12861fc9492",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 2,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 2,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 2,
+     "end_lineno": 2,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 2,
+     "offset": 2,
+     "end_lineno": 2,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-at-the-end-without-a-line-break.py",
+   "bytes": 3,
+   "sha256": "600ed2bfe1d8922192fef23ad17fe4b8c307a0d019e257c694d8c619d9488672",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-at-the-end.py",
+   "bytes": 6,
+   "sha256": "b950c7033562ad45f6433b6fd248d407676620eb0e567599ff1cfe1ab32327f3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-before-a-bad-escape.py",
+   "bytes": 17,
+   "sha256": "390b5b75fd019eaf7ff7b6da7baed4504f87c507ca93c50ecbe4ce1bcbdc93b0",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-closed-by-another-after-an-error.py",
+   "bytes": 12,
+   "sha256": "529e5d24c15e69be2f127f7e818069b626ecde81b3e02b3e8d89487a02333852",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '('",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '('",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '('",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '('",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "bracket-closed-by-another-on-its-line.py",
+   "bytes": 11,
+   "sha256": "ed3ff30e93a2d355c2401be935af29701e052280b40898aaf05b7a2b7fcd3283",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ')' does not match opening parenthesis '['",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ')' does not match opening parenthesis '['",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ')' does not match opening parenthesis '['",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ')' does not match opening parenthesis '['",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 10
+    }
+   }
+  },
+  {
+   "file": "bracket-closed-by-another.py",
+   "bytes": 15,
+   "sha256": "1b09368055019820109a9231d687201f8c34e72b95434821f3242397d4d5c089",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '(' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '(' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '(' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '(' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "bracket-error-below.py",
+   "bytes": 14,
+   "sha256": "3438f779710088d0aa42d45f907c7c853aea53e7981c279d41da0e84933dc069",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-error-on-its-line-then-more.py",
+   "bytes": 15,
+   "sha256": "83148bb3fb91b1d8be72d660a73ce9b139391a0e6f4b6cee142109cb58ddb14b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-error-on-its-line.py",
+   "bytes": 9,
+   "sha256": "e74f4dab47b9fc6aee03a28d9b8dd28385733903a09279e4fa1ca1916889c39f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-in-a-field.py",
+   "bytes": 8,
+   "sha256": "ec7231203f8007b53bf90e71c9ff20685fc39a212e9fbf1f1b774c2048e7dfc2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis '}' does not match opening parenthesis '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis '}' does not match opening parenthesis '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis '}' does not match opening parenthesis '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis '}' does not match opening parenthesis '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "bracket-of-a-version.py",
+   "bytes": 17,
+   "sha256": "91194bfe7e963f9e5a17abd1b22419126ed7516efbfc861786b2dfdb17d669ad",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-that-closes-none-after-an-error.py",
+   "bytes": 17,
+   "sha256": "68b02b773566038161302fcf84c0228f1ae7088eaff7b0ae4631684eb4c8f246",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "bracket-that-closes-none.py",
+   "bytes": 7,
+   "sha256": "6db11ec73b221f088cd812654a30f52221c88005cce95f98de5da538200c76e4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "bracket-the-inner.py",
+   "bytes": 18,
+   "sha256": "c56b2cf80b00e5ca92f8b043414c8739f1a47eaadede3909ac46a89f9bc04f21",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-the-outer-closed-as-the-inner.py",
+   "bytes": 19,
+   "sha256": "1989aa7cc501d3a7979084130bc74f8ea2e193d6fa03d50ce4b5ccaffe34d96a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '{' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '{' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '{' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "closing parenthesis ']' does not match opening parenthesis '{' on line 1",
+     "lineno": 2,
+     "offset": 6,
+     "end_lineno": 2,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "bracket-then-a-comment.py",
+   "bytes": 9,
+   "sha256": "4fc634ec485d394ab09efb2b491467920e414fb67a6d68b1eb1cd2edc4dde896",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "bracket-then-an-open-string.py",
+   "bytes": 15,
+   "sha256": "07dc7e27a42198c6b59dbfcc8fffc64311a04927850d5e4a7f097487160afdff",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-backquote.py",
+   "bytes": 8,
+   "sha256": "cd377ff4a7ca4401f5f57b1109cd1669538b46a1002ef00860e4632ab4ea3ea0",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "character-combining-first.py",
+   "bytes": 7,
+   "sha256": "a5aa5e097aabc3947b60bf47b93982c3ac04a8debeca67085766175af5e53cd5",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u0301' (U+0301)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u0301' (U+0301)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u0301' (U+0301)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u0301' (U+0301)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-control-in-a-field.py",
+   "bytes": 7,
+   "sha256": "f5d1c844a229158e33ac51f6a46c3ac3fd2383a33bfe9411c7b4b4e59c72e96a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "character-control.py",
+   "bytes": 6,
+   "sha256": "27bb9993c5c4e1a6f130ec9756a1e2c0653b7bb97c94dd027df4398809148345",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+0001",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-delete.py",
+   "bytes": 8,
+   "sha256": "7b43afb245624c9a99665b89bffa660de134269736964dcc671ae6530636c45a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+007F",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+007F",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+007F",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+007F",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "character-dollar-in-a-field.py",
+   "bytes": 8,
+   "sha256": "e1cbfefb227a552faf7098ef2a3b5f8a7459485bb9990054866695bc065cd20f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "character-dollar.py",
+   "bytes": 7,
+   "sha256": "65aa6157c2dffe7f251f2dfce3142237936b702db14e2c06e4a7e885e5ff005d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "character-emoji.py",
+   "bytes": 9,
+   "sha256": "0980abf07447d0c4218514a2e0b18177803b8bba92ff80c83794d932e52a27b1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83d\ude00' (U+1F600)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83d\ude00' (U+1F600)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83d\ude00' (U+1F600)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83d\ude00' (U+1F600)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-euro-in-a-name.py",
+   "bytes": 9,
+   "sha256": "09e0034ed9cb71bf4ba5dbe58b8ee9960ef76abc5c806a6c56f139b86f3439c8",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    }
+   }
+  },
+  {
+   "file": "character-euro.py",
+   "bytes": 8,
+   "sha256": "eab1f81f0d105e8a1bd546b2a4706fe39a3ea1f4df90c647c016c7827a3a16a2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-line-separator.py",
+   "bytes": 19,
+   "sha256": "086420b373cd2b8fe26748f0babd53861ab55d232e653b9295c24b113c5a5315",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+2028",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+2028",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+2028",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+2028",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 11
+    }
+   }
+  },
+  {
+   "file": "character-mark-in-the-middle.py",
+   "bytes": 9,
+   "sha256": "00ad070da17756f4d7e167e907cf1b4db83f4325b6b2ff28f8b819ff4a199cca",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+FEFF",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-no-break-space.py",
+   "bytes": 11,
+   "sha256": "dc82f3de5a5c26fb829b8feb2f98b97156fdcec0130b99f335d9c3b8fcb4c242",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+00A0",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+00A0",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+00A0",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+00A0",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "character-private.py",
+   "bytes": 8,
+   "sha256": "6c5bfc017d1313ba10dbec26ac9b80e92ac4772789c98c3b3b4cc8294f623912",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+E000",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+E000",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+E000",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+E000",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "character-question.py",
+   "bytes": 7,
+   "sha256": "f94c49aa374edf228843e0b35ae4769283a272391d1be3e1e8261ed278ba21f8",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "character-quotes-of-a-text.py",
+   "bytes": 15,
+   "sha256": "98b52a604ebb057c99a3ee2352d1710750334125d75a6bccc2adf83b2d97b726",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u201c' (U+201C)",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u201c' (U+201C)",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u201c' (U+201C)",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u201c' (U+201C)",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "character-vertical-tab.py",
+   "bytes": 10,
+   "sha256": "f9b6d6dca0d06e5f90fd00b292f720c4a75c8b00cf0c76e48a5433442d5cd6fa",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+000B",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+000B",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+000B",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+000B",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "character-zero-width-space.py",
+   "bytes": 9,
+   "sha256": "43125322310a2cd83944354f376741a0cb5f5dba5d54f5aea2cf078bde5b1383",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+200B",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+200B",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+200B",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+200B",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    }
+   }
+  },
+  {
+   "file": "default-alias-after-bound.py",
+   "bytes": 31,
+   "sha256": "65308fa30260363d31c3287c3205be020115567f039a7fde592a4dd8d30de547",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 19,
+     "end_lineno": 1,
+     "end_offset": 26
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-after-paramspec.py",
+   "bytes": 25,
+   "sha256": "97984a345dd3ce39627e3b45f704da768a0f28333accfed3110f7efdda65a847",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 15,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-after-tuple.py",
+   "bytes": 25,
+   "sha256": "1f0e5e79d7badd769496ef295da6aaed889faac4e490c59cf507e4796f1d4f02",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 20
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-below.py",
+   "bytes": 27,
+   "sha256": "e20eaaf149ccba0bce3786e8168d496e0538d4846cf4ee9f5c6bdb72cef6ebf3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-bound-in-parentheses.py",
+   "bytes": 27,
+   "sha256": "4653240096184645d132f118e1cbcda8566054daefd5c36e00323bd49d662606",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 17,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-bound.py",
+   "bytes": 25,
+   "sha256": "25f2af323625b125c0420158bee96097d39d14aed4595cd2533f0d2621c5da8e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 15,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-lambda.py",
+   "bytes": 26,
+   "sha256": "09dddbcae4fa4c10da9b983df62d32b8ba7dfcfd2db4cabf7863cecdfa2325cf",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-not.py",
+   "bytes": 22,
+   "sha256": "ac134c59a8cd843f089c952bad2c4e3eba68b45d8d45ad77ab487e2c54a3aea1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 11
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-or.py",
+   "bytes": 23,
+   "sha256": "9fbc738ada13c55b5155d3fb67196b36b4b04c9bb722439b7cc712e976ef628b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-paramspec.py",
+   "bytes": 24,
+   "sha256": "e628b5dfddde8de10cf7054698e47ca9a0d14066cb01817b66841c1b144dae4a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-second.py",
+   "bytes": 23,
+   "sha256": "1aacb5e25183e6741e6a2e6b14eb9bbdb3b6edb24a475cd1b050248b0c7d185a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-tuple-after-bound-default.py",
+   "bytes": 36,
+   "sha256": "dce51c1e51e7188897e37fda6f620863f202e6fb2c9a5dda8b611a02d9432c6e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 15,
+     "end_lineno": 1,
+     "end_offset": 16
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-tuple-after-tuple.py",
+   "bytes": 32,
+   "sha256": "18b60c2968031fa3fad51a7e333affc3ba25eaa5deca9b6d7ac2c8ebe3266fc4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "cannot assign to iterable argument unpacking",
+     "lineno": 1,
+     "offset": 16,
+     "end_lineno": 1,
+     "end_offset": 26
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-tuple-unpacked.py",
+   "bytes": 30,
+   "sha256": "aeae2e621a5b79661037f12e6782d38755e976dc96fdb33b167f2585fcaf2458",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias-tuple.py",
+   "bytes": 22,
+   "sha256": "ed58d7eaada8a35bded1ebd0ec0ae1f215f9ac3e45c35e31c35c9d7473e97621",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "cannot assign to iterable argument unpacking",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-alias.py",
+   "bytes": 20,
+   "sha256": "cf26dd7925afb6570b2ab81d12e83527f591361f66cde73bfdee3f8d454eecf7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class-bound.py",
+   "bytes": 34,
+   "sha256": "6a523d1be677e86df82cccbbe136895a21eb7c14add2bdb0f570d19a1ed80f9c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 19,
+     "end_lineno": 1,
+     "end_offset": 20
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class-in-function.py",
+   "bytes": 36,
+   "sha256": "d8a5c91a7cbb60e250388eb728ac8ddf269a5e82822156e27f53e50390bb348a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class-paramspec.py",
+   "bytes": 27,
+   "sha256": "d8ef113a8332ceeba56eb0d6dd0972a64f59239d76bd3f45fa49e4a9426b3cba",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 14
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class-second.py",
+   "bytes": 35,
+   "sha256": "c13e47816a624e2bc537e2befaf77ec9f1fa354958a509dd371d341a2efec105",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 14,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class-tuple.py",
+   "bytes": 33,
+   "sha256": "18851fc2f68657afb063ac11a99084bbefd37955d0b4783fd9f3f0d4c7e54896",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 14
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-class.py",
+   "bytes": 23,
+   "sha256": "3772e729ba3236d69e1713eaa91961a7947d6138ec13995a05860c921b710a15",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 11,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-function-async.py",
+   "bytes": 31,
+   "sha256": "36734a61d5a0f2631461efe1099020a597e9143e2706de9980e709de5da281f4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected '('",
+     "lineno": 1,
+     "offset": 14,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-function-below.py",
+   "bytes": 32,
+   "sha256": "e5526c5c903e4ad90370adee8a68af3347bd3746ced12bfc29352c395279cf59",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-function-paramspec.py",
+   "bytes": 27,
+   "sha256": "77117315134e9c05392f53fe264cdfee76ca3d0c056c68e516af6efea13d1ffd",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-function-tuple.py",
+   "bytes": 33,
+   "sha256": "caa63a9309398ec6a93fe085594fa0ed0d7875d80ce20d4b56321195d5b54346",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-function.py",
+   "bytes": 23,
+   "sha256": "5025f18448d329b85a53f7f50908ce55584c2d17cdd7fbf1235c786525352861",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected '('",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "default-ok-no-default.py",
+   "bytes": 71,
+   "sha256": "c8fd6a85c4dec3c2522c7c777febee94d750377c459fe704bddd183aa6684f82",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-group.py",
+   "bytes": 29,
+   "sha256": "63a1ec72cdac7064287911e90f9387e564d29462f5983e0a063e91ae3b790205",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 9,
+     "end_lineno": 2,
+     "end_offset": 13
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 9,
+     "end_lineno": 2,
+     "end_offset": 13
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-ok-parentheses.py",
+   "bytes": 55,
+   "sha256": "97583befd72e7ade2b2063291d1806ba07a59e78252617ecf376d09d01c964d0",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-one-and-a-comma.py",
+   "bytes": 27,
+   "sha256": "ca71e5a833e892f7b1bb77d0adc3fe8cf375321dad1aa701706e287d70a664d1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 9,
+     "end_lineno": 2,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 9,
+     "end_lineno": 2,
+     "end_offset": 10
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-one-in-brackets-and-a-comma.py",
+   "bytes": 33,
+   "sha256": "46a377cdf37be9a096abd840e5bdc0167aacfa80970fcac7f37e832d54ccfcb3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 15,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-second-of-a-try.py",
+   "bytes": 43,
+   "sha256": "9781b423a158f70d74f7dd3b84070f8fa497f7b50d034a0c16f6e5a4c5c6aba7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 3,
+     "offset": 8,
+     "end_lineno": 3,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 3,
+     "offset": 8,
+     "end_lineno": 3,
+     "end_offset": 12
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-three.py",
+   "bytes": 31,
+   "sha256": "86029021cc902dab8d42a5e5f8b11ae5726b05e10ca48853c5122d16055d3a11",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-two.py",
+   "bytes": 28,
+   "sha256": "23512abef2100705c607f018db5229a6b2fe004b15dfa91ff5dac39e093ff7d6",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "except-with-a-name.py",
+   "bytes": 33,
+   "sha256": "5e0af37cca4122bc0656d2140b2aa4846908a93396fe85d24edc4295b67c2d66",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 17
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 17
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized when using 'as'",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 17
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "multiple exception types must be parenthesized when using 'as'",
+     "lineno": 2,
+     "offset": 8,
+     "end_lineno": 2,
+     "end_offset": 17
+    }
+   }
+  },
+  {
+   "file": "keyword-below.py",
+   "bytes": 12,
+   "sha256": "3ba80d323a1c7ba259e97de83b2cdc9e1e8458cd9553a6015fc2e3d7d185c930",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "keyword-in-a-class.py",
+   "bytes": 21,
+   "sha256": "1135d991a15503e8e8d070b890f71f0eb8ed5fc95246c954c9cd30e67e33a40b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 13
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 10,
+     "end_lineno": 1,
+     "end_offset": 13
+    }
+   }
+  },
+  {
+   "file": "keyword-ok-value-in-parentheses.py",
+   "bytes": 18,
+   "sha256": "0248cc091727aa27b2d6874df1ce91abe4953818e5cdf7aebdf21be210f8ec00",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "keyword-one.py",
+   "bytes": 9,
+   "sha256": "56bfa349c65c2ea815482ef782199a8b290447b151ad5f55d4a5072cf39bb834",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "keyword-two-parentheses.py",
+   "bytes": 18,
+   "sha256": "6a97b9b2b7bea3a8b1e50fef4d563891dfb2721ce6df9ab70dbc0c1e2b5ed99c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 15
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expression cannot contain assignment, perhaps you meant \"==\"?",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 15
+    }
+   }
+  },
+  {
+   "file": "later-backslash.py",
+   "bytes": 12,
+   "sha256": "c108ad1193220c439b8b76452582443e124cc53b383f5e9abd8fc782f8087948",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-bracket-after-a-starred-value.py",
+   "bytes": 18,
+   "sha256": "218f5674bcab2816860f180c631b881a32342cf9f4a2693a71e5d02a60642c56",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-bracket-below-an-indent.py",
+   "bytes": 24,
+   "sha256": "1acb5a14e080ad34bd884c4e34d84e74f683b0150d8d86ff92bcd43779513803",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "later-character.py",
+   "bytes": 12,
+   "sha256": "5c41032c5106645e3ce2d3a1c90f7ebcd7ecee3556ce29cb9a6b893b8e8f7eb2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-dollar.py",
+   "bytes": 10,
+   "sha256": "59fe8070f7ec818d94644d940a5ef5b10e34fc67cab2d18644ebc61861adbe9a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-escape.py",
+   "bytes": 13,
+   "sha256": "9129f9d38c2c2d71d76f5adaa83b55405d05b0e2635b19126cd1e61742e8634e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-f-string.py",
+   "bytes": 12,
+   "sha256": "90946a3ab13c84053d9293bdc307e11a183966842f96048ffae74025f5865afb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-indent.py",
+   "bytes": 12,
+   "sha256": "a4893bb582300131506194f7722fc8face4d8712bc8628a07594c4f2c1733125",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-name-below-an-indent.py",
+   "bytes": 25,
+   "sha256": "20f1c7581a7e7b84a7f437f60805d2b1c6b4ec99000b5a2e53997335a8437ed4",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "later-number.py",
+   "bytes": 12,
+   "sha256": "bde28edc08ebc3ca919eb1bc49bba880bfe15624154ed7b4b2657b0ab1b046d4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 2,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "later-string-after-a-lazy-import.py",
+   "bytes": 21,
+   "sha256": "67bbfd3ad15839ba57da276682ff5fb6f81a9230b3553ee03b06539b972d86b7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-string-below-an-indent-by-a-backslash.py",
+   "bytes": 26,
+   "sha256": "a95eb7abc8af79afcb770ee960feded33ec1b63c3c780911766b7458c2e4b8f6",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 3,
+     "offset": 3,
+     "end_lineno": 3,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 3,
+     "offset": 3,
+     "end_lineno": 3,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 3,
+     "offset": 3,
+     "end_lineno": 3,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 3,
+     "offset": 3,
+     "end_lineno": 3,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "later-string-below-an-indent.py",
+   "bytes": 23,
+   "sha256": "a04d392551cf2d706c3eca5de3c717c9a1d0d413d4148433e4488f3bd0548ebc",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 2,
+     "offset": 4,
+     "end_lineno": 2,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "later-string-in-triple-quotes.py",
+   "bytes": 14,
+   "sha256": "3840d4d326fae127ec750cd5b2ea4a34a3435127c5cb6cf55cb7189af8858bde",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated triple-quoted string literal (detected at line 3)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated triple-quoted string literal (detected at line 3)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated triple-quoted string literal (detected at line 3)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated triple-quoted string literal (detected at line 3)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-string-then-another.py",
+   "bytes": 18,
+   "sha256": "edbd6d748fdd85131b71c1724d849f1caab29405110292458bc6cb1acf1c3de4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-string.py",
+   "bytes": 11,
+   "sha256": "4647aad0d2c4a2cc0b9000121643b54d54242b50e384b067aa7e0f24fe5a9d5e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 2)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "later-tabs.py",
+   "bytes": 23,
+   "sha256": "69deda2c1119e97452f3a5b3b1689daf085ed1d7b588a8cfc566463216c4972c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "later-unindent.py",
+   "bytes": 20,
+   "sha256": "ce6784c1a12f380e941a4c22ed3add1e960fb59dd65b952e3777a2b052172f99",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "lazy-below.py",
+   "bytes": 18,
+   "sha256": "4239aa1f1ee394f5e4baeb8fcc31ebcc8066247b204a61ebc15316cca8632198",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 9
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "lazy-from.py",
+   "bytes": 28,
+   "sha256": "9b44e97b36197f1c18201c7ad5c6a9d2c8cbd43df4d5edf85aab501222dcccdb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 13,
+     "end_lineno": 1,
+     "end_offset": 17
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "lazy-import.py",
+   "bytes": 14,
+   "sha256": "f950b9d2f81972fdcacdb061ce224617cba1facbb5cedf8635753f33f2f22048",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "lazy-in-if.py",
+   "bytes": 20,
+   "sha256": "44f6910f017ad4eb57f59c69de7ce56c08ce329b0de8e92f17e49eea2e6d1a9e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 18
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "lazy-ok-a-name.py",
+   "bytes": 52,
+   "sha256": "c6d5430f5db2306e199ec37af8ff08ec656fa783a1d2b92b5048cc0587f28617",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-above-an-error.py",
+   "bytes": 13,
+   "sha256": "b69596c3becb4ebe4867e52591168df35e53ada51e39edc2c4165610cb809817",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 3,
+     "end_lineno": 2,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "name-above-another-character.py",
+   "bytes": 17,
+   "sha256": "cf18803dbd13d17802b6bc41db22583af951eee369266ddcec7abc390d24d29c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u20ac' (U+20AC)",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "name-after-a-bracket-that-closes-none.py",
+   "bytes": 19,
+   "sha256": "d46b1ea236a9900fb88b50e96eddf1f11934f873e6af031bcb0c9db52eebd1fb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unmatched ')'",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "name-below-an-error.py",
+   "bytes": 13,
+   "sha256": "ede918ccaa7c7d38f5afd4579eddd295b18143ce2e608f03178ed6d16c41d582",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 2,
+     "offset": 2,
+     "end_lineno": 2,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 4
+    }
+   }
+  },
+  {
+   "file": "name-emoji-since-3.14.py",
+   "bytes": 9,
+   "sha256": "ff705d9d5bf3af4bd372acf89d54f6cff1f646e112725b71f10b7d5fd70055b2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+1FAE9",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+1FAE9",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83e\udee9' (U+1FAE9)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid character '\ud83e\udee9' (U+1FAE9)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "name-ideograph-since-3.13.py",
+   "bytes": 11,
+   "sha256": "209efbd7327d8753e48fdf0ca073ca841d7bfce60c1aec79bf79403bbb3a9dba",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+2EBF0",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-in-a-bracket-never-closed.py",
+   "bytes": 10,
+   "sha256": "01157d24ef8593631ca455eac6f58d17297f4a524086047b252513c4ebfebbf0",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "'(' was never closed",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "name-in-a-field.py",
+   "bytes": 11,
+   "sha256": "5ba1b6bd9f3dc6b1ff8a66332c81c6d389d7fb225afc8bf5021253304e15fbc7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-letter-of-no-version.py",
+   "bytes": 10,
+   "sha256": "207da96513234de1ea4e3bd93ee2101f86bb22692d32fabb04e66e43b60d4769",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+18E3D",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+18E3D",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+18E3D",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+18E3D",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "name-letter-since-3.14.py",
+   "bytes": 17,
+   "sha256": "457cda7151d7d9e25d4c5344a66d39d15ab66711002838ec1a5f41ed5976d4bf",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+A7DA",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+A7DA",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-letter-since-3.15.py",
+   "bytes": 9,
+   "sha256": "98a443d800f5443414bfe5ae01cf96a2f5d1a3e5a08341155aef032daaef1997",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+10940",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+10940",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+10940",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-middle-dot-since-3.13.py",
+   "bytes": 20,
+   "sha256": "8c6a9767b7f512c751f2f331efed58edc284869107894b6e9e8414958c365471",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid character '\u30fb' (U+30FB)",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-non-joiner-since-3.13.py",
+   "bytes": 20,
+   "sha256": "c47e67d407b128d679b876b8e64793fdebb356abf0a704885ad6d33f5d25a82d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid non-printable character U+200C",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-ok-in-a-text.py",
+   "bytes": 22,
+   "sha256": "0bfdeee529dfffadc41c7b29887bbf06cf84906cd1bc3fb3c5207e29d5fa32c4",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "name-ok-of-every-version.py",
+   "bytes": 20,
+   "sha256": "b6ecc2c32bca6f3da2edcfe246c995ac4781e1d96e2d51cdfd8eccb6ef1a3030",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "number-binary-with-a-digit-of-another-first.py",
+   "bytes": 9,
+   "sha256": "1a9dd69eede3fe89ac7debb9a6211f8850efe8f76e97015d86c5f7b9d499133c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    }
+   }
+  },
+  {
+   "file": "number-binary-with-a-digit-of-another.py",
+   "bytes": 9,
+   "sha256": "55fe0c1209943d341eb8e19e322b744affdf343ebae369961da990e755d63f02",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid digit '2' in binary literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    }
+   }
+  },
+  {
+   "file": "number-binary-with-no-digits.py",
+   "bytes": 8,
+   "sha256": "4f576dc2f6417941e73932089091216bb49100df233146b510e2d458e638d26e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid binary literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid binary literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid binary literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid binary literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "number-exponent-with-no-digits.py",
+   "bytes": 8,
+   "sha256": "048ab00bd2e23e1431910f31c60baf32cbd8b7fd2eac302c2e9ab199ae653059",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "number-hexadecimal-then-a-name.py",
+   "bytes": 9,
+   "sha256": "df24fe97523e76539f58a11fbe8ba7e620e4eb629d982ac6f390a35899a641f4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "number-hexadecimal-with-no-digits.py",
+   "bytes": 7,
+   "sha256": "42e2a53779422c08aa3ce561dad4a11996e2399c2a2cae9f5c8388f6fabae95d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid hexadecimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-imaginary-then-a-name.py",
+   "bytes": 8,
+   "sha256": "82b8ec92c9169d18b51271ab35b9c6663b298290b5c74aec9ac7a9031668ca36",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid imaginary literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid imaginary literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid imaginary literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid imaginary literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-leading-zeros-then-an-underscore.py",
+   "bytes": 9,
+   "sha256": "62c82b175d5d497ec7a19d891d3976ba6145c22d5557b19a1be3dd1909707dd6",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    }
+   }
+  },
+  {
+   "file": "number-leading-zeros.py",
+   "bytes": 9,
+   "sha256": "6a75004d136af5b5fa9f756a8c4d41075de7a1d6fab51bc72387b98fd1cfa0f1",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "number-octal-with-a-digit-of-another.py",
+   "bytes": 10,
+   "sha256": "9e68b132a5b4d415fd87383b2a2a934fa5c880941b3dc1677bbf1f6438db7802",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid digit '8' in octal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid digit '8' in octal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid digit '8' in octal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid digit '8' in octal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    }
+   }
+  },
+  {
+   "file": "number-ok-keywords.py",
+   "bytes": 75,
+   "sha256": "bbebdbac90453c0ee1a3b020ccae59e4b5ab8a3237646c1e7e44cf82bdfc8824",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "number-ok-numbers.py",
+   "bytes": 71,
+   "sha256": "21d14d63dfece26c5d47d093afa1af874a0c3ef8e1f6d6c07b701b23c9f915ac",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "number-point-then-an-underscore.py",
+   "bytes": 9,
+   "sha256": "efa018a9c996aa74a3bbaac4fcbaff8a0d9a417f501e94cd13fb99bded370961",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-then-a-letter-outside-ascii.py",
+   "bytes": 8,
+   "sha256": "31a3f279f01098fa404a43560e7230e1735c7d2380bd56ed37b6a031286d9b39",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "number-then-a-name.py",
+   "bytes": 8,
+   "sha256": "efbb7b396bb21057ac7ec720965fb321cb7795395321b0fee069357c64f933af",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-then-an-underscore-and-a-name.py",
+   "bytes": 8,
+   "sha256": "9e54352f6080e4c471931b79f92e83a73b28274920d88290ff839ea406ac3aae",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-then-an-underscore.py",
+   "bytes": 7,
+   "sha256": "fe11b33dcee7a549989a87e8b992cb1c8ddb0cd9eb74ebd627083ec108329ceb",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-then-as.py",
+   "bytes": 17,
+   "sha256": "359973294cfb33bf0d5d3eaec4cd4e52e6c96a14bf282abebbd93f2248bd9dec",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "number-then-from.py",
+   "bytes": 16,
+   "sha256": "6e645448913c5861b25468584bcf2a9c89de40a18cc47ae589d30a613604d31c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid decimal literal",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    }
+   }
+  },
+  {
+   "file": "plus-complex.py",
+   "bytes": 32,
+   "sha256": "27fdae29ab98be57eb81a8d871a3e65ea8f2564475653997f9c529252e33e2c5",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-in-parentheses.py",
+   "bytes": 31,
+   "sha256": "37565cc0ff2b467a83d4e49d875b25b245c784469205a26193169e995cb209be",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-key.py",
+   "bytes": 32,
+   "sha256": "98f7f2d76433ecde931dc27b574818ef9b9ecf73141bcf96ecb7b228b86f9b6e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-number.py",
+   "bytes": 27,
+   "sha256": "a881017e4d58d45c523c946f477de704c6e974c55f0b8087ed4c623f4c23af8b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-ok-minus.py",
+   "bytes": 37,
+   "sha256": "8cb35b2dc933dd915f40d24c27630497ffdf6515a082ba15465f73f994417f3e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "spec-break-after-a-nested-field.py",
+   "bytes": 12,
+   "sha256": "3a4496334dd0d158122cd38a6d3a91f073ff410b7b2c6f28bb8795a156523d9d",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    }
+   }
+  },
+  {
+   "file": "spec-break-and-blanks.py",
+   "bytes": 18,
+   "sha256": "c4ecf5b66c8ae468bcd1612a6c5e3d8cab9156e1985e2dcd0d07103488e1cd41",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 8,
+     "end_lineno": 1,
+     "end_offset": 8
+    }
+   }
+  },
+  {
+   "file": "spec-break-first.py",
+   "bytes": 9,
+   "sha256": "e1edbd97369961883405b5677b33dc5cb80cbac3d7e86b9532999cff9935b1ee",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 6
+    }
+   }
+  },
+  {
+   "file": "spec-break-in-a-nested-field.py",
+   "bytes": 13,
+   "sha256": "a698a0831814a5e83440c4389870446171dc236058dbdb116dee4ef3bf4bfaae",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 9,
+     "end_lineno": 1,
+     "end_offset": 9
+    }
+   }
+  },
+  {
+   "file": "spec-break-in-a-t-string.py",
+   "bytes": 10,
+   "sha256": "fdd91aab43171175293674ce4d1d8958d05911e44ed4b635e4e036579048ab7b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "t-string: newlines are not allowed in format specifiers for single quoted t-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "t-string: newlines are not allowed in format specifiers for single quoted t-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "spec-break-in-the-text.py",
+   "bytes": 8,
+   "sha256": "c699d80736afe632302974078d9a66324d9ed423e8748f85811a4f0b21b0f942",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "unterminated f-string literal (detected at line 1)",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 1
+    }
+   }
+  },
+  {
+   "file": "spec-break-return.py",
+   "bytes": 11,
+   "sha256": "da4ad47f8c5de51ab36c3a45cdb0228713887813544a17701e1dbffac2c06535",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "spec-break-then-a-comment.py",
+   "bytes": 14,
+   "sha256": "69ee36aa185555493b6fba2fdeaadb0c1b15a41324ff6e3fd89d2f87e5744bee",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "spec-break-then-more.py",
+   "bytes": 11,
+   "sha256": "ff8dbd604231afb14ffb8181911d8043b9b67cd8b557463b1eddeb4506494f54",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '}', or format specs",
+     "lineno": 2,
+     "offset": 1,
+     "end_lineno": 2,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "spec-break.py",
+   "bytes": 10,
+   "sha256": "ac54cff6fbf9f112c2075254033ea2b96c0a2d605dfc6a49075d16aa855ddd2c",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: newlines are not allowed in format specifiers for single quoted f-strings",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "spec-ok-in-the-field.py",
+   "bytes": 10,
+   "sha256": "8fd481034d20307070b1fc99f75f443e7d83d38dedd8cd38a1dabdbfb003cf57",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "spec-ok-in-triple-quotes.py",
+   "bytes": 14,
+   "sha256": "ece77efab076525412d65976b292bbb307a0ba524f5bb46cf9f73b0a64be059b",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-after-another.py",
+   "bytes": 10,
+   "sha256": "15b3c30ed346aa6f658fd2fce63ab9c60599a2de60cd0a8695b345838b60daf6",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-alone.py",
+   "bytes": 5,
+   "sha256": "ffcee2bd9955a7b880acd198759d9366857d89346bb9ae98fea1cab499333fe3",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-in-a-call.py",
+   "bytes": 13,
+   "sha256": "bc0c07a28d5349271990abc7cc7b30d2a82a40dcfafb7479c2f6b76219717b6b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-in-a-field-with-more.py",
+   "bytes": 15,
+   "sha256": "626a1060f9e337ed15541062734a2facd8de0f2beb451e82b5432e73d9de093a",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-in-a-field.py",
+   "bytes": 10,
+   "sha256": "b470455045611312717612b753ff16baf99696f0e6b4c2dbdbc058ea7d9fc5dc",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-in-parentheses-in-a-field.py",
+   "bytes": 12,
+   "sha256": "ea52e0327cfe0c55360a59d80e0690308eb65b8cde90acdce728f4c8c5c3ae9e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting a valid expression after '{'",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting a valid expression after '{'",
+     "lineno": 1,
+     "offset": 4,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-ok-a-name.py",
+   "bytes": 20,
+   "sha256": "07963585821460c8ca1fb2c47dbb571f53441d2781394fea2ab00da430d733e1",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-raw-in-triple-quotes.py",
+   "bytes": 17,
+   "sha256": "3aa5585a85874effcd9295931c219bbd0b62b6cf39b4f35375ba9f9875a17e96",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 2,
+     "end_offset": 5
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-raw.py",
+   "bytes": 10,
+   "sha256": "cef4def1e8f4a31c45ae2686963d6858f9fb6597d00ee95ee44923444d8576d0",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 7,
+     "end_lineno": 1,
+     "end_offset": 10
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "t-string-second-in-the-source.py",
+   "bytes": 27,
+   "sha256": "83b8237e92e1962c22624229e80bf62244575df8567858edd1120f9b66c2bff9",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-back-between-by-a-backslash.py",
+   "bytes": 19,
+   "sha256": "a2af5e76addfe1fa2aacd256c8857cd2d86a19adeee6c422bee043d9340fb5de",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "tabs-back-between-by-a-tab.py",
+   "bytes": 31,
+   "sha256": "157407459a7d9722e9718fb13596db207486aeba84f6647bba6aeac2dd8cec98",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 3,
+     "end_lineno": 4,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "tabs-back-between.py",
+   "bytes": 30,
+   "sha256": "d1b02206f8ebb99b95353c44c1accbab993c1b86b19f13b0b059e96cfcfdfc0d",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 4,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 4,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 4,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 4,
+     "end_lineno": 4,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "tabs-back-to-no-level.py",
+   "bytes": 23,
+   "sha256": "85d338bdb90122dff250699c53f4229eb0e577826b285499a0446242e46d7449",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unindent does not match any outer indentation level",
+     "lineno": 4,
+     "offset": 6,
+     "end_lineno": 4,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "tabs-back-to-spaces-by-a-backslash.py",
+   "bytes": 25,
+   "sha256": "6322677e89a174fad4539c4c4cda02c7d81f2f84ee8d4b122060de39115fc708",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-back-to-spaces.py",
+   "bytes": 37,
+   "sha256": "15cd70c928072a09777d2701f5bc9c2ffd01d4e1dfdf328e4dcb1360982c78f9",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-first.py",
+   "bytes": 20,
+   "sha256": "03eea75ae9b1a4e0320114f29a6e01a597ef92312c7d1239891a25509c1c9678",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-form-feed-backslash.py",
+   "bytes": 26,
+   "sha256": "809c47e7923b8795753380101975ef6ed0c85dfc8117a71913b100081b7a4057",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-form-feed.py",
+   "bytes": 23,
+   "sha256": "64253bd321550d949f8769ebbce8063666cfc6381d7247ad808d206d6cab506b",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-spaces-tab.py",
+   "bytes": 23,
+   "sha256": "bc0f3f9dbd544394f8eb83da39b09a033702574b0135e415abe77a9f66a1678d",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-spaces.py",
+   "bytes": 22,
+   "sha256": "b563cd4e86f7fbcdef779822d0bf9c16425009d6ea45e018167aa5399b9420bf",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash-twice.py",
+   "bytes": 25,
+   "sha256": "96cee0edb220fc18718cb15d78f7f9b5a22eca6ee5d932696c55f5a965721e76",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-backslash.py",
+   "bytes": 16,
+   "sha256": "08260d60f7dda3a8456b2d4dd1e04cca59d9550f86a331959d1745d46374011d",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-deeper-by-a-tab.py",
+   "bytes": 24,
+   "sha256": "df110729e46f8399121f09ae0833ab7fbf800588a59944ee6d4985b656d8849c",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-deeper-by-tabs-for-spaces.py",
+   "bytes": 25,
+   "sha256": "8926755e49cbffd969c2d320052c9d07c6412e27ed4d2a9ff3a894147035f543",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-form-feed.py",
+   "bytes": 31,
+   "sha256": "b65ea44fdebda9111ed1ef35684f165c16bbb02846d5774b6602c12e25f84626",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-in-brackets-then-out.py",
+   "bytes": 31,
+   "sha256": "a5800060c0eeb573cc1920f4547b7a2b39701d44533b596b0e38c472d993ff47",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 4,
+     "offset": 1,
+     "end_lineno": 4,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-indent-first.py",
+   "bytes": 7,
+   "sha256": "23a563f7641dce027b24c0817d341ff5d13179d5752d5a9fb455cfd4ad03fd45",
+   "answers": {
+    "3.12": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": -1
+    },
+    "3.13": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": -1
+    },
+    "3.14": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": -1
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "unexpected indent",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": -1
+    }
+   }
+  },
+  {
+   "file": "tabs-ok-a-blank-line.py",
+   "bytes": 21,
+   "sha256": "5e618ba6306599091186e1565b3ff33ef9ec3965f7c1e95d90f61d48a35a93d7",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-ok-a-comment-anywhere.py",
+   "bytes": 24,
+   "sha256": "23eaac80c5933c46ca8fd879081d43da85a428cb0a44bc1e60e84a34cb72ffd3",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-ok-tab-after-spaces.py",
+   "bytes": 36,
+   "sha256": "dab3b54ba065378d608f4625d387473e59c6a8e0450a18e0d6faeef3ef74d093",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-ok-tabs-in-one-block-spaces-in-another.py",
+   "bytes": 25,
+   "sha256": "73cd5b5ebe10b10b77c12aa487320044040f50350813d4d276a39406f48c2759",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-ok-tabs.py",
+   "bytes": 22,
+   "sha256": "07dade77541a95eee29a675e67c4ef9a0434d65dcdbe99dab1741cbf89e71b96",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "tabs-one-blank-then-tab.py",
+   "bytes": 13,
+   "sha256": "af228b52ba040857d317bb8a0f03288791927469088af1bb3d4a9597c60a22f5",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-spaces-then-tab.py",
+   "bytes": 19,
+   "sha256": "28017ea7dc138c7979f303bcbe2f3dc887ef9d72981733be02e68d6b4ca49df2",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-tab-then-as-many.py",
+   "bytes": 19,
+   "sha256": "83e181b861b6536ac06b9f81778ab0d2267282b01cf42a7de92143f8ef31ead0",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "tabs-tab-then-spaces.py",
+   "bytes": 33,
+   "sha256": "ab5f1427f39e6f70206e301e0ef39c1d31a4a7ce7a92bac7bb45fe4eea4dbc0a",
+   "answers": {
+    "3.12": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.13": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.14": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    },
+    "3.15": {
+     "error": "TabError",
+     "message": "inconsistent use of tabs and spaces in indentation",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 0
+    }
+   }
+  },
+  {
+   "file": "unpacking-an-operation-in-a-dict.py",
+   "bytes": 17,
+   "sha256": "d342ff25702251420b1e48b1ceb85c700714a462b95a07220ab82dde6e434f9c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 14
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 14
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 14
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 12,
+     "end_lineno": 1,
+     "end_offset": 14
+    }
+   }
+  },
+  {
+   "file": "unpacking-an-operation-in-a-list.py",
+   "bytes": 21,
+   "sha256": "e08414acbe3abdd8783d59bf3ca89424dce2e67d290ed0cfb561446e03da75a5",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 7
+    }
+   }
+  },
+  {
+   "file": "unpacking-any-expression-in-a-dict.py",
+   "bytes": 29,
+   "sha256": "6193428e5b75a07a9a3c348b48ee3079bc327c9ccb7641106d2d455c513f6d95",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-any-expression-in-a-generator.py",
+   "bytes": 21,
+   "sha256": "318d2efce0abe665a2c7b354d176ae56e0189d9750b123aa09d8e3b48a127818",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 9
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-argument.py",
+   "bytes": 17,
+   "sha256": "9e2ec28e003ed1a4c344d527fc732d3c020c5984d02b7d544cb9199a7910bcde",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 3,
+     "end_lineno": 1,
+     "end_offset": 5
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-dict-of-calls.py",
+   "bytes": 29,
+   "sha256": "a1cc9310b886d5230c296a2466ffbebfb88d18c8a23cd26024f64658fa9862a4",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 8
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-dict.py",
+   "bytes": 17,
+   "sha256": "94f8f9d0ac60d283cb25fd176eafdcbe1852ea3c60b0fcfe20ba7dafc5884419",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "dict unpacking cannot be used in dict comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-generator.py",
+   "bytes": 16,
+   "sha256": "eb1f3ae4d7544cd9abf799d7730aad93c9f46c4cd8c1a8a7c7711c619b35467c",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-list-async.py",
+   "bytes": 48,
+   "sha256": "2e57f6b41ceaaaade56865649b936d918720d360f2650595b70877324eee3cba",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-list.py",
+   "bytes": 16,
+   "sha256": "4432e975320d343d547db78135c5b4a7c9be0e493e55efe507de3068a721b3cc",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-ok-displays.py",
+   "bytes": 31,
+   "sha256": "64156c4e73298fb70abf934d20cb17c3329635dba78471d1f1d89d32a2a4e328",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "unpacking-set.py",
+   "bytes": 16,
+   "sha256": "b2170f0b14f1885f18d06d394693523b838bdde0c0abaff4d3eed753590f3bc8",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "iterable unpacking cannot be used in comprehension",
+     "lineno": 1,
+     "offset": 2,
+     "end_lineno": 1,
+     "end_offset": 4
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  }
+ ]
+}

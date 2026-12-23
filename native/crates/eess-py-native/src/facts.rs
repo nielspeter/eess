@@ -27,8 +27,6 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
-use crate::PyVersion;
-
 /// `import a.b as c`, or `from .x import y as z`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -401,8 +399,11 @@ pub struct Facts {
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
 /// (`crate::facts`).
-pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion) -> Facts {
-    let (scopes, bindings) = crate::scopes::read(source, parsed.syntax(), version);
+pub(crate) fn read(
+    source: &str,
+    parsed: &Parsed<ModModule>,
+    (scopes, bindings): (crate::scopes::Scope, crate::scopes::Bindings),
+) -> Facts {
     let mut collector = Collector {
         bindings,
         source,

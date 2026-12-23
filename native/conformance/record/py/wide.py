@@ -73,7 +73,7 @@ with open(sys.argv[2], encoding="utf-8") as files, open(sys.argv[3], "w", encodi
 DECLINED = "declined for its encoding"
 # Kinds of difference a later task closes, with it, and the one that is a decision.
 KNOWN = {
-    "CPython refuses, eess-py reads": "plan 0686 task 7: each version's grammar and the compiler's errors (bug 0694)",
+    "CPython refuses, eess-py reads": "plan 0686 task 7, part (c): what is left of the compiler's errors (bug 0694)",
     DECLINED: "plan 0686, decision 3: eess-py reads UTF-8, and ASCII under an ASCII cookie, and declines any other file by name",
 }
 
