@@ -410,7 +410,7 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
                 let called = not.as_str().and_then(|text| text.strip_suffix("()"));
                 match called.filter(|name| is_dotted(name)) {
                     Some(text) => format!(
-                        "{name}() takes a name and no call: write {}, without the `()`",
+                        "{name}() takes dotted names (`os.environ`), as texts; {not} is a call: write {}, without the `()`",
                         words.text(text)
                     ),
                     None => format!(
@@ -999,7 +999,7 @@ pub(crate) mod tests {
         let should = step("should", json!([]));
         assert_eq!(
             refused(json!([should, step("notCall", json!(["os.getenv()"]))])),
-            "notCall() takes a name and no call: write 'os.getenv', without the `()`"
+            "notCall() takes dotted names (`os.environ`), as texts; \"os.getenv()\" is a call: write 'os.getenv', without the `()`"
         );
         let twice = "call() is written 2 times, and no call is of two functions, so the rule would keep none: name them all in one, `call('os.getenv', 'os.putenv')`";
         let (one, other) = (

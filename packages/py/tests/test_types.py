@@ -94,7 +94,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
         (lambda: calls(p).that().call(os.getenv).should().expect_non_empty().check(),  # type: ignore[arg-type]
          TypeError, "function is no value a plan writes: a rule names a function or a class by its dotted name, a text"),
         (lambda: calls(p).should().not_call("os.getenv()").check(),
-         Refused, r'not_call\(\) takes a name and no call: write "os.getenv", without the `\(\)`'),
+         Refused, r'not_call\(\) takes dotted names .*; "os.getenv\(\)" is a call: write "os.getenv", without the `\(\)`'),
         (lambda: calls(p).that().call("os.getenv").call("os.putenv").should().expect_empty().check(),
          Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
         (lambda: calls(p).that().call("os.getenv").and_().call("os.putenv").should().expect_non_empty().check(),
