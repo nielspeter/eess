@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d7ce01db8924461f17332efbe8273b27efa5f799c4887701a08097abc2f45e49",
+  "rules.json": "0b8d1a9fc25803acf86ec73b09aa1c3d45d6fb3be709097b731a36870b3d6086",
   "fixture": "3b802d25590d6dea0d240436631afe4cbaa6319e1f57988cd49b6288b30a64ee"
  },
  "rules": [
