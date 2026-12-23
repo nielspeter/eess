@@ -1181,7 +1181,7 @@ ROWS = [
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
     # A waiver by a pattern (task 112): read, by its flags, and refused where ECMAScript does not read it as Python does.
     ("pattern: a rule's exclusions not handed to the filters", JUDGE, "terminal::filter_context(&facts, rule.steps.exclusions.clone())", "terminal::filter_context(&facts, Vec::new())"),
-    ("pattern: a refusal that names no step", JUDGE, "said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),", "said: stopped_answer(Stopped::Refused(why)),"),
+    ("pattern: a refusal that names no step", JUDGE, "            Stopped::Refused(why) => Stopped::Refused(why_refused(plan, given.words, why)),", "            Stopped::Refused(why) => Stopped::Refused(why),"),
     ("pattern: a refusal that names the plan's step", PATTERNS, "format!(\"{}(): {why}\", words.step(step))", "format!(\"{step}(): {why}\")"),
     ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
     ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
