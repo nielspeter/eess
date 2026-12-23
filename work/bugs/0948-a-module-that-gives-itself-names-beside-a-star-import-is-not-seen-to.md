@@ -1,0 +1,47 @@
+# Bug 0948: a module that gives itself names by `globals()` beside a `*` import is not seen to
+
+## Status
+
+- **State:** Draft. Reproduced and counted; next in line after [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
+- **Severity:** High. A false green over what is there, and written out: the module's own `__package__` is set, and its relative imports are read as if it were not. No module of
+  the 314 projects of the reviews that has a `*` import beside one of the builtins below spells `__package__`.
+- **Origin:** self-found · building bug 0933
+- **Reported:** 2026-12-23
+
+## Symptom
+
+```python
+from lib.names import *
+
+globals()["__package__"] = "other"
+from .util import WHO  # Python takes `other.util`; eess-py reads `pkg.util`, and a rule that allows only that passes
+```
+
+The same with `globals().update(…)`, `vars()[…] = …` and `exec(…)`, wherever the `*` import stands in the module and whatever it is from: a module of the project, the standard
+library, or nothing that is found. `sys.modules[…]` and `sys._getframe()` are seen, and so is `__package__ = "other"`. Python 3.13 was run on each.
+
+`inspect.stack()[0].frame.f_globals[…] = …` is seen neither beside a `*` nor without one.
+
+An import _of_ such a module's names is not a false green: it is a cause either way. But its words are wrong: "`pkg.m` is `pkg/m.py`, which binds no `x` that can be read", where
+the module gives itself `x`.
+
+## Root cause
+
+A name that a module with a `*` import does not bind is not resolved (`Declined::StarImport`, `native/crates/eess-py-native/src/scopes/names.rs`), for the `*` may bind it.
+`may_add_by` (`native/crates/eess-py-native/src/defined.rs`) asks which references are `globals`, `vars`, `exec` and the like by what they are resolved to, so it hears nothing of these.
+For what a module _may_ do, a name that is one of the builtins unless the `*` binds another is enough.
+
+`inspect.stack` is not on `may_add_by`'s list.
+
+## Measured
+
+By Python's parse of the 314 projects: 83 modules in 31 projects have a `*` import beside a use of `globals`, `locals`, `vars`, `exec`, `eval`, `setattr` or `__import__`; 44 of them have a
+relative import. With bug 0933's rule, 16 of those become a cause that are none today, in 6 projects: settings of Django that write `globals()`, scripts that call `eval`, and httpx's `__init__`, which
+keeps `locals()` in a name and only reads it. The last is harmless, and is to stay green: what is kept and only read is asked of a frame already.
+
+`inspect.stack()`, its frame's names taken: 10 modules in 8 projects, 3 of them with a relative import.
+
+## Verification
+
+- [ ] Red test written first: `globals()["__package__"]` beside a `*` import, a cause
+- [ ] A name that keeps `locals()` and is only read, green
