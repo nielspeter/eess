@@ -108,6 +108,18 @@ impl<'m, 'p> Meant<'m, 'p> {
         })
     }
 
+    /// Of a dotted name that a rule writes, which is read in no file.
+    pub(crate) fn of_a_name(name: &str, modules: &'m Modules<'p>) -> Self {
+        let (id, file) = (modules.names.dotted(name), PathBuf::new());
+        Meant {
+            modules,
+            written: name.to_owned(),
+            id,
+            names: everywhere(id, &file, modules),
+            file,
+        }
+    }
+
     /// Whether it may be a value that no one name says: a parameter's, a tuple, what a call gives.
     pub(crate) fn may_be_a_value(&self) -> bool {
         self.names.value

@@ -268,7 +268,7 @@ class CallsFilters(Chain):
         return self._step("doNotResideIn", glob)
 
     def call(self, name: str, /, *names: str) -> Self:
-        """Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. Left out with no word: a callee that is no dotted name (`f()()`, `names[0]()`), a method called on an object (`process.wait()`), and a function reached through a parameter, an attribute, `getattr` or an expression. To allow no call, end with `should().expect_empty()`: `not_call` of another name after this filter finds nothing, unless the two names are of one function."""
+        """Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in("app/main.py").call("logging.config.dictConfig").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these."""
         return self._step("call", name, *names)
 
     def and_(self) -> Self:
@@ -292,7 +292,7 @@ class CallsConditions(Chain):
     """The conditions of `calls`."""
 
     def not_call(self, name: str, /, *names: str) -> CallsRule:
-        """Calls none of these dotted names, however the code names them."""
+        """Calls none of these dotted names, however the file imports them. Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read."""
         return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:

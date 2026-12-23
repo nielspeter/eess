@@ -821,7 +821,7 @@
     },
     {
      "name": "call",
-     "doc": "Keeps the calls of one of these dotted names, however the code names them, as `not_call` reads them. Left out with no word: a callee that is no dotted name (`f()()`, `names[0]()`), a method called on an object (`process.wait()`), and a function reached through a parameter, an attribute, `getattr` or an expression. To allow no call, end with `should().expect_empty()`: `not_call` of another name after this filter finds nothing, unless the two names are of one function.",
+     "doc": "Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in(\"app/main.py\").call(\"logging.config.dictConfig\").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these.",
      "role": "step",
      "kind": "filter",
      "params": [
@@ -875,7 +875,7 @@
    "methods": [
     {
      "name": "notCall",
-     "doc": "Calls none of these dotted names, however the code names them.",
+     "doc": "Calls none of these dotted names, however the file imports them. Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read.",
      "role": "step",
      "kind": "condition",
      "params": [

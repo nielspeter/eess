@@ -6,6 +6,7 @@ chain fails when it is run."""
 from __future__ import annotations
 
 import inspect
+import os
 import pathlib
 import re
 import subprocess
@@ -16,7 +17,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, calls, files, modules, project, rules_of, stdlib
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
@@ -90,6 +91,14 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
          Refused, r"reside_in\(\) takes one glob, a text"),
         (lambda: modules(p).should().not_import(stdlib).check(),  # type: ignore[arg-type]
          TypeError, "function is no value a plan writes"),
+        (lambda: calls(p).that().call(os.getenv).should().expect_non_empty().check(),  # type: ignore[arg-type]
+         TypeError, "function is no value a plan writes: a rule names a function or a class by its dotted name, a text"),
+        (lambda: calls(p).should().not_call("os.getenv()").check(),
+         Refused, r"not_call\(\) takes a name and no call: write 'os.getenv', without the `\(\)`"),
+        (lambda: calls(p).that().call("os.getenv").call("os.putenv").should().expect_empty().check(),
+         Refused, r"no call is of two functions.* `call\('os.getenv', 'os.putenv'\)`"),
+        (lambda: calls(p).that().call("os.getenv").should().call("os.putenv").expect_empty().check(),
+         Refused, r"no call is of two functions.* `call\('os.getenv', 'os.putenv'\)`"),
         (lambda: modules(project).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
          AttributeError, "'function' object has no attribute"),
         (lambda: modules(p).should().be_free_of_cycles(ignoring="deferred_imports").check(),  # type: ignore[arg-type]

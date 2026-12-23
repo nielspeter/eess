@@ -1025,6 +1025,64 @@ fn what_the_call_filter_keeps_is_what_not_call_finds() {
     report("what the call filter keeps", asked, &broken);
 }
 
+/// A `notCall` that is said to forbid nothing beside a `call`, over a project or over one file of it, finds nothing of what the
+/// filter keeps anywhere in the project; and one of several names is said so where a rule of each of them is.
+#[test]
+fn a_not_call_said_to_forbid_nothing_finds_nothing() {
+    let (mut asked, mut said, mut broken) = (0, 0, Vec::new());
+    for (context, names) in projects_with_names() {
+        let ask = |kept: &String, forbidden: &[String], file: Option<&String>| {
+            let mut selection = context.selection.clone();
+            let only = file.map(|file| json!({ "name": "resideIn", "args": [file] }));
+            selection.extend(only);
+            selection.push(json!({ "name": "call", "args": [kept] }));
+            let answer = context.answer(&selection, &[forbids("notCall", forbidden)], false);
+            let found = answer["findings"].as_array().unwrap();
+            let nothing = |f: &Value| {
+                f["message"]
+                    .as_str()
+                    .is_some_and(|m| m.contains(" forbids nothing: "))
+            };
+            (
+                found.iter().any(nothing),
+                found.iter().all(nothing),
+                findings(&answer),
+            )
+        };
+        for kept in &names {
+            let others: Vec<String> = names.iter().filter(|name| *name != kept).cloned().collect();
+            let mut each = true;
+            for forbidden in &others {
+                asked += 1;
+                let forbidden = std::slice::from_ref(forbidden);
+                let (never, _, found) = ask(kept, forbidden, None);
+                said += usize::from(never);
+                each &= never;
+                let certain = found.iter().filter(|(.., cause)| !cause);
+                let files: BTreeSet<&String> = certain.map(|(file, ..)| file).collect();
+                if files.is_empty() {
+                    continue;
+                }
+                // Where it finds in one file, it is not said over another whose calls are not of the name.
+                let elsewhere = context.findings(&[forbids("notCall", std::slice::from_ref(kept))]);
+                let elsewhere: BTreeSet<&String> =
+                    elsewhere.iter().map(|(file, ..)| file).collect();
+                for file in elsewhere.difference(&files) {
+                    if ask(kept, forbidden, Some(file)).0 {
+                        broken.push(format!("{kept} and {forbidden:?} in {file}: {context:?}"));
+                    }
+                }
+            }
+            let (never, clean, _) = ask(kept, &others, None);
+            if clean && !others.is_empty() && never != each {
+                broken.push(format!("{kept} and all the others: {context:?}"));
+            }
+        }
+    }
+    println!("said of {said} of {asked}");
+    report("a notCall said to forbid nothing", asked, &broken);
+}
+
 /// A condition of these arguments.
 fn condition(name: &str, args: Value) -> Condition {
     Condition {

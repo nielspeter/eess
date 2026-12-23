@@ -882,6 +882,9 @@ impl PyRule {
             causes.extend(said.causes);
             undecided.extend(picked.undecided);
         }
+        if examined > 0 && violations.is_empty() && causes.is_empty() && undecided.is_empty() {
+            violations.extend(self.asks_of_none_kept(runs));
+        }
         let subjects = self.told(&undecided, &violations);
         let evidence = Evidence {
             examined: counted(examined)?,
@@ -894,6 +897,54 @@ impl PyRule {
         let elements = self.told(&causes, &violations);
         violations.extend(elements);
         Ok(CollectResult::new(violations, evidence))
+    }
+
+    /// Each `notCall` of names that are known, in every run, to be none of those whose calls `call` keeps: it passes however many
+    /// calls the rule examined (ADR-009). A name that the project's modules make another's is that one, and what is not known is
+    /// not said. Asked where the rule found nothing: code that binds one name to two functions makes a call one of both.
+    fn asks_of_none_kept(&self, runs: &[Modules<'_>]) -> Vec<Violation> {
+        let named = |step: &'static str| {
+            let of_step = move |(each, _): &(&PyStep, &Vec<String>)| each.name == step;
+            self.definitions().filter(of_step).map(|(_, names)| names)
+        };
+        let Some(kept) = named("call").next() else {
+            return Vec::new();
+        };
+        let asked = |names: &[String], modules| Asked::of(names, self.missing(), Asks::It, modules);
+        let is_none = |names: &[String], of: &Asked, modules| {
+            let mut each = names
+                .iter()
+                .map(|name| Meant::of_a_name(name, modules).is_one_of(of));
+            each.all(|answer| matches!(answer, Names::No)) && of.ran_out().is_none()
+        };
+        let apart = |names: &Vec<String>| {
+            // Whichever of the two leads to the other.
+            runs.iter().all(|modules| {
+                is_none(kept, &asked(names, modules), modules)
+                    && is_none(names, &asked(kept, modules), modules)
+            })
+        };
+        let written = |names: &[String]| {
+            let names = names.iter().map(|name| format!("'{name}'"));
+            names.collect::<Vec<_>>().join(", ")
+        };
+        let kept_as = written(kept);
+        let finding = |names: &Vec<String>| {
+            let names = written(names);
+            configuration_finding(
+                &self.terminal().facts(),
+                format!(
+                    "this rule's notCall({names}) forbids nothing: call({kept_as}) leaves only calls of other names"
+                ),
+                Some(format!(
+                    "To forbid {names}, take call({kept_as}) out; to say that {kept_as} must be called, end with .expectNonEmpty() and take notCall({names}) out. {UNSUPPRESSABLE}"
+                )),
+            )
+        };
+        named("notCall")
+            .filter(|names| apart(names))
+            .map(finding)
+            .collect()
     }
 
     /// `.select()`: the elements the filters hold of, each by its name and its file written from the working directory,
@@ -2474,6 +2525,140 @@ mod tests {
             ),
             "{dead}"
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A module is no name to filter by, and what the rule declares missing the filter is told: a call that may be of it is left
+    /// out, as `notCall` of it passes over it.
+    #[test]
+    fn a_call_filter_is_told_what_the_condition_is_told() {
+        let dir = std::env::temp_dir().join(format!("eess-py-call-told-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("uses.py"),
+            "import os\nimport other\n\nother.get('a')\n",
+        )
+        .unwrap();
+        let none = step("expectEmpty", json!([]));
+        let of_a_module = filtered_calls(&dir, json!(["os"]), std::slice::from_ref(&none));
+        let said =
+            "this rule's target call('os') names nothing: `os` is a module, which nothing calls";
+        assert!(says(&of_a_module["findings"][0], said), "{of_a_module}");
+        let missing = step("expectMissing", json!(["requests.get"]));
+        let declared = filtered_calls(&dir, json!(["requests.get"]), &[missing, none]);
+        assert_eq!(declared["findings"], json!([]), "{declared}");
+        assert!(declared.get("undecided").is_none(), "{declared}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What a rule forbids beside a `call()` of other names is a finding of the rule where it found nothing: not where a name
+    /// of the project's is the other, whichever of the two is kept, nor where some of the names are kept, nor where nothing is.
+    #[test]
+    fn a_not_call_of_other_names_than_those_kept_forbids_nothing() {
+        let dir = std::env::temp_dir().join(format!("eess-py-call-apart-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let tools = "import os\nfrom os import getenv as read\n\nif os.name == 'nt':\n    either = os.getenv\nelse:\n    either = os.putenv\n";
+        std::fs::write(dir.join("tools.py"), tools).unwrap();
+        std::fs::write(dir.join("uses.py"), "import os\n\nos.getenv('A')\n").unwrap();
+        let ask = |kept: Value, forbidden: Value, more: &[Value]| {
+            let mut after = vec![step("notCall", forbidden)];
+            after.extend(more.iter().cloned());
+            let answer = filtered_calls(&dir, kept, &after);
+            let found = answer["findings"].as_array().unwrap().clone();
+            found
+                .iter()
+                .map(|f| f["message"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        let never = |forbidden: &str, kept: &str| {
+            format!(
+                "this rule's notCall({forbidden}) forbids nothing: call({kept}) leaves only calls of other names"
+            )
+        };
+        assert_eq!(
+            ask(json!(["os.getenv"]), json!(["os.putenv"]), &[]),
+            [never("'os.putenv'", "'os.getenv'")]
+        );
+        assert_eq!(
+            ask(json!(["os.getenv"]), json!(["os.putenv", "os.name"]), &[]),
+            [never("'os.putenv', 'os.name'", "'os.getenv'")]
+        );
+        assert_eq!(
+            ask(json!(["os.name", "os.getenv"]), json!(["os.putenv"]), &[]),
+            [never("'os.putenv'", "'os.name', 'os.getenv'")]
+        );
+        let none = Vec::<String>::new();
+        // Some of the names are kept, though no call here is of them.
+        assert_eq!(
+            ask(json!(["os.putenv", "os.getenv"]), json!(["os.putenv"]), &[]),
+            none
+        );
+        // Nothing is kept, which is the kernel's to say.
+        assert_eq!(
+            ask(
+                json!(["os.putenv"]),
+                json!(["os.getenv"]),
+                &[step("expectEmpty", json!([]))]
+            ),
+            none
+        );
+        // No call here is of the two that are, or may be, one; but another may be.
+        std::fs::write(dir.join("uses.py"), "import os\n\nos.name('A')\n").unwrap();
+        for (one, other) in [("os.getenv", "tools.read"), ("os.putenv", "tools.either")] {
+            for (kept, forbidden) in [(one, other), (other, one)] {
+                let found = ask(json!([kept, "os.name"]), json!([forbidden]), &[]);
+                assert_eq!(found, none, "{kept}, {forbidden}");
+            }
+        }
+        // One that is not known to be another, for there is too much to look for, is not said to be none (ADR-016).
+        ran_out_files(&dir);
+        let loops = "import app\nr = app.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
+        std::fs::write(dir.join("loops.py"), loops).unwrap();
+        std::fs::write(dir.join("uses.py"), "import os\n\nos.getenv('A')\n").unwrap();
+        let kept = || json!(["os.getenv", "app.run"]);
+        assert_eq!(ask(kept(), json!(["loops.r"]), &[]), none);
+        assert_eq!(ask(kept(), json!(["os.putenv"]), &[]).len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// It is said where the names are apart in every run: one that is the other in one run alone can be found there.
+    #[test]
+    fn a_not_call_that_one_run_can_find_is_not_said_to_forbid_nothing() {
+        let dir = std::env::temp_dir().join(format!("eess-py-call-runs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let files = [
+            ("a/tools.py", "from os import getenv as read\n"),
+            ("b/tools.py", "def read(name): ...\n"),
+            ("b/uses.py", "import os\n\nos.getenv('A')\n"),
+        ];
+        for (file, text) in files {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let plan = json!({ "chain": chain("calls", json!([
+            step("call", json!(["os.getenv"])), step("should", json!([])), step("notCall", json!(["tools.read"])),
+        ])) });
+        let run = |folder: &str, root: &str| {
+            let root = json!({ "path": root, "reason": "the test's" });
+            json!({ "folder": folder, "reason": "a run of its own", "roots": [root] })
+        };
+        let ask = |runs: Value| {
+            let mut environment = bare_environment();
+            environment["stdlib_module_names"] = json!(["os"]);
+            environment["builtin_module_names"] = json!(["os"]);
+            environment["named_stdlib_modules"] = json!({ "os": ["getenv"] });
+            let request =
+                json!({ "plan": plan, "environment": environment, "roots": [], "runs": runs });
+            said_in(&dir, &request)
+        };
+        let alone = ask(json!([run(".", "b")]));
+        let said = "this rule's notCall('tools.read') forbids nothing: ";
+        assert!(says(&alone["findings"][0], said), "{alone}");
+        let both = ask(json!([run(".", "b"), run("a", "a")]));
+        assert_eq!(both["examined"], 1, "{both}");
+        assert_eq!(both["findings"], json!([]), "{both}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

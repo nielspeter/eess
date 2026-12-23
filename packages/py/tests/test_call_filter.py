@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Finding, calls, project
+from eess_py import ArchRuleError, ArchWarning, Finding, Refused, calls, project
 from eess_py._builder import CallsFilters
 
 Write = Callable[[str], CallsFilters]
@@ -85,6 +85,53 @@ def test_a_call_that_may_be_of_the_name_is_a_line_that_cannot_be_judged(at: Writ
 
 
 def test_a_name_that_names_nothing_is_a_finding_of_the_filter(at: Write) -> None:
-    # A misspelt name keeps no call, so "there is none" would hold for ever.
+    # A misspelt name keeps no call, and a module is none, so "there is none" would hold for ever.
     with pytest.raises(ArchRuleError, match=r"this rule's target call\('subprocess.runn'\) names nothing"):
         at(FIVE_WAYS).call("subprocess.runn").should().expect_empty().check()
+    with pytest.raises(ArchRuleError, match=r"this rule's target call\('subprocess'\) names nothing: `subprocess` is a module"):
+        at(FIVE_WAYS).call("subprocess").should().expect_empty().check()
+
+
+def test_a_call_that_must_be_there_is_red_where_it_is_not(at: Write) -> None:
+    must = at(FIVE_WAYS).call("subprocess.run").should().expect_non_empty()
+    must.check()
+    with pytest.raises(ArchRuleError, match="NonEmpty|non_empty"):
+        at("import subprocess\n\nsubprocess.call(['a'])\n").call("subprocess.run").should().expect_non_empty().check()
+
+
+def test_two_call_filters_are_refused_for_no_call_is_of_both(at: Write) -> None:
+    both = "import os\nimport subprocess\n\nsubprocess.run(['a'])\nos.system('a')\n"
+    # Each filter keeps less, so the two would keep nothing, and pass over both calls.
+    with pytest.raises(Refused, match=r"no call is of two functions.*: name them all in one, `call\('subprocess.run', 'os.system'\)`"):
+        at(both).call("subprocess.run").and_().call("os.system").should().expect_empty().check()
+    with pytest.raises(ArchRuleError, match="expect_empty"):
+        at(both).call("subprocess.run", "os.system").should().expect_empty().check()
+
+
+NEVER = r"this rule's not_call\('os.system'\) forbids nothing: call\('subprocess.run'\) leaves only calls of other names"
+
+
+def test_what_is_forbidden_of_other_calls_than_those_kept_is_a_finding(at: Write) -> None:
+    both = "import os\nimport subprocess\n\nsubprocess.run(['a'])\nos.system('a')\n"
+    with pytest.raises(ArchRuleError, match=NEVER) as failed:
+        at(both).call("subprocess.run").should().not_call("os.system").check()
+    # It is of the rule and of no line, so nothing waives it; and what it says to do finds the call.
+    assert lines(failed.value.violations) == [0]
+    with pytest.raises(ArchRuleError, match=NEVER):
+        at(both).call("subprocess.run").should().not_call("os.system").excluding("os.system", "").check()
+    assert lines(at(both).should().not_call("os.system").violations()) == [5]
+    at(both).call("subprocess.run").should().expect_non_empty().check()
+
+
+def test_what_is_forbidden_of_other_calls_is_not_said_where_a_call_may_be_both(at: Write) -> None:
+    # One name is the other by way of the project, whichever is asked for; one of several is kept too; and nothing is kept.
+    run = "import subprocess\n\nsubprocess.run(['a'])\n"
+    for kept, forbidden in (("subprocess.run", "app.helpers.launch"), ("app.helpers.launch", "subprocess.run")):
+        assert lines(at(run).call(kept).should().not_call(forbidden).violations()) == [3], (kept, forbidden)
+    some = at(run).call("subprocess.run", "os.system").should().not_call("os.system").violations()
+    assert list(some) == [], some
+    none = at("import os\n\nos.system('a')\n").call("subprocess.run").should().not_call("os.system").expect_empty()
+    none.check()
+    # A name of the project's that may be the other is not known to be none of it.
+    either = "import subprocess\n\nif __debug__:\n    go = subprocess.run\nelse:\n    go = subprocess.call\n\nsubprocess.run(['a'])\n"
+    assert list(at(either).call("subprocess.run").should().not_call("app.uses.go").violations()) != []

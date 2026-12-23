@@ -96,7 +96,10 @@ def _value(value: object) -> Any:
         raise ValueError("a plan writes an absent value by leaving it out, never as null")
     if isinstance(value, (str, bool, int, float)):
         return value
-    raise TypeError(f"{type(value).__name__} is no value a plan writes")
+    not_one = f"{type(value).__name__} is no value a plan writes"
+    if callable(value) and not str(getattr(value, "__module__", "")).startswith("eess_py"):
+        raise TypeError(f"{not_one}: a rule names a function or a class by its dotted name, a text ('subprocess.run')")
+    raise TypeError(not_one)
 
 
 def _steps(steps: Sequence[Step]) -> list[dict[str, Any]]:

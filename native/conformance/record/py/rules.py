@@ -2092,17 +2092,30 @@ class Project:
         if any(may for *_, may in said):
             whys = [meaning.why(read, file, own, as_written) for meaning, *_ in said]
             return min(filter(None, whys), default=meant.MORE), None
-        # A module that is not known may define what is asked for by another name of its own, but where its name settles that it
-        # does not.
+        return self.in_a_gap([gap for _, held, *_ in said for gap in held["gaps"]], texts, whole), None
+
+    def in_a_gap(self, held: list, texts: list, whole: bool):
+        """Why what is taken of a module that is not known may be one of `texts`: it may define that by another name of its own, but
+        where its name settles that it does not."""
         gaps = collections.defaultdict(set)
-        for gap in (gap for _, held, *_ in said for gap in held["gaps"]):
+        for gap in held:
             gaps[gap.why, gap.module, gap.missing] |= gap.parts if whole else {gap.last}
         declared = set(self.modules_of_names(sorted(self.declared & set(texts))))
         for (why, module, missing), parts in sorted(gaps.items(), key=lambda gap: gap[0]):
             wanted = [text for text in texts if text.rpartition(".")[2] in parts]
             if wanted and not (missing and self.settles(self.modules_of_names(wanted), module.partition(".")[0], declared)):
-                return why, None
-        return False, None
+                return why
+        return False
+
+    def is_apart(self, names: list, texts: list) -> bool:
+        """Whether each of some names a rule writes is known to be none of some others."""
+        asked, meanings = self.meanings(tuple(texts), False)
+        for name in names:
+            held = [meanings[id(reading)].solve(("dotted", name)) for reading in self.readings]
+            said = [meanings[id(reading)].said(each["things"], asked.sure, asked.doubted) for reading, each in zip(self.readings, held)]
+            if any(certain or may for certain, may, _ in said) or self.in_a_gap([gap for each in held for gap in each["gaps"]], texts, False):
+                return False
+        return True
 
     def may_be_its_own(self, read, file: str, own) -> bool:
         """Whether a module of the project defines a class or a function by the name of a read too, here or where it is taken from."""
@@ -3189,6 +3202,17 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
                   **meant, "suggestion": f"{fix} {UNSUPPRESSABLE}", "unsuppressable": True} for fault, fix in faults]
+    kept = next((args for name, args in rule["steps"] if name == "call"), None)
+    if kept and selected and not (findings or causes or undecided):
+        # It passes whatever it examines.
+        listed = lambda names: ", ".join(f"'{name}'" for name in names)  # noqa: E731
+        for name, args in conditions:
+            if name == "notCall" and imports.is_apart(kept, args) and imports.is_apart(args, kept):
+                findings.append({
+                    "rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, **meant, "unsuppressable": True,
+                    "message": f"this rule's notCall({listed(args)}) forbids nothing: call({listed(kept)}) leaves only calls of other names",
+                    "suggestion": f"To forbid {listed(args)}, take call({listed(kept)}) out; to say that {listed(kept)} must be called, end with "
+                                  f".expectNonEmpty() and take notCall({listed(args)}) out. {UNSUPPRESSABLE}"})
     # One finding for each cause, whatever asks it twice; those of subjects are what is counted.
     told = {}
     for cause in undecided + causes:

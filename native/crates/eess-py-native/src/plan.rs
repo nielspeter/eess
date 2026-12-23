@@ -391,7 +391,15 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
             .collect::<Result<Vec<_>, _>>()
             .map(PyArgs::Names)
             .map_err(|not| {
-                format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none")
+                let called = not.as_str().and_then(|text| text.strip_suffix("()"));
+                match called.filter(|name| is_dotted(name)) {
+                    Some(text) => format!(
+                        "{name}() takes a name and no call: write '{text}', without the `()`"
+                    ),
+                    None => format!(
+                        "{name}() takes dotted names (`os.environ`), as texts; {not} is none"
+                    ),
+                }
             }),
         (Args::Names(_), []) => Err(format!("{name}() takes at least one name")),
         (Args::MadeValues(admitted), args) => {
@@ -569,6 +577,29 @@ fn conditions_assert(steps: &RuleSteps<PyStep>) -> Result<(), String> {
     Ok(())
 }
 
+/// A call is of one function, so two `.call()` filters keep none, and a rule of them would pass over the calls of both: a call is kept
+/// where every filter holds of it, and one filter holds where any of its names does.
+fn one_call_filter(steps: &RuleSteps<PyStep>) -> Result<(), String> {
+    let calls = steps.steps.iter().filter_map(|step| match step {
+        RuleStep::Dialect(step) if step.name == "call" => Some(&step.args),
+        _ => None,
+    });
+    let calls: Vec<&PyArgs> = calls.collect();
+    if calls.len() < 2 {
+        return Ok(());
+    }
+    let names = calls.iter().filter_map(|args| match args {
+        PyArgs::Names(names) => Some(names),
+        _ => None,
+    });
+    let names: Vec<String> = names.flatten().map(|name| format!("'{name}'")).collect();
+    Err(format!(
+        "call() is written {} times, and no call is of two functions, so the rule would keep none: name them all in one, `call({})`",
+        calls.len(),
+        names.join(", ")
+    ))
+}
+
 /// The rule a chain writes: its subject, the `project()` it reads, and every step after it.
 pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     let (head, steps) = chain.split_first().ok_or("an empty chain")?;
@@ -595,6 +626,7 @@ pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
     which_comments(subject, &steps)?;
     conditions_assert(&steps)?;
+    one_call_filter(&steps)?;
     let rule = PyRule {
         subject,
         project,
@@ -905,6 +937,30 @@ pub(crate) mod tests {
             .copied()
             .collect();
         assert_eq!(admitted, VALUES.iter().map(|def| def.name).collect());
+    }
+
+    /// A name written with `()`, and a second `call()`, are refused with what to write instead.
+    #[test]
+    fn a_name_written_as_a_call_and_a_second_filter_by_call_are_refused_with_what_to_write() {
+        let refused = |steps: Value| {
+            let project = json!({ "chain": [step("project", json!([{}]))] });
+            let mut chain = vec![step("calls", json!([project]))];
+            chain.extend(steps.as_array().unwrap().iter().cloned());
+            read(&chain).unwrap_err()
+        };
+        let should = step("should", json!([]));
+        assert_eq!(
+            refused(json!([should, step("notCall", json!(["os.getenv()"]))])),
+            "notCall() takes a name and no call: write 'os.getenv', without the `()`"
+        );
+        let twice = "call() is written 2 times, and no call is of two functions, so the rule would keep none: name them all in one, `call('os.getenv', 'os.putenv')`";
+        let (one, other) = (
+            step("call", json!(["os.getenv"])),
+            step("call", json!(["os.putenv"])),
+        );
+        let none = step("expectEmpty", json!([]));
+        assert_eq!(refused(json!([one, other, should, none])), twice);
+        assert_eq!(refused(json!([one, should, other, none])), twice);
     }
 
     /// A step's arguments are read by what the table says it takes, and refused by name otherwise.
