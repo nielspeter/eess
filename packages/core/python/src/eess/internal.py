@@ -4,6 +4,7 @@ it breaks. A dialect takes the versions of `eess` its npm package takes, and ask
 
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
+from eess._runtime import UNSET as UNSET
 from eess._runtime import Chain as Chain
 from eess._runtime import Dialect as Dialect
 from eess._runtime import Format as Format
@@ -17,6 +18,7 @@ from eess._runtime import Writing as Writing
 from eess._runtime import given as given
 from eess._runtime import host as host
 from eess._runtime import kept_in_run as kept_in_run
+from eess._runtime import not_given as not_given
 from eess._runtime import one_run as one_run
 from eess._runtime import some as some
 from eess._runtime import steps_of as steps_of
@@ -37,6 +39,7 @@ __all__ = [
     "NUMBER",
     "OURS",
     "TEXT",
+    "UNSET",
     "Chain",
     "Dialect",
     "Format",
@@ -56,6 +59,7 @@ __all__ = [
     "given",
     "host",
     "kept_in_run",
+    "not_given",
     "one_run",
     "referred",
     "refusing",

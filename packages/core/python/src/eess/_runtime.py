@@ -22,7 +22,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, Literal, NoReturn, Self
+from typing import Any, Final, Literal, NoReturn, Self
 
 import eess_binding
 
@@ -228,7 +228,7 @@ def _value(value: object) -> Any:
     if isinstance(value, re.Pattern):
         raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
-        return {str(k): _value(v) for k, v in value.items() if v is not None}
+        return {str(k): _value(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_value(v) for v in value]
     if value is None:
@@ -243,15 +243,40 @@ def steps_of(steps: Sequence[Step], package: str | None = None, writing: Writing
     return (writing or Writing()).steps([(name, tuple(_value(a) for a in args)) for name, args in steps], package)
 
 
-def given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options a builder's method was given, as one argument, or none where none is: an option left out is absent."""
-    there = {k: v for k, v in options.items() if v is not None}
+class _Unset:
+    """What an option is that its author did not write. It is not `None`, which is what a computed option is that was lost
+    (`limits.get("depth")`): read as one left out, the rule judges something else than was written, without a word (ADR-009)."""
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:
+        return "<not given>"
+
+
+#: The default of every option a rule can leave out. Of any type, so that a signature says what the option takes and no more.
+UNSET: Final[Any] = _Unset()
+
+
+def not_given(name: str, value: object) -> bool:
+    """Whether the option `name` was left out. One given `None` was not, and is refused where it is written."""
+    __tracebackhide__ = True
+    if value is None:
+        raise TypeError(f"`{name}` is `None`, which is no value: leave it out, or give it one")
+    return value is UNSET
+
+
+def given(**options: tuple[str, object]) -> tuple[dict[str, Any], ...]:
+    """The options a builder's method was given, as one argument, or none where none is: an option left out is absent. Each by
+    the name its author writes, with the plan's name for it and its value."""
+    __tracebackhide__ = True
+    there = {name: value for own, (name, value) in options.items() if not not_given(own, value)}
     return (there,) if there else ()
 
 
-def some(step: str, options: dict[str, Any]) -> dict[str, Any]:
+def some(step: str, **options: tuple[str, object]) -> dict[str, Any]:
     """The options given, of which `step` takes at least one."""
-    there = given(options)
+    __tracebackhide__ = True
+    there = given(**options)
     if not there:
         raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
     return there[0]
@@ -295,17 +320,18 @@ class Pattern(InPlan):
     is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
     so one that would waive another finding, or none, is refused at the author's line and never held."""
 
-    def __init__(self, text: str, flags: str | None = None) -> None:
+    def __init__(self, text: str, flags: str = UNSET) -> None:
         __tracebackhide__ = True
+        flags = "" if not_given("flags", flags) else flags
         if isinstance(text, re.Pattern):
             raise TypeError(_of_python(text.pattern, text.flags))
         if isinstance(flags, int):
             raise TypeError(_of_python(text, flags))
-        if not isinstance(text, str) or not isinstance(flags, (str, type(None))):
+        if not isinstance(text, str) or not isinstance(flags, str):
             given = text if not isinstance(text, str) else flags
             raise TypeError(f"pattern() takes a text and its flags as a text, and was given {type(given).__name__}")
-        self._written = {"regex": text, "flags": flags or ""}
-        fault = _kernel("patternFault", text, flags or "")
+        self._written = {"regex": text, "flags": flags}
+        fault = _kernel("patternFault", text, flags)
         if fault is not None:
             raise ArchConfigError(str(fault), reason="pattern-not-read", subject=repr(self))
 
@@ -316,7 +342,7 @@ class Pattern(InPlan):
         return f"pattern({self._written['regex']!r}, {self._written['flags']!r})"
 
 
-def pattern(text: str, flags: str | None = None) -> Pattern:
+def pattern(text: str, flags: str = UNSET) -> Pattern:
     """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
     What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
     Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
@@ -425,7 +451,7 @@ class Terminals(Chain):
         """The request the engine judges this rule by, its dialect's (`Dialect.request`)."""
         return self._dialect.request(self.plan())
 
-    def check(self, *, format: Format | None = None) -> None:
+    def check(self, *, format: Format = UNSET) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
@@ -434,7 +460,7 @@ class Terminals(Chain):
             raise self._failed(said, said["threw"])
         _write(said)
 
-    def warn(self, *, format: Format | None = None) -> None:
+    def warn(self, *, format: Format = UNSET) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
         warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
         __tracebackhide__ = True
@@ -453,7 +479,7 @@ class Terminals(Chain):
 
     def _received(self) -> dict[str, Any]:
         """What `violations()` returned, as the engine answers it; what it threw is raised, as `check()` raises it."""
-        said = self._terminal("violations", None)
+        said = self._terminal("violations")
         if said["threw"] is not None:
             raise self._failed(said, said["threw"])
         return said
@@ -463,15 +489,13 @@ class Terminals(Chain):
         result = said["result"]
         return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
 
-    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+    def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised. The one path of every
         terminal of every dialect. The terminal is asked in the rule's own request, which eess-py's engine answers; task 99
         makes it the kernel's `terminal` op, here."""
-        request = self.request()
-        request["terminal"] = terminal
-        request["env"] = eess_binding.environment()
-        if format is not None:
-            request["format"] = format
+        __tracebackhide__ = True
+        asked = {} if not_given("format", format) else {"format": format}
+        request = {**self.request(), "terminal": terminal, "env": eess_binding.environment(), **asked}
         return _verdict(self._judged(request), terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:

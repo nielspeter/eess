@@ -14,6 +14,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_md
+from eess.internal import UNSET
 from eess_md import ArchConfigError, _builder
 from eess_md.rules import adr, ledger
 
@@ -69,3 +70,7 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     assert {name for name, kind in typed.items() if "object" in kind} == {
         "in_documents(return)", "in_sections(return)", "predicate_have_text_matching(return)"}
     assert len(public) > 100
+    # An option left out has the default that says so: `None` would be one that was lost, read as one left out.
+    defaults = [(f"{f.__qualname__}({each.name})", each.default) for f in public for each in inspect.signature(f).parameters.values()
+                if each.default is not inspect.Parameter.empty]
+    assert [name for name, default in defaults if default is not UNSET] == [] and len(defaults) > 80
