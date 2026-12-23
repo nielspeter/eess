@@ -13707,6 +13707,163 @@
      }
     ]
    }
+  },
+  {
+   "name": "the same where the package that has the star holds a module of the name, that module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_absent/by_a_package.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/absent/stars/by_a_package/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what the star is of binds no such name, for its own import of it raises, so Python takes the module of the package that has the star: was not known, as the star was read to give the name (bug 0854)",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a plain module that imports a module of its own, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_absent/plain.py",
+       "src/absent/plain*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/absent/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python asks no finder for a module of one that is no package, so the import raises there and binds nothing, whatever finder the environment has; of one that gives itself a `__path__` it does ask",
+    "because": [
+     {
+      "file": "known/src/absent/plain.py",
+      "line": 3,
+      "says": [
+       "`absent.plain.util` is neither a module of the project nor installed in this environment"
+      ]
+     },
+     {
+      "file": "known/src/absent/plain_with_a_path.py",
+      "line": 4,
+      "says": [
+       "`_EditableFinder`"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/plain.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "which binds no `util` that can be read"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

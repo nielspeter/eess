@@ -618,8 +618,8 @@ impl Modules<'_> {
         }
         match held.bound() {
             // Its import of its own module of the name binds it where that is there and raises where it is not: which of the two is
-            // not known of one that is declined, its package setting its own path (bug 0854). The names walk asks what the name is
-            // where the import has run.
+            // not known of one that is declined, for its package may set its own path, or another finder may serve it (bug 0854). The
+            // names walk asks what the name is where the import has run.
             Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {
                 Binds::Unknown
             }

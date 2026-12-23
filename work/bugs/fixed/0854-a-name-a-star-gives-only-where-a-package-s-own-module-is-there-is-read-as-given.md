@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, on the branch `eess-py-random-104900957`: what a `*` gives by a package's import of its own module is not known where that module may not be there, and nothing where it is not, on both sides.
+- **State:** Fixed — 2026-12-22, on the branch `eess-py-bug-0854`: what a `*` gives by a package's import of its own module is not known where that module may not be there, and nothing where it is not, on both sides.
 - **Severity:** Medium — a false green, of the class of [bug 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md): `onlyImport` passes an import on which Python raises `ImportError`. It takes a package that
   sets its own `__path__`, or that imports a module of its own that is not there by its full name, and a `*` over that package. None of
   the 45,799 modules on disk for the comparison over real packages has the shape. It also reddens a CI run whose random step draws seed
@@ -67,7 +67,13 @@ The evaluator read the first form as an import of a name the package lacks, and 
 - **The evaluator** asks whether the package's path may hold the module (`takes_a_declined`) before it reads the import as one of the
   package from itself. That settles the seed's project and the `__all__` one.
 
-The engine's answers move only from a pass to a finding. A package that cannot be loaded at all still gives its importers no finding of their own.
+- **A module that is no package** has nothing under it, whatever finder the environment has (`is_of_a_plain_module`; the evaluator's `why_declined`): Python looks for its
+  `__path__` first and asks no finder where there is none. Read otherwise, `import m.x as x` was fixed in a bare environment alone, and still passed beside an editable
+  install's finder. One that gives itself a `__path__` is asked for.
+
+No answer moves to a pass that Python contradicts. Most move from a pass to a finding. One moves the other way: where the package that has the `*` holds a module of
+the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. A package that cannot be loaded at all
+still gives its importers no finding of their own.
 
 ## Verification
 
@@ -76,8 +82,11 @@ The engine's answers move only from a pass to a finding. A package that cannot b
       one (`listed`), and the evaluator before stopped on Python's run. `set_if_not` is the seed's package, green on both; `not_caught` is the same with one statement
       less, and `suppressed` with a `suppress`, both red.
 - [x] "a call through a star of a package whose own module of the name may not be there, or is not": the names walk's answer, a violation as before.
-- [x] Four sabotage rows, "binds: …", each red.
-- [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). Seeds 8541, 8542 and 8544, 80 projects each: none differs.
+- [x] "the same where the package that has the star holds a module of the name, that module alone allowed": a finding before, green now, and Python takes the module on 3.12 to 3.15.
+- [x] "a plain module that imports a module of its own, beside another finder": the taker passed before. Python was run with a finder that writes down what it is asked: never for the module of
+      a plain one, and for that of one with a `__path__`.
+- [x] Eight sabotage rows, "binds: …" and "absent: …", each red.
+- [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). Seeds 8541, 8542, 8544 and 5401, 80 projects each: none differs.
 - [x] One import rule over the 327 packages of the wide comparison (27,055 modules), by the engine before and after: 34,899 findings, none new and none gone.
 
 Found beside it, and not of this question: what the `*` itself imports of such a package, and a package's own module imported only under a

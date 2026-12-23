@@ -1227,6 +1227,10 @@ class Project:
         if zipped is not None and not self.found(module.partition(".")[0]):
             entry = os.path.normpath(self.cwd / self.environment["sys_path"][zipped])
             return f"`{entry}` on the path is a file, whose modules eess-py does not read; unpack the archive onto a folder of the path, or leave it off the path"
+        # Python asks no finder for a module of one that is no package, unless that gives itself a `__path__` (bug 0854).
+        over = finds.get(module.rpartition(".")[0])
+        if over and over["found"] == "file" and not over["package"] and self.path_use(over, finds) == own_path.READS:
+            return None
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
         if finders:
             return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "

@@ -586,6 +586,10 @@ ROWS = [
     ('binds: a name is not known of a module that may not be there, to the names walk too', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if self.is_declined(&starring.module, name, order) => {'),
     ('binds: a module of its own that is not there is bound by another name', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = false && taking && matches!(resolution.found, Found::NotFound);'),
     ('binds: a module that is not there names nothing, to the names walk too', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = matches!(resolution.found, Found::NotFound);'),
+    ("absent: a module of a package that is in its folder may not be there", BINDINGS, 'matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds', 'true || matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds'),
+    ("absent: another finder is asked for a module of one that is no package", RESOLVE, 'if self.is_of_a_plain_module(name, order) {', 'if false && self.is_of_a_plain_module(name, order) {'),
+    ("absent: no finder is asked for a module of a package", RESOLVE, 'package: false,\n                ..\n            } => self.path_use(parent', 'package: _,\n                ..\n            } => self.path_use(parent'),
+    ("absent: a plain module that gives itself a path has nothing in it", RESOLVE, '} => self.path_use(parent, &path, order) == PathUse::Reads,', '} => self.path_use(parent, &path, order) == PathUse::Reads || true,'),
     ('binds: an import of the submodule itself is another name', BINDINGS, '                by.itself = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),
     ('imports: a package asked for beside its submodule alone', IMPORTS, 'asked.filter(|named| !named.runs_only)', 'asked'),
@@ -1534,7 +1538,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1274
+FLOOR = 1278
 
 
 def self_check() -> list[str]:
