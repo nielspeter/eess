@@ -317,6 +317,13 @@ struct Picked<'p> {
     undecided: Vec<Undecided>,
 }
 
+impl Picked<'_> {
+    /// Whether the run's filters select anything.
+    fn any(&self) -> bool {
+        !self.owned.is_empty() || !self.also.is_empty()
+    }
+}
+
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
 #[derive(Default)]
 struct Judged {
@@ -686,8 +693,8 @@ impl PyRule {
     }
 
     /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
-    /// and not about a file, or a cause. Each is asked of every run (bug 0915).
-    fn faults(&self, runs: &[Modules<'_>]) -> Result<Judged, String> {
+    /// and not about a file, or a cause. Each is asked of each of `runs` (bug 0915).
+    fn faults(&self, runs: &[&Modules<'_>]) -> Result<Judged, String> {
         let rule = self.terminal();
         let missing = self.missing().collect();
         let mut judged = Judged::default();
@@ -702,8 +709,7 @@ impl PyRule {
         });
         let named: Vec<Fault> = wanted
             .flat_map(|wanted| {
-                let in_a_run = |run| defined::fault(wanted, run, &self.words);
-                imports::of_the_runs(runs.iter().map(in_a_run))
+                imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
             })
             .collect();
         for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
@@ -864,17 +870,25 @@ impl PyRule {
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
+        let picked = runs.iter().enumerate();
+        let picked = picked.map(|(at, modules)| self.select(project, modules, owners.run(at)));
+        let picked: Vec<Picked<'_>> = picked.collect::<Result<_, _>>()?;
+        // The rule's names are asked of the runs it selects something in: another run's say nothing of what it judges. Where it
+        // selects nothing at all, each run is asked.
+        let in_use = runs.iter().zip(&picked).filter(|(_, picked)| picked.any());
+        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(run, _)| run).collect();
+        if in_use.is_empty() {
+            in_use.extend(runs);
+        }
         // A project with no Python file names none: the kernel's zero-loaded finding says that.
         if !project.source_empty() {
-            let faults = self.faults(runs)?;
+            let faults = self.faults(&in_use)?;
             violations.extend(faults.violations);
             causes.extend(faults.causes);
         }
         let mut undecided = Vec::new();
         let mut examined = 0;
-        for (at, modules) in runs.iter().enumerate() {
-            let run = owners.run(at);
-            let picked = self.select(project, modules, run)?;
+        for (modules, picked) in runs.iter().zip(picked) {
             let selected: Vec<Element<'_>> =
                 picked.owned.iter().chain(&picked.also).copied().collect();
             let said_before = violations.len();
@@ -1260,6 +1274,7 @@ impl KeptRuns {
             .collect();
         for (at, of_the_run) in modules.iter_mut().enumerate() {
             of_the_run.named_stdlib_modules = named_stdlib_modules;
+            of_the_run.run.clone_from(&self.runs[at].shown);
             // A name only another run's folder holds is said to be that run's (plan 0686, task 97).
             of_the_run.elsewhere = self
                 .runs
@@ -3060,50 +3075,43 @@ mod tests {
             .said
     }
 
-    /// A name of the rule's is asked of every run (bug 0915): `only_b` is a module of `apps/b`'s run alone, and `apps/a`'s
-    /// `plug` says itself where its modules lie, so that run cannot say whether `plug.part` is there. The rules are of what `apps/b` calls and imports.
+    /// A name of the rule's is asked of each run the rule selects something in, and answered once (bug 0915): `only_b` is a module
+    /// of `apps/b`'s run alone, `plug` says itself in `apps/a` where its modules lie, so that run cannot say whether `plug.part`
+    /// is there, and `pkg` is each member's own.
     #[test]
     fn a_name_that_one_run_alone_has_is_the_rules_name() {
         let dir = two_members("names");
-        let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
-        std::fs::write(dir.join("apps/b/tests/only_b.py"), store).unwrap();
-        // A call, so that no rule is red for having examined none.
-        std::fs::write(
-            dir.join("apps/b/tests/test_b.py"),
-            "import only_b\n\nonly_b.go()\n",
-        )
-        .unwrap();
         let write = |file: &str, text: &str| {
             std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
             std::fs::write(dir.join(file), text).unwrap();
         };
-        write(
-            "apps/a/more/plug/__init__.py",
-            "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n",
-        );
+        let plug = "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n";
+        let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
+        for (file, text) in [
+            // A call in each run.
+            ("tools/check.py", "len([])\n"),
+            ("apps/a/tests/test_a.py", "len([])\n"),
+            ("apps/b/tests/test_b.py", "import only_b\n\nonly_b.go()\n"),
+            ("apps/b/tests/only_b.py", store),
+            ("apps/a/more/plug/__init__.py", plug),
+            ("apps/a/more/pkg/__init__.py", ""),
+            ("apps/a/more/pkg/first.py", ""),
+            ("apps/b/more/pkg/__init__.py", ""),
+            ("apps/b/more/pkg/second.py", ""),
+        ] {
+            write(file, text);
+        }
         let root = |path: &str| json!({ "path": path, "reason": "the test's" });
         let mut runs = members();
-        runs[1]["roots"]
-            .as_array_mut()
-            .unwrap()
-            .push(root("apps/a/more"));
-        // What the rule says of itself, of each finding what it opens with and what it goes on to say.
-        let of_itself = |subject: &str,
-                         step_: Value,
-                         missing: &[&str],
-                         runs: &Value|
-         -> Vec<String> {
-            let mut steps = vec![
-                step("that", json!([])),
-                step("resideIn", json!(["apps/b/**"])),
-                step("should", json!([])),
-                step_,
-            ];
-            steps.extend(
-                missing
-                    .iter()
-                    .map(|name| step("expectMissing", json!([name]))),
-            );
+        for (run, more) in [(1, "apps/a/more"), (2, "apps/b/more")] {
+            runs[run]["roots"].as_array_mut().unwrap().push(root(more));
+        }
+        // What a rule over the files `over` says of itself: each finding, and what to do.
+        let of_itself = |over: &str, subject: &str, asks: &[Value], missing: &[&str]| {
+            let mut steps = vec![step("that", json!([])), step("resideIn", json!([over]))];
+            steps.extend_from_slice(asks);
+            let missing = missing.iter();
+            steps.extend(missing.map(|name| step("expectMissing", json!([name]))));
             let request = json!({
                 "plan": { "chain": chain(subject, json!(steps)) }, "environment": bare_environment(),
                 "roots": [root("apps/a/src"), root("apps/b/src")], "runs": runs,
@@ -3111,86 +3119,143 @@ mod tests {
             });
             let said = said_in(&dir, &request);
             assert_eq!(said["judged"], true, "{said}");
-            let findings = said["findings"].as_array().unwrap();
-            findings
-                .iter()
-                .filter(|f| f["file"].as_str().unwrap().is_empty())
-                .map(|f| f["message"].as_str().unwrap().to_owned())
-                .collect()
+            let findings = said["findings"].as_array().unwrap().iter();
+            let of_itself = findings.filter(|f| f["file"].as_str().unwrap().is_empty());
+            let words = |f: &Value, key: &str| f[key].as_str().unwrap_or_default().to_owned();
+            of_itself
+                .map(|f| words(f, "message") + " Fix: " + &words(f, "suggestion"))
+                .collect::<Vec<String>>()
         };
-        let calls = |name: &str, missing: &[&str]| {
-            of_itself("calls", step("notCall", json!([name])), missing, &runs)
+        let should = step("should", json!([]));
+        let calls = |over: &str, name: &str, missing: &[&str]| {
+            let asks = [should.clone(), step("notCall", json!([name]))];
+            of_itself(over, "calls", &asks, missing)
         };
-        let imports = |name: &str, missing: &[&str]| {
+        let imports = |over: &str, name: &str, missing: &[&str]| {
             let target = json!({ "chain": [step("modulesNamed", json!([name]))] });
-            of_itself(
-                "modules",
-                step("notImport", json!([target])),
-                missing,
-                &runs,
-            )
+            let asks = [should.clone(), step("notImport", json!([target]))];
+            of_itself(over, "modules", &asks, missing)
         };
-        let asked = [
-            ("a run has the function", calls("only_b.go", &[]), None),
-            ("a run has the module", imports("only_b", &[]), None),
+        let (every, a, b) = ("{apps,tools}/**", "apps/a/**", "apps/b/**");
+        // A file with no call.
+        let none = "apps/b/more/pkg/second.py";
+        let asked: Vec<(&str, Vec<String>, &[&str])> = vec![
+            (
+                "a run has the function",
+                calls(every, "only_b.go", &[]),
+                &[],
+            ),
+            ("a run has the module", imports(every, "only_b", &[]), &[]),
             (
                 "declared missing, a run has it",
-                calls("only_b.go", &["only_b.go"]),
-                Some(["has expired: `only_b.go` is", ""]),
+                calls(every, "only_b.go", &["only_b.go"]),
+                &["has expired: `only_b.go` is"],
             ),
             (
                 "a module declared missing, a run has it",
-                imports("only_b", &["only_b"]),
-                Some(["has expired: `only_b` is", ""]),
+                imports(every, "only_b", &["only_b"]),
+                &["has expired: `only_b` is"],
+            ),
+            (
+                "a module declared missing, each run has it",
+                imports(every, "a", &["a"]),
+                &["has expired: `a` is"],
             ),
             (
                 "no run has it, and one has its module",
-                calls("only_b.gone", &[]),
-                Some(["names nothing: ", "`only_b` binds no `gone`"]),
+                calls(every, "only_b.gone", &[]),
+                &["names nothing: ", "`only_b` binds no `gone`"],
             ),
             (
                 "no run has the module, and one has the package",
-                imports("only_b.gone", &[]),
-                Some(["names no module: `only_b` has no module `gone`", ""]),
+                imports(every, "only_b.gone", &[]),
+                &["names no module: `only_b` has no module `gone`"],
             ),
             (
                 "no run has any of it",
-                calls("nowhere.go", &[]),
-                Some([
+                calls(every, "nowhere.go", &[]),
+                &[
                     "names nothing: `nowhere` is neither a module of the project nor",
-                    "",
-                ]),
+                    " Fix: Install the package",
+                ],
             ),
             (
                 "a run has it, a method of objects",
-                calls("only_b.Store.commit", &[]),
-                Some(["passes over every object: ", "a method of `only_b.Store`"]),
+                calls(every, "only_b.Store.commit", &[]),
+                &["passes over every object: ", "a method of `only_b.Store`"],
             ),
             (
                 "a run cannot say of a module, and no other has it",
-                imports("plug.part", &[]),
-                Some(["names a module is not known: ", "`plug`"]),
+                imports(every, "plug.part", &[]),
+                &["names a module is not known: ", "`plug`"],
+            ),
+            (
+                "two runs have as much of it, each other names",
+                imports(every, "pkg.part", &[]),
+                &[
+                    "names no module: `pkg` has no module `part` Fix: In the run of pytest from `apps/a`: ",
+                    "`first`",
+                    " In the run of pytest from `apps/b`: ",
+                    "`second`",
+                ],
+            ),
+            (
+                "the rule selects nothing where the function is",
+                calls(a, "only_b.go", &[]),
+                &[
+                    "names nothing: only another run of pytest finds `only_b` (the run from `apps/b`), and this rule selects nothing there Fix: Correct the name, or select what that run judges too.",
+                ],
+            ),
+            (
+                "the rule selects nothing where the module is",
+                imports(a, "only_b", &[]),
+                &["names no module: only another run of pytest finds `only_b`"],
+            ),
+            (
+                "the rule selects nothing where it is, and declares it missing",
+                calls(a, "only_b.go", &["only_b.go"]),
+                &[],
+            ),
+            (
+                "the rule selects something where it is alone",
+                imports(b, "only_b", &[]),
+                &[],
+            ),
+            (
+                "each member has the package, and the one that is asked no such module",
+                imports(a, "pkg.second", &[]),
+                &["names no module: `pkg` has no module `second` Fix: Correct the name: "],
+            ),
+            (
+                "the rule selects nothing anywhere, and a run has it",
+                calls(none, "only_b.go", &[]),
+                &[],
+            ),
+            (
+                "the rule selects nothing anywhere, and no run has it",
+                calls(none, "nowhere.go", &[]),
+                &["names nothing: `nowhere` is neither"],
             ),
         ];
         // What a run cannot say is no matter where another has the name.
-        runs[2]["roots"]
-            .as_array_mut()
-            .unwrap()
-            .push(root("apps/b/more"));
         write("apps/b/more/plug/__init__.py", "");
         write("apps/b/more/plug/part.py", "def go(): ...\n");
-        let part = json!({ "chain": [step("modulesNamed", json!(["plug.part"]))] });
-        let had = of_itself("modules", step("notImport", json!([part])), &[], &runs);
+        let had = imports(every, "plug.part", &[]);
         let _ = std::fs::remove_dir_all(&dir);
         let mut wrong = Vec::new();
         for (what, said, wanted) in
             asked
                 .into_iter()
-                .chain([("one cannot say, and another has it", had, None)])
+                .chain([("one cannot say, and another has it", had, &[][..])])
         {
-            let right = match (&said[..], wanted) {
-                ([], None) => true,
-                ([said], Some(words)) => words.iter().all(|words| said.contains(words)),
+            // Where nothing is selected the kernel says so, beside the name.
+            let said: Vec<String> = said
+                .into_iter()
+                .filter(|said| !said.contains("this rule examined zero units"))
+                .collect();
+            let right = match &said[..] {
+                [] => wanted.is_empty(),
+                [said] => !wanted.is_empty() && wanted.iter().all(|words| said.contains(words)),
                 _ => false,
             };
             if !right {

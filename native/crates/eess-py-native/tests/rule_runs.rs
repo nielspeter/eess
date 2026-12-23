@@ -458,14 +458,17 @@ const ITS_FOLDER: (&str, &str) = (", or, if the program runs with `", "'] })");
 /// name: the message the engine gives with the runs, and the one it gives alone.
 fn as_alone(message: &str) -> String {
     let opening = "only another run of pytest finds `";
-    let closing = "` here";
+    // On a file, and of a name of the rule's that is asked where the rule selects something (bug 0915).
+    let closing = ["` here", "and this rule selects nothing there"];
     let Some(start) = message.find(opening) else {
         return message.to_owned();
     };
     let name_starts = start + opening.len();
     let name_ends = name_starts + message[name_starts..].find('`').unwrap();
     let name = &message[name_starts..name_ends];
-    let end = message[start..].find(closing).unwrap() + start + closing.len();
+    let ends = closing.iter();
+    let end = ends.filter_map(|closing| Some(message[start..].find(closing)? + closing.len()));
+    let end = start + end.min().unwrap();
     format!(
         "{}`{name}` is neither a module of the project nor installed in this environment{}",
         &message[..start],
@@ -525,17 +528,27 @@ fn of_a_name(message: &str) -> Option<&str> {
     Some(&said[..end])
 }
 
-/// Where what the runs say of the rule's own names (`told`) is not what each says alone (`by_run`), combined by hand: a name that one
-/// run has nothing to say of is right; one that a run cannot say of is open, in that run's words; of any other, one run's words or more.
+/// Whether a finding is that a name the rule declares missing is there.
+fn is_expired(message: &str) -> bool {
+    message.starts_with("this rule's .expectMissing(") && message.contains(" has expired: ")
+}
+
+/// Where what the runs say of the rule's own names (`told`) is not what each that has a say says alone (`by_run`), combined by hand:
+/// a name that one run has nothing to say of is right; one that a run cannot say of is open, in that run's words; and of any other
+/// one thing is said, one run's. What to do about that may be more than one run's, and this law does not read it.
 fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
-    let said = |findings: &[String]| -> BTreeMap<String, BTreeSet<String>> {
-        let mut said: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let said = |findings: &[String]| -> BTreeMap<String, Vec<String>> {
+        let mut said: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for finding in findings {
             let whole: Value = serde_json::from_str(finding).unwrap();
-            let name = of_a_name(whole["message"].as_str().unwrap()).unwrap();
-            said.entry(name.to_owned())
-                .or_default()
-                .insert(finding.clone());
+            let message = whole["message"].as_str().unwrap();
+            assert_eq!(whole["bypassFilters"], true, "{finding}");
+            let of_it = said.entry(of_a_name(message).unwrap().to_owned());
+            let of_it = of_it.or_default();
+            // A name that two targets hold is said of each, and is one name here.
+            if !of_it.contains(&message.to_owned()) {
+                of_it.push(message.to_owned());
+            }
         }
         said
     };
@@ -547,17 +560,18 @@ fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
         .collect();
     let mut out = Vec::new();
     for name in names {
-        let each: Vec<&BTreeSet<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
-        let all: BTreeSet<String> = each.iter().copied().flatten().cloned().collect();
-        let open = |finding: &&String| finding.contains(" is not known: ");
-        let opens: BTreeSet<String> = all.iter().filter(open).cloned().collect();
-        let now = told.get(name).cloned().unwrap_or_default();
+        let each: Vec<&Vec<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
+        let all: BTreeSet<&String> = each.iter().copied().flatten().collect();
+        let open = |message: &&&String| message.contains(" is not known: ");
+        let opens: BTreeSet<&String> = all.iter().filter(open).copied().collect();
+        let now: Vec<&String> = told.get(name).into_iter().flatten().collect();
         let right = if each.len() < by_run.len() {
             now.is_empty()
         } else if opens.is_empty() {
-            !now.is_empty() && now.is_subset(&all)
+            // A name that only a run with no say finds is said to be that run's, and not what of the project's bears it.
+            matches!(now[..], [now] if all.iter().any(|alone| alone.starts_with(now.as_str())))
         } else {
-            now == opens
+            now.iter().copied().collect::<BTreeSet<_>>() == opens
         };
         if !right {
             out.push(format!(
@@ -663,6 +677,18 @@ fn differs(
         out.push(format!("no run refuses, and the runs answer {whole}"));
         return out;
     };
+    // The runs the rule selects something in have a say of its names; where it selects nothing at all, each has.
+    let selects = |at: usize| {
+        let of_the_run = alone.iter().filter(|(run, ..)| *run == at);
+        let receipts = of_the_run.filter_map(|(_, _, _, receipt, _)| receipt.as_ref());
+        receipts
+            .filter_map(|receipt| receipt["evidence"]["examined"].as_i64())
+            .any(|examined| examined > 0)
+    };
+    let mut has_a_say: Vec<usize> = (0..runs.len()).filter(|at| selects(*at)).collect();
+    if has_a_say.is_empty() {
+        has_a_say.extend(0..runs.len());
+    }
     // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
@@ -683,6 +709,9 @@ fn differs(
                 }
                 // Asked of the rule whole, above.
                 if file.is_empty() && of_a_name(message).is_some() {
+                    continue;
+                }
+                if file.is_empty() && is_expired(message) && !has_a_say.contains(&at) {
                     continue;
                 }
                 let seen = seen(finding, restricted, &original);
@@ -720,6 +749,10 @@ fn differs(
             let finding: Value = serde_json::from_str(finding).unwrap();
             of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
         });
+    let names_of_runs: Vec<Vec<String>> = has_a_say
+        .iter()
+        .map(|&at| names_of_runs[at].clone())
+        .collect();
     out.extend(names_differ(&names_of_runs, &names));
     // One cause two runs give in their own words (alone, "no root holds `x`"; with the runs, "only another
     // run finds `x`") reads as one by hand; a finding said twice in the same words stays two.

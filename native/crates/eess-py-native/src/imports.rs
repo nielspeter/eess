@@ -972,12 +972,12 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
 /// What each target of `targets` that names nothing says (spike 0695, point 7): a `files` glob that
 /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
 /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
-/// may be misspelt, and only the caller can say it is meant. A name is asked of every run of `runs`
+/// may be misspelt, and only the caller can say it is meant. A name is asked of each run of `runs`
 /// ([`of_the_runs`]); a glob is matched to the project's files, the same in each.
 pub(crate) fn faults<'t>(
     targets: impl Iterator<Item = &'t Target>,
     missing: &BTreeSet<&String>,
-    runs: &[Modules<'_>],
+    runs: &[&Modules<'_>],
     words: &Words,
 ) -> Result<Vec<Fault>, String> {
     let mut faults = Vec::new();
@@ -1010,9 +1010,11 @@ pub(crate) fn faults<'t>(
                 }
             }
             Target::ModulesNamed(names) => {
-                faults.extend(names.iter().flat_map(|name| {
-                    of_the_runs(runs.iter().map(|run| fault(name, missing, run, words)))
-                }));
+                faults.extend(
+                    names
+                        .iter()
+                        .flat_map(|name| of_the_runs(runs, |run| fault(name, missing, run, words))),
+                );
             }
             Target::Stdlib | Target::ThirdParty => {}
         }
@@ -1021,10 +1023,14 @@ pub(crate) fn faults<'t>(
 }
 
 /// What is wrong with one name of the rule, by what each run of pytest says of it: the name is the rule's and no run's (bug
-/// 0915). It is wrong to declare it missing where any run has it. Else it is right where any run has it; where none does, one that
-/// cannot say leaves it open; and where none has it for certain, the run that finds the most of it says why.
-pub(crate) fn of_the_runs(said: impl Iterator<Item = Option<Fault>>) -> Vec<Fault> {
-    let said: Vec<Option<Fault>> = said.collect();
+/// 0915). It is wrong to declare it missing where any run has it. Else it is right where any run has it, or where one passes it in
+/// silence, as it does alone; where none does, one that cannot say leaves it open; and where none has it for certain, the run that
+/// finds the most of it says why, and what to do is each such run's.
+pub(crate) fn of_the_runs(
+    runs: &[&Modules<'_>],
+    says: impl Fn(&Modules<'_>) -> Option<Fault>,
+) -> Vec<Fault> {
+    let said: Vec<Option<Fault>> = runs.iter().map(|run| says(run)).collect();
     let expired = |fault: &Fault| matches!(fault, Fault::Expired(_));
     if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {
         return Vec::new();
@@ -1035,10 +1041,27 @@ pub(crate) fn of_the_runs(said: impl Iterator<Item = Option<Fault>>) -> Vec<Faul
     };
     let most = said.iter().flatten().map(weight).max();
     let mut told: Vec<Fault> = Vec::new();
-    for fault in said.into_iter().flatten() {
-        if Some(weight(&fault)) == most && !told.contains(&fault) {
+    let mut fixes: Vec<(&str, String)> = Vec::new();
+    for (run, fault) in runs.iter().zip(said) {
+        let Some(fault) = fault.filter(|fault| Some(weight(fault)) == most) else {
+            continue;
+        };
+        if let Fault::Dead { fix, .. } = &fault {
+            if fixes.iter().all(|(_, had)| had != fix) {
+                fixes.push((&run.run, fix.clone()));
+            }
+            if !told.is_empty() {
+                continue;
+            }
+        }
+        if !told.contains(&fault) {
             told.push(fault);
         }
+    }
+    if let ([Fault::Dead { fix, .. }], [_, _, ..]) = (&mut told[..], &fixes[..]) {
+        let each = fixes.iter();
+        let each = each.map(|(run, fix)| format!("In the run of pytest from `{run}`: {fix}"));
+        *fix = each.collect::<Vec<_>>().join(" ");
     }
     told
 }

@@ -864,12 +864,18 @@ ROWS = [
     ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
     ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if false {"),
     ("runs: a name declared missing passed over where one run has it", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if said.iter().any(Option::is_none) {"),
-    ("runs: a run that finds less of a name says why too", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if !told.contains(&fault) {"),
-    ("runs: a name of no run said by each", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if Some(weight(&fault)) == most {"),
+    ("runs: a run that finds less of a name says why too", IMPORTS, "fault.filter(|fault| Some(weight(fault)) == most) else {", "fault else {"),
+    ("runs: a name of no run said by each", IMPORTS, "            if !told.is_empty() {\n                continue;\n            }\n", ""),
+    ("runs: what two runs say in the same words said twice", IMPORTS, "        if !told.contains(&fault) {", "        if true {"),
+    ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
+    ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
+    ("runs: a name asked of a run the rule selects nothing in", JUDGE, "zip(&picked).filter(|(_, picked)| picked.any());", "zip(&picked).filter(|_| true);"),
+    ("runs: a name of a rule that selects nothing asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
+    ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
     ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
     ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
     ("runs: how much of a name is there not weighed", DEFINED, "longest(name, modules).map_or(0, |(module, _)| module.len())", "longest(name, modules).map_or(0, |_| 0)"),
-    ("dead names: none said", JUDGE, "let in_a_run = |run| defined::fault(wanted, run, &self.words);", "let in_a_run = |run| defined::fault(wanted, run, &self.words).filter(|_| false);"),
+    ("dead names: none said", JUDGE, "|run| defined::fault(wanted, run, &self.words))", "|run| defined::fault(wanted, run, &self.words).filter(|_| false))"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -1536,7 +1542,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1277
+FLOOR = 1283
 
 
 def self_check() -> list[str]:
