@@ -71,10 +71,12 @@ pub(super) fn through_imports<'f>(
     if statements.bases.is_empty() {
         return Vec::new();
     }
+    let own = modules.name_of(file).unwrap_or_default();
     let mut counting = Counting {
         file,
         modules,
         statements: &statements,
+        own,
         known: BTreeMap::new(),
     };
     let mut asked = BTreeSet::new();
@@ -176,6 +178,8 @@ struct Counting<'c, 'p> {
     file: &'c Path,
     modules: &'c Modules<'p>,
     statements: &'c Statements,
+    /// The module that reads, whose packages are running while it does, whatever loads them.
+    own: String,
     /// What each name of a package that was asked for is.
     known: BTreeMap<String, Taken>,
 }
@@ -217,7 +221,12 @@ impl Counting<'_, '_> {
             if !taken.is_module {
                 break;
             }
-            imports.push(takes);
+            // What a statement has loaded is what its package has by that name, whatever the package bound before. A package over the
+            // module that reads is still running, and no statement loads it.
+            let is_over = self.own.starts_with(&format!("{to}."));
+            if !is_loaded || is_over {
+                imports.push(takes);
+            }
             at = to;
         }
         imports

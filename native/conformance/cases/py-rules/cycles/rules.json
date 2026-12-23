@@ -15482,6 +15482,66 @@
    }
   },
   {
+   "name": "a read through a module that a statement loads, which its package may bind otherwise",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_sure.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the statement puts the module there, whatever the package bound: the read is of it for certain",
+    "because": [
+     {
+      "file": "reads/src/takes_sure.py",
+      "line": 3,
+      "says": [
+       "the read of `unsure.b.three.X` is in an import cycle",
+       "`reads/src/takes_sure.py:3` → `reads/src/unsure/b/three.py:1` → `reads/src/takes_sure.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read of a module that a from-import may take, or what its package binds",
    "plan": {
     "chain": [

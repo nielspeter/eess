@@ -936,6 +936,12 @@ impl<'p> Modules<'p> {
         names.next().filter(|_| names.next().is_none())
     }
 
+    /// The module the file at `file` is: by the roots, or, where it is of none of them, by its one name on the interpreter's path.
+    pub(crate) fn name_of(&self, file: &Path) -> Option<String> {
+        let module = self.resolver.module_of(file).map(|(module, _)| module);
+        module.or_else(|| self.only_name(file))
+    }
+
     /// `import` as the file at `file` means it: a relative import of a file that is no module of a root, and one of the
     /// interpreter's path by a single name (`my-lib/python/my_lib/` of an editable install), is of that module's package.
     pub(crate) fn located<'i>(&self, file: &Path, import: &'i Import) -> Cow<'i, Import> {
