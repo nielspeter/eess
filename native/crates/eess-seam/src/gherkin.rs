@@ -22,30 +22,16 @@ pub fn answer(
 ) -> Option<Result<Said, Refused>> {
     match op {
         "features" => Some(features(request, run)),
-        "rule" => Some(rule(request, run, host)),
+        "rule" => Some(crate::recorded_rule(
+            request,
+            run,
+            host,
+            eess_gherkin_native::plan::answer,
+            eess_gherkin_native::plan::describe_answer,
+        )),
         "parse" => Some(parse(request)),
         _ => None,
     }
-}
-
-/// `{"op":"rule"}`: the answer line, the whole request read for it.
-fn rule(
-    request: &Map<String, Value>,
-    run: Option<&Invocation>,
-    host: Option<&mut HostFn<'_>>,
-) -> Result<Said, Refused> {
-    let line = crate::recorded_rule_with(
-        request,
-        run,
-        host,
-        |request, select, cwd, host| {
-            Ok(eess_gherkin_native::plan::answer(
-                request, select, cwd, host,
-            ))
-        },
-        eess_gherkin_native::plan::describe_answer,
-    )?;
-    Ok(Said::out(format!("{line}\n")))
 }
 
 /// `{"op":"features"}`: what `eess-gherkin-native load` writes, run in `cwd`.

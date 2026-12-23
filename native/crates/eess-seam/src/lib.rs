@@ -1131,38 +1131,35 @@ fn resolved(cwd: &str) -> Option<String> {
 }
 
 /// `{"op":"rule","cwd","plan","select"?}` of a dialect whose engine judges a rule its host's builder
-/// recorded (`answer(plan, select, cwd, host)`, eess-mermaid's): the answer
+/// recorded (`answer(request, select, cwd, host)`, eess-gherkin's and eess-mermaid's): the answer
 /// line, each function the caller wrote called back on the host (`judge_with`, ADR-025 clause 6).
 /// With `"describe": true` it is the builder's `describeRule()`, read off the plan alone
 /// (`describe(plan)`, finding 6053): no file is read and nothing is called back.
-#[cfg(feature = "mermaid")]
+#[cfg(any(feature = "mermaid", feature = "gherkin"))]
 pub(crate) fn recorded_rule(
     request: &Map<String, Value>,
     run: Option<&eess_kernel::Invocation>,
     host: Option<&mut HostFn<'_>>,
-    answer: fn(&Value, bool, &str, Option<&mut eess_kernel::host_rule::Host<'_>>) -> Value,
+    answer: fn(
+        &Map<String, Value>,
+        bool,
+        &str,
+        Option<&mut eess_kernel::host_rule::Host<'_>>,
+    ) -> Value,
     describe: fn(&Value) -> Value,
 ) -> Result<Said, Refused> {
     let line = recorded_rule_with(
         request,
         run,
         host,
-        |request, select, cwd, host| {
-            Ok(answer(
-                request.get("plan").unwrap_or(&Value::Null),
-                select,
-                cwd,
-                host,
-            ))
-        },
+        |request, select, cwd, host| Ok(answer(request, select, cwd, host)),
         describe,
     )?;
     Ok(Said::out(format!("{line}\n")))
 }
 
-/// A recorded rule for a dialect that reads more of the request than its plan (eess-py: the
-/// environment and the roots beside the plan, spike 0695 point 1; eess-gherkin: the host's words): `answer` is handed the whole
-/// request, and the answer line is given back as a value.
+/// [`recorded_rule`] for a dialect whose rule can be refused with a word of its own (eess-py's): the
+/// answer line is given back as a value.
 #[cfg(any(feature = "mermaid", feature = "gherkin", feature = "py"))]
 pub(crate) fn recorded_rule_with(
     request: &Map<String, Value>,
