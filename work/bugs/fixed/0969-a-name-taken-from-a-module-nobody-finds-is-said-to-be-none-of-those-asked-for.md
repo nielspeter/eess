@@ -120,10 +120,12 @@ The reference evaluator does it from the rule's sentence (`native/conformance/re
 - `test_what_only_the_outer_run_selects_in_a_nested_member_is_examined`, of [bug 0960](./0960-what-only-an-outer-run-selects-is-not-counted.md), has a cause more in three of its rules: the plugin's own run does not find `marks_x`. What
   it counts is as it was.
 - 15 rows of the sabotage matrix, `lacked: …`, each red.
+- The wide comparison (`native/conformance/record/py/wide_rules.py`) on 3.12 and 3.15: the engine and the evaluator agree on every rule, no count of findings moved, and the counts of causes are recorded again.
 
 ## Left
 
 - [Bug 0977](../0977-a-name-imported-past-the-top-level-package-is-said-to-be-none-of-those-asked-for.md): a name imported past the top-level package.
 - [Bug 0978](../0978-a-caught-class-of-a-module-nobody-finds-is-said-to-be-no-broad-one.md): a caught class.
 - Nothing declares kind 3: an extension that is not built is a cause until it is. In the packages that is 225 of the 7,496, in at most nine packages (zmq's extension and chromadb's generated files among them).
-- A name can be borne by chance: a project file `pydantic.py` makes a `pydantic` that is not installed look like the project's. To install it answers that.
+- A name can be borne by chance: a project file `pydantic.py` makes a `pydantic` that is not installed look like the project's. To install it answers that. The wide job shows it: LangChain's core has 472 such reads
+  on 3.15, where its environment holds neither `pydantic` nor `langsmith` and `langchain_core` has a file of each name, and one on 3.12, where both are installed: `transformers`, an optional library.
