@@ -113,7 +113,11 @@ impl Words {
             language,
             spelling,
             comment,
-            ..TYPESCRIPT
+            configured_by: match language {
+                Language::TypeScript => TYPESCRIPT.configured_by,
+                // Until a dialect says what its own is read from: no source of Python's is a tsconfig's.
+                Language::Python => "roots that hold no file",
+            },
         })
     }
 

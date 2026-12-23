@@ -2934,7 +2934,7 @@
       "line": 1,
       "says": [
        "`from conftest import THREE`",
-       "`conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read"
+       "`ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first"
       ]
      }
     ]
@@ -3012,7 +3012,7 @@
       "line": 1,
       "says": [
        "`from conftest import THREE`",
-       "which binds no `THREE` that can be read"
+       "`ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first"
       ]
      }
     ]
@@ -5785,7 +5785,7 @@
       "line": 1,
       "says": [
        "`import moved.deep`",
-       "is neither a module of the project nor installed in this environment"
+       "`away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first"
       ]
      }
     ]
@@ -7238,6 +7238,169 @@
       "says": [
        "`os.environ.get` uses `os.environ`",
        "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that each order of the roots does not know for another reason",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reasons"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "b/tests/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "reasons/one",
+    "reasons/two",
+    "reasons/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds no `space.core` with `one` first, and one that has no `missing` with `two` first: each order has a reason of its own, and neither is said as if it held under both. `both.core` is in neither, for one reason (bug 0927)",
+    "because": [
+     {
+      "file": "reasons/b/tests/test_alike.py",
+      "line": 1,
+      "says": [
+       "what `from both.core import missing` imports is not known",
+       "`both.core` is neither a module of the project nor installed in this environment"
+      ]
+     },
+     {
+      "file": "reasons/b/tests/test_parted.py",
+      "line": 1,
+      "says": [
+       "what `from space.core import missing` imports is not known",
+       "it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, asked for cycles",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reasons"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "b/tests/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reasons/one",
+    "reasons/two",
+    "reasons/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds no `space.core` with `one` first, and one that has no `missing` with `two` first: each order has a reason of its own, and neither is said as if it held under both. `both.core` is in neither, for one reason (bug 0927)",
+    "because": [
+     {
+      "file": "reasons/b/tests/test_alike.py",
+      "line": 1,
+      "says": [
+       "what `from both.core import missing` imports is not known",
+       "`both.core` is neither a module of the project nor installed in this environment"
+      ]
+     },
+     {
+      "file": "reasons/b/tests/test_parted.py",
+      "line": 1,
+      "says": [
+       "what `from space.core import missing` imports is not known",
+       "it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first"
       ]
      }
     ]
