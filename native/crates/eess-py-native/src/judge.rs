@@ -3957,8 +3957,11 @@ mod tests {
             waived[0].ends_with("app/a.py") && waived[1].ends_with("app/c.py"),
             "{said}"
         );
+        // Each with the finding's line, which the run's notice names: not the waiver's.
         assert!(
-            suppressions.iter().all(|s| s["ruleId"] == "app/no-lib"),
+            suppressions
+                .iter()
+                .all(|s| s["ruleId"] == "app/no-lib" && s["line"] == 2),
             "{said}"
         );
     }
