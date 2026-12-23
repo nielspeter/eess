@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 use crate::docs::{D, FieldSpec, RegionOf};
 use crate::field_reading::{self, Depth, Reading, Refused};
 use crate::fields::{Cut, Form, Grammar};
-use crate::judge::{Held, Judgement};
+use crate::judge::{Corpora, Held, Judgement};
 
 static NULL: Value = Value::Null;
 
@@ -373,6 +373,7 @@ pub(crate) fn held_of<'h>(
         .ok_or("a corpus the engine did not load (one built by hand)")?;
     corpora
         .get(id)
+        .map(AsRef::as_ref)
         .ok_or_else(|| "a corpus the link does not hold".into())
 }
 

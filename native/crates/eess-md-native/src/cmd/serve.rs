@@ -1619,7 +1619,7 @@ mod tests {
         let judged = answer(
             &rule,
             &eess_kernel::Invocation::default(),
-            &mut held,
+            (&mut held, &mut Named::default()),
             &mut kept,
             &mut Vec::new(),
             Some(&host),
@@ -1641,7 +1641,7 @@ mod tests {
         let refused = answer(
             &rule,
             &eess_kernel::Invocation::default(),
-            &mut held,
+            (&mut held, &mut Named::default()),
             &mut kept,
             &mut Vec::new(),
             Some(&threw),
