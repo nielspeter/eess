@@ -457,7 +457,7 @@ ROWS = [
     ('stores: the keys that update is given are not read', FACTS, 'keys.chain(named).collect()', 'keys.take(0).chain(named).collect()'),
     ('stores: the keywords that update is given are not read', FACTS, 'keys.chain(named).collect()', 'keys.chain(named.take(0)).collect()'),
     ('stores: a name the project sets on a package is the package\'s module', BINDINGS, '(binds, self.set_on(written, &met.unbound, name, placed))', '(binds, None)'),
-    ('stores: what a `*` import gives is not known where the name is set on the module too', BINDINGS, 'Binds::Yes if on_some_ways() => (Binds::Unknown, None),', 'Binds::Yes if on_some_ways() || self.set_on(written, &[module.to_owned()], name).is_some() => (Binds::Unknown, None),'),
+    ('stores: what a `*` import gives is not known where the name is set on the module too', BINDINGS, 'Binds::Yes if on_some_ways() => (Binds::Unknown, None),', 'Binds::Yes if on_some_ways() || self.set_on(written, &[module.to_owned()], name, placed).is_some() => (Binds::Unknown, None),'),
     ('stores: what a `*` import takes from is not asked', BINDINGS, 'met.unbound.push(top.module.clone());', 'met.unbound.extend((!top.as_star).then(|| top.module.clone()));'),
     ('stores: a relative import is read from the package whatever sets __package__ by a function\'s globals', BINDINGS, '|| facts.stores.iter().any(sets)', '|| facts.stores.iter().any(sets) && false'),
     ('stores: a package with no __init__ is not asked', MODULES, 'let set = self.set_on(written, &[module.to_owned()], name, placed.is_some());', 'let set = self.set_on(written, &[], name, placed.is_some());'),

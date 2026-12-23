@@ -104,6 +104,7 @@ print(name.__globals__["read"], other.f_globals.get("got"))
 
 # What sets no name that is read here.
 setattr(pkg, "two")
+setattr(pkg, "four", 1, 2)
 setattr()
 setattr(*[pkg, "starred", 1])
 setattr(pkg, name="keyword", value=1)
