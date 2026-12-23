@@ -663,6 +663,7 @@ mod tests {
             "a = vars(a)",
             // The names are collected in one function and set in another.
             "def names(a): return dir(a)\ndef f(a, b):\n    for k in names(a): setattr(b, k, getattr(a, k))",
+            "def f(a, b):\n    names = dir(a)\n    def g(k): setattr(b, k, 1)\n    return names, g",
             "def f(a, k):\n    if k in vars(a) or a.__dict__['b'] or vars(a) == {}: setattr(a, k, 1)",
             "def f(a, **k):\n    vars(a).update(k)",
             "def f(a, b):\n    setattr(b, 'name', vars(a)[k])\n    vars(b).update(x=1)\n    vars(b)['x'] = vars(a)\n    vars(b).setdefault('x', 1)",
