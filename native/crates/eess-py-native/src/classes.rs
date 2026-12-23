@@ -186,7 +186,6 @@ fn classes(module: &str, found: &Found, name: &str, modules: &Modules<'_>) -> Op
         }
         if defined {
             let qualname = nested.map_or(first.clone(), |nested| format!("{first}.{nested}"));
-            is_a_class(&facts, &qualname).then_some(())?;
             all.push(Class {
                 module,
                 found,
@@ -660,10 +659,9 @@ fn of_a_function(def: &Def, facts: &Facts) -> Option<OfAnObject> {
     let mut said = OfAnObject::Method;
     for name in &def.decorator_names {
         let name = name.as_ref()?;
-        // `@size.setter`, of the property above it.
+        // `@size.setter`, of the property above it, which says what it is.
         if matches!(name.parts.as_slice(), [_, last] if matches!(last.as_str(), "setter" | "getter" | "deleter"))
         {
-            said = OfAnObject::Property;
             continue;
         }
         let read = reference_at(facts, name)?;

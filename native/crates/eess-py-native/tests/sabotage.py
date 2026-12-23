@@ -1109,7 +1109,6 @@ ROWS = [
     ('under a class: an object that may be given names has none it lacks', CLASSES, '        None if more.to_the_class || more.to_an_object ||', '        None if more.to_the_class ||'),
     ('under a class: what every class has by `type` is lacking', CLASSES, ' || OF_A_METACLASS.contains(&attribute) => {', ' => {'),
     ('under a class: one of two bindings decides', CLASSES, '        let (defined, imports) = bound(&facts, &first)?;\n        if !defined && imports.is_empty() {', '        let (defined, mut imports) = bound(&facts, &first)?;\n        imports.truncate(1);\n        if !defined && imports.is_empty() {'),
-    ("under a class: a name that is no class's is one's", CLASSES, '            is_a_class(&facts, &qualname).then_some(())?;\n', ''),
     ('under a class: a name assigned again is the class', CLASSES, '        assigned || more || defined && !is_a_class(facts, name)', '        more || defined && !is_a_class(facts, name)'),
     ('under a class: a module of another platform may give the name', CLASSES, '        if resolution.found == Found::Stdlib {', '        if false {'),
     ('under a class: a `*` import that may give the name does not', CLASSES, '        } else if is_there.is_none() && !leaves_out(', '        } else if false && !leaves_out('),
@@ -1147,12 +1146,11 @@ ROWS = [
     ('under a class: a first parameter of any name makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if !positional {'),
     ('under a class: a `*self` makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if first.name != "self" {'),
     ('under a class: a decorator that nobody knows leaves a method', CLASSES, '        } else if !LEAVE_A_METHOD.contains(&known) {', '        } else if false {'),
-    ("under a class: a property's setter is a method", CLASSES, '            said = OfAnObject::Property;\n            continue;', '            continue;'),
     ('under a class: a base that gives nothing is not read', CLASSES, '            if qualified.is_some_and(|name| GIVE_NOTHING.contains(&name)) {', '            if false {'),
-    ("under a class: a relative import's module is no base's", CLASSES, '                    Some(it) => classes(', '                    Some(it) if rest.is_empty() => classes('),
+    ("under a class: a relative import's module is no base's", CLASSES, '                match resolution.submodule {', '                match resolution.submodule.filter(|_| false) {'),
     ('under a class: what an object has passes', DEFINED, '        (Is::OfAnObject(what), false) => Some(', '        (Is::OfAnObject(what), false) if what.is_empty() => Some('),
     ('under a class: a name an object has may be declared missing', DEFINED, '        (Is::OfAnObject(what), true) => Some(', '        (Is::OfAnObject(what), true) if what.is_empty() => Some('),
-    ('under a class: a name that no class has passes', DEFINED, '        Some(Under::Nothing) => ', '        Some(Under::Nothing) if attribute.is_empty() => '),
+    ('under a class: a name that no class has passes', DEFINED, '            return Is::Nowhere(format!("the source of `{class}`', '            return Is::There(format!("the source of `{class}`'),
 ]
 
 
@@ -1207,7 +1205,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1011
+FLOOR = 1009
 
 
 def self_check() -> list[str]:

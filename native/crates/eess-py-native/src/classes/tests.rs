@@ -59,6 +59,8 @@ fn what_an_object_has_is_told_from_what_the_class_has() {
             ("A.Inner.method", METHOD),
             ("A.nothing", NOTHING),
             ("A.Inner.nothing", UNTOLD),
+            // Under a method, which is no class.
+            ("A.kept.cache_clear", UNTOLD),
             // Through the class.
             ("A.make", UNTOLD),
             ("A.plain", UNTOLD),
@@ -145,8 +147,10 @@ fn a_class_taken_from_elsewhere_is_read_there() {
         ("listed.py", "__all__ = ['X']\nglobals()['X'] = 1\n"),
         ("some.py", "from adds import *\nfrom pack import *\n"),
         ("adds.py", "__all__ = ['X'] + names\nglobals()['X'] = 1\n"),
+        ("system.py", "from nt import *\nfrom pack import *\n"),
     ];
-    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nclass Here: ...\nHere = B\n\
+    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nfrom system import B as Os\nclass Here: ...\nHere = B\n\
+        class Again:\n    def close(self): ...\nAgain = C\n\
         try:\n    from pack import B as Either\nexcept ImportError:\n    from two import C as Either\n\
         try:\n    from pack import B as Same\nexcept ImportError:\n    from pack.one import A as Same\n";
     says(
@@ -165,6 +169,9 @@ fn a_class_taken_from_elsewhere_is_read_there() {
             // One of the two is called through the class.
             ("Either.close", UNTOLD),
             ("Here.close", UNTOLD),
+            ("Again.close", UNTOLD),
+            // Python has `nt` on another platform alone.
+            ("Os.close", METHOD),
             ("S.close", UNTOLD),
         ],
     );
@@ -266,4 +273,7 @@ fn a_class_that_may_be_given_more_names_has_none_it_lacks() {
     // What another name is given is the class's only where the class goes by another.
     let handed = "class A:\n    def __init__(self): self.x = 1\nB = A\nB.x = 2\n";
     says("handed", handed, &[], &[("A.x", UNTOLD)]);
+    let handed = "class Base:\n    def go(self): ...\nclass A(Base): ...\nB = A\nB.go = 1\nother.go = 2\nclass C(Base): ...\n";
+    let expected = [("A.go", UNTOLD), ("C.go", METHOD)];
+    says("handed-a-base-s", handed, &[], &expected);
 }

@@ -26,7 +26,7 @@ pub(crate) fn over<T>(
     }
     let plan = json!({ "chain": chain("calls", json!([step("should", json!([])), step("notCall", json!(["os.getenv"]))])) });
     let environment = Environment {
-        stdlib_module_names: ["os".to_owned()].into(),
+        stdlib_module_names: ["os".to_owned(), "nt".to_owned()].into(),
         builtin_module_names: ["os".to_owned()].into(),
         builtin_names: ["open".to_owned()].into(),
         ..Environment::default()
