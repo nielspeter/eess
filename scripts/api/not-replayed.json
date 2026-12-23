@@ -1,5 +1,9 @@
 {
   "typescript": {
+    "eess-gherkin": {
+      "calls": [],
+      "options": []
+    },
     "eess-md": {
       "calls": [
         "githubAnchors",
@@ -200,6 +204,10 @@
     }
   },
   "python": {
+    "eess-gherkin": {
+      "calls": [],
+      "options": []
+    },
     "eess-md": {
       "calls": [
         "githubAnchors",
