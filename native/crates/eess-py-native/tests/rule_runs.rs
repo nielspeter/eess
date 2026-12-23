@@ -2,7 +2,8 @@
 //! answered as its runs asked one by one, each alone with the roots it has, and combined by hand. Each
 //! file is judged in the run whose folder is the longest that holds it, and too in each run one of whose
 //! own roots holds it (a member nested in another, whose run collects it); each subject is examined where
-//! any of them selects it, and counted once (bug 0960); what a run says is said once; no refusal turns on a run's roots (each is
+//! any of them selects it, and counted once (bug 0960); what a run says is said once; a name of the rule's own is
+//! asked of the runs the rule selects something in, and is wrong only where each of them finds it so (bug 0915); no refusal turns on a run's roots (each is
 //! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
 //! Asked of every recorded rule case, with runs made of its roots (each root's folder a run of its own,
@@ -20,7 +21,7 @@
 )]
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -494,14 +495,17 @@ const ITS_FOLDER: (&str, &str) = (", or, if the program runs with `", "'] })");
 /// name: the message the engine gives with the runs, and the one it gives alone.
 fn as_alone(message: &str) -> String {
     let opening = "only another run of pytest finds `";
-    let closing = "` here";
+    // On a file, and of a name of the rule's that is asked where the rule selects something (bug 0915).
+    let closing = ["` here", "and this rule selects nothing there"];
     let Some(start) = message.find(opening) else {
         return message.to_owned();
     };
     let name_starts = start + opening.len();
     let name_ends = name_starts + message[name_starts..].find('`').unwrap();
     let name = &message[name_starts..name_ends];
-    let end = message[start..].find(closing).unwrap() + start + closing.len();
+    let ends = closing.iter();
+    let end = ends.filter_map(|closing| Some(message[start..].find(closing)? + closing.len()));
+    let end = start + end.min().unwrap();
     format!(
         "{}`{name}` is neither a module of the project nor installed in this environment{}",
         &message[..start],
@@ -545,6 +549,76 @@ fn seen(finding: &Value, restricted: &str, plan: &str) -> String {
     } else {
         text.replace(restricted, plan)
     }
+}
+
+/// The name of the rule's own that a finding says no module, file or function is known to have; `None` for any other finding.
+fn of_a_name(message: &str) -> Option<&str> {
+    let (_, said) = [
+        "this rule's target ",
+        "whether the target ",
+        "what the target ",
+    ]
+    .iter()
+    .find_map(|opening| message.split_once(opening))?;
+    let ends = [" names ", " passes over every object: "];
+    let end = ends.iter().filter_map(|end| said.find(end)).min()?;
+    Some(&said[..end])
+}
+
+/// Whether a finding is that a name the rule declares missing is there.
+fn is_expired(message: &str) -> bool {
+    message.starts_with("this rule's .expectMissing(") && message.contains(" has expired: ")
+}
+
+/// Where what the runs say of the rule's own names (`told`) is not what each that has a say says alone (`by_run`), combined by hand:
+/// a name that one run has nothing to say of is right; one that a run cannot say of is open, in that run's words; and of any other
+/// one thing is said, one run's. What to do about that may be more than one run's, and this law does not read it.
+fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
+    let said = |findings: &[String]| -> BTreeMap<String, Vec<String>> {
+        let mut said: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for finding in findings {
+            let whole: Value = serde_json::from_str(finding).unwrap();
+            let message = whole["message"].as_str().unwrap();
+            assert_eq!(whole["bypassFilters"], true, "{finding}");
+            let of_it = said.entry(of_a_name(message).unwrap().to_owned());
+            let of_it = of_it.or_default();
+            // A name that two targets hold is said of each, and is one name here.
+            if !of_it.contains(&message.to_owned()) {
+                of_it.push(message.to_owned());
+            }
+        }
+        said
+    };
+    let (by_run, told): (Vec<_>, _) = (by_run.iter().map(|run| said(run)).collect(), said(told));
+    let names: BTreeSet<&String> = by_run
+        .iter()
+        .flat_map(BTreeMap::keys)
+        .chain(told.keys())
+        .collect();
+    let mut out = Vec::new();
+    for name in names {
+        let each: Vec<&Vec<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
+        let all: BTreeSet<&String> = each.iter().copied().flatten().collect();
+        let open = |message: &&&String| message.contains(" is not known: ");
+        let opens: BTreeSet<&String> = all.iter().filter(open).copied().collect();
+        let now: Vec<&String> = told.get(name).into_iter().flatten().collect();
+        let right = if each.len() < by_run.len() {
+            now.is_empty()
+        } else if opens.is_empty() {
+            // A name that only a run with no say finds is said to be that run's, and not what of the project's bears it.
+            matches!(now[..], [now] if all.iter().any(|alone| alone.starts_with(now.as_str())))
+        } else {
+            now.iter().copied().collect::<BTreeSet<_>>() == opens
+        };
+        if !right {
+            out.push(format!(
+                "what is said of {name} differs, {} of {} runs saying anything of it alone:\n      runs    {now:?}\n      by hand {all:?}",
+                each.len(),
+                by_run.len()
+            ));
+        }
+    }
+    out
 }
 
 /// An element by its file, its line and its name: two of one name on one line are one here, as they are to the
@@ -633,9 +707,12 @@ fn differs(
     );
     let roots_of = |run: &Run| [shared, &run.roots[..]].concat();
     let mut out = Vec::new();
+    let original = sentence(plan);
+    // What each run says of the rule's own names, the rule asked whole.
+    let mut names_of_runs: Vec<Vec<String>> = Vec::new();
     // A refusal in one run is the rule's: the first run's in the request's order, the rule asked whole.
     for run in runs {
-        let (alone, _) = said(
+        let (alone, receipt) = said(
             request(plan, environment, &roots_of(run), None),
             select,
             fixture,
@@ -648,6 +725,12 @@ fn differs(
             }
             return out;
         }
+        let findings = receipt.map(|receipt| receipt["violations"].as_array().unwrap().clone());
+        let of_names = findings.iter().flatten().filter(|finding| {
+            finding["file"].as_str().unwrap_or_default().is_empty()
+                && of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
+        });
+        names_of_runs.push(of_names.map(|finding| seen(finding, "", "")).collect());
     }
     // Each run's own files, and those it collects of another's, asked alone with its roots.
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
@@ -701,12 +784,23 @@ fn differs(
         out.push(format!("no run refuses, and the runs answer {whole}"));
         return out;
     };
+    // The runs the rule selects something in have a say of its names; where it selects nothing at all, each has.
+    let selects_some = |at: usize| {
+        let of_the_run = alone.iter().filter(|(run, ..)| *run == at);
+        let receipts = of_the_run.filter_map(|(_, _, _, receipt, _)| receipt.as_ref());
+        receipts
+            .filter_map(|receipt| receipt["evidence"]["examined"].as_i64())
+            .any(|examined| examined > 0)
+    };
+    let mut has_a_say: Vec<usize> = (0..runs.len()).filter(|at| selects_some(*at)).collect();
+    if has_a_say.is_empty() {
+        has_a_say.extend(0..runs.len());
+    }
     // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
     let (mut examined, mut undecided) = (0, 0);
     let mut examined_too = 0;
-    let original = sentence(plan);
     for at in 0..runs.len() {
         let before = by_hand.len();
         for (_, owned, said, receipt, restricted) in alone.iter().filter(|(run, ..)| *run == at) {
@@ -719,6 +813,13 @@ fn differs(
                 // What is said of the filters the law added (a folder the caller's `ignore` leaves out).
                 let message = finding["message"].as_str().unwrap_or_default();
                 if file.is_empty() && added.iter().any(|glob| message.contains(glob.as_str())) {
+                    continue;
+                }
+                // Asked of the rule whole, above.
+                if file.is_empty() && of_a_name(message).is_some() {
+                    continue;
+                }
+                if file.is_empty() && is_expired(message) && !has_a_say.contains(&at) {
                     continue;
                 }
                 let seen = seen(finding, restricted, &original);
@@ -766,7 +867,16 @@ fn differs(
             .map(|f| seen(f, "", ""))
             .collect()
     };
-    let (_, about_the_rule) = (on(true), on(false));
+    let (names, about_the_rule): (Vec<String>, Vec<String>) =
+        on(false).into_iter().partition(|finding| {
+            let finding: Value = serde_json::from_str(finding).unwrap();
+            of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
+        });
+    let names_of_runs: Vec<Vec<String>> = has_a_say
+        .iter()
+        .map(|&at| names_of_runs[at].clone())
+        .collect();
+    out.extend(names_differ(&names_of_runs, &names));
     // One cause two runs give in their own words (alone, "no root holds `x`"; with the runs, "only another
     // run finds `x`") reads as one by hand; a finding said twice in the same words stays two.
     let mut on_files: Vec<String> = Vec::new();
