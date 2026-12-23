@@ -1070,6 +1070,42 @@ fn called(engine: &Engine, schema: &Schema, dir: &Path, function: &str, args: Va
     line
 }
 
+/// The review of #446, its B1: a finding that is listed is named by its own place, whatever is told again before it. The place
+/// was looked for by rule, subject and file alone, so the one named was another, and what was listed was a finding told twice.
+#[test]
+fn each_configuration_finding_listed_is_named_by_its_own_place() {
+    let (schema, engine) = (schema(), Engine::new());
+    let dir = scratch("kernel-listed-once");
+    let a = json!({ "rule": "r", "ruleId": "x/dead", "element": "glob", "file": "rules.ts", "line": 3, "message": "dead",
+        "suggestion": "Install it.", "bypassFilters": true });
+    let other = |key: &str, value: Value| {
+        let mut b = a.clone();
+        b[key] = value;
+        b
+    };
+    let note = "Reported 2 times in this run under this rule id and subject; listed once.";
+    let twice = |at: usize, v: &Value| {
+        let told = |key: &str| format!("{} {note}", v[key].as_str().unwrap());
+        json!({ "at": at, "message": told("message"), "suggestion": told("suggestion") })
+    };
+    for b in [
+        other("line", json!(4)),
+        other("message", json!("dead too")),
+        other("suggestion", json!("Correct the name.")),
+    ] {
+        for (given, listed) in [
+            (json!([a, a, b]), json!([twice(0, &a), { "at": 2 }])),
+            (json!([a, a, b, b]), json!([twice(0, &a), twice(2, &b)])),
+            (json!([a, b, a]), json!([twice(0, &a), { "at": 1 }])),
+            (json!([a, b, b]), json!([{ "at": 0 }, twice(1, &b)])),
+        ] {
+            let args = json!([given]);
+            let said = called(&engine, &schema, &dir, "dedupeConfigFindings", args);
+            assert_eq!(said["value"], listed, "of {given}");
+        }
+    }
+}
+
 /// Finding 5209: the kernel's functions that read or judge, each answered by the kernel library
 /// over the seam, a list of the caller's own violations answered by their places.
 #[test]

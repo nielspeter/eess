@@ -43,8 +43,8 @@ export class DuplicateBodiesBuilder extends SmellBuilder {
    * override for that reason.
    *
    * It became load-bearing in plan 0099: the floor makes an over-filtered
-   * detector FAIL, and `dedupeConfigFindings` keys on `(file, ruleId ?? rule,
-   * element)`. With `file: ''` and `'unnamed'` in both other slots, three
+   * detector FAIL, and `dedupeConfigFindings` keyed on `(file, ruleId ?? rule,
+   * element)` alone until bug 0782. With `file: ''` and `'unnamed'` in both other slots, three
    * genuinely different detectors — different similarity, different
    * `ignorePaths` — collapsed into one finding claiming they were "one option"
    * and "one edit". Two were silently discarded and the survivor said

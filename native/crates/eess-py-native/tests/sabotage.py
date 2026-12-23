@@ -118,6 +118,7 @@ POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 NOTES = "crates/eess-kernel-native/src/notes.rs"
 TOLD_AGAIN = "crates/eess-kernel-native/src/dedupe.rs"
+CALLS = f"{SEAM}/src/kernel/calls.rs"
 VACUITY = "crates/eess-kernel-native/src/vacuity.rs"
 RESTS = f"{CRATE}/src/judge/rests.rs"
 NOTHING_KEPT = f"{CRATE}/src/judge/kept_nothing.rs"
@@ -1372,13 +1373,16 @@ ROWS = [
     ("nothing kept: a subject asked of the first run that judges it alone", NOTHING_KEPT, "all.filter(|run| owners.run(*run).judges(place)).collect()", "all.rev().find(|run| owners.run(*run).judges(place)).into_iter().collect()"),
     ("rests: a name of a compiled module not disclosed", DEFINED, "        None => Is::Unsaid(module.to_owned()),", "        None => Is::There(String::new(), None),"),
     ("rests: how many variables are asked no hint not counted", VARIABLES, "            self.none_asked.borrow_mut().insert(at);\n", "            let _ = at;\n"),
-    # What task 42 adds from the adopter's review of task 43: which filter kept nothing (bug 0858), a declaration that a module is
-    # missing (bug 0857), a decorated function's own line (bug 0859), and what is said of a waiver that waives nothing.
     # What makes two configuration findings of a run one (bug 0782): each part of it that the kernel left out until then.
     ("told again: two of two lines taken for one", TOLD_AGAIN, "        line: v.line,\n", "        line: 0,\n"),
     ("told again: two that say two things taken for one", TOLD_AGAIN, "        message: &v.message,\n", "        message: \"\",\n"),
     ("told again: two with two remedies taken for one", TOLD_AGAIN, "        suggestion: v.suggestion.as_deref(),\n", "        suggestion: None,\n"),
     ("told again: how often not counted", TOLD_AGAIN, "if times > 1", "if times > 2"),
+    # And which of those given each that is listed is (the review of #446, its B1), said by the kernel and relayed by the seam.
+    ("told again: which one is listed not said by its place", TOLD_AGAIN, "            (at, v)\n", "            (at.min(1), v)\n"),
+    ("told again: the seam names one listed by its place in the list", CALLS, "at.insert(\"at\".into(), json!(place));", "at.insert(\"at\".into(), json!(listed.iter().position(|(p, _)| p == place)));"),
+    # What task 42 adds from the adopter's review of task 43: which filter kept nothing (bug 0858), a declaration that a module is
+    # missing (bug 0857), a decorated function's own line (bug 0859), and what is said of a waiver that waives nothing.
     ("nothing kept: not said which filter", JUDGE, "            Some(self.kept_nothing(project, runs, owners)?)\n", "            None\n"),
     ("nothing kept: a filter blamed where a subject is undecided", JUDGE, "            && subjects.is_empty()\n", ""),
     ("nothing kept: of a rule with a dead glob a filter asked", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {\n            violations.push(dead_glob_violation(&facts, dead));\n", ""),
@@ -1920,7 +1924,8 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
     alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
     of that, and for one that
-    breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it."""
+    breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it. For one
+    that breaks which finding the seam names as listed, its test of that alone, which no other test asks."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
         return subprocess.run(
@@ -1936,6 +1941,11 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
             return held
         return subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+    if broken == CALLS:
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "each_configuration_finding_listed"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]

@@ -113,6 +113,37 @@ describe('dedupeConfigFindings', () => {
     expect(dedupeConfigFindings(both)).toEqual(both)
   })
 
+  // The review of #446, its B1: the place of a kept finding was looked for by less than it is kept
+  // apart by, so where one was told again before another differed, the other was lost and the first
+  // was listed twice. Every order of the two, for each part of the key.
+  it.each([
+    ['line', { line: 4 }],
+    ['message', { message: 'constructs nothing either' }],
+    ['line and message', { line: 4, message: 'constructs nothing either' }],
+    ['remedy', { suggestion: 'construct something' }],
+    ['remedy, which one of them lacks', { suggestion: undefined }],
+  ])(
+    'two that differ in their %s are each listed as they are, whatever is told again',
+    (_, over) => {
+      const [a, b] = [config(), config(over)]
+      const twice = (v: ArchViolation): ArchViolation => {
+        const note = ' Reported 2 times in this run under this rule id and subject; listed once.'
+        const { suggestion } = v
+        return {
+          ...v,
+          message: v.message + note,
+          suggestion: suggestion === undefined ? undefined : suggestion + note,
+        }
+      }
+      expect(dedupeConfigFindings([a, a, b])).toEqual([twice(a), b])
+      expect(dedupeConfigFindings([a, a, b, b])).toEqual([twice(a), twice(b)])
+      expect(dedupeConfigFindings([b, b, a])).toEqual([twice(b), a])
+      expect(dedupeConfigFindings([a, b, a])).toEqual([twice(a), b])
+      expect(dedupeConfigFindings([a, b, b])).toEqual([a, twice(b)])
+      expect(dedupeConfigFindings([a, b, a, b])).toEqual([twice(a), twice(b)])
+    },
+  )
+
   it('leaves an undefined suggestion undefined rather than appending to nothing', () => {
     const violations = [config({ suggestion: undefined }), config({ suggestion: undefined })]
     const result = dedupeConfigFindings(violations)

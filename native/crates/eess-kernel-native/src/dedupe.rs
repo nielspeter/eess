@@ -44,6 +44,13 @@ fn told(v: &Violation) -> Option<Told<'_>> {
 
 /// `dedupeConfigFindings`
 pub fn dedupe_config_findings(violations: Vec<Violation>) -> Vec<Violation> {
+    let listed = listed(violations);
+    listed.into_iter().map(|(_, v)| v).collect()
+}
+
+/// Each finding that is listed, beside its place among those given. A caller that answers with places takes them from here: one
+/// that looked for a listed finding again, by less than what makes two of them one, named another (the review of #446, its B1).
+pub fn listed(violations: Vec<Violation>) -> Vec<(usize, Violation)> {
     let mut first: HashMap<Told<'_>, usize> = HashMap::new();
     // How many times each is told: at the first of them, and none at those that tell it again.
     let mut times = vec![0_usize; violations.len()];
@@ -54,10 +61,11 @@ pub fn dedupe_config_findings(violations: Vec<Violation>) -> Vec<Violation> {
     drop(first);
     let listed = violations
         .into_iter()
+        .enumerate()
         .zip(times)
         .filter(|(_, times)| *times > 0);
     listed
-        .map(|(mut v, times)| {
+        .map(|((at, mut v), times)| {
             if times > 1 {
                 let note = format!(
                     " Reported {times} times in this run under this rule id and subject; listed once."
@@ -67,7 +75,7 @@ pub fn dedupe_config_findings(violations: Vec<Violation>) -> Vec<Violation> {
                     suggestion.push_str(&note);
                 }
             }
-            v
+            (at, v)
         })
         .collect()
 }
@@ -123,6 +131,21 @@ mod tests {
                 v.suggestion = Some(format!("Install it. {note}"));
             });
             assert_eq!(dedupe_config_findings(run), [listed, between]);
+        }
+    }
+
+    /// Each that is listed is the one at the place that is said, whatever is told again before it.
+    #[test]
+    fn each_finding_listed_is_said_by_its_own_place() {
+        let (a, b) = (told_of(|_| ()), told_of(|v| v.line = 4));
+        for (given, places) in [
+            (vec![&a, &a, &b], vec![(0, 3), (2, 4)]),
+            (vec![&a, &a, &b, &b], vec![(0, 3), (2, 4)]),
+            (vec![&b, &a, &b, &a], vec![(0, 4), (1, 3)]),
+        ] {
+            let said = listed(given.into_iter().cloned().collect());
+            let said: Vec<(usize, u32)> = said.iter().map(|(at, v)| (*at, v.line)).collect();
+            assert_eq!(said, places);
         }
     }
 }

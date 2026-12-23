@@ -41,6 +41,12 @@ host scenarios of eess-ts that hold the note say what they said, and no recorded
 projects, five rules each, all 667 findings that the fold hid from eess-py's authors differ from the one shown: attrs lists 36
 for 15, flask-admin 179 for 47, fastapi 1,069 for 604, freqtrade 102 for 53.
 
+**Which finding is listed is said by the kernel, not looked for again.** The seam answers `dedupeConfigFindings` with places in what
+it was given, and looked for each listed finding by the rule, the subject and the file alone, the key this record replaces. Once the
+kernel listed two of one key, a finding told again before another that differs took the other's place: of A, A and B the caller got A
+twice, and B was neither listed nor counted. Found by the review of #446 (its B1) before the merge, and never released. The kernel
+now says each one's place (`listed`) and the seam relays it. A run was never affected: it takes the kernel's own list.
+
 **Left as it is: the note's form**, no full stop before it where the message has none, and the note again in the `Fix:`. It is every
 dialect's, a full stop would change 11 recorded answers, and none of the findings above carries the note any more.
 
@@ -55,6 +61,9 @@ three to install; and a subject that names its cause, producer by producer, whic
       `packages/core/tests/dedupe-config-findings.test.ts`), and a row of the matrix for each (`told again:`).
 - [x] [Bug 0621](./0621-the-collapse-merges-two-causes-reported-on-one-line.md)'s reproduction through eess-md, and part 2 of
       [bug 0420](../0420-a-failed-code-block-parse-is-misdescribed-by-the-kernel.md)'s, which stays open for its part 1.
+- [x] Red first at both doors, for each part of the key and in every order of two findings: the seam's
+      `each_configuration_finding_listed_is_named_by_its_own_place`, and `packages/core/tests/dedupe-config-findings.test.ts`; two rows more
+      (`told again:`), one for the kernel's place and one for the seam's.
 - [x] The one recorded answer that changes is decided, under this record (`native/conformance/cases/kernel/decided.json`).
 
 Deferred: none
