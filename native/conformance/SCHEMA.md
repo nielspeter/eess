@@ -1205,7 +1205,8 @@ when absent), its `environment` where it holds something otherwise than the inte
 `sys_path`, relative to `fixture/` too; a finder), `select` where it asks for the
 elements its filters hold of, and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
 `because` for a red one: each finding's `file` and `line` and what it `says`, a fragment of its message for its
-subject and one for its reason, no finding left over; and
+subject and one for its reason, where a cause is read as its message and what its `suggestion` says to do, `why; what to do`,
+no finding left over; and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
 that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
@@ -1223,7 +1224,10 @@ read or take) and the path, written from the working directory, or the
 step, in backticks. `findings` holds each finding that is not the kernel's: `rule` (the rule
 as a sentence), `ruleId`, `file`, `element`, `line`, `message`, `because`, `docs` and `suggestion` (null where
 there is none), and `unsuppressable` for a cause and for
-a target that names nothing. `undecided` counts the subjects among the causes, never the elements.
+a target that names nothing. A cause's `message` is why the rule cannot judge, and its `suggestion` begins with what to do about it,
+then says what does not suppress it (plan 0686, task 43). The words are TypeScript's, as of every request that names no `host`; what
+Python's say is held over the same cases by the seam's own test (`eess-seam`, `tests/seam/py.rs`), and a finding's `codeFrame`, which no
+recording holds, by eess-py-native's `tests/words.rs`. `undecided` counts the subjects among the causes, never the elements.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines

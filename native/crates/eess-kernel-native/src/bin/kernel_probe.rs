@@ -162,6 +162,7 @@ fn filters(case: &Value, session: &mut Session) -> Result<Value, Fail> {
         .map(|l| l.iter().filter_map(index).collect())
         .unwrap_or_default();
     let context = RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: text(&ctx["reason"]),
         describe: text(&ctx["describe"]),
         id: text(&ctx["id"]),

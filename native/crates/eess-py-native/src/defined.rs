@@ -1,17 +1,27 @@
 //! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `haveDecorator`; plan 0686, task 39):
 //! one that names nothing can match nothing, so the rule that asks for it passes for ever. A name is asked of as far as
 //! its first part past its module; what is in that, no module's source says.
+//!
+//! And what to do about it. A name whose first part something holds is a mistake, so the fix corrects it, by what its module
+//! has: declared missing, it would leave the rule green over the code it was written for (the adopter's review of task 43, its
+//! finding 1). Only what nothing holds may be another environment's, which the rule may declare.
+use eess_kernel::undecided::advised;
+use eess_kernel::words::Words;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
-use crate::modules::Modules;
+use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing};
 use crate::names::prefixes;
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 use crate::scopes::Scope;
+use crate::words::{listed, or_declared, or_its_folder, parted};
+
+/// How many names of a module a fix names, the nearest to what was written first.
+const NAMED: usize = 5;
 
 /// A step's name, and what it may be.
 #[derive(Clone, Copy, Debug)]
@@ -30,9 +40,9 @@ pub(crate) struct Wanted<'r> {
 enum Is {
     /// What it is, as an expired declaration says it.
     There(String),
-    /// Why it names nothing.
-    Nowhere(String),
-    /// Why that is not known, and what would say it.
+    /// Why it names nothing, and the fix.
+    Nowhere(String, String),
+    /// Why that is not known, and what to do.
     Unknown(String),
     /// Not known, and nothing to say of it: what its module holds is in no source.
     Unsaid,
@@ -40,26 +50,26 @@ enum Is {
 
 /// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
 /// may serve its module is not read, as a `modulesNamed`'s is.
-pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>) -> Option<Fault> {
+pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) -> Option<Fault> {
     let Wanted { step, name, .. } = wanted;
-    match (is_there(wanted, modules), wanted.missing) {
-        (Is::Nowhere(why), false) => Some(Fault::Dead {
-            message: format!("{step}('{name}') names nothing: {why}"),
-            fix: format!(
-                "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}')."
-            ),
+    let target = words.called(step, &[name]);
+    let declared = words.called("expectMissing", &[name]);
+    match (is_there(wanted, modules, &declared), wanted.missing) {
+        (Is::Nowhere(why, fix), false) => Some(Fault::Dead {
+            message: format!("{target} names nothing: {why}"),
+            fix,
         }),
         (Is::Unknown(why), false) => Some(Fault::Open(format!(
-            "whether the target {step}('{name}') names anything is not known: {why}, or declare it with .expectMissing('{name}')"
+            "whether the target {target} names anything is not known: {why}"
         ))),
         (Is::There(what), true) => Some(Fault::Expired(format!(
-            ".expectMissing('{name}') has expired: `{name}` is {what}."
+            ".{declared} has expired: `{name}` is {what}."
         ))),
         _ => None,
     }
 }
 
-fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
+fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
     let name = wanted.name;
     let builtin = name.strip_prefix("builtins.").unwrap_or(name);
     let known = &modules.resolver.environment().builtin_names;
@@ -74,29 +84,227 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
         match modules.find_named(module) {
             Found::NotFound => {}
             Found::Declined { reason, by } => {
-                declined = declined.or_else(|| Some(reason.why(module, &by)));
+                declined = declined.or_else(|| Some(reason.why(module, &by, modules.words)));
             }
-            found => return of_the_module(wanted, module, &found, modules),
+            found => return of_the_module(wanted, (module, &found), modules, declared),
         }
     }
     if wanted.as_written && is_bound_somewhere(&first, modules) {
         return Is::There("a name of the project's".to_owned());
     }
     match declined {
-        Some(why) => Is::Unknown(why),
+        Some(why) => Is::Unknown(or_declared(&why, declared)),
         None if name.contains('.') => {
-            let module = name.rsplit_once('.').map_or(name, |(module, _)| module);
-            Is::Nowhere(format!(
-                "no root and no folder of the environment's path holds `{module}`"
-            ))
+            let (why, fix) = of_nobody(&first_name(name), modules, declared);
+            Is::Nowhere(why, fix)
         }
-        None => Is::Nowhere(format!("`{name}` is no builtin, and no module is named so")),
+        None => {
+            let why = format!("`{name}` is no builtin, and no module is named so");
+            let fix = if wanted.called {
+                // No module is called, so none would be what it means.
+                meant_for_nothing(declared)
+            } else {
+                of_nobody(name, modules, declared).1
+            };
+            Is::Nowhere(why, fix)
+        }
     }
 }
 
+/// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
+/// declare that its name is another environment's.
+fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
+    let borne = modules.bears(absent);
+    let why = held_by_nothing(absent);
+    let why = borne.as_ref().map_or(why.clone(), |borne| {
+        format!("{why}, {}", borne.said(modules))
+    });
+    let folder = borne.as_ref().and_then(|borne| borne.folder.as_deref());
+    let to_do = advised(&or_its_folder(INSTALL_OR_CORRECT, folder, modules.words));
+    let fix =
+        format!("{to_do} Where no environment is meant to hold it, declare it with .{declared}.");
+    (why, fix)
+}
+
+/// What to do about a name that nothing here could hold, installed or not.
+fn meant_for_nothing(declared: &str) -> String {
+    format!(
+        "Correct the name. Where it is meant to name nothing here, declare it with .{declared}."
+    )
+}
+
+/// What is wrong with the name `name` of a `modulesNamed`, which no module has, and what to do.
+pub(crate) fn no_module(name: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
+    let empty = modules.empty_in_any(name).map(|folder| {
+        let folder = modules.shown(&folder);
+        format!("the folder `{folder}` holds no Python")
+    });
+    match (longest(name, modules), empty) {
+        (Some((module, found)), empty) if !is_open(&found, modules) => {
+            let first = part_past(name, module);
+            let why = empty.unwrap_or_else(|| format!("`{module}` has no module `{first}`"));
+            (
+                why,
+                advised(&correct((module, &found), first, true, modules)),
+            )
+        }
+        (_, Some(empty)) => (empty, meant_for_nothing(declared)),
+        (held, None) => {
+            let absent = held.map_or_else(
+                || first_name(name),
+                |(module, _)| format!("{module}.{}", part_past(name, module)),
+            );
+            of_nobody(&absent, modules, declared)
+        }
+    }
+}
+
+/// Why it is not known whether the name `name` of a `modulesNamed` has a module, `why` with what to do about that; and to
+/// correct the name, by what the module over it has, or, where nothing holds that, to declare it missing.
+pub(crate) fn perhaps_a_module(
+    name: &str,
+    why: &str,
+    modules: &Modules<'_>,
+    declared: &str,
+) -> String {
+    let Some((module, found)) = longest(name, modules) else {
+        return or_declared(why, declared);
+    };
+    let (why, to_do) = parted(why);
+    let correct = correct((module, &found), part_past(name, module), true, modules);
+    let or = to_do.map_or_else(String::new, |to_do| {
+        format!(", or, if it is right, {to_do}")
+    });
+    format!("{why}; {correct}{or}")
+}
+
+/// The longest module that `name` starts with and something holds, and what it is found as.
+fn longest<'n>(name: &'n str, modules: &Modules<'_>) -> Option<(&'n str, Found)> {
+    prefixes(name).find_map(|module| match modules.find_named(module) {
+        Found::NotFound | Found::Declined { .. } => None,
+        found => Some((module, found)),
+    })
+}
+
+/// The first part of `name` past the module `module` it starts with; empty where it is that module's.
+fn part_past<'n>(name: &'n str, module: &str) -> &'n str {
+    let inside = name[module.len()..].trim_start_matches('.');
+    inside.split('.').next().unwrap_or_default()
+}
+
+/// Whether what is installed may add a module to the one found: a namespace package, but one whose folders are the project's.
+fn is_open(found: &Found, modules: &Modules<'_>) -> bool {
+    matches!(found, Found::Namespace { .. }) && !is_ours(found, modules)
+}
+
+/// Whether what is found lies in the project, every folder of it.
+fn is_ours(found: &Found, modules: &Modules<'_>) -> bool {
+    let ours =
+        |at: &Path, folder: bool| modules.place(at, folder).owner == Some(ModuleOrigin::Project);
+    match found {
+        Found::File { path, .. } => ours(path, false),
+        Found::Namespace { portions } => portions.iter().all(|at| ours(at, true)),
+        _ => false,
+    }
+}
+
+/// To correct the name, by what `module` has that is nearest to `written`, where its source, its folder or the interpreter
+/// says; `of_modules`: of modules alone.
+fn correct(
+    (module, found): (&str, &Found),
+    written: &str,
+    of_modules: bool,
+    modules: &Modules<'_>,
+) -> String {
+    let has = held_by((module, found), of_modules, modules);
+    let public = |name: &&String| !name.starts_with('_') || written.starts_with('_');
+    let mut near: Vec<&str> = has.iter().filter(public).map(String::as_str).collect();
+    near.sort_by_cached_key(|name| (distance(written, name), name.to_owned()));
+    let others = if near.len() > NAMED {
+        ", among others"
+    } else {
+        ""
+    };
+    near.truncate(NAMED);
+    if near.is_empty() {
+        return "correct the name".to_owned();
+    }
+    format!("correct the name: `{module}` has {}{others}", listed(&near))
+}
+
+/// The names in a module: what a module of the project's binds and the modules in it, and what the interpreter says of the
+/// standard library's. None of what is installed, which says nothing here.
+fn held_by(
+    (module, found): (&str, &Found),
+    of_modules: bool,
+    modules: &Modules<'_>,
+) -> BTreeSet<String> {
+    if is_of_python(module, found, modules) {
+        let said = modules
+            .named_stdlib_modules
+            .get(module)
+            .filter(|_| !of_modules);
+        return said.cloned().flatten().unwrap_or_default();
+    }
+    if !is_ours(found, modules) {
+        return BTreeSet::new();
+    }
+    let mut names = modules.resolver.children(found);
+    names.retain(|name| {
+        let inside = modules.find_named(&format!("{module}.{name}"));
+        matches!(inside, Found::File { .. } | Found::Namespace { .. })
+    });
+    if let (false, Found::File { path, .. }) = (of_modules, found)
+        && let Some(facts) = modules.any_facts_at(path)
+    {
+        let bound = facts.scopes.symbols.iter().filter(|symbol| {
+            let bound = |flag: &&str| matches!(*flag, "assigned" | "imported");
+            symbol.flags.iter().any(bound)
+        });
+        names.extend(bound.map(|symbol| symbol.name.clone()));
+    }
+    names
+}
+
+/// The first function or class that a module of the project's defines, by its full name: what a rule may have meant by a module
+/// that nothing calls.
+fn defined_in(module: &str, found: &Found, modules: &Modules<'_>) -> Option<String> {
+    let Found::File { path, .. } = found else {
+        return None;
+    };
+    if !is_ours(found, modules) {
+        return None;
+    }
+    let facts = modules.any_facts_at(path)?;
+    let mut defs = facts.defs.iter();
+    let own = defs.find(|def| !def.qualname.contains('.') && !def.name.starts_with('_'))?;
+    Some(format!("{module}.{}", own.name))
+}
+
+/// How many letters are added, dropped or changed between two names (Levenshtein's distance).
+fn distance(one: &str, other: &str) -> usize {
+    let other: Vec<char> = other.chars().collect();
+    let mut row: Vec<usize> = (0..=other.len()).collect();
+    for (at, letter) in one.chars().enumerate() {
+        let mut over = at;
+        row[0] = at + 1;
+        for (to, its) in other.iter().enumerate() {
+            let changed = over + usize::from(letter != *its);
+            over = row[to + 1];
+            row[to + 1] = changed.min(over + 1).min(row[to] + 1);
+        }
+    }
+    row.last().copied().unwrap_or_default()
+}
+
 /// What the longest module `module` of the name says of the rest of it.
-fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modules<'_>) -> Is {
-    let inside = wanted.name[module.len()..].trim_start_matches('.');
+fn of_the_module(
+    wanted: Wanted<'_>,
+    (module, found): (&str, &Found),
+    modules: &Modules<'_>,
+    declared: &str,
+) -> Is {
+    let first = part_past(wanted.name, module);
     // What the standard library's hold, the interpreter says: much of it is compiled, or put together as it runs.
     let of_python = is_of_python(module, found, modules);
     let said = modules.named_stdlib_modules;
@@ -105,32 +313,44 @@ fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modu
     let module_or_over = over.unwrap_or(module);
     match said.get(module_or_over).filter(|_| of_python) {
         Some(None) => {
-            return Is::Nowhere(format!(
+            let why = format!(
                 "`{module_or_over}` is a module of the standard library that this Python cannot import, as one of another platform"
-            ));
+            );
+            return Is::Nowhere(why, meant_for_nothing(declared));
         }
-        None if of_python && !inside.is_empty() => {
+        None if of_python && !first.is_empty() => {
             return Is::Unknown(format!(
-                "the environment does not say what `{module}` holds (`named_stdlib_modules`)"
+                "the environment does not say what `{module}` holds (`named_stdlib_modules`); send what the interpreter the rules run in says of it"
             ));
         }
         _ => {}
     }
-    let Some(first) = inside.split('.').next().filter(|first| !first.is_empty()) else {
-        return if wanted.called {
-            Is::Nowhere(format!(
-                "`{module}` is a module, which nothing calls; name what it defines (`{module}.…`)"
-            ))
-        } else {
-            Is::There(format!("the module `{module}`"))
-        };
-    };
+    if first.is_empty() {
+        if !wanted.called {
+            return Is::There(format!("the module `{module}`"));
+        }
+        let name = defined_in(module, found, modules);
+        let such = name.map_or(format!(" (`{module}.…`)"), |name| {
+            format!(", such as `{name}`")
+        });
+        return Is::Nowhere(
+            format!("`{module}` is a module, which nothing calls"),
+            format!("Name what the module defines{such}."),
+        );
+    }
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);
     }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
         Some(true) => Is::There(format!("`{module}`'s `{first}`")),
-        Some(false) => Is::Nowhere(format!("`{module}` binds no `{first}`")),
+        Some(false) if is_open(found, modules) => {
+            let (why, fix) = of_nobody(&format!("{module}.{first}"), modules, declared);
+            Is::Nowhere(why, fix)
+        }
+        Some(false) => Is::Nowhere(
+            format!("`{module}` binds no `{first}`"),
+            advised(&correct((module, found), first, false, modules)),
+        ),
         None => Is::Unsaid,
     }
 }
@@ -155,7 +375,11 @@ fn bound_on_some_ways(
     let some_ways = is_symbol(&facts, first)
         && !is_set_elsewhere(&facts, first)
         && !modules.binds_on_every_way(path, first, crate::bindings::Asked::default());
-    some_ways.then(|| format!("`{module}` binds `{first}` only on some ways through it"))
+    some_ways.then(|| {
+        format!(
+            "`{module}` binds `{first}` only on some ways through it; correct the name, or bind it on every way"
+        )
+    })
 }
 
 /// Whether the module `module`, found as `found`, is the standard library's, and not one of the project's by its name.
@@ -315,12 +539,28 @@ fn is_init(path: &Path) -> bool {
 /// `importlib.import_module` and `__import__` give it, which `setattr`, `__dict__`, a new `__class__` or another object in its
 /// place then change; or by `enum`'s way of giving a module the members of an enumeration (`ssl`, `signal`). The module
 /// importing itself by its name, the last way to the object, is asked where the name is known (`what_from_takes`, bug 0842).
+///
+/// It is read with the module's facts ([`Facts::may_add`]) and only looked up here, for every import of a module and every name
+/// asked of one turns on it (bug 0876).
 pub(crate) fn may_add(facts: &Facts) -> bool {
+    facts.may_add
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many times the reads of a module were looked at on this thread for what it may give itself (bug 0876).
+    pub(crate) static READS_LOOKED_AT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// What [`may_add`] says of the module whose reads are `references`, all of them looked at.
+pub(crate) fn may_add_by(references: &[Reference]) -> bool {
+    #[cfg(test)]
+    READS_LOOKED_AT.with(|looked| looked.set(looked.get() + 1));
     let converts = |read: &Reference| {
         let last = read.parts.last().map(String::as_str);
         matches!(last, Some("_convert_" | "_convert"))
     };
-    if facts.references.iter().any(converts) {
+    if references.iter().any(converts) {
         return true;
     }
     let by = [
@@ -336,11 +576,12 @@ pub(crate) fn may_add(facts: &Facts) -> bool {
         "importlib.import_module",
         "__import__",
     ];
-    facts.references.iter().any(|read| {
+    references.iter().any(|read| {
         let names = read.resolved.qualified.as_deref().unwrap_or_default();
+        let names = names.strip_prefix("builtins.").unwrap_or(names);
         by.iter().any(|by| {
-            let names = names.strip_prefix("builtins.").unwrap_or(names);
-            names == *by || names.starts_with(&format!("{by}."))
+            let rest = names.strip_prefix(by);
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
         })
     })
 }
@@ -359,4 +600,43 @@ fn is_bound_somewhere(name: &str, modules: &Modules<'_>) -> bool {
         // What it binds is not read, and the file says so itself.
         _ => true,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::distance;
+    use crate::modules::folder_over;
+
+    /// The nearest name is the one a slip of the fingers makes: a letter dropped, added or changed is one apart.
+    #[test]
+    fn how_far_two_names_are_apart() {
+        for (one, other, apart) in [
+            ("connect", "connect", 0),
+            ("conect", "connect", 1),
+            ("modles", "models", 2),
+            ("conect", "save", 5),
+            ("", "ab", 2),
+            ("ab", "", 2),
+            ("é", "e", 1),
+        ] {
+            assert_eq!(distance(one, other), apart, "{one} {other}");
+        }
+    }
+
+    /// The folder that a module would be imported from is the one its name is written from, and no other.
+    #[test]
+    fn the_folder_that_a_name_is_written_from() {
+        for (path, name, folder) in [
+            ("deploy/settings.py", "settings", Some("deploy")),
+            ("settings.py", "settings", Some(".")),
+            ("a/src/app/db.py", "app.db", Some("a/src")),
+            ("a/src/app/__init__.py", "app", Some("a/src")),
+            ("docs/yaml", "yaml", Some("docs")),
+            // By a name its place does not give it, as a build's own name of a folder.
+            ("lib/db.py", "app.db", None),
+            ("db.py", "app.db", None),
+        ] {
+            assert_eq!(folder_over(path, name).as_deref(), folder, "{path} {name}");
+        }
+    }
 }

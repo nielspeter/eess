@@ -1,76 +1,92 @@
-//! eess-py's answers in its host's spelling (plan 0686, task 43, the part the reviews of tasks 97, 56 and 57
-//! ask for): a finding, a refusal or a report that names one of eess-py's steps or values names it as the
-//! Python builder does (`expect_missing(`, `do_not_reside_in(`), never as the plan writes it
-//! (`expectMissing(`, `doNotResideIn(`); and the kernel's statement of what does not suppress an
-//! unsuppressable finding names only what Python has. Only the dialect's own names are turned, each where
-//! it is called, so a name the project's code quotes is left as it is written.
-use crate::plan::STEPS;
-use crate::targets::VALUES;
-use eess_kernel::violation::UNSUPPRESSABLE;
+//! The words of eess-py's own findings (plan 0686, task 43): a cause's, said in two parts, why the rule cannot judge and what to
+//! do about it, so that its `Fix:` begins with what to do; and the findings `eess check` makes of what a Python rule file threw
+//! (task 57; bug 0780). What an answer of eess-py's says is said in its host's words where it is built
+//! (`eess_kernel::words`), so nothing here turns a text after it was said.
+use eess_kernel::undecided::Undecided;
+use eess_kernel::words::Words;
 
-/// The kernel's steps every builder shares, beside eess-py's own.
-const SHARED: [&str; 10] = [
-    "exceptHandlers",
-    "andShould",
-    "expectEmpty",
-    "expectNonEmpty",
-    "expectAllExcluded",
-    "expectMissing",
-    "notExist",
-    "asSeverity",
-    "doNotResideIn",
-    "resideIn",
-];
+/// What parts a cause's words: `<why it is not known>; <what to do>`, each reason written so where it is known, by whichever
+/// module knows it.
+const PARTS: &str = "; ";
 
-/// What an unsuppressable finding says of what does not suppress it, in Python.
-pub const UNSUPPRESSABLE_IN_PYTHON: &str = "This finding cannot be suppressed: not by .warn(), not by .excluding(), and not by a `# eess-exclude` comment. Removing the rule from RULES removes it, which is not a suppression but a decision that never expires.";
-
-/// `name` as Python spells it: `snake_case`.
-fn snake(name: &str) -> String {
-    let mut out = String::with_capacity(name.len() + 4);
-    for c in name.chars() {
-        if c.is_ascii_uppercase() {
-            out.push('_');
-            out.push(c.to_ascii_lowercase());
-        } else {
-            out.push(c);
-        }
+/// `said`, a cause's words, as why and what to do; `None` where they say nothing to do. A `; ` in a name the words quote (a path,
+/// a line of a `.pth` file, between backticks) parts nothing.
+pub(crate) fn parted(said: &str) -> (&str, Option<&str>) {
+    let mut places = said.match_indices(PARTS).map(|(at, _)| at);
+    let outside = |at: &usize| said[..*at].matches('`').count().is_multiple_of(2);
+    match places.find(outside) {
+        Some(at) => (&said[..at], Some(&said[at + PARTS.len()..])),
+        None => (said, None),
     }
-    out
 }
 
-/// `text` with each of eess-py's step and value names that is called (`name(`) spelt as Python does, and
-/// the kernel's statement of what does not suppress a finding in Python's terms.
-#[must_use]
-pub fn in_python(text: &str) -> String {
-    let mut out = text.replace(UNSUPPRESSABLE, UNSUPPRESSABLE_IN_PYTHON);
-    let names = STEPS
-        .iter()
-        .map(|step| step.name)
-        .chain(VALUES.iter().map(|value| value.name))
-        .chain(SHARED);
-    for name in names.filter(|name| name.chars().any(|c| c.is_ascii_uppercase())) {
-        let called = format!("{name}(");
-        if !out.contains(&called) {
-            continue;
-        }
-        let spelt = format!("{}(", snake(name));
-        let mut turned = String::with_capacity(out.len());
-        let mut rest = out.as_str();
-        while let Some(at) = rest.find(&called) {
-            // Only where the name starts a word: `isNotImport(` is not `notImport(`.
-            let starts = rest[..at]
-                .chars()
-                .next_back()
-                .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
-            turned.push_str(&rest[..at]);
-            turned.push_str(if starts { &spelt } else { &called });
-            rest = &rest[at + called.len()..];
-        }
-        turned.push_str(rest);
-        out = turned;
+/// `said` with another thing to do, beside what it says to do where it says any.
+pub(crate) fn or_else(said: &str, other: &str) -> String {
+    let parts = parted(said).1.map_or(PARTS, |_| ", or ");
+    format!("{said}{parts}{other}")
+}
+
+/// `said` of a name the rule asks for that may be nobody's: beside what it says to do, that `declared` may declare it so.
+pub(crate) fn or_declared(said: &str, declared: &str) -> String {
+    let correct = parted(said).1.map_or("correct the name, or ", |_| "");
+    or_else(said, &format!("{correct}declare it with .{declared}"))
+}
+
+/// The option that makes `folder` one that modules are imported from: the one that adds a folder to those the project's own
+/// configuration gives. `project(root=…)` is no such option: it is the folder that is judged.
+pub(crate) fn scripts_in(folder: &str, words: &Words) -> String {
+    words.with_list("project", "scriptDirs", &[folder])
+}
+
+/// To give `folder` as one modules are imported from, where it is one: else it would make a name the project's that is not.
+pub(crate) fn on_its_path(folder: &str, words: &Words) -> String {
+    let add = scripts_in(folder, words);
+    format!("if the program runs with `{folder}` on its path, add {add}")
+}
+
+/// One of two things to do, or, where a `folder` of the project's would hold what is missing, to give that.
+pub(crate) fn or_its_folder(
+    [one, other]: [&str; 2],
+    folder: Option<&str>,
+    words: &Words,
+) -> String {
+    match folder {
+        Some(folder) => format!("{one}, {other}, or, {}", on_its_path(folder, words)),
+        None => format!("{one}, or {other}"),
     }
-    out
+}
+
+/// Names as a sentence lists them, each between backticks: `` `a`, `b` and `c` ``.
+pub(crate) fn listed(names: &[&str]) -> String {
+    let each: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
+    match each.split_last() {
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        None => String::new(),
+    }
+}
+
+/// What is read or called, as a finding writes it: as `written`, but a dotted name (`parts`) written over several lines on
+/// one, for a report names an element beside its place.
+pub(crate) fn on_one_line(written: &str, parts: &[String]) -> String {
+    if parts.is_empty() || !written.contains(['\n', '\r']) {
+        return written.to_owned();
+    }
+    parts.join(".")
+}
+
+/// The cause `said` at `line` of `file` (0 of none: the rule itself), of `element`: of eess-py's own words alone. A sentence that
+/// an author wrote (what a predicate of theirs raises, `CannotJudge("a; b")`) never goes through here, which would part it at
+/// its own `; `: it is an [`Undecided`] with no advice, made where it is read.
+pub(crate) fn cause((file, line): (String, u32), element: String, said: &str) -> Undecided {
+    let (message, advice) = parted(said);
+    Undecided {
+        file,
+        line,
+        element,
+        message: message.to_owned(),
+        advice: advice.map(str::to_owned),
+    }
 }
 
 /// The findings `eess check` makes of what a Python rule file threw (the reviews of tasks 97, 56 and 57; bug
@@ -101,7 +117,7 @@ pub fn rule_file_findings(
         element: element.to_owned(),
         file: file.to_owned(),
         line: 1,
-        message: in_python(&message),
+        message,
         suggestion: Some(suggestion.to_owned()),
         bypass_filters: true,
         ..eess_kernel::Violation::default()
@@ -152,54 +168,53 @@ pub fn rule_file_findings(
     ))
 }
 
-/// Every text of `value` (an answer of eess-py's) in Python's spelling.
-pub fn answer_in_python(value: &mut serde_json::Value) {
-    match value {
-        serde_json::Value::String(text) => {
-            let turned = in_python(text);
-            if turned != *text {
-                *text = turned;
-            }
-        }
-        serde_json::Value::Array(items) => items.iter_mut().for_each(answer_in_python),
-        serde_json::Value::Object(members) => {
-            for (key, member) in members.iter_mut() {
-                // What names the project's own code and files is left as written.
-                if !matches!(key.as_str(), "file" | "path" | "element" | "keys") {
-                    answer_in_python(member);
-                }
-            }
-        }
-        _ => {}
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eess_kernel::words::TYPESCRIPT;
 
+    /// A cause's words part once, at the first `; ` that is not in a name they quote, and another thing to do joins what they
+    /// say to do.
     #[test]
-    fn a_step_called_is_spelt_as_python_does_and_nothing_else_is() {
+    fn a_cause_is_said_as_why_and_what_to_do() {
         assert_eq!(
-            in_python(
-                "declare it with .expectMissing('psycopg'); resideIn('a/**') and isNotImport(x) and `notImport` stay"
-            ),
-            "declare it with .expect_missing('psycopg'); reside_in('a/**') and isNotImport(x) and `notImport` stay"
+            parted("`a` is not found; correct the name; or install it"),
+            ("`a` is not found", Some("correct the name; or install it"))
         );
         assert_eq!(
-            in_python(&format!("cause. {UNSUPPRESSABLE}")),
-            format!("cause. {UNSUPPRESSABLE_IN_PYTHON}")
+            parted("a line runs (`import a; import b`) may; leave it out"),
+            (
+                "a line runs (`import a; import b`) may",
+                Some("leave it out")
+            )
         );
-        let mut answer = serde_json::json!({ "file": "notImport(.py", "message": "modulesNamed('x')", "list": ["thirdParty()"] });
-        answer_in_python(&mut answer);
+        assert_eq!(parted("`a; b` is a or b"), ("`a; b` is a or b", None));
+        assert_eq!(or_else("why; do", "do that"), "why; do, or do that");
+        assert_eq!(or_else("why", "do that"), "why; do that");
         assert_eq!(
-            answer,
-            serde_json::json!({ "file": "notImport(.py", "message": "modules_named('x')", "list": ["third_party()"] })
+            or_declared("why; do", "x()"),
+            "why; do, or declare it with .x()"
         );
+        assert_eq!(
+            or_declared("why", "x()"),
+            "why; correct the name, or declare it with .x()"
+        );
+        // A folder of the project's that would hold what is missing is one more thing to do, by the option that gives it.
+        let or = |folder| or_its_folder(["install it", "correct it"], folder, &TYPESCRIPT);
+        assert_eq!(or(None), "install it, or correct it");
+        assert_eq!(
+            or(Some("deploy")),
+            "install it, correct it, or, if the program runs with `deploy` on its path, add project({ scriptDirs: ['deploy'] })"
+        );
+        assert_eq!(listed(&["a"]), "`a`");
+        assert_eq!(listed(&["a", "b", "c"]), "`a`, `b` and `c`");
+        let cause = cause(("a.py".to_owned(), 3), "a".to_owned(), "why; do");
+        assert_eq!((cause.message.as_str(), cause.line), ("why", 3));
+        assert_eq!(cause.advice.as_deref(), Some("do"));
     }
 
     #[test]
-    fn what_a_rule_file_threw_is_a_finding_of_the_file_in_python() {
+    fn what_a_rule_file_threw_is_a_finding_of_the_file() {
         let one = |thrown: serde_json::Value, total: f64| {
             rule_file_findings("tools/eess/arch_rules.py", &thrown, total)
         };
@@ -230,7 +245,7 @@ mod tests {
         assert_eq!(refused[0].element, "db/one-driver");
         assert_eq!(
             refused[0].message,
-            "db/one-driver is refused in this rule file, so it enforced nothing in this run: use expect_missing('x')."
+            "db/one-driver is refused in this rule file, so it enforced nothing in this run: use expectMissing('x')."
         );
         assert!(
             refused[0]

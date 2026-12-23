@@ -218,6 +218,7 @@ impl Terminal {
 
     fn facts<'a>(&'a self, sentence: &'a str) -> RuleFacts<'a> {
         RuleFacts {
+            words: &eess_kernel::words::TYPESCRIPT,
             rule: Some(sentence),
             id: self.id(),
             class_name: "",
@@ -430,6 +431,7 @@ pub fn violations(
     }
     let m = t.metadata.clone().unwrap_or_default();
     let ctx = RuleContext {
+        words: eess_kernel::words::TYPESCRIPT,
         reason: t.reason.clone(),
         describe: Some(sentence.to_string()),
         id: m.id,

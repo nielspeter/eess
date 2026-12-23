@@ -710,7 +710,7 @@
       "line": 1,
       "says": [
        "`import in_hidden`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -790,7 +790,7 @@
       "line": 1,
       "says": [
        "`import in_ignored`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -870,7 +870,7 @@
       "line": 1,
       "says": [
        "`import in_link`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -950,7 +950,7 @@
       "line": 1,
       "says": [
        "`import in_broken_link`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1030,7 +1030,7 @@
       "line": 1,
       "says": [
        "`import in_stub`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1110,7 +1110,7 @@
       "line": 1,
       "says": [
        "`import in_extension`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1190,7 +1190,7 @@
       "line": 1,
       "says": [
        "`import over_python`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1270,7 +1270,7 @@
       "line": 1,
       "says": [
        "`import in_a_package`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1350,7 +1350,7 @@
       "line": 1,
       "says": [
        "`import in_left_out_link`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -1428,7 +1428,7 @@
       "line": 1,
       "says": [
        "`import in_named`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -2153,7 +2153,7 @@
       "line": 1,
       "says": [
        "`import in_hidden`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -5785,7 +5785,7 @@
       "line": 1,
       "says": [
        "`import moved.deep`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -6572,7 +6572,7 @@
       "line": 1,
       "says": [
        "`from room import X`",
-       "`room` is `words/src/room`, with no module `X` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it"
+       "`room` is `words/src/room`, with no module `X` in it; generate or install the package that holds it in this environment, or correct the name"
       ]
      }
     ]
@@ -6726,7 +6726,7 @@
       "line": 1,
       "says": [
        "`from space import X`",
-       "`space` is found, with no module `X` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it"
+       "`space` is found, with no module `X` in it; generate or install the package that holds it in this environment, or correct the name"
       ]
      }
     ]

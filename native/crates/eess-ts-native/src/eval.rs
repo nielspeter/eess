@@ -7,6 +7,7 @@ use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::violation::{Severity, Violation, stamp_severity};
+use eess_kernel::words::TYPESCRIPT;
 use serde_json::Value;
 
 use crate::glob::Glob;
@@ -1203,7 +1204,7 @@ pub fn rule_of(
     sidecar: &HashMap<String, usize>,
     registry: &mut Registry,
 ) -> Result<Rule, String> {
-    read_plan(id, plan, sidecar, registry).map_err(|why| why_refused(plan, why))
+    read_plan(id, plan, sidecar, registry).map_err(|why| why_refused(plan, &TYPESCRIPT, why))
 }
 
 /// [`rule_of`], by its reader's own reason.
@@ -3568,6 +3569,7 @@ pub fn refusal(rule: &Rule, calls: &[String], select: bool) -> Option<Value> {
                         line: u32::try_from(u["line"].as_u64()?).ok()?,
                         element: u["element"].as_str()?.to_string(),
                         message: u["message"].as_str()?.to_string(),
+                        advice: None,
                     })
                 })
                 .collect(),
@@ -3757,6 +3759,7 @@ fn filtered(
     let named = rule.id != NO_ID;
     let filtering = Filtering {
         context: RuleContext {
+            words: eess_kernel::words::TYPESCRIPT,
             reason: rule.because.clone(),
             describe: Some(if named {
                 rule.sentence.clone()
