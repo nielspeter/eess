@@ -2423,14 +2423,19 @@ class Project:
         return min(whys, default=None)
 
     def has_the_package_of(self, module: str) -> bool:
-        """Whether what is found by the first part of a module's name is the project's, and more than folders with no Python. But a
-        name that a module of the project's imports is not the project's for that: it hands on what it imports."""
+        """Whether what would hold a module, which nothing does, is the project's: the nearest name over it that is found as more than
+        folders with no Python. But a name that a module of the project's imports is not the project's for that: it hands on what
+        it imports."""
         over, _, name = module.rpartition(".")
         read = [self.source_of(answer) for answer in self.found(over) if answer["found"] == "file"] if over else []
         if any(each["name"] == name for facts in read if facts for each in facts["imported"]):
             return False
-        found = [answer for answer in self.found(module.partition(".")[0]) if not self.only_folders(answer)]
-        return any(place["owner"] == "project" for answer in found for place in self.module(answer)["places"])
+        while over:
+            found = [answer for answer in self.found(over) if not self.only_folders(answer)]
+            if found:
+                return any(place["owner"] in ("project", None) or place["paths"] for answer in found for place in self.module(answer)["places"])
+            over = over.rpartition(".")[0]
+        return False
 
     def in_a_gap(self, held: list, texts: list, whole: bool):
         """Why what is taken of a module that is not known may be one of `texts`: it may define that by another name of its own, but

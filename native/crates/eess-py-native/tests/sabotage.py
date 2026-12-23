@@ -846,7 +846,7 @@ ROWS = [
     ("cycles: an import by a computed name imports nothing", CYCLES, "                None => {\n                    link.any = true;", "                None => {\n                    link.any = false;"),
     ("cycles: a module that is not there is nothing", CYCLES, "Thing::Unplaced { names, .. } => self.missing(names, importing),", "Thing::Unplaced { names, .. } => (self.missing(names, importing).0, false),"),
     ("cycles: an import past the top is nothing", CYCLES, "            return (Vec::new(), true);\n        };\n        // Under", "            return (Vec::new(), false);\n        };\n        // Under"),
-    ("cycles: a package that is not installed may be any module", CYCLES, "                let any = lacks.flat_map(|module| &module.places).any(ours);", "                let any = true;"),
+    ("cycles: a package that is not installed may be any module", CYCLES, "                return (places, lacks.any(Module::may_be_the_projects));", "                return (places, lacks.next().is_some());"),
     ("cycles: a root that is not given is not looked for", CYCLES, 'let mut places: Vec<Arc<Place>> = names.iter().flat_map(borne).collect();', 'let mut places: Vec<Arc<Place>> = names.iter().take(0).flat_map(borne).collect();'),
     ("cycles: what the walk leaves out is not looked for", CYCLES, "places.extend(names.iter().flat_map(|name| modules.unread_bearing(name)));", "places.extend(names.iter().take(0).flat_map(|name| modules.unread_bearing(name)));"),
     ("cycles: a package under such a root lacks nothing", CYCLES, "            if over != name && !borne(&over.to_owned()).is_empty() {\n                return (places, true);", "            if over != name && !borne(&over.to_owned()).is_empty() {\n                return (places, false);"),
@@ -1194,8 +1194,9 @@ ROWS = [
     ("lacked: a name borne where no folder gives it is the project's", IMPORTS, "        (Some(where_borne), Some(bearer), Some(_)) => {", "        (Some(where_borne), Some(bearer), _) => {"),
     ("lacked: beside a finder the folder is not said", IMPORTS, "        (None, Some(bearer), Some(folder)) => {", "        (None, Some(bearer), Some(folder)) if false => {"),
     ("lacked: what the project's package lacks passes", IMPORTS, "            .is_in_a_package_of_its_own(module)\n            .then(|| lacked.why.to_string()),", "            .is_in_a_package_of_its_own(module)\n            .then(|| lacked.why.to_string())\n            .filter(|_| false),"),
-    ("lacked: a folder with no Python is a package of the project's", MODULES, "        let mut held = found.iter().filter(|found| !self.is_empty(found));\n        held.any(|found| {\n            let places = self.module(&first, found).places;", "        let mut held = found.iter();\n        held.any(|found| {\n            let places = self.module(&first, found).places;"),
-    ("lacked: a library's package is the project's", MODULES, "                .any(|place| place.owner == Some(ModuleOrigin::Project))\n        })\n    }\n\n    /// Whether the module that has `full`", "                .any(|_| true)\n        })\n    }\n\n    /// Whether the module that has `full`"),
+    ("lacked: a folder with no Python is a package of the project's", MODULES, "        let found = found.iter().filter(|found| !self.is_empty(found));\n        found.map(|found| self.module(name, found)).collect()", "        let found = found.iter();\n        found.map(|found| self.module(name, found)).collect()"),
+    ("lacked: a library's package is the project's", MODULES, "        nearest.iter().any(Module::may_be_the_projects)", "        !nearest.is_empty()"),
+    ("lacked: the package over it all is asked, and not the nearest", MODULES, "        let mut held = over.map(|(over, _)| self.held(over));\n        let nearest = held.find(|held| !held.is_empty()).unwrap_or_default();", "        let held = over.map(|(over, _)| self.held(over));\n        let nearest = held.filter(|held| !held.is_empty()).last().unwrap_or_default();"),
     ("lacked: what a module of the project's imports is the project's", MODULES, "        if self.is_imported_there(module) {", "        if false {"),
     ("lacked: what a `*` import may give is said to come of it", WAYS, "            Some(\"*\") => \"may come\",", "            Some(\"*\") => \"comes\","),
     ("lacked: what a module's own `*` import would give it passes", WAYS, "                ways.gaps.extend(gaps.filter(|gap| gap.lacked.is_some()));", "                drop(gaps);"),
@@ -1871,7 +1872,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1582
+FLOOR = 1583
 
 
 def self_check() -> list[str]:
