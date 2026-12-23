@@ -60,14 +60,20 @@ its scope show (`src/scopes/code.rs`); why not Ruff's checker is in [spike 0861]
 **Built, part (c):** `break`, `continue` and `return` in an `except*`; an f-string or a t-string as a pattern or a mapping's key; a `*x` of a target or a sequence pattern after 255 others; and an integer of more
 than 4,300 decimal digits (`src/checks.rs`), by the limit that Python has where nothing sets another. A default of `*Ts` or `**P` is refused on 3.12 since part (a), with the version's grammar.
 
-**Left, each but the last a known difference of the sets that names this bug:**
+**Left, each but the last three a known difference of the sets that names this bug:**
 
 - **what takes the code generator's own state**, not built by decision (2026-12-22): the names a pattern has bound so far ("multiple assignments to name 'x' in pattern", "alternative patterns bind
   different names"), a mapping pattern's keys compared as values ("mapping pattern checks duplicate key"), and twenty blocks nested ("too many statically nested blocks");
 - **a docstring that holds a surrogate**, 3.13 to 3.15: CPython's words name the characters by their place in the docstring once its indentation is taken off, which is a copy of that step;
 - **a format spec nested four deep** ("f-string: expressions nested too deeply"): the tokenizer's own count, for one source of CPython's tests;
 - **a `*x` in the subscript of a target annotated and given no value** (`a[*b]: int`: "can't use starred expression here", 3.12 to 3.15): CPython visits such a subscript part by part, which nothing else does.
-  Found in the made programs of 2026-12-23; no set holds one.
+  Found in the made programs of 2026-12-23; no set holds one. So with a `*x` in a tuple in parentheses there (`a[(*x,)]: T`);
+- **a keyword in other letters** (`Ｔrue = 1`, `𝕋𝕣𝕦𝕖 = 1`), 3.13 to 3.15: a name is read in its normal form (NFKC), which is then `True`, and CPython raises `ValueError`, "identifier field can't represent 'True'
+  constant", of the tree it built. 3.12 runs it;
+- **an asynchronous comprehension in the annotation of a local name**, in a generator that returns a value: "'return' with value in async generator", 3.12 and 3.13, whose symbol
+  table takes the generator for an asynchronous one by what is in the annotation. 3.14 and 3.15 refuse the comprehension itself, and so does eess-py.
+
+The last two were found by the review of parts (a) to (c), in made programs (2026-12-23); no set and no real file holds one.
 
 **Two errors in one file.** eess-py names one, as CPython does, and not always the same one: of the code generator's errors it names the first in the source, where CPython names the first its generator
 meets (a value before its targets, the keywords of a call before its arguments); and of two `nonlocal`s that cannot be meant in one module, the first in the source. Both refuse the file.
