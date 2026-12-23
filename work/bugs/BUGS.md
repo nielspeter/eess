@@ -111,7 +111,9 @@ Deferred: none | <each deferral re-homed to a named owner>
 > **Why `Severity` and `Origin` are lines of the record:** the board is written from them (below), so a
 > record without them has an empty cell there. The records filed before 2026-08-12 did not have the two
 > lines; they were given them from the board's rows when the rows stopped being written by hand, each
-> marked as taken from its row. Nine of those records had no severity on the board either, and have none.
+> marked as taken from its row. Nine of those records had no severity on the board either, and have none. One more,
+> [0198](./fixed/0198-no-migration-path-from-ts-archunit.md), is pinned as a fold-era record that is not
+> edited, so what its row said is kept here: High; self-found · release-readiness assessment.
 
 ## Board — every bug, whatever its state
 

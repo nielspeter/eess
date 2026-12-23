@@ -5,8 +5,6 @@
 - **State:** Fixed — `docs/migrating-from-ts-archunit.md` ships, reachable from the
   sidebar beside Getting Started, from `getting-started.md` and from the package
   README. All four unanswered questions are answered by measurement.
-- **Severity:** High — as the board's row carried it, where it was judged.
-- **Origin:** self-found · release-readiness assessment
 - **Deferred:** none
 - **Found:** 2026-08-21, while assessing readiness to retire the fork.
 
