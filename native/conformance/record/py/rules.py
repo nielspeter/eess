@@ -4079,7 +4079,9 @@ def run(own, package, statement, module, name, asname):
         while at:
             mine = mine and at.tb_frame.f_code.co_filename.startswith("<")
             at = at.tb_next
-        return {"raised" if mine else "other": type(error).__name__}
+        # Whether the module has no such name and a `__getattr__` of its own, which Python then asked, and which gave none (bug 0935).
+        holds = vars(sys.modules[module]) if module in sys.modules else {}
+        return {"raised" if mine else "other": type(error).__name__, "asked": name not in holds and callable(holds.get("__getattr__"))}
     except BaseException as error:
         return {"other": type(error).__name__}
     # What the statement took: the module itself, or the one it took a name of. And each package over it, which ran for
@@ -4109,9 +4111,11 @@ print("\n" + repr([run(*job) for job in asked["jobs"]]))
 
 
 # Runs in the interpreter being recorded, with the roots and the path of a case: each module of a list imported, with
-# nothing of the project loaded before it; and for each that raises for a module only partly run, that module's file.
+# nothing of the project loaded before it; and for each that raises for a module only partly run, that module's file. Which that is, Python's
+# own error and frames say, never the words of the error: the module the name was asked of, or, where the name is a submodule that was
+# running, that one (bug 0884). `lib` is said to have no `db`, in what `lib.db` loads, and what is on a cycle is `lib.db`.
 CIRCULAR = r"""
-import ast, importlib, importlib.util, re, sys, warnings
+import ast, importlib, sys, types, warnings
 
 asked = ast.literal_eval(sys.stdin.read())
 warnings.simplefilter("ignore")
@@ -4121,31 +4125,31 @@ keep, out = set(sys.modules), []
 for name in asked["names"]:
     for loaded in set(sys.modules) - keep:
         del sys.modules[loaded]
-    files, find = {}, importlib.util.find_spec
     try:
         importlib.import_module(name)
     except BaseException as error:
-        half = re.search(r"partially initialized module '([^']+)'", str(error))
-        if half:
-            for loaded in set(sys.modules) - keep:
-                del sys.modules[loaded]
-            at = error.__traceback__
-            while at.tb_next:
-                at = at.tb_next
-            try:
-                origin = getattr(find(half[1]), "origin", None)
-                # A module that takes a name of itself, and has none, is said to be partly run too: no cycle.
-                if at.tb_frame.f_code.co_filename != origin:
-                    out.append((name, half[1], origin))
-            except BaseException:
-                pass
+        # Each module that was running, by the frame that ran it, with its file: asked for by its name, its package would run again.
+        at, running, last = error.__traceback__, {}, None
+        while at:
+            last = at.tb_frame.f_code
+            if last.co_name == "<module>":
+                running[at.tb_frame.f_globals.get("__name__")] = last.co_filename
+            at = at.tb_next
+        asked_of = error.obj.__name__ if isinstance(error, AttributeError) and isinstance(error.obj, types.ModuleType) else \
+            error.name if isinstance(error, ImportError) and not isinstance(error, ModuleNotFoundError) else None
+        under = f"{asked_of}.{error.name}" if isinstance(error, AttributeError) else None
+        half = next((each for each in (under, asked_of) if each in running), None)
+        # A module that takes a name of itself, and has none, is said to be partly run too: no cycle.
+        if half and last.co_filename != running[half]:
+            out.append((name, half, running[half], half == under))
 print("\n" + repr(out))
 """
 
 
-def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list) -> list:
+def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list) -> tuple:
     """Each module that Python does not load for a module only partly run, where this evaluator reads that module to be on
-    no cycle, whenever its imports are made. Python's own error says there is one."""
+    no cycle, whenever its imports are made. Python's own error says there is one. And how many were asked about: each `half` run, and
+    of them each `submodule` that its package has not got yet."""
     cycles, to, any_to = Cycles(project), {}, set()
     for file, read in facts.items():
         own, _ = module_name(pathlib.Path(file), project.roots)
@@ -4160,8 +4164,8 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
     owns = {module_name(pathlib.Path(file), project.roots)[0] for file in facts} - {None, "__main__"}
     search = [*map(str, order), *path]
     out = interpreter(python, CIRCULAR, repr({"search": search, "names": sorted(owns)}))
-    wrong = []
-    for name, half, at in ast.literal_eval(out.strip().splitlines()[-1]):
+    wrong, counted = [], collections.Counter()
+    for name, half, at, under in ast.literal_eval(out.strip().splitlines()[-1]):
         real = at and os.path.realpath(at)
         # What is installed is on no cycle of the project's, for it imports none of it.
         if at and project.place(at, False)["owner"] != "project":
@@ -4174,10 +4178,12 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         # A module a zip archive on the path may hold is declined, a cause, whatever Python finds (bug 0844).
         if reading.find(half)["found"] == "not-found" and "on the path is a file" in (project.why_declined(half, reading.finds) or ""):
             continue
+        counted["half"] += 1
+        counted["submodule"] += under
         met = closure(to, real) if real in to else {real}
         if real not in met and not (met | {real}) & any_to:
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
-    return wrong
+    return wrong, counted
 
 
 def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, facts: dict) -> collections.Counter:
@@ -4216,7 +4222,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(run, zip(orders_of(at_roots), readings)))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        wrong += [each for found in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"]), runs) for each in found]
+        for found, how_many in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"]), runs):
+            wrong += found
+            counted += how_many
     for order, reading, rows, jobs, every_ran in runs:
         for (file, row, answer), (own, _, written, *_), ran in zip(rows, jobs, every_ran, strict=True):
             if "parent" in ran or "other" in ran:
@@ -4242,17 +4250,21 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 plain = answer["found"] == "file" and not answer["package"] and row["name"] is not None
                 held = project.bound(answer, row["name"], reading, (None, row["line"])) if plain and row["name"] != "*" else None
                 read = project.source_of(answer) if plain else None
+                # What only the module's `__getattr__` may give, as the reading itself was told of it, and as Python then asked it (bug 0935).
+                running = (None if row["function"] else os.path.realpath(file), row["line"])
+                served = plain and ran["asked"] and row["name"] != "*" and project.bound_taken(answer, row["name"], reading, running)[0] in SERVED
                 own = read is not None and any(s["name"] == row["name"] and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
                 holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
                     # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
                     # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
                     # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
                     # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
-                    plain and (row["name"] == "*" or held in SERVED or held == UNKNOWN and read is None or held == YES and not own
+                    plain and (row["name"] == "*" or served or held == UNKNOWN and read is None or held == YES and not own
                                # Only where the `*` source binds it on every way: else it is read as not known (bug 0840).
                                and project.bound_taken(answer, row["name"], reading, (None, row["line"]))[0] == YES))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
+                counted["served"] += served
                 if not open_ and not holds_none and not itself:
                     wrong.append(f"{at}: Python raises {ran['raised']}, and it is read as {things}")
                 continue
