@@ -500,6 +500,42 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
     assert_eq!(notes.len(), 2, "{notes:?}");
 }
 
+/// A module that a finder of the environment may serve is a module all the same: asked for as a call, it is never declared
+/// missing, and what to do is to name what it defines (bug 0914).
+#[test]
+fn a_module_another_finder_may_serve_is_no_missing_name() {
+    let dir = project(
+        "served",
+        &[("app/a.py", "import absent\n\nabsent.load()\n")],
+    );
+    let fault = |declared: bool| {
+        let mut steps = should("notCall", json!(["absent"]));
+        let missing = json!({ "name": "expectMissing", "args": ["absent"] });
+        steps
+            .as_array_mut()
+            .unwrap()
+            .extend(declared.then_some(missing));
+        let mut request = the_request(&dir, "calls", json!({ "root": "." }), steps);
+        request["environment"]["meta_path_finders"] = json!(["AnEditableFinder"]);
+        let answer =
+            rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap();
+        let found = answer.said["findings"].as_array().unwrap();
+        assert_eq!(found.len(), 1, "{}", answer.said);
+        ["message", "suggestion"].map(|key| found[0][key].as_str().unwrap().to_owned())
+    };
+    let (asked, declared) = (fault(false), fault(true));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        asked[1].starts_with("Name what the module defines (`absent.…`)."),
+        "{asked:?}"
+    );
+    assert!(!asked[1].contains("xpect"), "{asked:?}");
+    assert!(
+        declared[0].ends_with("has expired: `absent` is a module that the project imports."),
+        "{declared:?}"
+    );
+}
+
 /// A decorated function is found at its first decorator, shown as far as its `def`, and waived from the line above any line of
 /// the two (bug 0859).
 #[test]

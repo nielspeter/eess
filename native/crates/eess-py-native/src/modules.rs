@@ -644,11 +644,9 @@ impl<'p> Modules<'p> {
         self.root.join(path)
     }
 
-    /// The project's files that would be the module `inside` of the folder over `file`, where a build gives that folder
-    /// another name than it has (`package_dir = {"mypkg": "lib"}`): a root that is given is no such folder, nor is one
-    /// that some import of the project calls by the name it has, or takes a module of by a relative import.
-    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Arc<Place>> {
-        let called = self.called.get_or_init(|| {
+    /// Each module an absolute import of the project's names, and each it is under.
+    fn called(&self) -> &BTreeSet<String> {
+        self.called.get_or_init(|| {
             let facts = self
                 .project
                 .files
@@ -671,7 +669,14 @@ impl<'p> Modules<'p> {
                 .filter_map(|import| import.module.as_deref())
                 .flat_map(over)
                 .collect()
-        });
+        })
+    }
+
+    /// The project's files that would be the module `inside` of the folder over `file`, where a build gives that folder
+    /// another name than it has (`package_dir = {"mypkg": "lib"}`): a root that is given is no such folder, nor is one
+    /// that some import of the project calls by the name it has, or takes a module of by a relative import.
+    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Arc<Place>> {
+        let called = self.called();
         let anchors = self.anchors.get_or_init(|| {
             let files = self.project.files.iter();
             files
@@ -760,6 +765,11 @@ impl<'p> Modules<'p> {
             return false;
         };
         !portions.iter().any(|folder| self.holds_python(folder))
+    }
+
+    /// Whether an import of the project's says that `name` is a module, whatever holds it.
+    pub(crate) fn imports_module(&self, name: &str) -> bool {
+        self.called().contains(name)
     }
 
     /// Whether a file, or some file under a folder, is one Python loads a module from.

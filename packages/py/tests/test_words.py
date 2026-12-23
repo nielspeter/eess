@@ -412,6 +412,23 @@ def test_an_import_that_nothing_holds_names_what_bears_its_name(app: pathlib.Pat
     assert given.violations() == [], given.violations()
 
 
+@pytest.mark.parametrize("name, what, called", [
+    ("subprocess", "the module `subprocess`", "subprocess.run"),
+    ("yaml_of_nobody", "a module that the project imports", "yaml_of_nobody.load"),
+])
+def test_a_module_named_as_a_call_is_no_missing_name(app: pathlib.Path, name: str, what: str, called: str) -> None:
+    """Bug 0914: a module never comes to be called, so a declaration that it is missing would never expire, over every call of
+    what it defines. It is not offered, and one that is written is told."""
+    module(app, f"import {name}\n\n{called}('x')\n")
+    asked = calls(project()).should()
+    dead, = asked.not_call(name).violations()
+    assert dead.suggestion is not None and dead.suggestion.startswith(f"Name what the module defines (`{name}.…`)."), dead
+    declared, = asked.not_call(name).expect_missing(name).violations()
+    assert declared.message == f'this rule\'s .expect_missing("{name}") has expired: `{name}` is {what}.', declared
+    # What it says to do finds what the rule was written for.
+    assert [each.line for each in asked.not_call(called).violations() if "forbids" in each.message] == [3]
+
+
 @pytest.mark.parametrize(("written", "files"), [
     ("import pytest.page", {}),
     ("import lib.page", {"lib/__init__.py": "", "lib/other.py": ""}),

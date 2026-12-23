@@ -2171,6 +2171,13 @@ class Project:
         return module.partition(".")[0] in self.environment["stdlib_module_names"] and (self.known_to_python(module) or bool(answers) and (
             answers[0]["found"] in ("builtin", "frozen") or answers[0]["found"] == "file" and self.owner(answers[0]) == "stdlib"))
 
+    @functools.cached_property
+    def imported_modules(self) -> set:
+        """Each module an absolute import of the files the walk kept names, and each it is under."""
+        rows = [row for path in self.kept_files for row in (self.facts_by_file.get(os.path.realpath(self.root / path)) or {"imports": []})["imports"]]
+        names = [row["module"].split(".") for row in rows if not row["level"] and row["module"]]
+        return {".".join(parts[:n]) for parts in names for n in range(1, len(parts) + 1)}
+
     def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
         its source does not say (`UNKNOWN`); and what it is, or why not."""
@@ -2181,23 +2188,28 @@ class Project:
         if parts[0] in builtins and not (len(parts) > 1 and self.known(parts[0])):
             return True, "a builtin"
         declined = None
+        # A module is never called, and that one is missing would never expire (bug 0914).
+        imported = called and name in self.imported_modules and (
+            False, (f"`{name}` is a module, which nothing calls", f"Name what the module defines (`{name}.…`).", "a module that the project imports"))
         for module in prefixes:
             answers = [answer for answer in self.found(module) if not self.only_folders(answer)]
             if not answers and not self.known_to_python(module):
                 first = None if finds.get(module, {"found": "file"})["found"] not in ("not-found", "stdlib") else self.why_declined(module, finds)
                 declined = declined or first
                 continue
+            if imported and module != name:
+                return imported
             inside = name[len(module) + 1:].partition(".")[0]
             of_python = self.of_python(module, answers)
             over = next((name for name in prefixes if f"{module}.".startswith(name + ".") and self.environment["named_stdlib_modules"].get(name, ()) is None), None)
-            if of_python and over:
+            if of_python and over and (inside or not called):
                 return False, (f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform", meant_for_nothing(name))
             if not inside:
                 if not called:
                     return True, f"the module `{module}`"
                 own = self.defined_in(answers)
                 return False, (f"`{module}` is a module, which nothing calls",
-                               f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.")
+                               f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.", f"the module `{module}`")
             if of_python and not self.environment["named_stdlib_modules"].get(module):
                 return UNKNOWN, (f"the environment does not say what `{module}` holds (`named_stdlib_modules`); send what the interpreter the rules run "
                                  "in says of it")
@@ -2226,6 +2238,8 @@ class Project:
         unread = any(os.path.realpath(self.root / path) not in self.facts_by_file for path in self.kept_files)
         if as_written and (unread or any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values())):
             return True, "a name of the project's"
+        if imported:
+            return imported
         if declined:
             return UNKNOWN, or_declared(declined, name)
         if "." in name:
@@ -2626,7 +2640,7 @@ class Cycles:
         for inside in (name.partition(".")[2].replace(".", "/") for name in names if "." in name):
             for path in project.by_tail.get(inside, ()):
                 folder = project.root / path.removesuffix(".py").removesuffix("/__init__")[:-len(inside)].rstrip("/")
-                if pathlib.Path(file).is_relative_to(folder) and folder not in [*project.roots, *self.anchors] and not project.place(str(folder), True)["names"] & self.called:
+                if pathlib.Path(file).is_relative_to(folder) and folder not in [*project.roots, *self.anchors] and not project.place(str(folder), True)["names"] & project.imported_modules:
                     places.append(project.place(str(project.root / path), False))
         return places, False
 
@@ -2640,12 +2654,6 @@ class Cycles:
     def anchors(self) -> set:
         """Each folder that a relative import of the project is of."""
         return {file.parents[row["level"] - 1] for file, row in self.written if row["level"]}
-
-    @functools.cached_property
-    def called(self) -> set:
-        """Each name an absolute import of the project writes, and each it starts with."""
-        written = {row["module"] for _, row in self.written if not row["level"]}
-        return {".".join(name.split(".")[:n]) for name in written for n in range(1, name.count(".") + 2)}
 
     def left_out(self, name: str) -> list:
         """The Python files of the project's folder the walk did not keep, but for a venv's, that would have a name under
@@ -3138,9 +3146,9 @@ def names_faults(rule, project: Project):
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
-            elif is_there is False and said[0].endswith("` is a module, which nothing calls"):
-                # It is there, whatever asks for it (bug 0857).
-                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is the module {said[0].split(' ')[0]}.", "Remove the declaration."
+            elif is_there is False and len(said) == 3:
+                # It is a module, there (bug 0857) or not (bug 0914), and the rule asks who calls it.
+                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said[2]}.", "Remove the declaration."
             elif is_there is UNKNOWN and said and name not in missing:
                 yield f"whether the target {step}('{name}') names anything is not known: {said}", None
 

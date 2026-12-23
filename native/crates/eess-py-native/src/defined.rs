@@ -53,7 +53,7 @@ enum Under {
     Nothing,
     /// This module, which has no such name.
     Module(String),
-    /// All of it: it is this module, and the rule asks who calls it.
+    /// All of it: it is a module, and the rule asks who calls it. What it is, as a declaration that it is missing is told.
     Itself(String),
 }
 
@@ -72,10 +72,9 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
             "whether the target {target} names anything is not known: {why}"
         ))),
         (Is::There(what, _), true) => Some(expired(&declared, name, &what)),
-        // A declaration that a module is missing is false where the module is there, whatever asks for its name (bug 0857).
-        (Is::Nowhere(_, _, Under::Itself(module)), true) => {
-            Some(expired(&declared, name, &format!("the module `{module}`")))
-        }
+        // A declaration that a module is missing is false where the module is there, whatever asks for its name (bug 0857). One
+        // that is not there is no better: a module never comes to be called, so the declaration would never expire (bug 0914).
+        (Is::Nowhere(_, _, Under::Itself(what)), true) => Some(expired(&declared, name, &what)),
         (Is::Nowhere(_, _, Under::Module(module)), true) => {
             Some(Fault::NotChecked(declared_of(name, &module)))
         }
@@ -118,6 +117,10 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
         let as_far = (first != builtin).then(|| first.clone());
         return Is::There("a builtin".to_owned(), as_far);
     }
+    // An import of the project's says that the name is a module, whatever holds it, or holds the package it is under.
+    let imported = wanted.called && modules.imports_module(name);
+    let of_the_project =
+        || called_itself(name, None, "a module that the project imports".to_owned());
     let mut declined = None;
     for module in prefixes(name) {
         match modules.find_named(module) {
@@ -125,11 +128,15 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
             Found::Declined { reason, by } => {
                 declined = declined.or_else(|| Some(reason.why(module, &by, modules.words)));
             }
+            _ if imported && module != name => return of_the_project(),
             found => return of_the_module(wanted, (module, &found), modules, declared),
         }
     }
     if wanted.as_written && is_bound_somewhere(&first, modules) {
         return Is::There("a name of the project's".to_owned(), None);
+    }
+    if imported {
+        return of_the_project();
     }
     match declined {
         Some(why) => Is::Unknown(or_declared(&why, declared)),
@@ -148,6 +155,19 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
             Is::Nowhere(why, fix, Under::Nothing)
         }
     }
+}
+
+/// That the name a rule asks the calls of is the module `module`'s, with `such` as it defines; `what` it is, for a declaration
+/// that it is missing. What to do is to name one of those, wherever the module is: no declaration makes a call of it.
+fn called_itself(module: &str, such: Option<String>, what: String) -> Is {
+    let such = such.map_or(format!(" (`{module}.…`)"), |name| {
+        format!(", such as `{name}`")
+    });
+    Is::Nowhere(
+        format!("`{module}` is a module, which nothing calls"),
+        format!("Name what the module defines{such}."),
+        Under::Itself(what),
+    )
 }
 
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
@@ -350,7 +370,8 @@ fn of_the_module(
     // One under a module that cannot be imported cannot be either.
     let over = prefixes(module).find(|over| said.get(*over) == Some(&None));
     let module_or_over = over.unwrap_or(module);
-    match said.get(module_or_over).filter(|_| of_python) {
+    let itself = first.is_empty() && wanted.called;
+    match said.get(module_or_over).filter(|_| of_python && !itself) {
         Some(None) => {
             let why = format!(
                 "`{module_or_over}` is a module of the standard library that this Python cannot import, as one of another platform"
@@ -368,15 +389,8 @@ fn of_the_module(
         if !wanted.called {
             return Is::There(format!("the module `{module}`"), None);
         }
-        let name = defined_in(module, found, modules);
-        let such = name.map_or(format!(" (`{module}.…`)"), |name| {
-            format!(", such as `{name}`")
-        });
-        return Is::Nowhere(
-            format!("`{module}` is a module, which nothing calls"),
-            format!("Name what the module defines{such}."),
-            Under::Itself(module.to_owned()),
-        );
+        let such = defined_in(module, found, modules);
+        return called_itself(module, such, format!("the module `{module}`"));
     }
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);

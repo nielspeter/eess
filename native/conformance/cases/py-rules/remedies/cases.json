@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "c0b2d1c80dd71e03de68ed16cab714979b3bb4c13d50f300ff98fc3d72e180eb",
-  "fixture": "5e4169490e8a02518a39d3eb9f62f51ce43c03813d8db613801a42ed646aea7c"
+  "rules.json": "929750386200daf9a1114d753891849abc177069744e7b4cb0192c87728bea2c",
+  "fixture": "5b905c1477190b2737b982665c34bbaefeb77905da431d5c3afc43770c55996c"
  },
  "rules": [
   "a silent broad handler",
@@ -81,7 +81,15 @@
   "a module of an installed package, and a file of its name",
   "a module that is installed, and a file of its name in a folder that Python takes after it",
   "a module that nothing calls, declared missing",
-  "a decorator that no function has"
+  "a decorator that no function has",
+  "a module of Python's, asked for as a call",
+  "a module of Python's, asked for as a call, declared missing",
+  "a module of another platform's Python, asked for as a call",
+  "a module of another platform's Python, asked for as a call, declared missing",
+  "a module that the project imports and nothing holds, asked for as a call",
+  "a module that the project imports and nothing holds, asked for as a call, declared missing",
+  "a module under another that the project imports and nothing holds, asked for as a call",
+  "a module under another that the project imports and nothing holds, asked for as a call, declared missing"
  ],
  "answers": {
   "3.12": {
@@ -1096,7 +1104,68 @@
       "walk",
       "write",
       "writev"
-     ]
+     ],
+     "subprocess": [
+      "CalledProcessError",
+      "CompletedProcess",
+      "DEVNULL",
+      "PIPE",
+      "Popen",
+      "STDOUT",
+      "SubprocessError",
+      "TimeoutExpired",
+      "_PIPE_BUF",
+      "_PopenSelector",
+      "_USE_POSIX_SPAWN",
+      "_USE_VFORK",
+      "_WIFSTOPPED",
+      "_WNOHANG",
+      "_WSTOPSIG",
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__spec__",
+      "_active",
+      "_args_from_interpreter_flags",
+      "_can_fork_exec",
+      "_cleanup",
+      "_fork_exec",
+      "_mswindows",
+      "_optim_args_from_interpreter_flags",
+      "_text_encoding",
+      "_time",
+      "_use_posix_spawn",
+      "_waitpid",
+      "_waitstatus_to_exitcode",
+      "builtins",
+      "call",
+      "check_call",
+      "check_output",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "getoutput",
+      "getstatusoutput",
+      "io",
+      "list2cmdline",
+      "locale",
+      "os",
+      "run",
+      "select",
+      "selectors",
+      "signal",
+      "sys",
+      "threading",
+      "time",
+      "types",
+      "warnings"
+     ],
+     "winreg": null
     }
    },
    "rules": {
@@ -2851,6 +2920,230 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a module of Python's, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's target notCall('subprocess') names nothing: `subprocess` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`subprocess.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of Python's, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's .expectMissing('subprocess') has expired: `subprocess` is the module `subprocess`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's target notCall('winreg') names nothing: `winreg` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`winreg.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's .expectMissing('winreg') has expired: `winreg` is the module `winreg`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's target notCall('missinglib') names nothing: `missinglib` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`missinglib.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's .expectMissing('missinglib') has expired: `missinglib` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's target notCall('gone.queue') names nothing: `gone.queue` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`gone.queue.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone.queue') has expired: `gone.queue` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -3870,7 +4163,65 @@
       "walk",
       "write",
       "writev"
-     ]
+     ],
+     "subprocess": [
+      "CalledProcessError",
+      "CompletedProcess",
+      "DEVNULL",
+      "PIPE",
+      "Popen",
+      "STDOUT",
+      "SubprocessError",
+      "TimeoutExpired",
+      "_HAVE_POSIX_SPAWN_CLOSEFROM",
+      "_PIPE_BUF",
+      "_PopenSelector",
+      "_USE_POSIX_SPAWN",
+      "_USE_VFORK",
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__spec__",
+      "_active",
+      "_args_from_interpreter_flags",
+      "_can_fork_exec",
+      "_cleanup",
+      "_del_safe",
+      "_fork_exec",
+      "_mswindows",
+      "_optim_args_from_interpreter_flags",
+      "_text_encoding",
+      "_time",
+      "_use_posix_spawn",
+      "builtins",
+      "call",
+      "check_call",
+      "check_output",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "getoutput",
+      "getstatusoutput",
+      "io",
+      "list2cmdline",
+      "locale",
+      "os",
+      "run",
+      "select",
+      "selectors",
+      "signal",
+      "sys",
+      "threading",
+      "time",
+      "types",
+      "warnings"
+     ],
+     "winreg": null
     }
    },
    "rules": {
@@ -5625,6 +5976,230 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a module of Python's, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's target notCall('subprocess') names nothing: `subprocess` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`subprocess.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of Python's, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's .expectMissing('subprocess') has expired: `subprocess` is the module `subprocess`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's target notCall('winreg') names nothing: `winreg` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`winreg.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's .expectMissing('winreg') has expired: `winreg` is the module `winreg`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's target notCall('missinglib') names nothing: `missinglib` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`missinglib.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's .expectMissing('missinglib') has expired: `missinglib` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's target notCall('gone.queue') names nothing: `gone.queue` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`gone.queue.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone.queue') has expired: `gone.queue` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -6661,7 +7236,64 @@
       "walk",
       "write",
       "writev"
-     ]
+     ],
+     "subprocess": [
+      "CalledProcessError",
+      "CompletedProcess",
+      "DEVNULL",
+      "PIPE",
+      "Popen",
+      "STDOUT",
+      "SubprocessError",
+      "TimeoutExpired",
+      "_HAVE_POSIX_SPAWN_CLOSEFROM",
+      "_PIPE_BUF",
+      "_PopenSelector",
+      "_USE_POSIX_SPAWN",
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__spec__",
+      "_active",
+      "_args_from_interpreter_flags",
+      "_can_fork_exec",
+      "_cleanup",
+      "_del_safe",
+      "_fork_exec",
+      "_mswindows",
+      "_optim_args_from_interpreter_flags",
+      "_text_encoding",
+      "_time",
+      "_use_posix_spawn",
+      "builtins",
+      "call",
+      "check_call",
+      "check_output",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "getoutput",
+      "getstatusoutput",
+      "io",
+      "list2cmdline",
+      "locale",
+      "os",
+      "run",
+      "select",
+      "selectors",
+      "signal",
+      "sys",
+      "threading",
+      "time",
+      "types",
+      "warnings"
+     ],
+     "winreg": null
     }
    },
    "rules": {
@@ -8416,6 +9048,230 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a module of Python's, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's target notCall('subprocess') names nothing: `subprocess` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`subprocess.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of Python's, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's .expectMissing('subprocess') has expired: `subprocess` is the module `subprocess`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's target notCall('winreg') names nothing: `winreg` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`winreg.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's .expectMissing('winreg') has expired: `winreg` is the module `winreg`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's target notCall('missinglib') names nothing: `missinglib` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`missinglib.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's .expectMissing('missinglib') has expired: `missinglib` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's target notCall('gone.queue') names nothing: `gone.queue` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`gone.queue.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone.queue') has expired: `gone.queue` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -9463,7 +10319,73 @@
       "walk",
       "write",
       "writev"
-     ]
+     ],
+     "subprocess": [
+      "CalledProcessError",
+      "CompletedProcess",
+      "DEVNULL",
+      "PIPE",
+      "Popen",
+      "STDOUT",
+      "SubprocessError",
+      "TimeoutExpired",
+      "_CAN_USE_KQUEUE",
+      "_CAN_USE_PIDFD_OPEN",
+      "_HAVE_POSIX_SPAWN_CLOSEFROM",
+      "_MAXIMUM_WAIT_TIMEOUT",
+      "_PIPE_BUF",
+      "_PopenSelector",
+      "_USE_POSIX_SPAWN",
+      "__all__",
+      "__builtins__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__spec__",
+      "_active",
+      "_args_from_interpreter_flags",
+      "_can_fork_exec",
+      "_can_use_kqueue",
+      "_can_use_pidfd_open",
+      "_cleanup",
+      "_communicate_io_posix",
+      "_deadline_remaining",
+      "_del_safe",
+      "_flush_stdin",
+      "_fork_exec",
+      "_make_input_view",
+      "_mswindows",
+      "_optim_args_from_interpreter_flags",
+      "_text_encoding",
+      "_time",
+      "_translate_newlines",
+      "_use_posix_spawn",
+      "builtins",
+      "call",
+      "check_call",
+      "check_output",
+      "contextlib",
+      "errno",
+      "fcntl",
+      "getoutput",
+      "getstatusoutput",
+      "io",
+      "list2cmdline",
+      "locale",
+      "os",
+      "run",
+      "select",
+      "selectors",
+      "signal",
+      "sys",
+      "threading",
+      "time",
+      "types",
+      "warnings"
+     ],
+     "winreg": null
     }
    },
    "rules": {
@@ -11218,6 +12140,230 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a module of Python's, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's target notCall('subprocess') names nothing: `subprocess` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`subprocess.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of Python's, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'subprocess'",
+       "line": 0,
+       "message": "this rule's .expectMissing('subprocess') has expired: `subprocess` is the module `subprocess`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's target notCall('winreg') names nothing: `winreg` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`winreg.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module of another platform's Python, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'winreg'",
+       "line": 0,
+       "message": "this rule's .expectMissing('winreg') has expired: `winreg` is the module `winreg`.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's target notCall('missinglib') names nothing: `missinglib` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`missinglib.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'missinglib'",
+       "line": 0,
+       "message": "this rule's .expectMissing('missinglib') has expired: `missinglib` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's target notCall('gone.queue') names nothing: `gone.queue` is a module, which nothing calls",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name what the module defines (`gone.queue.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
+    },
+    "a module under another that the project imports and nothing holds, asked for as a call, declared missing": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'web/run.py' should not call 'gone.queue'",
+       "line": 0,
+       "message": "this rule's .expectMissing('gone.queue') has expired: `gone.queue` is a module that the project imports.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      }
+     ]
     }
    }
   }

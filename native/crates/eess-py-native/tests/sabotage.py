@@ -745,6 +745,9 @@ ROWS = [
     ('dead names: what is declared missing is said', JUDGE, 'missing: self.missing().any(|missing| missing == name),', 'missing: false,'),
     ('dead names: what may be there passes', DEFINED, '        (Is::Unknown(why), false) => Some(', '        (Is::Unknown(why), false) if why.is_empty() => Some('),
     ('dead names: no declaration expires', DEFINED, '        (Is::There(what, _), true) => Some(expired(&declared, name, &what)),', '        (Is::There(..), true) => None,'),
+    ('dead names: a module the project imports taken for a name', DEFINED, 'let imported = wanted.called && modules.imports_module(name);', 'let imported = false;'),
+    ('dead names: a module the project imports from a package that lacks it taken for a name', DEFINED, '_ if imported && module != name =>', '_ if false =>'),
+    ("dead names: a module of another platform's taken for a name", DEFINED, '.filter(|_| of_python && !itself)', '.filter(|_| of_python)'),
     ('dead names: no builtin is there', DEFINED, '    if known.contains(&first) && !of_a_module {', '    if false {'),
     ('dead names: a module named as a builtin has any name', DEFINED, '    if known.contains(&first) && !of_a_module {', '    if known.contains(&first) {'),
     ('dead names: what is under a module Python cannot import is there', DEFINED, '    let module_or_over = over.unwrap_or(module);', '    let module_or_over = over.filter(|_| false).unwrap_or(module);'),
@@ -1108,7 +1111,7 @@ ROWS = [
     ("nothing kept: several names told as one", NOTHING_KEPT, "let mend = if names.len() == 1 {", "let mend = if !names.is_empty() {"),
     ("nothing kept: the glob asked left out", NOTHING_KEPT, "            PyArgs::Glob(glob) => vec![glob],\n", "            PyArgs::Glob(_) => vec![],\n"),
     ("nothing kept: that it may be meant not said", VACUITY, "\"If that is how it should be, add {}. If not, {mend}. {}\"", "\"{}: {mend}. {}\""),
-    ("missing: a module that is there declared missing", DEFINED, "        (Is::Nowhere(_, _, Under::Itself(module)), true) => {\n            Some(expired(&declared, name, &format!(\"the module `{module}`\")))\n        }\n", "        (Is::Nowhere(_, _, Under::Itself(_)), true) => None,\n"),
+    ("missing: a module that is there declared missing", DEFINED, "        (Is::Nowhere(_, _, Under::Itself(what)), true) => Some(expired(&declared, name, &what)),\n", "        (Is::Nowhere(_, _, Under::Itself(_)), true) => None,\n"),
     ("missing: a name of a module that is there not disclosed", DEFINED, "            Some(Fault::NotChecked(declared_of(name, &module)))\n", "            let _ = module;\n            None\n"),
     ("missing: a module of a package that is there not disclosed", IMPORTS, "declared_module(name, modules).map(Fault::NotChecked)", "declared_module(name, modules).filter(|_| false).map(Fault::NotChecked)"),
     ("missing: disclosed of a package anyone may add to", DEFINED, "    (!is_open(&found, modules)).then(|| declared_of(name, module))", "    (!is_open(&found, modules) || true).then(|| declared_of(name, module))"),
@@ -1322,7 +1325,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1098
+FLOOR = 1101
 
 
 def self_check() -> list[str]:
