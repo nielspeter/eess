@@ -60,7 +60,7 @@ describe('sections().haveLink() after .should(): an unread link is reported, not
         '# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n',
     })
     const v = sections(c).that().areNamed('A').should().haveLink().violations()
-    expect(dedupeConfigFindings(v)).toEqual(v)
+    expect([...dedupeConfigFindings(v)]).toEqual([...v])
     expect(v).toHaveLength(2)
   })
 
