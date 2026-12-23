@@ -78,6 +78,13 @@ impl Link {
         }
     }
 
+    /// Why what it imports is not known, said of a read that starts from it or counts as it: `not_known` of that.
+    fn of_a_read(&self, not_known: &str) -> Option<String> {
+        let imports = format!("what `{}` imports is not known", self.written);
+        let why = self.why.as_ref()?;
+        Some(why.replacen(&imports, not_known, 1))
+    }
+
     /// The files it depends on whichever way it is read.
     fn certain(&self) -> BTreeSet<usize> {
         let mut ways = self.ways.iter();
@@ -262,12 +269,12 @@ impl<'r, 'p> Cycles<'r, 'p> {
         let later = |scope: &str| ignoring && is_in_a_function(&facts.scopes, scope);
         let lazily = |import: &Import| ignoring && self.is_made_later(import, &at.absolute, facts);
         let readings = reads::through_imports(&at.absolute, facts, self.modules, later, lazily);
-        let mut led = Led::default();
+        let (mut led, mut known) = (Led::default(), BTreeMap::new());
         for link in &self.nodes[node].links {
             led.add(link);
         }
         for reading in readings {
-            let link = self.read_link(at, reading, &led.certain);
+            let link = self.read_link(at, facts, reading, &mut known, &led.certain);
             if !led.holds(&link) {
                 led.add(&link);
                 self.nodes[node].links.push(link);
@@ -276,16 +283,36 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// The link that `reading` makes: it depends on what each import it counts as does, but for one that leads nowhere but where
-    /// the module is `led` for certain.
-    fn read_link(&mut self, at: &Arc<Spot>, reading: Reading<'_>, led: &BTreeSet<usize>) -> Link {
-        let (written, name) = (&reading.written, reading.name);
+    /// the module is `led` for certain. `known`: the link of each import statement
+    /// that a read of the file started from, by its index in the facts.
+    fn read_link(
+        &mut self,
+        at: &Arc<Spot>,
+        facts: &Facts,
+        reading: Reading<'_>,
+        known: &mut BTreeMap<usize, Link>,
+        led: &BTreeSet<usize>,
+    ) -> Link {
+        let written = &reading.written;
         let not_known = format!("what `{written}` reads is not known");
         // A name that the module gives another value too may be that one.
-        let mut doubt = (!reading.sure).then(|| {
+        let mut doubt = reading.given.map(|name| {
             format!(
                 "{not_known}: this module gives `{name}` another value too; give that a name of its own"
             )
         });
+        // A read starts from what its import gives: where that is not known, nor is what is read.
+        for index in reading.by {
+            let Some(import) = facts.imports.get(index) else {
+                continue;
+            };
+            let statement = known.entry(index).or_insert_with(|| {
+                let mut link = Link::new(at, import.line, imports::statement(import));
+                self.depend(&mut link, import);
+                link
+            });
+            doubt = doubt.or_else(|| statement.of_a_read(&not_known));
+        }
         let mut link = Link::new(at, reading.line, written.clone());
         link.read = true;
         link.ways.push(BTreeSet::new());
@@ -293,9 +320,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let mut one = Link::new(at, reading.line, written.clone());
             one.read = true;
             self.depend(&mut one, import);
-            let imports = format!("what `{written}` imports is not known");
-            let why = one.why.take();
-            doubt = doubt.or_else(|| why.map(|why| why.replacen(&imports, &not_known, 1)));
+            doubt = doubt.or_else(|| one.of_a_read(&not_known));
             if !one.any && one.possible().is_subset(led) {
                 continue;
             }

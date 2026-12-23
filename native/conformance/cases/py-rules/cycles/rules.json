@@ -15157,6 +15157,79 @@
    }
   },
   {
+   "name": "a read through an import that may be of two things",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_unsure.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a read is no surer than what its import gives: of `c.X` the statement says it, and `b` alone leads nowhere",
+    "because": [
+     {
+      "file": "reads/src/takes_unsure.py",
+      "line": 2,
+      "says": [
+       "what `from unsure import c` imports` is not known: `unsure` may bind that name to something else than its module `unsure.c`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_unsure.py",
+      "line": 5,
+      "says": [
+       "what `b.one.X` reads` is not known: `unsure` may bind that name to something else than its module `unsure.b`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_unsure.py",
+      "line": 6,
+      "says": [
+       "what `b.two.X` reads` is not known: `unsure` may bind that name to something else than its module `unsure.b`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read on a cycle that a statement closes already",
    "plan": {
     "chain": [

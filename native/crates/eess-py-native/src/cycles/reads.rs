@@ -15,10 +15,10 @@ pub(super) struct Reading<'f> {
     pub line: usize,
     /// As it is written, on one line.
     pub written: String,
-    /// The name that the import binds.
-    pub name: &'f str,
-    /// Whether nothing else gives the module that name.
-    pub sure: bool,
+    /// The name that the import binds, where something else gives the module that name too.
+    pub given: Option<&'f str>,
+    /// The imports that bind it, which say where the read starts, each by its index in the facts.
+    pub by: Vec<usize>,
     /// The imports it counts as.
     pub counts_as: Vec<Import>,
 }
@@ -57,6 +57,8 @@ pub(super) fn through_imports<'f>(
         }
         let of = statements.read_by(read);
         let sure = is_only_an_import(read);
+        let by = read.resolved.imports.iter().copied();
+        let by = by.filter(|index| statements.bases.contains_key(index));
         // What the first of those that ask the same leads to, the next leads to as well, so it is looked into once.
         if of.is_empty() || later(&read.resolved.scope) || !asked.insert((sure, of.clone())) {
             continue;
@@ -73,14 +75,14 @@ pub(super) fn through_imports<'f>(
             )
         });
         let counts_as: Vec<Import> = counts_as.collect();
-        let Some(name) = read.parts.first().filter(|_| !counts_as.is_empty()) else {
+        if counts_as.is_empty() {
             continue;
-        };
+        }
         readings.push(Reading {
             line: read.line,
             written: on_one_line(&read.name, &read.parts),
-            name,
-            sure,
+            given: read.parts.first().map(String::as_str).filter(|_| !sure),
+            by: by.collect(),
             counts_as,
         });
     }

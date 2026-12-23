@@ -144,7 +144,7 @@ enum Asks {
 }
 
 /// An import as it is written, one name of it: `from .a import b as c`.
-fn statement(import: &Import) -> String {
+pub(crate) fn statement(import: &Import) -> String {
     let module = import.module.as_deref().unwrap_or_default();
     let renamed = import
         .asname
