@@ -163,10 +163,8 @@ impl Modules<'_> {
     /// globals of a function it defines (bug 0850).
     pub(crate) fn sets_own_package(&self, facts: &Facts) -> bool {
         let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
-        writes_own_package(facts)
-            || facts.own_package.by_its_names
-            || may_add(facts) && self.spells_package()
-            || facts.stores.iter().any(sets)
+        let may_set = || facts.own_package.by_its_names || self.spells_package();
+        writes_own_package(facts) || may_add(facts) && may_set() || facts.stores.iter().any(sets)
     }
 
     /// The public submodules of the package `module` that its `__init__` imports, for

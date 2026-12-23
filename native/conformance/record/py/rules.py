@@ -1282,8 +1282,7 @@ class Project:
         (`own_package.py`, bugs 0846 and 0933); or by the globals of a function it defines (bug 0850)."""
         if writes_own_package(read["scopes"]) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"]):
             return True
-        adds = may_add(read)
-        return self.own_package(path).by_its_names or adds and self.spells_package()
+        return may_add(read) and (self.own_package(path).by_its_names or self.spells_package())
 
     def own_package(self, path: str):
         """What the project's module at `path` does of its own `__package__` (`own_package.py`), read once."""

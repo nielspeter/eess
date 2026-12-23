@@ -192,32 +192,15 @@ class Reading:
         return not node.args or not is_another(node.args[0])
 
     def takes(self, node) -> bool:
+        """Whether a node is the names of a thing, taken off it: of a method's own `self` as well, which is any module where the method is
+        called by hand."""
         thing = self.whose_names(node)
         if thing is None and isinstance(node, ast.Call) and self.name(node.func) in ("dir", "inspect.getmembers") and node.args:
             thing = node.args[0]
         over = self.over.get(node)
         if thing is None or self.asked(node) or isinstance(over, ast.Attribute) and over.attr in WRITES or isinstance(over, ast.AugAssign):
             return False
-        if isinstance(over, ast.Subscript) and over.value is node and (not isinstance(over.ctx, ast.Load) or is_another(over.slice)):
-            return False
-        return not self.is_its_own(thing)
-
-    def is_its_own(self, thing) -> bool:
-        """Whether a name is the first parameter of the method it is read in, and nothing else is given to it."""
-        if not isinstance(thing, ast.Name):
-            return False
-        function = self.function(thing)
-        while function is not self.tree:
-            given = function.args
-            every = [*given.posonlyargs, *given.args]
-            if any(each.arg == thing.id for each in (*every, *given.kwonlyargs, *filter(None, (given.vararg, given.kwarg)))):
-                static = any(isinstance(each, ast.Name) and each.id == "staticmethod" for each in function.decorator_list)
-                stored = any(isinstance(node, ast.Name) and node.id == thing.id and not isinstance(node.ctx, ast.Load)
-                             and self.function(node) is function for node in ast.walk(function))
-                is_a_method = isinstance(next(self.around(function), None), ast.ClassDef) and not static
-                return bool(every) and every[0].arg == thing.id and is_a_method and not stored
-            function = self.function(function)
-        return False
+        return not (isinstance(over, ast.Subscript) and over.value is node and (not isinstance(over.ctx, ast.Load) or is_another(over.slice)))
 
 
 def binds(scope: dict) -> bool:

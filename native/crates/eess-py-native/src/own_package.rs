@@ -7,17 +7,15 @@
 //! another thing: then whatever its code spells. Or it has any other form of those, and the project spells `__package__` where it may be
 //! set ([`OwnPackage::spelled`]).
 //!
-//! **What this lets pass is a limit the plan and the docs state**: a name that the project's source does not spell where it is set, put
-//! together as it runs, copied from another module in two steps, or read from data ([bug 0937]).
-//!
-//! [bug 0937]: https://github.com/nielspeter/eess/blob/main/work/bugs/
+//! **What this lets pass is a limit the docs state**: a name that the project's source does not spell where it is set, put together as
+//! it runs, copied from another module in two steps, or read from data (bug 0947).
 use std::collections::BTreeSet;
 
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Decorator, ElifElseClause, Expr, ExprAttribute, ExprCall, ExprContext, ExprFString,
-    ExprSubscript, FStringPartRef, InterpolatedStringElement, Keyword, Stmt, StmtFunctionDef,
-    StmtGlobal, StmtNonlocal,
+    ElifElseClause, Expr, ExprAttribute, ExprCall, ExprContext, ExprFString, ExprSubscript,
+    FStringPartRef, InterpolatedStringElement, Keyword, Stmt, StmtFunctionDef, StmtGlobal,
+    StmtNonlocal,
 };
 
 use crate::facts::is_dotted;
@@ -153,19 +151,13 @@ fn as_python_reads(text: &ExprFString) -> String {
 /// A function around what is visited, a lambda and a comprehension being the function's they are in; the module's own code is one.
 #[derive(Default)]
 struct Function<'a> {
-    parameters: Vec<&'a str>,
-    /// The first of a method's parameters: the object or the class that it is called on.
-    itself: Option<&'a str>,
     /// It sets a name it computes on a thing.
     sets: bool,
-    /// It takes the names of a thing; `of_itself`: of its `itself` alone.
+    /// It takes the names of a thing, a method's own `self` as well: called by hand, that may be any module.
     takes: bool,
-    takes_of_itself: bool,
     /// The names it gives a frame, and those it hands on: a function in it may hand on what this one keeps.
     frames: BTreeSet<&'a str>,
     handed_on: BTreeSet<&'a str>,
-    /// `itself` is given another value.
-    rebinds: bool,
 }
 
 struct Walk<'a, 'n> {
@@ -210,8 +202,7 @@ impl<'a> Walk<'a, '_> {
         let Some(function) = self.functions.pop() else {
             return;
         };
-        let takes = function.takes || function.takes_of_itself && function.rebinds;
-        let copies = function.sets && takes;
+        let copies = function.sets && function.takes;
         let hands_on = !function.frames.is_disjoint(&function.handed_on);
         self.found.by_its_names |= copies || hands_on;
         if let Some(around) = self.function() {
@@ -219,19 +210,9 @@ impl<'a> Walk<'a, '_> {
         }
     }
 
-    /// The names of `thing` are taken off it.
-    fn takes(&mut self, thing: &Expr) {
-        let of = match thing {
-            Expr::Name(name) => {
-                let mut functions = self.functions.iter().rev();
-                let binds = functions.find(|each| each.parameters.contains(&name.id.as_str()));
-                binds.is_some_and(|each| each.itself == Some(name.id.as_str()))
-            }
-            _ => false,
-        };
+    fn takes(&mut self) {
         if let Some(function) = self.function() {
-            function.takes |= !of;
-            function.takes_of_itself |= of;
+            function.takes = true;
         }
     }
 
@@ -278,9 +259,9 @@ impl<'a> Walk<'a, '_> {
             (Some("vars" | "locals"), []) => {
                 self.found.by_its_names |= self.at_the_top() && !used.reads_names();
             }
-            (Some("vars" | "dir" | "inspect.getmembers"), [thing, ..]) => {
+            (Some("vars" | "dir" | "inspect.getmembers"), [_, ..]) => {
                 if used.takes_names() {
-                    self.takes(thing);
+                    self.takes();
                 }
             }
             (Some("sys._getframe" | "inspect.currentframe"), _) => self.frame(used),
@@ -382,7 +363,7 @@ impl<'a> Walk<'a, '_> {
             NAME => self.found.spelled |= attribute.ctx != ExprContext::Load,
             "f_globals" | "f_locals" => self.found.by_its_names |= !used.reads_names(),
             "f_back" => self.frame(used),
-            "__dict__" if used.takes_names() => self.takes(&attribute.value),
+            "__dict__" if used.takes_names() => self.takes(),
             _ => {}
         }
         // What is around a call says what the whole of a dotted name is used for.
@@ -408,22 +389,7 @@ impl<'a> Walk<'a, '_> {
         if let Some(returns) = &function.returns {
             self.visit_annotation(returns);
         }
-        let parameters: Vec<&str> = function
-            .parameters
-            .iter()
-            .map(|each| each.name().as_str())
-            .collect();
-        let is_static = |each: &Decorator| matches!(&each.expression, Expr::Name(name) if name.id == "staticmethod");
-        let is_a_method = self.in_a_class && !function.decorator_list.iter().any(is_static);
-        let positional = &function.parameters;
-        let first = positional.posonlyargs.first().or(positional.args.first());
-        self.functions.push(Function {
-            itself: first
-                .map(|each| each.name().as_str())
-                .filter(|_| is_a_method),
-            parameters,
-            ..Function::default()
-        });
+        self.functions.push(Function::default());
         let around = (
             std::mem::replace(&mut self.in_a_class, false),
             std::mem::replace(&mut self.in_a_lambda, false),
@@ -518,11 +484,6 @@ impl<'a> Visitor<'a> for Walk<'a, '_> {
                 self.attribute(attribute, used);
             }
             Expr::Name(name) if name.ctx == ExprContext::Load => self.reads(expr, used),
-            Expr::Name(name) => {
-                if let Some(function) = self.function() {
-                    function.rebinds |= function.itself == Some(name.id.as_str());
-                }
-            }
             Expr::Subscript(item) => self.item(item, used),
             Expr::Call(call) => self.call(call, used),
             Expr::Compare(compare) => {
@@ -678,8 +639,9 @@ mod tests {
             "def f(self, b):\n    for k, v in vars(self).items(): setattr(b, k, v)",
             "class A:\n    @staticmethod\n    def f(a, b):\n        for k, v in vars(a).items(): setattr(b, k, v)",
             "class A:\n    def f(self, b):\n        for k, v in vars(b).items(): setattr(self, k, v)",
-            "class A:\n    def f(self, a, b):\n        self = a\n        for k, v in vars(self).items(): setattr(b, k, v)",
-            "class A:\n    def f(self, b):\n        def g(self):\n            for k, v in vars(self).items(): setattr(b, k, v)",
+            // `A.f(a, b)`, called by hand with a module, copies that one's names.
+            "class A:\n    def f(self, b):\n        for k, v in vars(self).items(): setattr(b, k, v)",
+            "class A:\n    @classmethod\n    def f(cls, b):\n        for k in dir(cls): setattr(b, k, getattr(cls, k))",
         ] {
             assert!(of(source).by_its_names, "{source}");
         }
@@ -707,7 +669,6 @@ mod tests {
             "a = vars(a)",
             // The names are collected in one function and set in another.
             "def names(a): return dir(a)\ndef f(a, b):\n    for k in names(a): setattr(b, k, getattr(a, k))",
-            "class A:\n    def f(self):\n        for k, v in vars(self).items(): setattr(b, k, v)",
             "def f(a, k):\n    if k in vars(a) or a.__dict__['b'] or vars(a) == {}: setattr(a, k, 1)",
             "def f(a, **k):\n    vars(a).update(k)",
             "def f(a, b):\n    setattr(b, 'name', vars(a)[k])\n    vars(b).update(x=1)\n    vars(b)['x'] = vars(a)\n    vars(b).setdefault('x', 1)",

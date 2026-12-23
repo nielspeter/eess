@@ -349,16 +349,79 @@
             ]
           },
           {
-            "file": "quiet/src/app/own_stack.py",
-            "line": 3,
+            "file": "quiet/src/app/own_vars_item.py",
+            "line": 2,
             "says": [
               "this module may set its own `__package__`",
               "from which Python reads its relative imports"
             ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a relative import below a method that copies the names of its own object onto another",
+      "plan": {
+        "chain": [
+          {
+            "name": "modules",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "project",
+                    "args": [
+                      {
+                        "root": "quiet"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
-            "file": "quiet/src/app/own_vars_item.py",
-            "line": 2,
+            "name": "that",
+            "args": []
+          },
+          {
+            "name": "resideIn",
+            "args": [
+              "src/app/self_copy.py"
+            ]
+          },
+          {
+            "name": "should",
+            "args": []
+          },
+          {
+            "name": "notImport",
+            "args": [
+              {
+                "chain": [
+                  {
+                    "name": "modulesNamed",
+                    "args": [
+                      "sqlite3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "roots": [
+        "quiet/src"
+      ],
+      "verdict": {
+        "red": true,
+        "kind": "cause",
+        "note": "Python takes `other/util.py`: the method is called by hand with a module as its `self`, and copies that one's `__package__` (bug 0933)",
+        "because": [
+          {
+            "file": "quiet/src/app/self_copy.py",
+            "line": 8,
             "says": [
               "this module may set its own `__package__`",
               "from which Python reads its relative imports"
@@ -484,7 +547,7 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name put together as it runs, set on what a call answers, through a method called by hand, on the module by its own import of itself, or in a function's globals. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+        "note": "Python takes `other/util.py` in each, by a name put together as it runs, set on what a call answers, through a method called by hand, on the module by its own import of itself, or in a function's globals. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
       }
     },
     {
@@ -515,7 +578,7 @@
           {
             "name": "resideIn",
             "args": [
-              "src/app/{gap_copy_elsewhere,gap_copy_two_functions,gap_copy_spread,gap_copy_of_self}.py"
+              "src/app/{gap_copy_elsewhere,gap_copy_two_functions,gap_copy_spread}.py"
             ]
           },
           {
@@ -544,7 +607,7 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name copied from another module in two steps: collected in one function and set in another, or by a method that is handed the module as its `self`. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+        "note": "Python takes `other/util.py` in each, by a name copied from another module in two steps: collected in one function and set in another. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
       }
     },
     {
@@ -604,7 +667,7 @@
       ],
       "verdict": {
         "red": false,
-        "note": "Python takes `other/util.py` in each, by a name read from a file that is no Python. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug @GAP@)"
+        "note": "Python takes `other/util.py` in each, by a name read from a file that is no Python. Green today, and wrong: a limit the docs state, kept here so that a change of it is seen (bug 0947)"
       }
     },
     {
