@@ -46,6 +46,7 @@ from eess.internal import (
     Value,
     Writing,
     given,
+    host,
     referred,
     some,
     there,
@@ -56,7 +57,7 @@ class Told(Dialect):
     """A dialect whose engine refuses the steps of this name."""
 
     package = "@nielspeter/told"
-    spelling = {"noSuch": "no_such", "haveDepth": "have_depth"}
+    host = host({"noSuch": "no_such", "haveDepth": "have_depth"})
 
     def __init__(self, refuses: str = "") -> None:
         self.refuses, self.asked = refuses, list[Mapping[str, Any]]()
@@ -73,7 +74,7 @@ class Told(Dialect):
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         self.asked.append(plan)
         step = plan["chain"][-1]
-        return f"{step['name']}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
+        return f"{self.host['spelling'][step['name']]}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
 
 
 class Things(eess.Rule):
@@ -256,8 +257,6 @@ NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
     "TerminalBuilder.because": (lambda rule: rule.because("why"), {"name": "because", "args": ["why"]}),
     "TerminalBuilder.expectNonEmpty": (lambda rule: rule.expect_non_empty(), {"name": "expectNonEmpty", "args": []}),
     "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
-    "TerminalBuilder.rule because": (lambda rule: rule.rule(because="why"), {"name": "rule", "args": [{"because": "why"}]}),
-    "TerminalBuilder.rule suggestion": (lambda rule: rule.rule(suggestion="so"), {"name": "rule", "args": [{"suggestion": "so"}]}),
     "TerminalBuilder.rule docs": (lambda rule: rule.rule(docs="there"), {"name": "rule", "args": [{"docs": "there"}]}),
     "TerminalBuilder.rule imperative": (lambda rule: rule.rule(imperative="Do so."), {"name": "rule", "args": [{"imperative": "Do so."}]}),
     "silent": (lambda rule: rule.excluding(silent("c")), {"name": "excluding", "args": [

@@ -83,7 +83,7 @@ def test_a_projects_root_is_read_from_the_folder_eess_check_is_run_in(tmp_path: 
     ran = eess(tmp_path / where, "check", "--format", "terminal", "nested_rules.py")
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1 and f"{found}:1" in out and "1 of 1 rule failing" in out, out
-    assert "examined zero" not in out and "declined" not in out, out
+    assert "checked nothing" not in out and "declined" not in out, out
 
 
 def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None:
@@ -105,6 +105,21 @@ def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app:
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1 and "Traceback" not in out, out
     assert f"RuntimeError: the rules are not ready (at {file}:6)" in out, out
+    # The finding is at that line, for an editor to open and for GitHub to mark.
+    assert f"::error file={file},line=6" in eess(app, "check", "--format", "github", file).stdout
+
+
+@pytest.mark.parametrize(("body", "line"), [
+    ("X = 1\nRULES = [modules(p).should(]\n", 5), ("import broken\n", 4), ("RULES = [\n    modules(p).shold(),\n]\n", 5), ("X = 1\n", 1),
+], ids=["no-python", "a-module-that-is-no-python", "a-misspelt-step", "no-rules"])
+def test_a_fault_of_a_rule_file_is_at_its_line(app: pathlib.Path, body: str, line: int) -> None:
+    (app / "tools").mkdir(exist_ok=True)
+    (app / "tools" / "broken.py").write_text("def (\n", encoding="utf-8")
+    file = rules(app, body)
+    ran = eess(app, "check", "--format", "json", file)
+    [found] = json.loads(ran.stdout)["violations"]
+    assert ran.returncode == 1 and (found["line"], pathlib.Path(found["file"]).name) == (line, pathlib.Path(file).name), found
+    assert found["message"].count(f"(at {file}:") == (0 if line == 1 or "should(]" in body else 1), found
 
 
 @pytest.mark.parametrize(("body", "says"), [
@@ -300,6 +315,6 @@ def test_the_version_names_the_build_of_eess_of_the_engine_and_of_each_dialect(a
     ran = eess(app, "--version")
     engine = json.loads(eess_binding.version())["binding"]
     there = {each.metadata["Name"] for each in importlib.metadata.distributions()}
-    dialects = [f"{name} {importlib.metadata.version(name)}" for name in ("eess-md", "eess-py") if name in there]
+    dialects = [f"{name} {importlib.metadata.version(name)}" for name in ("eess-crossvalidate", "eess-gherkin", "eess-md", "eess-mermaid", "eess-py") if name in there]
     assert ran.returncode == 0, ran.stdout + ran.stderr
     assert ran.stdout == f"eess {importlib.metadata.version('eess')}, eess-binding {engine}, {', '.join(dialects)}\n", ran.stdout

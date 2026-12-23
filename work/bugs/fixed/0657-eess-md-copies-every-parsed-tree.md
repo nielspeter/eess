@@ -11,6 +11,7 @@
   over the same files.
 - **Origin:** self-found · a profile of where the family spends its time, 2026-11-19.
 - **Reported:** 2026-11-19
+- **PR:** #342 (from the board's row, 2026-12-23)
 
 ## Symptom
 

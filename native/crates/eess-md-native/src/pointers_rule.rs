@@ -120,7 +120,12 @@ pub fn refuse(c: &MdCorpus, rule: &PointerRule) -> Result<(), RunError> {
             .iter()
             .any(|x| matches!(x, PointerCond::Resolve(o) if !o.external_roots.is_empty()))
     {
-        return Err(RunError::Config("pointers().resolve({ externalRoots }) over a corpus built by corpusFromText: external roots are read from the real disk, so the test would ground on one checkout and skip on another. Test external roots with corpus() over a fixture.".into()));
+        let words = &rule.t.words;
+        return Err(RunError::Config(format!(
+            "pointers().{} over a corpus built by {}: external roots are read from the real disk, so the test would ground on one checkout and skip on another. Test external roots with corpus() over a fixture.",
+            words.option_of("resolve", "externalRoots"),
+            words.step("corpusFromText")
+        )));
     }
     Ok(())
 }

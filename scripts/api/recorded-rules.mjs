@@ -9,7 +9,7 @@
  * another's place is seen where no text of it is sent. What was recorded of its text stands beside it: `source`,
  * or `members`, of a predicate or a condition, the text of each of its functions.
  */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { isOutside } from './plan-values.mjs'
 import { ROOT } from './recorders.mjs'
@@ -95,22 +95,28 @@ export const UNWRITABLE = [
   ['an object that is no data', (v) => /^(?:an )?instance of |^unreadable$/.test(v?.opaque ?? '')],
 ]
 
-/** Where a dialect's plans are recorded: the rules its tests judged, and those they asked something of. */
-const FOLDERS = ['', 'queries/']
+/** Where a dialect's plans are recorded: the rules its tests judged, by either recorder, and those they asked something of. */
+const FOLDERS = ['', 'queries/', 'rules/']
 
 /** A dialect's case files, each with its folder and name. */
 function* caseFiles(dialect) {
-  for (const folder of FOLDERS)
-    for (const file of readdirSync(
-      join(ROOT, 'native/conformance/cases', folder, dialect),
-    ).sort()) {
+  for (const folder of FOLDERS) {
+    const at = join(ROOT, 'native/conformance/cases', folder, dialect)
+    for (const file of existsSync(at) ? readdirSync(at).sort() : []) {
       if (!file.endsWith('.json')) continue
       const read = json(`native/conformance/cases/${folder}${dialect}/${file}`)
       // `decided.json` and its like are no case files.
       if (Array.isArray(read.cases))
         yield { name: `${folder}${file.slice(0, -'.json'.length)}`, ...read }
     }
+  }
 }
+
+/** A case's plan as its author wrote it: `rules/` holds the terminal too, which the kernel answers and no plan has. */
+const ruleOf = ({ plan, terminal }) =>
+  isChain(plan) && terminal !== undefined && plan.chain.at(-1).name === terminal
+    ? { ...plan, chain: plan.chain.slice(0, -1) }
+    : plan
 
 /**
  * The files a corpus was loaded from: its documents, and a file for each root that names others, whose own names the
@@ -160,13 +166,17 @@ export function recordedRules(dialect, by, language) {
           { chain: [loading(corpus)] },
           { corpus: id, files: filesOf(corpus) },
         )
-    for (const { key, plan, threw, module } of cases) {
+    for (const recorded of cases) {
+      const { key, threw, terminal, module } = recorded
+      const plan = ruleOf(recorded)
       const id = `${name}#${key}`
       // What a test called by itself, with no plan recorded: a function, which answers.
       if (!plan && module !== undefined) continue
       if (!isChain(plan)) throw new Error(`${id}: the case has no plan`)
       const text = JSON.stringify(plan)
-      if (!rules.has(text)) add(rules, text, id, plan, { threw: refusal(threw) })
+      // What a terminal threw is the rule's verdict, and refuses no plan.
+      const refused = terminal === undefined ? refusal(threw) : undefined
+      if (!rules.has(text)) add(rules, text, id, plan, { threw: refused })
     }
   }
   return [...corpora.values(), ...rules.values()]
@@ -280,7 +290,13 @@ class Request {
 /** The calls whose arguments are paths eess reads as it is called. */
 const OPENED = new Set(['project', 'workspace'])
 
-/** A rule whose calls name what is on the disk as it is made, there, under `folder`: a tsconfig, a corpus's documents. */
+/** The repository a case was recorded in, whose own files some name. */
+const RECORDED_IN = '<EESS>'
+
+/**
+ * A rule whose calls name what is on the disk as it is made, there: a file of the repository's, or, under `folder`, a
+ * tsconfig and a corpus's documents.
+ */
 export function staged(rule, folder) {
   const write = (at, text) => {
     mkdirSync(dirname(at), { recursive: true })
@@ -293,6 +309,8 @@ export function staged(rule, folder) {
       : write(join(folder, isAbsolute(path) ? 'absolute' : 'relative', path), '{ "files": [] }\n')
   const on = (v) => {
     if (Array.isArray(v)) return v.map(on)
+    if (typeof v === 'string' && v.startsWith(`${RECORDED_IN}/`))
+      return `${ROOT.replace(/\/$/, '')}${v.slice(RECORDED_IN.length)}`
     if (!isObject(v)) return v
     if (OPENED.has(v.name)) return { ...v, args: v.args.map(opened) }
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, on(x)]))

@@ -13,6 +13,7 @@
 - **Origin:** self-found · reading `scripts/check-nonvacuity.mjs` while looking for CI time,
   2026-11-19.
 - **Reported:** 2026-11-19
+- **PR:** #341 (from the board's row, 2026-12-23)
 
 ## Symptom
 

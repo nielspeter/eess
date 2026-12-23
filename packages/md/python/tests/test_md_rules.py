@@ -221,13 +221,6 @@ REFUSED: list[tuple[Callable[[], object], str, str]] = [
 ]
 
 
-def test_a_sentence_of_the_engines_that_writes_a_call_writes_typescripts_yet() -> None:
-    # Its names are Python's and its syntax is not (plan 0686, task 114). When it is Python's, this test goes.
-    with pytest.raises(ArchConfigError) as refused:
-        mentions(c, pattern=pattern("x")).should().appear_in_the_cited_file()
-    assert "write mentions(corpus, { pattern, keep_backticks: true })" in str(refused.value)
-
-
 @pytest.mark.parametrize(("write", "subject", "says"), REFUSED, ids=[subject for _, subject, _ in REFUSED])
 def test_what_eess_md_refuses_of_a_step_is_refused_on_its_line(write: Callable[[], object], subject: str, says: str) -> None:
     with pytest.raises(ArchConfigError) as refused:

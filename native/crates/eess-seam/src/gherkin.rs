@@ -3,11 +3,12 @@
 //! - `{"op":"features","cwd","root"?,"roots"}`: what `eess-gherkin-native load <root> <roots>…`
 //!   writes, run in `cwd`. `root` is `features()`' own `cwd` option, kept as given; absent, `cwd`.
 //! - `{"op":"parse","text","file","relPath"}`: `parseFeature(text, file, relPath)`, one feature.
-//! - `{"op":"rule","cwd","plan","select"?}`: a rule the host's builder recorded
-//!   (`scenarios(features(…))…`), judged: its evidenced receipt before the filters, or with
-//!   `select`, what `.select()` admits; a function the caller wrote is called back on the host
-//!   (`judge_with`, ADR-025 clause 6) (`eess_gherkin_native::plan::answer`); with `"describe":
-//!   true`, its `describeRule()` read off the plan (`eess_gherkin_native::plan::describe_answer`).
+//! - `{"op":"rule","cwd","plan","select"?,"context"?,"host"?}`: a rule the host's builder recorded
+//!   (`scenarios(features(…))…`), judged: its evidenced receipt before the filters, with `context`
+//!   in the form the kernel's `terminal` takes it, beside the rule; or with `select`, what
+//!   `.select()` admits; a function the caller wrote is called back on the host (`judge_with`,
+//!   ADR-025 clause 6) (`eess_gherkin_native::plan::answer`); with `"describe": true`, its
+//!   `describeRule()` read off the plan (`eess_gherkin_native::plan::describe_answer`).
 use eess_kernel::Invocation;
 use serde_json::{Map, Value, json};
 

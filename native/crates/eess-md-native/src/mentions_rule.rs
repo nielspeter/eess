@@ -5,6 +5,7 @@
 //! (`conditions/appear-in-the-cited-file.ts`, `code-reference.ts`) and `notExist`, and the text it
 //! cannot read wherever its predicates reach it (`builders/unread.ts`).
 use crate::num::usize_of;
+use eess_kernel::words::Language;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -279,10 +280,16 @@ impl MentionRule {
     }
     /// `refuseCodeReferenceReading('appearInTheCitedFile', …, ['name', 'path'])`
     pub fn refuse_code_reference(&self) -> Result<(), RunError> {
-        let owner = "appearInTheCitedFile";
+        let words = &self.chain.t.words;
+        let owner = words.step("appearInTheCitedFile");
         if !self.keep {
+            let keep = words.option("keepBackticks", words.yes());
+            let call = match words.language() {
+                Language::TypeScript => format!("mentions(corpus, {{ pattern, {keep} }})"),
+                Language::Python => format!("mentions(corpus, pattern=…, {keep})"),
+            };
             return Err(RunError::Config(format!(
-                "{owner}() needs the mentions read with inline code's backticks kept: write mentions(corpus, {{ pattern, keepBackticks: true }}). Without it a pattern written with backticks matches nothing, and nothing says which part of a match is code."
+                "{owner}() needs the mentions read with inline code's backticks kept: write {call}. Without it a pattern written with backticks matches nothing, and nothing says which part of a match is code."
             )));
         }
         let required = ["name", "path"];
@@ -446,8 +453,9 @@ pub fn add_views(
         mentions.len()
     );
     let views = crate::host::kept(key, || -> Result<Vec<Viewed>, RunError> {
-        let options = crate::judge::resolve_options(std::slice::from_ref(&rule.resolve))
-            .map_err(RunError::Unsupported)?;
+        let options =
+            crate::judge::resolve_options(std::slice::from_ref(&rule.resolve), &rule.chain.t.words)
+                .map_err(RunError::Unsupported)?;
         Ok(crate::queries::with_mention_views(
             c,
             &options,

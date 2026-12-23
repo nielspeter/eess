@@ -262,7 +262,12 @@ export const WORDS = new Map([
     'AdrEnforcementOptions.section',
     'The heading the table stands under. Default: `"Enforcement"`, in any letter case.',
   ],
-  ...['AdrEnforcementOptions', 'HonestyAtCloseOptions'].flatMap((of) => [
+  ...[
+    'AdrEnforcementOptions',
+    'HonestyAtCloseOptions',
+    'ScenarioCitationsResolveOptions',
+    'TableErAgreeOptions',
+  ].flatMap((of) => [
     [
       `${of}.report`,
       'What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.',
@@ -535,4 +540,57 @@ export const WORDS = new Map([
   ['MentionFixKey', 'How a mention and a record are told to be the same.'],
   ['MentionFixKey.mention', 'The key a mention names, or `None`.'],
   ['MentionFixKey.record', 'The key a record is.'],
+  // ─── eess-gherkin's ─────────────────────────────────────────────────────────────────────────────────────
+  ['GherkinScenario', 'A scenario, or an outline, of a feature file'],
+  [
+    'features',
+    'The `.feature` files under `roots`. They are read here, so that a folder that is not there fails on this line, and again when a rule of them is judged. A line that starts a feature, a scenario or its tags is read, and no step or table.',
+  ],
+  [
+    'FeaturesOptions.cwd',
+    'The folder the globs are read from: the one the process runs in, where it is left out.',
+  ],
+  ['scenarios', 'The scenarios of the set, scenario outlines and examples among them.'],
+  [
+    'ScenarioRuleBuilder.haveTag',
+    "Filter to scenarios with the tag, written without its `@`. Only a scenario's own tags count, not its feature's.",
+  ],
+  [
+    'ScenarioRuleBuilder.haveUniqueTitles',
+    'Each title stands once in its feature file, so that what cites it names one scenario.',
+  ],
+  // ─── eess-mermaid's ─────────────────────────────────────────────────────────────────────────────────────
+  ['ArchClass', 'A class drawn in the diagram'],
+  [
+    'diagram',
+    'A class diagram, by its file or by its text. It is read here, so that one that does not parse fails on this line, and again when a rule of it is judged.',
+  ],
+  ['classes', 'The classes drawn in the diagram, those that only a relationship names left out.'],
+  ['ClassRuleBuilder.haveStereotype', 'The class carries the `<<name>>` stereotype.'],
+  // ─── eess-crossvalidate's ───────────────────────────────────────────────────────────────────────────────
+  [
+    'scenarioCitationsResolve',
+    'Each citation of a scenario in the corpus names one that is in the feature files: a path in backticks, and the title in quotes on the same line where one is given (`` `specs/jobs.feature` "Retry" ``). Reported are a path no feature file has, a path that several end in, and a title its file does not have. What a code block holds cites nothing. The corpus and the feature files are read again as it is called.',
+  ],
+  [
+    'ScenarioCitationsResolveOptions.extract',
+    'What reads the citations of one line, where yours are written otherwise.',
+  ],
+  [
+    'tableErAgree',
+    'The table of properties in a document and the entity in its own ER diagram agree: the diagram has the entity, each attribute of it is a row of the table, and the types are the same where you name their column. A document with no ER diagram, or of which `entity` answers `None`, is passed over in silence: ask for the diagram by a rule beside it.',
+  ],
+  [
+    'TableErAgreeOptions.table',
+    'The table: the heading it stands under, and the columns of the name and, where it has one, of the type.',
+  ],
+  [
+    'TableErAgreeOptions.entity',
+    'The entity of the diagram that a document describes, or `None` where it describes none.',
+  ],
+  ['ExtractedCitation', 'A citation of a feature file, or of a scenario in it.'],
+  ['TableErAgreeTable', 'Where a document has its table of properties.'],
+  ['TableErAgreeTable.section', 'The heading the table stands under.'],
+  ['TableErAgreeTable.name', "The heading of the column that has each property's name."],
+  ['TableErAgreeTable.type', "The heading of the column that has each property's type."],
 ])

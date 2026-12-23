@@ -92,12 +92,13 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
+    notes: list[dict[str, Any]] = []
     try:
         reset()
         # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
         with one_run():
-            rule_files = [_rule_file(file, waived) for file in files]
-        said = _ended(rule_files, waived, format, started)
+            rule_files = [_rule_file(file, waived, notes) for file in files]
+        said = _ended(rule_files, waived, notes, format, started)
     except (ArchConfigError, EngineFault) as error:
         name = error.fault if isinstance(error, EngineFault) else error.reason
         print(f"eess: the run could not be ended ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
@@ -112,7 +113,8 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     return 1 if not isinstance(count, int) or count > 0 else 0
 
 
-def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], format: str, started: int) -> dict[str, Any]:
+def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes: list[dict[str, Any]],
+           format: str, started: int) -> dict[str, Any]:
     """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
     engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
     run = reporter()
@@ -130,12 +132,15 @@ def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], forma
         "started": started,
         "host": HOST,
         "ruleFiles": rule_files,
+        # What the rules' verdicts rest on, which the kernel says once beside the run's summary (task 42).
+        "notes": notes,
     }, "eess check")
 
 
-def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
+def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, Any]]) -> dict[str, Any]:
     """One rule file as the command found it: what loading it raised, or each rule's receipt, or what
-    judging it raised, as the kernel's run reads them; what comments waived in each rule is added to `waived`."""
+    judging it raised, as the kernel's run reads them; what comments waived in each rule is added to `waived`,
+    and what its verdict rests on to `notes`."""
     try:
         rules = _loaded(Path(file), file)
     except ArchConfigError as error:
@@ -143,7 +148,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
-        return {"file": file, "threw": _found(error, file) or {"error": _said(error, file)}}
+        return {"file": file, "threw": _found(error, file) or _threw(error, file)}
     builders: list[dict[str, Any]] = []
     for rule in rules:
         subject = rule.id or "(no id)"
@@ -156,15 +161,13 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
             builders.append({"threw": {"fault": {"subject": subject, "message": str(error)}}})
             continue
         except Exception as error:  # noqa: BLE001 - what judging a rule raised is a finding of the file's, never a stack
-            builders.append({"threw": {"error": _said(error, file)}})
+            builders.append({"threw": _threw(error, file)})
             continue
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
-        builder: dict[str, Any] = {"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}}
-        if "declared" in said:
-            builder["declared"] = said["declared"]
-        builders.append(builder)
+        builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}})
+        notes.extend(said.get("notes", []))
     return {"file": file, "builders": builders}
 
 
@@ -176,7 +179,8 @@ def _found(error: BaseException, file: str) -> dict[str, Any] | None:
     written = [dict(one.data) for one in error.violations if isinstance(one, Finding) and one.data]
     if not written or len(written) != len(error.violations):
         return None
-    return {"rule": {"message": _said(error, file), "violations": written}}
+    line = _line(error, file)
+    return {"rule": {"message": _said(error, file, line), "violations": written}, **_at(line)}
 
 
 def _written(said: dict[str, Any]) -> None:
@@ -231,14 +235,34 @@ def _config(subject: str, error: ArchConfigError) -> dict[str, Any]:
     return {"config": {"subject": subject, "message": str(error), "cause": None}}
 
 
-def _said(error: BaseException, file: str) -> str:
-    """What a rule file raised, as one line: its kind, its words, and where in the file it was raised."""
-    where = ""
+def _threw(error: BaseException, file: str) -> dict[str, Any]:
+    """What a rule file raised, as the kernel's run reads it: its words, and the line of the file it is about, where it has one."""
+    line = _line(error, file)
+    return {"error": _said(error, file, line), **_at(line)}
+
+
+def _at(line: int | None) -> dict[str, int]:
+    return {} if line is None else {"line": line}
+
+
+def _no_python(error: BaseException, file: str) -> bool:
+    """Whether `error` is that the rule file itself is no Python, and not a module it imports."""
+    return isinstance(error, SyntaxError) and error.filename in (file, str(Path(file)), str(Path(file).resolve()))
+
+
+def _line(error: BaseException, file: str) -> int | None:
+    """The line of a rule file where `error` was raised, or, of a file that is no Python, the one the error names."""
+    if isinstance(error, SyntaxError) and _no_python(error, file):
+        return error.lineno
     resolved = str(Path(file).resolve())
-    for frame in reversed(traceback.extract_tb(error.__traceback__)):
-        if frame.filename == resolved:
-            where = f" (at {file}:{frame.lineno})"
-            break
+    raised = (frame.lineno for frame in reversed(traceback.extract_tb(error.__traceback__)) if frame.filename == resolved)
+    return next(raised, None)
+
+
+def _said(error: BaseException, file: str, line: int | None) -> str:
+    """What a rule file raised, as one line: its kind, its words, and where in the file it was raised, which a syntax error's
+    own words say."""
+    where = "" if line is None or _no_python(error, file) else f" (at {file}:{line})"
     words = str(error)
     if isinstance(error, (AttributeError, NameError, ImportError)):
         # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.

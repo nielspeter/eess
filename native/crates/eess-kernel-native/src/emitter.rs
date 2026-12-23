@@ -1,5 +1,6 @@
 //! `emitter-findings.ts`: what the emitter itself reports when a verdict arrives without evidence.
 use crate::violation::{UNSUPPRESSABLE, Violation};
+use crate::words::{Language, TYPESCRIPT, Words};
 
 pub const EMITTER_NO_RECEIPT: &str = "emitter/no-receipt";
 pub const EMITTER_PASS_WITHOUT_EVIDENCE: &str = "emitter/pass-without-evidence";
@@ -44,16 +45,47 @@ fn emitter_finding(rule_id: &str, message: String) -> Violation {
 }
 
 /// `finding`, one of the emitters', said in the words of the rule's host: its fix is its message and what does not
-/// suppress it, which each host has its own ways of (plan 0686, task 43).
-pub fn said_in(words: &crate::words::Words, finding: Violation) -> Violation {
+/// suppress it, which each host has its own ways of (plan 0686, task 43), as each has its own names for what a verdict
+/// over nothing is told to do (task 114).
+pub fn said_in(words: &Words, finding: Violation) -> Violation {
+    let message = match finding.rule_id.as_deref() {
+        Some(EMITTER_PASS_WITHOUT_EVIDENCE) => pass_without_evidence(words),
+        Some(EMITTER_SOURCE_EMPTY) => source_empty(words),
+        _ => finding.message,
+    };
     Violation {
-        suggestion: Some(format!("{} {}", finding.message, words.unsuppressable())),
+        suggestion: Some(format!("{message} {}", words.unsuppressable())),
+        message,
         ..finding
     }
 }
 
+fn source_empty(words: &Words) -> String {
+    let (loaded, configuration) = match words.language() {
+        Language::TypeScript => ("an unreadable config", "the tsconfig"),
+        Language::Python => (words.configuration(), "its roots"),
+    };
+    format!(
+        "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, {loaded}, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, {configuration}, or the glob — not the declaration."
+    )
+}
+
+fn pass_without_evidence(words: &Words) -> String {
+    let declared = match words.language() {
+        Language::TypeScript => "declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder".to_string(),
+        Language::Python => format!(
+            "declare it: {} where it is called, or .{}() on a rule",
+            words.option("expectEmpty", words.yes()),
+            words.step("expectEmpty")
+        ),
+    };
+    format!(
+        "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — {declared}. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this."
+    )
+}
+
 pub fn source_empty_violation() -> Violation {
-    emitter_finding(EMITTER_SOURCE_EMPTY, "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.".to_string())
+    emitter_finding(EMITTER_SOURCE_EMPTY, source_empty(&TYPESCRIPT))
 }
 
 pub fn no_receipt_violation() -> Violation {
@@ -61,7 +93,10 @@ pub fn no_receipt_violation() -> Violation {
 }
 
 pub fn pass_without_evidence_violation() -> Violation {
-    emitter_finding(EMITTER_PASS_WITHOUT_EVIDENCE, "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.".to_string())
+    emitter_finding(
+        EMITTER_PASS_WITHOUT_EVIDENCE,
+        pass_without_evidence(&TYPESCRIPT),
+    )
 }
 
 /// `checkAll([])` (eess-ts's `check-all.ts`): the empty run's pass-without-evidence finding, with the

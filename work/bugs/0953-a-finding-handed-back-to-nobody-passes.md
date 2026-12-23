@@ -21,6 +21,10 @@ RULES = [docs(corpus(roots=["docs/**"])).should().have_title().rule(id="docs/tit
 `eess check` says `✓ eess — 1 rule across 1 file · 0 failing` and exits 0. The same file in TypeScript (`{ report: 'return' }`, `.violations()`): `✓ eess-ts — 1 rule across 1 file · 0
 failing`, exit 0. In `RULES`, or spread into it, what is handed back is refused, for it is no rule.
 
+`scenario_citations_resolve(…, report="return")` at the top of a rule file is the same. Beside it stands a statement that names what a rule would be about and nothing more,
+`scenarios(features(…))` or `classes(diagram(…))`: it is no rule yet and claims nothing, and `eess check` says nothing of it, while it refuses one that went on to a filter or to
+`.should()`.
+
 ## Root cause
 
 What is handed back is a value like any other, and nothing asks whether it was read.

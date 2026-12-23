@@ -252,6 +252,22 @@ def from_cwd(project: dict, path: str) -> str:
     return path if root in (".", "") else f"{root}/{path}"
 
 
+def python_said(count: int) -> str:
+    return f"{count} Python file{'' if count == 1 else 's'}"
+
+
+def no_python(project: dict, left_out: list) -> str:
+    """Why a project whose walk kept no Python file is one: what the walk left out that holds a Python file or may, the first
+    eight, then how many more."""
+    ignored = "the project's ignore"
+    held = [left for left in left_out if left.get("files") != 0]
+    at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
+    items = [f"`{at(left)}` ({left['reason']}{', ' + python_said(left['files']) if 'files' in left else ''})" for left in held]
+    items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
+    nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
+    return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
+
+
 def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
     """The folders the rule names under the project's root (its `scriptDirs`, the request's roots),
     each from the root with `/`, or why the rule is refused: a `scriptDirs` entry must be a folder
@@ -696,7 +712,7 @@ FIXES = {
     "onlyImport": "Remove the import, or allow what it names.",
     "notCall": "Remove the call, or move what needs it to a module the rule does not select.",
     "notRead": "Remove the use, or move what needs it to a module the rule does not select.",
-    "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them.",
+    "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
 }
 # A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
@@ -1232,12 +1248,13 @@ class Project:
             entry = os.path.normpath(self.cwd / self.environment["sys_path"][zipped])
             return f"`{entry}` on the path is a file, whose modules eess-py does not read; unpack the archive onto a folder of the path, or leave it off the path"
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
+        # What provides it first: most often it is not installed, and what is there serves something else (bug 0940).
         if finders:
-            return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
-                    "project as a plain package, or name the folder the finder serves in project({ scriptDirs })")
+            return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; {INSTALL_OR_CORRECT[0]}, or, "
+                    "where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs })")
         if lines:
-            return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; leave the `.pth` import "
-                    "line out of the environment eess-py reads, or name the folder it serves in project({ scriptDirs })")
+            return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; {INSTALL_OR_CORRECT[0]}, or, "
+                    "where that line serves it, name the folder it serves in project({ scriptDirs })")
         return None
 
     def nowhere(self, names: list, finds: dict, absolute: bool) -> dict:
@@ -2254,33 +2271,45 @@ class Project:
         return module.partition(".")[0] in self.environment["stdlib_module_names"] and (self.known_to_python(module) or bool(answers) and (
             answers[0]["found"] in ("builtin", "frozen") or answers[0]["found"] == "file" and self.owner(answers[0]) == "stdlib"))
 
+    @functools.cached_property
+    def imported_modules(self) -> set:
+        """Each module an absolute import of the files the walk kept names, and each it is under."""
+        rows = [row for path in self.kept_files for row in (self.facts_by_file.get(os.path.realpath(self.root / path)) or {"imports": []})["imports"]]
+        names = [row["module"].split(".") for row in rows if not row["level"] and row["module"]]
+        return {".".join(parts[:n]) for parts in names for n in range(1, len(parts) + 1)}
+
     def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
-        its source does not say (`UNKNOWN`); and what it is, or why not."""
+        its source does not say (`UNKNOWN`); and what it is, with how far of a name past it is there; or why not."""
         builtins, parts = set(self.environment["builtin_names"]), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
         # A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
         if parts[0] in builtins and not (len(parts) > 1 and self.known(parts[0])):
-            return True, "a builtin"
+            return True, "a builtin", parts[0] if len(parts) > 1 else None
         declined = None
+        # A module is never called, and that one is missing would never expire (bug 0914).
+        imported = called and name in self.imported_modules and (
+            False, (f"`{name}` is a module, which nothing calls", f"Name what the module defines (`{name}.…`).", "a module that the project imports"))
         for module in prefixes:
             answers = [answer for answer in self.found(module) if not self.only_folders(answer)]
             if not answers and not self.known_to_python(module):
                 first = None if finds.get(module, {"found": "file"})["found"] not in ("not-found", "stdlib") else self.why_declined(module, finds)
                 declined = declined or first
                 continue
+            if imported and module != name:
+                return imported
             inside = name[len(module) + 1:].partition(".")[0]
             of_python = self.of_python(module, answers)
             over = next((name for name in prefixes if f"{module}.".startswith(name + ".") and self.environment["named_stdlib_modules"].get(name, ()) is None), None)
-            if of_python and over:
+            if of_python and over and (inside or not called):
                 return False, (f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform", meant_for_nothing(name))
             if not inside:
                 if not called:
-                    return True, f"the module `{module}`"
+                    return True, f"the module `{module}`", None
                 own = self.defined_in(answers)
                 return False, (f"`{module}` is a module, which nothing calls",
-                               f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.")
+                               f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.", f"the module `{module}`")
             if of_python and not self.environment["named_stdlib_modules"].get(module):
                 return UNKNOWN, (f"the environment does not say what `{module}` holds (`named_stdlib_modules`); send what the interpreter the rules run "
                                  "in says of it")
@@ -2304,16 +2333,20 @@ class Project:
             if there["of_an_object"] == "nothing":
                 return False, (f"the source of `{over_it}` gives it no `{last}`", "Correct the name.")
             if there["of_an_object"]:
-                return OF_AN_OBJECT, f"{there['of_an_object']} of `{over_it}`'s objects"
+                return OF_AN_OBJECT, f"{there['of_an_object']} of `{over_it}`'s objects", None
             if there["holds"] or written:
-                return True, f"`{module}`'s `{inside}`"
+                return True, f"`{module}`'s `{inside}`", f"{module}.{inside}" if f"{module}.{inside}" != name else None
             if says and self.is_open(answers):
                 return False, self.of_nobody(f"{module}.{inside}", name)
-            return (False, (f"`{module}` binds no `{inside}`", advised(self.correct(module, answers, inside, False)))) if says else (UNKNOWN, None)
+            # What the interpreter says of the standard library is of this platform's (`os.startfile`).
+            of_another = f" Where another platform's Python has it, declare it with .expectMissing('{name}')." if of_python else ""
+            return (False, (f"`{module}` binds no `{inside}`", advised(self.correct(module, answers, inside, False)) + of_another)) if says else (UNKNOWN, None)
         # A file of the project with no facts may bind it: what it binds is not read.
         unread = any(os.path.realpath(self.root / path) not in self.facts_by_file for path in self.kept_files)
         if as_written and (unread or any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values())):
-            return True, "a name of the project's"
+            return True, "a name of the project's", None
+        if imported:
+            return imported
         if declined:
             return UNKNOWN, or_declared(declined, name)
         if "." in name:
@@ -2731,7 +2764,7 @@ class Cycles:
         for inside in (name.partition(".")[2].replace(".", "/") for name in names if "." in name):
             for path in project.by_tail.get(inside, ()):
                 folder = project.root / path.removesuffix(".py").removesuffix("/__init__")[:-len(inside)].rstrip("/")
-                if pathlib.Path(file).is_relative_to(folder) and folder not in [*project.roots, *self.anchors] and not project.place(str(folder), True)["names"] & self.called:
+                if pathlib.Path(file).is_relative_to(folder) and folder not in [*project.roots, *self.anchors] and not project.place(str(folder), True)["names"] & project.imported_modules:
                     places.append(project.place(str(project.root / path), False))
         return places, False
 
@@ -2745,12 +2778,6 @@ class Cycles:
     def anchors(self) -> set:
         """Each folder that a relative import of the project is of."""
         return {file.parents[row["level"] - 1] for file, row in self.written if row["level"]}
-
-    @functools.cached_property
-    def called(self) -> set:
-        """Each name an absolute import of the project writes, and each it starts with."""
-        written = {row["module"] for _, row in self.written if not row["level"]}
-        return {".".join(name.split(".")[:n]) for name in written for n in range(1, name.count(".") + 2)}
 
     def left_out(self, name: str) -> list:
         """The Python files of the project's folder the walk did not keep, but for a venv's, that would have a name under
@@ -3198,7 +3225,7 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                 parent = text.rpartition(".")[0]
                 if not project.found(parent):
                     declined = (f"`{parent}` is the standard library's by its name alone, and no folder of the environment's path holds it; "
-                                "send the path of the interpreter the rules run in")
+                                f"run the rules with a Python that has it, or declare it with .expectMissing('{text}')")
                 elif project.stdlib[text] != "missing":
                     raise SystemExit(f"{text}: the interpreter has it, and the fixture's standard library does not")
             if known:
@@ -3248,11 +3275,16 @@ def names_faults(rule, project: Project):
     missing = missing_of(rule)
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
-            is_there, said = project.is_defined(name, step != "notRead", step == "haveDecorator")
+            is_there, said, *as_far = project.is_defined(name, step != "notRead", step == "haveDecorator")
             if is_there in (True, OF_AN_OBJECT) and name in missing:
-                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
+                far = as_far[0]
+                what = f"`{far}` is there, and whether it has a `{name.partition(far + '.')[2]}` is not checked" if far else f"`{name}` is {said}"
+                yield f"this rule's .expectMissing('{name}') has expired: {what}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
+            elif is_there is False and len(said) == 3:
+                # It is a module, there (bug 0857) or not (bug 0914), and the rule asks who calls it.
+                yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said[2]}.", "Remove the declaration."
             elif is_there is OF_AN_OBJECT:
                 yield (f"this rule's target {step}('{name}') passes over every object: `{name}` is {said}, and eess-py does not follow which "
                        "class an object is of",
@@ -3446,6 +3478,15 @@ def no_facts(file: str, path: str | None, read) -> dict:
     return {"file": file, "element": file, "line": read["syntax"] if kind == "syntax" else 1, "message": f"`{file}` {why}; {mend}{out}"}
 
 
+def elements_of(subject: str, read: dict) -> list:
+    """The elements of a rule's subject in a file, by its facts; a module is its file, and has no fact of its own."""
+    if subject == "functions":
+        return [d for d in read["defs"] if d["kind"] == "function"]
+    if subject in ("variables", "calls", "references", "comments", "exceptHandlers"):
+        return read[{"exceptHandlers": "handlers"}.get(subject, subject)]
+    return [None]
+
+
 def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, resolved=None):
     """The receipt the engine must give, the kernel's outcome for the rule's shape among it; `resolved`: what
     importlib finds each import of each file as, and each module the rule names, in its environment."""
@@ -3488,12 +3529,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             undecided.append(no_facts(from_cwd(project, path), path, reads[str(root / path)]))
             continue
         read = facts[str(root / path)]
-        if rule["subject"] == "functions":
-            elements = [d for d in read["defs"] if d["kind"] == "function"]
-        elif rule["subject"] in ("variables", "calls", "references", "comments", "exceptHandlers"):
-            elements = read[{"exceptHandlers": "handlers"}.get(rule["subject"], rule["subject"])]
-        else:
-            elements = [None]
+        elements = elements_of(rule["subject"], read)
         own, _ = module_name(root / path, at_roots)
         for element in elements:
             holds = admitted(rule, element, read, imports, str(root / path), own)
@@ -3596,13 +3632,13 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     findings += told.values()
     if examined == 0:
         if source_empty:
-            outcome.append("zero-loaded")
+            outcome.append("zero-loaded: " + no_python(project, left_out))
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
         elif rule["expect"] is None and selecting and not selected:
             outcome.append("dead-glob: " + "; ".join(selecting))
         elif rule["expect"] is None and not counted:
-            outcome.append("zero-examined")
+            outcome.append("zero-examined: " + kept_nothing(rule, files, root, reads, facts, imports, at_roots))
     elif asserts_nothing:
         outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
     elif rule["expect"] == "expectEmpty":
@@ -3610,6 +3646,37 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
             "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
+    """Which of the rule's filters, in the order they are written, was the first to leave none of its subjects, and what to do
+    about it, of a rule that examined nothing over files that were read and left nothing undecided (bug 0858)."""
+    def subjects(count):
+        every = "`type: ignore` comments" if rule["subject"] == "comments" else words(rule["subject"])
+        return every[:-1] if count == 1 else every
+    read = [path for path in files if reads[str(root / path)] == "facts"]
+    # Of the comments a rule reads, the one kind it may ask for: a waiver is no subject of it.
+    left = [(path, element) for path in read for element in elements_of(rule["subject"], facts[str(root / path)])
+            if rule["subject"] != "comments" or element["kind"] == "type_ignore"]
+    if not left:
+        return (f"the {python_said(len(read))} read {'holds' if len(read) == 1 else 'hold'} no {subjects(1)}; "
+                "give project({ root }) the folder the rule is about")
+    among, others = f"in the {python_said(len(read))} read", [step for step in rule["steps"] if step[0] not in FILTERS]
+    for name, args in rule["steps"]:
+        if name not in FILTERS:
+            continue
+        before, alone = len(left), {**rule, "steps": [[name, args], *others]}
+        left = [(path, element) for path, element in left if admitted_path(alone, path) and admitted(
+            alone, element, facts[str(root / path)], imports, str(root / path), module_name(root / path, at_roots)[0]) is not False]
+        given_ = ', '.join(f"'{arg}'" for arg in args)
+        written = f"`{name}({given_})`"
+        if not left:
+            does = {"haveDecorator": "is decorated with", "call": "calls"}.get(name)
+            passes = f"{does} " + " or ".join(filter(None, [", ".join(f"`{arg}`" for arg in args[:-1]), f"`{args[-1]}`"])) if does else f"passes {written}"
+            none = f"the only {subjects(1)} {among} is not one that" if before == 1 else f"none of the {before} {subjects(before)} {among}"
+            return f"{none} {passes}; correct the {('name' if len(args) == 1 else 'names') if does else 'filter'}"
+        among = f"left by {written}"
+    raise SystemExit(f"{rule['id']}: examined nothing, and each of its filters leaves a subject")
 
 
 def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):

@@ -7,11 +7,14 @@
   a narrower version of the same silent-green, plus four verification claims that
   nothing asserted. The second round found the fix's own central behaviour had no
   production break class. All of it is recorded below rather than edited away.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · existing-code survey while filing [proposal 006](../../proposals/006-mermaid-beyond-classdiagram.md) (from the board's row, 2026-12-23)
 - **Deferred:** [0210](0210-er-fence-selector-is-an-allowlist.md) — the
   sibling `md-mermaid-er` has the identical allowlist hole, named by review and
   filed rather than fixed opportunistically here.
 - **Found:** 2026-08-22, existing-code survey while filing
   [proposal 006](../../proposals/006-mermaid-beyond-classdiagram.md).
+- **PR:** #82 (from the board's row, 2026-12-23)
 
 ## Symptom
 

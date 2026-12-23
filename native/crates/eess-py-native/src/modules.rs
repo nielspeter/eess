@@ -683,11 +683,9 @@ impl<'p> Modules<'p> {
         self.root.join(path)
     }
 
-    /// The project's files that would be the module `inside` of the folder over `file`, where a build gives that folder
-    /// another name than it has (`package_dir = {"mypkg": "lib"}`): a root that is given is no such folder, nor is one
-    /// that some import of the project calls by the name it has, or takes a module of by a relative import.
-    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Arc<Place>> {
-        let called = self.called.get_or_init(|| {
+    /// Each module an absolute import of the project's names, and each it is under.
+    fn called(&self) -> &BTreeSet<String> {
+        self.called.get_or_init(|| {
             let facts = self
                 .project
                 .files
@@ -710,7 +708,14 @@ impl<'p> Modules<'p> {
                 .filter_map(|import| import.module.as_deref())
                 .flat_map(over)
                 .collect()
-        });
+        })
+    }
+
+    /// The project's files that would be the module `inside` of the folder over `file`, where a build gives that folder
+    /// another name than it has (`package_dir = {"mypkg": "lib"}`): a root that is given is no such folder, nor is one
+    /// that some import of the project calls by the name it has, or takes a module of by a relative import.
+    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Arc<Place>> {
+        let called = self.called();
         let anchors = self.anchors.get_or_init(|| {
             let files = self.project.files.iter();
             files
@@ -768,6 +773,25 @@ impl<'p> Modules<'p> {
             .collect()
     }
 
+    /// Whether a file of the project, read or left out, would be the module `name` under a folder that is no package and that
+    /// no root gives: a script's helper beside it, or an example of an application. A package's own module is never that
+    /// (`rpc/telegram.py` is `rpc.telegram`, and `import telegram` means somebody else's), nor is a file that imports the name
+    /// itself (a test's `requests.py` that starts with `import requests`).
+    pub(crate) fn is_off_the_path(&self, name: &str) -> bool {
+        let imports_it = |bearer: &Bearer| {
+            let mut files = self.project.files.iter();
+            let file = files.find(|file| file.path == bearer.path);
+            file.is_some_and(|file| match &file.read {
+                Read::Facts(facts) => (facts.imports.iter())
+                    .any(|import| import.level == 0 && import.module.as_deref() == Some(name)),
+                _ => false,
+            })
+        };
+        let mut named = self.bearers().get(name).into_iter().flatten();
+        named.any(|bearer| !bearer.in_a_package && !imports_it(bearer))
+            || !self.unread_bearing(name).is_empty()
+    }
+
     /// The project's files that would have the name `name`, imported in `file`, under a root nobody gave: a
     /// folder that is no package itself, as a source root is not. One that is a package (`src/__init__.py`) is
     /// a root only where its package of that first name holds `file` and is installed as a copy: one of
@@ -799,6 +823,11 @@ impl<'p> Modules<'p> {
             return false;
         };
         !portions.iter().any(|folder| self.holds_python(folder))
+    }
+
+    /// Whether an import of the project's says that `name` is a module, whatever holds it.
+    pub(crate) fn imports_module(&self, name: &str) -> bool {
+        self.called().contains(name)
     }
 
     /// Whether a file, or some file under a folder, is one Python loads a module from.

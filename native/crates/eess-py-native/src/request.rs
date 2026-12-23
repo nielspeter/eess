@@ -91,6 +91,10 @@ pub fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment
         extension_suffixes: field("extension_suffixes")?,
         meta_path_finders: field("meta_path_finders")?,
         pth_import_lines: field("pth_import_lines")?,
+        pth_import_files: match environment.get("pth_import_files") {
+            Some(files) => texts(Some(files), "pth_import_files")?,
+            None => Vec::new(),
+        },
         builtin_names: match environment.get("builtin_names") {
             Some(names) => texts(Some(names), "builtin_names")?.into_iter().collect(),
             None => BTreeSet::new(),
@@ -177,6 +181,17 @@ pub fn runs(runs: Option<&Value>, cwd: &Path) -> Result<Option<Vec<Run>>, String
         });
     }
     Ok(Some(read))
+}
+
+/// The command that installs every package of the project (`install`), which a note about what is missing names.
+pub fn install(command: Option<&Value>) -> Result<Option<&str>, String> {
+    command
+        .map(|command| {
+            command
+                .as_str()
+                .ok_or("`install` that is not a text".to_owned())
+        })
+        .transpose()
 }
 
 /// What the caller declared of how the project is run (plan 0686, task 97): `{"runs", "contradicts"?}`,

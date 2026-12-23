@@ -8,6 +8,7 @@ use eess_kernel::report::{OutputFormat, RuleError};
 use eess_kernel::terminal::{self, CheckOptions, TerminalRule};
 use eess_kernel::unique_by::unique_by;
 use eess_kernel::violation::written_keys;
+use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
 
 /// `scenarioViolation`'s keys, in its order (`builder.ts`): the host writes exactly these.
@@ -77,6 +78,9 @@ pub struct ScenarioRule {
     pub expect_all_excluded: bool,
     /// `.excluding(…)`, in the order written; `true` for one wrapped in `silent()`.
     pub exclusions: Vec<(Exclusion, bool)>,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how what is said of it names a
+    /// step or a waiver.
+    pub words: Words,
 }
 
 impl ScenarioRule {
@@ -138,7 +142,7 @@ impl ScenarioRule {
     }
     fn rule(&self) -> TerminalRule {
         TerminalRule {
-            words: eess_kernel::words::TYPESCRIPT,
+            words: self.words.clone(),
             description: self.description(),
             id: self.id.clone(),
             reason: self.because.clone(),
@@ -255,7 +259,11 @@ impl ScenarioRule {
                 }
             });
             return Ok(CollectResult::new(
-                vec![terminal::assertion_less_violation(&id, &self.advice())],
+                vec![terminal::assertion_less_violation_in(
+                    &id,
+                    &self.advice(),
+                    &self.words,
+                )],
                 Evidence::examined(examined),
             ));
         }
@@ -352,6 +360,11 @@ impl ScenarioRule {
     /// `.excluding(…)`.
     fn context(&self, rule: &TerminalRule) -> RuleContext {
         terminal::filter_context(rule, self.exclusions.clone())
+    }
+
+    /// The rule as the kernel's `terminal` takes it, with what it is filtered by.
+    pub fn filtered_by(&self) -> RuleContext {
+        self.context(&self.rule())
     }
 
     /// `.violations()`: the evidenced receipt through `applyFilters` (waiver comments read from

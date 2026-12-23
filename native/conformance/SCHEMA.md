@@ -1276,8 +1276,9 @@ both `haveTypeHints` and `notHaveTypeHints`; a method's first positional paramet
 which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn` and
 `refuseAny`, an annotation that is `Any` and nothing else being no hint;
 `modules()`: what an import names and which target names it, below), `examined` (the elements
-the conditions judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
-zero examined, the `expect*` declarations, a rule that asserts nothing and why, `dead-glob: …` for a
+the conditions judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: `zero-loaded: …` with what the walk left out,
+`zero-examined: …` with the first filter that leaves no subject, of how many, and what to correct, the `expect*` declarations,
+a rule that asserts nothing and why, `dead-glob: …` for a
 selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). An import names the module it
 resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
 runs; one for type checking alone, one in a function and one under `try: … except ImportError` are

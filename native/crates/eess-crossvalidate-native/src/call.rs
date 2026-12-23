@@ -18,8 +18,10 @@ use std::sync::Arc;
 
 use eess_gherkin_native::load::{self, FeatureSet};
 use eess_kernel::collect_result::CollectResult;
+use eess_kernel::recorded_rule::{Stopped, stopped_answer};
 use eess_kernel::source_roots::SourceText;
 use eess_kernel::violation::host_answer;
+use eess_kernel::words::Words;
 use serde_json::{Map, Value, json};
 
 use crate::cases::preset;
@@ -103,7 +105,12 @@ fn list(o: &Map<String, Value>, key: &str, what: &str) -> Result<Vec<String>, Re
 
 /// `corpus({ roots, cwd, ignore })` or `corpusFromText(files, { root, roots, ignore })`, read in
 /// the working directory `from`; a text corpus's texts are claimed on `realm`.
-fn corpus_of(arg: &Value, from: &str, realm: &mut SourceText) -> Result<Corpus, Refusal> {
+fn corpus_of(
+    arg: &Value,
+    from: &str,
+    realm: &mut SourceText,
+    words: &Words,
+) -> Result<Corpus, Refusal> {
     if arg["chain"][0]["name"] == "corpusFromText" {
         return text_corpus_of(arg, realm);
     }
@@ -138,6 +145,7 @@ fn corpus_of(arg: &Value, from: &str, realm: &mut SourceText) -> Result<Corpus, 
         },
         expect_empty_roots: list(o, "expectEmptyRoots", "corpus()")?,
         expect_empty_frozen: list(o, "expectEmptyFrozen", "corpus()")?,
+        words: words.clone(),
     };
     Ok(md::corpus_declared(
         &list(o, "roots", "corpus()")?,
@@ -464,8 +472,12 @@ fn line_citations_of(
 }
 
 /// What a judged call answers: a preset's receipt before `finishPreset`, every finding the host's
-/// object with `keys`, its evidence beside them; or a value.
-fn receipt(r: &CollectResult) -> Value {
+/// object with `keys`, its evidence beside them, or with `context` as the kernel takes it, which a
+/// host hands on unread; or a value.
+fn receipt(r: &CollectResult, context: bool) -> Value {
+    if context {
+        return json!({ "judged": true, "receipt": r });
+    }
     let evidence = r.evidence.clone().unwrap_or_default();
     json!({ "receipt": {
         "violations": r.violations.iter().map(host_answer).collect::<Vec<_>>(),
@@ -481,24 +493,51 @@ fn returned(v: Value) -> Value {
     Value::Object(Map::from_iter([("returned".to_string(), v)]))
 }
 
+/// How the host that calls takes the answer.
+#[derive(Default)]
+pub struct Asked {
+    /// A receipt as the kernel takes it, which the host hands on unread.
+    pub context: bool,
+    /// The words a refusal of its corpus is said in.
+    pub words: Words,
+}
+
 /// The answer to `function(...args)` in the working directory `from`, the projects read kept on
 /// `projects` (the handle's): `{"receipt"}`, `{"returned"}`, `{"threw"}` (a message the binding
-/// throws, as eess throws it) or `{"refused", "detail"}`.
+/// throws, as eess throws it) or `{"refused", "detail"}`; with `asked.context`, as every dialect's rule
+/// is answered (`stopped_answer`).
 pub fn answer(
     function: &str,
     args: &[Value],
     from: &str,
     projects: &mut ts::Projects,
     host: Option<&mut Host<'_>>,
+    asked: Asked,
 ) -> Value {
+    let context = asked.context;
+    let refused = |r: Refusal| {
+        if context {
+            stopped_answer(Stopped::Refused(r.detail))
+        } else {
+            json!({ "refused": r.reason, "detail": r.detail })
+        }
+    };
     if let Some(what) = args.iter().find_map(opaque) {
-        return json!({ "refused": "value-not-data", "detail": format!("{function}() was given {what}") });
+        return refused(Refusal {
+            reason: "value-not-data",
+            detail: format!("{function}() was given {what}"),
+        });
     }
     let mut io = crate::preset::session(from);
-    match judged(function, args, from, projects, &mut io, host) {
+    let answer = match judged(function, args, from, projects, &mut io, host, asked) {
         Ok(Ok(v)) => v,
         Ok(Err(message)) => json!({ "threw": message }),
-        Err(r) => json!({ "refused": r.reason, "detail": r.detail }),
+        Err(r) => return refused(r),
+    };
+    // The binding's own message, or what a function of the caller's threw (`or_threw!`).
+    match answer["threw"].as_str() {
+        Some(threw) if context => stopped_answer(Stopped::Threw(threw.to_owned())),
+        _ => answer,
     }
 }
 
@@ -521,6 +560,7 @@ fn judged(
     projects: &mut ts::Projects,
     io: &mut eess_kernel::Session,
     host: Option<&mut Host<'_>>,
+    asked: Asked,
 ) -> Result<Result<Value, String>, Refusal> {
     let arg = |i: usize| args.get(i).cloned().unwrap_or(Value::Null);
     let mut call = Call {
@@ -531,6 +571,7 @@ fn judged(
         io,
         host,
         realm: SourceText::default(),
+        asked,
     };
     let judged: Result<Value, String> = match function {
         "adrCitationsResolve" | "adrCitationStats" => return call.md_ts(),
@@ -609,6 +650,7 @@ struct Call<'c, 'h> {
     io: &'c mut eess_kernel::Session,
     host: Option<&'c mut Host<'h>>,
     realm: SourceText,
+    asked: Asked,
 }
 
 impl Call<'_, '_> {
@@ -637,7 +679,7 @@ impl Call<'_, '_> {
                     "subject": "expectEmpty",
                 })));
             }
-            let corpus = corpus_of(&self.arg(0), from, &mut self.realm)?;
+            let corpus = corpus_of(&self.arg(0), from, &mut self.realm, &self.asked.words)?;
             if stats {
                 md_ts::stats(&corpus, &options).map(|(citations, adrs)| {
                     returned(json!({ "citations": citations, "adrs": adrs }))
@@ -646,7 +688,7 @@ impl Call<'_, '_> {
                 let project = project_of(&self.arg(1), from, self.projects)?;
                 self.io.source_text = std::mem::take(&mut self.realm);
                 md_ts::adr_citations_resolve(&corpus, &project, &options, self.io)
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.asked.context))
             }
         })
     }
@@ -666,7 +708,7 @@ impl Call<'_, '_> {
                 &unfinished(&o),
                 self.io,
             )
-            .map(|r| receipt(&r))
+            .map(|r| receipt(&r, self.asked.context))
         })
     }
 
@@ -675,7 +717,7 @@ impl Call<'_, '_> {
         let function = self.function;
         let from = self.from;
         Ok({
-            let corpus = corpus_of(&self.arg(0), from, &mut self.realm)?;
+            let corpus = corpus_of(&self.arg(0), from, &mut self.realm, &self.asked.words)?;
             if function == "embeddedDiagramStats" {
                 if self.args.len() > 1 {
                     return Err("embeddedDiagramStats() with more than the corpus".into());
@@ -696,7 +738,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r))
+                .map(|r| receipt(&r, self.asked.context))
             }
         })
     }
@@ -737,7 +779,7 @@ impl Call<'_, '_> {
                 entity: None,
                 by_document: None,
             };
-            let corpus = corpus_of(&self.arg(0), from, &mut self.realm)?;
+            let corpus = corpus_of(&self.arg(0), from, &mut self.realm, &self.asked.words)?;
             // Asked of the documents `docs` names, as the binding asks it.
             let in_docs = eess_kernel::glob::Glob::negatable(&options.docs, false)?;
             let asked: Vec<&md::Doc> = corpus
@@ -771,7 +813,7 @@ impl Call<'_, '_> {
             } else {
                 self.io.source_text = std::mem::take(&mut self.realm);
                 mermaid_bind::table_er_agree(&corpus, &options, &unfinished(&o), self.io)
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.asked.context))
             }
         })
     }
@@ -783,7 +825,7 @@ impl Call<'_, '_> {
         Ok({
             let o = options_of(self.args.get(2), &["dir", "extract"])?;
             let dir = text_of(&o, "dir")?.unwrap_or_else(|| "**".to_string());
-            let corpus = corpus_of(&self.arg(0), from, &mut self.realm)?;
+            let corpus = corpus_of(&self.arg(0), from, &mut self.realm, &self.asked.words)?;
             let set = features_of(&self.arg(1), from)?;
             let read = match host_id(o.get("extract")) {
                 Some(id) => Some(or_threw!(line_citations_of(
@@ -815,7 +857,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r))
+                .map(|r| receipt(&r, self.asked.context))
             }
         })
     }
@@ -858,7 +900,7 @@ impl Call<'_, '_> {
                         &unfinished(&o),
                         self.io,
                     )
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.asked.context))
                 }
                 "scenarioExemptionsCurrent" => {
                     let Some(id) = host_id(o.get("isExempt")) else {
@@ -877,7 +919,7 @@ impl Call<'_, '_> {
                         &unfinished(&o),
                         self.io,
                     )
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.asked.context))
                 }
                 _ => gherkin_ts::scenario_tests_resolve_by(
                     &project,
@@ -886,7 +928,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r)),
+                .map(|r| receipt(&r, self.asked.context)),
             }
         })
     }
@@ -946,7 +988,7 @@ mod tests {
             o.extend(more);
         }
         let arg = json!({ "chain": [{ "name": "corpus", "args": [o] }] });
-        corpus_of(&arg, "/", &mut SourceText::default())
+        corpus_of(&arg, "/", &mut SourceText::default(), &Words::default())
             .map(|c| c.docs.iter().map(|d| d.rel.clone()).collect())
             .map_err(|r| r.detail)
     }
@@ -969,6 +1011,7 @@ mod tests {
                 "/",
                 &mut ts::Projects::default(),
                 None,
+                Asked::default(),
             );
             assert_eq!(a["refused"], "rule-kind-not-ported", "{function}: {a}");
             assert_eq!(

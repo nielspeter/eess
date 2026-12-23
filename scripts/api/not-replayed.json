@@ -1,5 +1,13 @@
 {
   "typescript": {
+    "eess-gherkin": {
+      "calls": [],
+      "options": []
+    },
+    "eess-mermaid": {
+      "calls": ["ClassRuleBuilder.haveMemberNamed", "ClassRuleBuilder.haveMethodNamed"],
+      "options": []
+    },
     "kernel": {
       "calls": [
         "collectResult",
@@ -22,8 +30,6 @@
         "correspondence keyBy.right",
         "correspondence matchBy",
         "correspondence suggest",
-        "TerminalBuilder.rule because",
-        "TerminalBuilder.rule suggestion",
         "TerminalBuilder.rule docs",
         "TerminalBuilder.rule imperative",
         "TerminalBuilder.rule declarationSpelling"
@@ -229,6 +235,14 @@
     }
   },
   "python": {
+    "eess-gherkin": {
+      "calls": [],
+      "options": []
+    },
+    "eess-mermaid": {
+      "calls": ["ClassRuleBuilder.haveMemberNamed", "ClassRuleBuilder.haveMethodNamed"],
+      "options": []
+    },
     "kernel": {
       "calls": [
         "collectResult",
@@ -254,8 +268,6 @@
         "TerminalBuilder.because"
       ],
       "options": [
-        "TerminalBuilder.rule because",
-        "TerminalBuilder.rule suggestion",
         "TerminalBuilder.rule docs",
         "TerminalBuilder.rule imperative",
         "TerminalBuilder.rule declarationSpelling"

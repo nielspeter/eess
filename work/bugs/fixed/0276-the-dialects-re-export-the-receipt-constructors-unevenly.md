@@ -8,6 +8,7 @@
   the exact thing [plan 0089](../../plans/completed/0089-family-standalone-sufficiency.md) and [ADR-011](../../../adr/011-the-kernels-public-api-is-explicit.md) exist to avoid.
 - **Origin:** self-found · writing the 0.5 migration guide, when the docs-code
   gate refused a claim about where `mergeCollectResults` lives.
+- **PR:** #124 (from the board's row, 2026-12-23)
 
 ## Symptom
 
