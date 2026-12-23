@@ -212,12 +212,11 @@ impl Reading {
         })
     }
 
-    /// The file at `path`'s text ([`crate::text`]), `None` where it cannot be read or is one eess-py
-    /// does not read. No version is given, so it is read as the oldest reads it, whose names of UTF-8
-    /// each later one has.
-    pub fn text(&self, path: &Path) -> Option<String> {
+    /// The file at `path`'s text as Python `version` reads it ([`crate::text`]), `None` where it cannot
+    /// be read or is one eess-py does not read.
+    pub fn text(&self, path: &Path, version: PyVersion) -> Option<String> {
         let bytes = self.bytes(path)?;
-        let text = crate::text(&bytes, PyVersion::Py312).ok()?;
+        let text = crate::text(&bytes, version).ok()?;
         Some(text.to_owned())
     }
 
@@ -296,6 +295,10 @@ mod tests {
             "eess_py_native::disk::Reading::new",
             "eess_kernel::file_walk::walk_files",
             "eess_kernel::filters::DiskWaivers",
+            "std::str::from_utf8",
+            "str::from_utf8",
+            "std::string::String::from_utf8",
+            "std::string::String::from_utf8_lossy",
         ] {
             assert!(
                 config.contains(&format!("path = \"{path}\"")),

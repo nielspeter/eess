@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-names/1",
- "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order",
+ "oracle": "the string literal \"\\N{<name>}\" compiled, for every name the newest interpreter's unicodedata gives a code point, in order, then every alias of Unicode's NameAliases.txt, in the file's order; and `encodings.aliases`, the names of the UTF-8 and the ASCII codec, sorted, each with its codec; and `str.isidentifier` and `str.isprintable` of each character outside ASCII, alone and after an `a`, those that are by their numbers in hexadecimal",
  "recorder": "native/conformance/record/py/tables.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -13,22 +13,86 @@
   "3.12": {
    "unicode": "15.0.0",
    "read": 143514,
-   "sha256": "4cbd8967cf5dd4700c67ef05fa20ebeecda8ff15edc6877a5f76195ec6a77b28"
+   "sha256": "4cbd8967cf5dd4700c67ef05fa20ebeecda8ff15edc6877a5f76195ec6a77b28",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   },
+   "in_a_name": {
+    "read": 139400,
+    "sha256": "63752fd4b53fd9ca5529d9578a29c464d99243f42d60ad289fa654a65c1b7c16"
+   },
+   "first_in_a_name": {
+    "read": 136270,
+    "sha256": "a039f044bb765302d27a8302412d67e1161a82312b664a571812fac5178e9ea0"
+   },
+   "printed": {
+    "read": 148903,
+    "sha256": "1f4c5af9504829485fd61e9a56e9b2beb92f3a4563cb8ae5bb2c33ea3aaa1b30"
+   }
   },
   "3.13": {
    "unicode": "15.1.0",
    "read": 150286,
-   "sha256": "57cbe62c4d838a3f319b012938345f90764a5816a438f78a23b4d635ea2f14eb"
+   "sha256": "57cbe62c4d838a3f319b012938345f90764a5816a438f78a23b4d635ea2f14eb",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   },
+   "in_a_name": {
+    "read": 140026,
+    "sha256": "37b20c02d49ac07988b8f770353852aff0d662367e12425075474b8f230e98a4"
+   },
+   "first_in_a_name": {
+    "read": 136892,
+    "sha256": "13bb7227bdb96683893dfac0ab03869c3d2e25d07a6085fcd9a0d812b90166d1"
+   },
+   "printed": {
+    "read": 149530,
+    "sha256": "2a4181c591c7a05a9b2cee3fb3aacc15c01767c032b654b3613493440e96d0b8"
+   }
   },
   "3.14": {
    "unicode": "16.0.0",
    "read": 155475,
-   "sha256": "119a49de4dbd60a8a8e98d8f89ca676891e95b9fcdfab7769cbddcd6626c3965"
+   "sha256": "119a49de4dbd60a8a8e98d8f89ca676891e95b9fcdfab7769cbddcd6626c3965",
+   "codecs": {
+    "read": 18,
+    "sha256": "550a69ced4af557a4f9cfb26ce93c652cd0a56bf8aca028ab51525016ffb4ea9"
+   },
+   "in_a_name": {
+    "read": 144459,
+    "sha256": "dfdba4d7ded9c0ea17d7e8bda9f0e091fe47a8dec9cd6a13169439260079e22d"
+   },
+   "first_in_a_name": {
+    "read": 141194,
+    "sha256": "8d7b5d55b866627d6720352c919beb045a43ba91d9cb9ea750c6ab3ad4f30044"
+   },
+   "printed": {
+    "read": 154715,
+    "sha256": "49530931d4b1807dacee30ac6256e4d9fd7d8cdbb460253ab9d50038f8b0b898"
+   }
   },
   "3.15": {
    "unicode": "17.0.0",
    "read": 160282,
-   "sha256": "2181e96a592ecc2d90dc13d5acb4f6af477f841d7919352e2a5b9a1c2cfb82cb"
+   "sha256": "2181e96a592ecc2d90dc13d5acb4f6af477f841d7919352e2a5b9a1c2cfb82cb",
+   "codecs": {
+    "read": 20,
+    "sha256": "6216be95827da84ae0b5c1f2db05f427ff03d010a1c82bfd8e4cfec8d04ce437"
+   },
+   "in_a_name": {
+    "read": 149158,
+    "sha256": "b382b68b02e8014b127060be254abb5ef7264358f4970341df286fcf1742110e"
+   },
+   "first_in_a_name": {
+    "read": 145841,
+    "sha256": "1315c4b39dc33d34355186e66d635522af281236813a5020fc4f2014f7eb4e37"
+   },
+   "printed": {
+    "read": 159518,
+    "sha256": "c8e2402b5551a8115a3ec8ef6f15350731b4a3f0dacbb991d4e59aec0a286602"
+   }
   }
  }
 }
