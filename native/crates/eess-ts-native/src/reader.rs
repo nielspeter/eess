@@ -2637,8 +2637,8 @@ pub fn read(path: &str, matchers: &Matchers) -> Facts {
     }
 }
 
-/// The facts of a file that cannot be read: an error, and nothing else. A project never reads one its
-/// tsconfig takes in so (`project::unread`, bug 0910).
+/// The facts of a file that cannot be read: an error, and nothing else. A project's own file that is
+/// there refuses the project instead (`project::unread`, bugs 0910 and 0945).
 pub fn unread(path: &str) -> Facts {
     Facts {
         file: path.to_string(),

@@ -177,6 +177,33 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     expect(fs.existsSync(at('script.json'))).toBe(false)
   })
 
+  it('fails where only imports reach the file, and counts it once (bug 0945)', () => {
+    fs.mkdirSync(at('lib'))
+    fs.writeFileSync(at('lib/reached.ts'), CALLS_EVAL)
+    // Nothing reports such an import, so `tsc` accepts this project; no rule can judge the file.
+    for (const file of ['src/one.ts', 'src/two.ts'])
+      fs.writeFileSync(at(file), "import '../lib/reached.js'\n")
+    expect(eessTs('check', 'arch.rules.ts', '--format', 'terminal').out).toContain('reached.ts:2')
+    fs.chmodSync(at('lib/reached.ts'), 0o000)
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.status).toBe(1)
+    expect(r.out).toContain(`${reason(at('lib/reached.ts'))}\n`)
+  })
+
+  it("is no matter in a package: no rule judges a package's file", () => {
+    fs.mkdirSync(at('node_modules/dep'))
+    fs.writeFileSync(
+      at('node_modules/dep/package.json'),
+      JSON.stringify({ name: 'dep', version: '1.0.0', types: './index.d.ts' }),
+    )
+    fs.writeFileSync(at('node_modules/dep/index.d.ts'), 'export declare const d: number\n')
+    fs.chmodSync(at('node_modules/dep/index.d.ts'), 0o000)
+    fs.writeFileSync(at('src/uses.ts'), "import { d } from 'dep'\nexport const e = d\n")
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.out).toContain('0 failing')
+    expect(r.status).toBe(0)
+  })
+
   it('reads the project once the file may be read', () => {
     const file = lockOne()
     expect(eessTs('check', 'arch.rules.ts').status).toBe(1)
@@ -236,6 +263,13 @@ describe('a source file that is not there under the name eess-ts has for it', ()
     expect(r.status).toBe(1)
     expect(r.out).toContain(`ENOENT: no such file or directory, open '${at('src/gone.ts')}'`)
     expect(r.out.replace(/\s+/g, ' ')).toContain(`\`files\` in ${at('tsconfig.json')}`)
+  })
+
+  it('is no matter where only an import names the file', () => {
+    fs.writeFileSync(at('src/uses.ts'), "import '../lib/gone.js'\n")
+    const r = eessTs('check', 'arch.rules.ts', '--format', 'terminal')
+    expect(r.out).toContain('0 failing')
+    expect(r.status).toBe(0)
   })
 
   it('reads a name with no extension as the file TypeScript finds for it', () => {

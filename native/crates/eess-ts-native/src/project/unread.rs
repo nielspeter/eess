@@ -1,11 +1,12 @@
-//! A source file of a project that cannot be read (bug 0910). One a tsconfig takes in, by `files` or by
-//! `include`, refuses the project, as a tsconfig that cannot be read does: by the file, what the system
-//! says of it and what to do. Read as a file with no code, every rule passed over it. TypeScript's
-//! compiler fails on each such file (TS6053).
+//! A source file of a project that cannot be read (bug 0910): the project is refused, as one whose
+//! tsconfig cannot be read is, by the file, what the system says of it and what to do. Read as a file
+//! with no code, every rule passed over it.
 //!
-//! One that only an import or a reference reaches is still read as a file with no code: the compiler
-//! accepts a project with one where nothing reports the import (`import './x.js'` alone, `@ts-ignore`,
-//! JavaScript it does not check), so refusing it is a decision of its own (bug 0945).
+//! It is any file the project holds, whether a tsconfig takes it in, by `files` or by `include`, or only
+//! an import or a reference reaches it (bug 0945). TypeScript's compiler fails on the first (TS6053) and
+//! can accept the second (`import './x.js'` alone), but it never claims to have checked `x`, and a rule
+//! over the project does. A package's file in `node_modules` is not the project's: no read of it comes
+//! here (bug 0952).
 use std::io::{Error, ErrorKind};
 use std::path::Path;
 
@@ -31,9 +32,11 @@ impl Unread {
     }
 }
 
-/// The modules of `read`, or why the project of `configs` is refused: the first file one of them takes
-/// in that could not be read, how many more there are, and what to do about the first, on a line of its
-/// own.
+/// The modules of `read`, or why the project of `configs` is refused: the first of its files that could
+/// not be read, how many more there are, and what to do about the first, on a line of its own.
+///
+/// One that is not there refuses only where a tsconfig takes it in. An import leads to a file that was
+/// there when it was resolved, so one gone since is an import of nothing, which the next read sees.
 pub(super) fn all_read(
     read: Vec<Result<ReadModule, Unread>>,
     configs: &[Config],
@@ -45,8 +48,10 @@ pub(super) fn all_read(
         match module {
             Ok(module) => modules.push(module),
             Err(file) => match configs.iter().find(|c| c.files.contains(&file.path)) {
-                Some(config) => unread.push((config, file)),
-                None => modules.push((reader::unread(&file.path), Vec::new(), Vec::new(), None)),
+                None if file.error.kind() == ErrorKind::NotFound => {
+                    modules.push((reader::unread(&file.path), Vec::new(), Vec::new(), None));
+                }
+                taken_in => unread.push((taken_in, file)),
             },
         }
     }
@@ -54,9 +59,10 @@ pub(super) fn all_read(
         0 | 1 => String::new(),
         n => format!(" (and {} more)", n - 1),
     };
-    let Some((config, Unread { path, error })) = unread.into_iter().next() else {
+    let Some((taken_in, Unread { path, error })) = unread.into_iter().next() else {
         return Ok(modules);
     };
+    let config = taken_in.unwrap_or(&configs[0]);
     let fix = remedy(&path, &error, config, door);
     let folder = error.kind() == ErrorKind::IsADirectory;
     let (_, _, reason) = FsError {
@@ -71,7 +77,7 @@ pub(super) fn all_read(
     ))
 }
 
-/// What to do about the file at `path`, which `config` takes in and reading answered with `error`.
+/// What to do about the file at `path`, of the project of `config`, which reading answered with `error`.
 fn remedy(path: &str, error: &Error, config: &Config, door: Door) -> String {
     let kind = error.kind();
     if kind == ErrorKind::PermissionDenied {
@@ -114,6 +120,8 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
 
+    use super::{ErrorKind, Unread, all_read};
+    use crate::disk::plain;
     use crate::project::{Project, load};
     use crate::reader::Matchers;
     use crate::tsconfig;
@@ -322,21 +330,93 @@ mod tests {
         assert_eq!(folder.files(), ["good.ts"]);
     }
 
-    /// A file only an import reaches does not refuse the project: the compiler accepts this one (exit
-    /// 0), as nothing reports the import. Every rule passes over the file still: bug 0945.
+    /// Bug 0945: a file no tsconfig takes in, that an import, a reference or a type root reaches, is the
+    /// project's, and a rule can be asked of it. It counts once, however many files import it.
     #[test]
-    fn a_file_only_an_import_reaches_refuses_nothing() {
-        let folder = Folder::new("imported", SRC);
-        std::fs::create_dir_all(folder.0.join("lib")).unwrap();
-        folder.write("lib/reached.ts", "eval('1')\n");
-        folder.write("src/good.ts", "import '../lib/reached.js'\n");
-        folder.mode("lib/reached.ts", 0o000);
-        if reads_all_the_same(&folder, "lib/reached.ts") {
+    fn a_file_only_reached_that_may_not_be_read_refuses_and_counts_once() {
+        let folder = Folder::new(
+            "reached",
+            r#"{ "include": ["src"], "compilerOptions": { "resolveJsonModule": true, "types": ["t"], "typeRoots": ["types"] } }"#,
+        );
+        for dir in ["lib", "types/t"] {
+            std::fs::create_dir_all(folder.0.join(dir)).unwrap();
+        }
+        let reached = [
+            ("lib/a.ts", "eval('1')\n"),
+            ("lib/data.json", "{}\n"),
+            ("lib/ref.d.ts", "declare const r: number\n"),
+            ("types/t/index.d.ts", "declare const t: number\n"),
+        ];
+        for (file, text) in reached {
+            folder.write(file, text);
+        }
+        for importer in ["src/one.ts", "src/two.ts", "src/three.ts"] {
+            folder.write(importer, "import '../lib/a.js'\n");
+        }
+        folder.write(
+            "src/good.ts",
+            "/// <reference path=\"../lib/ref.d.ts\" />\nimport data from '../lib/data.json'\n",
+        );
+        for (file, _) in reached {
+            folder.mode(file, 0o000);
+            if reads_all_the_same(&folder, file) {
+                return;
+            }
+            let (reason, _) = folder.refused();
+            let path = folder.path(file);
+            assert!(
+                reason.ends_with(&format!("EACCES: permission denied, open '{path}'")),
+                "{reason}"
+            );
+            folder.mode(file, 0o644);
+        }
+        for file in ["lib/a.ts", "lib/data.json"] {
+            folder.mode(file, 0o000);
+        }
+        let (reason, _) = folder.refused();
+        assert!(reason.ends_with(" (and 1 more)"), "{reason}");
+    }
+
+    /// Only a file that is there: an import of nothing is no file of the project, nor is one whose file
+    /// went between its resolution and the read.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a read that answered is made up here, so there is no project's read to ask through"
+    )]
+    #[test]
+    fn an_import_of_a_file_that_is_not_there_refuses_nothing() {
+        let folder = Folder::new("absent", SRC);
+        folder.write("src/good.ts", "import '../lib/gone.js'\n");
+        assert_eq!(folder.files(), ["good.ts"]);
+        let config = tsconfig::read(&folder.path("tsconfig.json")).unwrap();
+        let answered = |kind: std::io::ErrorKind| {
+            let gone = Unread::new(&folder.path("lib/gone.ts"), kind.into());
+            all_read(vec![Err(gone)], std::slice::from_ref(&config), plain()).map(|m| m.len())
+        };
+        assert_eq!(answered(ErrorKind::NotFound), Ok(1));
+        assert!(answered(ErrorKind::PermissionDenied).is_err());
+    }
+
+    /// Only a file a rule can be asked of: a package's in `node_modules` is none of the project's (what
+    /// is lost where one cannot be read is bug 0952).
+    #[test]
+    fn a_packages_file_that_may_not_be_read_refuses_nothing() {
+        let folder = Folder::new("package", SRC);
+        std::fs::create_dir_all(folder.0.join("node_modules/dep")).unwrap();
+        folder.write(
+            "node_modules/dep/package.json",
+            r#"{ "name": "dep", "version": "1.0.0", "types": "./index.d.ts" }"#,
+        );
+        folder.write("node_modules/dep/index.d.ts", "export declare const d: 1\n");
+        folder.write(
+            "src/good.ts",
+            "import { d } from 'dep'\nexport const e = d\n",
+        );
+        folder.mode("node_modules/dep/index.d.ts", 0o000);
+        if reads_all_the_same(&folder, "node_modules/dep/index.d.ts") {
             return;
         }
-        let mut files = folder.files();
-        files.sort();
-        assert_eq!(files, ["good.ts", "reached.ts"]);
+        assert_eq!(folder.files(), ["good.ts"]);
     }
 
     /// What the compiler passes over is not a file of the project: a link that leads nowhere or to

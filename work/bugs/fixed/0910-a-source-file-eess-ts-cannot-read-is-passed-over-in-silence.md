@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-23, on `eess-ts-bugs-0812-0905-0638`: a project whose tsconfig takes in a
-  source file that cannot be read is refused, by the file, the system's reason and a remedy.
+- **State:** Fixed — 2026-12-23, on `eess-ts-bugs-0812-0905-0638`: a project that holds a source
+  file which cannot be read is refused, by the file, the system's reason and a remedy.
 - **Severity:** High — **false green**, and one the engine before 1.0 did not have for a file that may
   not be opened: every rule passes over such a file's code, and nothing says so. Uncommon in practice:
   a file the user of the run may not read, or a name that is not UTF-8. The name alone would be Low: of
@@ -58,22 +58,43 @@ is left out of this record.
   went between the listing and the read, anything else the system says. The command line shows that line
   as the finding's `Fix:`, where a refusal's was "Fix the call to … in this rule file", which would have
   cured nothing here.
-- **Only what `tsc` refuses.** `tsc` fails (`TS6053`) on every unread file a tsconfig takes in by `files` or
-  `include`, also under `noCheck`, `skipLibCheck`, `noResolve` and JavaScript it does not check: nine
-  projects, nine failures. That is what is refused, a missing or a folder's name in `files` with it. Of the
-  2,525 tsconfigs on one developer's machine, 60 name files, and none names one that is not there.
+- **Which files.** Every one a tsconfig takes in by `files` or `include`: `tsc` fails on each (`TS6053`), also
+  under `noCheck`, `skipLibCheck`, `noResolve` and JavaScript it does not check (nine projects, nine
+  failures), and a missing name or a folder in `files` with it. Of the 2,525 tsconfigs on one developer's
+  machine, 60 name files, and none names one that is not there. And every file that is only reached, if it
+  is there and the project holds it: [bug 0945](./0945-a-file-only-an-import-reaches-is-passed-over-when-it-cannot-be-read.md),
+  in a commit of its own, by the table below.
 - **Two things `tsc` accepts are read as it does**, or this fix would have turned them red: a name in
   `files` with no extension is the file with `.ts`, `.tsx` or `.d.ts` added, and an entry that is neither a
   file nor a folder (a socket, a named pipe) is passed over. A named pipe used to hang the run.
 - **A file that goes between the listing and the read** refuses that run, and the next lists the files anew.
 
-Not in this fix:
+### A file no tsconfig takes in
 
-- a file only an import or a reference reaches: `tsc` can accept such a project, so whether to refuse it is
-  a decision: [bug 0945](../0945-a-file-only-an-import-reaches-is-passed-over-when-it-cannot-be-read.md);
-- a project the caller holds through `_project`, whose files are ts-morph's own list:
-  [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md);
-- a declaration file of a package in `node_modules`, which is no source file of the project: as before.
+Seventeen projects, each with one such file of mode 000 (or an import of nothing). Stock's refusals follow no
+other line than "it opened the file"; this fix's line is whether the project holds it, so that a rule can be
+asked of it.
+
+| the file, and how it is reached                                        | the project holds it | stock 8595143 | now         |
+| ---------------------------------------------------------------------- | -------------------- | ------------- | ----------- |
+| `.ts`, by an import, by three imports, by `import()`, by a type import | yes                  | refused       | refused     |
+| `.d.ts`, by an import, by `/// <reference path>`, by a type root       | yes                  | refused       | refused     |
+| `.json`, by an import, under `resolveJsonModule`                       | yes                  | refused       | refused     |
+| `.js`, by an import, without `allowJs`                                 | no                   | passed over   | the same    |
+| none: an import of a file that is not there, used or not               | no                   | passed over   | the same    |
+| a package's `.d.ts`, by its `types` or by another of its files         | no                   | refused       | passed over |
+| a package's `.ts` as its `main`, and its `package.json`                | no                   | refused       | passed over |
+| an `@types` package TypeScript takes in by itself                      | no                   | refused       | passed over |
+| a package's `.js`, under `allowJs`                                     | no                   | passed over   | the same    |
+
+### Limits
+
+- **A package's file in `node_modules`**, the table's three rows:
+  [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md).
+- **A project the caller holds through `_project`**, whose files are ts-morph's own list:
+  [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md).
+- **A refused project is read again for each rule**, as every refused project is. Over 3,450 files 40 rules took
+  61 s to fail, and 5 s where every file can be read. A project that is not refused costs what it did.
 
 ## Verification
 
@@ -85,8 +106,7 @@ Not in this fix:
 - [x] The recorded cases looked at: none has a source file that cannot be read or a name in `files` not
       there, and no recorded answer changed.
 - [x] What `tsc` accepts stays green, each compared with `tsc`: a link that leads nowhere or to itself, a
-      folder named `x.ts`, a socket, a named pipe, an excluded file, one no file reaches, a folder that may
-      not be listed, and one that only an import reaches (`project/unread.rs`).
+      folder named `x.ts`, a socket, a named pipe, an excluded file and one no file reaches.
 
-Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md)
-and [bug 0945](../0945-a-file-only-an-import-reaches-is-passed-over-when-it-cannot-be-read.md), above.
+Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md) and
+[bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md), the limits above.

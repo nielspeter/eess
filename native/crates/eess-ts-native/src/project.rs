@@ -1162,7 +1162,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
 /// each caller before it gets here (finding 5021). A project that holds a form this engine cannot
 /// follow as the compiler does is refused by name: a type reference it cannot look up, a JSDoc
 /// comment of a JavaScript file that names a file the program would add (finding 3850); so is one
-/// whose tsconfig takes in a source file that cannot be read ([`unread`], bug 0910).
+/// that holds a source file that cannot be read ([`unread`], bug 0910).
 pub fn load(
     configs: &[Config],
     per_root_options: bool,
