@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import gc
 import json
+import os
 import pathlib
 import pickle
 import subprocess
@@ -469,6 +470,37 @@ def test_a_ticket_of_another_process_is_refused_by_name(tmp_path: pathlib.Path) 
     ran = subprocess.run([sys.executable, "parent.py"], cwd=tmp_path, capture_output=True, text=True, timeout=120)
     assert ran.returncode == 0, ran.stderr
     assert json.loads(ran.stdout)["declined"] == "corpus-of-another-process", ran.stdout
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="this system has no fork")
+def test_a_forked_process_that_is_refused_is_told_of_the_rule_it_asked(tmp_path: pathlib.Path) -> None:
+    # The corpus that nothing held any more was given back first, and the refusal was of that.
+    write(tmp_path, {"parent.py": """
+        import json, os
+        from eess import Refused
+        from eess_md import corpus_from_text, docs
+
+        wide = corpus_from_text({f"{at}.md": "# A\\n" for at in range(200)})  # judged on eess's threads, which no fork copies
+        rule = docs(wide).should().have_title().rule(id="docs/titles")
+        rule.check()
+        for _ in range(2):
+            corpus_from_text({"gone.md": "# A\\n"})
+        reads, writes = os.pipe()
+        if not os.fork():
+            said = []
+            for _ in range(2):
+                try:
+                    said.append(["judged", rule.violations().examined])
+                except Refused as refused:
+                    said.append([refused.reason, refused.subject])
+            os.write(writes, json.dumps(said).encode())
+            os._exit(0)
+        os.wait()
+        print(os.read(reads, 4096).decode())
+    """})
+    ran = subprocess.run([sys.executable, "parent.py"], cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    assert ran.returncode == 0, ran.stderr
+    assert json.loads(ran.stdout) == [["forked-process", "docs/titles"]] * 2, ran.stdout
 
 
 def test_a_corpus_is_not_pickled_and_says_where_to_load_it() -> None:
