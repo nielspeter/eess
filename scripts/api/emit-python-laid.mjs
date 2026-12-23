@@ -102,8 +102,7 @@ export class Laid {
       const each = type.either.toSorted((a, b) => last(a) - last(b))
       return [...new Set(each.map((t) => this.#type(t, given)))].join(' | ')
     }
-    if (type.value)
-      return `${named(type.value.name)}${this.#args(type.value.typeArgs)}`
+    if (type.value) return `${named(type.value.name)}${this.#args(type.value.typeArgs)}`
     if (type.dict) return `${type.dict.name}${this.#args(type.dict.typeArgs)}`
     if (type.element) return named(type.element.name)
     if (type.typeParam) return this.#any.has(type.typeParam) ? 'object' : type.typeParam
