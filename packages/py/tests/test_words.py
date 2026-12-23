@@ -76,7 +76,7 @@ def report(rule: Rule) -> str:
 
 
 def eess(folder: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "eess_py", *args], cwd=folder, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "eess", *args], cwd=folder, capture_output=True, text=True,
                           env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "NO_COLOR": "1"})
 
 
