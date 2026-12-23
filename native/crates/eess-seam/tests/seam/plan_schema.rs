@@ -109,7 +109,27 @@ fn same_framed(schema: &Schema, plain: &str, answer: &Value, framed: &str) {
         .check("judged-head", &head)
         .unwrap_or_else(|e| panic!("a head outside the schema: {e}\n{head}"));
     let unframed = json!({ "stdout": stdout, "stderr": head["stderr"], "exit": head["exit"] });
-    assert_eq!(blank(&unframed.to_string()), blank(plain));
+    assert_eq!(
+        but_for_the_ticket(blank(&unframed.to_string())),
+        but_for_the_ticket(blank(plain))
+    );
+}
+
+/// An answer to a load of eess-md's without its ticket and what is held then: each load takes a
+/// ticket of its own, so the same request asked twice is answered with two. Any other as it is.
+fn but_for_the_ticket(answer: String) -> String {
+    let mut whole: Value = serde_json::from_str(&answer).unwrap();
+    let said = whole["stdout"].as_str().map(serde_json::from_str::<Value>);
+    let Some(Ok(mut said)) = said else {
+        return answer;
+    };
+    if said.get("ticket").is_none() {
+        return answer;
+    }
+    said["ticket"] = json!("its own");
+    said["held"] = json!("with it");
+    whole["stdout"] = json!(said.to_string());
+    whole.to_string()
 }
 
 fn fixtures() -> (PathBuf, PathBuf) {
@@ -234,6 +254,31 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         request("eess-md", "drop", None, json!({ "id": "nothing-held" })),
     ];
     requests.extend(md_requests("c1"));
+    // A corpus loaded, named in the request that judges on it, and given back.
+    let load = |walk: Value| {
+        let body = json!({ "root": dir.to_string_lossy(), "walk": walk, "options": { "roots": ["a.md"] }, "texts": null });
+        request("eess-md", "load", Some(&dir), body)
+    };
+    requests.push(load(json!(true)));
+    requests.push(load(json!({ "ignoreDirs": ["dist"] })));
+    let docs = json!({ "chain": [
+        { "name": "docs", "args": [{ "corpus": "c0" }] },
+        { "name": "should", "args": [] },
+        { "name": "haveTitle", "args": [] },
+    ] });
+    let named = json!({ "c0": { "ticket": 1_000_000, "key": "k" } });
+    requests.push(request(
+        "eess-md",
+        "judge",
+        None,
+        json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs }),
+    ));
+    requests.push(request(
+        "eess-md",
+        "release",
+        None,
+        json!({ "ticket": 1_000_000 }),
+    ));
     // `matchers: null` is no matchers.
     requests.push(request(
         "eess-ts",
@@ -611,7 +656,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (35, 23, 4),
+        (39, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -696,6 +741,17 @@ fn the_validator_refuses_what_the_schema_does_not_allow() {
         (
             "request",
             json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        // A corpus named without its key, which another process's ticket would pass for, and a walk
+        // that says nothing of what it does not enter.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "plan": { "chain": [] },
+                "corpora": { "c0": { "ticket": 1 } } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "load", "cwd": "/", "root": "/", "walk": {}, "options": {} }),
         ),
         // eess-ts's call: a node with neither its text nor a held file, or a held file unnamed.
         (

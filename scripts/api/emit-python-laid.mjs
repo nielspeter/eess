@@ -133,8 +133,8 @@ export class Laid {
   #args = (typeArgs) =>
     typeArgs?.length ? `[${typeArgs.map((t) => this.#type(t)).join(', ')}]` : ''
 
-  /** What the runtime holds an argument of a type to (`_Takes`), as an expression. */
-  #takes(type) {
+  /** What the runtime holds an argument of a type to (`_Takes`), as an expression; `filled`: never to an empty one. */
+  #takes(type, filled = false) {
     const each = type.either ?? [type]
     if (type.typeParam) return '_referred'
     if (each.length === 1 && PLAIN[type.is]) return PLAIN[type.is]
@@ -153,6 +153,7 @@ export class Laid {
       else if (t.function) asks.called = 'True'
       else if (PLAIN[t.is]) asks[t.is] = 'True'
       else throw new Error(`emit-python: nothing holds an argument to ${JSON.stringify(t)}`)
+    if (filled) asks.filled = 'True'
     const said = Object.entries(asks).filter(([, ask]) => ask !== undefined)
     return `_Takes(${said.map(([how, ask]) => `${how}=${ask}`).join(', ')})`
   }
@@ -240,15 +241,17 @@ export class Laid {
     ].join('\n')
   }
 
+  /** A step's call of the runtime: the dialect's engine is asked of it where the description says TypeScript's builder asks. */
+  #step = (of, { name, asked }, args) =>
+    `${of}${[quoted(name), ...args, ...(asked ? ['asked=True'] : [])].join(', ')})`
+
   #method(m) {
     const returns = m.returns.self ? 'Self' : m.returns.class.name
-    const step = (args) => [quoted(m.name), ...args].join(', ')
     return this.#callable(m, {
       indent: '    ',
       self: true,
       returns,
-      body: (args) =>
-        m.returns.self ? `self._step(${step(args)})` : `self._to(${returns}, ${step(args)})`,
+      body: (args) => this.#step(m.returns.self ? 'self._step(' : `self._to(${returns}, `, m, args),
     })
   }
 
@@ -267,8 +270,6 @@ export class Laid {
       .filter((t) => !JSON.stringify([f.params, f.options]).includes(`{"typeParam":"${t}"}`))
     this.#any = new Set(free)
     try {
-      // The kernel's functions are the kernel's to judge: no dialect's engine is asked of one alone.
-      const taken = (made) => (this.#isKernel ? made : `_HOOK.taken(${made})`)
       const call = (args, made = '_Made') =>
         `${made}(${quoted(f.name)}, (${args
           .map((a) => `${a}, `)
@@ -280,7 +281,7 @@ export class Laid {
         const { name } = f.returns.class
         return this.#callable(f, {
           returns: name,
-          body: (args) => `${name}._start(_HOOK, ${[quoted(f.name), ...args].join(', ')})`,
+          body: (args) => this.#step(`${name}._start(_HOOK, `, f, args),
         })
       }
       if (f.role === 'preset')
@@ -289,6 +290,7 @@ export class Laid {
           body: (args) => `_HOOK.preset(${call(args)})`,
         })
       const returns = this.#type(f.returns)
+      const taken = (made) => (f.asked ? `_HOOK.taken(${made})` : made)
       if (f.returns.function)
         return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
       return this.#callable(f, {
@@ -345,7 +347,7 @@ export class Laid {
 
   #table(name, fields) {
     const each = fields.map((f) => {
-      return `    ${quoted(this.#snake(f.name))}: (${quoted(f.name)}, ${this.#takes(f.type)}),\n`
+      return `    ${quoted(this.#snake(f.name))}: (${quoted(f.name)}, ${this.#takes(f.type, f.filled)}),\n`
     })
     const needs = fields.filter((f) => !f.optional).map((f) => quoted(this.#snake(f.name)))
     return `_${name} = _Shape({\n${each.join('')}}${needs.length ? `, needs=[${needs.join(', ')}]` : ''})\n`

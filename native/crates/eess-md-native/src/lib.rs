@@ -101,6 +101,7 @@ pub mod cmd {
     pub mod loaded;
     pub mod mention_rule;
     pub mod model;
+    pub mod named;
     pub mod ready;
     pub mod serve;
 }
