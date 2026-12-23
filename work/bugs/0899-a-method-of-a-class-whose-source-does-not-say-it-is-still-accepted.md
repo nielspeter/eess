@@ -22,16 +22,16 @@ cursor.execute("delete from t")
 `calls(p).should().not_call("sqlite3.Cursor.execute").check()` passes, and says nothing of the name. The ten names of this kind that
 people are most likely to write, by my judgement, each asked on 2026-12-23:
 
-| name                                                | why its source does not say it                                                                  |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `sqlite3.Cursor.execute`, `sqlite3.Connection.commit` | compiled                                                                                        |
-| `datetime.datetime.strftime`                        | compiled, and `datetime.py` takes it from there                                                 |
-| `dict.get`, `str.format`                            | builtins, compiled                                                                              |
-| `re.Pattern.match`                                  | an assignment: `Pattern = type(_compiler.compile('', 0))`                                       |
-| `socket.socket.send`                                | its base `_socket.socket` is compiled                                                           |
-| `numpy.ndarray.tostring`                            | compiled                                                                                        |
-| `pydantic.BaseModel.dict`                           | the package gives `BaseModel` by its `__getattr__`                                              |
-| `unittest.TestCase.assertEquals`                    | gone from Python 3.12, and nothing says so: a function of the module sets names on what it is given |
+| name                                                  | why its source does not say it                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `sqlite3.Cursor.execute`, `sqlite3.Connection.commit` | compiled                                                                                            |
+| `datetime.datetime.strftime`                          | compiled, and `datetime.py` takes it from there                                                     |
+| `dict.get`, `str.format`                              | builtins, compiled                                                                                  |
+| `re.Pattern.match`                                    | an assignment: `Pattern = type(_compiler.compile('', 0))`                                           |
+| `socket.socket.send`                                  | its base `_socket.socket` is compiled                                                               |
+| `numpy.ndarray.tostring`                              | compiled                                                                                            |
+| `pydantic.BaseModel.dict`                             | the package gives `BaseModel` by its `__getattr__`                                                  |
+| `unittest.TestCase.assertEquals`                      | gone from Python 3.12, and nothing says so: a function of the module sets names on what it is given |
 
 ## Root cause
 
