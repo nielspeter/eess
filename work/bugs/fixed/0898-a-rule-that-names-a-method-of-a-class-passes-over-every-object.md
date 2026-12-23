@@ -87,6 +87,8 @@ packages, 246 are written so.
       finding about the name goes, and the call is red.
 - [x] `test_what_is_called_through_a_class_is_a_name_a_rule_may_ask_for`: `datetime.datetime.now`, `pathlib.Path.cwd`, `uuid.UUID`.
 - [x] Each shape above, in `native/crates/eess-py-native/src/classes/tests.rs`, and a sabotage row for each branch that decides.
+- [x] Nine rules and the remedy recorded in `native/conformance/cases/py-rules/remedies` on Python 3.12, 3.13, 3.14 and 3.15, over classes of the fixture's own
+      (`objects/`). None is of the standard library: a recording has none of its source, so the engine would say nothing there. The first test above asks it of `subprocess.Popen`, through the public door.
 - [x] Held against the interpreter, which knows what each name is: of 16,651 public names under the public classes of the
       standard library (Python 3.12.15), and of 26,631 under a fifth of those of the installed packages, none is refused that Python reads through the class. Of the
       standard library's 12,008 methods 9,244 are refused; what is left is
