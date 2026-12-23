@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { snake } from './emit-python.mjs'
+import { generated, snake } from './emit-python.mjs'
 import { SHARED_KINDS } from './extract.mjs'
 import { elementClasses } from './python-elements.mjs'
 import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
@@ -21,6 +21,84 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('exceptHandlers'), 'except_handlers')
   assert.equal(snake('and'), 'and_')
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
+})
+
+/** What the emitter writes of a description with `change` made in it: every file it generates. */
+function written(dialect, change) {
+  const file = `native/api/${dialect}.json`
+  const api = json(file)
+  change(api)
+  return generated((at) =>
+    at === file ? JSON.stringify(api) : readFileSync(join(ROOT, at), 'utf8'),
+  )
+}
+
+/** What the emitter says of a description with `change` made in it; nothing where it writes the builders. */
+function refusal(dialect, change) {
+  try {
+    written(dialect, change)
+  } catch (error) {
+    return error.message
+  }
+  return undefined
+}
+
+test('what has no place in Python, and what is said of nothing, stops the emitter', () => {
+  const docs = ({ classes }) => classes.find((c) => c.name === 'DocsRuleBuilder')
+  const step = (api, name) => docs(api).methods.find((m) => m.name === name)
+  assert.equal(
+    refusal('eess-md', () => {}),
+    undefined,
+  )
+  assert.match(
+    refusal('eess-md', (md) => delete step(md, 'haveTitle').kind),
+    /DocsRuleBuilder\.haveTitle has no kind, so no place in Python/,
+  )
+  assert.match(
+    refusal('eess-md', (md) => {
+      const parser = md.options.find((o) => o.name === 'CodeBlockParser')
+      const { params } = parser.fields.find((f) => f.name === 'parse').type.function
+      params.at(-1).type.options.find((o) => o.name === 'signal').name = 'plantedSignal'
+    }),
+    /has plantedSignal, of a type of JavaScript's, and NO_PARAMETER does not name it/,
+  )
+  assert.match(
+    refusal('eess-md', (md) => {
+      docs(md).methods = docs(md).methods.filter((m) => m.name !== 'agreeWithFolder')
+    }),
+    /has words for what no builder shows: .*AgreeWithFolderOptions\.groups/,
+  )
+  assert.match(
+    refusal('kernel', (kernel) => {
+      kernel.functions = kernel.functions.filter((f) => f.name !== 'globNode')
+    }),
+    /python-layout\.mjs leaves out what no description has: globNode/,
+  )
+})
+
+test('a described element of a dialect laid out for Python is its record in the builder', () => {
+  const described = (doc) => (md) => {
+    const text = { is: 'text' }
+    const fields = [
+      { name: 'relPath', doc: 'Its path from the root.', type: text },
+      { name: 'firstTitle', doc, type: text, optional: true },
+      { name: 'links', doc: 'Its links.', type: { list: { element: { name: 'MdLink' } } } },
+    ]
+    md.elements = [{ name: 'MdDocument', doc: 'A document.', fields }]
+  }
+  const builder = written('eess-md', described('Its title, beside `relPath`.')).find(({ target }) =>
+    target.endsWith('eess_md/_builder.py'),
+  )
+  assert.match(
+    builder.text,
+    /\nfrom dataclasses import dataclass\nfrom typing import Any, [^]*\n@dataclass\([^)]*\)\nclass MdDocument:\n[^]*    rel_path: str\n[^]*    first_title: str \| None\n    """Its title, beside `rel_path`\."""\n[^]*    links: tuple\[MdLink, \.\.\.\]\n/,
+  )
+  // One that is only named beside it is empty still, and a doc of a record is held to what every doc is.
+  assert.match(builder.text, /\nclass MdLink:\n    """[^\n]*"""\n\n/)
+  assert.match(
+    refusal('eess-md', described('Its title ([bug 0497](https://x)).')),
+    /MdDocument\.firstTitle/,
+  )
 })
 
 test("an element's class is its record where it is described, and an empty one where it is only named", () => {

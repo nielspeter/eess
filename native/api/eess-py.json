@@ -15,135 +15,15 @@
  "classes": [
   {
    "name": "Rule",
-   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
+   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
    "runtime": "Terminals",
+   "extends": [
+    {
+     "name": "TerminalBuilder",
+     "dialect": "kernel"
+    }
+   ],
    "methods": [
-    {
-     "name": "because",
-     "doc": "Why the rule holds, said with each finding.",
-     "role": "step",
-     "kind": "metadata",
-     "params": [
-      {
-       "name": "reason",
-       "type": {
-        "is": "text"
-       }
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "rule",
-     "doc": "The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`).",
-     "role": "step",
-     "kind": "metadata",
-     "params": [
-      {
-       "name": "options",
-       "type": {
-        "options": [
-         {
-          "name": "id",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "because",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "suggestion",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "docs",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         },
-         {
-          "name": "imperative",
-          "type": {
-           "is": "text"
-          },
-          "optional": true
-         }
-        ]
-       },
-       "by": "keyword"
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "excluding",
-     "doc": "Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect.",
-     "role": "step",
-     "kind": "exclusion",
-     "params": [
-      {
-       "name": "elements",
-       "type": {
-        "either": [
-         {
-          "is": "text"
-         },
-         {
-          "is": "pattern"
-         }
-        ]
-       },
-       "rest": true
-      }
-     ],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectEmpty",
-     "doc": "Declares that the rule may select nothing.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectNonEmpty",
-     "doc": "Declares that the rule selects something.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
-    {
-     "name": "expectAllExcluded",
-     "doc": "Declares that every finding is waived.",
-     "role": "step",
-     "kind": "declaration",
-     "params": [],
-     "returns": {
-      "self": true
-     }
-    },
     {
      "name": "check",
      "doc": "Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails; a pass returns. `format` is the report's (`terminal` where it is left out).",
@@ -1953,6 +1833,10 @@
  "reExports": [
   {
    "name": "pattern",
+   "dialect": "kernel"
+  },
+  {
+   "name": "silent",
    "dialect": "kernel"
   }
  ],
