@@ -66,6 +66,15 @@ pub(crate) fn listed(names: &[&str]) -> String {
     }
 }
 
+/// Names of which one is meant, as a sentence lists them, each between backticks: `` `a`, `b` or `c` ``.
+pub(crate) fn or_listed(names: &[&str]) -> String {
+    let each: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
+    match each.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),
+        _ => each.concat(),
+    }
+}
+
 /// What is read or called, as a finding writes it: as `written`, but a dotted name (`parts`) written over several lines on
 /// one, for a report names an element beside its place.
 pub(crate) fn on_one_line(written: &str, parts: &[String]) -> String {
@@ -93,7 +102,8 @@ pub(crate) fn cause((file, line): (String, u32), element: String, said: &str) ->
 /// 0780), each about the file and none to suppress: `{"error": <words>}`, the file did not load or did not
 /// give its rules; `{"config": {"subject", "message"}}`, a rule or the file's `RULES` refused by name;
 /// `{"fault": {"subject", "message"}}`, the engine faulted on one rule, which is eess's to fix and leaves
-/// the file's other rules judged. `total`: how many rule files the run names. `Err`: a throw that is none.
+/// the file's other rules judged. Each may say its `line` in the file. `total`: how many rule files the run names. `Err`: a
+/// throw that is none.
 pub fn rule_file_findings(
     file: &str,
     thrown: &serde_json::Value,
@@ -110,13 +120,15 @@ pub fn rule_file_findings(
             .map(str::to_owned)
             .ok_or_else(|| format!("a thrown {what} that is not text: {value}"))
     };
+    let line = thrown.get("line").and_then(serde_json::Value::as_u64);
+    let line = line.and_then(|line| u32::try_from(line).ok()).unwrap_or(1);
     let base = file.trim_end_matches('/');
     let name = base.rsplit('/').next().unwrap_or(base);
     let finding = |element: &str, message: String, suggestion: &str| eess_kernel::Violation {
         rule: "eess: rule file".to_owned(),
         element: element.to_owned(),
         file: file.to_owned(),
-        line: 1,
+        line,
         message,
         suggestion: Some(suggestion.to_owned()),
         bypass_filters: true,
@@ -228,6 +240,14 @@ mod tests {
             error[0].message,
             "This rule file could not be evaluated, so its rules enforced nothing in this run: RULES holds no rule."
         );
+        // Where Python says the line, an editor opens the file there; else at its first.
+        let at = |line: serde_json::Value| {
+            let thrown = serde_json::json!({ "error": "it raised", "line": line });
+            one(thrown, 1.0).unwrap()[0].line
+        };
+        assert_eq!(error[0].line, 1);
+        assert_eq!(at(7.into()), 7);
+        assert_eq!(at((1_u64 << 40).into()), 1);
         // Of several files, the others are said to be checked; a sentence that ends is not ended twice.
         let error = one(serde_json::json!({ "error": "it raised!" }), 2.0).unwrap();
         assert!(

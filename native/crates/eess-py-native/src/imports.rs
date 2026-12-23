@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
-use crate::defined::{no_module, perhaps_a_module};
+use crate::defined::{declared_module, expired, no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
@@ -41,6 +41,8 @@ pub(crate) enum Fault {
     Expired(String),
     /// Whether the target names anything is not known.
     Open(String),
+    /// What of a name that is there, or may be, no source says: disclosed, and no finding (`judge/rests.rs`).
+    NotChecked(String),
 }
 
 /// Strong Kleene's three values: whether a target names what an import names.
@@ -969,7 +971,8 @@ fn fault(
     let target = words.called("modulesNamed", &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
-        (Found::NotFound | Found::Declined { .. }, true) => None,
+        (Found::NotFound, true) => declared_module(name, modules).map(Fault::NotChecked),
+        (Found::Declined { .. }, true) => None,
         (Found::NotFound, false) => {
             let (why, fix) = no_module(name, modules, &declared);
             Some(Fault::Dead {
@@ -985,10 +988,7 @@ fn fault(
             )))
         }
         (_, false) => None,
-        (found, true) => Some(Fault::Expired(format!(
-            ".{declared} has expired: `{name}` is {}.",
-            resolved_to(&found, modules)
-        ))),
+        (found, true) => Some(expired(&declared, name, &resolved_to(&found, modules))),
     }
 }
 

@@ -38,14 +38,23 @@ pub(crate) struct Wanted<'r> {
 
 /// Whether a name names something.
 enum Is {
-    /// What it is, as an expired declaration says it.
-    There(String),
-    /// Why it names nothing, and the fix.
-    Nowhere(String, String),
+    /// What it is, as an expired declaration says it, and as far as which of its names that was asked, where it goes on.
+    There(String, Option<String>),
+    /// Why it names nothing, the fix, and what of it is there.
+    Nowhere(String, String, Under),
     /// Why that is not known, and what to do.
     Unknown(String),
-    /// Not known, and nothing to say of it: what its module holds is in no source.
-    Unsaid,
+    /// Not known, and no cause: what this module holds is in no source.
+    Unsaid(String),
+}
+
+/// What is there of a name that names nothing.
+enum Under {
+    Nothing,
+    /// This module, which has no such name.
+    Module(String),
+    /// All of it: it is this module, and the rule asks who calls it.
+    Itself(String),
 }
 
 /// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
@@ -55,18 +64,47 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
     let target = words.called(step, &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (is_there(wanted, modules, &declared), wanted.missing) {
-        (Is::Nowhere(why, fix), false) => Some(Fault::Dead {
+        (Is::Nowhere(why, fix, _), false) => Some(Fault::Dead {
             message: format!("{target} names nothing: {why}"),
             fix,
         }),
         (Is::Unknown(why), false) => Some(Fault::Open(format!(
             "whether the target {target} names anything is not known: {why}"
         ))),
-        (Is::There(what), true) => Some(Fault::Expired(format!(
-            ".{declared} has expired: `{name}` is {what}."
+        (Is::There(what, _), true) => Some(expired(&declared, name, &what)),
+        // A declaration that a module is missing is false where the module is there, whatever asks for its name (bug 0857).
+        (Is::Nowhere(_, _, Under::Itself(module)), true) => {
+            Some(expired(&declared, name, &format!("the module `{module}`")))
+        }
+        (Is::Nowhere(_, _, Under::Module(module)), true) => {
+            Some(Fault::NotChecked(declared_of(name, &module)))
+        }
+        (Is::There(_, Some(as_far)), false) => Some(Fault::NotChecked(format!(
+            "what `{name}` names past `{as_far}`"
         ))),
-        _ => None,
+        (Is::Unsaid(module), _) => Some(Fault::NotChecked(format!(
+            "whether `{name}` is there, for no source says what `{module}` holds"
+        ))),
+        (Is::There(_, None), false)
+        | (Is::Nowhere(_, _, Under::Nothing) | Is::Unknown(_), true) => None,
     }
+}
+
+/// That the rule's `declared` has expired, for `name` is `what`.
+pub(crate) fn expired(declared: &str, name: &str, what: &str) -> Fault {
+    Fault::Expired(format!(".{declared} has expired: `{name}` is {what}."))
+}
+
+/// What a run does not check of a `name` the rule declares missing, whose `module` is there: a ban may outlive what it bans, and
+/// a name written wrong passes as well (bug 0857).
+fn declared_of(name: &str, module: &str) -> String {
+    format!("whether `{name}` is meant, which the rule declares missing from `{module}`")
+}
+
+/// [`declared_of`] the name of a `modulesNamed` that the rule declares missing, where a module over it is there.
+pub(crate) fn declared_module(name: &str, modules: &Modules<'_>) -> Option<String> {
+    let (module, found) = longest(name, modules)?;
+    (!is_open(&found, modules)).then(|| declared_of(name, module))
 }
 
 fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
@@ -77,7 +115,8 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
     // A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
     let of_a_module = builtin.contains('.') && modules.find_named(&first) != Found::NotFound;
     if known.contains(&first) && !of_a_module {
-        return Is::There("a builtin".to_owned());
+        let as_far = (first != builtin).then(|| first.clone());
+        return Is::There("a builtin".to_owned(), as_far);
     }
     let mut declined = None;
     for module in prefixes(name) {
@@ -90,13 +129,13 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
         }
     }
     if wanted.as_written && is_bound_somewhere(&first, modules) {
-        return Is::There("a name of the project's".to_owned());
+        return Is::There("a name of the project's".to_owned(), None);
     }
     match declined {
         Some(why) => Is::Unknown(or_declared(&why, declared)),
         None if name.contains('.') => {
             let (why, fix) = of_nobody(&first_name(name), modules, declared);
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Under::Nothing)
         }
         None => {
             let why = format!("`{name}` is no builtin, and no module is named so");
@@ -106,7 +145,7 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
             } else {
                 of_nobody(name, modules, declared).1
             };
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Under::Nothing)
         }
     }
 }
@@ -316,7 +355,7 @@ fn of_the_module(
             let why = format!(
                 "`{module_or_over}` is a module of the standard library that this Python cannot import, as one of another platform"
             );
-            return Is::Nowhere(why, meant_for_nothing(declared));
+            return Is::Nowhere(why, meant_for_nothing(declared), Under::Nothing);
         }
         None if of_python && !first.is_empty() => {
             return Is::Unknown(format!(
@@ -327,7 +366,7 @@ fn of_the_module(
     }
     if first.is_empty() {
         if !wanted.called {
-            return Is::There(format!("the module `{module}`"));
+            return Is::There(format!("the module `{module}`"), None);
         }
         let name = defined_in(module, found, modules);
         let such = name.map_or(format!(" (`{module}.…`)"), |name| {
@@ -336,22 +375,28 @@ fn of_the_module(
         return Is::Nowhere(
             format!("`{module}` is a module, which nothing calls"),
             format!("Name what the module defines{such}."),
+            Under::Itself(module.to_owned()),
         );
     }
     if let Some(why) = bound_on_some_ways(module, found, first, modules) {
         return Is::Unknown(why);
     }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
-        Some(true) => Is::There(format!("`{module}`'s `{first}`")),
+        Some(true) => {
+            let inside = wanted.name[module.len()..].trim_start_matches('.');
+            let as_far = (first != inside).then(|| format!("{module}.{first}"));
+            Is::There(format!("`{module}`'s `{first}`"), as_far)
+        }
         Some(false) if is_open(found, modules) => {
             let (why, fix) = of_nobody(&format!("{module}.{first}"), modules, declared);
-            Is::Nowhere(why, fix)
+            Is::Nowhere(why, fix, Under::Nothing)
         }
         Some(false) => Is::Nowhere(
             format!("`{module}` binds no `{first}`"),
             advised(&correct((module, found), first, false, modules)),
+            Under::Module(module.to_owned()),
         ),
-        None => Is::Unsaid,
+        None => Is::Unsaid(module.to_owned()),
     }
 }
 

@@ -43,8 +43,13 @@ fn kernel_kind(finding: &Value) -> Option<String> {
     let message = finding["message"].as_str().unwrap_or_default();
     let suggestion = finding["suggestion"].as_str().unwrap_or_default();
     Some(
-        if message.starts_with("this rule's source loaded zero units") {
-            "zero-loaded".to_owned()
+        if let Some((_, why)) = message
+            .strip_prefix("this rule's source loaded zero units")
+            .and_then(|rest| {
+                rest.split_once("fix the project/source configuration, not the rule. ")
+            })
+        {
+            format!("zero-loaded: {why}")
         } else if message.starts_with("this rule declared .expectNonEmpty()") {
             "unmet-expect-non-empty".to_owned()
         } else if message.starts_with("this rule declared .expectEmpty()") {
@@ -56,8 +61,13 @@ fn kernel_kind(finding: &Value) -> Option<String> {
             .and_then(|rest| rest.split_once(" matches no file, so it leaves nothing out — "))
         {
             format!("dead-exclusion: {site} matches no file, so it leaves nothing out — {why}")
-        } else if message.starts_with("this rule examined zero units") {
-            "zero-examined".to_owned()
+        } else if let Some(why) = message.strip_suffix(", so this rule checked nothing") {
+            // What it says to do, but for the declaration every such finding offers and what does not suppress it.
+            let mend = suggestion
+                .strip_prefix("If that is how it should be, add .expectEmpty(). If not, ")
+                .and_then(|rest| rest.split_once(". This finding cannot be suppressed"))
+                .map_or("(no advice)", |(mend, _)| mend);
+            format!("zero-examined: {why}; {mend}")
         } else if message.contains("selects subjects but asserts nothing") {
             let why = if suggestion.starts_with("This rule never reached .should()") {
                 "no should"
@@ -758,7 +768,7 @@ fn a_verdict_holds_for_the_reasons_it_gives() {
 /// finding a `violation`, none `none`.
 #[test]
 fn a_verdict_is_read_by_the_kind_of_what_reds_the_rule() {
-    let kernel = json!({ "message": "this rule examined zero units (…)", "bypassFilters": true });
+    let kernel = json!({ "message": "none of the 2 functions … passes …, so this rule checked nothing", "bypassFilters": true });
     let cause = json!({ "message": "`a.py` cannot be read", "bypassFilters": true });
     let violation = json!({ "message": "imports myapp.infrastructure", "bypassFilters": false });
     let target = json!({ "message": "this rule's target files('x') names no file: …", "bypassFilters": true });
