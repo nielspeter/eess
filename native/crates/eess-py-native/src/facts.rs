@@ -70,6 +70,13 @@ pub struct Import {
     pub context: ImportContext,
 }
 
+impl Import {
+    /// Whether it is `from __future__ import …`, which tells the compiler how to read the file: no import.
+    pub(crate) fn is_of_the_future(&self) -> bool {
+        self.level == 0 && self.module.as_deref() == Some("__future__")
+    }
+}
+
 /// The kind of a function's parameter, by the names CPython's `ast.arguments` gives its lists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum ParamKind {
@@ -238,6 +245,9 @@ pub struct Reference {
     pub parts: Vec<String>,
     #[serde(flatten)]
     pub resolved: Resolution,
+    /// Whether it stands under `if TYPE_CHECKING:`, as [`ImportContext::type_checking`] says of an import.
+    #[serde(skip)]
+    pub(crate) type_checking: bool,
 }
 
 /// An `except` clause (plan 0686, task 15), wherever it is.
@@ -1347,6 +1357,7 @@ impl Collector<'_> {
             name: self.text(expr.range()),
             parts,
             resolved,
+            type_checking: self.type_checking > 0,
         };
         self.facts.references.push(reference);
     }

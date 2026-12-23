@@ -2627,7 +2627,7 @@ class Cycles:
                                        "give that a name of its own")
             for row in rows:
                 found = self.depends(row, path, own)
-                doubt = doubt or found["why"] and found["why"].replace(f"what `{written}` imports is", f"what `{written}` reads is", 1)
+                doubt = doubt or self.of_the_read(found["why"], written)
                 if not found["any"] and set().union(*found["ways"]) <= led:
                     continue
                 each = found["ways"] + ([set()] if doubt and set() not in found["ways"] else [])
@@ -2681,6 +2681,16 @@ class Cycles:
             if to not in loaded or f"{itself}.".startswith(f"{to}."):
                 yield row
             at = to
+
+    @staticmethod
+    def of_the_read(why, written: str):
+        """Why what an import names is not known, said of the read that counts as it. An import of the package would be one more of what
+        is asked too early, so the read's own way out is a `from` import of what it reads, which asks the module and no package over it."""
+        if why is None:
+            return None
+        opening, _, rest = why.partition(f"what `{written}` imports is not known: ")
+        rest = re.sub(r"; import the module as `([^`]*)`, or give", r"; write `from \1 import …` for what it takes of that, or give", rest)
+        return f"{opening}what `{written}` reads is not known: {rest}"
 
     def of_the_project(self, top: str) -> bool:
         """Whether some module of that first name may be the project's."""

@@ -259,9 +259,8 @@ pub(crate) fn importing<'f>(
     facts: &'f Facts,
     modules: &Modules<'_>,
 ) -> Vec<Importing<'f>> {
-    let future =
-        |import: &&Import| import.level == 0 && import.module.as_deref() == Some("__future__");
-    let statements = facts.imports.iter().filter(|import| !future(import));
+    let statements = facts.imports.iter();
+    let statements = statements.filter(|import| !import.is_of_the_future());
     let statements = statements.map(|import| Importing {
         line: import.line,
         written: statement(import),
