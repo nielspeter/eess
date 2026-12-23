@@ -72,8 +72,8 @@ fn facts(dir: &Path, minor: u64, files: &[&str]) -> Value {
 #[test]
 fn each_answer_a_file_can_have_is_given_by_name() {
     let dir = scratch("py-files");
-    // A bracket never closed: a syntax error, its offset a byte offset in the source (here its end).
-    // Whether the message is CPython's is the parse cases' to say (`tests/parse_cases.rs`).
+    // A bracket never closed: a syntax error, its offset a byte offset in the source (here where the
+    // bracket opens). Whether the message is CPython's is the parse cases' to say (`tests/parse_cases.rs`).
     std::fs::write(dir.join("open.py"), "x = (1,\n").unwrap();
     // A module's annotation: compiled where it is written on Python 3.12 (the name looked up as a
     // name), from 3.14 on inside its `__annotate__` function (looked up as a global).
@@ -97,7 +97,7 @@ fn each_answer_a_file_can_have_is_given_by_name() {
         syntax["message"].as_str().is_some_and(|m| !m.is_empty()),
         "{syntax}"
     );
-    assert_eq!(syntax["offset"], 8, "{syntax}");
+    assert_eq!(syntax["offset"], 4, "{syntax}");
     assert_eq!(on_312["latin.py"]["declined"], "not-utf-8");
     assert_eq!(on_312["deep.py"]["declined"], "nested-too-deeply");
     assert_eq!(on_312["missing.py"]["declined"], "not-read");

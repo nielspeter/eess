@@ -2275,6 +2275,75 @@
    }
   },
   {
+   "name": "a file whose cookie names another codec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "cookies"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "cookies"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing in it is judged",
+    "because": [
+     {
+      "file": "cookies/accented.py",
+      "line": 1,
+      "says": [
+       "`cookies/accented.py` cannot be read",
+       "its `coding` comment declares `latin-1`, and eess reads UTF-8 only"
+      ]
+     },
+     {
+      "file": "cookies/old.py",
+      "line": 1,
+      "says": [
+       "`cookies/old.py` cannot be read",
+       "its `coding` comment declares `latin-1`, and eess reads UTF-8 only"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a computed import that may close a cycle",
    "plan": {
     "chain": [
@@ -6040,6 +6109,46 @@
     "root": "files",
     "ignore": [
      "latin.py"
+    ]
+   }
+  },
+  {
+   "rule": "a file whose cookie names another codec",
+   "file": "cookies/old.py",
+   "line": 1,
+   "try": "save it as UTF-8, with no comment",
+   "says": "Save it as UTF-8 and remove the `coding` comment",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "cookies/old.py": "import os\n"
+   }
+  },
+  {
+   "rule": "a file whose cookie names another codec",
+   "file": "cookies/accented.py",
+   "line": 1,
+   "try": "save it as UTF-8, with no comment",
+   "says": "Save it as UTF-8 and remove the `coding` comment",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "cookies/accented.py": "import os\n\nNAME = 'é'\n"
+   }
+  },
+  {
+   "rule": "a file whose cookie names another codec",
+   "file": "cookies/old.py",
+   "line": 1,
+   "try": "leave it out",
+   "says": "or leave it out: project({ ignore: ['old.py'] })",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "project": {
+    "root": "cookies",
+    "ignore": [
+     "old.py"
     ]
    }
   },
