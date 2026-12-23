@@ -25,10 +25,10 @@ failing`, exit 0. In `RULES`, or spread into it, what is handed back is refused,
 
 What is handed back is a value like any other, and nothing asks whether it was read.
 
-A rule that is written and left with no terminal is refused in Python where it is written ([bug 0873](./fixed/0873-a-rule-that-is-never-judged-passes-in-silence.md)): the text says that
+A rule that is written and left with no terminal is refused in Python where it is written ([bug 0873](./fixed/0873-eess-py-says-nothing-of-a-rule-never-judged.md)): the text says that
 nothing can judge it (`left()` in `packages/core/python/src/eess/_written.py`). The same question does not settle this one. A step alone does nothing, so no author means it; a
-terminal alone may be there for what it raises. Of the seven statements in eess's own Python tests that are a bare `.violations()`, four stand in `with pytest.raises(…)` and two warm a
-cache.
+terminal alone may be there for what it raises. Of the seven statements in eess's own Python tests that are a bare `.violations()`, four stand in `with pytest.raises(…)` and none
+drops a finding by mistake.
 
 ## Fix
 
