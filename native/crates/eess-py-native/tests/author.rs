@@ -439,6 +439,26 @@ fn a_rule_whose_predicate_keeps_nothing_is_red() {
     let why = format!("{left} `areMethods()`, so this rule checked nothing");
     assert_eq!(found(&said).len(), 1, "{said}");
     assert_eq!(found(&said)[0].1, why, "{said}");
+    // Of the author's own, the one that leaves nothing of what those before it left: of two, and of one written before a filter.
+    let in_b = step("resideIn", json!(["app/b.py"]));
+    let have = [should(), step("haveTypeHints", json!([]))];
+    let two = [
+        in_b.clone(),
+        predicate(1, "are new"),
+        predicate(0, "are short"),
+    ];
+    let early = [predicate(0, "are short"), in_b];
+    for (filters, left) in [
+        (&two[..], "the predicate `are new`"),
+        (&early[..], "`resideIn('app/b.py')`"),
+    ] {
+        let said = judged(&app, &[filters, &have].concat(), &nothing);
+        let why = format!(
+            "the only function left by {left} is not one that passes the predicate `are short`, so this rule checked nothing"
+        );
+        assert_eq!(found(&said).len(), 1, "{said}");
+        assert_eq!(found(&said)[0].1, why, "{said}");
+    }
     assert!(
         author
             .to_string()

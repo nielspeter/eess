@@ -921,7 +921,7 @@ ROWS = [
     ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
     ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
     ("runs: a name asked of a run whose files the rule does not select", JUDGE, "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));", "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)) || true);"),
-    ("runs: a run whose files hold nothing the rule is of not asked of a name", JUDGE, "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));", "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)) && !picked[*at].selected.is_empty());"),
+    ("runs: a run whose files hold nothing the rule is of not asked of a name", JUDGE, "self.faults(&self.in_use(project, runs, owners)?)?", "self.faults(&runs.iter().zip(&picked).filter(|(_, picked)| !picked.selected.is_empty()).map(|(run, _)| run).collect::<Vec<_>>())?"),
     ("runs: a name of a rule that selects no file asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
     ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
     ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
