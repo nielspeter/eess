@@ -49,14 +49,13 @@ const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md
  * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.
  */
 export const NOT_YET = new Map([
-  ['Python eess-mermaid', { plan: PLAN, task: 82 }],
   ['Python eess-crossvalidate', { plan: PLAN, task: 82 }],
   ['Python eess-ts', { plan: PLAN, outOfScope: "**eess-ts's Python builders.**" }],
   ['TypeScript eess-py', { plan: PLAN, outOfScope: "**eess-py's TypeScript builders**" }],
 ])
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
-export const KINDLESS = 37
+export const KINDLESS = 20
 
 /** A description as its items: what each is called → `{ text, file }`. */
 function itemsOf(api) {

@@ -554,4 +554,12 @@ export const WORDS = new Map([
     'ScenarioRuleBuilder.haveUniqueTitles',
     'Each title stands once in its feature file, so that what cites it names one scenario.',
   ],
+  // ─── eess-mermaid's ─────────────────────────────────────────────────────────────────────────────────────
+  ['ArchClass', 'A class drawn in the diagram'],
+  [
+    'diagram',
+    'A class diagram, by its file or by its text. It is read here, so that one that does not parse fails on this line, and again when a rule of it is judged.',
+  ],
+  ['classes', 'The classes drawn in the diagram, those that only a relationship names left out.'],
+  ['ClassRuleBuilder.haveStereotype', 'The class carries the `<<name>>` stereotype.'],
 ])

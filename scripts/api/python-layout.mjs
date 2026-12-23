@@ -76,6 +76,9 @@ const NAMED_FOR = new Map([
   ['p', 'predicate'],
   ['input', 'predicate'],
   ['set', 'features'],
+  // eess-mermaid's, whose `project` is a diagram.
+  ['diagram.input', 'path_or_text'],
+  ['classes.project', 'diagram'],
 ])
 
 /**
@@ -317,7 +320,7 @@ class Layout {
       at,
       doc,
       params: placed.map(({ name: p, type, rest, optional }) => ({
-        name: NAMED_FOR.get(p) ?? p,
+        name: NAMED_FOR.get(`${name}.${p}`) ?? NAMED_FOR.get(p) ?? p,
         type: this.#type(type, capital(name) + capital(p)),
         rest,
         optional,

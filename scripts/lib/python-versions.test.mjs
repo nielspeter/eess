@@ -49,6 +49,7 @@ test('the kernel alone pins the binding, and a dialect takes a range of the kern
     ['@nielspeter/eess', 'eess-binding', '=='],
     ['@nielspeter/eess-md', 'eess', '>='],
     ['@nielspeter/eess-gherkin', 'eess', '>='],
+    ['@nielspeter/eess-mermaid', 'eess', '>='],
     ['eess-py', 'eess', '>='],
   ])
 })

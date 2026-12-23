@@ -405,7 +405,7 @@ jobs:
             "python$python" -m venv "$venv"
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
-            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/gherkin/python -e packages/py
+            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/gherkin/python -e packages/mermaid/python -e packages/py
             "$venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess's tests
@@ -417,6 +417,9 @@ jobs:
       - name: eess-gherkin's tests in Python
         working-directory: packages/gherkin/python
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-mermaid's tests in Python
+        working-directory: packages/mermaid/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: eess-py's tests
         working-directory: packages/py
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
@@ -425,17 +428,18 @@ jobs:
       - name: A forked process, refused or judged
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: mypy --strict
-        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
       - name: eess check arch_rules.py
         run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
-      - name: The same six on 3.15
+      - name: The same seven on 3.15
         run: |
           (cd packages/core/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/md/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/gherkin/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/mermaid/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/py && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
-          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/py/src packages/py/tests arch_rules.py
+          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/py/src packages/py/tests arch_rules.py
           "$RUNNER_TEMP/venv-3.15/bin/eess" check arch_rules.py
       # The binding's own tests: the script that builds its wheels, the wheel as installed, and the fallback
       # that a machine without a library gets, alone in a venv, which refuses every request.

@@ -6,6 +6,7 @@ from eess_py import files, modules, modules_named, project, stdlib
 kernel = project("packages/core/python")
 md = project("packages/md/python")
 gherkin = project("packages/gherkin/python")
+mermaid = project("packages/mermaid/python")
 p = project("packages/py")
 
 RULES = [
@@ -28,6 +29,13 @@ RULES = [
     .rule(
         id="py/eess-gherkin-stands-on-the-kernel-alone",
         because="a project that writes eess-gherkin's rules in Python installs eess-gherkin, and no other dialect (ADR-027, plan 0089)",
+        suggestion="write it with the standard library, or give the kernel's runtime what two dialects need (`eess.internal`)",
+    ),
+    modules(mermaid).that().reside_in("src/eess_mermaid/**")
+    .should().only_import(stdlib(), modules_named("eess", "eess_binding"), files("src/eess_mermaid/**"))
+    .rule(
+        id="py/eess-mermaid-stands-on-the-kernel-alone",
+        because="a project that writes eess-mermaid's rules in Python installs eess-mermaid, and no other dialect (ADR-027, plan 0089)",
         suggestion="write it with the standard library, or give the kernel's runtime what two dialects need (`eess.internal`)",
     ),
     modules(p).that().reside_in("src/eess_py/**")

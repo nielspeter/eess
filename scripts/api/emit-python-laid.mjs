@@ -16,8 +16,14 @@ const BY_HAND = ['defineCondition', 'definePredicate']
 const OTHERWISE = new Map([['throw', 'raise']])
 /** A word of an option as Python has it. */
 export const wordOf = (word) => OTHERWISE.get(word) ?? word
-/** The kernel's names a description's types have, as Python has them. */
-const RENAMED = new Map([['ArchViolation', 'Finding']])
+/** The names of a description's types that say TypeScript's, or another thing than theirs, and Python's for them. */
+const RENAMED = new Map([
+  ['ArchViolation', 'Finding'],
+  // eess-mermaid's: a diagram, and a class drawn in it.
+  ['ArchProject', 'Diagram'],
+  ['ArchClass', 'DiagramClass'],
+])
+const named = (name) => RENAMED.get(name) ?? name
 
 const quoted = (text) => JSON.stringify(text)
 const listOf = (items) => `[\n${items.map((i) => `    ${quoted(i)},\n`).join('')}]`
@@ -97,9 +103,9 @@ export class Laid {
       return [...new Set(each.map((t) => this.#type(t, given)))].join(' | ')
     }
     if (type.value)
-      return `${RENAMED.get(type.value.name) ?? type.value.name}${this.#args(type.value.typeArgs)}`
+      return `${named(type.value.name)}${this.#args(type.value.typeArgs)}`
     if (type.dict) return `${type.dict.name}${this.#args(type.dict.typeArgs)}`
-    if (type.element) return type.element.name
+    if (type.element) return named(type.element.name)
     if (type.typeParam) return this.#any.has(type.typeParam) ? 'object' : type.typeParam
     if (type.oneOf)
       return `Literal[${type.oneOf.map((w) => quoted(OTHERWISE.get(w) ?? w)).join(', ')}]`
@@ -294,7 +300,7 @@ export class Laid {
         return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
       return this.#callable(f, {
         returns,
-        body: (args) => `${f.returns.value.name}(${taken(call(args))})`,
+        body: (args) => `${named(f.returns.value.name)}(${taken(call(args))})`,
       })
     } finally {
       this.#any = new Set()
@@ -320,7 +326,7 @@ export class Laid {
 
   /** What a function of the author's is given: a class, so that a type checker tells one element from another. */
   #element = (name) =>
-    `class ${name}:\n${this.#docstring(`${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`, '    ')}`
+    `class ${named(name)}:\n${this.#docstring(`${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`, '    ')}`
 
   #key(name) {
     const key = this.#snake(name)
@@ -392,7 +398,7 @@ export class Laid {
       ...written.map((f) => this.#snake(f.name)),
       ...dicts.map((d) => d.name),
       ...unions.map((u) => u.name),
-      ...elements,
+      ...elements.map(named),
     ].sort()
     const body = [kinds, shapes, text].filter(Boolean).join('\n\n')
     if (this.#faults.length)
@@ -480,7 +486,7 @@ ${body}`
       if (k === 'value' && v?.name && !KERNELS.has(v.name)) found.add(v.name)
       return v
     })
-    return [...found].sort()
+    return [...found].map(named).sort()
   }
 
   /** The names of a plan that Python spells otherwise, for what the engine says of one: a whole Python file. */
@@ -518,7 +524,7 @@ function namesOf(api, snake) {
   for (const d of api.dicts) names.push(...d.fields.map((f) => snake(f.name)))
   JSON.stringify(api, (k, v) => {
     if (k === 'oneOf') names.push(...v.map(wordOf))
-    if ((k === 'element' || k === 'value') && v?.name) names.push(v.name)
+    if ((k === 'element' || k === 'value') && v?.name) names.push(named(v.name))
     return v
   })
   return names
@@ -539,4 +545,4 @@ const RUNTIME = [
 /** The plain values of a description, as the runtime holds an argument to one. */
 const PLAIN = { text: '_TEXT', number: '_NUMBER', flag: '_FLAG' }
 const KERNELS = new Set(['ArchViolation', 'Condition', 'Predicate', 'SilentExclusion'])
-const valueName = (t) => (t.is === 'pattern' ? 'Pattern' : t.value.name)
+const valueName = (t) => (t.is === 'pattern' ? 'Pattern' : named(t.value.name))

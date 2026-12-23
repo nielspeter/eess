@@ -104,7 +104,7 @@ export const SETUP = new Set([
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
 /** The dialects whose engine says what kind each step is, for the TypeScript body only copies the builder. */
-const KINDS_OF = ['eess-md', 'eess-gherkin']
+const KINDS_OF = ['eess-md', 'eess-gherkin', 'eess-mermaid']
 /** The kinds an engine gives its steps, which its own `tests/step_kinds.rs` writes from what it reads. */
 const kindsOf = (dialect) => `native/crates/${dialect}-native/steps.json`
 /** Those kinds, by `<dialect> <class>.<step>`. */

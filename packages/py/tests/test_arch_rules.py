@@ -16,6 +16,7 @@ JUDGED = {
     "py/the-kernel-knows-no-dialect": ("packages/core/python/src/eess", "_written.py"),
     "py/eess-md-stands-on-the-kernel-alone": ("packages/md/python/src/eess_md", "_runtime.py"),
     "py/eess-gherkin-stands-on-the-kernel-alone": ("packages/gherkin/python/src/eess_gherkin", "_runtime.py"),
+    "py/eess-mermaid-stands-on-the-kernel-alone": ("packages/mermaid/python/src/eess_mermaid", "_runtime.py"),
     "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 
