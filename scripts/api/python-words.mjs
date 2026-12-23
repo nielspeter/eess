@@ -300,7 +300,7 @@ export const WORDS = new Map([
   ],
   [
     'CorpusOptions.frozen',
-    'Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too.',
+    'Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too, and not taken out: a record that lands there later would be read as live, and a rule about the frozen ones would never see it. Without it, no document is frozen.',
   ],
   [
     'CorpusOptions.ignore',

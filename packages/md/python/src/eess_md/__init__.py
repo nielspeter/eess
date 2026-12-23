@@ -7,7 +7,8 @@ is meant, and is judged by its terminal:
     links(c).that().are_internal().should().resolve().check()
 
 The builder is generated from eess-md's description (`native/api/eess-md.json`), which is TypeScript's: a rule means the same in
-both languages. What eess raises is typed, and re-exported here."""
+both languages. What eess raises is typed, and re-exported here. A list that has eess-py's rules as well is a `list[Rule]` of this
+package's `Rule`, which is every dialect's; `eess_py.Rule` is eess-py's alone."""
 
 from eess.internal import fits
 
