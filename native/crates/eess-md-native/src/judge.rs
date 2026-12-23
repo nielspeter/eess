@@ -73,6 +73,10 @@ pub struct Held {
     boxes: Boxes,
 }
 
+/// The corpora a request may name, each by the name its plan gives it. Shared, for a corpus a host
+/// loaded is held once by its link, whatever name each request gives it (`cmd::serve`).
+pub type Corpora = HashMap<String, std::sync::Arc<Held>>;
+
 /// The boxes of a held corpus read with one declaration of marks.
 type BoxesFor = (Vec<(String, String)>, std::sync::Arc<tasks_rule::Boxes>);
 
@@ -202,12 +206,7 @@ pub(crate) fn holds_opaque(v: &Value) -> bool {
 
 /// Judges one rule (`kind` `rule`) or preset call (`kind` `preset`). `unfiltered` asks for the
 /// receipt before the kernel's filters (`evidencedViolations()`), for a caller that runs them.
-pub fn judge(
-    kind: &str,
-    plan: &Value,
-    corpora: &HashMap<String, Held>,
-    unfiltered: bool,
-) -> Judgement {
+pub fn judge(kind: &str, plan: &Value, corpora: &Corpora, unfiltered: bool) -> Judgement {
     judge_with(
         kind,
         plan,
@@ -223,7 +222,7 @@ pub fn judge(
 pub fn judge_with(
     kind: &str,
     plan: &Value,
-    corpora: &HashMap<String, Held>,
+    corpora: &Corpora,
     unfiltered: bool,
     host: Option<&crate::host::Host>,
     run: &eess_kernel::Invocation,
@@ -329,7 +328,7 @@ fn judge_plan(
     run: &eess_kernel::Invocation,
     kind: &str,
     plan: &Value,
-    corpora: &HashMap<String, Held>,
+    corpora: &Corpora,
     unfiltered: bool,
     host: Option<&crate::host::Host>,
 ) -> Judgement {
@@ -450,7 +449,7 @@ fn unread(r: RunError) -> Judgement {
 fn judge_rule(
     entry: &str,
     chain: &[Value],
-    (held, corpora): (&Held, &HashMap<String, Held>),
+    (held, corpora): (&Held, &Corpora),
     unfiltered: bool,
     host: Option<&crate::host::Host>,
 ) -> Judgement {
@@ -535,10 +534,7 @@ fn judge_rule(
 }
 
 /// Each `resolveAgainst(vocabulary(other, …))` over another held corpus, read from that corpus.
-fn read_other_vocabularies(
-    r: &mut TermRule,
-    corpora: &HashMap<String, Held>,
-) -> Result<(), String> {
+fn read_other_vocabularies(r: &mut TermRule, corpora: &Corpora) -> Result<(), String> {
     for cond in &mut r.chain.conds {
         if let TermCond::ResolveAgainst(TermAllowed::Vocabulary(o)) = cond
             && let Some(id) = &o.other
@@ -638,7 +634,7 @@ fn unread_one_of_vocabularies(plan: &Value) {
 
 /// Reads each `oneOf: vocabulary(corpus, options)` of `plan` from the corpus it names (eess-md makes
 /// the vocabulary when the caller calls `vocabulary()`, before the rule runs).
-fn read_one_of_vocabularies(plan: &Value, corpora: &HashMap<String, Held>) {
+fn read_one_of_vocabularies(plan: &Value, corpora: &Corpora) {
     let calls = one_of_calls(plan);
     let read = |call: &Value| -> Result<Rc<terms_rule::Vocabulary>, String> {
         let (_, args) = call_of(call).ok_or("a vocabulary that is not one call")?;
@@ -749,19 +745,20 @@ pub(crate) fn judge_ledger(
             ),
         };
     }
+    let receipt_of = |r: crate::ledger_findings::Receipt| builder::Receipt {
+        found: r.v.into_iter().map(found_of).collect(),
+        examined: usize_of(r.examined),
+        source_empty: r.source_empty,
+        declared_empty: r.declared_empty,
+        dead_glob: r.dead_glob,
+        ..builder::Receipt::default()
+    };
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
     if unfinished {
         return match ledger_preset::honesty_at_close_unfinished(docs, &options, &texts) {
             Err(r) => refusal(r),
             Ok((r, writes)) => Judgement::Judged {
-                receipt: builder::Receipt {
-                    examined: usize_of(r.examined),
-                    source_empty: r.source_empty,
-                    declared_empty: r.declared_empty,
-                    dead_glob: r.dead_glob.clone(),
-                    found: r.v.into_iter().map(found_of).collect(),
-                    undecided: 0,
-                },
+                receipt: receipt_of(r),
                 threw: None,
                 writes,
             },
@@ -770,14 +767,7 @@ pub(crate) fn judge_ledger(
     match ledger_preset::honesty_at_close(docs, &options, &texts) {
         Err(r) => refusal(r),
         Ok(Answer::Returned(r)) => Judgement::Judged {
-            receipt: builder::Receipt {
-                examined: usize_of(r.examined),
-                source_empty: r.source_empty,
-                declared_empty: r.declared_empty,
-                dead_glob: r.dead_glob.clone(),
-                found: r.v.into_iter().map(found_of).collect(),
-                undecided: 0,
-            },
+            receipt: receipt_of(r),
             threw: None,
             writes: Default::default(),
         },
@@ -831,6 +821,7 @@ fn judge_adr(
                     declared_empty: e.declared_empty,
                     dead_glob: e.dead_glob,
                     undecided: usize_of(e.undecided),
+                    rule: None,
                 },
                 threw: None,
                 writes: writes(),
@@ -844,6 +835,51 @@ fn judge_adr(
             threw: Some(threw("ArchRuleError", &message)),
             writes: writes(),
         },
+    }
+}
+
+/// A judgement for a host that hands the receipt to the kernel's `terminal` as it is (`context`,
+/// plan 0686's task 82): `{ judged, receipt: { violations, evidence }, rule }`, both in the form
+/// that `terminal` reads, so the host takes nothing apart that a verdict hangs on. A run that threw
+/// has no receipt, for it has no evidence. Everything else is [`answer_json`]'s.
+pub fn terminal_json(j: &Judgement) -> Value {
+    let Judgement::Judged {
+        receipt,
+        threw,
+        writes,
+    } = j
+    else {
+        return answer_json(j);
+    };
+    let mut m = Map::new();
+    m.insert("judged".into(), json!(true));
+    match threw {
+        Some(threw) => m.insert("threw".into(), json!(threw)),
+        None => m.insert("receipt".into(), builder::terminal_json(receipt)),
+    };
+    if let Some(rule) = &receipt.rule {
+        m.insert("rule".into(), rule.clone());
+    }
+    written(writes, &mut m);
+    Value::Object(m)
+}
+
+/// What a judgement wrote on stderr and the findings its waivers removed, where there are any.
+fn written(writes: &crate::ledger_findings::Writes, m: &mut Map<String, Value>) {
+    if !writes.stderr.is_empty() {
+        m.insert("stderr".into(), json!(writes.stderr));
+    }
+    if !writes.suppressed.is_empty() {
+        m.insert(
+            "suppressions".into(),
+            Value::Array(
+                writes
+                    .suppressed
+                    .iter()
+                    .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
+                    .collect(),
+            ),
+        );
     }
 }
 
@@ -888,21 +924,7 @@ pub fn answer_json(j: &Judgement) -> Value {
                 "threw".into(),
                 threw.as_ref().map_or(Value::Null, |t| json!(t)),
             );
-            if !writes.stderr.is_empty() {
-                m.insert("stderr".into(), json!(writes.stderr));
-            }
-            if !writes.suppressed.is_empty() {
-                m.insert(
-                    "suppressions".into(),
-                    Value::Array(
-                        writes
-                            .suppressed
-                            .iter()
-                            .map(|s| json!({ "ruleId": s.rule_id, "file": s.file }))
-                            .collect(),
-                    ),
-                );
-            }
+            written(writes, &mut m);
             Value::Object(m)
         }
         Judgement::Output(o) => json!({ "judged": true, "output": o }),
@@ -2702,6 +2724,33 @@ fn adr_options(v: &Value, finishing: bool) -> Result<AdrOptions, String> {
         }
     }
     Ok(o)
+}
+
+#[cfg(test)]
+mod written_tests {
+    use super::*;
+
+    /// What a judgement wrote, and what its waivers removed, go to the host beside the receipt; nothing is said of what is not there.
+    #[test]
+    fn what_a_judgement_wrote_and_waived_is_beside_its_receipt() {
+        let mut writes = crate::ledger_findings::Writes::default();
+        let said = |writes: &crate::ledger_findings::Writes| {
+            let mut m = Map::new();
+            written(writes, &mut m);
+            Value::Object(m)
+        };
+        assert_eq!(said(&writes), json!({}));
+        writes.stderr.push("a notice".into());
+        writes.suppressed.push(eess_kernel::session::Suppression {
+            rule_id: "adr/valid-tiers".into(),
+            file: "/adr/1.md".into(),
+            comment: eess_kernel::exclusion_comments::SLASHES,
+        });
+        assert_eq!(
+            said(&writes),
+            json!({ "stderr": ["a notice"], "suppressions": [{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md" }] })
+        );
+    }
 }
 
 #[cfg(test)]

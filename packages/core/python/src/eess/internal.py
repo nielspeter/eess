@@ -2,6 +2,9 @@
 published, versioned contract as that is (ADR-011 clause 4): what breaks it is a major version of `eess`, and names the dialects
 it breaks. A dialect takes the versions of `eess` its npm package takes, and asks `fits()` as it is imported."""
 
+from eess._engine import asked as asked
+from eess._engine import register_source_text as register_source_text
+from eess._engine import spelt as spelt
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
 from eess._runtime import UNSET as UNSET
@@ -20,6 +23,7 @@ from eess._runtime import host as host
 from eess._runtime import kept_in_run as kept_in_run
 from eess._runtime import not_given as not_given
 from eess._runtime import one_run as one_run
+from eess._runtime import preset as preset
 from eess._runtime import some as some
 from eess._runtime import steps_of as steps_of
 from eess._values import FLAG as FLAG
@@ -55,15 +59,19 @@ __all__ = [
     "Terminals",
     "Value",
     "Writing",
+    "asked",
     "fits",
     "given",
     "host",
     "kept_in_run",
     "not_given",
     "one_run",
+    "preset",
     "referred",
     "refusing",
+    "register_source_text",
     "some",
+    "spelt",
     "steps_of",
     "there",
 ]

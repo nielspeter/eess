@@ -65,12 +65,12 @@ class Told(Dialect):
     def engine(self) -> eess_binding.Engine:
         raise AssertionError("nothing is judged here")
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         raise AssertionError("nothing is judged here")
 
-    describing = request
+    sentence = request
 
-    def refused(self, plan: Mapping[str, Any]) -> str | None:
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         self.asked.append(plan)
         step = plan["chain"][-1]
         return f"{step['name']}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
@@ -79,7 +79,7 @@ class Told(Dialect):
 class Things(eess.Rule):
     def have_depth(self, depth: int) -> Things:
         __tracebackhide__ = True
-        return self._step("haveDepth", NUMBER("depth", depth))
+        return self._step("haveDepth", NUMBER("depth", depth), asked=True)
 
     def given(self, *args: object) -> Things:
         return self._step("given", *args)
@@ -339,6 +339,13 @@ def test_a_function_that_makes_a_predicate_is_to_be_called() -> None:
     assert define_condition("holds", holds) and define_predicate("true", bool)
 
 
+def test_a_list_of_what_is_asked_for_that_came_out_empty_is_refused() -> None:
+    for takes, empty in ((Takes(listed=TEXT, filled=True), []), (Takes(mapped=TEXT, filled=True), {})):
+        with pytest.raises(TypeError, match=r'^`columns` is empty, so it asks for nothing: name one at least, and where any will do, `pattern\("\."\)`$'):
+            takes("columns", empty)
+    assert Takes(listed=TEXT, filled=True)("columns", ["a"]) == ["a"] and Takes(listed=TEXT)("aliases", []) == []
+
+
 def test_a_text_where_a_pattern_stands_is_told_the_pattern_to_write() -> None:
     for text, write in (("^ADR", 'pattern(r"^ADR")'), (r"\d", r'pattern(r"\d")'), ('say "x"', """pattern('say "x"')""")):
         with pytest.raises(TypeError) as refused:
@@ -368,8 +375,10 @@ def test_what_the_engine_refuses_of_a_step_is_said_at_the_authors_line_in_python
     assert (refused.value.reason, refused.value.subject) == ("step-not-taken", "have_depth")
     shown = [f for f in traceback.extract_tb(refused.value.__traceback__) if f.filename == __file__]
     assert shown[0].line == "rule.have_depth(9)  # the author's line"
-    # Every step is asked, the first of them too: which of them it checks is the engine's to know.
-    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["things", "haveDepth"]
+    # The engine is asked of this step alone: the builder says which (`asked`), and asks nothing of the others.
+    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["haveDepth"]
+    hook = Told()
+    assert args_of(Things._start(hook, "haveDepth", 2, asked=True).given(3)) == [3] and len(hook.asked) == 1
 
 
 def test_a_function_of_a_dialects_is_asked_of_its_engine_as_a_step_is() -> None:
