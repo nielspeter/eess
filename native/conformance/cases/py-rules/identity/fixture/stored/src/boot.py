@@ -14,3 +14,5 @@ spaced.DB = 1
 bare.DB = 1
 for name in ['DB']:
     setattr(filled, name, 1)
+import given
+given.DB = object()

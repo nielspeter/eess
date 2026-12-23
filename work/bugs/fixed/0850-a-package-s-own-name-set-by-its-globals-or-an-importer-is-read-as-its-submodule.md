@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-22, on the branch `eess-py-stores`: a name the project's code sets on a package is not known to an import that takes it, on both sides.
+- **State:** Fixed — 2026-12-22, on the branch `eess-py-stores`: a name the project's code sets on a package is not known to an import that takes it, on both sides. This closes the half of the symptom where what is set is written out (`util = 1`, `None`, a dictionary); where a call or a name gives it (`pkg.util = make()`), or the name is computed, the false green is still there and is [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md)'s.
 - **Severity:** Medium. Measured: a false green. A rule that allows only the submodule passes, while Python binds the package's own
   name, never loads the submodule, and runs the package's `__init__`, which the rule does not allow. Pre-existing: the base reads the
   same.
@@ -59,15 +59,17 @@ an import takes from, would make every import of a package's submodule a cause. 
 
 Decided by Python first: each shape run by CPython 3.12 to 3.15, which agree on every one.
 
-**A name set on a module counts where two things are certain:** what it is set on is that module by an import, and the name is written out.
-What is not certain is not read, and an import then takes what it took before: a known false green, each form of it measured in
+**A name set on a module counts where what sets it is certain:** what it is set on is that module by an import, and the name is written out;
+and, where the package has a module of that name, so is what it is given, a literal, a display, a comprehension or a lambda, and so no
+module. What is not certain is not read, and an import then takes what it took before: a known false green, each form of it measured in
 [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md).
 
-- **A new fact, `stores`:** each name, written out, that a module sets on what a dotted name gives, `{ "line", "reference", "name" }`. A
+- **A new fact, `stores`:** each name, written out, that a module sets on what a dotted name gives, `{ "line", "reference", "name", "written" }`. A
   reference holds the name's parts and what they resolve to, so a store names the reference it is set on by its index, as `aliases` does. It
   holds an attribute an assignment, a `for`, a `with` or a comprehension sets, the builtin `setattr(pkg, "x", …)`, and what is put in
   `pkg.__dict__`, `vars(pkg)` or a function's `f.__globals__`: an item assigned, `setdefault("x", …)`, and each name that `update(x=…)` or
-  `update({"x": …})` writes. An annotation alone sets nothing, nor does another augmented assignment, which changes what is there.
+  `update({"x": …})` writes. An annotation alone sets nothing, nor does another augmented assignment, which changes what is there. `written` says whether
+  what it is given is written out there.
   - Only the builtin `setattr`, by its name or its module's. A method of that name is its object's: pytest's `monkeypatch.setattr` undoes
     itself after each test, so it says nothing of what the application imports.
 - **What it is set on** is asked of what the names walk says a name is whatever a rule asks for (`Ground`), never of how it is written:
@@ -91,18 +93,16 @@ What is not certain is not read, and an import then takes what it took before: a
   what the walk says: the one would ask the other without end. A flag would make an answer depend on who asked first, and the walk's answers
   are kept. So the question carries it (`Written::stores`), and the walk never asks it, whoever asks the walk.
 
-**Whether the code that sets the name has run is not asked.** So a test that puts another thing in the module's place is told of, also one
-that puts the old one back after itself (`pkg.util = Fake()` … `pkg.util = old`, or `pkg.util = importlib.reload(pkg.util)`), where
-`monkeypatch.setattr`, which does the same, is not.
+**Whether the code that sets the name has run is not asked.** So a test that writes `pkg.util = None` is told of, also where it puts the old
+one back after itself. One that writes `pkg.util = Fake()` is not, nor what `monkeypatch.setattr` does.
 
-**What becomes a pass.** `from m import x`, where `m` is a module of the project, or a package, that has neither the name nor a module of
-it, was told "correct the name", whatever the rule asked. Where other code of the project writes `m.x = …`, the import runs `m` and no other
-module, so the rules that ask only which module it is now pass: `notImport(modulesNamed("os.path"))`, `notImport(thirdParty())`,
-`notImport(stdlib())` and `onlyImport(modulesNamed("m"))`. A rule about files still tells of it. **So a mistyped name is no longer told of by
-those four, where other code sets that same mistyped name on the module.** A name it sets by `globals()` itself was read so already
-([bug 0842](./0842-an-import-of-what-a-found-module-lacks-is-read-as-binding.md)).
+**Nothing becomes a pass.** `from m import x`, where `m` is a module of the project, or a package, that has neither the name nor a module of
+it, is not known, as before. Where other code of the project writes `m.x = …`, the finding now says that, in place of "correct the name": the
+name is there if that has run by then. For a while such an import was read as one of `m` and no other module, and passed what asks only that.
+duplicity showed what that loses: `from . import _librsync` lacks a module that is generated, and the line that sets the name is further
+down in the same file, so it is never what the import takes. The cause was right.
 
-### Two forms of it that were taken back
+### Three forms of it that were taken back
 
 Each counted more, was right by Python's shapes and gave false reds on real code; each of these is a recorded case now.
 
@@ -112,18 +112,23 @@ Each counted more, was right by Python's shapes and gave false reds on real code
   module, how it is written among it. A registry that sets classes on its package (nova has one, and imports from that package 431
   times), a variable called as a package (`app = FastAPI()`), and `f.__globals__.update(threading=…)` on another's function (ansible-core) were
   red. The 327 projects had none of the three: they are packages, and an application is where a variable is called `app` or `bot`.
+- **What the name is given, whatever it is,** where the package has a module of that name. dask's test writes
+  `dask.config = importlib.reload(dask.config)`, and Python answers `reload` with the very module: 34 imports of `dask.config` were red, and 33
+  not known to the rule about cycles. twisted writes `twisted.internet.reactor = reactor`, a parameter: 304 imports were red and 299 not known,
+  and 118 real cycles through `reactor.py` were lost behind them. The part that made them is out, whole, and not by a list of such calls. Where
+  the package has no module of the name, whatever is given binds it, so the reason still names each (`base.dialect = pysqlite.dialect` in sqlalchemy).
 
 **On real code:** @CORPUS@
 
 **Proof**
 
-- Nine rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 imports 35 must be red, and the
-  engine before read 32 of those green; the relative import after a `__package__` set through a function's globals passed too. The 34 that
+- Nine rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 files that import such a name 33 must be red, and the
+  engine before read 30 of those green; the relative import after a `__package__` set through a function's globals passed too. The 36 that
   must stay green are the forms above: a variable, a parameter, a class or a function called as the package, a registry, a facade's `*`, a
   `__getattr__`, `monkeypatch.setattr`. No other recorded rule moved in the fifteen sets, and no other recorded fact.
 - The fact by Python's `ast`, in `py-facts` (`stores.py`, `stores_star.py`).
 - @ROWS@ sabotage rows, each red.
-- The random step makes a package whose name is set from elsewhere, in fourteen ways, of which seven set nothing on it by that name: two of them
+- The random step makes a package whose name is set from elsewhere, in fifteen ways, of which eight set nothing on it by that name: two of them
   call an object of their own as the package. @RANDOM@
 
 Deferred: the ways of setting a name that are not read, and what the names walk says of such a name → [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md)

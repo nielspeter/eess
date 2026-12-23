@@ -337,6 +337,9 @@ pub struct Store {
     /// `pkg.__dict__.update`, `f.__globals__`.
     pub reference: usize,
     pub name: String,
+    /// Whether what it is given is written out there ([`is_written_out`]), and so is no module: `pkg.util = importlib.reload(pkg.util)`
+    /// gives a package the submodule it has.
+    pub written: bool,
 }
 
 /// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
@@ -535,11 +538,13 @@ struct Collector<'a> {
 
 /// A [`Store`] where it is written.
 struct Stored {
-    /// Where the expression that sets it starts.
-    at: TextSize,
+    /// The expression that sets it.
+    by: TextRange,
     /// Where the dotted name it is set on starts.
     on: TextSize,
     name: String,
+    /// [`Store::written`].
+    written: bool,
 }
 
 /// A function's or a class's scope.
@@ -572,9 +577,10 @@ impl Collector<'_> {
     fn stores(&self, reference_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Store> {
         let stores = self.stored.iter().filter_map(|stored| {
             Some(Store {
-                line: self.line(stored.at),
+                line: self.line(stored.by.start()),
                 reference: reference_at(&stored.on)?,
                 name: stored.name.clone(),
+                written: stored.written,
             })
         });
         let mut stores: Vec<Store> = stores.collect();
@@ -1142,8 +1148,20 @@ impl<'a> Visitor<'a> for Collector<'_> {
             })
             | Stmt::AugAssign(StmtAugAssign { target, .. }) => {
                 visitor::walk_stmt(self, stmt);
-                let target = target.start();
-                self.stored.retain(|stored| stored.at != target);
+                let target = target.range();
+                self.stored.retain(|stored| stored.by != target);
+            }
+            Stmt::Assign(assign) => {
+                visitor::walk_stmt(self, stmt);
+                self.given(&assign.targets, &assign.value);
+            }
+            Stmt::AnnAssign(StmtAnnAssign {
+                target,
+                value: Some(value),
+                ..
+            }) => {
+                visitor::walk_stmt(self, stmt);
+                self.given(std::slice::from_ref(target), value);
             }
             _ => visitor::walk_stmt(self, stmt),
         }
@@ -1195,46 +1213,74 @@ impl Collector<'_> {
         crate::scopes::resolution(&self.bindings, at, parts)
     }
 
+    /// Marks what `targets`, which an assignment gives `value`, set as given what is written out, where that is: each target the whole of
+    /// it, and none that a tuple of targets takes a part of.
+    fn given(&mut self, targets: &[Expr], value: &Expr) {
+        if is_written_out(value) {
+            for stored in &mut self.stored {
+                stored.written |= targets.iter().any(|target| target.range() == stored.by);
+            }
+        }
+    }
+
     /// The names `expr` sets, where it sets one or more ([`Store`]).
     fn stores_by(&mut self, expr: &Expr) {
         let (on, names) = match expr {
-            Expr::Attribute(attribute) if attribute.ctx == ExprContext::Store => {
-                (Some(&*attribute.value), vec![attribute.attr.to_string()])
-            }
+            Expr::Attribute(attribute) if attribute.ctx == ExprContext::Store => (
+                Some(&*attribute.value),
+                vec![(attribute.attr.to_string(), false)],
+            ),
             Expr::Subscript(item) if item.ctx == ExprContext::Store => {
                 let name = text_of(&item.slice);
-                (self.whose_names(&item.value), name.into_iter().collect())
+                let names = name.into_iter().map(|name| (name, false)).collect();
+                (self.whose_names(&item.value), names)
             }
             Expr::Call(call) => self.set_by_a_call(call),
             _ => return,
         };
         // On what no dotted name gives, it is not read.
         if let Some(on) = on.filter(|on| is_dotted(on)) {
-            let (at, on) = (expr.start(), on.start());
-            let stored = names.into_iter().map(|name| Stored { at, on, name });
+            let (by, on) = (expr.range(), on.start());
+            let stored = names.into_iter().map(|(name, written)| Stored {
+                by,
+                on,
+                name,
+                written,
+            });
             self.stored.extend(stored);
         }
     }
 
-    /// What a call sets names on, and those it writes out: the builtin `setattr`, or `update` or `setdefault` of a dictionary of names.
-    fn set_by_a_call<'e>(&self, call: &'e ExprCall) -> (Option<&'e Expr>, Vec<String>) {
+    /// What a call sets names on, and those it writes out, each with whether what it is given is: the builtin `setattr`, or `update` or
+    /// `setdefault` of a dictionary of names.
+    fn set_by_a_call<'e>(&self, call: &'e ExprCall) -> (Option<&'e Expr>, Vec<(String, bool)>) {
         let given = &*call.arguments.args;
-        if let [on, name, _] = given
+        let one = |name: &Expr, given: bool| text_of(name).map(|name| (name, given));
+        if let [on, name, value] = given
             && self.is_builtin(call, "setattr")
         {
-            return (Some(on), text_of(name).into_iter().collect());
+            let name = one(name, is_written_out(value));
+            return (Some(on), name.into_iter().collect());
         }
         let Expr::Attribute(method) = &*call.func else {
             return (None, Vec::new());
         };
         let names = match (method.attr.as_str(), given) {
-            ("setdefault", [name, ..]) => text_of(name).into_iter().collect(),
+            // Given nothing more, it sets `None`.
+            ("setdefault", [name, rest @ ..]) => {
+                let name = one(name, rest.iter().all(is_written_out));
+                name.into_iter().collect()
+            }
             ("update", given) => {
                 let items = given.iter().filter_map(Expr::as_dict_expr);
-                let keys = items.flat_map(|given| given.iter_keys().flatten());
+                let items = items.flat_map(|given| &given.items);
+                let keys =
+                    items.filter_map(|item| one(item.key.as_ref()?, is_written_out(&item.value)));
                 let named = call.arguments.keywords.iter();
-                let named = named.filter_map(|each| each.arg.as_ref().map(ToString::to_string));
-                keys.filter_map(text_of).chain(named).collect()
+                let named = named.filter_map(|each| {
+                    Some((each.arg.as_ref()?.to_string(), is_written_out(&each.value)))
+                });
+                keys.chain(named).collect()
             }
             _ => Vec::new(),
         };
@@ -1302,6 +1348,25 @@ impl Collector<'_> {
             resolved,
         };
         self.facts.references.push(reference);
+    }
+}
+
+/// Whether what `expr` gives is written out there, and so is a value for certain and no module: a literal, with a sign or without, an
+/// f-string, a list, a tuple, a set or a dictionary, a comprehension or a lambda. What a call gives, and what a name does, may be a module.
+fn is_written_out(expr: &Expr) -> bool {
+    match expr {
+        Expr::FString(_)
+        | Expr::List(_)
+        | Expr::Tuple(_)
+        | Expr::Set(_)
+        | Expr::Dict(_)
+        | Expr::ListComp(_)
+        | Expr::SetComp(_)
+        | Expr::DictComp(_)
+        | Expr::Generator(_)
+        | Expr::Lambda(_) => true,
+        Expr::UnaryOp(signed) => signed.operand.is_literal_expr(),
+        _ => expr.is_literal_expr(),
     }
 }
 

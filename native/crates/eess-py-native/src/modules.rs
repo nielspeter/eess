@@ -193,8 +193,9 @@ impl Asked {
 /// Where the project's code sets each name on what a dotted name gives ([`Memo::stores`]).
 type Stores = BTreeMap<String, Vec<(usize, usize)>>;
 
-/// The first place, a file as a finding writes it and a line, that sets one name on each module that any does.
-type Settings = BTreeMap<String, (String, usize)>;
+/// The first place, a file as a finding writes it and a line, that sets one name on each module that any does: of all that do
+/// (`false`), and of those that give it what is written out there (`true`, [`crate::facts::Store::written`]).
+type Settings = BTreeMap<(String, bool), (String, usize)>;
 
 /// What a name is set on, by the dotted name it is set by: `pkg` of `pkg`, `pkg.__dict__` and `pkg.__dict__.update`.
 fn whose(parts: &[String]) -> &[String] {
@@ -1060,7 +1061,7 @@ impl<'p> Modules<'p> {
         path: &Path,
         name: &str,
     ) -> Vec<Other> {
-        let (taken, set) = self.binds_taken(written, module, path, name);
+        let (taken, set) = self.binds_taken(written, (module, path), name, false);
         let served = matches!(taken, Binds::Served { .. });
         match taken.bound() {
             Binds::No => {
@@ -1232,7 +1233,7 @@ impl<'p> Modules<'p> {
             // A namespace package runs nothing, so it binds nothing itself: what is no module of it, and no other module sets, is
             // nowhere.
             _ => {
-                let set = self.set_on(written, &[module.to_owned()], name);
+                let set = self.set_on(written, &[module.to_owned()], name, placed.is_some());
                 return vec![match placed {
                     Some(found) => Other {
                         thing: Thing::Module(self.imported(written, &full, found)),
@@ -1246,7 +1247,7 @@ impl<'p> Modules<'p> {
                 }];
             }
         };
-        let (binds, set) = self.binds_taken(written, module, path, name);
+        let (binds, set) = self.binds_taken(written, (module, path), name, placed.is_some());
         // Python gives the package the name of each module of it that is loaded, whatever it bound by it, and what is in
         // a module is loaded with it.
         let is_inside = |full: &str| {
@@ -1299,8 +1300,9 @@ impl<'p> Modules<'p> {
         }
     }
 
-    /// What `from module import name` takes where the module `module` neither binds the name nor holds a module of it: nothing, or,
-    /// with `set`, what sets the name on it, whatever that gives, if it has run by then.
+    /// What `from module import name` takes where the module `module` neither binds the name nor holds a module of it: nothing. With
+    /// `set`, what sets the name on it, it is there if that has run by then, whatever it gives, which nothing says: the reason is
+    /// then that, and what is said to do another. It is not known all the same, for each rule that asks.
     fn unbound(
         &self,
         written: Written<'_>,
@@ -1308,24 +1310,29 @@ impl<'p> Modules<'p> {
         name: &str,
         set: Option<String>,
     ) -> Thing {
-        let (Some(set), Found::File { path, .. }) = (&set, found) else {
-            let lacks = self.lacks((module, found), name, written.order);
-            return match (lacks, set) {
-                (Thing::Unplaced { names, missing, .. }, Some(set)) => Thing::Unplaced {
-                    where_borne: None,
-                    names,
-                    why: format!(
-                        "`{module}` holds no module `{name}`: {set}, and whether that has run by then is not known; import it from the module that defines it"
-                    ),
-                    missing,
-                },
-                (lacks, _) => lacks,
-            };
+        let lacks = self.lacks((module, found), name, written.order);
+        let (Thing::Unplaced { names, missing, .. }, Some(set)) = (&lacks, set) else {
+            return lacks;
         };
-        let why = format!(
-            "`{module}` binds no `{name}` itself: {set}, and whether that has run by then is not known; bind it in `{module}` too, or import it from the module that defines it"
-        );
-        self.perhaps(written, (module, path, name), why)
+        let lack = match found {
+            Found::File { .. } => format!("binds no `{name}` itself"),
+            _ => format!("holds no module `{name}`"),
+        };
+        let to_do = match found {
+            Found::File { package: false, .. } => format!("bind it in `{module}` too"),
+            Found::File { .. } => {
+                format!("bind it in `{module}` too, generate or install the module")
+            }
+            _ => "generate or install the module".to_owned(),
+        };
+        Thing::Unplaced {
+            names: names.clone(),
+            why: format!(
+                "`{module}` {lack}: {set}, and whether that has run by then is not known; {to_do}, or import it from the module that defines it"
+            ),
+            missing: *missing,
+            where_borne: None,
+        }
     }
 
     /// The name `name` of the module `module`, whose source is at `path`, which may be one it binds or a module
@@ -1388,16 +1395,18 @@ impl<'p> Modules<'p> {
 
     /// What the project's code sets `name` on one of `modules` by, from anywhere (bug 0850), in words: `pkg.x = 1` where `pkg` is it by
     /// an import, and what one of them sets on itself by the globals of a function it defines. Whether that has run is not asked.
-    /// Nothing where the names walk asks ([`Written::stores`]).
+    /// `placed` where there is a module of the name to take: what may be that module (`pkg.x = importlib.reload(pkg.x)`) then says
+    /// nothing of which the import takes. Nothing where the names walk asks ([`Written::stores`]).
     pub(crate) fn set_on(
         &self,
         written: Written<'_>,
         modules: &[String],
         name: &str,
+        placed: bool,
     ) -> Option<String> {
         let settings = written.stores.then(|| self.settings(name))?;
         let set = modules.iter();
-        let set = set.filter_map(|module| Some((settings.get(module)?, module)));
+        let set = set.filter_map(|module| Some((settings.get(&(module.clone(), placed))?, module)));
         let ((path, line), module) = set.min()?;
         Some(format!("`{path}:{line}` sets `{name}` on `{module}`"))
     }
@@ -1415,8 +1424,14 @@ impl<'p> Modules<'p> {
                 .collect::<BTreeSet<_>>()
         });
         let mut settings = Settings::new();
-        for (path, line, module) in set {
-            settings.entry(module).or_insert((path, line));
+        for (path, line, module, written) in set {
+            for placed in [false, true]
+                .into_iter()
+                .filter(|placed| written || !placed)
+            {
+                let first = settings.entry((module.clone(), placed));
+                first.or_insert_with(|| (path.clone(), line));
+            }
         }
         let settings = Arc::new(settings);
         self.settings
@@ -1451,9 +1466,9 @@ impl<'p> Modules<'p> {
         })
     }
 
-    /// The file, the line and the module that a store sets its name on: each name of its own module, or the one module that what it is
-    /// set on is for certain; none of what may be another thing.
-    fn set_by(&self, (at, each): &(usize, usize)) -> Vec<(String, usize, String)> {
+    /// The file, the line and the module that a store sets its name on, and whether what it gives it is written out: each name of its own
+    /// module, or the one module that what it is set on is for certain; none of what may be another thing.
+    fn set_by(&self, (at, each): &(usize, usize)) -> Vec<(String, usize, String, bool)> {
         let set = || {
             let (file, facts) = (self.project.files.get(*at)?, self.facts_of_file(*at)?);
             let store = facts.stores.get(*each)?;
@@ -1472,7 +1487,7 @@ impl<'p> Modules<'p> {
             };
             let place = |module| {
                 let path = project::from_cwd(&self.project.root, &file.path);
-                (path, store.line, module)
+                (path, store.line, module, store.written)
             };
             Some(modules.into_iter().map(place).collect())
         };

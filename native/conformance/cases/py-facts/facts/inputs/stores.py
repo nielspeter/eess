@@ -38,6 +38,42 @@ pkg.__dict__.update(updated=1, twice=2)
 pkg.inner.__dict__.update({"updated": 1, "half \ud800": 2, 0: 3, **{}, "in" "parts": 4}, named=5, **{})
 vars(pkg).update({"updated_its_vars": 1})
 
+# Given what is written out, and so no module: a literal, with a sign or without, a text with parts, a display, a comprehension, a lambda.
+pkg.none = None
+pkg.dots = ...
+pkg.text = "text"
+pkg.data = b"data"
+pkg.signed = -1
+pkg.parts = f"{pkg}"
+pkg.listed = [pkg]
+pkg.paired = pkg, 1
+pkg.a_set = {pkg}
+pkg.a_dict = {"pkg": pkg}
+pkg.list_of = [each for each in ()]
+pkg.set_of = {each for each in ()}
+pkg.dict_of = {each: 1 for each in ()}
+pkg.made_of = (each for each in ())
+pkg.a_lambda = lambda: pkg
+pkg.typed: object = None
+
+# And given what is not, which may be a module.
+pkg.called = pkg.made()
+pkg.named = pkg.inner
+pkg.item = pkg.items[0]
+pkg.either = pkg.inner or 1
+pkg.chosen = 1 if pkg else 2
+pkg.summed = 1 + 1
+pkg.less = -pkg.inner
+pkg.told: object = pkg.inner
+setattr(pkg, "within", pkg.inner).around = 1
+setattr(pkg, "set_to_a_name", pkg.inner)
+setattr(pkg, "set_to_a_text", "text")
+pkg.__dict__["item_of_a_name"] = pkg.inner
+pkg.__dict__.setdefault("nothing")
+pkg.__dict__.setdefault("default_of_a_name", pkg.inner)
+pkg.__dict__.setdefault("default_of_parts", *[1])
+pkg.__dict__.update({"key_of_a_name": pkg.inner, "key_of_a_text": "text"}, by_a_name=pkg.inner, by_a_text="text")
+
 # A name that is not written out.
 name = "computed"
 setattr(pkg, name, 1)

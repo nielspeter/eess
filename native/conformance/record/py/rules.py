@@ -1361,20 +1361,21 @@ class Project:
             return "listed" if any(name in (change["names"] or []) for change in read["all"]) else "served"
         return NO
 
-    def set_on(self, modules: list, name: str):
+    def set_on(self, modules: list, name: str, placed: bool):
         """What the project's code sets a name on one of these modules by, from anywhere (bug 0850), in words: as an attribute or in its
         `__dict__`, where what it is set on is that module by an import, and nothing else; and by the globals of a function, on the module
-        that defines it. Whether that has run is not asked. Not asked for the names walk itself."""
+        that defines it. Whether that has run is not asked. Where there is a module of the name to take (`placed`), only what is given
+        what is written out: what a call or a name gives may be that module. Not asked for the names walk itself."""
         if getattr(self.walks, "asking", False):
             return None
-        found = [(*each, module) for module in modules for each in self.settings(module, name)]
+        found = [(*each, module) for module in modules for each in self.settings(module, name, placed)]
         if not found:
             return None
         path, line, module = min(found)
         return f"`{path}:{line}` sets `{name}` on `{module}`"
 
-    def settings(self, module: str, name: str) -> list:
-        """Each place that sets this name on a module."""
+    def settings(self, module: str, name: str, written: bool) -> list:
+        """Each place that sets this name on a module, or each that gives it what is written out."""
         if self.stores is None:
             # Made whole before it is kept: a project is asked from several threads.
             stores = collections.defaultdict(list)
@@ -1388,8 +1389,8 @@ class Project:
         if name not in self.stores:
             return []
         if name not in self.stored:
-            self.stored[name] = [(self.set_by(file, read, each), path, each["line"]) for file, path, read, each in self.stores[name]]
-        return [(path, line) for modules, path, line in self.stored[name] if module in modules]
+            self.stored[name] = [(self.set_by(file, read, each), path, each["line"], each["written"]) for file, path, read, each in self.stores[name]]
+        return [(path, line) for modules, path, line, given in self.stored[name] if module in modules and (given or not written)]
 
     def set_by(self, file: str, read: dict, store: dict) -> set:
         """The modules a store sets its name on."""
@@ -1440,7 +1441,7 @@ class Project:
             parent = parent.rpartition(".")[0]
         return False
 
-    def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> tuple:
+    def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple, placed: bool = False) -> tuple:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
         import takes it or raises (bug 0840), or, of the module running the import, only on some ways to it (bug 0851). What a `*`
@@ -1451,7 +1452,7 @@ class Project:
         read = self.source_of(package)
         if held == YES and read is not None and self.on_some_ways(package, read, name, reading, running):
             return UNKNOWN, None
-        return held, self.set_on(lacking, name) if held in (NO, "itself", *SERVED) else None
+        return held, self.set_on(lacking, name, placed) if held in (NO, "itself", *SERVED) else None
 
     def on_some_ways(self, module: dict, read: dict, name: str, reading: "Reading", running: tuple) -> bool:
         """Whether a module binds a name by its own statements only on some ways through it (bug 0840), or, where it runs the import
@@ -1637,7 +1638,7 @@ class Project:
             # module whose source is not read binds, are what another file bears.
             read_unknown = said == UNKNOWN and self.source_of(answer) is not None
             if held == NO:
-                out["others"] = [self.unbound(answer, name, finds, by, file)]
+                out["others"] = [self.unbound(answer, name, finds, by)]
             elif held == UNKNOWN and (rivals or read_unknown):
                 out["others"] = [{"perhaps": full, "owner": self.owner(answer), "spans": False, "in": (file, entries_of(answer)),
                                   "why": f"no folder holds `{full}`, and whether `{module}` binds `{name}` is not read; import it from the module "
@@ -1671,37 +1672,40 @@ class Project:
         full, finds = f"{package['module']}.{name}", reading.finds
         # What a module imports from itself is there only where it bound it before, but in a function's body.
         running = (None if row["function"] else os.path.realpath(file), row["line"])
-        held, by = (NO, self.set_on([package["module"]], name)) if package["found"] == "namespace" else self.bound_taken(package, name, reading, running)
-        if submodule and submodule["found"] not in ("not-found", "stdlib"):
+        placed = bool(submodule) and submodule["found"] not in ("not-found", "stdlib")
+        held, by = (NO, self.set_on([package["module"]], name, placed)) if package["found"] == "namespace" else \
+            self.bound_taken(package, name, reading, running, placed)
+        if placed:
             takes = ("either" if by else "submodule" if held in (NO, "itself") else "served" if held in SERVED else
                      "bound" if held == YES and always_binds(package["path"], name, package["module"]) and not
                      # Python gives a package the name of each module of it that is loaded, and what is in one is loaded with it.
                      any(own.startswith(full + ".") for own in self.module_names_of(file)) else "either")
             return [{**self.imported(submodule, reading, file), "takes": takes, "set": by}]
         if package["found"] == "namespace":
-            return [self.unbound(package, name, finds, by, file)]
+            return [self.unbound(package, name, finds, by)]
         held = SERVED.get(held, held)
         if self.path_use(package, finds) != own_path.READS:
             return [] if held == YES and always_binds(package["path"], name, package["module"]) else [
                 {"perhaps": full, "owner": self.owner(package), "why": self.why_declined(full, finds), "in": (file, entries_of(package)),
                  "spans": self.owner(package) != "stdlib", "sets": True}]
         if held in (NO, "itself"):
-            return [self.unbound(package, name, finds, by, file)]
+            return [self.unbound(package, name, finds, by)]
         if held == UNKNOWN:
             return [{"perhaps": full, "owner": self.owner(package), "spans": False, "in": (file, entries_of(package)),
                      "why": f"no folder holds `{full}`, and whether `{package['module']}` binds `{name}` is not read; import it from the module that defines it"}]
         return []
 
-    def unbound(self, module: dict, name: str, finds: dict, by, file: str) -> dict:
-        """What `from module import name` takes of a module that neither binds the name nor holds a module of it: nothing, or what `by`
-        sets the name on it, if that has run by then (bug 0850)."""
+    def unbound(self, module: dict, name: str, finds: dict, by) -> dict:
+        """What `from module import name` takes of a module that neither binds the name nor holds a module of it: nothing. Where `by` sets
+        the name on it, it is there if that has run by then (bug 0850), which nothing says: not known all the same, for that reason."""
+        lacks = self.lacks(module, name, finds)
         if not by:
-            return self.lacks(module, name, finds)
-        said, define = f"{by}, and whether that has run by then is not known", "import it from the module that defines it"
-        if module["found"] == "namespace":
-            return {**self.lacks(module, name, finds), "where_borne": None, "why": f"`{module['module']}` holds no module `{name}`: {said}; {define}"}
-        return {"perhaps": f"{module['module']}.{name}", "owner": self.owner(module), "spans": False, "in": (file, entries_of(module)),
-                "why": f"`{module['module']}` binds no `{name}` itself: {said}; bind it in `{module['module']}` too, or {define}"}
+            return lacks
+        spread, generate = module["found"] == "namespace", "generate or install the module"
+        lack = f"holds no module `{name}`" if spread else f"binds no `{name}` itself"
+        to_do = generate if spread else f"bind it in `{module['module']}` too" + (f", {generate}" if module["package"] else "")
+        return {**lacks, "where_borne": None,
+                "why": f"`{module['module']}` {lack}: {by}, and whether that has run by then is not known; {to_do}, or import it from the module that defines it"}
 
     def owner(self, package: dict):
         return self.place(package["path"], False)["owner"]

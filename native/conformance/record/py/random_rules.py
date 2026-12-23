@@ -63,11 +63,12 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
 # What sets the name `{m}` on the package `{t}` from another module (bug 0850), or another name of it by one that is not written out, which
-# is not read; the last five set nothing on it: on an object of their own, which a variable or a parameter may call as the package, by a
+# is not read, or gives it back the module it has; the last five set nothing on it: on an object of their own, which a variable or a parameter may call as the package, by a
 # method that is called as the builtin, and by reading a function's globals.
 SETS = ("import {t}\n{t}.{m} = 1\n", "import {t}\nsetattr({t}, '{m}', 1)\n", "import {t}\n{t}.__dict__['{m}'] = 1\n", "import {t} as me\nvars(me)['{m}'] = 1\n",
         "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}_too']:\n    setattr({t}, name, 1)\n",
         "import {t}\nfor name in ['{m}_too']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
+        "import {t}.{m}\nkept = {t}.{m}\n{t}.{m} = kept\n",
         "import types\nheld = types.SimpleNamespace()\nheld.{m} = 1\n",
         "import types\n{first} = types.SimpleNamespace({last}=types.SimpleNamespace())\n{t}.{m} = 1\n",
         "import types\ndef late({first}: object) -> None:\n    setattr({t}, '{m}', 1)\nlate(types.SimpleNamespace({last}=types.SimpleNamespace()))\n",

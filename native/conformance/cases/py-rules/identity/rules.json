@@ -24359,7 +24359,7 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "the project sets `util` on each of these packages, from its own code or from another module's: Python gives the import that value, and never loads the submodule, wherever the code that sets it has run (bug 0850). Whether it has is not read: in `by_other`, `by_a_test` and `by_function_uncalled` it has not, and Python takes the submodule. What is set on an object, a class, another module or a parameter is no name of the package's, whatever that is called: `called` is a package and a variable of four modules. A name that is not written out is not read (bug 0853). A method that is called `setattr` is not Python's own, and what only reads a function's globals sets nothing: those are green",
+    "note": "the project sets `util` on each of these packages, from its own code or from another module's: Python gives the import that value, and never loads the submodule, wherever the code that sets it has run (bug 0850). Whether it has is not read: in `by_other`, `by_a_test` and `by_function_uncalled` it has not, and Python takes the submodule. What is set on an object, a class, another module or a parameter is no name of the package's, whatever that is called: `called` is a package and a variable of four modules. A name that is not written out is not read (bug 0853). Nor is one given what is not written out, for that may be the submodule itself, as what a reload gives back is, or what a test puts back: `given_by_reload`, `given_back`, `given_back_every_way`. A method that is called `setattr` is not Python's own, and what only reads a function's globals sets nothing: those are green",
     "because": [
      {
       "file": "stored/src/takes/by_a_test.py",
@@ -24430,15 +24430,6 @@
        "`from by_either_and_it import util` imports `by_either_and_it` (`stored/src/by_either_and_it/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/by_either_and_it/_set.py:8` sets `util` on `by_either_and_it`, so this import may take that and not the module `by_either_and_it.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/by_for.py",
-      "line": 1,
-      "says": [
-       "`from by_for import util` imports `by_for` (`stored/src/by_for/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_for/_set.py:2` sets `util` on `by_for`, so this import may take that and not the module `by_for.util`"
       ]
      },
      {
@@ -24540,15 +24531,6 @@
       ]
      },
      {
-      "file": "stored/src/takes/by_tuple.py",
-      "line": 1,
-      "says": [
-       "`from by_tuple import util` imports `by_tuple` (`stored/src/by_tuple/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_tuple/_set.py:2` sets `util` on `by_tuple`, so this import may take that and not the module `by_tuple.util`"
-      ]
-     },
-     {
       "file": "stored/src/takes/by_two.py",
       "line": 1,
       "says": [
@@ -24594,12 +24576,12 @@
       ]
      },
      {
-      "file": "stored/src/takes/by_with.py",
+      "file": "stored/src/takes/given_what_is_written.py",
       "line": 1,
       "says": [
-       "`from by_with import util` imports `by_with` (`stored/src/by_with/__init__.py`)",
+       "`from given_what_is_written import util` imports `given_what_is_written` (`stored/src/given_what_is_written/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_with/_set.py:2` sets `util` on `by_with`, so this import may take that and not the module `by_with.util`"
+       "`stored/src/given_what_is_written/_set.py:2` sets `util` on `given_what_is_written`, so this import may take that and not the module `given_what_is_written.util`"
       ]
      },
      {
@@ -24891,7 +24873,115 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what a `*` import or a `__getattr__` gives is the module's whatever has run, so what is set on it from elsewhere changes nothing: green, as before the stores were read (bug 0850). Where nothing in the module binds the name, the import raises unless what sets it has run",
+    "note": "what a `*` import or a `__getattr__` gives is the module's whatever has run, so what is set on it from elsewhere changes nothing: green, as before the stores were read (bug 0850). Where nothing in the module binds the name, the import raises unless what sets it has run. Whatever it is given: `given`, by a call",
+    "because": [
+     {
+      "file": "stored/src/uses/bare.py",
+      "line": 1,
+      "says": [
+       "`bare` binds no `DB` itself: `stored/src/boot.py:14` sets `DB` on `bare`",
+       "bind it in `bare` too, generate or install the module, or import it from"
+      ]
+     },
+     {
+      "file": "stored/src/uses/filled.py",
+      "line": 1,
+      "says": [
+       "`filled` is `stored/src/filled.py`, which binds no `DB` that can be read",
+       "correct the name"
+      ]
+     },
+     {
+      "file": "stored/src/uses/given.py",
+      "line": 1,
+      "says": [
+       "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
+      ]
+     },
+     {
+      "file": "stored/src/uses/plain.py",
+      "line": 1,
+      "says": [
+       "`plain` binds no `DB` itself: `stored/src/boot.py:12` sets `DB` on `plain`, and whether that has run by then is not known",
+       "bind it in `plain` too"
+      ]
+     },
+     {
+      "file": "stored/src/uses/spaced.py",
+      "line": 1,
+      "says": [
+       "`spaced` holds no module `DB`: `stored/src/boot.py:13` sets `DB` on `spaced`",
+       "generate or install the module, or import it from the module that defines it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, asked only whether they import another module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stored"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/uses/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/takes/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stored/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "that other code sets the name does not make it known that it is there: each stays told of, as before the stores were read, by a rule that asks only which other module is imported (duplicity's `duplicity._librsync = …`, set after the import that lacks it)",
     "because": [
      {
       "file": "stored/src/uses/bare.py",
@@ -24907,6 +24997,13 @@
       "says": [
        "`filled` is `stored/src/filled.py`, which binds no `DB` that can be read",
        "correct the name"
+      ]
+     },
+     {
+      "file": "stored/src/uses/given.py",
+      "line": 1,
+      "says": [
+       "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
       ]
      },
      {
@@ -25203,13 +25300,13 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "which root comes first decides which `state` it is; asking what sets the name on it does not answer that (bug 0850)",
+    "note": "which `state` is imported turns on the order of the roots, and one of the two has no such name: not known, as before the stores were read. That other code sets it on whichever it is settles nothing",
     "because": [
      {
       "file": "stored/src/late/takes.py",
       "line": 1,
       "says": [
-       "what `from state import DB` imports is not known: it is `stored/one/state.py` (which may give `DB`) or `stored/two/state.py`",
+       "`stored/one/state.py` (which binds no `DB`) or `stored/two/state.py`",
        "by which root comes first"
       ]
      }

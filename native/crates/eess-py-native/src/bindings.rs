@@ -218,13 +218,14 @@ impl Modules<'_> {
     /// (bug 0851). What a `*` import gives, and a function's `global` or a `:=` binds, is read as `binds` reads it; so are the names
     /// a module's `*` imports are asked for.
     /// With it, what the project's code sets the name on it by, or on one its `*` imports take from (bug 0850): asked last, where
-    /// none of them binds the name, for what one of them binds is what the import takes, whatever else is set.
+    /// none of them binds the name, for what one of them binds is what the import takes, whatever else is set. `placed` where there is a
+    /// module of the name to take ([`Modules::set_on`]).
     pub(crate) fn binds_taken(
         &self,
         written: Written<'_>,
-        module: &str,
-        path: &Path,
+        (module, path): (&str, &Path),
         name: &str,
+        placed: bool,
     ) -> (Binds, Option<String>) {
         let mut met = Met::of(path);
         let binds = self.binds_past(written, module, path, name, &mut met, (false, true));
@@ -235,7 +236,7 @@ impl Modules<'_> {
         match binds {
             Binds::Yes if on_some_ways() => (Binds::Unknown, None),
             Binds::No | Binds::Itself | Binds::Served { .. } => {
-                (binds, self.set_on(written, &met.unbound, name))
+                (binds, self.set_on(written, &met.unbound, name, placed))
             }
             binds => (binds, None),
         }
