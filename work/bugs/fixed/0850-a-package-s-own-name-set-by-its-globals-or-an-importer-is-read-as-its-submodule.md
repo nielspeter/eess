@@ -118,7 +118,16 @@ Each counted more, was right by Python's shapes and gave false reds on real code
   and 118 real cycles through `reactor.py` were lost behind them. The part that made them is out, whole, and not by a list of such calls. Where
   the package has no module of the name, whatever is given binds it, so the reason still names each (`base.dialect = pysqlite.dialect` in sqlalchemy).
 
-**On real code:** @CORPUS@
+**On real code.** One import rule and `beFreeOfCycles` over 314 projects (185 applications and 129 source distributions, 102,414 modules), by the engine
+before and after: 343,820 and 127,126 findings, each the same number. **None is new, and none goes from red to green.** Two say another reason, and stay not known:
+
+- `test/aaa_profiling/test_memusage.py:197` in sqlalchemy 2.1.10, `from sqlalchemy.dialects.sqlite.base import dialect`, was told "correct the
+  name". The name is right: the package's `__init__` sets it (line 35) before any importer gets there, and Python gives it. The finding
+  now names that line. It is still a finding that Python does not bear out, as before.
+- `duplicity/librsync.py:66` in duplicity 3.2.2, `from . import _librsync`: Python raises `ImportError` there where the module is not
+  generated, and the line that sets the name (77) runs after it. The cause is right, and still says to generate the module.
+
+So the fix found no such import in these projects: the form it closes is right by Python and rare.
 
 **Proof**
 
