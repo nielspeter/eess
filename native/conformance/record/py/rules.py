@@ -3745,9 +3745,9 @@ class Source:
 
 
 def of_an_object(held, parts):
-    name = parts[-1]
-    if len(parts) < 2 or name.startswith("__") and name.endswith("__"):
+    if len(parts) < 2 or parts[-1].startswith("__") and parts[-1].endswith("__"):
         return None
+    name = parts[-1]
     for part in parts[:-1]:
         held = getattr(held, part, None)
     waiting, met, said = [held], [object, typing.Generic, typing.Protocol, abc.ABC], []
