@@ -18,6 +18,7 @@ from eess.internal import Terminals
 from eess_md import (
     ArchConfigError,
     ArchRuleError,
+    Receipt,
     Refused,
     _steps,
     corpus,
@@ -69,8 +70,8 @@ def said(what: Callable[[], object]) -> str:
         warnings.simplefilter("always")
         try:
             made = what()
-            for found in made.violations() if isinstance(made, Terminals) else made if isinstance(made, list) else []:
-                told += [str(found.get(each, "")) for each in ("rule", "element", "message", "suggestion")]
+            for found in made.violations() if isinstance(made, Terminals) else made if isinstance(made, Receipt) else []:
+                told += [str(each) for each in (found.rule, found.element, found.message, found.suggestion)]
         except (ArchConfigError, ArchRuleError, Refused) as raised:
             told += [str(raised), *getattr(raised, "__notes__", [])]
     return "\n".join([*told, *(str(each.message) for each in warned)])
@@ -96,7 +97,7 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
     "a scope of sections that is dead": (
         lambda: links(everything()).that().satisfy(in_sections(sections_at_depth(6))).should().resolve(), "in_sections("),
     "a region that is none": (
-        lambda: docs(everything()).should().have_field(**BOLD, region="footer"), """region must be "header" or {"section": …}"""),
+        lambda: docs(everything()).should().have_field(**BOLD, region=UNTYPED), """region must be "header" or {"section": …}"""),
     "a depth that is none": (
         lambda: docs(everything()).should().have_section("Status", depth=9), "have_section: depth must be an integer from 1 to 6"),
     "a region whose depth is none": (
