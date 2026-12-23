@@ -1,0 +1,117 @@
+# Bug 0934: an eess-py import rule's cost grows with the imports times the test folders
+
+## Status
+
+- **State:** Fixed — 2026-12-23, on `eess-py-large`, a time-boxed spike that measured first and built the part that is small.
+- **Severity:** Medium: a cost, never a verdict. One import rule over dify takes 325 s of CPU and 6 min 13 s, so a file of a few
+  such rules does not end within any time a gate is given.
+- **Origin:** self-found. The review of eess-py over real projects, where five rules over dify had not ended after 538 s of CPU, at
+  2.7 GB.
+- **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
+
+## Symptom
+
+`modules(p).that().reside_in(…).should().not_import(modules_named("django"))` over dify (6,564 files, 70.9 MB of Python), a
+release build of f1c5f919, linux-x64, 12 cores shared with other work: it ends, after **325.2 s of CPU** (6 min 13 s), at a
+peak of 2,561,812 KB, with 24,981 findings. saleor (4,393 files, 28.6 MB) takes 13 s and freqtrade (489 files) 1.5 s.
+
+Left out, dify's two folders with the most tests do not change it: with them out it did not end in a minute either, for the
+other test folders stay. The number of roots is what the time follows: dify has 373, saleor 2, freqtrade 5.
+
+## Reproduction
+
+A project of `modules` modules, each of which imports the ten before it, and `folders` test folders without an `__init__.py`. pytest
+puts each such folder on the path, so each is a root ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+clause 2). No test imports anything, and no test file shares its name with another.
+
+```python
+import pathlib, sys
+
+project, modules, folders = pathlib.Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+
+def write(path, text):
+    path = project / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+write("app/__init__.py", "")
+for i in range(modules):
+    before = [f"from app.m{j} import name{j}\n" for j in range(max(0, i - 10), i)]
+    write(f"app/m{i}.py", "".join(before) + f"def name{i}(): pass\n")
+for i in range(folders):
+    write(f"tests/t{i}/test_{i}.py", "def test(): pass\n")
+```
+
+`modules(p).that().reside_in("app/**").should().not_import(modules_named("django"))`, CPU:
+
+| modules | 50 folders | 100    | 200    | 400     |
+| ------- | ---------- | ------ | ------ | ------- |
+| 250     | 0.34 s     |        |        |         |
+| 500     | 0.72 s     | 1.22 s | 2.21 s | 4.11 s  |
+| 1,000   | 1.52 s     | 2.52 s | 4.53 s | 8.34 s  |
+| 2,000   |            |        |        | 16.65 s |
+
+The product of the two: n² where a project grows in both, though no test here is judged and none is reached.
+
+## Root cause
+
+Two questions were answered by going through every root, each time they were asked:
+
+- **Which root a file is of** (`Resolver::root_of`, and beside it `names_at` and `holder`, for the names a file has and whose it is)
+  compared the file's path with every root's. It is asked of a file for each of its imports, for each name taken of it and
+  under each order of the roots: over dify **1,386,743 times of 6,273 files, 517 million comparisons**, 59 to 70% of a profile.
+- **Where a top-level name is** looked in every root's folder (`question`, `by_files`): **12.9 million folders** for 509,539 pairs
+  of a name and a folder, 30% of a profile taken with the first cured. Nearly every root is a test folder that holds nothing of
+  the name.
+
+## Fix
+
+Both are looked up now, in what is made once for a resolver from its roots and the disk's read:
+
+- the roots and the path's entries are held by their folder, as given and with links followed, and the entry over a file is
+  the first of the folders over that file which is one. eess-ts finds a file's `tsconfig.json` and `package.json` the same way;
+- the roots that have an entry of a name (before its first dot) are held by that name, on the first question. A search goes
+  through these, in the order asked, and through the roots that are no folder, where Python would look inside an archive and the
+  engine declines.
+
+**Why no answer can change.** Neither holds an answer. The first is the same set of entries, longest first and the first given
+first where two are one folder, which is what the comparison took. The second leaves out only roots whose listing has nothing
+that begins with the name: a search there ended in nothing and found no part of a namespace package. Both are made of the roots
+and the read alone, so no rule, and no order of rules, is in them. They go with the resolver.
+
+## After
+
+AFTER_TABLE
+
+**saleor and freqtrade gain nothing**, for theirs is another cost: saleor's file is asked for its root 527,577 times too, of two
+roots. Of its 13 s, 37% reads the project and 19% parses a text again for one name
+([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)).
+
+## What is left of dify's time and memory
+
+- **Time.** Reading the project is about 14 s. A text parsed again for each name asked of it is
+  [bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md), 18% of what was left.
+- **Answers kept by the order of the roots.** 95 file names of dify are in several roots (`conftest` in 20). A file with such a name
+  is asked with its own root first, so all it reaches is worked out and kept again for each: 77,660 answers for 23,118 names, in
+  640 orders, and 288,736 for 151,295 names in the code. A trial that asks the given order first, and the others only where
+  the answer turned on which root comes first, took dify from 64.3 to 54.7 s of CPU and 200 MB off its peak, with the same
+  answer, and a synthetic project made of nothing else from 2.3 to 0.19 s. It is not built: it needs one thing the engine does
+  not record, that the order of a namespace package's folders is the roots' order, and a law over orders to hold it. Recorded
+  in [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
+- **Memory is the facts, and in proportion to the source.** A rule that resolves nothing peaks at 2.2 GB over dify, 612 MB over
+  saleor and 142 MB over freqtrade: 21 to 31 bytes for each byte of source. Of dify's 1.6 GB held once it is read, 1,547,068 references
+  hold 937 MB, 534,085 calls 363 MB and 1,048,697 symbols 200 MB: a reference is 264 bytes, 200 of them what it resolves to, and
+  its texts another 225. It does not grow with the roots.
+
+## Verification
+
+- [x] Red first: `a_root_that_holds_nothing_of_what_a_rule_asks_for_costs_it_nothing` (`judge.rs`) judges one project with 1 and with
+      60 empty test folders as roots, and counts the folders asked: the same number. A count, never a time.
+- [x] `a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other` (`resolve/orders.rs`): a module, a package, a namespace
+      package, a root that is a file and a name that only begins alike, under six orders.
+- [x] SABOTAGE_LINE
+- [x] The same answer, by its hash, before and after, on dify, saleor, freqtrade and each synthetic project.
+- [x] GATES_LINE
+
+Deferred: the answers kept by the order of the roots, to
+[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
