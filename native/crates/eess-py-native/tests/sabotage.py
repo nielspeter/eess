@@ -134,7 +134,7 @@ ROWS = [
     ("context: a pattern without its flags", FILTERS, 'json!({ "regex": source, "flags": flags })', 'json!({ "regex": source, "flags": &flags[..0] })'),
     ("context: a silent exclusion told as stale", FILTERS, "        if !silent.is_empty() {\n            silent.sort", "        if silent.len() > 9 {\n            silent.sort"),
     ("context: a rule that says all may be excluded, unheard", FILTERS, 'json!(self.expect_all_excluded)', "json!(false)"),
-    ("context: eess-gherkin's receipt without its rule", GHERKIN, "            terminal_answer(&receipt, &rule.filtered_by())", "            terminal_answer(&receipt, &RuleContext::default())"),
+    ("context: eess-gherkin's receipt without its rule", GHERKIN, "            terminal_answer(&receipt, &rule.filtered_by())", "            terminal_answer(&receipt, &eess_kernel::filters::RuleContext::default())"),
     ("gherkin words: a rule judged for a host that is not read", GHERKIN, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
     # eess-md's sentences in the words of its request's host (tasks 82 and 114), red in the seam's `md_words`.
     ("md words: a rule judged for a host that is not read", f"{MD}/cmd/serve.rs", 'let words = match Words::of_host(request.get("host")) {', "let words = match Words::of_host(None) {"),
