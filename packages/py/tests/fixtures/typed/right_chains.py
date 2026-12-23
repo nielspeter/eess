@@ -4,6 +4,7 @@ entry to its terminal, with the shared steps on the first."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import assert_type
 
 from eess_py import (
@@ -50,6 +51,7 @@ from eess_py import (
     project,
     references,
     rules_of,
+    rules_test,
     stdlib,
     third_party,
     variables,
@@ -95,6 +97,8 @@ assert_type(rule.violations()[0], Finding)
 assert_type(rule.violations().examined, int)
 RULES = [rule, functions(p).should().have_type_hints()]
 assert_type(rules_of(RULES), list[Terminals])
+assert_type(rules_test(RULES), Callable[[Terminals], None])
+assert_type(rules_test(lambda: RULES), Callable[[Terminals], None])
 
 # Functions.
 assert_type(functions(p), Functions)

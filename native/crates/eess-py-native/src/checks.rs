@@ -6,15 +6,17 @@
 //! (spike 0687); the third check is a scan of the tokens. None walks expressions, though since bug
 //! 0688 the guard bounds the chains the parser builds in a loop too.
 
+use std::borrow::Cow;
+
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{Token, TokenKind, Tokens};
 use ruff_python_ast::{ModModule, Pattern, Stmt, StmtTry};
 use ruff_text_size::{Ranged, TextSize};
 
 /// A form CPython refuses: its message and where CPython reports it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Refused {
-    pub message: &'static str,
+    pub message: Cow<'static, str>,
     pub offset: TextSize,
 }
 
@@ -49,7 +51,8 @@ fn yield_before_a_comma(source: &str, tokens: &Tokens) -> Option<Refused> {
                 Some(Interpolated::F) => F_STRING_FIELD,
                 Some(Interpolated::T) => T_STRING_FIELD,
                 None => INVALID_SYNTAX,
-            },
+            }
+            .into(),
             offset: comma.start(),
         })
     })
@@ -127,6 +130,7 @@ impl Checks<'_> {
     fn found(&mut self, refused: Option<Refused>) {
         self.first = self
             .first
+            .take()
             .into_iter()
             .chain(refused)
             .min_by_key(|refused| refused.offset);
@@ -146,7 +150,7 @@ impl Checks<'_> {
             .take_while(|token| token.start() < first_else.start())
             .find(|token| token.kind() == TokenKind::Else);
         self.found(keyword.map(|keyword| Refused {
-            message: TRY_WITHOUT_EXCEPT,
+            message: TRY_WITHOUT_EXCEPT.into(),
             offset: keyword.start(),
         }));
     }
@@ -161,7 +165,7 @@ impl Checks<'_> {
                     open == Some(TokenKind::Lpar) && close.kind() == TokenKind::Rpar
                 });
                 self.found(close.map(|close| Refused {
-                    message: INVALID_SYNTAX,
+                    message: INVALID_SYNTAX.into(),
                     offset: close.start(),
                 }));
             }

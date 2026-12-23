@@ -10,6 +10,8 @@ from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import Chain, Made, Project, Terminals
 
+__tracebackhide__ = True  # pytest shows the author's line, not a step's
+
 __all__ = [
     "Calls",
     "CallsConditions",
@@ -402,7 +404,7 @@ class ExceptHandlersConditions(Chain):
     """The conditions of `except_handlers`."""
 
     def not_be_silent(self) -> ExceptHandlersRule:
-        """The handler raises, returns, or tells someone (a call)."""
+        """The handler raises, calls something (a log's method, say) or uses the exception it caught. One that only returns is silent."""
         return self._to(ExceptHandlersRule, "notBeSilent")
 
     def expect_empty(self) -> ExceptHandlersRule:

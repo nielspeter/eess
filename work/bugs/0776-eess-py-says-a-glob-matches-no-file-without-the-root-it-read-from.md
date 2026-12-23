@@ -29,6 +29,10 @@ said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(rule.request(
 print(said["findings"][0]["message"])  # "this rule's source loaded zero units …", no folder named
 ```
 
+Seen again on 2026-12-22, by the adopter review of `rules_test`: run from `tools/eess`, as an editor that starts a test in its own folder
+does, every rule fails with "no file under the project's root has such a path: a segment is misspelt, or names what is not there". The
+glob is right and the folder is wrong. What works today, and the README says: `project(str(Path(__file__).parents[2]))`.
+
 ## Root cause
 
 Not looked into. The engine has the request's `cwd` and the project's root when it writes the finding; the message

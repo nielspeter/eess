@@ -226,7 +226,7 @@ def test_a_waiver_answers_no_cause_which_says_so(app: pathlib.Path) -> None:
         no_stdlib().check()
     assert [f.line for f in failed.value.violations] == [1, 6], failed.value.violations
     cause = failed.value.violations[1]
-    assert cause.suggestion is not None and "not by a `# eess-exclude` comment" in cause.suggestion, cause.suggestion
+    assert cause.suggestion is not None and "or a `# eess-exclude` comment" in cause.suggestion, cause.suggestion
 
 
 def test_a_waiver_in_one_file_waives_nothing_in_another(app: pathlib.Path) -> None:

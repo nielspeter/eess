@@ -188,7 +188,7 @@ hand, and not through `check()`.
 
 Two of the command line's words are wrong today where a function raises: `eess check` says the rule file "could not
 be evaluated, so its rules enforced nothing", though its other rules were judged; and the author's own words are respelt
-([bug 0877](../bugs/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)).
+([bug 0877](../bugs/fixed/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)).
 
 ### Combinations
 
@@ -289,7 +289,7 @@ change to the kernel.
 ## The build
 
 In [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), in this order: task 43 (whose words close
-[bug 0877](../bugs/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)), 105 (the `call` filter), 84
+[bug 0877](../bugs/fixed/0877-eess-py-respells-the-authors-words-and-the-projects-code.md)), 105 (the `call` filter), 84
 (`judge_with`), 108 (`elements`), 58 (functions), 104 (`.node` and calls), 109 (conditions over the whole selection), 59
 (combinations) and 106 (the other subjects). The rows say what each proves. The prototype is about 1,150 lines with its
 test, and did not regenerate `steps.json`; it is a reference, not a start.
@@ -320,10 +320,10 @@ test, and did not regenerate `steps.json`; it is a reference, not a start.
 
 ## Found on the way
 
-- [Bug 0876](../bugs/0876-an-eess-py-import-rule-costs-many-seconds-each-on-a-large-project.md): an import rule over all of
+- [Bug 0876](../bugs/fixed/0876-an-eess-py-import-rule-costs-many-seconds-each-on-a-large-project.md): an import rule over all of
   Django costs 16 s of CPU for each rule, 37 s for the first. The recommended
   design costs about 1 s on each rule here.
-- [Bug 0877](../bugs/0877-eess-py-respells-the-authors-words-and-the-projects-code.md): the engine respells the author's
+- [Bug 0877](../bugs/fixed/0877-eess-py-respells-the-authors-words-and-the-projects-code.md): the engine respells the author's
   words, and the project's code, in what it reports.
 
 ## Artefacts

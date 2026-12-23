@@ -308,6 +308,7 @@ dependencies = [
  "ruff_python_parser",
  "ruff_source_file",
  "ruff_text_size",
+ "ruff_unicode_names2",
  "serde",
  "serde_json",
  "sha2",

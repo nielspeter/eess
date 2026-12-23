@@ -69,10 +69,12 @@ with open(sys.argv[2], encoding="utf-8") as files, open(sys.argv[3], "w", encodi
         out.write(json.dumps({"file": path, "answer": json.loads(text)}) + "\n")
 """
 
-# Kinds of difference a later task closes, with it.
+# A file whose bytes are not UTF-8, or whose cookie names another codec, whatever CPython makes of it.
+DECLINED = "declined for its encoding"
+# Kinds of difference a later task closes, with it, and the one that is a decision.
 KNOWN = {
-    "CPython refuses, eess-py reads": "plan 0686 task 7: each version's grammar and the compiler's errors (bug 0694); task 8: a NUL byte",
-    "not UTF-8 (task 8)": "plan 0686 task 8: encodings",
+    "CPython refuses, eess-py reads": "plan 0686 task 7: each version's grammar and the compiler's errors (bug 0694)",
+    DECLINED: "plan 0686, decision 3: eess-py reads UTF-8, and ASCII under an ASCII cookie, and declines any other file by name",
 }
 
 LISTS = ["imports", "defs", "type_aliases", "variables", "calls", "references", "handlers", "all",
@@ -181,12 +183,13 @@ def kind_of(want: dict, got: dict) -> tuple[str, str]:
     """What kind of difference this is, and where it first shows."""
     if "recorder error" in want:
         return "the recorder failed", want["recorder error"][:160]
-    if "not utf-8" in got:
-        return "not UTF-8 (task 8)", ""
+    if got.get("declined") in ("encoding", "not-utf-8"):
+        return DECLINED, ""
+    refused = got.get("not read") or got.get("declined")
     if "error" in want:
-        return ("both refuse", "") if "not read" in got else ("CPython refuses, eess-py reads", want.get("message", ""))
-    if "not read" in got:
-        return "eess-py refuses, CPython reads", got["not read"][:160]
+        return ("both refuse", "") if refused else ("CPython refuses, eess-py reads", want.get("message", ""))
+    if refused:
+        return "eess-py refuses, CPython reads", refused[:160]
     for name in LISTS:
         a, b = want.get(name, []), got.get(name, [])
         if a != b:
@@ -231,7 +234,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool) -> int:
         EXEMPT.clear()
         for path in paths:
             want, got = cpython[path], ours[path]
-            if not ({"error", "recorder error"} & set(want) or {"not read", "not utf-8"} & set(got)):
+            if not ({"error", "recorder error"} & set(want) or {"not read", "declined"} & set(got)):
                 want = without_removed(want, got)
             facts += sum(len(want.get(name, [])) for name in LISTS)
             agree = want == got

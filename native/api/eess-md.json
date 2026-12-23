@@ -1,0 +1,5871 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-md",
+ "package": "@nielspeter/eess-md",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs, ADR-027 clause 3), in the format native/api/eess-api-1.schema.json defines; npm run check:api fails where it differs from what they say",
+ "classes": [
+  {
+   "name": "CodeBlockRuleBuilder",
+   "doc": "Rule builder over the blocks `parseCodeBlocks` parsed. Its elements are the parsed set, so a\npredicate can only narrow what a parser saw, never select a block no parser saw.\n\nNo rule surface here is async: the parse happens once in `parseCodeBlocks`, and this builder reads\nits facts synchronously (plan 0412; an async `check()` would need an ADR).",
+   "file": "packages/md/src/builders/code-blocks.ts",
+   "extends": [
+    {
+     "name": "RuleBuilder",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "ts": "ParsedCodeBlock",
+       "element": {
+        "name": "ParsedCodeBlock"
+       }
+      },
+      {
+       "ts": "ParsedCodeBlocks",
+       "value": {
+        "name": "ParsedCodeBlocks"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to blocks in documents whose repo-relative path matches the file glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to blocks in documents whose repo-relative path matches the folder glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The selection must be empty: each selected block is a finding, at its opening fence.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "parse",
+     "doc": "Assert every selected block parses: an `invalid` or `unrecognised` verdict is a finding.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ],
+   "hiddenMethods": 1
+  },
+  {
+   "name": "CorpusRuleBuilder",
+   "doc": "What every rule builder over a `corpus()` shares (plan 0456): a corpus that\nloaded no document is an empty source, which outranks every declaration\n(ADR-010 §3); an absence rule over a broken selector is a finding (bug 0460);\na positive rule emptied by an `inDocuments` scope names it (plan 0457); the\nsection-name scan over every section name its predicates and conditions read\n(plan 0496); and `notExist()`, each element reported where `locate` puts it.",
+   "file": "packages/md/src/builders/corpus-rule-builder.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "extends": [
+    {
+     "name": "RuleBuilder",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "ts": "T",
+       "typeParam": "T"
+      },
+      {
+       "ts": "Corpus",
+       "value": {
+        "name": "Corpus"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "notExist",
+     "doc": "The selection must be empty: each selected element is a finding, at its own line.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ],
+   "hiddenMethods": 1
+  },
+  {
+   "name": "DocsRuleBuilder",
+   "doc": "Rule builder over the corpus's markdown documents.\n\n`.that()` methods filter documents (predicates); `.should()` methods assert\nover them (conditions). `haveSection` is a single phase-dispatched method —\na predicate after `.that()`, a condition after `.should()` — mirroring the\ndual-use methods in the TS dialect (plan 0041).",
+   "file": "packages/md/src/builders/docs.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdDocument",
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to documents whose repo-relative path matches the folder glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "Filter to documents whose repo-relative path matches the file glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "Filter to documents whose file name matches the pattern.",
+     "role": "step",
+     "params": [
+      {
+       "name": "re",
+       "type": {
+        "ts": "RegExp",
+        "is": "pattern"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveSection",
+     "doc": "Dual-use: predicate after `.that()`, condition after `.should()`. With `depth` (plan 0496), only\na heading at that level counts, a heading of the name at another level is named in the finding,\nand the name is scanned for a heading this rule cannot read (`SectionRuleBuilder`'s scan). With\n`satisfying` (plan 0582), at least one section of the name must satisfy a section predicate, such\nas `sectionsWithCodePointer()`: one finding per document, at the first such section, naming\nevery one; a section the predicate cannot judge is reported at its own line (ADR-021).",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "HaveSectionOptions",
+        "options": "HaveSectionOptions"
+       },
+       "optional": true,
+       "default": "{}"
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveField",
+     "doc": "Dual-use (plan 0469): after `.that()`, select the documents whose labelled value resolves (and,\nwith `oneOf`, is allowed); after `.should()`, assert every selected document has it. The value is\nread as `fields()` reads it, and resolved in one place: structured forms beat plain prose, two\nstructured values conflict. Every cause that makes a value unreadable is reported in either\nposition: as a selector, such a document is undecided (ADR-021), neither selected nor dropped,\nand `.select()` over it refuses. A readable value outside `oneOf` is, as a selector, the filter\ndoing its job: pair the rule with `fields(...).resolveAgainst(...)` to catch a misspelling.",
+     "role": "step",
+     "params": [
+      {
+       "name": "spec",
+       "type": {
+        "ts": "HaveFieldOptions",
+        "options": "HaveFieldOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveTitle",
+     "doc": "Dual-use (plan 0522): the document's title is its first heading, at depth 1, matching `name`\nwhen given (a string exactly, or a `RegExp`). After `.should()` a document with no heading, a\nfirst heading at another depth, or a title that does not match is a finding naming which.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp | undefined",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveTable",
+     "doc": "Assert each matched document contains a GFM table with the required columns.",
+     "role": "step",
+     "params": [
+      {
+       "name": "opts",
+       "type": {
+        "ts": "HaveTableOptions",
+        "options": "HaveTableOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "beUniqueBy",
+     "doc": "Assert no two matched documents share `key`'s value (plan 0459). Every member of a group is a\nfinding at its own line 1, naming the others; `what` names the value in the message. Exact match:\nnormalise in `key`. Remove a document without a value with `.that()` first.",
+     "role": "step",
+     "params": [
+      {
+       "name": "key",
+       "type": {
+        "ts": "(d: MdDocument) => string",
+        "function": {
+         "params": [
+          {
+           "name": "d",
+           "type": {
+            "ts": "MdDocument",
+            "element": {
+             "name": "MdDocument"
+            }
+           }
+          }
+         ],
+         "returns": {
+          "is": "text"
+         }
+        }
+       }
+      },
+      {
+       "name": "what",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "agreeWithFolder",
+     "doc": "Plan 0495 (proposal 017, block 5): each document's value and the folder it sits in say the same\nthing. `groups` bind values to folders, one group may bind `'rest'`, and the values are a closed\nset within the bound folders: a value no group names, in a folder a group binds, is reported. A\ndocument in no group's folders whose value is in no group is not judged; add a `'rest'` group to\nclose the set everywhere. `direction` is the kernel's: left is the value, right is the folder.\nThe value is read as `fields()` reads it and resolved as `haveField` resolves it, so a value that\ncannot be read is reported, never judged by its first occurrence. An agreement that selected\ndocuments and judged none is its own finding.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "AgreeWithFolderOptions",
+        "options": "AgreeWithFolderOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "agreeWithPath",
+     "doc": "Plan 0556 (proposal 017, block 16): a value read out of each document's own path and the same\nvalue read out of its title agree, such as a record's number in its file name and in its H1. Each\npattern's named group `value` is the value (a pattern without one is refused here); a value that\nis not there, or is empty, is never a value, so two sides that read nothing do not agree. A\ndocument whose path, title, or title's value cannot be read is its own finding; a pattern that\nreads nothing across the selection is one finding, not one per document. Compared as exact\nstrings unless `normalize` is given, which applies to both.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "AgreeWithPathOptions",
+        "options": "AgreeWithPathOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "LinkRuleBuilder",
+   "doc": "Rule builder over the corpus's markdown links.",
+   "file": "packages/md/src/builders/links.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdLink",
+       "element": {
+        "name": "MdLink"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "areInternal",
+     "doc": "Filter to links that point within the repo (no scheme).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areExternal",
+     "doc": "Filter to links with an external scheme (http, mailto, protocol-relative).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areLabelled",
+     "doc": "Filter to links declared under `label` (plan 0405), in any of the ledger's\nforms (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`), matched exactly\nand case-sensitively. A link is under the label when it sits in the block the\nlabel opens, in that block's nested lists, or — for a label alone on its line\n— in the lists directly after it. The nearest label decides: walking out from\nthe link, the first block that is the label, or opens with a wrapped label of\nits own, settles it; a plain line that is not the label settles nothing.\n\nThe rule also reports, over the whole corpus, what it cannot read: a wrapped\nlabel that misses the declared one only by case or spacing, a different\nwrapped label inside the declaration, the label where no block starts, and a\nwrapped declaration with nothing under it. That check\nruns through this method only: a selection taken with `.select()` carries no\nfindings, so it carries no such check either.",
+     "role": "step",
+     "params": [
+      {
+       "name": "label",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areInSection",
+     "doc": "Filter to links under a heading matching `name` — a string exactly, or a\n`RegExp` — at any depth beneath it, matched the way `haveSection()` matches\n(plan 0405). A heading that misses a string `name` only by case or spacing\nis reported, as for `areLabelled()`; the scan is the one every corpus\nbuilder shares (plan 0496).",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resolve",
+     "doc": "Condition: internal links resolve to an existing repo file. Static-site\ncorpora with extensionless links pass `tryExtensions`/`tryIndex`, e.g.\n`resolve({ tryExtensions: ['.md'], tryIndex: 'index.md' })`.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined",
+        "options": "LinkResolveOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveLiveTargets",
+     "doc": "Filter to links whose target is not a frozen document (plan 0406) — a frozen\nrecord is history and cannot be edited to answer. Pass the options you pass\n`beLinkedBack()`, so the two resolve a link the same way. Every other target\nis kept, and examined.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined",
+        "options": "LinkResolveOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "beLinkedBack",
+     "doc": "Condition: each link's target links back to the link's document (plan 0406).\nAny link back answers; several are one answer, and an incidental mention\ncounts. A target that cannot answer — frozen, outside the corpus, missing, a\ndirectory, the record itself, an external URL — is one finding naming its\ncause, with its remedy as the suggestion. Takes the options `resolve()`\ntakes, so a corpus with extensionless links resolves both ends the same way.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined",
+        "options": "LinkResolveOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "MentionRuleBuilder",
+   "doc": "Rule builder over mentions (plan 0539): every match of the caller's pattern in a document's\nparagraphs, headings and table cells, inline code included. A match in text this rule cannot read\nis never an element: it is reported, unless the rule's predicates decide it out without its link.",
+   "file": "packages/md/src/builders/mentions.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdMention",
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to mentions in documents whose repo-relative path matches the file glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to mentions in documents whose repo-relative path matches the folder glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "beLinked",
+     "doc": "Every selected mention sits in a link. Presence only: the link's target is not judged. With\n`fix`, a plain mention exactly one record holds carries a fix linking it there (plan 0550).",
+     "role": "step",
+     "typeParams": [
+      {
+       "name": "R"
+      }
+     ],
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "BeLinkedOptions<R>",
+        "options": "BeLinkedOptions"
+       },
+       "optional": true,
+       "default": "{}"
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "appearInTheCitedFile",
+     "doc": "Every selected mention names code that appears in the file it cites (plan 0648): the pattern's\n`name` group, as a whole token, in the file its `path` group resolves to, in code or in text. It\nclaims the file holds the name, not that a cited line does. Needs the mentions read with\n`keepBackticks`, and `name` and `path` each inside one code span; refused when the rule is\nbuilt otherwise. A mention it cannot judge is a finding that fails `.warn()`.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "PointerRuleBuilder",
+   "doc": "Rule builder over the corpus's `path:line` code pointers.",
+   "file": "packages/md/src/builders/pointers.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdPointer",
+       "element": {
+        "name": "MdPointer"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "areLive",
+     "doc": "Filter to pointers in live documents (not in a frozen folder).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areFrozen",
+     "doc": "Filter to pointers in frozen documents (historical records).",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resolve",
+     "doc": "Condition: pointers resolve to a real file with the line in range. By\ndefault a pointer resolves by unique path-suffix (`admin/index.vue` matches\nthe one file ending in it); pass `{ paths: 'exact' }` to require full\nrepo-relative paths.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "PointerResolveOptions | undefined",
+        "options": "PointerResolveOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "RowsRuleBuilder",
+   "doc": "Rule builder over table rows drawn from the corpus.\n\nA row is a first-class element (`MdRow`): its located-column accessor\n(`get(role)`), its real source line, and back references to its document and\ntable. Rows are drawn from **every** table (across all documents) that sits\nunder the requested section and has all the requested columns.\n\nThe primary use is `.select()` — turning spec-table rows into one side of a\nkernel `correspondence()` so a table can be bound to code and fail on drift.\nThe standard `.that().satisfy(…)` / `.should().satisfy(…)` surface is\ninherited, so rows are also directly rule-able.",
+   "file": "packages/md/src/builders/rows.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdRow",
+       "element": {
+        "name": "MdRow"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "SectionRuleBuilder",
+   "doc": "Rule builder over the corpus's sections (plan 0496): every heading at a document's top level,\nwith the lines it governs, so a requirement can be stated per section.\n\n```ts\nsections(c).that().areNamed(/^Phase \\d+/).should().haveSubsection('Files changed').check()\n```\n\nEvery section name a rule reads (`areNamed`, `areInSection`, `haveSubsection`) is scanned in the\ndocuments the rule can see: a heading that misses a string name only by case or spacing, and a\nheading of the name inside a list item or blockquote (which does not start a section), are\nfindings of this rule, whatever it examined.",
+   "file": "packages/md/src/builders/sections.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdSectionElement",
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "areNamed",
+     "doc": "Filter to sections whose heading text matches: a string exactly, or a `RegExp`, as `haveSection` matches.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areAtDepth",
+     "doc": "Filter to sections whose heading level is `depth` (1 to 6; anything else is refused).",
+     "role": "step",
+     "params": [
+      {
+       "name": "depth",
+       "type": {
+        "ts": "number",
+        "is": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areInSection",
+     "doc": "Filter to sections under a heading matching `name`, at any depth above them: the meaning\n`links().areInSection()` has.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveSubsection",
+     "doc": "Dual-use: after `.that()`, the sections that contain a section of `name`; after `.should()`,\nevery selected section must contain one. With `depth`, only a subsection at that level counts.",
+     "role": "step",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string | RegExp",
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "SubsectionOptions",
+        "options": "SubsectionOptions"
+       },
+       "optional": true,
+       "default": "{}"
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveTable",
+     "doc": "Assert every selected section contains a table with the columns. `docs().haveTable({ section })`\npasses when any table under a heading of the name has them; this asserts it of each section.",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "SectionTableOptions",
+        "options": "SectionTableOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveContent",
+     "doc": "Dual-use (plan 0522): the section holds something after its heading, subsections included: a\nblock other than a heading, a thematic break or an HTML comment.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveCodeBlock",
+     "doc": "Dual-use (plan 0522): the section holds a code block, tagged `lang` when given (any letter case).",
+     "role": "step",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "SectionCodeBlockOptions",
+        "options": "SectionCodeBlockOptions"
+       },
+       "optional": true,
+       "default": "{}"
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveListItem",
+     "doc": "Dual-use (plan 0522): the section holds a list item, at any depth.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveLink",
+     "doc": "Dual-use (plan 0522): the section holds a link, as `links()` reads one: inline, reference-style,\nor an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is\nundecided (plan 0580): reported, never \"holds no link\" and never silently selected.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveCodePointer",
+     "doc": "Dual-use (plan 0522): the section holds a code pointer, as `pointers()` reads one. Whether it is\nlive is `pointers(c).that().satisfy(inSections(…)).should().resolve()`, a second rule.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "TaskItemRuleBuilder",
+   "doc": "Rule builder over the corpus's boxes: GFM's `- [ ]` / `- [x]`, and the marks the caller declares\n(plan 0454). A box with a mark no one declared, or a near-GFM box, is never an element: a rule\nwhose predicates reach it reports it.",
+   "file": "packages/md/src/builders/task-items.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "ReadBox",
+       "element": {
+        "name": "ReadBox"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "areOpen",
+     "doc": "Filter to open boxes: `[ ]`, and every mark declared `'open'`.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "areChecked",
+     "doc": "Filter to done boxes: `[x]`, and every mark declared `'done'`.",
+     "role": "step",
+     "params": [],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "haveTextMatching",
+     "doc": "Dual-use (plan 0503): after `.that()`, the boxes whose text matches `re`; after `.should()`,\nevery selected box's text must match, and one that does not is a finding quoting it. A box's\ntext is all of its own content, its nested boxes excepted (bug 0507). `g` and `y` are dropped.",
+     "role": "step",
+     "params": [
+      {
+       "name": "re",
+       "type": {
+        "ts": "RegExp",
+        "is": "pattern"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "TermRuleBuilder",
+   "doc": "Rule builder over labeled named references in the corpus's prose.",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "extends": [
+    {
+     "name": "CorpusRuleBuilder",
+     "typeArgs": [
+      {
+       "ts": "MdTerm",
+       "element": {
+        "name": "MdTerm"
+       }
+      }
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to references in documents whose path matches the glob.",
+     "role": "step",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "resolveAgainst",
+     "doc": "Assert every value is allowed: a term of the vocabulary, or a whole-value match of the pattern.\nA field's finding names its label and line, never the set.",
+     "role": "step",
+     "params": [
+      {
+       "name": "allowed",
+       "type": {
+        "ts": "RegExp | Vocabulary",
+        "either": [
+         {
+          "is": "pattern"
+         },
+         {
+          "value": {
+           "name": "Vocabulary"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    },
+    {
+     "name": "beUniqueBy",
+     "doc": "Assert no two values share `key`'s value (plan 0459's addendum), each occurrence a finding at its\nown line naming the others. Exact match: normalise in `key` (`066` and `0066` differ unless it\ndoes). A value this rule cannot read is reported on its own, never grouped.",
+     "role": "step",
+     "params": [
+      {
+       "name": "key",
+       "type": {
+        "ts": "(t: MdTerm) => string",
+        "function": {
+         "params": [
+          {
+           "name": "t",
+           "type": {
+            "ts": "MdTerm",
+            "element": {
+             "name": "MdTerm"
+            }
+           }
+          }
+         ],
+         "returns": {
+          "is": "text"
+         }
+        }
+       }
+      },
+      {
+       "name": "what",
+       "type": {
+        "ts": "string",
+        "is": "text"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this",
+      "self": true
+     }
+    }
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "adrEnforcement",
+   "doc": "OPINIONATED preset: gate a repo's ADRs on the EESS enforcement-tier model.\nGates on *declaration* — an ADR fails for a missing `## Enforcement` table, a\nclause with no valid tier, or (when `verifyCitations`) a cited file path that\ndoesn't exist; a soft-tier clause declared as such passes.\n\nEmits per-rule ids so `overrides` can downgrade/disable individual checks.\n\nThe citation check resolves one form, a backticked file path: a name with a `/`, one that\nstarts with a dot, or one whose extension is a file's; a dotted identifier (`it.skip`,\n`process.env`) is not one (bug 0447). A cited `it('…')`\ntitle is `eess-crossvalidate`'s `adrCitationsResolve` to resolve, against the\ntest AST (bug 0111). A Mechanism cell that cites something else (a rule id in\nyour own architecture tool, a CI job) is not resolved here, and this preset\ntakes no plugin for it: what counts as a live id is your fact, not the\ncorpus's. Compose that check from `rows()` + `correspondence()` against the\nset you hold — the worked recipe is \"Citing something that is not a file or\na test\" on the `eess-md` docs page.",
+   "role": "preset",
+   "file": "packages/md/src/rules/adr.ts",
+   "entryPoints": [
+    "./rules/adr"
+   ],
+   "plan": {
+    "name": "adrEnforcement",
+    "from": "@nielspeter/eess-md/rules/adr"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "AdrEnforcementOptions | undefined",
+      "options": "AdrEnforcementOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ArchViolation[]"
+   }
+  },
+  {
+   "name": "areFrozen",
+   "doc": "Documents `corpus()` marked frozen: matched by its `frozen` globs (plan 0457).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "areFrozen",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "areInTitleLinks",
+   "doc": "Plan 0549: mentions in a link whose text is its target's title, such as a board row\n`[0448 — a Bun load guard, and bug 0439's fix](./0448-….md)`, which quotes another record because the\ntitle does. True only when all four hold:\n\n1. the link resolves to a corpus document (`link.target.kind === 'document'`), never to itself;\n2. the link's text says more than the mention: a letter or digit outside it;\n3. the link's text less `linkPrefix` equals the target's title less `titlePrefix` (as `haveTitle()`\n   reads it), whitespace collapsed and ASCII letter case ignored;\n4. the mention starts in the link's text (`link.offset`), and not in the stripped prefix.\n\nEquality, not containment: a text that only had to occur in the title could be the mention and the\ntitle's next word, a stamp. Equality also puts the mention's own text at its place in the title. A\npredicate, so a rule over a link's target drops these with `not()`.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "areInTitleLinks",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "options",
+     "type": {
+      "ts": "TitleLinkOptions",
+      "options": "TitleLinkOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "areLinked",
+   "doc": "Plan 0549: mentions that sit in a link, as `beLinked()` reads one. A predicate, so a rule over a\nlink's target selects the linked mentions: `.that().satisfy(areLinked())`. An unread mention's link\nis unknown, so a rule whose predicates read it reports that mention (ADR-021).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "areLinked",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "areLive",
+   "doc": "Documents `corpus()` did not mark frozen (plan 0457).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "areLive",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "areSelfMentions",
+   "doc": "Plan 0539: mentions of the document they sit in, such as a record's own number in its title. True\nwhen both keys are defined and equal. A predicate, so a rule drops them with `not()`:\n`.that().satisfy(not(areSelfMentions(keys)))`. Normalise letter case in the keys: a pattern read\nwith `i` captures `ADR` and `adr` alike.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "areSelfMentions",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "keys",
+     "type": {
+      "ts": "SelfMentionKeys",
+      "options": "SelfMentionKeys"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdMention>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdMention"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "cleanValue",
+   "doc": "`cleanValue(raw)`: markdown emphasis stripped, the value trimmed.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "cleanValue",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "raw",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   }
+  },
+  {
+   "name": "codeBlocks",
+   "doc": "Entry point: rules over the code blocks one `parseCodeBlocks` call parsed.\n\n```ts\nconst parsed = await parseCodeBlocks(corpus, { language: 'mermaid', parser })\ncodeBlocks(parsed).should().parse().check()\n```",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "codeBlocks",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "parsed",
+     "type": {
+      "ts": "ParsedCodeBlocks",
+      "value": {
+       "name": "ParsedCodeBlocks"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CodeBlockRuleBuilder",
+    "class": {
+     "name": "CodeBlockRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "collectMentions",
+   "doc": "`collectMentions(root, pattern, reading)`: every mention of `pattern` in one document, read and unread.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "collectMentions",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
+     }
+    },
+    {
+     "name": "pattern",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "reading",
+     "type": {
+      "ts": "MentionReading",
+      "options": "MentionReading"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "{ readonly mentions: MdMentionMatch[]; readonly unread: UnreadMentionRef[]; }"
+   }
+  },
+  {
+   "name": "collectTaskItems",
+   "doc": "`collectTaskItems(root, { marks, source })`: the boxes of the document `root` is the parse of.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "collectTaskItems",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TaskItemOptions & { readonly source: string; }",
+      "options": [
+       {
+        "name": "marks",
+        "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or\nunjudged (no close rule judges it).",
+        "type": {
+         "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+         "map": {
+          "values": {
+           "oneOf": [
+            "done",
+            "open",
+            "unjudged"
+           ]
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "source",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "returns": {
+    "ts": "MdTaskItemRef[]"
+   }
+  },
+  {
+   "name": "corpus",
+   "doc": "Load a markdown corpus. Walks `roots` from `cwd`, parses each `.md` file with\nGFM enabled, and records frozen membership per file. The full repo file tree\nis indexed so later phases can resolve code pointers and cross-links.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "corpus",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "options",
+     "type": {
+      "ts": "CorpusOptions",
+      "options": "CorpusOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Corpus",
+    "value": {
+     "name": "Corpus"
+    }
+   }
+  },
+  {
+   "name": "corpusFromText",
+   "doc": "A corpus built from text, for tests and for reading records held as text (plan 0455, plan 0632).\n`files` maps repo-relative POSIX paths to their text: the documents, and any other file a link or\npointer names. It is `corpus()` with the walk swapped out, so links, pointers and every rule resolve\nas they would over the same files on disk, and a waiver directive applies as it would on disk: the\ncorpus registers its texts with the kernel, which reads a violating document's waivers from them\n(ADR-024).\n\nWhat cannot behave as on disk is refused with an `ArchConfigError`, never silently different:\na path that is not one canonical repo-relative path, a path that is also a directory of another,\ntwo paths that differ only in letter case (a case-insensitive disk cannot hold both), a path under a\ndirectory `corpus()` never walks, and a `root` that exists on disk, is relative, overlaps another\ntext corpus's root, is already used for other texts, or lies under or above `/__eess_text_corpus__`.\nA pointer rule over it with `externalRoots` is refused too: those roots are read from the real disk,\nso the test would depend on the checkout it runs in.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "corpusFromText",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "files",
+     "type": {
+      "ts": "Readonly<Record<string, string>>",
+      "map": {
+       "values": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TextCorpusOptions | undefined",
+      "options": "TextCorpusOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Corpus",
+    "value": {
+     "name": "Corpus"
+    }
+   }
+  },
+  {
+   "name": "docs",
+   "doc": "Entry point: build rules over the corpus's markdown documents.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "docs",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "DocsRuleBuilder",
+    "class": {
+     "name": "DocsRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "fields",
+   "doc": "Entry point: rules over a labelled value, read in the forms the caller names (plan 0468):\n`fields(c, { label: 'Status', forms: ['bold', 'heading'] }).should().resolveAgainst(states)`.\nA label the rule's selection writes with markup it does not read is reported; plain prose is not.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "fields",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FieldOptions",
+      "options": "FieldOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TermRuleBuilder",
+    "class": {
+     "name": "TermRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "findState",
+   "doc": "The `State:` token in the header region, with its line — one scan, shared by\nthe done-item test and the placement check so the two cannot disagree about\nwhat a document says it is.",
+   "role": "query",
+   "file": "packages/md/src/rules/ledger.ts",
+   "entryPoints": [
+    "./rules/ledger"
+   ],
+   "plan": {
+    "name": "findState",
+    "from": "@nielspeter/eess-md/rules/ledger"
+   },
+   "params": [
+    {
+     "name": "text",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "vocabulary",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root | undefined",
+      "element": {
+       "name": "Root",
+       "package": "mdast"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "labels",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "{ state?: string; raw: string; line: number; } | null"
+   }
+  },
+  {
+   "name": "githubAnchors",
+   "role": "value",
+   "constant": true,
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "githubAnchors",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "AnchorRule",
+    "value": {
+     "name": "AnchorRule"
+    }
+   }
+  },
+  {
+   "name": "haveNameMatching",
+   "doc": "Documents whose file name (not its folder) matches the pattern.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "haveNameMatching",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "re",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "haveSection",
+   "doc": "Condition: every matched document must have a heading matching `name` (at `depth`, when given).\nA heading of the name that does not count, at another depth or inside a list item or blockquote,\nis named in the finding. With `depth`, the name is recorded for the section-name scan (plan 0496).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "haveSection",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "HaveSectionOptions",
+      "options": "HaveSectionOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "haveTable",
+   "doc": "Condition: the document must contain a GFM table with the required columns.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "haveTable",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "HaveTableOptions",
+      "options": "HaveTableOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "haveTableRowsSatisfying",
+   "doc": "Generic table-row validator — the primitive `adrEnforcement` composes. For\neach document, finds the first table (optionally within a section) whose\nheader matches every column pattern, and runs the `row` callback per data\nrow. Table presence itself is `haveTable`'s job; this validates the rows of a\nmatching table. Row extraction is shared with the `rows()` entry point via\n`matchTableRows` (here in `first` mode, preserving the historical\nsingle-table behavior); the reported line stays the table's start line.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "haveTableRowsSatisfying",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "HaveTableRowsOptions",
+      "options": "HaveTableRowsOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "haveTitle",
+   "doc": "Condition: every matched document has a title (a first heading at depth 1), matching `name` if given.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "haveTitle",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>",
+    "value": {
+     "name": "Condition",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "honestyAtClose",
+   "doc": "Run the honesty-at-close gate over a corpus. Throws `ArchRuleError` on any\nfinding. Placement is checked on every item; ledger reconciliation only on\ndone-items (the inverse of the frozen-folder exemption).\n\nThree builder-based rules, merged: header state↔folder (`docs()`), silent\nopen boxes (`taskItems()`, filtered to done-items), and the deferred-none\nlie (`docs()`, filtered to done-items carrying a deferred-disposed box).\n\n**Emptiness declarations, and why each is shaped the way it is** (bug 0131\nfollow-up, six-persona review before this landed): `.expectEmpty()` is only\na sound fail-closed gate when the thing that decides *whether* to declare\nit is independent of the predicate the declaration would otherwise let\npass silently. Two designs were tried and rejected for this reason:\n\n1. Peeking the exact same selection each rule gates (`.select()` on\n   `openBoxesOnDoneItems`/`doneItemsWithDeferredBox` themselves) before\n   conditionally declaring `.expectEmpty()`. This *reads* as a live check\n   but is circular: the peek and the real run filter the identical\n   elements through the identical predicates with nothing in between, so\n   the declaration is always self-consistent and can never expire — it\n   provides zero protection against exactly the corruption class ADR-010\n   exists to catch, for either rule.\n2. Gating on `terminalStates.length === 0` alone. Correct for the\n   always-structurally-empty `proposals` lane, but too narrow: it doesn't\n   cover a plan/bug lane's own test fixtures that legitimately have zero\n   done-items in a given run (e.g. a single-document fixture testing an\n   unrelated placement rule).\n3. Gating both rules on one coarse \"any done item exists in this corpus\"\n   signal. Independent of the right predicate, but the wrong *scope*: most\n   done items carry zero open boxes and zero deferred boxes — that's the\n   normal, healthy, permanent state for a reconciled item, not a corner\n   case — so \"a done item exists\" routinely holds while the real selection\n   (open boxes on it, or a deferred box on it) is legitimately empty. That\n   false-positived on the project's own `fixed/green-bug-closed.md` fixture\n   (a done item with one already-checked box, no open boxes at all).\n\nThe fix: peek `openTaskItems` once (`taskItems(corpus).that().areOpen()`,\na purely structural filter, no done-item check), then derive each rule's\nown emptiness signal from *that*, narrowed to what the rule actually\nselects, while staying independent of the specific predicate/function\nbeing protected:\n\n- `silentOpenBoxViolations` is gated by `belongsToADoneItem`. Its peek\n  (`anyOpenBoxOnADoneItem`) calls `isDoneItem` on `openTaskItems` directly\n  — not through `belongsToADoneItem` — so a corruption of that predicate\n  specifically doesn't also blind the peek.\n- `deferredLieViolations`'s selection adds `hasDeferredDisposedBox` (which\n  walks each done document's own mdast via a separate\n  `collectTaskItems(doc.root, { marks, source })` call) on top of `isDoneItemPredicate`. Its\n  peek (`anyDeferredDisposedBoxOnADoneItem`) instead re-tests\n  `openTaskItems` (a different traversal) against the same\n  `DEFERRED_DISPOSITION_RE` constant `hasDeferredDisposedBox` uses — so a\n  corruption of `hasDeferredDisposedBox`'s own body doesn't blind this\n  peek either.\n\nBoth peeks share `isDoneItem` and the underlying `collectTaskItems` box\ncollection with the very selections they protect — a corruption isolated to\neither would defeat both peek and real selection identically, uniformly,\nfor every lane. This is a real residual gap, not a narrow one: verified by\nsabotaging `isDoneItem` against this repo's own real corpus during bug\n0131's round-2 review, which produced **zero violations, exit 0** — not a\npartial miss. `headerStateCondition` does **not** independently backstop\nthis (an earlier draft of this comment claimed it \"would likely also\nsurface through `headerViolations`\" — false: `headerStateCondition` never\ncalls `isDoneItem`, it recomputes the folder half of the same determination\ninline, so it only catches a corruption if a live state/folder mismatch\nalready exists in the scanned corpus, which it usually doesn't).\n\n`honestyAtClose` itself can't close this gap generically — a corpus with\nzero done-items is legitimate on a freshly-bootstrapped lane's first day,\nso a library-level \"zero done-items across the whole call is always wrong\"\nassertion would be exactly the false-positive class `expectEmptyHeaders`\nexists to avoid. What closes it is caller knowledge: **a corpus with an\nestablished history should assert its own \"zero done-items is never\nlegitimate here\" claim on top.** `scripts/check-ledger.mjs` (this repo's\nown wiring) does exactly that — 0 done-items summed across every lane fails\nthe build, because this repo has carried done-items in every\nterminal-states lane for its entire history. A `kit/`-seeded caller with no\nhistory yet should not copy that assertion verbatim; it becomes true, and\nworth adding, once the corpus has one.\n\n`headerViolations` gets no computed declaration — nothing in the corpus\ncan tell \"no non-board documents authored yet\" apart from \"the selector\nbroke.\" Callers who know the former is legitimate (a freshly-bootstrapped\nlane) opt in explicitly via {@link HonestyAtCloseOptions.expectEmptyHeaders}.",
+   "role": "preset",
+   "file": "packages/md/src/rules/ledger.ts",
+   "entryPoints": [
+    "./rules/ledger"
+   ],
+   "plan": {
+    "name": "honestyAtClose",
+    "from": "@nielspeter/eess-md/rules/ledger"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "HonestyAtCloseOptions | undefined",
+      "options": "HonestyAtCloseOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ArchViolation[]"
+   }
+  },
+  {
+   "name": "inDocuments",
+   "doc": "Lift a document predicate onto any element that carries its document:\n`taskItems(c).that().satisfy(inDocuments(areLive()))`. A document the predicate cannot judge\n(ADR-021) leaves its elements undecided, reported by the rule, never dropped.\n\nCompose inside the scope (`inDocuments(or(p, q))`), not around it: a positive rule names a scope\nthat matched no document only when the scope is one of its own predicates.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "inDocuments",
+    "from": "@nielspeter/eess-md"
+   },
+   "typeParams": [
+    {
+     "name": "T",
+     "constraint": {
+      "ts": "HasDoc"
+     }
+    }
+   ],
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "Predicate<MdDocument>",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdDocument"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "inSections",
+   "doc": "Plan 0503 — lift a section predicate onto any element that sits on a line of its document\n(boxes, links, pointers, rows, terms, fields): `taskItems(c).that().satisfy(inSections(\nsectionsNamed('Acceptance criteria')))`. An element is in a section when the section contains its\nline, from the heading line to its last line; \"under\" is any enclosing section, so a box under\n`### Detail` inside `## Acceptance` is under both. Membership is strong Kleene over the enclosing\nsections (ADR-021): selected when `p` holds for one, undecided when it holds for none and cannot\njudge one, otherwise not selected.\n\nThe section names `p` reads are recorded for the section-name scan when `p` is one of md's\nsection predicates itself; one wrapped in the kernel's `not()`, `and()` or `or()` is not seen,\nsince those keep no reference to their inputs (bug 0512). On a positive rule a scope that selects\nno section is named; on `notExist()` it is green, as an absence rule over nothing is: guard it.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "inSections",
+    "from": "@nielspeter/eess-md"
+   },
+   "typeParams": [
+    {
+     "name": "T",
+     "constraint": {
+      "ts": "OnALine"
+     }
+    }
+   ],
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "Predicate<MdSectionElement>",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdSectionElement"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ledgerStats",
+   "doc": "The denominator, computed by the preset itself.\n\n`withReadableState` is the number nobody could see when bug 0119 happened: the\nplacement check had never examined a document, and every summary line in the\nrepo reported a healthy done-count derived purely from folder membership. A\ncaller that prints this cannot be blind and green at the same time — if the\nregion assumption drifts from the corpus again, this drops and says so.\n\nCallers must not re-derive it. `check-ledger.mjs` did, with a copy of the very\nexpression 0119 removed, and its copy disagreed with the preset on 56 of 56\nrecords while heading a section captioned \"so a green is provably non-vacuous\".\n\nPure read-only counting, not a rule — no evidence gate applies here.",
+   "role": "query",
+   "file": "packages/md/src/rules/ledger.ts",
+   "entryPoints": [
+    "./rules/ledger"
+   ],
+   "plan": {
+    "name": "ledgerStats",
+    "from": "@nielspeter/eess-md/rules/ledger"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "HonestyAtCloseOptions | undefined",
+      "options": "HonestyAtCloseOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "LedgerStats"
+   }
+  },
+  {
+   "name": "links",
+   "doc": "Entry point: build rules over the corpus's links: Markdown inline and reference-style links, and an\n`href` on an `<a>` or `<area>` in raw HTML (plan 0580). An HTML link that cannot be read is reported\nas `md/unread-link`, unsuppressable, wherever the rule's predicates reach it.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "links",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "LinkRuleBuilder",
+    "class": {
+     "name": "LinkRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "longestOf",
+   "doc": "`longestOf(allowed)`: the longest allowed value the text starts with.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "longestOf",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "allowed",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "(raw: string) => string"
+   }
+  },
+  {
+   "name": "matchTableRows",
+   "doc": "`matchTableRows(doc, opts, mode)`: the rows of the document's tables that carry every column.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "matchTableRows",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "opts",
+     "type": {
+      "ts": "RowMatchOptions",
+      "options": "RowMatchOptions"
+     }
+    },
+    {
+     "name": "mode",
+     "type": {
+      "ts": "RowMatchMode",
+      "oneOf": [
+       "all",
+       "first"
+      ]
+     },
+     "optional": true,
+     "default": "'all'"
+    }
+   ],
+   "returns": {
+    "ts": "MdRow[]"
+   }
+  },
+  {
+   "name": "mentions",
+   "doc": "Entry point: rules over every match of `pattern` in the corpus's text (plan 0539):\n`mentions(c, { pattern: /\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b/gi }).should().beLinked().check()`.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "mentions",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "MentionOptions",
+      "options": "MentionOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "MentionRuleBuilder",
+    "class": {
+     "name": "MentionRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "parseCodeBlocks",
+   "doc": "`parseCodeBlocks(corpus, { language, parser, budget })`: the engine checks the options, selects\nthe blocks of the language and reads the parser's verdicts; the host runs the parser.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "parseCodeBlocks",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ParseCodeBlocksOptions",
+      "options": "ParseCodeBlocksOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Promise<ParsedCodeBlocks>",
+    "promise": {
+     "value": {
+      "name": "ParsedCodeBlocks"
+     }
+    }
+   }
+  },
+  {
+   "name": "pointers",
+   "doc": "Entry point: build rules over the corpus's code pointers.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "pointers",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "PointerRuleBuilder",
+    "class": {
+     "name": "PointerRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "predicateHaveField",
+   "doc": "`haveField` as a predicate: documents whose value exists and is allowed (plan 0469). A document\nwhose value cannot be read is undecided (ADR-021). Its region is checked at the call, by the\nengine, as eess-md checks it.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "predicateHaveField",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "spec",
+     "type": {
+      "ts": "HaveFieldOptions",
+      "options": "HaveFieldOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "predicateHaveSection",
+   "doc": "Predicate form of `haveSection` — \"documents that have section X\", at `depth` when given (plan\n0496). The name is recorded for the section-name scan of the rule that holds it.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "predicateHaveSection",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "HaveSectionOptions",
+      "options": "HaveSectionOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "predicateHaveTextMatching",
+   "doc": "Plan 0503 — the free predicate twin of `taskItems().haveTextMatching()` (ADR-023 clause 2: the\nmethod keeps the plain word): elements whose `text` matches the caller's pattern: a box's text (all of its own\ncontent, bug 0507), and any other element that carries one. The pattern is read without `g` and\n`y`, so `lastIndex` never carries from one element to the next. eess-md fixes no words: each\ncaller passes its own pattern.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "predicateHaveTextMatching",
+    "from": "@nielspeter/eess-md"
+   },
+   "typeParams": [
+    {
+     "name": "T",
+     "constraint": {
+      "ts": "{ readonly text: string; }"
+     }
+    }
+   ],
+   "params": [
+    {
+     "name": "re",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "T"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "presentExternalRoots",
+   "doc": "`presentExternalRoots(roots)`: the roots that are a folder on this disk.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "presentExternalRoots",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "roots",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "readonly string[]"
+   }
+  },
+  {
+   "name": "resideInFile",
+   "doc": "Documents whose repository-relative path matches the file glob, e.g. `'guides/*.md'`.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "resideInFile",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "resideInFolder",
+   "doc": "Documents whose repository-relative path matches the folder glob, e.g. `'guides/**'`.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "resideInFolder",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdDocument"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "resolveFieldValue",
+   "doc": "`resolveFieldValue(doc, options)`: one document's field as `haveField` decides it.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "resolveFieldValue",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument",
+      "element": {
+       "name": "MdDocument"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FieldReadingOptions",
+      "options": "FieldReadingOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "FieldReading"
+   }
+  },
+  {
+   "name": "resolveLink",
+   "doc": "`resolveLink(link, corpus, options)`: where a link points, its fragment judged.",
+   "role": "query",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "resolveLink",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "link",
+     "type": {
+      "ts": "LinkToResolve",
+      "options": "LinkToResolve"
+     }
+    },
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "LinkResolveOptions",
+      "options": "LinkResolveOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "LinkTarget"
+   }
+  },
+  {
+   "name": "rows",
+   "doc": "Entry point: build rules over table rows in the corpus.\n\n```ts\nconst packageRows = rows(c, {\n  section: /^Packages$/,\n  columns: { pkg: /^Package$/, status: /^Status$/ },\n}).select({\n  label: 'README package row',\n  identify: (r) => ({ name: r.get('pkg'), file: r.doc.relPath, line: r.line }),\n})\n```",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "rows",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "opts",
+     "type": {
+      "ts": "RowMatchOptions",
+      "options": "RowMatchOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "RowsRuleBuilder",
+    "class": {
+     "name": "RowsRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "sections",
+   "doc": "Entry point: build rules over the corpus's sections (plan 0496).",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sections",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "SectionRuleBuilder",
+    "class": {
+     "name": "SectionRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "sectionsAtDepth",
+   "doc": "The heading level is `depth` (1 to 6; anything else is refused).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsAtDepth",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "depth",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsInSection",
+   "doc": "Sections under a heading matching `name`, at any depth above them: the root form of\n`sections().that().areInSection()`, one factory with `links().areInSection()`.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsInSection",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsNamed",
+   "doc": "The heading text matches `name`: a string exactly, or a `RegExp`, as `haveSection` matches.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsNamed",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithCodeBlock",
+   "doc": "Sections that hold a code block, tagged `lang` when given, in any letter case (ADR-019). The\npredicate behind `sections().haveCodeBlock()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithCodeBlock",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "options",
+     "type": {
+      "ts": "SectionCodeBlockOptions",
+      "options": "SectionCodeBlockOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithCodePointer",
+   "doc": "Sections that hold a code pointer (`path.ext:line`), as `pointers()` reads one, in a subsection\ntoo. Whether it is live is a second rule, `pointers(c)…resolve()`. The predicate behind\n`sections().haveCodePointer()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithCodePointer",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithContent",
+   "doc": "Sections that hold something after their heading, subsections included: a block other than a\nheading, a thematic break or an HTML comment. The predicate behind `sections().haveContent()`, for\n`inSections()` and `satisfy()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithContent",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithLink",
+   "doc": "Sections that hold a link, as `links()` reads one: inline, reference-style, or an `href` in raw\nHTML. A section whose only links are HTML links eess-md cannot read is undecided (ADR-021): a rule\nreports each such site at its own line, and never selects or drops the section silently. Its\n`test()` called directly on such a section throws an `ArchConfigError`: apply it through a rule,\nor forward its `undecided()` with its `test()`. The predicate behind `sections().haveLink()` (plan\n0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithLink",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithListItem",
+   "doc": "Sections that hold a list item, at any depth. The predicate behind `sections().haveListItem()`\n(plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithListItem",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "sectionsWithSubsection",
+   "doc": "Sections that contain a section of `name` (at `depth`, when given).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "sectionsWithSubsection",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string | RegExp",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "SubsectionOptions",
+      "options": "SubsectionOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>",
+    "value": {
+     "name": "Predicate",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "element": {
+        "name": "MdSectionElement"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "taskItems",
+   "doc": "Entry point: build rules over the corpus's boxes. Declare each box mark beyond GFM's in `marks`,\nopen, done or unjudged: `taskItems(c, { marks: { '~': 'open', '?': 'unjudged' } })`.",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "taskItems",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TaskItemOptions",
+      "options": "TaskItemOptions"
+     },
+     "optional": true,
+     "default": "{}"
+    }
+   ],
+   "returns": {
+    "ts": "TaskItemRuleBuilder",
+    "class": {
+     "name": "TaskItemRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "terms",
+   "doc": "Entry point: build rules over labeled named references (`Label: Value` lines).",
+   "role": "entry",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "terms",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TermsOptions",
+      "options": "TermsOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TermRuleBuilder",
+    "class": {
+     "name": "TermRuleBuilder"
+    }
+   }
+  },
+  {
+   "name": "untilDelimiter",
+   "doc": "`untilDelimiter(chars)`: the value up to the first delimiter.",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "untilDelimiter",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "chars",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ],
+   "returns": {
+    "ts": "(raw: string) => string"
+   }
+  },
+  {
+   "name": "vocabulary",
+   "doc": "Derive a controlled vocabulary from the corpus: its terms are the engine's (finding 5209).",
+   "role": "value",
+   "file": "packages/md/src/index.ts",
+   "entryPoints": [
+    "."
+   ],
+   "plan": {
+    "name": "vocabulary",
+    "from": "@nielspeter/eess-md"
+   },
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus",
+      "value": {
+       "name": "Corpus"
+      }
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "VocabularyOptions",
+      "options": "VocabularyOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Vocabulary",
+    "value": {
+     "name": "Vocabulary"
+    }
+   }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "ArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "CorrespondenceBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "RuleBuilder",
+   "dialect": "kernel"
+  },
+  {
+   "name": "and",
+   "dialect": "kernel"
+  },
+  {
+   "name": "collectResult",
+   "dialect": "kernel"
+  },
+  {
+   "name": "correspondence",
+   "dialect": "kernel"
+  },
+  {
+   "name": "dispatchRule",
+   "dialect": "kernel"
+  },
+  {
+   "name": "finishPreset",
+   "dialect": "kernel"
+  },
+  {
+   "name": "generateCodeFrame",
+   "dialect": "kernel"
+  },
+  {
+   "name": "globNode",
+   "dialect": "kernel"
+  },
+  {
+   "name": "hasEvidence",
+   "dialect": "kernel"
+  },
+  {
+   "name": "isArchConfigError",
+   "dialect": "kernel"
+  },
+  {
+   "name": "mergeCollectResults",
+   "dialect": "kernel"
+  },
+  {
+   "name": "not",
+   "dialect": "kernel"
+  },
+  {
+   "name": "or",
+   "dialect": "kernel"
+  },
+  {
+   "name": "parseExclusionComments",
+   "dialect": "kernel"
+  },
+  {
+   "name": "reportViolations",
+   "dialect": "kernel"
+  },
+  {
+   "name": "validateOverrides",
+   "dialect": "kernel"
+  }
+ ],
+ "unrecorded": [
+  "CODE_BLOCK_PARSER_INSTRUMENT",
+  "DEFAULT_CODE_BLOCK_BUDGET",
+  "FRAGMENT_NOT_JUDGED",
+  "MALFORMED_BOX",
+  "MENTION_FIX_CONFIG",
+  "ONE_READING_LINK",
+  "UNDECLARED_BOX_MARK",
+  "UNREAD_LINK",
+  "UNREAD_MENTION"
+ ],
+ "options": [
+  {
+   "name": "AdrEnforcementOptions",
+   "doc": "Options for `adrEnforcement` — an OPINIONATED preset implementing the EESS\nenforcement-tier model (a `## Enforcement` table with tier + mechanism +\nstatus). Teams whose ADRs differ compose their own gate from the generic\nprimitives (`haveSection`, `haveTable`, `haveTableRowsSatisfying`, `resolve`).",
+   "file": "packages/md/src/rules/adr.ts",
+   "fields": [
+    {
+     "name": "dir",
+     "doc": "Glob selecting ADR files. Default `docs/adr/**`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "section",
+     "doc": "Heading of the enforcement section. Default `/^enforcement$/i`.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "columns",
+     "doc": "Header patterns locating the tier/mechanism/status columns.",
+     "type": {
+      "ts": "{ tier: RegExp; mechanism: RegExp; status: RegExp; } | undefined",
+      "options": [
+       {
+        "name": "tier",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "mechanism",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       },
+       {
+        "name": "status",
+        "type": {
+         "ts": "RegExp",
+         "is": "pattern"
+        }
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "tiers",
+     "doc": "Valid tier numbers. Default `[1,2,3,4,5]`.",
+     "type": {
+      "ts": "readonly number[] | undefined",
+      "list": {
+       "is": "number"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "verifyCitations",
+     "doc": "Verify that the file paths a Mechanism cell cites exist. Default `true`.\n\nA cited `it('…')` **title** is not resolved here. Whether it names a real test is\n`eess-crossvalidate`'s `adrCitationsResolve`, which reads the test AST: a markdown\ndialect reading test files as text matched `it('r')` against any test beginning with\n`r`, and could not tell a commented-out test from a live one (bug 0111). Run that\ncheck too if your ADRs cite test titles.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "overrides",
+     "type": {
+      "ts": "Record<string, RuleSeverity> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "error",
+         "off",
+         "warn"
+        ]
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AgreeWithFolderOptions",
+   "doc": "What `agreeWithFolder` asks of a document (plan 0495, proposal 017 block 5).",
+   "file": "packages/md/src/conditions/agree-with-folder.ts",
+   "fields": [
+    {
+     "name": "field",
+     "doc": "Read as `fields()` reads it and resolved as `haveField` resolves it. One value per document.",
+     "type": {
+      "ts": "Omit<FieldOptions, \"split\">",
+      "options": [
+       {
+        "name": "label",
+        "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       },
+       {
+        "name": "aliases",
+        "doc": "Other spellings of the same label, each reported under its own name.",
+        "type": {
+         "ts": "readonly string[] | undefined",
+         "list": {
+          "is": "text"
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "forms",
+        "doc": "The forms to read. Required: eess-md has no default form.",
+        "type": {
+         "ts": "readonly FieldForm[]",
+         "list": {
+          "oneOf": [
+           "bold",
+           "bold-line",
+           "heading",
+           "plain"
+          ]
+         }
+        }
+       },
+       {
+        "name": "value",
+        "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+        "type": {
+         "ts": "((raw: string) => string) | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "raw",
+            "type": {
+             "ts": "string",
+             "is": "text"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "region",
+        "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+        "type": {
+         "ts": "FieldRegion | undefined",
+         "either": [
+          {
+           "oneOf": [
+            "header"
+           ]
+          },
+          {
+           "options": [
+            {
+             "name": "section",
+             "type": {
+              "ts": "string | RegExp",
+              "either": [
+               {
+                "is": "text"
+               },
+               {
+                "is": "pattern"
+               }
+              ]
+             }
+            },
+            {
+             "name": "depth",
+             "type": {
+              "ts": "number | undefined",
+              "is": "number"
+             },
+             "optional": true
+            }
+           ]
+          }
+         ]
+        },
+        "optional": true
+       }
+      ]
+     }
+    },
+    {
+     "name": "groups",
+     "type": {
+      "ts": "readonly FolderGroup[]",
+      "list": {
+       "options": "FolderGroup"
+      }
+     }
+    },
+    {
+     "name": "direction",
+     "doc": "The kernel's `Direction`. Left is the value, right is the folder:\n- `'left-to-right'` (value → folder): a document whose value is in a group sits in one of that\n  group's folders;\n- `'right-to-left'` (folder → value): a document in a group's folders carries one of that\n  group's values;\n- `'both'`.",
+     "type": {
+      "ts": "Direction",
+      "oneOf": [
+       "both",
+       "left-to-right",
+       "right-to-left"
+      ]
+     }
+    },
+    {
+     "name": "normalize",
+     "doc": "Applied to the value read and to every declared value before they are compared. Default: none.",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AgreeWithPathOptions",
+   "doc": "What `agreeWithPath` asks of a document (plan 0556, proposal 017 block 16).",
+   "file": "packages/md/src/conditions/agree-with-path.ts",
+   "fields": [
+    {
+     "name": "path",
+     "doc": "Matched against the document's path relative to the corpus's `cwd`; its named group `value` is\nthe path's value, as `mentions()` reads its pattern's named groups.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "title",
+     "doc": "Matched against the title as `haveTitle()` reads it; its named group `value` is the title's value.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "normalize",
+     "doc": "Applied to both values before they are compared. Default: none (exact strings).",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "AnchorRule",
+   "doc": "How a renderer turns a document into the anchors a link's fragment can reach (bug 0136, spike\n0574 decision 1). The rule is the **linking** document's renderer's, since a reader stays in one\nrenderer. eess-md names one renderer, as the default: {@link githubAnchors }, github.com's. Any\nother is the caller's to pass, through `LinkResolveOptions.anchors`.",
+   "file": "packages/md/src/model/anchors.ts",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "The renderer's name, as a finding names the rule that judged a fragment.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "ids",
+     "doc": "Each heading's id, from every heading's text in document order, at any depth: list in, list\nout, so the renderer's numbering of a repeated heading and an explicit `{#id}` live here. A\nresult of another length is a configuration error. It must give the same ids for the same\nheadings: a document's anchors are cached per rule. The text is eess-md's reading of the\nheading: its text and inline code, without raw HTML, an image's alt or a break.",
+     "type": {
+      "ts": "(headings: readonly string[]) => readonly string[]",
+      "function": {
+       "params": [
+        {
+         "name": "headings",
+         "type": {
+          "ts": "readonly string[]",
+          "list": {
+           "is": "text"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other fragments an anchor also answers to (GitHub's `user-content-` form); none if absent.",
+     "type": {
+      "ts": "((id: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "id",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "keepsHtmlAnchor",
+     "doc": "Whether the renderer keeps attribute `attribute` of HTML element `element` as an anchor.",
+     "type": {
+      "ts": "(element: string, attribute: string) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        },
+        {
+         "name": "attribute",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "directoryPages",
+     "doc": "The pages the host shows for a directory, by file name, tried in order (GitHub's:\n`README.md`), against the first that exists of which a fragment on a directory link is judged\n(bug 0575). Absent or empty: such a fragment is not judged.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ArchFix",
+   "doc": "A deterministic, unique text edit that repairs a violation (plan 0066). Emitted\nby a condition ONLY when the fix is provably unambiguous (e.g. a broken link\nwhose target resolves to exactly one file); ambiguous or judgment cases carry\nno fix and are reported instead. `applyFixes` writes these.",
+   "file": "packages/core/src/violation.ts",
+   "fields": [
+    {
+     "name": "file",
+     "doc": "Absolute path of the file to edit.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "start",
+     "doc": "0-based character offset of the start of the span to replace.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "end",
+     "doc": "0-based character offset of the end of the span (exclusive).",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "replacement",
+     "doc": "Replacement text for `[start, end)`.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "describe",
+     "doc": "One-line human description, e.g. 'rewrite link → work/plans/completed/0009.md'.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ArchViolation",
+   "file": "packages/core/src/violation.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "Human-readable rule description (from the fluent chain)",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "ruleId",
+     "doc": "Unique rule identifier from .rule({ id })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "element",
+     "doc": "Element identifier, e.g. \"OrderService.getTotal()\" or \"parseConfig\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "doc": "Absolute file path where the violation occurs",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "Line number where the violating element starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "relatedFiles",
+     "doc": "Other files this one finding concerns, when it concerns more than one.\n\nA finding carries a single `file`, which is where it is REPORTED. Some\nfindings are about a relationship — two bodies that duplicate each other,\na cluster of them — and for those, one path cannot say what the finding is\nabout. Anything that filters by file must see the rest, or it hides the\nfinding from the very person who caused it.\n\nBug 0239 is the measured case: a duplicate-body finding anchors on whichever\nmember the source walk reached first, so a developer who pasted a body into\na second file ran `--changed` and was told nothing — the finding sat on the\nfile they had not touched, and which file that was came down to how the OS\nenumerated a directory.\n\nOptional, and additive. A single-file finding omits it and every existing\nproducer keeps compiling; a consumer that ignores it behaves exactly as\nbefore. `file` remains where the finding is reported, so messages, editors\nand baselines are unaffected.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "message",
+     "doc": "Human-readable description of what went wrong",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identity",
+     "doc": "Stable identity for baseline matching, when the rendered message is not a\nsafe identifier.\n\nBy default a violation is identified by `rule::element::message`, which is\nright as long as the message says only what is wrong. It breaks when the\nmessage also encodes *circumstances*:\n\n- a derived population — `\"3 of 5 files … use X\"` becomes `\"4 of 6\"` when\n  an unrelated sibling is added, and every accepted finding in that folder\n  changes identity;\n- an ordering — a pairwise detector that reports `A → B` reports `B → A`\n  when the file walk runs in a different order, which is a property of the\n  filesystem, not of the code;\n- a coordinate — `\"at line 12\"` moves when anything above it is edited.\n\nSet this to a canonical form and identity survives all three. It replaces\nboth `element` and `message` in the hash, so it must be unique per finding\nwithin a rule: two distinct violations sharing one identity are one\nviolation to the baseline, and accepting either accepts both. Absolute\npaths inside it are fine — they are normalised away with the rest\n(`src/core/identity-root.ts`).\n\nThe rendered output is unaffected; this is identity only.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "measured",
+     "doc": "The measurement this finding reports, for a metric condition — bug 0012.\n\nThe baseline stores it and compares rather than equates, so improving a\nmetric stays green while regressing past the accepted value fails. Absent\non every non-metric finding, where equality of identity is the right test.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "measuredUnit",
+     "doc": "What {@link measured} counts — `code-lines`, `methods`, `complexity`.\n\nThe baseline persists it and refuses to compare a stored measurement\nagainst a current one carrying a different unit\n([bug 0171](../../../work/bugs/fixed/0171-a-metric-unit-change-silently-loosens-every-baselined-ratchet.md)).\nWithout it, changing what a metric COUNTS silently moved every baselined\nceiling: `linesOfCode` went from span lines to code lines, entries kept\nmatching on identity, and a class could then grow to roughly three times\nits accepted size while the build stayed green.\n\nAbsent on findings from a producer that predates this, which the baseline\ntreats as \"unit unknown\" — comparable only for the metrics whose meaning\nhas never changed.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "because",
+     "doc": "Optional rationale provided via .because()",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "codeFrame",
+     "doc": "Source code snippet around the violation line",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "suggestion",
+     "doc": "Actionable suggestion for fixing the violation (e.g. \"Replace parseInt() with this.extractCount()\")",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "docs",
+     "doc": "Link to documentation — ADR, wiki, style guide",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "fix",
+     "doc": "A deterministic, unique text edit that repairs this violation (plan 0066).",
+     "type": {
+      "ts": "ArchFix | undefined",
+      "options": "ArchFix"
+     },
+     "optional": true
+    },
+    {
+     "name": "severity",
+     "doc": "Severity of this violation. Absent means 'error' (the default).",
+     "type": {
+      "ts": "\"error\" | \"warn\" | undefined",
+      "oneOf": [
+       "error",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "bypassFilters",
+     "doc": "When true, this is a meta-finding about rule *configuration* (e.g. an empty\nselector or empty discovery), not about a source file. It has no changed\nfile to attribute to, so the diff-aware and baseline filters must NOT drop\nit — otherwise the guard silently re-greens under the standard CI mode\n(ADR-008; plan 0067).",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "BeLinkedOptions",
+   "doc": "`beLinked()`'s options.",
+   "file": "packages/md/src/conditions/be-linked.ts",
+   "typeParams": [
+    {
+     "name": "R"
+    }
+   ],
+   "fields": [
+    {
+     "name": "fix",
+     "doc": "A fix for a plain mention, when exactly one record holds its key (plan 0550).",
+     "type": {
+      "ts": "MentionFix<R> | undefined",
+      "options": "MentionFix"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockBudget",
+   "doc": "The time a parse may take: a start-up allowance plus an allowance per text.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "startUpMs",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "perBlockMs",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockCanary",
+   "doc": "A block the parser must reject, with the outcome it must give.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "text",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "expect",
+     "type": {
+      "ts": "\"invalid\" | \"unrecognised\"",
+      "oneOf": [
+       "invalid",
+       "unrecognised"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "CodeBlockParser",
+   "doc": "A parser, named. eess-md never loads one itself.",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "version",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "canaries",
+     "doc": "At least one. eess-md parses them in the same batch and checks their verdicts.",
+     "type": {
+      "ts": "readonly CodeBlockCanary[]",
+      "list": {
+       "options": "CodeBlockCanary"
+      }
+     }
+    },
+    {
+     "name": "parse",
+     "doc": "One `CodeBlockVerdict` per text, in order. May be synchronous. Must stop when `signal` aborts.\n\nTyped `unknown` on purpose: a parser is code eess-md does not own (a JavaScript parser, a\nworker's message), so eess-md checks the shape of every verdict it is handed and reports one\nthat is not a verdict as the instrument. It never reads one as `valid`.\n\n`texts` holds the canaries first, in declared order, then the blocks in document order.\n\nA parser that knows why it failed rejects with an error carrying `remedy: string` and\n`blockIndex: number | null` (an index into `texts`). eess-md reads both by shape.\n\n`signal` is aborted only when the budget runs out. A parser that holds a resource (a worker,\na process) releases it itself once it has answered.",
+     "type": {
+      "ts": "(texts: readonly string[], options: { readonly signal: AbortSignal; readonly budgetMs: number; }) => readonly unknown[] | PromiseLike<readonly unknown[]>",
+      "function": {
+       "params": [
+        {
+         "name": "texts",
+         "type": {
+          "ts": "readonly string[]",
+          "list": {
+           "is": "text"
+          }
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "{ readonly signal: AbortSignal; readonly budgetMs: number; }",
+          "options": [
+           {
+            "name": "signal",
+            "type": {
+             "ts": "AbortSignal",
+             "untyped": "JavaScript's own way to stop a call that ran over its budget: a host gives its language's"
+            }
+           },
+           {
+            "name": "budgetMs",
+            "type": {
+             "ts": "number",
+             "is": "number"
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "returns": {
+        "either": [
+         {
+          "list": {
+           "is": "anything"
+          }
+         },
+         {
+          "promise": {
+           "list": {
+            "is": "anything"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Condition",
+   "doc": "A condition that evaluates filtered elements and returns violations.\n\nConditions receive the elements that passed predicate filtering.\nThey return violations for elements that DON'T satisfy the condition.\n\nMost conditions check each element individually. Some (like notExist)\ncheck the entire set.",
+   "file": "packages/core/src/condition.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "description",
+     "doc": "Human-readable description of what this condition checks",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "evaluate",
+     "doc": "Evaluate elements against this condition.",
+     "type": {
+      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]",
+      "function": {
+       "params": [
+        {
+         "name": "elements",
+         "type": {
+          "ts": "T[]",
+          "list": {
+           "typeParam": "T"
+          }
+         }
+        },
+        {
+         "name": "context",
+         "type": {
+          "ts": "ConditionContext",
+          "options": "ConditionContext"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "value": {
+          "name": "ArchViolation",
+          "dialect": "kernel"
+         },
+         "options": "ArchViolation"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The path globs this condition matches against, if any. See\n`Predicate.globs` — same contract, stamped with `position: 'condition'`.",
+     "type": {
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ConditionContext",
+   "doc": "Context passed to conditions during evaluation.\n\nProvides the rule description and optional rationale so that\nviolations can include meaningful error messages.",
+   "file": "packages/core/src/condition.ts",
+   "fields": [
+    {
+     "name": "rule",
+     "doc": "Human-readable rule description assembled from the fluent chain",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "because",
+     "doc": "Optional rationale provided via .because()",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "ruleId",
+     "doc": "Unique rule identifier from .rule({ id })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "suggestion",
+     "doc": "Actionable fix suggestion from .rule({ suggestion })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "docs",
+     "doc": "Link to documentation from .rule({ docs })",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "identifyByArgument",
+     "doc": "Index of the call argument to fold into the violation element/message.\n\nRead by `calls()` conditions in `src/conditions/call.ts` when building\nviolations — threaded into `archCall.getName({ withArgument: ... })`\nso identity-keyed registrations (HTTP routes, event handlers,\nregistry entries, etc.) can be excluded individually rather than\nonly by file. See proposal 011 / plan 0057.\n\nConditions for other builder types (class, function, module, JSX,\netc.) simply ignore this field — it's a `calls()`-specific concern\nplaced on the shared context because abstraction cost would exceed\nthe leak for one optional primitive.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "CorpusOptions",
+   "doc": "Configuration for a markdown corpus.",
+   "file": "packages/md/src/corpus.ts",
+   "fields": [
+    {
+     "name": "roots",
+     "doc": "Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "frozen",
+     "doc": "Globs marking frozen folders — historical records held to their own time\nrather than to today's code.\n\nWhat this actually does, stated after the previous wording was measured\nfalse (bug 0253): a frozen document's LINKS are still checked, and its code\npointers are excluded from `pointers().areLive()` — so they are not examined\nat all. They are not \"reported but never failed\"; nothing reports them.\nA frozen record also cannot answer a declared relation: `links().haveLiveTargets()`\ndrops a link into one, and `beLinkedBack()` reports it as frozen without it\n(plan 0406).\n\nOmitted, no document is frozen (bug 0497, ADR-022 clause 1): which folders hold\nhistory is the caller's to say, so name your project's lifecycle folders, e.g.\n`frozen: ['**\\/completed/**', '**\\/archived/**']` (`delivered`, `wont-do`, …).\n\nGlobs you pass are judged at load (bug 0499): one that can never match a\npath under `cwd` (a leading `/`, a `../`), or that marks none of the\ndocuments the corpus loaded, is refused with an `ArchConfigError`. A folder\nthat holds no record yet is declared in `expectEmptyFrozen`, not removed:\nremoved, a record that lands there later is read as live, and an absence\nrule over the frozen documents never sees it.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "ignore",
+     "doc": "Globs of files that are not loaded as documents (bug 0673). A matching path stays in\n`fileIndex`: a link into it resolves, and a fragment on it is reported as not judged,\nbecause the corpus did not read it (plan 0404). The only folders never walked are the\nbuilt-in ones (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`, `.vercel`):\na link into one does not resolve.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "cwd",
+     "doc": "Repo root the globs and pointers resolve against. Defaults to `process.cwd()`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmptyRoots",
+     "doc": "Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code\nrather than documents (`'src/**'`), or a test fixture that writes only the folder its rule\nreads. Beside a root that loads, a root that matches no file, or files but no Markdown\ndocument (bug 0478), is refused unless it is named here. The declaration expires (ADR-010 §3):\na named root that loads a document is refused, so the folder is never silently unexamined once\nit fills. Each name must be one of `roots`.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmptyFrozen",
+     "doc": "Frozen globs that mark no document on purpose: a lifecycle folder with no record yet\n(`'**\\/wont-do/**'` before anything is filed there). A named glob may mark nothing without being\nrefused. The declaration expires (ADR-010 §3): a named glob that marks a document is refused, so\nthe declaration is dropped once the folder fills. Each name must be one of `frozen` (bug 0499).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "DeclaredGlob",
+   "doc": "A glob as a predicate, condition or builder declares it.\n\nThis is the author-facing half. `position` and `origin` are deliberately\nabsent: the code that mints a site — inside `resideInFolder()`, several\nframes below any builder — cannot know either, and the builder stamps them\non. Exposing them here would also let a rule author write\n`position: 'exclusion'` and permanently exempt their own predicate from the\ncheck, with no signal that they had.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "kind",
+     "type": {
+      "ts": "GlobKind",
+      "oneOf": [
+       "file-path",
+       "import-target",
+       "literal",
+       "parent-dir",
+       "specifier"
+      ]
+     }
+    },
+    {
+     "name": "polarity",
+     "doc": "Defaults to `'positive'`. A negative site can never be dead — see `GlobNode`.",
+     "type": {
+      "ts": "\"positive\" | \"negative\" | undefined",
+      "oneOf": [
+       "negative",
+       "positive"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "base",
+     "doc": "Defaults to `'absolute'`. **Affects the verdict** — see `GlobBase`. An\nunanchored glob is dead for `'absolute'` and correct for a base whose\nentry point rewrites or relativises it.",
+     "type": {
+      "ts": "GlobBase | undefined",
+      "oneOf": [
+       "absolute",
+       "normalized",
+       "tsconfig-relative"
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "ElementInfo",
+   "doc": "How to identify an element for a two-sided violation message.",
+   "file": "packages/core/src/correspondence.ts",
+   "fields": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "file",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FieldOptions",
+   "doc": "What `fields()` reads: one label (and its aliases) in the forms the caller names.",
+   "file": "packages/md/src/model/fields.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FieldReadingOptions",
+   "doc": "The options `resolveFieldValue` takes: a field's, without `haveField`'s `oneOf`.",
+   "file": "packages/md/src/model/field-verdict.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "oneOf",
+     "type": {
+      "ts": "undefined",
+      "is": "nothing"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FolderGroup",
+   "doc": "One group: the values that belong in its folders (plan 0495).",
+   "file": "packages/md/src/conditions/agree-with-folder.ts",
+   "fields": [
+    {
+     "name": "values",
+     "doc": "Compared with the document's value after `normalize`.",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "folders",
+     "doc": "Globs relative to the corpus's `cwd`, as `resideInFolder` takes them; or `'rest'`: every\nselected document that is in no other group's folders. At most one group per rule is `'rest'`.",
+     "type": {
+      "ts": "readonly string[] | \"rest\"",
+      "either": [
+       {
+        "oneOf": [
+         "rest"
+        ]
+       },
+       {
+        "list": {
+         "is": "text"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "GlobTree",
+   "doc": "How a set of globs combines.\n\n- `all` — every child must match for the whole to match, so the whole is\n  dead if **any** child is dead. `and()`.\n- `any` — one child matching is enough, so the whole is dead only if\n  **every** child is dead. `or()`, a variadic predicate\n  (`importFrom(...globs)` is `matchers.some`), repeated `.inFolder()` calls.\n\nA preset's option list is **not** an `any` node: both shipped presets fan\nout one rule per glob (`src/presets/layered.ts`, `src/presets/boundaries.ts`),\nso one dead layer glob is one vacuous rule, and `any` would say \"no fault\nunless every layer is dead\" — a false green inside a preset. Each generated\nbuilder declares its own root instead.",
+   "file": "packages/core/src/glob-site.ts",
+   "typeParams": [
+    {
+     "name": "L"
+    }
+   ],
+   "fields": [
+    {
+     "name": "op",
+     "type": {
+      "ts": "\"any\" | \"all\"",
+      "oneOf": [
+       "all",
+       "any"
+      ]
+     }
+    },
+    {
+     "name": "children",
+     "type": {
+      "ts": "readonly (GlobTree<L> | GlobLeaf<L>)[]",
+      "list": {
+       "either": [
+        {
+         "value": {
+          "name": "GlobTree",
+          "dialect": "kernel",
+          "typeArgs": [
+           {
+            "typeParam": "L"
+           }
+          ]
+         },
+         "options": "GlobTree"
+        },
+        {
+         "typeParam": "L"
+        },
+        {
+         "options": "OpaqueGlob"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HaveFieldOptions",
+   "doc": "What `haveField` asks of a document (plan 0469).",
+   "file": "packages/md/src/builders/have-field.ts",
+   "fields": [
+    {
+     "name": "oneOf",
+     "doc": "The allowed values, after the caller's `value`: what `resolveAgainst` takes.",
+     "type": {
+      "ts": "Allowed | undefined",
+      "either": [
+       {
+        "is": "pattern"
+       },
+       {
+        "value": {
+         "name": "Vocabulary"
+        }
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "label",
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "aliases",
+     "doc": "Other spellings of the same label, each reported under its own name.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "forms",
+     "doc": "The forms to read. Required: eess-md has no default form.",
+     "type": {
+      "ts": "readonly FieldForm[]",
+      "list": {
+       "oneOf": [
+        "bold",
+        "bold-line",
+        "heading",
+        "plain"
+       ]
+      }
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`.",
+     "type": {
+      "ts": "((raw: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "raw",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "split",
+     "doc": "Splits one value into several, after `value` has cut it.",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "region",
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one.",
+     "type": {
+      "ts": "FieldRegion | undefined",
+      "either": [
+       {
+        "oneOf": [
+         "header"
+        ]
+       },
+       {
+        "options": [
+         {
+          "name": "section",
+          "type": {
+           "ts": "string | RegExp",
+           "either": [
+            {
+             "is": "text"
+            },
+            {
+             "is": "pattern"
+            }
+           ]
+          }
+         },
+         {
+          "name": "depth",
+          "type": {
+           "ts": "number | undefined",
+           "is": "number"
+          },
+          "optional": true
+         }
+        ]
+       }
+      ]
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "HaveSectionOptions",
+   "doc": "How `haveSection` reads a section (plan 0496).",
+   "file": "packages/md/src/model/sections.ts",
+   "fields": [
+    {
+     "name": "depth",
+     "doc": "The heading level the section must have (1 to 6). Without it, any level counts.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    },
+    {
+     "name": "satisfying",
+     "doc": "A section predicate at least one of the matching sections must satisfy (plan 0582), such as\n`sectionsWithCodePointer()`. A section it cannot judge leaves the document undecided (ADR-021):\nreported where the verdict depends on it, never a pass and never dropped.",
+     "type": {
+      "ts": "Predicate<MdSectionElement> | undefined",
+      "value": {
+       "name": "Predicate",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "element": {
+          "name": "MdSectionElement"
+         }
+        }
+       ]
+      },
+      "options": "Predicate"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "HaveTableOptions",
+   "file": "packages/md/src/conditions/structure.ts",
+   "fields": [
+    {
+     "name": "section",
+     "doc": "Restrict to a table under this heading.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "columns",
+     "doc": "Each regex must match at least one header cell.",
+     "type": {
+      "ts": "readonly RegExp[]",
+      "list": {
+       "is": "pattern"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HaveTableRowsOptions",
+   "file": "packages/md/src/conditions/table-rows.ts",
+   "fields": [
+    {
+     "name": "section",
+     "doc": "Restrict to a table under this heading.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "columns",
+     "doc": "role → header pattern. The table must have all of these columns; the row\nvalidator reads cells via `ctx.get(role)`.",
+     "type": {
+      "ts": "Readonly<Record<string, RegExp>>",
+      "map": {
+       "values": {
+        "is": "pattern"
+       }
+      }
+     }
+    },
+    {
+     "name": "row",
+     "doc": "Return violation messages for a data row (empty = row is fine).",
+     "type": {
+      "ts": "(ctx: MdRow) => string[]",
+      "function": {
+       "params": [
+        {
+         "name": "ctx",
+         "type": {
+          "ts": "MdRow",
+          "element": {
+           "name": "MdRow"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "is": "text"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HonestyAtCloseOptions",
+   "doc": "`honestyAtClose` — the ledger-reconciliation gate for an engineering corpus.\n\nThe working method's first firm principle: when an item is finished, every\npart of it ends as *done*, *done-otherwise*, *deferred to a named home*, or\n*dropped on purpose* — and the deferral count is said out loud. \"Silence is\nnot 'nothing deferred.'\" A *done*-item that still carries an undisposed open\nbox has silently lost scope.\n\nThis preset enforces only the mechanically-knowable slice — the *silent* case.\nWhether a `deferred→<home>` is *truthful* is Tier-4 judgment for the reviewer.\nSo it is a necessary-not-sufficient floor (form-gated / content-judgment).\n\nThree findings: `silent-open-box`, `deferred-none-lie`, `state-folder-mismatch`\n(see plan 0068 Phase 3). The GFM task boxes are read from mdast (via\n`collectTaskItems`), so a `- [ ]` in fenced code or a blockquote is excluded\nfor free — no hand-rolled stripping. `deferred: none` summaries and the\n`State:` header token are unambiguous prose lines, scanned from the source.\n\n**Expressed through the builder DSL** (bug 0131, closed by plan 0101 Phase 1):\npreviously this preset hand-iterated `corpus.documents()` directly, calling\nno `RuleBuilder`/`TerminalBuilder` at all — invisible to every kernel-level\nguarantee, including the ADR-010 evidence gate the fold (plan 0088) landed.\n`docs(corpus)` and `taskItems(corpus)` already existed and already\n`extends RuleBuilder<T, Corpus>` — the detection logic below is unchanged\nfrom the pre-fold version (same regexes, same `findState`/`isDoneItem`\nhelpers, same messages), only its *iteration* now goes through the DSL, so\nthis preset inherits the fold's fail-closed floor like every sibling\nbuilder-based rule already does.",
+   "file": "packages/md/src/rules/ledger.ts",
+   "fields": [
+    {
+     "name": "doneFolders",
+     "doc": "Path segments that mark a document as *done* (in addition to a terminal\n`State:` token in its header). Default: the common terminal folders.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "boardFiles",
+     "doc": "Board/index basenames that are not items and are never scanned.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "closeInPlace",
+     "doc": "When `true`, items close *in place* rather than moving to a done-folder, so\nthe \"a `State: Done` item must sit in a done-folder\" half of the placement\ncheck is disabled. Default `false`.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "states",
+     "doc": "The full `State:` vocabulary this corpus uses. A token outside it is\n**reported** (`ledger/unknown-state`), not ignored. A bug-shaped lane passes its own,\ne.g. `['Draft', 'Ready', 'Fixed', 'Rejected', 'Parked']`.\n\n**Declare it together with {@link terminalStates}, or omit both** for the plan lane's\ndefaults. One alone throws an `ArchConfigError` (bug 0284).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "terminalStates",
+     "doc": "Which of {@link states} mean *closed*; a bug lane passes `['Fixed', 'Rejected']`.\nMembers are treated as known states whether or not they also appear in {@link states}.\n\n**Declare it together with {@link states}, or omit both** for the defaults\n(`['Done', \"Won't-do\"]`). One alone throws an `ArchConfigError` (bug 0284).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmptyHeaders",
+     "doc": "Declare that this corpus may legitimately hold zero non-board documents\nright now — a freshly-bootstrapped lane before its first real item is\nauthored (e.g. a `kit/`-seeded `work/plans/` containing only\n`ROADMAP.md`). Default `false`: an empty non-board selection is treated\nas a dead selector (wrong glob, broken `boardFiles`) and reported.\n\nThis is a genuine, caller-declared claim, not something `honestyAtClose`\ncan infer — nothing else in the corpus distinguishes \"nothing authored\nyet\" from \"the selector broke.\" Per ADR-010 it **expires**: the day a\nreal document appears, `examined > 0` while this is still declared `true`\nis itself reported (\"the declaration has expired\"), so remove it once\nthe lane has real content.\n\nIt does not cover a corpus that loaded no document at all: that is an\nempty source, which outranks every declaration (ADR-010 §3, plan 0456). A\nlane needs at least its board file on disk.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "marks",
+     "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged (plan 0454, bug\n0525): a declared open mark is an open box and needs a disposition like `[ ]`; a declared done\nmark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An\nundeclared mark in a done record is a finding. Pass the same object you pass to `taskItems()`.",
+     "type": {
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "done",
+         "open",
+         "unjudged"
+        ]
+       }
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "label",
+     "doc": "The label a record's state is written under. Default `State`. A corpus that\nwrites `**Status:** Done` passes `label: 'Status'` (bug 0444).",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "aliases",
+     "doc": "Other labels read as the state, beside {@link label}: `aliases: ['Status']`.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "report",
+     "doc": "Delivery mode. Default `throw`.",
+     "type": {
+      "ts": "ReportMode | undefined",
+      "oneOf": [
+       "return",
+       "throw",
+       "warn"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "format",
+     "doc": "Output format. Default `terminal` (rich text to stderr).",
+     "type": {
+      "ts": "OutputFormat | undefined",
+      "oneOf": [
+       "github",
+       "json",
+       "terminal"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "doc": "Rationale threaded into the emitted output.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "LinkResolveOptions",
+   "doc": "Options for resolving a link URL against the repo tree. Covers static-site\nconventions (VitePress, Docusaurus, MkDocs, GitBook…) generically instead of\nnaming any tool: extensionless links resolve by trying extensions and/or a\ndirectory index file.",
+   "file": "packages/md/src/model/resolve-link.ts",
+   "fields": [
+    {
+     "name": "tryExtensions",
+     "doc": "Extensions to try when the URL as written doesn't resolve, e.g. `['.md']`\nfor sites that link `./guide` meaning `./guide.md`. Tried in order.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "tryIndex",
+     "doc": "Directory index filename to try, e.g. `'index.md'` for sites where\n`./guide/` (or `./guide`) means `./guide/index.md`.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "rootDir",
+     "doc": "Content root for site-absolute links (leading `/`). Static-site generators\nresolve `/page` against the site's content root, not the repo root — e.g.\n`rootDir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root\nresolution is still tried first, so plain repo-absolute links keep working.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "resolveDirectories",
+     "doc": "Resolve a link naming a real directory (`./fixed/` or `./fixed`, with or\nwithout the trailing slash — both forms occur in this repo's own corpus)\neven when it has no index file. Correct for a repo-hosted corpus (GitHub,\nGitLab render a directory link as its listing); wrong for a static-site\ncorpus where a bare directory is not itself a page — there, reach for\n{@link tryIndex} instead. Off by default: this widens what \"resolves\"\nmeans, and a link resolving that shouldn't is a false green, not a\nconvenience. Default `false`.\n\nA link naming a real directory always wins over an unrelated typo — if\n`./foo` was meant as a deleted `foo.md` but a directory `foo/` happens to\nexist at that path, it resolves as the directory. Not a new failure mode:\nGitHub renders that link as the directory listing too, so this only\ncloses the gap between the gate and what the link actually does when\nfollowed, it doesn't introduce a new way to be surprised by it.\n\n`resolveLink` reports a directory as its own case whatever this says; the\noption decides whether `resolve()` accepts that case.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    },
+    {
+     "name": "anchorRule",
+     "doc": "The renderer's anchor rule, which judges a link's `#fragment` against the headings and HTML\nanchors of its target (bug 0136). The linking document's renderer's, since a reader stays in\none. Default {@link githubAnchors }, github.com's renderer's; pass another for a corpus a\ndifferent renderer publishes. A fragment is judged on any Markdown file (one the corpus did\nnot load is read for its anchors alone), on a directory's page (`AnchorRule.directoryPages`),\nand as a line (`#L5`, `#L5-L9`, `#L5C3`) on a file that is not Markdown or after `?plain=1`;\nanything else is not judged, which `resolve()` reports (bug 0575).",
+     "type": {
+      "ts": "AnchorRule | undefined",
+      "value": {
+       "name": "AnchorRule"
+      },
+      "options": "AnchorRule"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "LinkToResolve",
+   "doc": "The parts of a link that resolution reads. Narrower than `MdLink`, so a caller can build one.",
+   "file": "packages/md/src/model/resolve-link.ts",
+   "fields": [
+    {
+     "name": "url",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "external",
+     "type": {
+      "ts": "boolean",
+      "is": "flag"
+     }
+    },
+    {
+     "name": "doc",
+     "type": {
+      "ts": "{ readonly relPath: string; }",
+      "options": [
+       {
+        "name": "relPath",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "MentionFix",
+   "doc": "How `beLinked()` fixes a plain mention (plan 0550): link it to the one record that holds its key.\nEvery part is the caller's (ADR-022): the records, from every source the corpus names, and how a\nmention and a record are keyed.",
+   "file": "packages/md/src/conditions/be-linked.ts",
+   "typeParams": [
+    {
+     "name": "R"
+    }
+   ],
+   "fields": [
+    {
+     "name": "records",
+     "doc": "Every record a mention could name, from every source, as one selection.",
+     "type": {
+      "ts": "Selection<R>",
+      "value": {
+       "name": "Selection",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "typeParam": "R"
+        }
+       ]
+      },
+      "options": "Selection"
+     }
+    },
+    {
+     "name": "key",
+     "doc": "The key a mention names (`undefined` for none) and the key a record is. Keep digits as written.",
+     "type": {
+      "ts": "{ readonly mention: (m: MdMention) => string | undefined; readonly record: (r: R) => string; }",
+      "options": [
+       {
+        "name": "mention",
+        "type": {
+         "ts": "(m: MdMention) => string | undefined",
+         "function": {
+          "params": [
+           {
+            "name": "m",
+            "type": {
+             "ts": "MdMention",
+             "element": {
+              "name": "MdMention"
+             }
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        }
+       },
+       {
+        "name": "record",
+        "type": {
+         "ts": "(r: R) => string",
+         "function": {
+          "params": [
+           {
+            "name": "r",
+            "type": {
+             "ts": "R",
+             "typeParam": "R"
+            }
+           }
+          ],
+          "returns": {
+           "is": "text"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "target",
+     "doc": "Where a record lives: a repository path, written relative to the mention, or an absolute URL.",
+     "type": {
+      "ts": "(r: R) => string",
+      "function": {
+       "params": [
+        {
+         "name": "r",
+         "type": {
+          "ts": "R",
+          "typeParam": "R"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "foreign",
+     "doc": "How this corpus names another project, read in the text around a mention: a match refuses the\nfix. Required: a corpus that names no other project passes a pattern that matches nothing, `/(?!)/`.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MentionOptions",
+   "doc": "What a `mentions()` rule matches: the caller's pattern. No default exists (ADR-022).",
+   "file": "packages/md/src/builders/mentions.ts",
+   "fields": [
+    {
+     "name": "pattern",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "resolve",
+     "doc": "How a mention's `link.target` resolves (plan 0549): the options a `links().resolve()` rule takes,\nso a corpus with extensionless links does not read every link as `missing`.",
+     "type": {
+      "ts": "LinkResolveOptions | undefined",
+      "options": "LinkResolveOptions"
+     },
+     "optional": true
+    },
+    {
+     "name": "keepBackticks",
+     "doc": "Run the pattern over the text with inline code's backticks kept, as `MdMentionLink.text` reads a\nlink's text, and give each mention `codeGroups`: the pattern's named groups that lie wholly\ninside one inline-code span (plan 0647). Off by default, so every existing rule reads as before.",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "MentionReading",
+   "doc": "How a document's text is read for mentions (plan 0647).",
+   "file": "packages/md/src/model/mentions.ts",
+   "fields": [
+    {
+     "name": "keepBackticks",
+     "doc": "Run the pattern over the text with inline code's backticks kept, as `MdMentionLink.text` reads\na link's text, and say which groups lie wholly inside one code span (`codeGroups`).",
+     "type": {
+      "ts": "boolean | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "OpaqueGlob",
+   "doc": "A predicate or condition that declares no globs.\n\nRetained in the tree rather than dropped, and never dead. Dropping is safe\nunder `all` — `some(dead)` is monotone — but `not()` turns an `all` into an\n`any`, and under `any` dropping an opaque child is what makes\n`or(deadGlob, exportSymbolNamed('Foo'))` red a working rule. Since most\npredicates declare no globs, that would have been the commonest failure of\nthe whole mechanism.\n\nRetaining it costs no detection, removes the need for a separate `or()`\npropagation rule, and makes an empty node unreachable — which matters\nbecause `[].every()` is `true` and would otherwise fault a rule containing\nno globs at all. Verified exhaustively by\n`spikes/0069-tree-model-check.mjs`: 0 false reds and 0 missed emptiness\nacross every expression of at most three combinator nodes.",
+   "file": "packages/core/src/glob-site.ts",
+   "fields": [
+    {
+     "name": "opaque",
+     "type": {
+      "ts": "true",
+      "is": "flag"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ParseCodeBlocksOptions",
+   "file": "packages/md/src/model/code-block-parse.ts",
+   "fields": [
+    {
+     "name": "language",
+     "doc": "The info-string language, matched exactly: `mermaid` does not read a `Mermaid` block.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "parser",
+     "type": {
+      "ts": "CodeBlockParser",
+      "options": "CodeBlockParser"
+     }
+    },
+    {
+     "name": "budget",
+     "type": {
+      "ts": "CodeBlockBudget | undefined",
+      "options": "CodeBlockBudget"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "PointerResolveOptions",
+   "doc": "How a pointer path resolves against the repo file index.",
+   "file": "packages/md/src/conditions/pointer-resolve.ts",
+   "fields": [
+    {
+     "name": "paths",
+     "doc": "- `suffix` (default) — a pointer resolves to the one file whose repo-relative\n  path *ends with* the pointer path on a `/` boundary. Bare basenames are the\n  single-segment case, so `index.vue` and `admin/index.vue` resolve by the\n  same rule. Multiple matches → ambiguous, which is a violation naming the\n  candidates (bug 0254). `externalRoots` are tried first and win if the\n  pointer grounds there; if they do not resolve it — including when none is\n  present on disk — the ambiguity is reported rather than skipped.\n- `exact` — a pointer must be the exact repo-relative path; no suffix or\n  basename leniency. Choose this when pointers are required to carry full\n  paths (e.g. the external repo's `spec-check.ts` strictness).",
+     "type": {
+      "ts": "\"suffix\" | \"exact\" | undefined",
+      "oneOf": [
+       "exact",
+       "suffix"
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "externalRoots",
+     "doc": "Additional absolute roots to try when a pointer does not resolve in-repo —\ne.g. a sibling checkout of the legacy system a traceability matrix cites\n(plan 0069 Phase 5). Resolution under an external root is by exact\nrelative path (no suffix leniency; no tree walk). Semantics when a pointer\nfails in-repo:\n - some listed root exists → the pointer must ground there (broken/stale\n   violations name the roots searched);\n - **no listed root exists** → the pointer is **skipped, not passed** — it\n   yields no violation, and the calling gate must say so out loud (use\n   `presentExternalRoots` to report the skipped scope in its summary line;\n   a skip that reads as a pass is the vacuity this option must not create).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Predicate",
+   "doc": "A predicate that tests whether an architectural element matches a condition.\nUsed in `.that()` clauses to filter elements before rule evaluation.",
+   "file": "packages/core/src/predicate.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "description",
+     "doc": "Human-readable description for violation messages, e.g. \"have name matching /^parse/\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "test",
+     "doc": "Returns true if the element matches this predicate.\n\nA dialect whose engine judges its own predicates may answer only the elements it can name, and\nrefuses any other by name, saying what to write instead (`.that().satisfy(p)` in a rule); its\ndocumentation says which elements those are (bug 0696).",
+     "type": {
+      "ts": "(element: T) => boolean",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The path globs this predicate matches against, if any.\n\nDeclaring them lets the builder answer \"can this rule ever have subjects?\"\nwithout running it (plan 0069). Optional: a predicate that matches on\nsomething other than a path — a name, a decorator, a type — declares\nnothing and is treated as opaque, which is never a fault.\n\nLeaves are `DeclaredGlob`, so a predicate cannot claim a `position`; the\nbuilder stamps that on according to where the predicate was registered.",
+     "type": {
+      "ts": "DeclaredGlobs | undefined",
+      "value": {
+       "name": "GlobTree",
+       "dialect": "kernel",
+       "typeArgs": [
+        {
+         "options": "DeclaredGlob"
+        }
+       ]
+      },
+      "options": "GlobTree"
+     },
+     "optional": true
+    },
+    {
+     "name": "originLabel",
+     "doc": "What to call this predicate's globs in a **configuration finding**, when\nthe call the user made is not the call the predicate makes.\n\nPlan 0074, the second consequence of 0069's appendix item 4: presets must\nthread the option name into the site's origin (`shared: \"…\"`, not\n`resideInFolder(\"…\")`), or the message names a call the user never made.\n\nA preset option is one name that expands to several predicates —\n`shared: ['…']` becomes `atPath()`, which is `or(resideInFile,\nresideInFolder)`. Measured before this existed, the finding read \"This\nrule's selector reside in file matching … or reside in folder matching …\ncan never match anything\", naming two calls the author never wrote and\nomitting the option they did.\n\nDeliberately **not** `description`, which is overloaded: that renders the\nhuman-readable rule text, and rewriting it would change every violation\nmessage the preset produces, not just the configuration finding.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "undecided",
+     "doc": "Why this predicate cannot judge `element`, or nothing when it can (ADR-021).\n\nOptional, and declared only by a predicate that can fail to judge: a value read from a document\nthat gives it twice, for instance. A non-empty result makes the subject **undecided**: the kernel\nneither selects it nor drops it, but reports each cause as an unsuppressable finding wherever the\nrule's verdict depends on it, and a door that hands no findings back (`matchingElements`,\n`.select()`) refuses. The combinators carry it in strong Kleene logic.\n\n**The contract for a predicate that declares it:** `test` is never called by the kernel on a\nsubject this reports, and a `test` called directly on one must throw rather than answer, so a\nwrapper written by hand around `test` cannot drop it silently.\n\nMethod syntax, as `test` is, on purpose: a function-typed property would make `Predicate<T>`\ninvariant in `T`, and builders that widen their predicates would stop compiling (measured in\nspike 0485), with `this: void` so it can be passed around unbound. It takes no rule context, so a\nproducer can memoize it per subject.",
+     "type": {
+      "ts": "((this: void, element: T) => readonly Undecided[]) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "list": {
+         "options": "Undecided"
+        }
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "RowMatchOptions",
+   "doc": "Options shared by `rows()` and `haveTableRowsSatisfying`.",
+   "file": "packages/md/src/model/rows.ts",
+   "fields": [
+    {
+     "name": "section",
+     "doc": "Restrict to tables under a heading matching this.",
+     "type": {
+      "ts": "string | RegExp | undefined",
+      "either": [
+       {
+        "is": "text"
+       },
+       {
+        "is": "pattern"
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "columns",
+     "doc": "role → header pattern. A table participates only if its header matches\nevery pattern; the row's `get(role)` then reads the located cell.",
+     "type": {
+      "ts": "Readonly<Record<string, RegExp>>",
+      "map": {
+       "values": {
+        "is": "pattern"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "SectionCodeBlockOptions",
+   "doc": "Options for a code block a section holds: the language its tag must name, compared as ADR-019 says.",
+   "file": "packages/md/src/predicates/section.ts",
+   "fields": [
+    {
+     "name": "lang",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "SectionTableOptions",
+   "doc": "What the section `haveTable` takes: the columns only. The section is the selection.",
+   "file": "packages/md/src/conditions/section.ts",
+   "fields": [
+    {
+     "name": "columns",
+     "doc": "Each regex must match at least one header cell.",
+     "type": {
+      "ts": "readonly RegExp[]",
+      "list": {
+       "is": "pattern"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Selection",
+   "doc": "A labelled set of elements produced by a dialect's `.select()` terminal.\nEngine-neutral: `T` is opaque; `identify` yields message metadata.",
+   "file": "packages/core/src/correspondence.ts",
+   "typeParams": [
+    {
+     "name": "T"
+    }
+   ],
+   "fields": [
+    {
+     "name": "elements",
+     "type": {
+      "ts": "readonly T[]",
+      "list": {
+       "typeParam": "T"
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "identify",
+     "type": {
+      "ts": "(element: T) => ElementInfo",
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "ts": "T",
+          "typeParam": "T"
+         }
+        }
+       ],
+       "returns": {
+        "options": "ElementInfo"
+       }
+      }
+     }
+    },
+    {
+     "name": "sourceEmpty",
+     "doc": "The source this side was selected from loaded nothing at all: an empty project or corpus, as the\ndialect that built the selection knows it (ADR-013). Not an empty selection: two loaded sides\nthat select nothing can be the right answer (a release gate's empty diff). A correspondence over\na side that carries it reports the empty source once (spike 0640): under the rule when the join\nexamined nothing, as `emitter/source-empty` beside what it did examine.",
+     "type": {
+      "ts": "true | undefined",
+      "is": "flag"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "SelfMentionKeys",
+   "doc": "The two keys a self-mention compares, both the caller's (ADR-022).",
+   "file": "packages/md/src/predicates/mentions.ts",
+   "fields": [
+    {
+     "name": "mention",
+     "doc": "The key a mention names, or `undefined` when it names none.",
+     "type": {
+      "ts": "(m: MdMention) => string | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "m",
+         "type": {
+          "ts": "MdMention",
+          "element": {
+           "name": "MdMention"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "document",
+     "doc": "The key a document is, or `undefined` when it is not a record.",
+     "type": {
+      "ts": "(d: MdDocument) => string | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "d",
+         "type": {
+          "ts": "MdDocument",
+          "element": {
+           "name": "MdDocument"
+          }
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "SubsectionOptions",
+   "doc": "Options for a subsection: the depth it must sit at, when it matters.",
+   "file": "packages/md/src/predicates/section.ts",
+   "fields": [
+    {
+     "name": "depth",
+     "doc": "The subsection's heading level (1 to 6). Without it, any depth below the section counts.",
+     "type": {
+      "ts": "number | undefined",
+      "is": "number"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TaskItemOptions",
+   "doc": "How a caller reads box marks beyond GFM's (plan 0454).",
+   "file": "packages/md/src/model/task-items.ts",
+   "fields": [
+    {
+     "name": "marks",
+     "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or\nunjudged (no close rule judges it).",
+     "type": {
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined",
+      "map": {
+       "values": {
+        "oneOf": [
+         "done",
+         "open",
+         "unjudged"
+        ]
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TermsOptions",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "fields": [
+    {
+     "name": "label",
+     "doc": "Pattern locating a labeled reference on a line — e.g. `/Bounded Context:/`.",
+     "type": {
+      "ts": "RegExp",
+      "is": "pattern"
+     }
+    },
+    {
+     "name": "value",
+     "doc": "Extract the referenced value from the text following the label match.\nDefault: strip markdown emphasis characters and trim.",
+     "type": {
+      "ts": "((rest: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "rest",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TextCorpusOptions",
+   "doc": "Configuration for a corpus built from text. The same as {@link CorpusOptions}, except that\n`roots` is optional and there is no `cwd`: the files are the map's keys.",
+   "file": "packages/md/src/corpus.ts",
+   "fields": [
+    {
+     "name": "roots",
+     "doc": "Globs selecting the documents. Defaults to every `.md` path in `files`.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "frozen",
+     "doc": "As `corpus()`'s `frozen`: no document is frozen unless its folder is named (bug 0497).",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "ignore",
+     "doc": "As `corpus()`'s `ignore`: matching paths stay in the index and are not loaded.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmptyRoots",
+     "doc": "As `corpus()`'s `expectEmptyRoots`.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "expectEmptyFrozen",
+     "doc": "As `corpus()`'s `expectEmptyFrozen` (bug 0499): frozen globs that may mark no document yet.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "root",
+     "doc": "The absolute root documents report in `file`. It must not exist on disk, and it names one text\nper path for the process: the kernel reads a violating document's waivers from the texts this\ncorpus registers under it (ADR-024). Defaults to `/__eess_text_corpus__/<hash>`, named by the\nmap's content, so equal maps share a root and different maps never collide. Leave it unset unless\na test asserts on `file`; a root under or above `/__eess_text_corpus__` is refused.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "TitleLinkOptions",
+   "doc": "What `areInTitleLinks` strips before it compares (plan 0549). Both `RegExp`s are the caller's (ADR-022).",
+   "file": "packages/md/src/predicates/mentions.ts",
+   "fields": [
+    {
+     "name": "linkPrefix",
+     "doc": "Stripped once from the start of the link's text before it is compared, such as `/^\\d{4} — /`.",
+     "type": {
+      "ts": "RegExp | undefined",
+      "is": "pattern"
+     },
+     "optional": true
+    },
+    {
+     "name": "titlePrefix",
+     "doc": "Stripped once from the start of the target's title before it is compared, such as `/^Bug \\d{4}: /`.",
+     "type": {
+      "ts": "RegExp | undefined",
+      "is": "pattern"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Undecided",
+   "doc": "Why a predicate cannot judge one subject (ADR-021): where the cause is, and what it is. The builder\nthat applies the predicate makes it a finding with the rule's context.",
+   "file": "packages/core/src/predicate.ts",
+   "fields": [
+    {
+     "name": "file",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "element",
+     "doc": "What the finding names, e.g. `work/bugs/b.md:3,4`. Also the key `.excluding()` would match.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    }
+   ]
+  },
+  {
+   "name": "VocabularyOptions",
+   "doc": "Controlled-vocabulary primitive (plan 0069 Phase 4): derive a term set from\nthe corpus, then assert that named references in prose resolve against it.\n\nBoth halves are consumer parameters — where the terms come from\n(`fromFolders` / `fromHeadings` / explicit `terms`) and what a reference\nlooks like (the `label` pattern). Nothing domain-shaped lives here.",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "fields": [
+    {
+     "name": "fromFolders",
+     "doc": "Glob over directory paths (repo-relative, POSIX); each matched\ndirectory's basename becomes a term — e.g. folders-as-canonical-names.",
+     "type": {
+      "ts": "string | undefined",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "fromHeadings",
+     "doc": "Glob over documents; every heading whose depth matches becomes a term.",
+     "type": {
+      "ts": "{ readonly files: string; readonly depth?: number; } | undefined",
+      "options": [
+       {
+        "name": "files",
+        "type": {
+         "ts": "string",
+         "is": "text"
+        }
+       },
+       {
+        "name": "depth",
+        "type": {
+         "ts": "number | undefined",
+         "is": "number"
+        },
+        "optional": true
+       }
+      ]
+     },
+     "optional": true
+    },
+    {
+     "name": "terms",
+     "doc": "Explicit terms, unioned with the derived ones.",
+     "type": {
+      "ts": "readonly string[] | undefined",
+      "list": {
+       "is": "text"
+      }
+     },
+     "optional": true
+    },
+    {
+     "name": "normalize",
+     "doc": "Normalization applied to terms AND references before comparing. Default: trim.",
+     "type": {
+      "ts": "((value: string) => string) | undefined",
+      "function": {
+       "params": [
+        {
+         "name": "value",
+         "type": {
+          "ts": "string",
+          "is": "text"
+         }
+        }
+       ],
+       "returns": {
+        "is": "text"
+       }
+      }
+     },
+     "optional": true
+    }
+   ]
+  }
+ ]
+}

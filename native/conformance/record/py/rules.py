@@ -83,9 +83,11 @@ FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "
 # it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`ast.parse` of the
 # bytes: its byte-order mark and its coding cookie), and eess-py's decision 3 is applied on top: a
 # file whose bytes are not UTF-8, with no cookie, is declined `not-utf-8`; a cookie naming a codec
-# other than UTF-8 declines the file (`encoding`), but for an ASCII cookie over an ASCII body.
-READER = r"""
-import ast, io, json, re, sys, tokenize
+# other than UTF-8 and ASCII declines the file, with the name (`{"encoding": <name>}`). CPython
+# refuses a file with a NUL byte, and one whose cookie contradicts its byte-order mark, whatever the
+# codec, so there its answer stands.
+READER = load("parse").COOKIE + r"""
+import ast, json, sys
 out = {}
 for path in json.load(sys.stdin):
     try:
@@ -93,28 +95,17 @@ for path in json.load(sys.stdin):
     except OSError:
         out[path] = "not-read"
         continue
-    try:
-        codec, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
-    except SyntaxError:
-        # With no cookie, bytes that are not UTF-8 on the first two lines fail here: decision 3's
-        # `not-utf-8`, as anywhere else in the file.
-        # A cookie is what PEP 263 says it is, which is this expression over a comment's line.
-        cookie = any(re.match(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+", line) for line in data.splitlines()[:2])
-        try:
-            data.decode("utf-8")
-            out[path] = {"syntax": 1}
-        except UnicodeDecodeError:
-            out[path] = {"syntax": 1} if cookie else "not-utf-8"
-        continue
-    if codec in ("utf-8", "utf-8-sig"):
-        try:
-            data.decode(codec)
-        except UnicodeDecodeError:
-            out[path] = "not-utf-8"
+    written, codec = cookie(data) or (None, "utf-8")
+    if b"\0" not in data:
+        if codec in ("utf-8", "utf-8-sig"):
+            try:
+                data.decode("utf-8")
+            except UnicodeDecodeError:
+                out[path] = "not-utf-8"
+                continue
+        elif codec != "ascii" and not data.startswith(codecs.BOM_UTF8):
+            out[path] = {"encoding": written}
             continue
-    elif not (codec == "ascii" and data.isascii()):
-        out[path] = "encoding"
-        continue
     try:
         ast.parse(data)
         out[path] = "facts"
@@ -453,6 +444,10 @@ def misread_targets(name: str, args: list):
     if not args:
         return {"refusedFor": f"{name}() takes one or more of", "path": "files()"}
     for arg in args:
+        if isinstance(arg, str):
+            # A text is told the value it is meant as: a name where it is one, else a glob.
+            meant = "modulesNamed" if dotted(arg) and not arg.endswith(".py") else "files"
+            return {"refusedFor": f"{name}() takes {meant}('{arg}')", "path": f", not '{arg}'"}
         calls = arg.get("chain", []) if isinstance(arg, dict) else []
         if len(calls) != 1 or calls[0]["name"] not in ("files", "modulesNamed", "stdlib", "thirdParty"):
             return {"refusedFor": f"{name}() takes one or more of", "path": "is none of files()"}
@@ -538,7 +533,7 @@ def sentence(rule) -> str:
             options = [words(o) + (f" '{values[o]}'" if o in TEXTS else "") for o in OPTIONS.get(name, []) if o in given(name, args)]
             texts = [f"'{arg}'" for arg in args if isinstance(arg, str)]
             said[asserting].append(" ".join([words(name), *([", ".join(texts)] if texts else []), *([f"({', '.join(options)})"] if options else [])]))
-    out = rule["subject"]
+    out = words(rule["subject"])
     if said[False]:
         out += " that " + " and ".join(said[False])
     if said[True]:
@@ -695,7 +690,6 @@ FIXES = {
     "notHaveTypeHints": "Remove the annotations named.",
     "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`.",
     "notHaveTypeHints, variables": "Remove the annotation.",
-    "notBeSilent": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.",
     "haveAReason": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
     "notImport": "Remove the import, or move what needs it to a module the rule does not select.",
     "onlyImport": "Remove the import, or allow what it names.",
@@ -704,10 +698,110 @@ FIXES = {
     "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
 }
+# A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
+RAISE, NARROW = "Log the exception or raise it again", "catch only the exceptions the code has an answer to"
+# What to do about a name that nothing holds; and about a module that a namespace package has not.
+INSTALL_OR_CORRECT = ("install the package that provides it in this environment", "correct the name")
+GENERATE_OR_CORRECT = ("generate or install the package that holds it in this environment", "correct the name")
+MOST_NAMED = 5
 FIX_THE_CAUSE = "Fix the cause the message names, so the rule can judge this subject."
+
+
+def parted(said: str) -> tuple:
+    """A cause's words as why it is one and what to do about it, where they say that: they part at the first `; ` that is
+    in no name they quote between backticks."""
+    quoted = False
+    for at, letter in enumerate(said):
+        quoted ^= letter == "`"
+        if not quoted and said.startswith("; ", at):
+            return said[:at], said[at + 2:]
+    return said, None
+
+
+def or_else(said: str, other: str) -> str:
+    """A cause's words with another thing to do."""
+    return f"{said}, or {other}" if parted(said)[1] else f"{said}; {other}"
+
+
+def or_declared(said: str, name: str) -> str:
+    """Why a name the rule asks for may be nobody's, with that the rule may declare it so."""
+    declare = f"declare it with .expectMissing('{name}')"
+    return or_else(said, declare if parted(said)[1] else f"correct the name, or {declare}")
+
+
+def fix_of(name: str, rule: dict, deferred: bool) -> str:
+    """What a condition's finding says to do, where the rule gives no suggestion of its own."""
+    if name == "notBeSilent":
+        waived = rule["id"] and f"{RAISE}, {NARROW}, or waive it and say why: `# eess-exclude {rule['id']}: <why>` on the line above the `except`."
+        return waived or f"{RAISE}, or {NARROW}."
+    return FIXES[name + ", deferred"] if deferred else FIXES.get(f"{name}, {rule['subject']}") or FIXES[name]
+
+
+def advised(said: str) -> str:
+    """What to do, as a finding's `Fix:` says it."""
+    return f"{said[0].upper()}{said[1:]}."
+
+
+def scripts_in(folder: str) -> str:
+    """The option that makes a folder one that modules are imported from."""
+    return f"project({{ scriptDirs: ['{folder}'] }})"
+
+
+def on_its_path(folder: str) -> str:
+    return f"if the program runs with `{folder}` on its path, add {scripts_in(folder)}"
+
+
+def or_its_folder(actions: tuple, folder) -> str:
+    """One of two things to do, or, where a folder of the project's would hold what is missing, to give that."""
+    one, other = actions
+    return f"{one}, {other}, or, {on_its_path(folder)}" if folder else f"{one}, or {other}"
+
+
+def folder_over(path: str, name: str):
+    """The folder of the project's that what lies at a path would be imported from to be a module of this name."""
+    parts = path.split("/")
+    parts = parts[:-1] if parts[-1].split(".")[0] == "__init__" else parts
+    at = len(parts) - len(name.split("."))
+    return ("/".join(parts[:at]) or ".") if at >= 0 and [part.split(".")[0] for part in parts[at:]] == name.split(".") else None
+
+
+def in_a_row(names: list) -> str:
+    each = [f"`{name}`" for name in names]
+    return f"{', '.join(each[:-1])} and {each[-1]}" if len(each) > 1 else each[0]
+
+
+def distance(one: str, other: str) -> int:
+    """How many letters are added, dropped or changed between two names."""
+    rows = [list(range(len(other) + 1))]
+    for at, letter in enumerate(one):
+        row = [at + 1]
+        for to, its in enumerate(other):
+            row.append(min(rows[-1][to] + (letter != its), rows[-1][to + 1] + 1, row[-1] + 1))
+        rows.append(row)
+    return rows[-1][-1]
+
+
+def meant_for_nothing(name: str) -> str:
+    """What to do about a name that nothing here could hold, installed or not."""
+    return f"Correct the name. Where it is meant to name nothing here, declare it with .expectMissing('{name}')."
+
+
+def as_called(read: dict) -> str:
+    """What is read or called, as a finding writes it: as written, but a dotted name written over several lines on one."""
+    written = read.get("callee") or read["name"]
+    return ".".join(read["parts"]) if read.get("parts") and ("\n" in written or "\r" in written) else written
+
+
+def told_as(said: str) -> dict:
+    """A cause's message, and what its finding says to do: that first, and then what does not suppress it."""
+    why, advice = parted(said)
+    fix = advised(advice) if advice else FIX_THE_CAUSE
+    return {"message": why, "suggestion": f"{fix} {UNSUPPRESSABLE}"}
+
+
 # The family's words on a finding nothing suppresses (the kernel's `UNSUPPRESSABLE`).
 UNSUPPRESSABLE = (
-    "This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or "
+    "This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or "
     "diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it "
     "is a permanent decision that never expires.")
 
@@ -756,9 +850,10 @@ SAID = {}
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
-    def __init__(self, found: dict, finds: dict, ask, zipped=None):
-        # `zipped`: which entry of the path is the first that is a file, a zip archive that `zipimporter` searches.
-        self.ask, self.zipped = ask, zipped
+    def __init__(self, found: dict, finds: dict, ask, zipped=None, ask_with=None):
+        # `zipped`: which entry of the path is the first that is a file, a zip archive that `zipimporter` searches. `ask_with`: asks
+        # with one folder more, after the roots.
+        self.ask, self.zipped, self.ask_with, self.held_with = ask, zipped, ask_with, {}
         self.finds = self.unzipped(finds)
         self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): self.unzipped_row(row, finds) for row in rows}
                      for file, rows in found.items()}
@@ -796,6 +891,13 @@ class Reading:
             asked = self.ask({name})
             self.finds |= {each: self.unzipped_row(answer, asked) for each, answer in asked.items()}
         return self.finds.get(name, {"module": name, "found": "not-found"})
+
+    def places_with(self, folder: str, name: str) -> list:
+        """Where Python finds a module with one folder more, put after the roots, as a host puts one its caller names."""
+        if (folder, name) not in self.held_with:
+            answer = self.ask_with(folder, {name}).get(name, {"found": "not-found"})
+            self.held_with[folder, name] = {"file": [answer.get("path")], "namespace": answer.get("portions")}.get(answer["found"], [])
+        return self.held_with[folder, name]
 
 
 class Project:
@@ -858,7 +960,10 @@ class Project:
         return False
 
     def names_in_the_tree(self) -> tuple:
-        """Every name a file of the project's, read or not, could be imported by, and whether each folder could be read."""
+        """Every name a file of the project's, read or not, could be imported by, with what bears it, and whether each folder
+        could be read."""
+        if self.bearers is not None:
+            return self.bearers
         theirs = {}
 
         def skipped(folder: str) -> bool:
@@ -867,7 +972,8 @@ class Project:
                 theirs[path] = path != "." and self.is_not_ours(path)
             return theirs[path]
 
-        return importable_stems(self.root, self.environment["extension_suffixes"], skipped)
+        self.bearers = importable_stems(self.root, self.environment["extension_suffixes"], skipped)
+        return self.bearers
 
     @staticmethod
     def inside(path: pathlib.Path, root: pathlib.Path):
@@ -1107,7 +1213,7 @@ class Project:
             # Any package over it: what lies between them may be another's too.
             if package and package["found"] == "file" and package["package"] and self.path_use(package, finds) != own_path.READS:
                 return (f"no folder holds `{module}`, and the package `{parent}` sets, or may set, its own `__path__`; make the package a "
-                        "namespace package (no `__init__.py`), and give the root that holds the module")
+                        "namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs })")
             parent = parent.rpartition(".")[0]
         # A top-level module no folder before a file on the path holds, which `zipimporter` would search (bug 0844).
         zipped = self.readings[0].zipped
@@ -1117,18 +1223,22 @@ class Project:
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
         if finders:
             return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
-                    "project as a plain package, or add the folder the finder serves as a root")
+                    "project as a plain package, or name the folder the finder serves in project({ scriptDirs })")
         if lines:
             return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; leave the `.pth` import "
-                    "line out of the environment eess-py reads, or add the folder it serves as a root")
+                    "line out of the environment eess-py reads, or name the folder it serves in project({ scriptDirs })")
         return None
 
     def nowhere(self, names: list, finds: dict, absolute: bool) -> dict:
         """A module no folder holds: the names it would have, and why it is not known."""
         declined = self.why_declined(names[0], finds)
         return {"unplaced": names, "missing": absolute and not declined,
-                "why": declined or (f"no root and no folder of the environment's path holds `{names[0]}`; correct the name, "
-                                    "install it where the rules run, or give the root that holds it")}
+                "why": declined or f"{self.held_by_nothing(names[0])}; {or_its_folder(INSTALL_OR_CORRECT, None)}",
+                "where_borne": None if declined else INSTALL_OR_CORRECT}
+
+    @staticmethod
+    def held_by_nothing(name: str) -> str:
+        return f"`{name}` is neither a module of the project nor installed in this environment"
 
     def lacks(self, found: dict, name: str, finds: dict) -> dict:
         """What `from m import name` takes of a module that is found and has no such name: nothing. Of one that is no package
@@ -1145,9 +1255,11 @@ class Project:
             paths = [at.relative_to(self.cwd).as_posix() if at.is_relative_to(self.cwd) else str(at)]
         is_ = " and ".join(f"`{path}`" for path in paths) or "found"
         read, define = f"which binds no `{name}` that can be read", "or import it from the module that defines it"
-        lacks, else_ = ((f"with no module `{name}` in it", "generate or install the package that holds it where the rules run, or give the root that holds it") if spread else
-                        (f"{read} and holds no module of that name", f"generate or install the module, {define}") if found["package"] else (read, define))
-        return {"unplaced": [full], "missing": not declined, "why": f"`{found['module']}` is {is_}, {lacks}; correct the name, {else_}"}
+        lacks, to_do = ((f"with no module `{name}` in it", or_its_folder(GENERATE_OR_CORRECT, None)) if spread else
+                        (f"{read} and holds no module of that name", f"correct the name, generate or install the module, {define}") if found["package"] else
+                        (read, f"correct the name, {define}"))
+        return {"unplaced": [full], "missing": not declined, "why": f"`{found['module']}` is {is_}, {lacks}; {to_do}",
+                "where_borne": GENERATE_OR_CORRECT if spread else None}
 
     def source_of(self, package: dict):
         """The facts of a package's or module's source; none for one that is not the project's, whose source no
@@ -1290,17 +1402,46 @@ class Project:
     def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
-        import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
-        asks of itself as it runs are read as `bound` reads them."""
+        import takes it or raises (bug 0840), or, of the module running the import, only on some ways to it (bug 0851). What a `*`
+        import gives, and what a function's `global` or a `:=` binds, is read as `bound` reads it."""
         held = self.bound(package, name, reading, running, taking=True)
         read = self.source_of(package)
-        if held != YES or read is None or os.path.realpath(package["path"]) == running[0]:
-            return held
-        top = read["scopes"]
-        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
-        if own and not set_elsewhere(top, name) and not binds_on_every_way(self.source_path(package), name):
-            return UNKNOWN
-        return held
+        return UNKNOWN if held == YES and read is not None and self.on_some_ways(package, read, name, reading, running) else held
+
+    def on_some_ways(self, module: dict, read: dict, name: str, reading: "Reading", running: tuple) -> bool:
+        """Whether a module binds a name by its own statements only on some ways through it (bug 0840), or, where it runs the import
+        asked of, only on some ways to that import's line (bug 0851). An import of the name from the module itself gives what is
+        bound by then or raises: it binds nothing more, and where nothing else of its own does, what gives the name is another's."""
+        line = running[1] if os.path.realpath(module["path"]) == running[0] else None
+        if line is not None and name in OF_EVERY_MODULE:
+            return False
+        itself = self.from_itself(module, read, name, reading)
+        itself |= {each for _, _, taken in itself if taken != name for each in self.from_itself(module, read, taken, reading)}
+        if line is not None or itself:
+            rows = [row for row in read["imports"] if not row["function"] and row["name"] != "*"
+                    and (row["asname"] or row["name"] or row["module"].partition(".")[0]) == name]
+            others = [row for row in rows if (row["line"], name, name) not in itself]
+            others += [d for d in read["defs"] if d["qualname"] == name] + [a for a in read["type_aliases"] if a["name"] == name]
+            others += [v for v in read["variables"] if v["qualname"] == name and v["has_value"]]
+            if not any(line is None or each["line"] < line for each in others):
+                # A `*` import gives it, and a statement may take it away again.
+                return not binds_on_every_way(self.source_path(module), name, line, frozenset(itself), True)
+        if line is None and set_elsewhere(read["scopes"], name):
+            return False
+        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
+        return own and not binds_on_every_way(self.source_path(module), name, line, frozenset(itself))
+
+    def from_itself(self, module: dict, read: dict, name: str, reading: "Reading") -> set:
+        """The imports by which a module binds a name to what it takes from itself: each its line, the name, and the one it takes.
+        One of a submodule of its own is none."""
+        found = set()
+        for row in read["imports"]:
+            if row["kind"] != "from" or row["function"] or row["name"] == "*" or (row["asname"] or row["name"]) != name:
+                continue
+            answer = self.written_in(module, row, reading)
+            if answer["found"] == "file" and not answer["submodule"] and os.path.realpath(answer["path"]) == os.path.realpath(module["path"]):
+                found.add((row["line"], name, row["name"]))
+        return found
 
     def star_binds(self, module: dict, name: str, reading: "Reading", running: tuple, seen, taking: bool = False) -> str:
         """Whether `from module import *` binds a name."""
@@ -1313,12 +1454,9 @@ class Project:
             return UNKNOWN
         # What a `*` import takes of a module that binds the name by its own statements only on some ways, as `bound_taken` reads
         # the module asked (bug 0840): where `__all__` lists it as well, the `*` raises where it is not bound.
-        top = read["scopes"]
-        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
 
         def unsure() -> bool:
-            return taking and os.path.realpath(module["path"]) != running[0] and own and not set_elsewhere(top, name) \
-                and not binds_on_every_way(self.source_path(module), name)
+            return taking and self.on_some_ways(module, read, name, reading, running)
 
         if read["all"]:
             if any(name in (change["names"] or []) for change in read["all"]):
@@ -1629,6 +1767,11 @@ class Project:
         """Whether a name no folder holds, whose first part is `first`, is certainly none of the modules a
         `modulesNamed` names: each of those lies outside the project or is declared missing, and nothing in
         the project's folder, nor in what is named, is called `first`."""
+        stems, whole = self.names_in_the_tree()
+        return self.are_elsewhere(texts, first, missing) and whole and first not in stems
+
+    def are_elsewhere(self, texts: list, first: str, missing: set) -> bool:
+        """The half of `settles` that what is named answers."""
         for name in texts:
             if first in name.split("."):
                 return False
@@ -1644,10 +1787,35 @@ class Project:
                 for folder in [os.path.dirname(answer["path"])] if answer["found"] == "file" and answer["package"] else answer.get("portions", []):
                     if first in importable_stems(folder, self.environment["extension_suffixes"])[0]:
                         return False
-        if self.bearers is None:
-            self.bearers = self.names_in_the_tree()
-        stems, whole = self.bearers
-        return whole and first not in stems
+        return True
+
+    def bears(self, name: str):
+        """The file or the folder of the project that bears a name's first part, where no root and no folder of the path holds that;
+        with the folder that would have Python find the name there."""
+        first = name.partition(".")[0]
+        path = None if self.found(first) else self.names_in_the_tree()[0].get(first)
+        return path and (path, self.root_for(path, first, name))
+
+    def root_for(self, path: str, borne: str, name: str):
+        """The folder that what lies at a path would be imported from as `borne`, where Python, asked with it given, finds `name`
+        there; None where it takes something else first, or finds nothing."""
+        folder, at = folder_over(path, borne), os.path.normpath(self.root / path)
+        found = self.readings[0].places_with(os.path.normpath(self.root / folder), name) if folder else []
+        return folder if any(pathlib.Path(each).is_relative_to(at) for each in found) else None
+
+    def keeps_open(self, thing: dict, targets: list, file: str, missing: set):
+        """What of the project's bears the name of an import that nothing holds, where that is why each of the targets that leave it
+        open cannot say it is none of theirs: the file that the target forbids, by a root that is not given; or, where what the
+        target names is all another's, what has only the name. None for a target of whose the import is, which no name says."""
+        if "unplaced" not in thing or not thing["missing"] or not thing.get("where_borne"):
+            return None
+        names, bearers = thing["unplaced"], []
+        for kind, texts in targets:
+            rival = next(((rival["paths"][0], self.root_for(rival["paths"][0], name, name)) for name in names for rival in self.bearing(name, file, [])
+                          if self.rivalled(kind, texts, [rival])), None)
+            named = kind == "modulesNamed" and self.are_elsewhere(texts, names[0].partition(".")[0], missing) and self.names_in_the_tree()[1]
+            bearers.append(rival or (self.bears(names[0]) if named else None))
+        return bearers[0] if bearers and None not in bearers else None
 
     def known_to_python(self, name: str) -> bool:
         """Whether the standard library has a module of this name that no folder holds (`msvcrt`, `os.path`)."""
@@ -1666,8 +1834,11 @@ class Project:
                        for place in thing["places"] for at, path in enumerate(place["paths"]))
         return f"`{thing['module']}`" + (f" (`{self.from_cwd(paths[0][-1])}`)" if paths else "")
 
-    def why(self, thing: dict) -> str:
-        """Why a thing is not known."""
+    def why(self, thing: dict, bearer=None) -> str:
+        """Why a thing is not known; `bearer`: what of the project's bears its name, where that is why."""
+        if bearer and thing.get("where_borne"):
+            path, folder = bearer
+            return f"{parted(thing['why'])[0]}, though the project's `{self.from_cwd(path)}` bears the name; {or_its_folder(thing['where_borne'], folder)}"
         if "why" in thing:
             return thing["why"]
         if thing["replaced"]:
@@ -1675,15 +1846,18 @@ class Project:
                     "a namespace package (no `__init__.py`)")
         rivals = [path for rival in thing["rivals"] for path in rival["paths"]]
         if rivals:
+            folder = self.root_for(rivals[0], thing["module"], thing["module"])
             return (f"`{thing['module']}` is found outside the project, and the project's `{self.from_cwd(rivals[0])}` is a module of that name too, "
-                    "under a root that is not given; give the root that holds it")
+                    "in a folder that is not given as one modules are imported from; give the project's another name" + (f", or, {on_its_path(folder)}" if folder else ""))
         for place in thing["places"]:
             if place["behind"]:
                 return (f"`{thing['module']}` is `{self.from_cwd(place['behind'])}`, reached through a link to what the walk does not "
                         "read; set project(root=…) to a folder that holds both")
             if place["unread"]:
+                folder = folder_over(place["unread"], thing["module"])
+                give = f"add {scripts_in(folder)}" if folder else "name the folder it is imported from in project({ scriptDirs })"
                 return (f"`{thing['module']}` is `{self.from_cwd(place['unread'])}`, which the walk leaves out and the environment's path "
-                        "holds; give its folder as a root, or leave it out of the environment")
+                        f"holds; {give}")
         return (f"`{thing['module']}` is a namespace package whose folders are not all the project's, or not all another's; import the "
                 "module of it that is meant")
 
@@ -1698,7 +1872,7 @@ class Project:
                 yield said
         for read, row in self.by_name(file, facts, own):
             said = (self.said(only, targets, row, file, own, missing) if row else
-                    (read["line"], f"what `{read['name']}` imports is not known: it imports a module by name when it runs; "
+                    (read["line"], f"what `{as_called(read)}` imports is not known: it imports a module by name when it runs; "
                                    "write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports", True))
             if said:
                 yield said
@@ -1720,7 +1894,7 @@ class Project:
             sure = given and given[0] and dotted(given[0]) and as_import is True
             yield read, {"line": read["line"], "kind": "import", "module": given[0], "level": 0, "name": None, "asname": None, "lazy": False,
                          "eager": True, "type_checking": False, "try_import_error": False, "function": False,
-                         "call": f'{read["name"]}("{given[0]}")', "scope": read["scope"]} if sure else None
+                         "call": f'{as_called(read)}("{given[0]}")', "scope": read["scope"]} if sure else None
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module
@@ -1792,7 +1966,7 @@ class Project:
     def said(self, only: bool, targets: list, row: dict, file: str, own, missing: set):
         written = as_written(row)
         every = self.every_thing(row, file, own)
-        answers = [self.one(only, targets, row, written, named, missing) for named in every]
+        answers = [self.one(only, targets, row, written, named, missing, file) for named in every]
         if all(answer is None for answer in answers):
             return None
         if None not in answers and len({cause for _, _, cause in answers}) == 1:
@@ -1827,9 +2001,9 @@ class Project:
         at = place and (place["paths"][0] if place["paths"] else place["behind"] or place["unread"])
         return f"`{self.from_cwd(at)}`" if at else f"`{module['module']}`"
 
-    def one(self, only: bool, targets: list, row: dict, written: str, named: dict, missing: set):
+    def one(self, only: bool, targets: list, row: dict, written: str, named: dict, missing: set, file: str):
         """What the condition says of an import that names one thing certain."""
-        open_ = None
+        open_, by = None, []
         if only:
             for thing in named["others"] if named["alone"] else [named["module"], *named["others"]]:
                 answer = self.allows(targets, thing, row["try_import_error"])
@@ -1854,7 +2028,8 @@ class Project:
                         return row["line"], f"`{written}` imports {self.shown(thing, meant)}, which the rule forbids: {self.matched(kind, texts, thing, missing)}", False
                     if answer == UNKNOWN:
                         open_ = open_ or thing
-        return (row["line"], f"what `{written}` imports is not known: {self.why(open_)}", True) if open_ else None
+                        by += [(kind, texts)] if thing is open_ else []
+        return (row["line"], f"what `{written}` imports is not known: {self.why(open_, self.keeps_open(open_, by, file, missing))}", True) if open_ else None
 
     # The names a module reads.
 
@@ -2000,11 +2175,16 @@ class Project:
             of_python = self.of_python(module, answers)
             over = next((name for name in prefixes if f"{module}.".startswith(name + ".") and self.environment["named_stdlib_modules"].get(name, ()) is None), None)
             if of_python and over:
-                return False, f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform"
+                return False, (f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform", meant_for_nothing(name))
             if not inside:
-                return (False, f"`{module}` is a module, which nothing calls; name what it defines (`{module}.…`)") if called else (True, f"the module `{module}`")
+                if not called:
+                    return True, f"the module `{module}`"
+                own = self.defined_in(answers)
+                return False, (f"`{module}` is a module, which nothing calls",
+                               f"Name what the module defines{f', such as `{module}.{own}`' if own else f' (`{module}.…`)'}.")
             if of_python and not self.environment["named_stdlib_modules"].get(module):
-                return UNKNOWN, f"the environment does not say what `{module}` holds (`named_stdlib_modules`)"
+                return UNKNOWN, (f"the environment does not say what `{module}` holds (`named_stdlib_modules`); send what the interpreter the rules run "
+                                 "in says of it")
             there = self.stdlib["defined"].get(name)
             says = self.says_what_it_holds(module, answers)
             if there is None:
@@ -2020,19 +2200,74 @@ class Project:
                 top = read["scopes"] if read else None
                 own = top is not None and any(s["name"] == inside and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
                 if own and not set_elsewhere(top, inside) and not binds_on_every_way(self.source_path(answers[0]), inside):
-                    return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it"
+                    return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it; correct the name, or bind it on every way"
             if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
-            return (False, f"`{module}` binds no `{inside}`") if says else (UNKNOWN, None)
+            if says and self.is_open(answers):
+                return False, self.of_nobody(f"{module}.{inside}", name)
+            return (False, (f"`{module}` binds no `{inside}`", advised(self.correct(module, answers, inside, False)))) if says else (UNKNOWN, None)
         # A file of the project with no facts may bind it: what it binds is not read.
         unread = any(os.path.realpath(self.root / path) not in self.facts_by_file for path in self.kept_files)
         if as_written and (unread or any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values())):
             return True, "a name of the project's"
         if declined:
-            return UNKNOWN, declined
+            return UNKNOWN, or_declared(declined, name)
         if "." in name:
-            return False, f"no root and no folder of the environment's path holds `{name.rpartition('.')[0]}`"
-        return False, f"`{name}` is no builtin, and no module is named so"
+            return False, self.of_nobody(name.partition(".")[0], name)
+        # No module is called, so none would be what a called name means.
+        return False, (f"`{name}` is no builtin, and no module is named so", meant_for_nothing(name) if called else self.of_nobody(name, name)[1])
+
+    # What to do about a name that names nothing.
+
+    def of_nobody(self, absent: str, name: str) -> tuple:
+        """That nothing holds a module, with what of the project's bears it, and what to do: only here may the rule declare that
+        its name is another environment's."""
+        path, folder = self.bears(absent) or (None, None)
+        why = self.held_by_nothing(absent) + (f", though the project's `{self.from_cwd(path)}` bears the name" if path else "")
+        return why, (f"{advised(or_its_folder(INSTALL_OR_CORRECT, folder))} Where no environment is meant to hold it, "
+                     f"declare it with .expectMissing('{name}').")
+
+    def longest(self, name: str):
+        """The longest module a name starts with that something holds, and what it is found as."""
+        parts = name.split(".")
+        for module in (".".join(parts[:n]) for n in range(len(parts), 0, -1)):
+            answers = [answer for answer in self.found(module) if not self.only_folders(answer)]
+            if answers or self.known_to_python(module):
+                return module, answers
+        return None
+
+    def is_open(self, answers: list) -> bool:
+        """Whether what is installed may add a module to the one found: a namespace package, but one whose folders are the project's."""
+        return bool(answers) and answers[0]["found"] == "namespace" and not self.lies_in_it(answers)
+
+    def lies_in_it(self, answers: list) -> bool:
+        """Whether what is found lies in the project, every folder of it."""
+        paths = answers[0].get("portions") or [answers[0].get("path")] if answers else []
+        return bool(paths) and all(path and self.place(path, answers[0]["found"] == "namespace")["owner"] == "project" for path in paths)
+
+    def correct(self, module: str, answers: list, written: str, of_modules: bool) -> str:
+        """To correct the name, by what the module has that is nearest to what is written, where that is read."""
+        near = sorted((distance(written, has), has) for has in self.held_by(module, answers, of_modules) if not has.startswith("_") or written.startswith("_"))
+        others = ", among others" if len(near) > MOST_NAMED else ""
+        return f"correct the name: `{module}` has {in_a_row([has for _, has in near[:MOST_NAMED]])}{others}" if near else "correct the name"
+
+    def held_by(self, module: str, answers: list, of_modules: bool) -> set:
+        """The names in a module: what a module of the project's binds and the modules in it, and what the interpreter says of the
+        standard library's."""
+        if self.of_python(module, answers):
+            return set() if of_modules else set(self.environment["named_stdlib_modules"].get(module) or [])
+        if not self.lies_in_it(answers):
+            return set()
+        found = answers[0]
+        folders = found["portions"] if found["found"] == "namespace" else [os.path.dirname(found["path"])] if found["package"] else []
+        names = {name for name in child_names(folders, self.environment["extension_suffixes"]) if self.known(f"{module}.{name}")}
+        read = self.source_of(found) if found["found"] == "file" and not of_modules else None
+        return names | {symbol["name"] for symbol in read["scopes"]["symbols"] if {"assigned", "imported"} & set(symbol["flags"])} if read else names
+
+    def defined_in(self, answers: list):
+        """The first function or class that a module of the project's defines."""
+        read = self.source_of(answers[0]) if self.lies_in_it(answers) and answers[0]["found"] == "file" else None
+        return next((each["name"] for each in read["defs"] if "." not in each["qualname"] and not each["name"].startswith("_")), None) if read else None
 
     def says_what_it_holds(self, module: str, answers: list, met: frozenset = frozenset()) -> bool:
         """Whether the names a module has are read: by the interpreter's word for one of the standard library's, by its source where
@@ -2229,7 +2464,7 @@ class Cycles:
             read = self.reads.get(path)
             # A file only CPython's compiler refuses, which the engine reads (bug 0694): what it imports is in no fact here.
             if real.endswith(".py") and read != "compiler":
-                said = no_facts(at, read) if kept else {"line": 1, "message": f"`{at}` has no facts: it cannot be read"}
+                said = no_facts(at, kept, read) if kept else {"line": 1, "message": f"`{at}` cannot be read or parsed; correct it, or make it readable"}
                 node["unread"] = {"file": at, "element": own or at, "line": said["line"], "message": said["message"]}
             return
         rows = [(None, row) for row in facts["imports"] if row["level"] or row["module"] != "__future__"]
@@ -2243,12 +2478,12 @@ class Cycles:
             line = read["line"] if read else row["line"]
             link = {"file": at, "element": own or at, "line": line}
             if row is None:
-                link |= {"ways": [set()], "any": True, "written": read["name"],
-                         "why": f"what `{read['name']}` imports is not known: it imports a module by name when it runs, and a cycle goes through every "
-                                "module of the project, the rule's or not: write an import statement"
-                                + (", or ask with ignoring 'deferred-imports', which leaves out every import made in a function" if later else
+                link |= {"ways": [set()], "any": True, "written": as_called(read),
+                         "why": f"what `{as_called(read)}` imports is not known: it imports a module by name when it runs, and a cycle goes through every "
+                                "module of the project, the rule's or not; write an import statement"
+                                + (", or ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in a function" if later else
                                    "; where it cannot be one, make it in a function, whose imports this rule leaves out" if self.deferred else
-                                   "; where it cannot be one, make it in a function, and ask with ignoring 'deferred-imports', which leaves out every "
+                                   "; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every "
                                    "import made in one")}
             else:
                 link |= {"written": as_written(row)} | self.depends(row, path, own)
@@ -2309,7 +2544,7 @@ class Cycles:
                 first = thing if bound_instead else others[0] if others else {}
                 why = (f"what `{written}` imports is not known: `{module['module']}` may bind that name to something else than its module "
                        f"`{first['module']}`; import the module as `{first['module']}`, or give one of them another name"
-                       if binds_instead and "places" in thing else f"what `{written}` imports is not known: {self.project.why(thing)}")
+                       if binds_instead and "places" in thing else f"what `{written}` imports is not known: {self.why(thing, file)}")
         # Each package run on the way, whichever of the two is taken.
         for thing in named.get("runs", ()):
             files, may_be_any, none_too = self.files(thing, file)
@@ -2319,8 +2554,16 @@ class Cycles:
             else:
                 sure |= files
             if why is None and (may_be_any or files and (thing["replaced"] or thing["rivals"])):
-                why = f"what `{written}` imports is not known: {self.project.why(thing)}"
+                why = f"what `{written}` imports is not known: {self.why(thing, file)}"
         return [way | sure for way in ways or [set()]], any_, why
+
+    def why(self, thing: dict, file: str) -> str:
+        """Why a thing is not known. An import that nothing holds leads to no file of the project unless one bears its name, so what
+        bears it is named: what has its first part, or, where a folder of the path holds that, the file that has the whole. A relative
+        import is of the package its file is in, whatever other root is given."""
+        names, project = thing.get("unplaced") or [], self.project
+        whole = ((place["paths"][0], project.root_for(place["paths"][0], name, name)) for name in names for place in project.bearing(name, file, []))
+        return project.why(thing, project.bears(names[0]) or next(whole, None) if names and thing["missing"] else None)
 
     def files(self, thing: dict, file: str) -> tuple:
         """The project's files a thing is, or may be; whether it may be any; and whether it may be none of those."""
@@ -2614,50 +2857,121 @@ def set_elsewhere(top: dict, name: str) -> bool:
 
 
 @functools.cache
-def binds_on_every_way(path: str, name: str) -> bool:
+def binds_on_every_way(path: str, name: str, line: int | None = None, itself: frozenset = frozenset(), given: bool = False) -> bool:
     """Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
     that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
-    `finally` does; a `with` that does; and nothing after that may take it away again (bug 0840)."""
+    `finally` does; a `with` that does; and nothing after that may take it away again (bug 0840). With `line`, on every way to the
+    statement there, whatever block it is in (bug 0851). `itself`: the imports by which the module takes a name from itself, each
+    its line, what it binds and what it takes: it gives what is bound by then, and nothing else. `given`: what is no statement of the
+    module's gives it the name, which it then has but where a statement takes it away."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
             body = ast.parse(pathlib.Path(path).read_bytes()).body
         except (OSError, SyntaxError, ValueError):
             return False
-    return on_every_way(body, name)
+    return Ways(body, name, line, itself).through(body, given)
 
 
-def on_every_way(body: list, name: str) -> bool:
-    """Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went."""
-    bound = False
-    for node in body:
-        bound = name not in unbound([node]) and (bound or binds_whichever_way(node, name))
-    return bound
+class Ways:
+    """What a module's statements bind by one name, whichever way they run, to its end or to a line."""
 
+    def __init__(self, module: list, name: str, line: int | None, itself: frozenset, caught: bool = False):
+        self.module, self.name, self.line, self.itself, self.caught = module, name, line, itself, caught
 
-def binds_whichever_way(node, name: str) -> bool:
-    """Whether a statement binds `name` whichever way it runs."""
-    if isinstance(node, ast.Import):
-        return any((alias.asname or alias.name.partition(".")[0]) == name for alias in node.names)
-    if isinstance(node, ast.ImportFrom):
-        return any((alias.asname or alias.name) == name for alias in node.names)
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        return node.name == name
-    if isinstance(node, ast.Assign):
-        return any(name in names_in(target) for target in node.targets)
-    if isinstance(node, ast.AnnAssign):
-        return node.value is not None and name in names_in(node.target)
-    if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
-        return name in names_in(node.name)
-    if isinstance(node, ast.If):
-        return on_every_way(node.body, name) and bool(node.orelse) and on_every_way(node.orelse, name)
-    if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
-        each_handler = all(on_every_way(handler.body, name) for handler in node.handlers)
-        return on_every_way(node.body + node.orelse, name) and each_handler or on_every_way(node.finalbody, name)
-    if isinstance(node, ast.With):
-        # Its `as` targets alone: what its body binds, a context manager may have swallowed what raised before it.
-        return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items)
-    return False
+    def in_try(self, node) -> "Ways":
+        """The same, asked of the body of a `try`: whether it catches the `ImportError` of a name a module does not have, which a
+        `ModuleNotFoundError` is not. An import of the module from itself has then gone to a handler, or the name is bound; where
+        nothing catches it, the module does not load."""
+        def over(kind) -> bool:
+            if isinstance(kind, ast.Tuple):
+                return any(map(over, kind.elts))
+            return kind is None or getattr(kind, "id", getattr(kind, "attr", None)) in ("ImportError", "Exception", "BaseException")
+
+        return Ways(self.module, self.name, self.line, self.itself, self.caught or any(over(handler.type) for handler in node.handlers))
+
+    def through(self, body: list, bound: bool) -> bool:
+        """Whether `body`, run from its first statement with the name bound or not, has bound it at its end, or at the line."""
+        for node in body:
+            if self.line is not None and node.end_lineno >= self.line:
+                return self.reached(node, bound)
+            bound = self.name not in unbound([node]) and (bound or self.binds(node))
+        return bound
+
+    def has_line(self, body: list) -> bool:
+        return bool(body) and body[0].lineno <= self.line <= body[-1].end_lineno
+
+    def reached(self, node, bound: bool) -> bool:
+        """The same at the line, which is in `node`."""
+        def takes(*bodies) -> bool:
+            return any(self.name in unbound(body) for body in bodies)
+
+        if isinstance(node, ast.ClassDef):
+            return bound and not takes([node])
+        if isinstance(node, ast.With):
+            return self.through(node.body, bound or self.binds(node))
+        if isinstance(node, (ast.For, ast.While)):
+            # A round before may have taken the name away.
+            bound = bound and not takes([node])
+            if self.has_line(node.body):
+                return self.through(node.body, bound or isinstance(node, ast.For) and self.name in names_in(node.target))
+            return self.through(node.orelse, bound) if self.has_line(node.orelse) else bound
+        if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
+            if self.has_line(node.body):
+                return self.in_try(node).through(node.body, bound)
+            if self.has_line(node.orelse):
+                return self.through(node.orelse, self.in_try(node).through(node.body, bound))
+            # The `try` may have raised before it bound anything, and after it took the name away. A name a handler catches as is
+            # gone where it ends: none the module keeps.
+            for handler in node.handlers:
+                if self.has_line(handler.body):
+                    # Another handler runs before it only in an `except*`.
+                    before = [] if isinstance(node, ast.Try) else node.handlers
+                    return self.through(handler.body, bound and not takes(node.body, before))
+            return self.through(node.finalbody, bound and not takes(node.body, node.orelse, node.handlers))
+        bodies = [node.body, node.orelse] if isinstance(node, ast.If) else [case.body for case in node.cases] if isinstance(node, ast.Match) else []
+        if not bodies:
+            # One before the import on its line may be a `del`.
+            return bound and not takes([node])
+        return next((self.through(body, bound) for body in bodies if self.has_line(body)), bound)
+
+    def binds_from_itself(self, line: int) -> bool:
+        """Whether the import there, of a name of the module's own, binds the name whichever way it runs: where each one it takes was
+        bound on every way to it, or what it raises is caught. One of the same name binds nothing that was not."""
+        if self.caught:
+            return True
+        # One step: an import of that name from the module itself, in turn, gives nothing.
+        step = frozenset((at, binds, binds) for at, binds, _ in self.itself)
+        return all(taken != self.name and Ways(self.module, taken, line, step).through(self.module, False)
+                   for taken in sorted(takes for at, binds, takes in self.itself if (at, binds) == (line, self.name)))
+
+    def binds(self, node) -> bool:
+        """Whether a statement binds the name whichever way it runs."""
+        name = self.name
+        if isinstance(node, ast.Import):
+            return any((alias.asname or alias.name.partition(".")[0]) == name for alias in node.names)
+        if isinstance(node, ast.ImportFrom):
+            lines = [alias.lineno for alias in node.names if (alias.asname or alias.name) == name]
+            own = {(at, binds) for at, binds, _ in self.itself}
+            return any((line, name) not in own or self.binds_from_itself(line) for line in lines)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return node.name == name
+        if isinstance(node, ast.Assign):
+            return any(name in names_in(target) for target in node.targets)
+        if isinstance(node, ast.AnnAssign):
+            return node.value is not None and name in names_in(node.target)
+        if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
+            return name in names_in(node.name)
+        if isinstance(node, ast.If):
+            return self.through(node.body, False) and bool(node.orelse) and self.through(node.orelse, False)
+        if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
+            each_handler = all(self.through(handler.body, False) for handler in node.handlers)
+            ran = self.through(node.orelse, self.in_try(node).through(node.body, False))
+            return ran and each_handler or self.through(node.finalbody, False)
+        if isinstance(node, ast.With):
+            # Its `as` targets alone: what its body binds, a context manager may have swallowed what raised before it.
+            return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items)
+        return False
 
 
 @functools.cache
@@ -2708,9 +3022,9 @@ def child_names(folders: list, suffixes: list) -> list:
 
 def importable_stems(top: pathlib.Path, suffixes: list, skipped=lambda folder: is_somebody_elses(pathlib.Path(folder))) -> tuple:
     """Every name a module under `top` could be imported by: those of each file that one is loaded from, or a stub, and of each
-    link to a folder or to nothing, which are not entered, with those of the folders over it; and whether each folder could be
-    read. A folder that holds none of these is called by no import."""
-    stems, whole, inside = set(), True, [(top, set())]
+    link to a folder or to nothing, which are not entered, with those of the folders over it, each with what bears it, the first
+    by its path; and whether each folder could be read. A folder that holds none of these is called by no import."""
+    stems, whole, inside = {}, True, [(top, [])]
     while inside:
         folder, over = inside.pop()
         try:
@@ -2719,14 +3033,15 @@ def importable_stems(top: pathlib.Path, suffixes: list, skipped=lambda folder: i
             whole = False
             continue
         for entry in entries:
-            own = {entry.name.split(".")[0]}
+            borne = [*over, (entry.name.split(".")[0], pathlib.Path(entry.path).relative_to(top).as_posix())]
             if entry.is_dir(follow_symlinks=False):
                 if not skipped(entry.path):
-                    inside.append((entry.path, over | own))
+                    inside.append((entry.path, borne))
             # A source beside the way through a venv is left out as a folder there is.
             elif (entry.is_symlink() and not os.path.isfile(entry.path) or entry.name.endswith((*suffixes, *SOURCES))) and not (
                     entry.name.endswith(".py") and skipped(entry.path)):
-                stems |= over | own
+                for stem, path in borne:
+                    stems[stem] = min(path, stems.get(stem, path))
     return stems, whole
 
 
@@ -2764,16 +3079,36 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
             elif text in missing:
                 continue
             elif declined:
-                causes.append(f"whether the target modulesNamed('{text}') names a module is not known: {declined}, "
-                              f"or declare it with .expectMissing('{text}')")
+                causes.append(f"whether the target modulesNamed('{text}') names a module is not known: " + perhaps_a_module(project, text, declined))
             else:
                 folders = [at for at in project.found(text) if project.only_folders(at)]
                 at = pathlib.Path(folders[0]["portions"][0]) if folders else None
-                why = (f"the folder `{at.relative_to(cwd).as_posix() if at.is_relative_to(cwd) else at}` holds no Python" if at else
-                       f"no root and no folder of the environment's path holds `{text}`")
-                faults.append((f"this rule's target modulesNamed('{text}') names no module: {why}",
-                               f"Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{text}')."))
+                empty = at and f"the folder `{at.relative_to(cwd).as_posix() if at.is_relative_to(cwd) else at}` holds no Python"
+                why, fix = no_module(project, text, empty)
+                faults.append((f"this rule's target modulesNamed('{text}') names no module: {why}", fix))
     return faults, causes
+
+
+def no_module(project: Project, name: str, empty) -> tuple:
+    """What is wrong with a name that no module has, and what to do; `empty`: that a folder of the name holds no Python."""
+    held = project.longest(name)
+    if held and not project.is_open(held[1]):
+        first = name[len(held[0]) + 1:].partition(".")[0]
+        return empty or f"`{held[0]}` has no module `{first}`", advised(project.correct(*held, first, True))
+    if empty:
+        return empty, meant_for_nothing(name)
+    return project.of_nobody(f"{held[0]}.{name[len(held[0]) + 1:].partition('.')[0]}" if held else name.partition(".")[0], name)
+
+
+def perhaps_a_module(project: Project, name: str, declined: str) -> str:
+    """Why it is not known whether a name has a module, and what to do: correct it, by what the module over it has, or, where
+    nothing holds that, declare it missing."""
+    held = project.longest(name)
+    if not held:
+        return or_declared(declined, name)
+    why, to_do = parted(declined)
+    correct = project.correct(*held, name[len(held[0]) + 1:].partition(".")[0], True)
+    return f"{why}; {correct}" + (f", or, if it is right, {to_do}" if to_do else "")
 
 
 def names_faults(rule, project: Project):
@@ -2786,10 +3121,9 @@ def names_faults(rule, project: Project):
             if is_there is True and name in missing:
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:
-                yield (f"this rule's target {step}('{name}') names nothing: {said}",
-                       f"Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}').")
+                yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
             elif is_there is UNKNOWN and said and name not in missing:
-                yield f"whether the target {step}('{name}') names anything is not known: {said}, or declare it with .expectMissing('{name}')", None
+                yield f"whether the target {step}('{name}') names anything is not known: {said}", None
 
 
 def missing_of(rule) -> set:
@@ -2864,8 +3198,8 @@ def admitted(rule, element, facts, project, file, own):
             only_if_silent = bool(asks) and set(asks) == {"notBeSilent"} and rule["expect"] != "expectEmpty"
             if holds not in (True, False):
                 # It is judged, and passes: it counts as examined.
-                holds = True if only_if_silent and not is_silent(element) else (
-                    ", and it does not matter once the handler logs the exception or raises it again" * only_if_silent + f": {holds}")
+                logged = "log the exception or raise it again, for then what it catches does not matter"
+                holds = True if only_if_silent and not is_silent(element) else ": " + (or_else(holds, logged) if only_if_silent else holds)
         else:
             continue
         if holds is False:
@@ -2947,21 +3281,25 @@ def admitted_path(rule, path: str) -> bool:
     )
 
 
-# Why a file has no facts, as its cause says it; of a syntax error only that it is one: its words are the
-# parser's, which the runner does not compare.
+# Why a file has no facts, as its cause says it, and what to do but to leave it out; of a syntax error only that it is one: its
+# words are the parser's, which the runner does not compare.
 NO_FACTS = {
-    "not-utf-8": "its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
-    "encoding": "its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
-    "nested-too-deeply": "nested too deeply (simplify the nesting, or leave the file out of the project's files)",
-    "not-read": "it cannot be read",
+    "syntax": ("cannot be parsed: a syntax error", "correct it"),
+    "not-utf-8": ("cannot be read: its bytes are not UTF-8", "save it as UTF-8"),
+    "encoding": ("cannot be read: its `coding` comment declares `{}`, and eess reads UTF-8 only", "save it as UTF-8 and remove the `coding` comment"),
+    "nested-too-deeply": ("cannot be parsed: it is nested too deeply", "simplify the nesting"),
+    "not-read": ("cannot be read", "make it readable"),
 }
 
 
-def no_facts(file: str, read) -> dict:
-    """The cause a file with no facts is: every subject in it is undecided (ADR-021)."""
-    syntax = isinstance(read, dict)
-    why = "a syntax error" if syntax else NO_FACTS[read]
-    return {"file": file, "element": file, "line": read["syntax"] if syntax else 1, "message": f"`{file}` has no facts: {why}"}
+def no_facts(file: str, path: str, read) -> dict:
+    """The cause a file with no facts is, by its path from the working directory and from the project's root: every subject in it is
+    undecided (ADR-021)."""
+    kind = next(iter(read)) if isinstance(read, dict) else read
+    why, mend = NO_FACTS[kind]
+    why = why.format(read["encoding"]) if kind == "encoding" else why
+    return {"file": file, "element": file, "line": read["syntax"] if kind == "syntax" else 1,
+            "message": f"`{file}` {why}; {mend}, or leave it out: project({{ ignore: ['{path}'] }})"}
 
 
 def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, resolved=None):
@@ -3003,7 +3341,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         if not admitted_path(rule, path):
             continue
         if reads[str(root / path)] != "facts":
-            undecided.append(no_facts(from_cwd(project, path), reads[str(root / path)]))
+            undecided.append(no_facts(from_cwd(project, path), path, reads[str(root / path)]))
             continue
         read = facts[str(root / path)]
         if rule["subject"] == "functions":
@@ -3053,10 +3391,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                             causes.append({"file": at["file"], "element": at["element"], "line": at["line"], "message": message})
                         else:
                             findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": at["element"], "line": at["line"],
-                                             "message": message, **meant, "suggestion": rule["suggestion"] or FIXES[name + (", deferred" if deferred else "")]})
+                                             "message": message, **meant, "suggestion": rule["suggestion"] or fix_of(name, rule, deferred)})
                     continue
                 if name in ("notCall", "notRead"):
-                    named, verb = (f"@{element['callee']}" if element.get("decorator") else f"{element['callee']}()", "calls") if name == "notCall" else (element["name"], "uses")
+                    named, verb = (f"@{as_called(element)}" if element.get("decorator") else f"{as_called(element)}()", "calls") if name == "notCall" else (as_called(element), "uses")
                     held, which = imports.asks(element, str(root / path), own, args, name == "notRead") if element["parts"] else (False, None)
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
                     found = [(named.removesuffix("()").removeprefix("@"), element["line"], message, held is not True)] if held else []
@@ -3082,7 +3420,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                         continue
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
                                      "message": message, **meant,
-                                     "suggestion": rule["suggestion"] or FIXES.get(f"{name}, {rule['subject']}") or FIXES[name]})
+                                     "suggestion": rule["suggestion"] or fix_of(name, rule, False)})
     if rule["select"]:
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
@@ -3090,10 +3428,9 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     # One finding for each cause, whatever asks it twice; those of subjects are what is counted.
     told = {}
     for cause in undecided + causes:
-        told.setdefault((cause["file"], cause["line"], cause["message"]),
-                        {"rule": said, "ruleId": rule["id"], **cause, **meant, "suggestion": f"{FIX_THE_CAUSE} {UNSUPPRESSABLE}",
-                         "unsuppressable": True})
-    counted = {(cause["file"], cause["line"], cause["message"]) for cause in undecided}
+        finding = {"rule": said, "ruleId": rule["id"], **cause, **meant, **told_as(cause["message"]), "unsuppressable": True}
+        told.setdefault((finding["file"], finding["line"], finding["message"]), finding)
+    counted = {(cause["file"], cause["line"], told_as(cause["message"])["message"]) for cause in undecided}
     findings += told.values()
     if examined == 0:
         if source_empty:
@@ -3130,7 +3467,7 @@ def select(rule, selected, undecided, selecting, excluding, project, root, at_ro
             name = element["text"] if "text" in element else element["within"] or module_name(root / path, at_roots)[0] or file
             elements.append({"element": name, "file": file, "line": element["line"]})
         else:
-            name = element.get("qualname") or element.get("callee") or element["name"]
+            name = element.get("qualname") or as_called(element)
             elements.append({"element": name, "file": file, "line": element.get("first_line", element["line"])})
     return {"selected": elements, "sourceEmpty": not files, "leftOut": left_out}
 
@@ -3348,7 +3685,8 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
             if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
         zipped = next((at for at, entry in enumerate(path) if os.path.isfile(entry)), None)
-        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), zipped)
+        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), zipped,
+                       lambda folder, more: probed(more, python, [*order, folder], path, str(fixture)))
 
     # Each order asks Python on its own, and four roots come in 24.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:

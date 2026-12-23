@@ -27,7 +27,6 @@ import json
 import os
 import pathlib
 import random
-import re
 import subprocess
 import sys
 import tempfile
@@ -48,54 +47,6 @@ def load(name: str):
 
 rules, wide_rules, wide_resolve, random_names, random_elements = (load(name) for name in ("rules", "wide_rules", "wide_resolve", "random_names", "random_elements"))
 
-def described_names() -> list[str]:
-    """Each name of eess-py's builder that the plan spells in camelCase, from its description (`native/api/eess-py.json`)."""
-    names: set[str] = set()
-
-    def walk(value) -> None:
-        if isinstance(value, dict):
-            for key, item in value.items():
-                if key in ("name", "step", "plan") and isinstance(item, str):
-                    names.add(item)
-                walk(item)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item)
-
-    walk(json.loads((HERE.parents[2] / "api/eess-py.json").read_text(encoding="utf-8")))
-    return sorted(n for n in names if any(c.isupper() for c in n) and n.isalpha())
-
-
-CALLED = described_names()
-# What a Python author reads where an unsuppressable finding says what does not suppress it.
-UNSUPPRESSABLE_IN_PYTHON = ("This finding cannot be suppressed: not by .warn(), not by .excluding(), and not by a `# eess-exclude` "
-                            "comment. Removing the rule from RULES removes it, which is not a suppression but a decision that never "
-                            "expires.")
-
-
-def in_python(receipt: dict) -> dict:
-    """The evaluator's receipt as eess-py's door answers it (plan 0686, task 43's part): each of the builder's names called
-    (`name(`, starting a word) as the Python builder spells it, and the unsuppressable footer in Python's terms; a finding's
-    file, element and keys as they are. Made from the description, not from the engine's tables, so the two are compared."""
-    def worded(text: str) -> str:
-        text = text.replace(rules.UNSUPPRESSABLE, UNSUPPRESSABLE_IN_PYTHON)
-        for name in CALLED:
-            snake = "".join(f"_{c.lower()}" if c.isupper() else c for c in name)
-            text = re.sub(rf"(?<![A-Za-z0-9_]){name}\(", f"{snake}(", text)
-        return text
-
-    def walk(value):
-        if isinstance(value, str):
-            return worded(value)
-        if isinstance(value, list):
-            return [walk(item) for item in value]
-        if isinstance(value, dict):
-            return {k: v if k in ("file", "path", "element", "keys") else walk(v) for k, v in value.items()}
-        return value
-
-    return walk(receipt)
-
-
 TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
 # or a runner makes a root of.
@@ -111,6 +62,12 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
+# Where a module imports a name from itself, `{one}` the import: at its top, in the blocks a name may be bound in only on some ways, and
+# where what it raises is caught, so that the module still loads (bug 0851).
+ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n", "X = Y = 1\ndel X, Y\n", "X = Y = 1\n", "if __name__:\n    X = Y = 1\nelse:\n    X = Y = 2\n")
+OF_ITSELF = ("{one}\n", "try:\n    {one}\nexcept ImportError:\n    pass\n", "try:\n    1 / 0\n    X = 3\nexcept ZeroDivisionError:\n    {one}\n",
+             "import contextlib\nwith contextlib.suppress(ImportError):\n    {one}\n", "for _ in [1, 2]:\n    {one}\n", "class Own:\n    X = 4\n    {one}\n",
+             "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {one}\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -251,7 +208,10 @@ class Made:
         # An extension or a compiled file is found and never read; a stub is neither.
         modules = rnd.sample(MODULES, rnd.choice((1, 2, 2)))
         for module in modules:
-            says = rnd.choice(("X = 1\n",) * 8 + ANY) + (self.statement() if rnd.random() < 0.25 else "")
+            # One in sixteen imports a name from itself, bound above on every way to it or only on some (bug 0851).
+            says = rnd.choice(("X = 1\n",) * 8 + ANY) if rnd.random() > 0.06 else rnd.choice(ABOVE) + rnd.choice(OF_ITSELF).format(
+                one=f"from .{module} import {rnd.choice(('X', 'X', 'Y as X'))}")
+            says += self.statement() if rnd.random() < 0.25 else ""
             # Modules of one package import each other, and so come to cycles.
             for other in [m for m in modules if m != module and rnd.random() < 0.6] + [rnd.choice(MODULES)] * (rnd.random() < 0.2):
                 says += self.held(rnd.choice(("from . import {m}", "from .{m} import X", "from .. import {m}", "from .{m} import *")).format(m=other))
@@ -369,7 +329,7 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
     receipts, judged = [], set()
     for asked in made.rules:
         rule, refused = rules.read_rule(made.plan(*asked))
-        receipts.append(refused or in_python(rules.judge(rule, base, made.roots, reads, facts, resolved)))
+        receipts.append(refused or rules.judge(rule, base, made.roots, reads, facts, resolved))
         if not refused:
             root = base / made.project
             named, refused = rules.named_folders(root, base, rule["project"], made.roots)
@@ -404,8 +364,9 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
 
 
 # What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
-# another file bears, the package over that name.
-OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots")
+# another file bears, the package over that name, and the package that the importing module sets, or may set, for itself (bug 0846).
+OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots",
+              "its own `__package__`, from which Python reads its relative imports")
 
 
 def answered_alike(made: Made, groups: list, conditions: list, findings: list) -> tuple:
@@ -487,14 +448,13 @@ def runs_of(made: Made, plan: dict, environment: dict) -> list:
 
 def as_alone(message: str) -> str:
     """The words a cause has alone, in its run, where another run's roots answer it with the runs."""
-    opening, closing = "only another run of pytest finds `", "or move it to a package every run has"
+    opening, closing = "only another run of pytest finds `", "` here"
     start = message.find(opening)
     if start < 0:
         return message
     name = message[start + len(opening):].split("`", 1)[0]
     end = message.index(closing, start) + len(closing)
-    return (message[:start] + f"no root and no folder of the environment's path holds `{name}`; correct the name, install it where the "
-            "rules run, or give the root that holds it" + message[end:])
+    return message[:start] + f"`{name}` is neither a module of the project nor installed in this environment" + message[end:]
 
 
 def runs_broken(answers: list) -> tuple:
@@ -617,7 +577,7 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(in_python(rules.judge(rule, base, ["runs"], reads, facts, resolved)))
+        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": "runs", "reason": "random"}]})
     return asked, receipts, ran
@@ -641,7 +601,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(in_python(rules.judge(rule, base, runs["roots"], reads, facts, resolved)))
+        receipts.append(rules.judge(rule, base, runs["roots"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": root, "reason": "random"} for root in runs["roots"]]})
     # A comment is made with a reason or without one.

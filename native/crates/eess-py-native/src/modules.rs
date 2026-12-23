@@ -12,6 +12,8 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use eess_kernel::words::Words;
+
 use crate::PyVersion;
 use crate::bindings::{self, Binds, always_binds};
 use crate::facts::{Facts, Import};
@@ -87,6 +89,9 @@ pub(crate) enum Thing {
         names: Vec<String>,
         why: String,
         missing: bool,
+        /// What to do where the project bears the name and that is why it is not known. None where what bears the name would
+        /// not be it.
+        where_borne: Option<WhereBorne>,
     },
 }
 
@@ -169,6 +174,41 @@ impl Asked {
     }
 }
 
+/// What the name of an import that nothing holds says of the modules of a `modulesNamed` ([`Modules::settles`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Settled {
+    /// It is none of them.
+    Yes,
+    /// It would be none of them, if nothing of the project's bore the name ([`Modules::bears`]).
+    ButForTheProject,
+    /// It may be one of them, whatever bears it.
+    No,
+}
+
+/// What to do about a name that nothing holds, where something of the project's bears it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WhereBorne {
+    /// What the reason says to do, and nothing else.
+    AsSaid,
+    /// One of these two, which the reason says, or to give the folder that holds it as one modules are imported from. That
+    /// is spoken of nowhere else: over an import of a package that is not installed, one over a folder of its name
+    /// (`docs/yaml/`) makes it the project's, and a rule that forbids what is third-party green (the architecture review of
+    /// task 43, its finding 2).
+    OrItsFolder([&'static str; 2]),
+}
+
+/// What to do about a name that nothing holds: what would hold it installed here, or the name another.
+pub(crate) const INSTALL_OR_CORRECT: [&str; 2] = [
+    "install the package that provides it in this environment",
+    "correct the name",
+];
+
+/// What to do about a module that a namespace package has not: any package may add one to it.
+const GENERATE_OR_CORRECT: [&str; 2] = [
+    "generate or install the package that holds it in this environment",
+    "correct the name",
+];
+
 /// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
 type Settling = (Vec<String>, Vec<String>, String);
 
@@ -178,6 +218,9 @@ pub(crate) struct Modules<'p> {
     pub project: &'p Project,
     pub resolver: &'p Resolver,
     pub version: PyVersion,
+    /// What is said of them is said in the words of the rule's host: what a run keeps of a reason too, so runs are kept for
+    /// one host alone.
+    pub(crate) words: &'p Words,
     memo: &'p Memo,
     /// What the request says the standard library's modules hold, for the names its rule asks for: the
     /// rule's, never the run's ([`crate::judge`] keeps the runs for rules of other names).
@@ -196,6 +239,9 @@ impl std::ops::Deref for Modules<'_> {
     }
 }
 
+/// What [`Modules::binds_on_every_way`] was asked: the file, the name, and how.
+type EveryWay = (PathBuf, String, bindings::Asked);
+
 /// What one run keeps of a project's modules, whatever a rule asks for: made once for the run's resolver over
 /// the project, and asked by every rule judged in that run on the handle while the project's read holds (spike 0800).
 /// What a rule asks for itself is kept in its own [`names::Asked`], never here between two rules.
@@ -204,7 +250,7 @@ impl std::ops::Deref for Modules<'_> {
 /// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
 ///   made from the project's files and the read alone, whichever rule asks first.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
-///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
+///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
 /// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
@@ -227,8 +273,9 @@ pub(crate) struct Memo {
     others_read: RefCell<BTreeMap<PathBuf, Option<std::sync::Arc<Facts>>>>,
     /// What its names are, whatever a rule asks for.
     pub names: names::Kept,
-    /// The names something in the project's folder could be imported by, and whether all of it was read.
-    stems: OnceCell<(BTreeSet<String>, bool)>,
+    /// The names something in the project's folder could be imported by, each with what bears it, and whether all of it
+    /// was read.
+    stems: OnceCell<(BTreeMap<String, String>, bool)>,
     /// The project's files by each name they would have under a root nobody gave.
     bearers: OnceCell<BTreeMap<String, Vec<Bearer>>>,
     /// The Python files of its folder the walk did not keep, each by its path from the root.
@@ -238,11 +285,11 @@ pub(crate) struct Memo {
     /// Each folder that a relative import of the project is of.
     anchors: OnceCell<BTreeSet<PathBuf>>,
     /// What [`Modules::settles`] answered, by the names and the first part asked of.
-    settled: RefCell<BTreeMap<Settling, bool>>,
+    settled: RefCell<BTreeMap<Settling, Settled>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
-    /// Whether the module at each file binds a name on every way through it, asked once.
-    every_way: RefCell<BTreeMap<(PathBuf, String), bool>>,
+    /// Whether the module at each file binds a name on every way through it, or to a line of it, asked once.
+    every_way: RefCell<BTreeMap<EveryWay, bool>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
@@ -331,13 +378,14 @@ impl<'p> Modules<'p> {
     pub(crate) fn new(
         project: &'p Project,
         resolver: &'p Resolver,
-        version: PyVersion,
+        (version, words): (PyVersion, &'p Words),
         memo: &'p Memo,
     ) -> Self {
         Modules {
             project,
             resolver,
             version,
+            words,
             memo,
             named_stdlib_modules: &resolver.environment().named_stdlib_modules,
             elsewhere: Vec::new(),
@@ -725,23 +773,33 @@ impl<'p> Modules<'p> {
     fn nowhere(&self, names: Vec<String>, level: u32, order: Order) -> Thing {
         let name = names.first().cloned().unwrap_or_default();
         let declined = match self.resolver.find_in(&name, order) {
-            Found::Declined { reason, by } => Some(reason.why(&name, &by)),
+            Found::Declined { reason, by } => Some(reason.why(&name, &by, self.words)),
             _ => None,
         };
         let missing = level == 0 && declined.is_none();
-        let why = declined.unwrap_or_else(|| match self.held_elsewhere(&name).as_slice() {
-            [] => format!(
-                "no root and no folder of the environment's path holds `{name}`; correct the name, install it where the rules run, or give the root that holds it"
-            ),
-            runs => format!(
-                "only another run of pytest finds `{name}` (the run from {}), whose folders this file's run does not have on its path: pytest run as the project runs it finds no `{name}` here; import it from a module this run finds, or move it to a package every run has",
-                runs.iter().map(|run| format!("`{run}`")).collect::<Vec<_>>().join(", ")
-            ),
-        });
+        let (why, where_borne) = match (declined, self.held_elsewhere(&name).as_slice()) {
+            (Some(why), _) => (why, None),
+            (None, []) => {
+                let [install, correct] = INSTALL_OR_CORRECT;
+                (
+                    format!("{}; {install}, or {correct}", held_by_nothing(&name)),
+                    Some(WhereBorne::OrItsFolder(INSTALL_OR_CORRECT)),
+                )
+            }
+            (None, runs) => {
+                let runs: Vec<_> = runs.iter().map(|run| format!("`{run}`")).collect();
+                let why = format!(
+                    "only another run of pytest finds `{name}` (the run from {}), whose folders this file's run does not have on its path: pytest run as the project runs it finds no `{name}` here; import it from a module this run finds, or move it to a package every run has",
+                    runs.join(", ")
+                );
+                (why, Some(WhereBorne::AsSaid))
+            }
+        };
         Thing::Unplaced {
             missing,
             why,
             names,
+            where_borne,
         }
     }
 
@@ -777,24 +835,31 @@ impl<'p> Modules<'p> {
             paths => format!("`{}`", paths.join("` and `")),
         };
         // A root with another module of its name settles nothing: which of the two comes first would decide.
-        let define = "or import it from the module that defines it";
-        let (lacks, or) = match found {
+        let [generate, correct] = GENERATE_OR_CORRECT;
+        let (lacks, to_do, where_borne) = match found {
             Found::Namespace { .. } => (
                 format!("with no module `{name}` in it"),
-                "generate or install the package that holds it where the rules run, or give the root that holds it",
+                format!("{generate}, or {correct}"),
+                Some(WhereBorne::OrItsFolder(GENERATE_OR_CORRECT)),
             ),
-            _ if is_plain => (format!("which binds no `{name}` that can be read"), define),
+            _ if is_plain => (
+                format!("which binds no `{name}` that can be read"),
+                "correct the name, or import it from the module that defines it".to_owned(),
+                None,
+            ),
             _ => (
                 format!(
                     "which binds no `{name}` that can be read and holds no module of that name"
                 ),
-                "generate or install the module, or import it from the module that defines it",
+                "correct the name, generate or install the module, or import it from the module that defines it".to_owned(),
+                None,
             ),
         };
         Thing::Unplaced {
             names: vec![full],
-            why: format!("`{module}` is {is}, {lacks}; correct the name, {or}"),
+            why: format!("`{module}` is {is}, {lacks}; {to_do}"),
             missing: !declined,
+            where_borne,
         }
     }
 
@@ -842,6 +907,7 @@ impl<'p> Modules<'p> {
                 names: Vec::new(),
                 why: "no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them".to_owned(),
                 missing: false,
+                where_borne: None,
             });
             return (vec![no_order], true);
         };
@@ -1002,6 +1068,7 @@ impl<'p> Modules<'p> {
                     "this module {how} its own `__package__`, from which Python reads its relative imports; import by the module's full name"
                 ),
                 missing: false,
+                where_borne: None,
             });
         }
         let Some(module) = &resolution.module else {
@@ -1009,6 +1076,7 @@ impl<'p> Modules<'p> {
                 names: Vec::new(),
                 why: "it goes past the top-level package, or its file is no module of a root; write the module's full name".to_owned(),
                 missing: false,
+                where_borne: None,
             });
         };
         if matches!(resolution.found, Found::NotFound | Found::Declined { .. }) {
@@ -1030,6 +1098,7 @@ impl<'p> Modules<'p> {
                     self.shown(&folder)
                 ),
                 missing: false,
+                where_borne: None,
             });
         }
         let written = Written {
@@ -1168,7 +1237,7 @@ impl<'p> Modules<'p> {
                 return Vec::new();
             }
             let why = match self.resolver.find_in(&full, order) {
-                Found::Declined { reason, by } => reason.why(&full, &by),
+                Found::Declined { reason, by } => reason.why(&full, &by, self.words),
                 _ => String::new(),
             };
             let perhaps = self.perhaps(written, (module, path, name), why);
@@ -1298,15 +1367,22 @@ impl<'p> Modules<'p> {
         always
     }
 
-    /// Whether the module at `path` binds `name` on every way through it ([`bindings::binds_on_every_way`]), asked once.
-    pub(crate) fn binds_on_every_way(&self, path: &Path, name: &str) -> bool {
-        let key = (path.to_path_buf(), name.to_owned());
+    /// Whether the module at `path` binds `name` on every way through it, as it is `asked`
+    /// ([`bindings::binds_on_every_way`]), asked once.
+    pub(crate) fn binds_on_every_way(
+        &self,
+        path: &Path,
+        name: &str,
+        asked: bindings::Asked,
+    ) -> bool {
+        let key = (path.to_path_buf(), name.to_owned(), asked);
         if let Some(every) = self.every_way.borrow().get(&key) {
             return *every;
         }
         let source = self.resolver.source_beside(path);
         let at = source.as_deref().unwrap_or(path);
-        let every = bindings::binds_on_every_way(self.resolver.reading(), at, name, self.version);
+        let (reading, version) = (self.resolver.reading(), self.version);
+        let every = bindings::binds_on_every_way(reading, at, name, version, &key.2);
         self.every_way.borrow_mut().insert(key, every);
         every
     }
@@ -1408,7 +1484,7 @@ impl<'p> Modules<'p> {
         names: &[String],
         first: &str,
         declared: &dyn Fn(&str) -> bool,
-    ) -> bool {
+    ) -> Settled {
         // A rule that declares one of them missing may settle what another does not.
         let said = names
             .iter()
@@ -1424,8 +1500,13 @@ impl<'p> Modules<'p> {
         settled
     }
 
-    fn is_settled(&self, names: &[String], first: &str, declared: &dyn Fn(&str) -> bool) -> bool {
-        let suffixes: Vec<&str> = self.resolver.suffixes().chain([".pyi"]).collect();
+    fn is_settled(
+        &self,
+        names: &[String],
+        first: &str,
+        declared: &dyn Fn(&str) -> bool,
+    ) -> Settled {
+        let suffixes = self.suffixes_and_stubs();
         let elsewhere = |name: &String| {
             if name.split('.').any(|part| part == first) {
                 return false;
@@ -1454,13 +1535,62 @@ impl<'p> Modules<'p> {
             })
         };
         if !names.iter().all(elsewhere) {
-            return false;
+            return Settled::No;
         }
-        let (stems, whole) = self.stems.get_or_init(|| {
-            self.project
-                .importable_stems(self.resolver.reading(), &suffixes)
-        });
-        *whole && !stems.contains(first)
+        let (stems, whole) = self.stems();
+        match (*whole, stems.contains_key(first)) {
+            (true, false) => Settled::Yes,
+            (true, true) => Settled::ButForTheProject,
+            (false, _) => Settled::No,
+        }
+    }
+
+    /// The names something in the project's folder could be imported by, with what bears each, and whether all of it was
+    /// read: walked for once, at the first question that needs them.
+    fn stems(&self) -> &(BTreeMap<String, String>, bool) {
+        self.stems.get_or_init(|| {
+            let suffixes = self.suffixes_and_stubs();
+            self.project.bearers(self.resolver.reading(), &suffixes)
+        })
+    }
+
+    /// What the name of a file ends with that a module could be imported from, or that says there is one: a stub.
+    fn suffixes_and_stubs(&self) -> Vec<&str> {
+        self.resolver.suffixes().chain([".pyi"]).collect()
+    }
+
+    /// What of the project's bears the first part of `name`, which nothing holds: the file, the folder or the link that is first
+    /// by its path. None where a root or a folder of the path holds that part, which is then what the name is of.
+    pub(crate) fn bears(&self, name: &str) -> Option<Borne> {
+        let first = first_name(name);
+        let unheld = self.resolver.found_in_any(&first).is_empty();
+        let bearer = self.stems().0.get(&*first).filter(|_| unheld);
+        bearer.map(|path| Borne {
+            path: path.clone(),
+            folder: self.root_for(path, &first, name),
+        })
+    }
+
+    /// What of the project's, at `path`, is `name` by a root that is not given.
+    pub(crate) fn borne_whole(&self, path: &str, name: &str) -> Borne {
+        Borne {
+            path: path.to_owned(),
+            folder: self.root_for(path, name, name),
+        }
+    }
+
+    /// The folder that what lies at `path` would be imported from as `borne`, where giving it has Python find `name` there: the
+    /// resolver is asked, with the folder given. So it is no advice where Python takes something else first (a package that has
+    /// an `__init__.py`), nor where what lies there is no module of that name (a stub alone).
+    pub(crate) fn root_for(&self, path: &str, borne: &str, name: &str) -> Option<String> {
+        let folder = folder_over(path, borne)?;
+        let [given, at] = [&folder, path].map(|path| project::normal(&self.root.join(path)));
+        let is_there = match self.resolver.find_with(&given, name) {
+            Found::File { path, .. } => path.starts_with(&at),
+            Found::Namespace { portions } => portions.iter().any(|path| path.starts_with(&at)),
+            _ => false,
+        };
+        is_there.then_some(folder)
     }
 }
 
@@ -1470,6 +1600,45 @@ struct Bearer {
     path: String,
     root: String,
     in_a_package: bool,
+}
+
+/// What of the project's bears a name that nothing holds: its path, and the folder that would have Python find the name there
+/// ([`Modules::root_for`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Borne {
+    path: String,
+    pub(crate) folder: Option<String>,
+}
+
+impl Borne {
+    /// That it bears the name, as a reason goes on to say it.
+    pub(crate) fn said(&self, modules: &Modules<'_>) -> String {
+        let path = project::from_cwd(&modules.project.root, &self.path);
+        format!("though the project's `{path}` bears the name")
+    }
+}
+
+/// That nothing holds a module of this name.
+pub(crate) fn held_by_nothing(name: &str) -> String {
+    format!("`{name}` is neither a module of the project nor installed in this environment")
+}
+
+/// The folder of the project's that what lies at `path` would have to be imported from to be the module `name`, or its first part;
+/// `None` where it bears the name by another way than its place.
+pub(crate) fn folder_over(path: &str, name: &str) -> Option<String> {
+    let stem = |part: &str| part.split('.').next().unwrap_or(part).to_owned();
+    let mut parts: Vec<&str> = path.split('/').collect();
+    parts.pop_if(|last| stem(last) == "__init__");
+    let over = parts.len().checked_sub(name.split('.').count())?;
+    let (over, under) = parts.split_at(over);
+    let names = under.iter().map(|part| stem(part)).eq(name.split('.'));
+    names.then(|| {
+        if over.is_empty() {
+            ".".to_owned()
+        } else {
+            over.join("/")
+        }
+    })
 }
 
 /// The folder of the path the module `name` was found under, its file or folder being at `path`.

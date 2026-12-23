@@ -43,6 +43,15 @@ fn emitter_finding(rule_id: &str, message: String) -> Violation {
     }
 }
 
+/// `finding`, one of the emitters', said in the words of the rule's host: its fix is its message and what does not
+/// suppress it, which each host has its own ways of (plan 0686, task 43).
+pub fn said_in(words: &crate::words::Words, finding: Violation) -> Violation {
+    Violation {
+        suggestion: Some(format!("{} {}", finding.message, words.unsuppressable())),
+        ..finding
+    }
+}
+
 pub fn source_empty_violation() -> Violation {
     emitter_finding(EMITTER_SOURCE_EMPTY, "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.".to_string())
 }

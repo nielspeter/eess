@@ -9,14 +9,19 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "daf62137a189a5c79d3650173d1e489c728f9c0c9da84f6db22fa0e68b3c8070",
-  "fixture": "d845e999f4d22882b9913bb1a974867717dd2caef392e25946b8848cc3064e01"
+  "rules.json": "87f71ec85e41490cbe311584922565663a176a3795fc43c907dadd36158e3a57",
+  "fixture": "7ffd0e133cbc5e1b0136d202c7b0a272657440c354730a7cfb4f7494eead13d8"
  },
  "rules": [
   "a file with a byte-order mark",
   "a UTF-8 cookie",
   "an ASCII cookie over an ASCII body",
-  "a latin-1 cookie"
+  "a latin-1 cookie",
+  "a cookie naming UTF-8 by another of its names",
+  "an ASCII cookie over a body that is not ASCII",
+  "a cookie that contradicts the byte-order mark",
+  "bytes that are not UTF-8",
+  "a file with a NUL byte"
  ],
  "answers": {
   "3.12": {
@@ -678,10 +683,109 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie naming UTF-8 by another of its names": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "an ASCII cookie over a body that is not ASCII": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_ascii_not.py'",
+       "ruleId": null,
+       "file": "cookie_ascii_not.py",
+       "element": "cookie_ascii_not.py",
+       "line": 1,
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie that contradicts the byte-order mark": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'mark_and_cookie.py'",
+       "ruleId": null,
+       "file": "mark_and_cookie.py",
+       "element": "mark_and_cookie.py",
+       "line": 1,
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "bytes that are not UTF-8": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin.py'",
+       "ruleId": null,
+       "file": "latin.py",
+       "element": "latin.py",
+       "line": 1,
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file with a NUL byte": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'nul.py'",
+       "ruleId": null,
+       "file": "nul.py",
+       "element": "nul.py",
+       "line": 1,
+       "message": "`nul.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1340,10 +1444,109 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie naming UTF-8 by another of its names": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "an ASCII cookie over a body that is not ASCII": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_ascii_not.py'",
+       "ruleId": null,
+       "file": "cookie_ascii_not.py",
+       "element": "cookie_ascii_not.py",
+       "line": 1,
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie that contradicts the byte-order mark": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'mark_and_cookie.py'",
+       "ruleId": null,
+       "file": "mark_and_cookie.py",
+       "element": "mark_and_cookie.py",
+       "line": 1,
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "bytes that are not UTF-8": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin.py'",
+       "ruleId": null,
+       "file": "latin.py",
+       "element": "latin.py",
+       "line": 1,
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file with a NUL byte": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'nul.py'",
+       "ruleId": null,
+       "file": "nul.py",
+       "element": "nul.py",
+       "line": 1,
+       "message": "`nul.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2012,10 +2215,109 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie naming UTF-8 by another of its names": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "an ASCII cookie over a body that is not ASCII": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_ascii_not.py'",
+       "ruleId": null,
+       "file": "cookie_ascii_not.py",
+       "element": "cookie_ascii_not.py",
+       "line": 1,
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie that contradicts the byte-order mark": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'mark_and_cookie.py'",
+       "ruleId": null,
+       "file": "mark_and_cookie.py",
+       "element": "mark_and_cookie.py",
+       "line": 1,
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "bytes that are not UTF-8": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin.py'",
+       "ruleId": null,
+       "file": "latin.py",
+       "element": "latin.py",
+       "line": 1,
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file with a NUL byte": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'nul.py'",
+       "ruleId": null,
+       "file": "nul.py",
+       "element": "nul.py",
+       "line": 1,
+       "message": "`nul.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2692,10 +2994,109 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie naming UTF-8 by another of its names": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "an ASCII cookie over a body that is not ASCII": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_ascii_not.py'",
+       "ruleId": null,
+       "file": "cookie_ascii_not.py",
+       "element": "cookie_ascii_not.py",
+       "line": 1,
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a cookie that contradicts the byte-order mark": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'mark_and_cookie.py'",
+       "ruleId": null,
+       "file": "mark_and_cookie.py",
+       "element": "mark_and_cookie.py",
+       "line": 1,
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "bytes that are not UTF-8": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin.py'",
+       "ruleId": null,
+       "file": "latin.py",
+       "element": "latin.py",
+       "line": 1,
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
+       "because": null,
+       "docs": null,
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file with a NUL byte": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'nul.py'",
+       "ruleId": null,
+       "file": "nul.py",
+       "element": "nul.py",
+       "line": 1,
+       "message": "`nul.py` cannot be parsed: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
