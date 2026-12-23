@@ -18,7 +18,11 @@ engines read (finding 4545). Every judging call releases the interpreter; `judge
 worker thread, for asyncio (finding 4162).
 
 `Engine.judge_with(request, host)` judges a rule that has functions of its caller's (plan 0686, task
-84): the engine calls `host` with one JSON text and is answered with one, on the thread that asked."""
+84): the engine calls `host` with one JSON text and is answered with one, on the thread that asked.
+
+A fork copies the memory of a process and one of its threads. A process forked from one where the
+library had started its threads, or was judging, would wait for a thread it does not have: there every
+request is answered `{"declined": "forked-process", "detail": …}` (bug 0887). Any other judges."""
 
 from __future__ import annotations
 
@@ -30,10 +34,12 @@ import os
 import platform as _platform
 import sys
 import sysconfig
+import traceback
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Final
+from typing import Any, Final, NoReturn
 
 __all__ = [
+    "FORKED",
     "NO_LIBRARY",
     "PLATFORMS",
     "READS",
@@ -62,6 +68,9 @@ PLATFORMS: Final[tuple[str, ...]] = ("linux-x64-gnu", "linux-arm64-gnu", "darwin
 
 #: The refusal's name, one of ADR-025 clause 5's.
 NO_LIBRARY: Final = "no-binary-for-this-platform"
+
+#: The refusal's name in a forked process that cannot judge.
+FORKED: Final = "forked-process"
 
 
 def here() -> str:
@@ -137,6 +146,10 @@ class Declined(RuntimeError):
         self.reason = reason
         self.detail = detail
 
+    def __reduce__(self) -> tuple[type[Declined], tuple[str, str], dict[str, Any]]:
+        """What it is made again from, where a worker process hands it to its parent: a note put on it too."""
+        return type(self), (self.reason, self.detail), dict(self.__dict__)
+
 
 #: Why no library is used, where none is; `None` where one is.
 why: str | None = None
@@ -164,6 +177,90 @@ else:
 #: Whether a library is used; where not, `why` says why and every request is declined.
 available: bool = why is None
 _declined: Final = json.dumps({"declined": NO_LIBRARY, "detail": why}, separators=(",", ":"))
+
+# What every request is answered in this process, where it was forked and cannot judge.
+_forked: str | None = None
+# The calls that are in the library now. A set: another thread cannot come between the reading and the
+# writing of its `add` and `discard`, as it can of a count's `+= 1`.
+_inside: Final[set[object]] = set()
+
+
+def _within(door: Callable[..., Any], *given: object) -> Any:
+    """`door`, known while it lasts: what a fork meanwhile leaves out of the child is the thread that is
+    in it. A signal's handler that raises (Ctrl-C, a deadline) leaves no call behind, which would have
+    every later child refused: it is known within the `try`, and forgotten before Python runs a handler."""
+    call = object()
+    try:
+        _inside.add(call)
+        return door(*given)
+    finally:
+        _inside.discard(call)
+
+
+def _in_child() -> None:
+    """Run in each forked child before any other code of it: whether it can judge, said once."""
+    global _forked
+    if _native.threads_started():
+        found = "where eess had started its threads, and a fork does not copy them"
+    elif _inside:
+        found = "while eess was judging there, and a fork does not copy the thread that judges"
+    else:
+        return
+    detail = (
+        f"this process was forked from another {found}, so a rule judged here could wait for ever: "
+        'start the workers with `multiprocessing.get_context("spawn")`, or, where a library starts them, call '
+        '`multiprocessing.set_start_method("spawn")` before anything else of multiprocessing\'s; where the process is '
+        "forked by `os.fork()`, run the tests with pytest-xdist, or judge the rules in the first process"
+    )
+    _forked = json.dumps({"declined": FORKED, "detail": detail}, separators=(",", ":"))
+
+
+if available and hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_in_child)
+
+
+def _ask(door: Callable[..., str], *given: object) -> str:
+    """The library asked through one of its doors."""
+    if _forked is not None:
+        return _forked
+    answer: str = _within(door, *given)
+    return answer
+
+
+def _kept_here(host: Callable[[str], str]) -> Callable[[str], str]:
+    """`host`, for the process that asked alone. Where it forks and the child leaves it, by returning,
+    `sys.exit()` or an exception, the child would go on in a request that is its parent's, and wait for
+    the thread that judges it (bug 0888): it is ended there."""
+    asking = os.getpid()
+
+    def here(text: str) -> str:
+        try:
+            answer = host(text)
+        except BaseException as raised:
+            if os.getpid() != asking:
+                _left(raised)
+            raise
+        if os.getpid() != asking:
+            _left()
+        return answer
+
+    return here
+
+
+def _left(raised: BaseException | None = None) -> NoReturn:
+    """Ends a child that left the function it was forked in, saying so after what it `raised`: an error
+    before its `os._exit()` is the likeliest way out, and nothing else would show it. Python's own way out
+    would run the parent's exit handlers and write what it has not yet written."""
+    said = (
+        "eess: a rule's function forked, and the child left the function. The rule is judged by the parent alone, "
+        "so the child ends here: end it inside the function, by os._exit(), or start it with multiprocessing\n"
+    )
+    try:
+        if raised is not None:
+            said = "".join(traceback.format_exception(raised)) + said
+        os.write(2, said.encode(errors="backslashreplace"))
+    finally:
+        os._exit(70)
 
 
 def parse(text: str) -> dict[str, Any]:
@@ -199,7 +296,7 @@ def judge(request: str) -> str:
     """One request on a fresh engine: nothing is kept. Other Python threads run meanwhile."""
     if not available:
         return _declined
-    return _native.judge(request)
+    return _ask(_native.judge, request)
 
 
 def version() -> str:
@@ -241,8 +338,17 @@ class Engine:
     for none."""
 
     def __init__(self, threads: int | None = None) -> None:
-        self._inner = _native.Engine(threads) if available else None
+        self._inner: _native.Engine | None = None
         self._threads = threads or 0
+        if available and _forked is None:
+            # Not known as a call in the library: it never lets go of the interpreter, so no fork comes inside it.
+            self._inner = _native.Engine(threads)
+
+    def _asked(self, door: str, *given: object) -> str:
+        """The handle asked through its `door`, or why it is not."""
+        if self._inner is None:
+            return _declined if _forked is None else _forked
+        return _ask(getattr(self._inner, door), *given)
 
     @property
     def threads(self) -> int:
@@ -250,7 +356,7 @@ class Engine:
         return self._threads if self._inner is None else self._inner.threads
 
     def judge(self, request: str) -> str:
-        return _declined if self._inner is None else self._inner.judge(request)
+        return self._asked("judge", request)
 
     def judge_with(self, request: str, host: Callable[[str], str]) -> str:
         """`judge`, for a rule with functions of its caller's: `host` is called with each call the
@@ -262,24 +368,27 @@ class Engine:
         On Python 3.12, a process that exits while a daemon thread is inside `host` may end with a
         signal after its work is done, so with an exit code that is not 0: that Python ends the thread
         by unwinding its stack, the engine's frames too. `Predicates.run` is the same. Join the
-        thread, or have `host` return, before the process exits."""
-        return _declined if self._inner is None else self._inner.judge_with(request, host)
+        thread, or have `host` return, before the process exits.
+
+        A process that `host` forks may not leave it: it is ended where it does, with 70 its exit code,
+        and what it raised and a sentence on stderr."""
+        return self._asked("judge_with", request, _kept_here(host))
 
     def judge_texts(self, request: str, texts: Sequence[str]) -> str:
         """`judge`, for a request that names its files' texts, `{"$text": i}` for `texts[i]`, and does
         not hold them (finding 5725)."""
-        return _declined if self._inner is None else self._inner.judge_texts(request, texts)
+        return self._asked("judge_texts", request, texts)
 
     def judge_texts_with(self, request: str, texts: Sequence[str], host: Callable[[str], str]) -> str:
         """`judge_with`, the texts handed as `judge_texts` takes them."""
-        return _declined if self._inner is None else self._inner.judge_texts_with(request, texts, host)
+        return self._asked("judge_texts_with", request, texts, _kept_here(host))
 
     async def judge_async(self, request: str) -> str:
         return await asyncio.to_thread(self.judge, request)
 
     def clear(self) -> None:
-        if self._inner is not None:
-            self._inner.clear()
+        if self._inner is not None and _forked is None:
+            _within(self._inner.clear)
 
 
 class Predicates:
