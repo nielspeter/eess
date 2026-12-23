@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Draft. Reproduced and counted; next in line after [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
-- **Severity:** High. A false green over what is there, and written out: the module's own `__package__` is set, and its relative imports are read as if it were not. No module of
-  the 314 projects of the reviews that has a `*` import beside one of the builtins below spells `__package__`.
+- **Severity:** Low. A false green, and written out: the module's own `__package__` is set, and its relative imports are read as if it were not. But no module of the 314 projects of
+  the reviews that has a `*` import beside one of the builtins below spells `__package__`.
 - **Origin:** self-found · building [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
 - **Reported:** 2026-12-23
 
@@ -22,8 +22,8 @@ library, or nothing that is found. `sys.modules[…]` and `sys._getframe()` are 
 
 `inspect.stack()[0].frame.f_globals[…] = …` is seen neither beside a `*` nor without one.
 
-An import _of_ such a module's names is not a false green: it is a cause either way. But its words are wrong: "`pkg.m` is `pkg/m.py`, which binds no `x` that can be read", where
-the module gives itself `x`.
+An import _of_ a name that such a module gives itself is a cause where it should be none, and its words are wrong: "`pkg.m` is `pkg/m.py`, which binds no `x` that can be read". Without
+the `*`, `not_import` reads it as an import of `pkg.m`, whatever `x` is, and `only_import` says that "whether `pkg.m` binds `x` is not read".
 
 ## Root cause
 
