@@ -3,7 +3,7 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
 filters, causes (`undecided.rs`), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
@@ -72,6 +72,8 @@ BINDINGS = f"{CRATE}/src/bindings.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
 CYCLES = f"{CRATE}/src/cycles.rs"
 DEFINED = f"{CRATE}/src/defined.rs"
+ELEMENTS = f"{CRATE}/src/elements.rs"
+CLASSES = f"{CRATE}/src/classes.rs"
 HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
@@ -591,7 +593,7 @@ ROWS = [
     ('roots: an import of a file no order loads passed over', MODULES, '                if relative {\n                    return None;\n                }\n', ''),
     ("roots: what a package's own names turn on not asked of", MODULES, '            asked.extend(self.resolver.turned_on());\n', ''),
     ('roots: the first answer taken', IMPORTS, '            [one] => one.clone()?,', '            [one, ..] => one.clone()?,'),
-    ('roots: two violations taken for what is not known', IMPORTS, '                    .all(|answer| matches!(answer, Some(other) if other.cause == first.cause)) =>', '                    .all(|_| false) =>'),
+    ('roots: two violations taken for what is not known', IMPORTS, 'matches!(answer, Some(Answered { cause: false, .. }))) =>', 'matches!(answer, Some(Answered { cause: false, .. })) && false) =>'),
     # A name nothing holds, settled against what is forbidden: question 1's six conditions.
     ("settled: 1. a name of the project's", MODULES, '                    outside && !matches!(place.owner, None | Some(ModuleOrigin::Project))', '                    outside || place.paths.len() < 99'),
     ('settled: 1. a name nothing holds and nothing declares', MODULES, 'return declared(name) || self.find_named(name) == Found::Stdlib;', 'return true;'),
@@ -783,7 +785,7 @@ ROWS = [
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
     ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
-    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "        if known && doubt.is_some() {", "        if false {"),
+    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "reasons.insert(why);", "reasons.extend(why.map(Some));"),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),
@@ -799,9 +801,12 @@ ROWS = [
     ("cycles: a module importing itself is on a cycle", CYCLES, "        let back = |to: &&usize| **to != node && far[**to] != UNSEEN;", "        let back = |to: &&usize| far[**to] != UNSEEN;"),
     ("cycles: the longest way is named", CYCLES, ".min_by_key(|to| (far[*to], &self.nodes[*to].path))", ".max_by_key(|to| (far[*to] != UNSEEN, far[*to]))"),
     ("cycles: a file that is no module may be imported", CYCLES, "            importable: !place.names.is_empty(),", "            importable: true,"),
-    ("cycles: several reasons, the first met", CYCLES, "doubt = [doubt, why].into_iter().flatten().min();", "doubt = doubt.or(why);"),
     ("cycles: running out of orders passes", CYCLES, "        if !every {", "        if false {"),
     # Task 39: what an assignment gives a name, what a call or a read names, and a name that names nothing.
+    ('roots: a reason under one order is said of all', IMPORTS, 'Some(Answered { cause: false, .. })', 'Some(Answered { .. })'),
+    ('cycles: a reason under one order is said of all', CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && reasons.contains(&None) {'),
+    ('roots: a file that a package may have moved away from is said to be the one', IMPORTS, 'lying(modules, module) + &elsewhere', 'lying(modules, module)'),
+    ('cycles: one reason under every order is not said', CYCLES, 'if reasons.len() > 1 {', 'if !reasons.is_empty() {'),
     ("targets: a folder with no Python looked for under one order of the roots", MODULES, "let mut orders = self.resolver.orders_deciding(name).into_iter();", "let mut orders = [Order::default()].into_iter();"),
     # Bug 0747: what a package over several folders is shown as.
     ("dead names: what a function binds not seen", DEFINED, "is_symbol(&facts, first) || is_set_elsewhere(&facts, first)", "is_symbol(&facts, first)"),
@@ -858,8 +863,8 @@ ROWS = [
     ('cycles: what a comprehension imports is deferred', CYCLES, '            return is_in_a_function(&facts.scopes, scope);', '            return scope != "top" || is_in_a_function(&facts.scopes, scope);'),
     ('cycles: what a `*` import may take it takes', CYCLES, '        Thing::May { .. } => true,', '        Thing::May { .. } => false,'),
     ('facts: a bare decorator calls nothing', FACTS, '        self.facts.calls.push(call);\n    }\n\n    /// `expr`, a dotted name', '        let _ = call;\n    }\n\n    /// `expr`, a dotted name'),
-    ("dead names: a folder may bind", DEFINED, "        Found::Namespace { .. } => return Held::Said(Some(false)),", "        Found::Namespace { .. } => return Held::Said(None),"),
-    ("dead names: what is frozen not read from its source", DEFINED, "            Some(path) => path,\n", "            Some(_) => return Held::Said(None),\n"),
+    ("dead names: a folder may bind", DEFINED, "    if matches!(found, Found::Namespace { .. }) {\n        return Held::Said(Some(false));", "    if matches!(found, Found::Namespace { .. }) {\n        return Held::Said(None);"),
+    ("dead names: what is frozen not read from its source", DEFINED, "        _ => modules.resolver.source_of(module),", "        _ => None,"),
     ("dead names: a `__getattr__` gives nothing", DEFINED, "        known: !is_symbol(&facts, \"__getattr__\") && !may_add(&facts),", "        known: !may_add(&facts),"),
     ("dead names: a module that writes its names by code has those it writes", DEFINED, "        known: !is_symbol(&facts, \"__getattr__\") && !may_add(&facts),", "        known: !is_symbol(&facts, \"__getattr__\"),"),
     ('dead names: `enum` gives a module nothing', DEFINED, 'matches!(last, Some("_convert_" | "_convert"))', 'false && last.is_none()'),
@@ -880,6 +885,13 @@ ROWS = [
     ("handlers: one that is not silent is a cause", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "false && !handlers::is_silent(handler)"),
     ("handlers: never a cause where it is not silent", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "!handlers::is_silent(handler)"),
     ("handlers: to tell settles a rule that selects none", JUDGE, "let why = if self.only_if_silent {", "let why = if true {"),
+    # What an author's function is handed (task 108): what `elements.rs` makes of a `def`, held to its table.
+    ("elements: a decorated function is on its `def`'s line", ELEMENTS, "            line: def.first_line,\n", "            line: def.line,\n"),
+    ("elements: a parameter by name alone said to be by either", ELEMENTS, "ParamKind::KeywordOnly => \"keyword-only\"", "ParamKind::KeywordOnly => \"positional-or-keyword\""),
+    ("elements: a parameter by place alone said to be by either", ELEMENTS, "ParamKind::PositionalOnly => \"positional-only\"", "ParamKind::PositionalOnly => \"positional-or-keyword\""),
+    ("elements: a field that is none left out", ELEMENTS, "    returns: Option<&'f str>,\n", "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    returns: Option<&'f str>,\n"),
+    ("elements: a field the table does not name", ELEMENTS, "            FieldDef(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field that may be null not said to be", ELEMENTS, "        if matches!(gives, Gives::OrNull(_)) {", "        if false {"),
     ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
@@ -1333,6 +1345,61 @@ ROWS = [
     ("text: an alias with a dot not found", TEXT, """ || known(&spelled.replace('.', "_"))""", ""),
     ("text: a codec's own name found with a dot in it", TEXT, "modules.contains(&spelled.as_str())", """modules.contains(&spelled.replace('.', "_").as_str())"""),
     ("text: two dashes in a codec's name not read as one", TEXT, ".filter(|part| !part.is_empty())", ".filter(|_| true)"),
+    ('under a class: a method under two underscores is of its objects', CLASSES, '    if attribute.starts_with("__") && attribute.ends_with("__") {', '    if attribute.is_empty() {'),
+    ('under a class: a base is not asked', CLASSES, '        waiting.extend(bases(&class, modules)?);\n', '        waiting.extend(bases(&class, modules).filter(|_| false)?);\n'),
+    ('under a class: a base that is not read is none', CLASSES, '        waiting.extend(bases(&class, modules)?);\n', '        waiting.extend(bases(&class, modules).unwrap_or_default());\n'),
+    ("under a class: what an annotation announces is the object's, whatever makes the class", CLASSES, '        Some(OfAnObject::Attribute) if more.to_the_class => None,\n', ''),
+    ('under a class: a class that may be given names has none it lacks', CLASSES, '        None if more.to_the_class || more.to_an_object ||', '        None if more.to_an_object ||'),
+    ('under a class: an object that may be given names has none it lacks', CLASSES, '        None if more.to_the_class || more.to_an_object ||', '        None if more.to_the_class ||'),
+    ('under a class: what every class has by `type` is lacking', CLASSES, ' || OF_A_METACLASS.contains(&attribute) => {', ' => {'),
+    ('under a class: one of two bindings decides', CLASSES, '        let (defined, imports) = bound(&facts, &first)?;\n        if !defined && imports.is_empty() {', '        let (defined, mut imports) = bound(&facts, &first)?;\n        imports.truncate(1);\n        if !defined && imports.is_empty() {'),
+    ('under a class: a name assigned again is the class', CLASSES, '        assigned || more || defined && !is_a_class(facts, name)', '        more || defined && !is_a_class(facts, name)'),
+    ('under a class: a module of another platform may give the name', CLASSES, '        if resolution.found == Found::Stdlib {', '        if false {'),
+    ('under a class: a `*` import that may give the name does not', CLASSES, '        } else if is_there.is_none() && !leaves_out(', '        } else if false && !leaves_out('),
+    ('under a class: a `*` import that lists its names may give any', CLASSES, '        } else if is_there.is_none() && !leaves_out(&given, &resolution.found, name, modules) {', '        } else if is_there.is_none() {'),
+    ('under a class: a value of the class is an attribute of its objects', CLASSES, '    if fields.any(|field| field.has_value || field', '    if fields.any(|field| field'),
+    ('under a class: a `ClassVar` is an attribute of its objects', CLASSES, '.is_some_and(of_the_class)) {', '.is_some_and(of_the_class) && false) {'),
+    ('under a class: an annotation alone says nothing', CLASSES, '        None if annotated => Some(Own::Annotated),\n', ''),
+    ('under a class: what else binds a name in the class is not seen', CLASSES, '        None => (!binds(&facts.scopes, &class.qualname, attribute)).then_some(Own::Nothing),', '        None => Some(Own::Nothing),'),
+    ("under a class: a name given to the class is its objects'", CLASSES, '    let may_be = stores.on_the_class ||', '    let may_be ='),
+    ('under a class: a name given by another name of the class is not seen', CLASSES, 'stores.on_the_class || stores.more.to_the_class && stores.on_another;', 'stores.on_the_class;'),
+    ('under a class: a slot says nothing', CLASSES, '                    self.on_self |= slots.texts.iter().any(|slot| slot == self.name);\n', ''),
+    ('under a class: slots that are not read hold no more', CLASSES, '                    self.more.to_an_object |= slots.more;\n', ''),
+    ("under a class: `self` of every class is the class's", CLASSES, 'it.name == name.id.as_str() && it.of_the_class == of_the_class)', 'it.name == name.id.as_str() && of_the_class)'),
+    ('under a class: `cls` is no class', CLASSES, '                    || self.is_receiver(expression, true)\n', ''),
+    ('under a class: `__class__` is no class', CLASSES, '                    || name.id == "__class__" && self.in_the_class()\n', ''),
+    ('under a class: `type(self)` is no class', CLASSES, '            _ => object_of(expression).is_some_and(|object| self.is_receiver(object, true)),', '            _ => false,'),
+    ('under a class: the class of any object is not seen given a name', CLASSES, 'self.is_the_class(on) || object_of(on).is_some();', 'self.is_the_class(on);'),
+    ('under a class: `setattr` gives nothing', CLASSES, '                    "setattr" | "vars" => self.is_its_own(call.arguments.args.first()),\n', ''),
+    ('under a class: `setattr` on another object gives names', CLASSES, '                    "setattr" | "vars" => self.is_its_own(call.arguments.args.first()),', '                    "setattr" | "vars" => true,'),
+    ('under a class: code that is run gives nothing', CLASSES, '                    "exec" | "eval" => self.in_the_class(),\n', ''),
+    ('under a class: `__dict__` gives nothing', CLASSES, '                    "__dict__" => self.is_its_own(Some(on)),\n', ''),
+    ('under a class: `__dict__` of another object gives names', CLASSES, '                    "__dict__" => self.is_its_own(Some(on)),', '                    "__dict__" => true,'),
+    ('under a class: `object.__setattr__` gives nothing', CLASSES, '                    "__setattr__" => self.in_the_class(),\n', ''),
+    ('under a class: a class handed on is given nothing', CLASSES, '            _ if self.is_the_class(expression) => self.more.to_the_class = true,\n', ''),
+    ('under a class: what only reads a class may give it names', CLASSES, '                if only_asks.contains(&called) {', '                if false {'),
+    ('under a class: a function read off another only reads the class', CLASSES, 'Expr::Attribute(attribute) => (attribute.attr.as_str(), ONLY_ASK_OF),', 'Expr::Attribute(attribute) => (attribute.attr.as_str(), ONLY_ASK),'),
+    ("under a class: a class in a text's values is handed on", CLASSES, '            Expr::BinOp(operation) if operation.op == Operator::Mod => {', '            Expr::BinOp(operation) if operation.op == Operator::Mod && self.within.is_empty() => {'),
+    ('under a class: a class in an annotation is handed on', CLASSES, "    fn visit_annotation(&mut self, _: &'a Expr) {}\n", ''),
+    ('under a class: a decorator is not read', CLASSES, '            decorators.for_each(|decorator| self.visit_expr(&decorator.expression));\n', '            let _ = decorators;\n'),
+    ('under a class: a decorator that nobody knows, and a metaclass, give the class nothing', CLASSES, '        to_the_class: !is_plain || has', '        to_the_class: is_plain && !is_plain || has'),
+    ('under a class: a metaclass gives the class nothing', CLASSES, '        }) && keywords.all(|keyword| {', '        }) && keywords.take(0).all(|keyword| {'),
+    ('under a class: `ABCMeta` gives the class names', CLASSES, '                &["abc.ABCMeta"],', '                &[],'),
+    ('under a class: `__init_subclass__` gives nothing', CLASSES, ' || has("__init_subclass__"),', ','),
+    ('under a class: `__getattr__` serves nothing', CLASSES, '        to_an_object: has("__getattr__") ||', '        to_an_object:'),
+    ('under a class: a first parameter of any name makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if !positional {'),
+    ('under a class: a `*self` makes a method', CLASSES, '    if first.name != "self" || !positional {', '    if first.name != "self" {'),
+    ('under a class: a decorator that nobody knows leaves a method', CLASSES, '        } else if !LEAVE_A_METHOD.contains(&known) {', '        } else if false {'),
+    ('under a class: a base that gives nothing is not read', CLASSES, '            if qualified.is_some_and(|name| GIVE_NOTHING.contains(&name)) {', '            if false {'),
+    ("under a class: a relative import's module is no base's", CLASSES, '                match resolution.submodule {', '                match resolution.submodule.filter(|_| false) {'),
+    ('under a class: what an object has passes', DEFINED, '        (Is::OfAnObject(what), false) => Some(', '        (Is::OfAnObject(what), false) if what.is_empty() => Some('),
+    ('under a class: a name an object has may be declared missing', DEFINED, '        (Is::OfAnObject(what), true) => Some(', '        (Is::OfAnObject(what), true) if what.is_empty() => Some('),
+    ("under a class: a name that no class has passes", DEFINED, "        Some(Under::Nothing) => {", "        Some(Under::Nothing) if !attribute.is_empty() => {}\n        Some(Under::Nothing) => {"),
+    ('under a class: an `except` that names the class hands it on', CLASSES, '        let ExceptHandler::ExceptHandler(handler) = handler;\n', '        let ExceptHandler::ExceptHandler(handler) = handler;\n        handler.type_.iter().for_each(|named| self.visit_expr(named));\n'),
+    ('under a class: what an `except` does is not read', CLASSES, '        self.visit_body(&handler.body);\n', '        self.visit_body(&handler.body[..0]);\n'),
+    ('under a class: what only asks is not read in its keywords', CLASSES, '                    let given = call.arguments.args.iter().chain(keywords);', '                    let given = call.arguments.args.iter().chain(keywords.take(0));'),
+    ('under a class: a class met by a second way is not known', CLASSES, '        if !met.insert((path.clone(), first.clone())) {\n            continue;', '        if !met.insert((path.clone(), first.clone())) {\n            return None;'),
+    ('under a class: a base inside a class taken from elsewhere is not read', CLASSES, '                    None => classes(\n                        &module,\n                        &resolution.found,\n                        &format!("{taken}.{rest}"),\n                        modules,\n                    )?,', '                    None => return None,'),
 ]
 
 
@@ -1407,7 +1474,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1163
+FLOOR = 1237
 
 
 def self_check() -> list[str]:

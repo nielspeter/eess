@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { snake } from './emit-python.mjs'
 import { SHARED_KINDS } from './extract.mjs'
+import { elementClasses } from './python-elements.mjs'
 import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
 import { WRITTEN_BY_HAND } from './vocabulary.mjs'
 import { PACKAGES, ROOT } from './recorders.mjs'
@@ -20,6 +21,35 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('exceptHandlers'), 'except_handlers')
   assert.equal(snake('and'), 'and_')
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
+})
+
+test("an element's class is its record where it is described, and an empty one where it is only named", () => {
+  const given = (element) => ({
+    params: [{ name: 'fn', type: { function: { params: [{ type: { element } }] } } }],
+  })
+  const api = {
+    functions: [
+      given({ name: 'Zebra' }),
+      given({ name: 'Unsaid' }),
+      given({ name: 'Other', dialect: 'eess-md' }),
+      given({ name: 'Root', package: 'mdast' }),
+    ],
+    elements: [
+      {
+        name: 'Zebra',
+        doc: 'One.',
+        fields: [{ name: 'isOld', type: { is: 'flag' }, optional: true }],
+      },
+    ],
+  }
+  const how = { snake, typeOf: () => 'bool', docstring: (doc) => (doc ? `    """${doc}"""\n` : '') }
+  const [zebra, unsaid, ...others] = elementClasses(api, how)
+  assert.deepEqual([zebra.name, unsaid.name, others], ['Zebra', 'Unsaid', []])
+  assert.match(
+    zebra.text,
+    /^@dataclass\(frozen=True.*\nclass Zebra:\n[^]*    is_old: bool \| None\n[^]*is_old=sent\["isOld"\],/,
+  )
+  assert.match(unsaid.text, /^class Unsaid:\n    """[^\n]*"""\n$/)
 })
 
 test('the steps every builder shares are the ones the kernel reads', () => {
@@ -35,7 +65,7 @@ test('the steps every builder shares are the ones the kernel reads', () => {
   assert.deepEqual(read.sort(), Object.keys(SHARED_KINDS).sort())
 })
 
-test('every class and option shape a description refers to is described', () => {
+test('every class, option shape and record a description refers to is described', () => {
   const apis = new Map(
     readdirSync(join(ROOT, 'native/api'))
       .filter((f) => !f.endsWith('.schema.json'))
@@ -58,9 +88,17 @@ test('every class and option shape a description refers to is described', () => 
         references++
         if (!has(api.options, v.options)) missing.push(`${dialect}: the option shape ${v.options}`)
       }
+      if (v.element && api.elements) {
+        references++
+        if (!has(api.elements, v.element.name))
+          missing.push(`${dialect}: the record ${v.element.name}`)
+      }
       for (const inner of Object.values(v)) refer(inner)
     }
-    refer([api.classes, api.functions, api.options])
+    refer([api.classes, api.functions, api.options, api.elements ?? []])
+    for (const { name, subject } of api.elements ?? [])
+      if (subject && !api.subjects?.includes(subject))
+        missing.push(`${dialect}: ${name}'s subject ${subject}`)
   }
   assert.ok(references > 100, `${references} references read`)
   assert.deepEqual(missing, [])
