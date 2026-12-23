@@ -17,8 +17,10 @@ In TypeScript, over a document with one table, whose header is `X`:
 | `sections(c).should().haveTable({ columns: [] })`                    | nothing                                  |
 | `docs(c).should().haveTable({ columns: [] })` over one with no table | `no table with the required columns ()`  |
 | `haveTableRowsSatisfying({ columns: {}, row })`                      | judges the rows of any table             |
+| `rows(c, { columns: {} })`, the entry                                | gives a rule the rows of any table       |
 
-So `columns: required.map((name) => new RegExp(name))` passes on every table when `required` is empty.
+So `columns: required.map((name) => new RegExp(name))` passes on every table when `required` is empty. A rule over `rows(c, { columns: {} })` that is carried from TypeScript to Python meets the
+refusal there.
 
 ## Root cause
 

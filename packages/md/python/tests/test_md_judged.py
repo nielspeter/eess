@@ -133,6 +133,10 @@ def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: 
         with pytest.raises(Refused, match=r"silent\(\)") as refused:
             judge()
         assert refused.value.subject == "docs/links"
+    # A later `rule()` without an id takes the first one's away, from the refusal as from the findings.
+    with pytest.raises(Refused, match=r"silent\(\)") as refused:
+        rule.rule(because="a reader follows them").check()
+    assert refused.value.subject == "(no id)"
 
 
 def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -> None:
