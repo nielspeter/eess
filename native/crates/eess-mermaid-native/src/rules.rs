@@ -141,7 +141,7 @@ pub struct Rule {
     expect_all_excluded: bool,
     /// The words of the host that wrote the rule (plan 0686, task 43): how what is said of it names a
     /// step or a waiver.
-    pub words: Words,
+    words: Words,
 }
 
 /// A recorded argument that must be a string; the name is used both in the sentence and in a
@@ -557,6 +557,12 @@ impl Rule {
             &terminal,
             CollectResult::new(found, Evidence::examined(examined)),
         ))
+    }
+
+    /// The rule as the host that has these words wrote it.
+    pub fn in_words(mut self, words: Words) -> Rule {
+        self.words = words;
+        self
     }
 
     /// The rule as the kernel's `terminal` takes it, with what it is filtered by.

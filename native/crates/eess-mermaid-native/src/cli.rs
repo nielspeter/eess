@@ -53,7 +53,7 @@ struct Loaded {
 /// One entry of the default export: a recorded rule, or a hand-written builder whose receipt is
 /// known from the text of its `violations()` (the kernel's `hand_written`).
 enum Builder {
-    Rule(Rule),
+    Rule(Box<Rule>),
     Fixed(CollectResult),
 }
 
@@ -188,7 +188,7 @@ fn load(file: &str, plans: &Path) -> Load {
         match Rule::from_chain(chain, &project_of) {
             Ok(r) => {
                 used[r.project] = true;
-                rules.push(Builder::Rule(r));
+                rules.push(Builder::Rule(Box::new(r)));
             }
             Err(Refused(m)) => refuse(&why_refused(&json!(chain), &TYPESCRIPT, m)),
         }
