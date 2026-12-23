@@ -15154,6 +15154,134 @@
    }
   },
   {
+   "name": "two reads by one import, each of another module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_twice.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each leads back by its own way",
+    "because": [
+     {
+      "file": "reads/src/takes_twice.py",
+      "line": 3,
+      "says": [
+       "the read of `twice.c.X` is in an import cycle",
+       "`reads/src/takes_twice.py:3` → `reads/src/twice/c.py:1` → `reads/src/takes_twice.py`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_twice.py",
+      "line": 4,
+      "says": [
+       "the read of `twice.d.X` is in an import cycle",
+       "`reads/src/takes_twice.py:4` → `reads/src/twice/d.py:1` → `reads/src/takes_twice.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a name that is imported for type checking alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_only.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what runs gives it `typing`",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
    "name": "a read of a module that only a function imports",
    "plan": {
     "chain": [

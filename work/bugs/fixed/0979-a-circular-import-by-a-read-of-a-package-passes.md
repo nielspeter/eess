@@ -107,6 +107,6 @@ by its reads and not by the statement at fault.
 - [x] A read in a function is a finding, and none with `ignoring="deferred-imports"`, as an import made there.
 - [x] Seed 657893251, project 50, is silent under the law as it is: red with the evaluator before.
 - [x] The law that a cycle goes by what `notImport` finds (`native/crates/eess-py-native/tests/rule_laws.rs`) follows a read by the rule's sentence, worked out from the facts and not from the engine's reading.
-- [x] @ROWS@
+- [x] 47 rows of the sabotage matrix, "reads: …", each seen red against the recorded rules. Three were green at first and got the case that catches them.
 
 Deferred: none
