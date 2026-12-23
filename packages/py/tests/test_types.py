@@ -97,7 +97,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
          Refused, r'not_call\(\) takes a name and no call: write "os.getenv", without the `\(\)`'),
         (lambda: calls(p).that().call("os.getenv").call("os.putenv").should().expect_empty().check(),
          Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
-        (lambda: calls(p).that().call("os.getenv").should().call("os.putenv").expect_empty().check(),
+        (lambda: calls(p).that().call("os.getenv").and_().call("os.putenv").should().expect_non_empty().check(),
          Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
         (lambda: modules(project).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
          AttributeError, "'function' object has no attribute"),
