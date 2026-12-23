@@ -87,6 +87,16 @@ def test_a_rule_that_fails_says_what_and_where(docs_folder: pathlib.Path) -> Non
         rule.warn()
 
 
+def test_a_rule_over_nothing_fails_as_a_warning_too(docs_folder: pathlib.Path) -> None:
+    c = corpus(roots=["docs/**"])
+    for rule in (docs(c).that().reside_in_folder("gone/**").should().have_title(), docs(corpus(roots=[])).should().have_title()):
+        for terminal in (rule.warn, rule.check):
+            with pytest.raises(ArchRuleError, match="zero units"):
+                terminal()
+        (one,) = rule.violations()
+        assert "zero units" in one.message
+
+
 def test_a_rule_that_holds_says_nothing_and_what_it_examined(docs_folder: pathlib.Path, capfd: pytest.CaptureFixture[str]) -> None:
     rule = docs(corpus(roots=["docs/**"])).should().have_title()
     assert rule.check() is None  # type: ignore[func-returns-value]
@@ -123,6 +133,10 @@ def test_an_exclusion_the_judge_refuses_is_never_reported_as_taken(docs_folder: 
         with pytest.raises(Refused, match=r"silent\(\)") as refused:
             judge()
         assert refused.value.subject == "docs/links"
+    # A later `rule()` without an id takes the first one's away, from the refusal as from the findings.
+    with pytest.raises(Refused, match=r"silent\(\)") as refused:
+        rule.rule(because="a reader follows them").check()
+    assert refused.value.subject == "(no id)"
 
 
 def test_a_rule_with_no_id_is_named_by_its_sentence(docs_folder: pathlib.Path) -> None:
