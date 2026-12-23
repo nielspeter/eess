@@ -97,9 +97,10 @@ class Wheels(unittest.TestCase):
             with zipfile.ZipFile(made, "w") as written:
                 written.writestr("eess_py/__init__.py", "x = 1\n")
                 written.writestr("eess_py-1.0.0.dist-info/METADATA",
-                                 "Metadata-Version: 2.4\nName: eess-py\nVersion: 1.0.0\nRequires-Dist: eess-binding==1.0.3\n")
+                                 "Metadata-Version: 2.4\nName: eess-py\nVersion: 1.0.0\n"
+                                 "Requires-Dist: eess-binding==1.0.3\nRequires-Dist: eess<2,>=1.0.3\nRequires-Dist: eess-other\n")
                 written.writestr("eess_py-1.0.0.dist-info/RECORD", "stale\n")
-            stamped = wheels.restamped(made, "12.gabcdef01", {"eess-binding": "1.0.3+12.gabcdef01"})
+            stamped = wheels.restamped(made, "12.gabcdef01", {"eess-binding": "1.0.3+12.gabcdef01", "eess": "1.0.4+12.gabcdef01"})
             self.assertEqual(stamped.name, "eess_py-1.0.0+12.gabcdef01-py3-none-any.whl")
             self.assertFalse(made.exists())
             with zipfile.ZipFile(stamped) as opened:
@@ -108,7 +109,9 @@ class Wheels(unittest.TestCase):
                                                  "eess_py-1.0.0+12.gabcdef01.dist-info/RECORD", "eess_py/__init__.py"])
                 metadata = opened.read("eess_py-1.0.0+12.gabcdef01.dist-info/METADATA").decode()
                 self.assertIn("\nVersion: 1.0.0+12.gabcdef01\n", metadata)
-                self.assertIn("\nRequires-Dist: eess-binding==1.0.3+12.gabcdef01\n", metadata)
+                # Exactly that build, whatever a release takes: a preview is never mixed with another's.
+                self.assertIn("\nRequires-Dist: eess-binding==1.0.3+12.gabcdef01\nRequires-Dist: eess==1.0.4+12.gabcdef01\nRequires-Dist: eess-other\n",
+                              metadata)
                 record = opened.read("eess_py-1.0.0+12.gabcdef01.dist-info/RECORD").decode().splitlines()
                 for name in names:
                     if name.endswith("/RECORD"):
@@ -117,9 +120,25 @@ class Wheels(unittest.TestCase):
                     data = opened.read(name)
                     digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
                     self.assertIn(f"{name},sha256={digest},{len(data)}", record)
-            # A pin the wheel does not hold is refused, never left as it was.
+            # What the wheel does not ask for is refused, never left as it was.
             with self.assertRaises(SystemExit):
                 wheels.restamped(stamped, "13.gabcdef02", {"eess-binding": "1.0.3+13.gabcdef02"})
+
+    def test_a_range_takes_the_versions_npms_does(self) -> None:
+        for asked, version, held in [("==1.0.4", "1.0.4", True), ("==1.0.4", "1.0.5", False), (">=1.0.4,<2", "1.0.4", True),
+                                     (">=1.0.4,<2", "1.10.0", True), (">=1.0.4,<2", "1.0.3", False), (">=1.0.4,<2", "2.0.0", False),
+                                     (">=0.3.1,<0.4", "0.4.0", False), ("", "1.0.4", False), (">=1.0.4", "1.0.4", False)]:
+            self.assertEqual(wheels.takes(asked, version), held, (asked, version))
+
+    def test_a_package_that_takes_another_version_than_this_build_makes_is_refused_before_it_is_built(self) -> None:
+        # eess-py stands on eess, so it is built after it, and against the version of it that this build made.
+        self.assertEqual([p.relative_to(wheels.REPO).as_posix() for p in wheels.PACKAGES], ["packages/core/python", "packages/py"])
+        binding = wheels.the_version()
+        with tempfile.TemporaryDirectory() as folder:
+            for package, built in ((1, {"eess-binding": binding, "eess": "0.0.1"}), (1, {"eess-binding": binding}), (0, {"eess-binding": "0.0.1"}), (0, {})):
+                with self.assertRaises(SystemExit):
+                    wheels.py_wheel(wheels.PACKAGES[package], built, pathlib.Path(folder), None)
+            self.assertEqual(list(pathlib.Path(folder).iterdir()), [])
 
 
 if __name__ == "__main__":

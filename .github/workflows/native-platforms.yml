@@ -94,7 +94,7 @@ jobs:
           # newer build gets it, never the older one from its installer's cache.
           "$python" native/crates/eess-seam-python/wheels.py --profile binding --target ${{ matrix.target }} \
             ${{ matrix.wheel-floor }} --only platform --only py --preview --out "$GITHUB_WORKSPACE/out/wheel"
-          mkdir -p out/py && mv out/wheel/eess_py-*.whl out/py/
+          mkdir -p out/py && mv out/wheel/eess-*.whl out/wheel/eess_py-*.whl out/py/
       - name: What the artifacts need (floor, machine, unwinding)
         run: native/ci/inspect-library.sh ${{ matrix.platform }} packages/binding/eess-binding.${{ matrix.platform }}.node out/wheel/*.whl
       - uses: actions/upload-artifact@v5
@@ -169,6 +169,8 @@ jobs:
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_py.py'
       - name: The engine's calls back, Python (the wheel as installed; plan 0686, task 84)
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
+      - name: A forked process, Python (the wheel as installed; bugs 0887 and 0888)
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: Load and judge at the floor (glibc 2.28, inside the manylinux_2_28 image)
         if: matrix.image != '' && matrix.hosts == 'highest'
         run: |
@@ -253,9 +255,12 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --no-index artifact/out/wheel/eess_binding-*.whl
-          "$RUNNER_TEMP/venv/bin/pip" install --no-deps -e packages/py
-          "$RUNNER_TEMP/venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema 'uv==0.13.1'
+          "$RUNNER_TEMP/venv/bin/pip" install --no-deps -e packages/core/python -e packages/py
+          "$RUNNER_TEMP/venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema 'uv==0.13.1'
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: eess's tests
+        working-directory: packages/core/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: eess-py's tests
         working-directory: packages/py
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'

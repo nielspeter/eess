@@ -8,7 +8,11 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+from eess import pattern as pattern
+
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -59,20 +63,6 @@ __all__ = [
     "third_party",
     "variables",
 ]
-
-
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
 
 
 class Rule(Terminals):
@@ -553,37 +543,37 @@ def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...]
 
 def functions(project: Project) -> Functions:
     """Each function and method of the project's files."""
-    return Functions._start("functions", project)
+    return Functions._start(project, "functions", project.in_plan())
 
 
 def modules(project: Project) -> Modules:
     """Each module of the project's files, with its imports."""
-    return Modules._start("modules", project)
+    return Modules._start(project, "modules", project.in_plan())
 
 
 def calls(project: Project) -> Calls:
     """Each call the project's files make."""
-    return Calls._start("calls", project)
+    return Calls._start(project, "calls", project.in_plan())
 
 
 def references(project: Project) -> References:
     """Each name or dotted name the project's files read."""
-    return References._start("references", project)
+    return References._start(project, "references", project.in_plan())
 
 
 def except_handlers(project: Project) -> ExceptHandlers:
     """Each `except` clause of the project's files."""
-    return ExceptHandlers._start("exceptHandlers", project)
+    return ExceptHandlers._start(project, "exceptHandlers", project.in_plan())
 
 
 def variables(project: Project) -> Variables:
     """Each name an assignment binds at a module's top or in a class."""
-    return Variables._start("variables", project)
+    return Variables._start(project, "variables", project.in_plan())
 
 
 def comments(project: Project) -> Comments:
     """Each comment of the project's files that a rule asks for."""
-    return Comments._start("comments", project)
+    return Comments._start(project, "comments", project.in_plan())
 
 
 def files(glob: str, /, *globs: str) -> Made:
@@ -594,19 +584,6 @@ def files(glob: str, /, *globs: str) -> Made:
 def modules_named(name: str, /, *names: str) -> Made:
     """The modules of these dotted names, wherever they are found."""
     return Made("modulesNamed", (name, *names))
-
-
-def pattern(text: str, flags: str | None = None) -> Pattern:
-    """A pattern for `excluding`: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
-    What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
-    Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
-    - `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.
-    - `\\S` at U+0085 and U+001C to U+001F, and `\\s` at U+FEFF.
-    - `[^s]`, `[^k]`, `[^i]` and their like with the flag `i`, at a letter that Python alone takes for one of theirs (`ſ`, the Kelvin sign, `İ`).
-    - `.` and a class, which take a character beyond U+FFFF, such as an emoji, as two: `^.{2}$` matches one.
-    - `^` and `$` with the flag `m`, which know `\\r` and U+2028 as line breaks too.
-    The same forms waive less the other way round (`\\w` and `\\d` match ASCII alone, `.` matches neither `\\r` nor U+2028), and `$` is the end of the text, never the place before its last line break."""
-    return Pattern(text=text, flags=flags)
 
 
 def stdlib() -> Made:
