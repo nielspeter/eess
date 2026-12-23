@@ -1,4 +1,4 @@
-"""What eess-py raises (plan 0686, task 56), as eess-ts throws it: a rule that failed raises an
+"""What eess raises in Python (plan 0686, task 56), as the TypeScript dialects throw it: a rule that failed raises an
 `AssertionError` (`ArchRuleError`), so a failing rule reads as a failed pytest test, its message the
 kernel's report; a rule eess cannot judge as written, or a project it cannot read, is refused by name
 (`ArchConfigError`, its `reason` the name), never a verdict; the engine's own fault is neither
@@ -15,8 +15,8 @@ __all__ = ["ArchConfigError", "ArchRuleError", "EngineFault", "Finding", "Receip
 
 class ArchConfigError(Exception):
     """A rule eess cannot judge as written, or a project it cannot read: refused by name, never a
-    verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, `roots-not-read`
-    and `environment-not-read` for what eess-py reads before it asks), `subject` what is refused."""
+    verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, and a
+    dialect's own for what it reads before it asks, `roots-not-read` for one), `subject` what is refused."""
 
     reason: str = "config"
 
@@ -101,21 +101,12 @@ class Finding:
 class Receipt(list[Finding]):
     """What `.violations()` returns, as eess-ts's does: the findings the filters left, and the evidence
     beside them (ADR-010, ADR-014): how many subjects the rule examined (`examined`), and the rest of
-    what the kernel says of them (`evidence`); what the walk did not walk (`left_out`) and what the
-    caller declared of its tests' runs (`declared`)."""
+    what the kernel says of them (`evidence`). There is none without its evidence."""
 
-    def __init__(
-        self,
-        findings: Sequence[Finding],
-        evidence: Mapping[str, Any] | None,
-        left_out: Sequence[Mapping[str, Any]] = (),
-        declared: Mapping[str, Any] | None = None,
-    ) -> None:
+    def __init__(self, findings: Sequence[Finding], evidence: Mapping[str, Any]) -> None:
         super().__init__(findings)
-        self.evidence: dict[str, Any] = dict(evidence or {})
-        self.examined: int = int(self.evidence.get("examined", 0))
-        self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
-        self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
+        self.evidence: dict[str, Any] = dict(evidence)
+        self.examined: int = self.evidence["examined"]
 
 
 class ArchRuleError(AssertionError):
