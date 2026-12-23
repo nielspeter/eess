@@ -25380,10 +25380,97 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: what it is set on is not the package under each order of the roots, so the import takes the module, also where `one` does come first (bugs 0850 and 0853)",
-    "leftOut": []
+    "red": true,
+    "kind": "violation",
+    "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: under one order the name is set on the package, and the import takes `1` there by Python, so that it takes the module is not known (bug 0973, which turned what bug 0850 decided)",
+    "because": [
+     {
+      "file": "stored/src/by_order/takes.py",
+      "line": 2,
+      "says": [
+       "`from by_order import util`",
+       "`stored/src/by_order/_set.py:2` sets `util` on `by_order`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name set on a module that is found only where one root comes first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "orders"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "two/uses/late.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "two/app/core/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "orders/one",
+    "orders/two"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`app.core` is found where `two` comes first, which is not the order given, and only that order loads this file: `one/sets.py` sets the name on the package there, so the import takes `1` and not the module (bug 0973)",
+    "because": [
+     {
+      "file": "orders/two/uses/late.py",
+      "line": 1,
+      "says": [
+       "`from app.core import db`",
+       "`orders/one/sets.py:3` sets `db` on `app.core`"
+      ]
+     }
+    ]
    }
   }
  ],

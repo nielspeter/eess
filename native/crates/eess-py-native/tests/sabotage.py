@@ -483,7 +483,7 @@ ROWS = [
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
     ('binds: a package gives any name', MODULES, '                let unbound = self.unbound(written, (module, package), name, set);\n                vec![Other::either(unbound)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
-    ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '            Binds::Unknown if !served && self.facts_at(path).is_some() => {', '            Binds::Unknown if !served && self.facts_at(path).is_some() && false => {'),
+    ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '            Binds::Unknown | Binds::Itself if !served && self.facts_at(path).is_some() => {', '            Binds::Unknown | Binds::Itself if !served && self.facts_at(path).is_some() && false => {'),
     ('binds: what a `*` takes of an `__init__` that sets its own package is read as it is named', BINDINGS, '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = true;', '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = false;'),
     ('binds: a relative import binds as the module is named, whatever package it sets for itself', BINDINGS, '            if sets_package && import.level > 0 {', '            if false && sets_package && import.level > 0 {'),
     ('modules: a relative import is read as the module is named, whatever package it sets for itself', MODULES, '        if import.level > 0 && sets_package {', '        if false && import.level > 0 && sets_package {'),
@@ -546,7 +546,8 @@ ROWS = [
     ('stores: what may be a value is the module', WALK_OF_NAMES, 'let alone = modules.next().is_none() && !self.besides && !self.value;', 'let alone = modules.next().is_none() && !self.besides;'),
     ("stores: a function by a module's name is the module", WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.gaps.is_empty())'),
     ('stores: what is not known is the module', WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.defined.is_empty())'),
-    ('stores: what is a module under one order of the roots is it under each', WALK_OF_NAMES, 'first.filter(|_| all.iter().all(|each| each.is_the_module() == first));', 'first;'),
+    ('stores: what a name is under another order of the roots than the first is not asked', WALK_OF_NAMES, 'let is_one = all.iter().filter_map(', 'let is_one = all.iter().take(1).filter_map('),
+    ('stores: a module under one order of the roots alone is none', WALK_OF_NAMES, 'let is_one = is_one.cloned().collect();', 'let is_one = is_one.cloned().filter(|_| all.iter().all(|each| each.is_the_module().is_some())).collect();'),
     ("stores: what is taken of a value is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = !held.defined.is_empty();'),
     ("stores: what is taken of a class is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = held.value;'),
     ("stores: what is taken of what may be anything else is the module's", WALK_OF_NAMES, '(ground.other, ground.besides) = (held.other, held.besides || otherwise);', '(ground.other, ground.besides) = (held.other, otherwise);'),
@@ -616,6 +617,14 @@ ROWS = [
     ("binds: a `*` import that is not read binds nothing", BINDINGS, "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::Unknown);", "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::No);"),
     ('binds: a `*` import gives no module its package may hold', BINDINGS, 'matches!(found, Found::File { .. } | Found::Namespace { .. })\n    }\n\n    /// Whether `from module import *` binds', 'matches!(found, Found::Frozen)\n    }\n\n    /// Whether `from module import *` binds'),
     ("binds: a module's `__getattr__` gives nothing", BINDINGS, "            None => is_symbol(facts, \"__getattr__\"),", "            None => false,"),
+    # Bug 0854: a package's import of its own module of a name binds it where that module is there.
+    ('binds: a module of its own that may not be there is there', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if false && starring.taking && self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a name is not known of a module that may not be there, to the names walk too', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a module of its own that is not there is bound by another name', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = false && taking && matches!(resolution.found, Found::NotFound);'),
+    ('binds: a module that is not there names nothing, to the names walk too', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = matches!(resolution.found, Found::NotFound);'),
+    ("absent: a module of a package that is in its folder may not be there", BINDINGS, 'matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds', 'true || matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds'),
+    ("absent: what a plain module imports of its own is there", MODULES, "            Binds::Unknown | Binds::Itself if !served", "            Binds::Unknown if !served"),
+    ("absent: nothing is imported of a module that is no package", RESOLVE, "            Found::NotFound if stdlib() => Found::Stdlib,\n", "            Found::NotFound if stdlib() => Found::Stdlib,\n            Found::NotFound if name.rsplit_once('.').is_some_and(|(parent, _)| matches!(self.find_by_finders(parent, order), Found::File { package: false, .. })) => Found::NotFound,\n"),
     ('binds: an import of the submodule itself is another name', BINDINGS, '                by.itself = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),
     ('imports: a package asked for beside its submodule alone', IMPORTS, 'asked.filter(|named| !named.runs_only)', 'asked'),
@@ -1856,7 +1865,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1568
+FLOOR = 1576
 
 
 def self_check() -> list[str]:

@@ -1328,7 +1328,10 @@ class Project:
                 continue
             answer = self.written_in(package, row, reading)
             named = answer["submodule"] if row["name"] else answer if row["asname"] else None
-            if named and named["module"] == submodule:
+            if self.takes_a_declined(row, answer, reading) == submodule:
+                # Its own module of the name, which no folder holds and its path may: bound or raising, as the module is there or not.
+                itself = True
+            elif named and named["module"] == submodule and not (taking and named["found"] == "not-found"):
                 itself = True
             elif row["name"] == name and answer["module"] == package["module"]:
                 # `from . import x`, where there is no `x`: it binds nothing.
@@ -1413,9 +1416,8 @@ class Project:
         on, own = read["references"][store["reference"]], self.name_of(file)
         parts = on["parts"][:on["parts"].index("__dict__")] if "__dict__" in on["parts"] else on["parts"]
         meanings = self.meanings((), False)[1]
-        # The same under each order of the roots that loads the file.
-        each = {meanings[id(reading)].module(on, parts, file, own) for reading in self.orders(file, own) or self.readings}
-        return each - {None} if len(each) == 1 else set()
+        # Under each order of the roots that loads the file: what one of them makes of it is enough (bug 0973).
+        return {meanings[id(reading)].module(on, parts, file, own) for reading in self.orders(file, own) or self.readings} - {None}
 
     def what_from_takes(self, answer: dict, name: str, finds: dict) -> str:
         """What `from m import x` takes, `answer` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x` by
@@ -1491,6 +1493,13 @@ class Project:
         own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
         return own and not binds_on_every_way(self.source_path(module), name, line, frozenset(itself))
 
+    def takes_a_declined(self, row: dict, answer: dict, reading: "Reading") -> str | None:
+        """The module `from m import x` or `import m.x as x` takes where no folder holds it, and `m`, which is found, or a package over
+        it sets, or may set, its own path, so that it may be there (bug 0854); `answer`: what `m`, or `m.x`, is found as."""
+        module = answer["module"] and (f"{answer['module']}.{row['name']}" if row["name"] else answer["module"])
+        is_open = answer["found"] == "file" and answer["package"] and not answer["submodule"] if row["name"] else answer["found"] == "not-found"
+        return module if module and is_open and self.path_declines(module, reading.finds) else None
+
     def from_itself(self, module: dict, read: dict, name: str, reading: "Reading") -> set:
         """The imports by which a module binds a name to what it takes from itself: each its line, the name, and the one it takes.
         One of a submodule of its own is none."""
@@ -1499,7 +1508,8 @@ class Project:
             if row["kind"] != "from" or row["function"] or row["name"] == "*" or (row["asname"] or row["name"]) != name:
                 continue
             answer = self.written_in(module, row, reading)
-            if answer["found"] == "file" and not answer["submodule"] and os.path.realpath(answer["path"]) == os.path.realpath(module["path"]):
+            its = answer["found"] == "file" and not answer["submodule"] and os.path.realpath(answer["path"]) == os.path.realpath(module["path"])
+            if its and not self.takes_a_declined(row, answer, reading):
                 found.add((row["line"], name, row["name"]))
         return found
 
@@ -1530,7 +1540,11 @@ class Project:
             lacking += lacks
         if held == YES and unsure():
             return UNKNOWN
-        return YES if held == "itself" else self.loaded(module, name, reading) if held == NO else held
+        if held == "itself":
+            # Its import of its own module of the name binds it where that is there, and raises where it is not: not known of one no
+            # folder holds and its path may (bug 0854). The names walk asks what the name means where the import has run.
+            return YES if not taking or reading.find(f"{module['module']}.{name}")["found"] != "not-found" else UNKNOWN
+        return self.loaded(module, name, reading) if held == NO else held
 
     def loaded(self, package: dict, name: str, reading: "Reading") -> str:
         """Whether a package's scope holds a module of it of this name: Python binds each there once anything

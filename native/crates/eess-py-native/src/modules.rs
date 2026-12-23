@@ -1073,7 +1073,9 @@ impl<'p> Modules<'p> {
             // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
             // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
             // `__getattr__` may give, and what a module whose source is not read binds, are what another file bears.
-            Binds::Unknown if !served && self.facts_at(path).is_some() => {
+            // So is its own import of a module of its own (`import m.x as x`), which no folder holds for one that is no package: it
+            // raises, or it binds what another finder, or the module itself, puts there (bug 0854).
+            Binds::Unknown | Binds::Itself if !served && self.facts_at(path).is_some() => {
                 let why = not_read(module, name);
                 vec![Other::either(self.perhaps(
                     written,
@@ -1081,14 +1083,14 @@ impl<'p> Modules<'p> {
                     why,
                 ))]
             }
-            Binds::Served { .. } | Binds::Unknown => {
+            Binds::Served { .. } | Binds::Unknown | Binds::Itself => {
                 let why = not_read(module, name);
                 let perhaps = self.perhaps(written, (module, path, name), why);
                 let rivalled =
                     matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
                 Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
             }
-            Binds::Yes | Binds::Itself => Vec::new(),
+            Binds::Yes => Vec::new(),
         }
     }
 
@@ -1469,7 +1471,8 @@ impl<'p> Modules<'p> {
     }
 
     /// The file, the line and the module that a store sets its name on, and whether what it gives it is written out: each name of its own
-    /// module, or the one module that what it is set on is for certain; none of what may be another thing.
+    /// module, or the one module that what it is set on is for certain, under each order of the roots that makes it one (bug 0973); none of
+    /// what may be another thing.
     fn set_by(&self, (at, each): &(usize, usize)) -> Vec<(String, usize, String, bool)> {
         let set = || {
             let (file, facts) = (self.project.files.get(*at)?, self.facts_of_file(*at)?);
@@ -1485,7 +1488,7 @@ impl<'p> Modules<'p> {
                 };
                 let own = names::OfItsOwn::ByItsModule;
                 let meant = names::Meant::of(on, &file.absolute, own, self)?;
-                meant.module().iter().map(ToString::to_string).collect()
+                meant.modules().iter().map(ToString::to_string).collect()
             };
             let place = |module| {
                 let path = project::from_cwd(&self.project.root, &file.path);
