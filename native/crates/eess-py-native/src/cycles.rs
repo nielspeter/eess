@@ -57,6 +57,8 @@ struct Link {
     written: String,
     /// Whether it is a read that counts as an import ([`reads`]), and no import.
     read: bool,
+    /// Whether it is made only later: in a function, or lazily.
+    later: bool,
     /// The files it depends on, in each way it can be read: one of these sets, and which is not known.
     ways: Vec<BTreeSet<usize>>,
     /// Whether it may depend on a file nobody can name.
@@ -73,6 +75,7 @@ impl Link {
             line,
             written,
             read: false,
+            later: false,
             ways: Vec::new(),
             any: false,
             why: None,
@@ -243,6 +246,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 continue;
             }
             let mut link = Link::new(at, importing.line, importing.written.clone());
+            link.later = later;
             match &importing.import {
                 Some(import) => self.depend(&mut link, import),
                 None => {
@@ -264,17 +268,19 @@ impl<'r, 'p> Cycles<'r, 'p> {
     /// read, is not said twice.
     fn link_reads(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts, mut known: Known) {
         let ignoring = self.ignoring_deferred;
-        let later = |scope: &str| ignoring && is_in_a_function(&facts.scopes, scope);
-        let lazily = |import: &Import| ignoring && self.is_made_later(import, &at.absolute, facts);
-        let readings = reads::through_imports(&at.absolute, facts, self.modules, later, lazily);
-        let mut led = Led::default();
+        let is_later = |scope: &str| is_in_a_function(&facts.scopes, scope);
+        let made_later = |import: &Import| self.is_made_later(import, &at.absolute, facts);
+        let made = (is_later, made_later);
+        let readings = reads::through_imports(&at.absolute, facts, self.modules, made, ignoring);
+        let mut leads = Leads::default();
         for link in &self.nodes[node].links {
-            led.add(link);
+            leads.add(link);
         }
         for reading in readings {
+            let led = leads.by_then(reading.later);
             let link = self.read_link(at, facts, reading, &mut known, &led.certain);
             if !led.holds(&link) {
-                led.add(&link);
+                leads.add(&link);
                 self.nodes[node].links.push(link);
             }
         }
@@ -291,7 +297,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
         led: &BTreeSet<usize>,
     ) -> Link {
         let mut link = Link::new(at, reading.line, reading.written);
-        link.read = true;
+        (link.read, link.later) = (true, reading.later);
         link.ways.push(BTreeSet::new());
         let not_known = format!("what `{}` reads is not known", link.written);
         // A name that the module gives another value too may be that one.
@@ -329,9 +335,6 @@ impl<'r, 'p> Cycles<'r, 'p> {
             // What the module is led to already is no way of the read's own.
             let own = one.ways.iter().map(|way| way - led);
             let mut own: Vec<BTreeSet<usize>> = own.collect();
-            if !one.any && own.iter().all(BTreeSet::is_empty) {
-                continue;
-            }
             if doubt.is_some() {
                 own.push(BTreeSet::new());
             }
@@ -805,6 +808,27 @@ struct Led {
     certain: BTreeSet<usize>,
     possible: BTreeSet<usize>,
     any: bool,
+}
+
+/// What the links of a file lead to so far, for a read made while its module loads and for one made later.
+#[derive(Default)]
+struct Leads {
+    /// By the imports and the reads made while the module loads: one that a function makes has loaded nothing by then.
+    loading: Led,
+    every: Led,
+}
+
+impl Leads {
+    fn add(&mut self, link: &Link) {
+        self.every.add(link);
+        if !link.later {
+            self.loading.add(link);
+        }
+    }
+
+    fn by_then(&self, later: bool) -> &Led {
+        if later { &self.every } else { &self.loading }
+    }
 }
 
 impl Led {

@@ -15094,6 +15094,134 @@
    }
   },
   {
+   "name": "a read of a module that only a function imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_later.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python refuses it at the read: nothing has called the function by then, so its import has loaded nothing",
+    "because": [
+     {
+      "file": "reads/src/takes_later.py",
+      "line": 5,
+      "says": [
+       "`import later.c` is in an import cycle",
+       "`reads/src/takes_later.py:5` → `reads/src/later/c.py:1` → `reads/src/takes_later.py`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_later.py",
+      "line": 8,
+      "says": [
+       "the read of `later.c.X` is in an import cycle",
+       "`reads/src/takes_later.py:8` → `reads/src/later/c.py:1` → `reads/src/takes_later.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a function, of a module that another function imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_apart.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the import is said, and the read asks for no more: both are made later",
+    "because": [
+     {
+      "file": "reads/src/takes_apart.py",
+      "line": 5,
+      "says": [
+       "`import apart.c` is in an import cycle",
+       "`reads/src/takes_apart.py:5` → `reads/src/apart/c.py:1` → `reads/src/takes_apart.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read of a module that is imported in a function, ignoring deferred imports",
    "plan": {
     "chain": [
