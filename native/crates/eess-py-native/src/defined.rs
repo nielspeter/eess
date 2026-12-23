@@ -1,4 +1,4 @@
-//! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `haveDecorator`; plan 0686, task 39):
+//! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `call`, `haveDecorator`; plan 0686, task 39):
 //! one that names nothing can match nothing, so the rule that asks for it passes for ever. A name is asked of as far as
 //! its first part past its module, and under a class as far as the class's source says what an object of it has
 //! ([`crate::classes`]): a rule that asks for that passes over each object (bug 0898).
@@ -52,7 +52,12 @@ enum Is {
     Unsaid,
 }
 
-/// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
+/// How much of `name` is a module that is there: the length of the longest one's name.
+pub(crate) fn found_of(name: &str, modules: &Modules<'_>) -> usize {
+    longest(name, modules).map_or(0, |(module, _)| module.len())
+}
+
+/// What is wrong with the name `wanted`, if anything, in one run: a name that is not known to be there is a cause only where what
 /// may serve its module is not read, as a `modulesNamed`'s is.
 pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) -> Option<Fault> {
     let Wanted { step, name, .. } = wanted;
@@ -62,6 +67,7 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
         (Is::Nowhere(why, fix), false) => Some(Fault::Dead {
             message: format!("{target} names nothing: {why}"),
             fix,
+            found: found_of(name, modules),
         }),
         (Is::OfAnObject(what), false) => Some(Fault::Dead {
             message: format!(
@@ -70,6 +76,7 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
             fix: format!(
                 "Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py asks it of every object."
             ),
+            found: name.len(),
         }),
         (Is::OfAnObject(what), true) => Some(Fault::Expired(format!(
             ".{declared} has expired: `{name}` is {what}."

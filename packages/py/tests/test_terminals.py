@@ -27,8 +27,10 @@ from eess_py import (
     DeclarationContradicted,
     Refused,
     RootsNotRead,
+    calls,
     files,
     modules,
+    modules_named,
     project,
     stdlib,
 )
@@ -228,6 +230,29 @@ def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_wh
     together = modules(project(str(folder), runs="together")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
     with pytest.raises(ArchRuleError, match="zz_common"):
         together.check()
+
+
+def test_a_name_that_one_member_alone_has_is_right_and_no_missing_one(tmp_path: pathlib.Path) -> None:
+    # Bug 0915: the run of `a` has no `only_b`, and said that the name is nothing; declared missing, the run of `b` said that it is there.
+    for name, text in {
+        "pyproject.toml": '[project]\nname = "w"\nversion = "0"\n\n[tool.uv.workspace]\nmembers = ["a", "b"]\n',
+        "a/pyproject.toml": '[project]\nname = "a"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
+        "b/pyproject.toml": '[project]\nname = "b"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
+        "a/test_a.py": "len([])\n", "b/only_b.py": "def go() -> None: ...\n", "b/test_b.py": "import only_b\n\nonly_b.go()\n",
+    }.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    p = project(str(tmp_path), runs="members")
+    assert [run.folder for run in p.roots().runs] == [".", "a", "b"]
+    found = calls(p).should().not_call("only_b.go").violations()
+    assert [(pathlib.Path(f.file).name, f.line) for f in found] == [("test_b.py", 3)], found
+    calls(p).that().reside_in("a/**").should().not_call("only_b.go").check()
+    modules(p).that().reside_in("a/**").should().not_import(modules_named("only_b")).check()
+    for name, why in {"only_b.gone": "`only_b` binds no `gone`", "nowhere.go": "`nowhere` is neither a module of the project nor"}.items():
+        (said,) = calls(p).that().reside_in("a/**").should().not_call(name).violations()
+        assert said.message.startswith(f'this rule\'s target not_call("{name}") names nothing: {why}'), said
+    with pytest.raises(ArchRuleError, match=r'expect_missing\("only_b.go"\) has expired'):
+        calls(p).that().reside_in("a/**").should().not_call("only_b.go").expect_missing("only_b.go").check()
 
 
 # ---- after the reviews of tasks 97, 56 and 57 --------------------------------------------------------------------

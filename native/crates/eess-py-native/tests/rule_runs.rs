@@ -2,7 +2,8 @@
 //! answered as its runs asked one by one, each alone with the roots it has, and combined by hand. Each
 //! file is judged in the run whose folder is the longest that holds it; each subject is examined once,
 //! in its own run, and judged too in each run one of whose own roots holds it (a member nested in another,
-//! whose run collects it); what a run says is said once; no refusal turns on a run's roots (each is
+//! whose run collects it); what a run says is said once; a name of the
+//! rule's own is asked of every run, and is wrong only where each finds it so (bug 0915); no refusal turns on a run's roots (each is
 //! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
 //! Asked of every recorded rule case, with runs made of its roots (each root's folder a run of its own,
@@ -20,7 +21,7 @@
 )]
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -510,6 +511,65 @@ fn seen(finding: &Value, restricted: &str, plan: &str) -> String {
     }
 }
 
+/// The name of the rule's own that a finding says no module, file or function is known to have; `None` for any other finding.
+fn of_a_name(message: &str) -> Option<&str> {
+    let (_, said) = [
+        "this rule's target ",
+        "whether the target ",
+        "what the target ",
+    ]
+    .iter()
+    .find_map(|opening| message.split_once(opening))?;
+    let ends = [" names ", " passes over every object: "];
+    let end = ends.iter().filter_map(|end| said.find(end)).min()?;
+    Some(&said[..end])
+}
+
+/// Where what the runs say of the rule's own names (`told`) is not what each says alone (`by_run`), combined by hand: a name that one
+/// run has nothing to say of is right; one that a run cannot say of is open, in that run's words; of any other, one run's words or more.
+fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
+    let said = |findings: &[String]| -> BTreeMap<String, BTreeSet<String>> {
+        let mut said: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for finding in findings {
+            let whole: Value = serde_json::from_str(finding).unwrap();
+            let name = of_a_name(whole["message"].as_str().unwrap()).unwrap();
+            said.entry(name.to_owned())
+                .or_default()
+                .insert(finding.clone());
+        }
+        said
+    };
+    let (by_run, told): (Vec<_>, _) = (by_run.iter().map(|run| said(run)).collect(), said(told));
+    let names: BTreeSet<&String> = by_run
+        .iter()
+        .flat_map(BTreeMap::keys)
+        .chain(told.keys())
+        .collect();
+    let mut out = Vec::new();
+    for name in names {
+        let each: Vec<&BTreeSet<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
+        let all: BTreeSet<String> = each.iter().copied().flatten().cloned().collect();
+        let open = |finding: &&String| finding.contains(" is not known: ");
+        let opens: BTreeSet<String> = all.iter().filter(open).cloned().collect();
+        let now = told.get(name).cloned().unwrap_or_default();
+        let right = if each.len() < by_run.len() {
+            now.is_empty()
+        } else if opens.is_empty() {
+            !now.is_empty() && now.is_subset(&all)
+        } else {
+            now == opens
+        };
+        if !right {
+            out.push(format!(
+                "what is said of {name} differs, {} of {} runs saying anything of it alone:\n      runs    {now:?}\n      by hand {all:?}",
+                each.len(),
+                by_run.len()
+            ));
+        }
+    }
+    out
+}
+
 /// Where the answer of the runs differs from the runs asked alone, combined by hand.
 fn differs(
     case: &Value,
@@ -528,9 +588,12 @@ fn differs(
     );
     let roots_of = |run: &Run| [shared, &run.roots[..]].concat();
     let mut out = Vec::new();
+    let original = sentence(plan);
+    // What each run says of the rule's own names, the rule asked whole.
+    let mut names_of_runs: Vec<Vec<String>> = Vec::new();
     // A refusal in one run is the rule's: the first run's in the request's order, the rule asked whole.
     for run in runs {
-        let (alone, _) = said(
+        let (alone, receipt) = said(
             request(plan, environment, &roots_of(run), None),
             select,
             fixture,
@@ -543,6 +606,12 @@ fn differs(
             }
             return out;
         }
+        let findings = receipt.map(|receipt| receipt["violations"].as_array().unwrap().clone());
+        let of_names = findings.iter().flatten().filter(|finding| {
+            finding["file"].as_str().unwrap_or_default().is_empty()
+                && of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
+        });
+        names_of_runs.push(of_names.map(|finding| seen(finding, "", "")).collect());
     }
     // Each run's own files, and those it collects of another's, asked alone with its roots.
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
@@ -598,7 +667,6 @@ fn differs(
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
     let (mut examined, mut undecided) = (0, 0);
-    let original = sentence(plan);
     for at in 0..runs.len() {
         let before = by_hand.len();
         for (_, owned, said, receipt, restricted) in alone.iter().filter(|(run, ..)| *run == at) {
@@ -611,6 +679,10 @@ fn differs(
                 // What is said of the filters the law added (a folder the caller's `ignore` leaves out).
                 let message = finding["message"].as_str().unwrap_or_default();
                 if file.is_empty() && added.iter().any(|glob| message.contains(glob.as_str())) {
+                    continue;
+                }
+                // Asked of the rule whole, above.
+                if file.is_empty() && of_a_name(message).is_some() {
                     continue;
                 }
                 let seen = seen(finding, restricted, &original);
@@ -643,7 +715,12 @@ fn differs(
             .map(|f| seen(f, "", ""))
             .collect()
     };
-    let (_, about_the_rule) = (on(true), on(false));
+    let (names, about_the_rule): (Vec<String>, Vec<String>) =
+        on(false).into_iter().partition(|finding| {
+            let finding: Value = serde_json::from_str(finding).unwrap();
+            of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
+        });
+    out.extend(names_differ(&names_of_runs, &names));
     // One cause two runs give in their own words (alone, "no root holds `x`"; with the runs, "only another
     // run finds `x`") reads as one by hand; a finding said twice in the same words stays two.
     let mut on_files: Vec<String> = Vec::new();

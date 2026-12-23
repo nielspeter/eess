@@ -327,6 +327,24 @@ ROWS = [
     ("filters: the first decorator decides", JUDGE, "                Names::No => {}\n                Names::Open(why) => open", "                Names::No => return Names::No,\n                Names::Open(why) => open"),
     ("filters: a decorator that names nothing passed over", JUDGE, 'None => Names::Open(format!("`@{written}` is no name")),', "None => Names::No,"),
     ("filters: an undecided decorator passed over", JUDGE, "        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)", "        Names::No"),
+    ("call: a callee that is no dotted name kept", JUDGE, "        let Some(callee) = NameRead::of_call(call) else {\n            return Names::No;", "        let Some(callee) = NameRead::of_call(call) else {\n            return Names::Yes(String::new());"),
+    ("call: a call that may be of the name dropped", JUDGE, "        self.asked.unless_it_ran_out(answer)", "        match self.asked.unless_it_ran_out(answer) {\n            Names::Open(_) => Names::No,\n            known => known,\n        }"),
+    ("call: a call asked of after running out dropped", MEANT, "            Names::No => self.ran_out().map_or(Names::No, Names::Open),\n", ""),
+    ("call: a decorator said as a call", JUDGE, "    if call.decorator {\n        format!(\"@{}\", called(call))", "    if false {\n        format!(\"@{}\", called(call))"),
+    ("call: every call kept", JUDGE, "        self.asked.unless_it_ran_out(answer)", "        match self.asked.unless_it_ran_out(answer) {\n            Names::No => Names::Yes(String::new()),\n            known => known,\n        }"),
+    ("call: two filters taken", PLAN, "    if calls.len() < 2 {", "    if calls.len() < 3 {"),
+    ("call: a name written with its () told as any other text", PLAN, "match called.filter(|name| is_dotted(name)) {", "match called.filter(|_| false) {"),
+    ("call: a module may be asked for", JUDGE, 'called: step.name != "notRead",', 'called: !matches!(step.name, "notRead" | "call"),'),
+    ("call: not told what the rule declares missing", JUDGE, "                    asked: Asked::of(names, self.missing(), Asks::It, modules),\n                    modules,\n                }),\n                (name, _)", "                    asked: Asked::of(names, std::iter::empty(), Asks::It, modules),\n                    modules,\n                }),\n                (name, _)"),
+    # What is forbidden of other calls than those kept.
+    ("forbids nothing: never said", JUDGE, "            violations.extend(self.asks_of_none_kept(runs));", "            let _ = self.asks_of_none_kept(runs);"),
+    ("forbids nothing: said where nothing is kept", JUDGE, "        if examined > 0 && violations.is_empty()", "        if violations.is_empty()"),
+    ("forbids nothing: said beside what the rule found", JUDGE, "        if examined > 0 && violations.is_empty() &&", "        if examined > 0 &&"),
+    ("forbids nothing: one that may be the other taken for another", JUDGE, "each.all(|answer| matches!(of.unless_it_ran_out(answer), Names::No))", "each.all(|answer| !matches!(of.unless_it_ran_out(answer), Names::Yes(_)))"),
+    ("forbids nothing: one name apart is enough", JUDGE, "each.all(|answer| matches!(of.unless_it_ran_out(answer), Names::No))", "each.any(|answer| matches!(of.unless_it_ran_out(answer), Names::No))"),
+    ("forbids nothing: a name kept that leads to one forbidden not asked", JUDGE, "                is_none(kept, &asked(names, modules), modules)\n                    && is_none(names, &asked(kept, modules), modules)", "                is_none(names, &asked(kept, modules), modules)"),
+    ("forbids nothing: a name forbidden that leads to one kept not asked", JUDGE, "                is_none(kept, &asked(names, modules), modules)\n                    && is_none(names, &asked(kept, modules), modules)", "                is_none(kept, &asked(names, modules), modules)"),
+    ("forbids nothing: one run is enough", JUDGE, "            runs.iter().all(|modules| {\n                is_none(kept", "            runs.iter().any(|modules| {\n                is_none(kept"),
     ('filters: `builtins.x` another name than `x`', NAMED, 'name.strip_prefix("builtins.").unwrap_or(name)\n}', 'name\n}'),
     ("filters: a name that is none taken", PLAN, ".filter(|text| is_dotted(text))", ".filter(|_| true)"),
     # The dead globs (task 35).
@@ -350,7 +368,7 @@ ROWS = [
     ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
-    ("targets: said of a project with no Python", JUDGE, "            if !project.source_empty() {\n                let faults", "            if true {\n                let faults"),
+    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
@@ -826,8 +844,15 @@ ROWS = [
     ('calls: what is in a name is called by it', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::It, modules))', '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))'),
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
     ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
-    ('calls: a local of the module read as written', JUDGE, '        let own = OfItsOwn::ByItsModule;', '        let own = OfItsOwn::AsWritten;'),
-    ("dead names: none said", JUDGE, ".filter_map(|wanted| defined::fault(wanted, modules, &self.words))", ".filter_map(|wanted| defined::fault(wanted, modules, &self.words).filter(|_| false))"),
+    ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
+    ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if false {"),
+    ("runs: a name declared missing passed over where one run has it", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if said.iter().any(Option::is_none) {"),
+    ("runs: a run that finds less of a name says why too", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if !told.contains(&fault) {"),
+    ("runs: a name of no run said by each", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if Some(weight(&fault)) == most {"),
+    ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
+    ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
+    ("runs: how much of a name is there not weighed", DEFINED, "longest(name, modules).map_or(0, |(module, _)| module.len())", "longest(name, modules).map_or(0, |_| 0)"),
+    ("dead names: none said", JUDGE, "let in_a_run = |run| defined::fault(wanted, run, &self.words);", "let in_a_run = |run| defined::fault(wanted, run, &self.words).filter(|_| false);"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -1457,7 +1482,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1221
+FLOOR = 1245
 
 
 def self_check() -> list[str]:

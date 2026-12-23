@@ -46,6 +46,7 @@ modules(p).should().request()  # E: "ModulesConditions" has no attribute "reques
 
 # With none of what it takes at least one of, which the engine refuses too.
 functions(p).that().have_decorator()  # E: Too few arguments for "have_decorator" of "FunctionsFilters"  [call-arg]
+calls(p).that().call()  # E: Too few arguments for "call" of "CallsFilters"  [call-arg]
 calls(p).should().not_call()  # E: Too few arguments for "not_call" of "CallsConditions"  [call-arg]
 references(p).should().not_read()  # E: Too few arguments for "not_read" of "ReferencesConditions"  [call-arg]
 modules(p).should().not_import()  # E: Too few arguments for "not_import" of "ModulesConditions"  [call-arg]

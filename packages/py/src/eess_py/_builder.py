@@ -259,6 +259,10 @@ class CallsFilters(Chain):
         """Keeps the elements in files the glob does not match."""
         return self._step("doNotResideIn", glob)
 
+    def call(self, name: str, /, *names: str) -> Self:
+        """Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in("app/main.py").call("logging.config.dictConfig").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these."""
+        return self._step("call", name, *names)
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")
@@ -280,7 +284,7 @@ class CallsConditions(Chain):
     """The conditions of `calls`."""
 
     def not_call(self, name: str, /, *names: str) -> CallsRule:
-        """Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`)."""
+        """Calls none of these dotted names, however the file imports them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read."""
         return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:
