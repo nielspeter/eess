@@ -26,7 +26,7 @@ const packages = new Map(
 )
 
 test("every Python manifest says its npm package's version, and asks for what it stands on as that does", () => {
-  assert.equal(PYTHON_MANIFESTS.length, 6)
+  assert.equal(PYTHON_MANIFESTS.length, 7)
   for (const m of PYTHON_MANIFESTS) {
     const { version, asks, refused } = wanted(m, packages)
     const r = writeVersions(readFileSync(join(root, m.file), 'utf8'), version, asks)
