@@ -4610,6 +4610,488 @@
      }
     ]
    }
+  },
+  {
+   "name": "a method of an object",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.Store.commit"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "no call names the class of the object it calls",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('store.Store.commit') passes over every object",
+       "a method of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a method that a base gives",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.Store.close"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the base's method is the class's",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('store.Store.close') passes over every object",
+       "a method of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a property of an object",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "store.Store.size"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a property is an object's",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notRead('store.Store.size') passes over every object",
+       "a property of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a method sets on an object",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "store.Store.open"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "`self.open = True`",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notRead('store.Store.open') passes over every object",
+       "an attribute of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator by a method's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "store.Store.commit"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "no decorator names the class of the object it is taken of",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "haveDecorator('store.Store.commit') passes over every object",
+       "a method of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a class does not have",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.Store.comit"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is misspelt",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('store.Store.comit') names nothing",
+       "the source of `store.Store` gives it no `comit`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a method declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.Store.commit"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "store.Store.commit"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is there",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('store.Store.commit') has expired",
+       "`store.Store.commit` is a method of `store.Store`'s objects"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class method",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.Store.connect"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is called through the class",
+    "because": [
+     {
+      "file": "objects/uses.py",
+      "line": 4,
+      "says": [
+       "`Store.connect()`",
+       "`store.Store.connect`, which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an object's method, by the object",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "objects"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "store.store.commit"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "objects"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the module binds the object",
+    "because": [
+     {
+      "file": "objects/uses.py",
+      "line": 3,
+      "says": [
+       "`store.commit()`",
+       "`store.store.commit`, which the rule forbids"
+      ]
+     }
+    ]
+   }
   }
  ],
  "remedies": [
@@ -6275,6 +6757,24 @@
    "write": {
     "first/old/held/other.py": "X = 1\n"
    }
+  },
+  {
+   "rule": "a method of an object",
+   "file": "",
+   "line": 0,
+   "try": "name the object",
+   "says": "Name an object that a module binds",
+   "edits": [],
+   "clears": 1,
+   "left": "violation",
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "store.store.commit"
+     ]
+    }
+   ]
   }
  ]
 }

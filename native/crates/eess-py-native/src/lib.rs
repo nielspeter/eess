@@ -14,6 +14,7 @@
 mod bindings;
 mod characters;
 mod checks;
+mod classes;
 mod comments;
 mod cycles;
 mod defined;
