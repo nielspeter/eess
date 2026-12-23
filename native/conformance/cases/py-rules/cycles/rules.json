@@ -15162,6 +15162,74 @@
    }
   },
   {
+   "name": "a read as the module loads, of what a function reads above it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_again.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python refuses it at the second: nothing has called the function by then",
+    "because": [
+     {
+      "file": "reads/src/takes_again.py",
+      "line": 5,
+      "says": [
+       "the read of `again.c.X` is in an import cycle",
+       "`reads/src/takes_again.py:5` → `reads/src/again/c.py:1` → `reads/src/takes_again.py`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_again.py",
+      "line": 8,
+      "says": [
+       "the read of `again.c.X` is in an import cycle",
+       "`reads/src/takes_again.py:8` → `reads/src/again/c.py:1` → `reads/src/takes_again.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read in a function, of a module that another function imports",
    "plan": {
     "chain": [
