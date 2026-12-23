@@ -97,7 +97,10 @@ The host sends what it saw, and the engine judges it by the kernel's own rule:
   - `test_a_folder_made_where_none_was_is_read_again` (P2, a false green)
   - `test_a_configuration_that_is_a_link_retargeted_is_read_again` (P9)
   - `test_a_cleared_handle_never_vouches_for_what_it_did_not_see` (P7)
-  - `test_the_working_directory_moved_to_another_project_is_read_again` (P3)
+  - `test_the_working_directory_moved_to_another_project_is_read_again` (P3). [Bug 0965](./0965-an-eess-py-rule-follows-the-process-to-another-folder.md)
+    decided otherwise on 2026-12-23: a held project that answers for the folder the process has moved to is a rule that passes on a tree its author did not name, and
+    any thread can move the process. It answers for the folder it was made in now, and the test in this one's place says both halves
+    (`test_a_held_project_answers_for_its_own_folder_and_a_new_one_for_the_folder_it_is_made_in`). A change under that folder is read again as before
   - `test_a_root_that_is_a_link_retargeted_is_read_again` (P3b)
   - `test_a_folder_a_pth_file_names_made_after_the_read_is_read_again` (P4, F5)
   - `test_a_derivation_the_engine_cannot_be_asked_about_is_made_again` (C2, F1)

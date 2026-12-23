@@ -783,7 +783,7 @@ impl Resolver {
         };
         match found {
             Found::NotFound if stdlib() => Found::Stdlib,
-            Found::NotFound => self.unless_served(),
+            Found::NotFound => self.unless_served(name, order),
             found => found,
         }
     }
@@ -796,14 +796,17 @@ impl Resolver {
             self.unless_assigned(Found::NotFound, parent, Order::default())
         });
         match found {
-            Found::NotFound => self.unless_served(),
+            Found::NotFound => self.unless_served(name, Order::default()),
             found => found,
         }
     }
 
-    /// What importlib's own finders do not find, unless another finder may.
-    fn unless_served(&self) -> Found {
+    /// `name`, which importlib's own finders do not find, unless another finder may.
+    fn unless_served(&self, name: &str, order: Order) -> Found {
         let environment = &self.environment;
+        if self.is_of_a_plain_module(name, order) {
+            return Found::NotFound;
+        }
         if !environment.meta_path_finders.is_empty() {
             return Found::Declined {
                 reason: Decline::MetaPathFinder,
@@ -817,6 +820,22 @@ impl Resolver {
             };
         }
         Found::NotFound
+    }
+
+    /// Whether `name` is of a module that is no package: Python asks no finder for it, whichever there are (bug 0854). One that gives
+    /// itself a `__path__` may have it as well.
+    fn is_of_a_plain_module(&self, name: &str, order: Order) -> bool {
+        let Some((parent, _)) = name.rsplit_once('.') else {
+            return false;
+        };
+        match self.find_by_finders(parent, order) {
+            Found::File {
+                path,
+                package: false,
+                ..
+            } => self.path_use(parent, &path, order) == PathUse::Reads,
+            _ => false,
+        }
     }
 
     /// Keeps what decides `name` among the roots, for [`Resolver::turned_on`].

@@ -393,7 +393,7 @@ ROWS = [
     ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
-    ("targets: said of a project with no Python", JUDGE, "            if !project.source_empty() {\n                let faults", "            if true {\n                let faults"),
+    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
@@ -598,6 +598,15 @@ ROWS = [
     ("binds: a `*` import that is not read binds nothing", BINDINGS, "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::Unknown);", "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::No);"),
     ('binds: a `*` import gives no module its package may hold', BINDINGS, 'matches!(found, Found::File { .. } | Found::Namespace { .. })\n    }\n\n    /// Whether `from module import *` binds', 'matches!(found, Found::Frozen)\n    }\n\n    /// Whether `from module import *` binds'),
     ("binds: a module's `__getattr__` gives nothing", BINDINGS, "            None => is_symbol(facts, \"__getattr__\"),", "            None => false,"),
+    # Bug 0854: a package's import of its own module of a name binds it where that module is there.
+    ('binds: a module of its own that may not be there is there', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if false && starring.taking && self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a name is not known of a module that may not be there, to the names walk too', BINDINGS, 'Binds::Itself if starring.taking && self.is_declined(&starring.module, name, order) => {', 'Binds::Itself if self.is_declined(&starring.module, name, order) => {'),
+    ('binds: a module of its own that is not there is bound by another name', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = false && taking && matches!(resolution.found, Found::NotFound);'),
+    ('binds: a module that is not there names nothing, to the names walk too', BINDINGS, 'let lacks = taking && matches!(resolution.found, Found::NotFound);', 'let lacks = matches!(resolution.found, Found::NotFound);'),
+    ("absent: a module of a package that is in its folder may not be there", BINDINGS, 'matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds', 'true || matches!(found, Found::Declined { .. })\n    }\n\n    /// Whether the package `module` holds'),
+    ("absent: another finder is asked for a module of one that is no package", RESOLVE, 'if self.is_of_a_plain_module(name, order) {', 'if false && self.is_of_a_plain_module(name, order) {'),
+    ("absent: no finder is asked for a module of a package", RESOLVE, 'package: false,\n                ..\n            } => self.path_use(parent', 'package: _,\n                ..\n            } => self.path_use(parent'),
+    ("absent: a plain module that gives itself a path has nothing in it", RESOLVE, '} => self.path_use(parent, &path, order) == PathUse::Reads,', '} => self.path_use(parent, &path, order) == PathUse::Reads || true,'),
     ('binds: an import of the submodule itself is another name', BINDINGS, '                by.itself = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),
     ('imports: a package asked for beside its submodule alone', IMPORTS, 'asked.filter(|named| !named.runs_only)', 'asked'),
@@ -879,7 +888,20 @@ ROWS = [
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
     ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
     ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
-    ("dead names: none said", JUDGE, ".filter_map(|wanted| defined::fault(wanted, modules, &self.words))", ".filter_map(|wanted| defined::fault(wanted, modules, &self.words).filter(|_| false))"),
+    ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if false {"),
+    ("runs: a name declared missing passed over where one run has it", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if said.iter().any(Option::is_none) {"),
+    ("runs: a run that finds less of a name says why too", IMPORTS, "fault.filter(|fault| Some(weight(fault)) == most) else {", "fault else {"),
+    ("runs: a name of no run said by each", IMPORTS, "            if !told.is_empty() {\n                continue;\n            }\n", ""),
+    ("runs: what two runs say in the same words said twice", IMPORTS, "        if !told.contains(&fault) {", "        if true {"),
+    ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
+    ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
+    ("runs: a name asked of a run the rule selects nothing in", JUDGE, "zip(&picked).filter(|(_, picked)| picked.any());", "zip(&picked).filter(|_| true);"),
+    ("runs: a name of a rule that selects nothing asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
+    ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
+    ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
+    ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
+    ("runs: how much of a name is there not weighed", DEFINED, "longest(name, modules).map_or(0, |(module, _)| module.len())", "longest(name, modules).map_or(0, |_| 0)"),
+    ("dead names: none said", JUDGE, "|run| defined::fault(wanted, run, &self.words))", "|run| defined::fault(wanted, run, &self.words).filter(|_| false))"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -1196,11 +1218,16 @@ ROWS = [
     ("runs: the declaration not carried", JUDGE, "            said[\"declared\"] = declared.clone();", "            let _ = declared;"),
     ("runs: a request's runs not read", REQUEST, "    Ok(Some(read))\n}", "    let _ = read;\n    Ok(None)\n}"),
     ("runs: a file judged in its own run alone", JUDGE, '.is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))', '.is_some_and(|(owner, _)| *owner == self.at)'),
-    ("runs: a collected subject examined twice", JUDGE, "examined += picked.owned.len();", "examined += selected.len();"),
+    ("runs: an element examined in each run that selects it", JUDGE, "        examined.dedup();\n", ""),
+    # As it was until bug 0960: what only a run that collects the file selects was judged, and not counted.
+    ("runs: an element examined in the run that owns its file alone", JUDGE, "examined.extend(selected.iter().map(|element| element.nth));", "examined.extend(selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).map(|element| element.nth));"),
+    ("runs: the elements of a file examined as one", JUDGE, "let nth = elements.len();", "let nth = place;"),
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
     # An unused `.excluding()` is the kernel's notice, as in every dialect, and no finding of eess-py's own.
+    ("terminal: a path shown from the project's folder wherever its reader stands", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(cwd),"),
+    ("terminal: a path shown from a folder that is none", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) => Ok(from),"),
     ("terminal: an unused exclusion noted nowhere", FILTERS, "        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {", "        } else if false {"),
     # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
@@ -1814,7 +1841,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1537
+FLOOR = 1562
 
 
 def self_check() -> list[str]:

@@ -6876,19 +6876,10 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "a finder may serve what is not found",
-    "because": [
-     {
-      "file": "words/src/app/lacks_beside.py",
-      "line": 1,
-      "says": [
-       "`from apart import X`",
-       "`apart` is `beside/apart.py`, which binds no `X` that can be read"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "the same as where no other finder is: `apart` is no package, so Python asks no finder for a module of it, and the import raises; it was read as one a finder may serve (bug 0854)",
+    "leftOut": []
    }
   },
   {

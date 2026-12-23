@@ -13540,6 +13540,406 @@
      }
     ]
    }
+  },
+  {
+   "name": "what a star gives of a package whose own module of the name may not be there, their files allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_absent/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/absent/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a package binds the name only by an import of its own module of it, which no folder holds and its path may (bug 0854): here the path holds no such module, and Python raises ImportError in their takers, AttributeError where `__all__` lists the name (`listed`); where the module is found, or a statement binds the name whichever way its import went, the name is there (`found`, `or_none`, `bound_after`), and so it is where the import is on every way to a statement that binds it, for a package whose own import raises gives nothing to anyone (`set_if_not`)",
+    "because": [
+     {
+      "file": "known/src/takes_absent/as_an_alias.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.as_an_alias` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/as_an_alias_of_none.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "which binds no `util` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/by_its_full_name.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.by_its_full_name` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/by_two_stars.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.by_two_stars` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/caught.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.caught` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/listed.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.listed` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/not_caught.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.not_caught` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/plain.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "which binds no `util` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/suppressed.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.suppressed` binds `util` is not read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/under_a_condition.py",
+      "line": 1,
+      "says": [
+       "imports is not known",
+       "whether `absent.stars.under_a_condition` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call through a star of a package whose own module of the name may not be there, or is not",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/calls_absent.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "absent.suppressed.util.run",
+       "absent.as_an_alias_of_none.util.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "where the package's import of its module has run, the call is of that module's `run`; where it has not, the taker's import raises before it. That the target is there is not known of a package that binds the name only under a `suppress`",
+    "because": [
+     {
+      "file": "known/src/calls_absent.py",
+      "line": 4,
+      "says": [
+       "`gone.run()` calls `absent.as_an_alias_of_none.util.run`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "known/src/calls_absent.py",
+      "line": 5,
+      "says": [
+       "`util.run()` calls `absent.suppressed.util.run`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('absent.suppressed.util.run') names anything is not known",
+       "`absent.suppressed` binds `util` only on some ways through it"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known",
+       "`absent.as_an_alias_of_none` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same where the package that has the star holds a module of the name, that module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_absent/by_a_package.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/absent/stars/by_a_package/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what the star is of binds no such name, for its own import of it raises, so Python takes the module of the package that has the star: was not known, as the star was read to give the name (bug 0854)",
+    "leftOut": [
+     {
+      "path": "src/lib"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a plain module that imports a module of its own, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/*absent/plain*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/absent/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python asks no finder for a module of one that is no package, so the import raises there and binds nothing, whatever finder the environment has; of one that gives itself a `__path__` it does ask",
+    "because": [
+     {
+      "file": "known/src/absent/plain.py",
+      "line": 3,
+      "says": [
+       "`import absent.plain.util as util`",
+       "`absent.plain.util` is neither a module of the project nor installed in this environment"
+      ]
+     },
+     {
+      "file": "known/src/absent/plain_with_a_path.py",
+      "line": 4,
+      "says": [
+       "`import absent.plain_with_a_path.util as util`",
+       "`_EditableFinder`"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/plain.py",
+      "line": 1,
+      "says": [
+       "`from absent.plain import util`",
+       "which binds no `util` that can be read"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

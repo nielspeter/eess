@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "ff215df261aff0320adee854e3a1d7a043704ee7a7c89c54b235454fccf3cb75",
-  "fixture": "cea6e881cf31fd7a6701a99401ab321180a22c9774ed11c9a80a2e1047b817a3"
+  "rules.json": "2cfbf4d16f276812d2366ecd10ae2fa8616d3b41aa80bc5a27f43e701dc17ba5",
+  "fixture": "23fcedf055a889b2773156312613faf0c026eaee4cef7b6028f004f2fc555ce2"
  },
  "rules": [
   "two modules",
@@ -208,7 +208,11 @@
   "a name a package binds in a loop over a written sequence after a continue, its init alone allowed",
   "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed",
   "what a module imports from itself as it runs, their own files allowed",
-  "what is imported from a module that imports from itself, their files allowed"
+  "what is imported from a module that imports from itself, their files allowed",
+  "what a star gives of a package whose own module of the name may not be there, their files allowed",
+  "a call through a star of a package whose own module of the name may not be there, or is not",
+  "the same where the package that has the star holds a module of the name, that module alone allowed",
+  "a plain module that imports a module of its own, beside another finder"
  ],
  "answers": {
   "3.12": {
@@ -6638,6 +6642,267 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "what a star gives of a package whose own module of the name may not be there, their files allowed": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias.py",
+       "element": "takes_absent.as_an_alias",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias import util` imports is not known: no folder holds `absent.stars.as_an_alias.util`, and whether `absent.stars.as_an_alias` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias_of_none.py",
+       "element": "takes_absent.as_an_alias_of_none",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias_of_none import util` imports is not known: `absent.stars.as_an_alias_of_none` is `known/src/absent/stars/as_an_alias_of_none.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_its_full_name.py",
+       "element": "takes_absent.by_its_full_name",
+       "line": 1,
+       "message": "what `from absent.stars.by_its_full_name import util` imports is not known: no folder holds `absent.stars.by_its_full_name.util`, and whether `absent.stars.by_its_full_name` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_two_stars.py",
+       "element": "takes_absent.by_two_stars",
+       "line": 1,
+       "message": "what `from absent.stars.by_two_stars import util` imports is not known: no folder holds `absent.stars.by_two_stars.util`, and whether `absent.stars.by_two_stars` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/caught.py",
+       "element": "takes_absent.caught",
+       "line": 1,
+       "message": "what `from absent.stars.caught import util` imports is not known: no folder holds `absent.stars.caught.util`, and whether `absent.stars.caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/listed.py",
+       "element": "takes_absent.listed",
+       "line": 1,
+       "message": "what `from absent.stars.listed import util` imports is not known: no folder holds `absent.stars.listed.util`, and whether `absent.stars.listed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/not_caught.py",
+       "element": "takes_absent.not_caught",
+       "line": 1,
+       "message": "what `from absent.stars.not_caught import util` imports is not known: no folder holds `absent.stars.not_caught.util`, and whether `absent.stars.not_caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/suppressed.py",
+       "element": "takes_absent.suppressed",
+       "line": 1,
+       "message": "what `from absent.stars.suppressed import util` imports is not known: no folder holds `absent.stars.suppressed.util`, and whether `absent.stars.suppressed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/under_a_condition.py",
+       "element": "takes_absent.under_a_condition",
+       "line": 1,
+       "message": "what `from absent.stars.under_a_condition import util` imports is not known: no folder holds `absent.stars.under_a_condition.util`, and whether `absent.stars.under_a_condition` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a call through a star of a package whose own module of the name may not be there, or is not": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "gone.run",
+       "line": 4,
+       "message": "`gone.run()` calls `absent.as_an_alias_of_none.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "util.run",
+       "line": 5,
+       "message": "`util.run()` calls `absent.suppressed.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.suppressed.util.run') names anything is not known: `absent.suppressed` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known: `absent.as_an_alias_of_none` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "the same where the package that has the star holds a module of the name, that module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a plain module that imports a module of its own, beside another finder": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain.py",
+       "element": "absent.plain",
+       "line": 3,
+       "message": "what `import absent.plain.util as util` imports is not known: `absent.plain.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain_with_a_path.py",
+       "element": "absent.plain_with_a_path",
+       "line": 4,
+       "message": "what `import absent.plain_with_a_path.util as util` imports is not known: no folder holds `absent.plain_with_a_path.util`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -13049,6 +13314,267 @@
        "because": null,
        "docs": null,
        "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "what a star gives of a package whose own module of the name may not be there, their files allowed": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias.py",
+       "element": "takes_absent.as_an_alias",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias import util` imports is not known: no folder holds `absent.stars.as_an_alias.util`, and whether `absent.stars.as_an_alias` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias_of_none.py",
+       "element": "takes_absent.as_an_alias_of_none",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias_of_none import util` imports is not known: `absent.stars.as_an_alias_of_none` is `known/src/absent/stars/as_an_alias_of_none.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_its_full_name.py",
+       "element": "takes_absent.by_its_full_name",
+       "line": 1,
+       "message": "what `from absent.stars.by_its_full_name import util` imports is not known: no folder holds `absent.stars.by_its_full_name.util`, and whether `absent.stars.by_its_full_name` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_two_stars.py",
+       "element": "takes_absent.by_two_stars",
+       "line": 1,
+       "message": "what `from absent.stars.by_two_stars import util` imports is not known: no folder holds `absent.stars.by_two_stars.util`, and whether `absent.stars.by_two_stars` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/caught.py",
+       "element": "takes_absent.caught",
+       "line": 1,
+       "message": "what `from absent.stars.caught import util` imports is not known: no folder holds `absent.stars.caught.util`, and whether `absent.stars.caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/listed.py",
+       "element": "takes_absent.listed",
+       "line": 1,
+       "message": "what `from absent.stars.listed import util` imports is not known: no folder holds `absent.stars.listed.util`, and whether `absent.stars.listed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/not_caught.py",
+       "element": "takes_absent.not_caught",
+       "line": 1,
+       "message": "what `from absent.stars.not_caught import util` imports is not known: no folder holds `absent.stars.not_caught.util`, and whether `absent.stars.not_caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/suppressed.py",
+       "element": "takes_absent.suppressed",
+       "line": 1,
+       "message": "what `from absent.stars.suppressed import util` imports is not known: no folder holds `absent.stars.suppressed.util`, and whether `absent.stars.suppressed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/under_a_condition.py",
+       "element": "takes_absent.under_a_condition",
+       "line": 1,
+       "message": "what `from absent.stars.under_a_condition import util` imports is not known: no folder holds `absent.stars.under_a_condition.util`, and whether `absent.stars.under_a_condition` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a call through a star of a package whose own module of the name may not be there, or is not": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "gone.run",
+       "line": 4,
+       "message": "`gone.run()` calls `absent.as_an_alias_of_none.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "util.run",
+       "line": 5,
+       "message": "`util.run()` calls `absent.suppressed.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.suppressed.util.run') names anything is not known: `absent.suppressed` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known: `absent.as_an_alias_of_none` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "the same where the package that has the star holds a module of the name, that module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a plain module that imports a module of its own, beside another finder": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain.py",
+       "element": "absent.plain",
+       "line": 3,
+       "message": "what `import absent.plain.util as util` imports is not known: `absent.plain.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain_with_a_path.py",
+       "element": "absent.plain_with_a_path",
+       "line": 4,
+       "message": "what `import absent.plain_with_a_path.util as util` imports is not known: no folder holds `absent.plain_with_a_path.util`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -19490,6 +20016,267 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "what a star gives of a package whose own module of the name may not be there, their files allowed": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias.py",
+       "element": "takes_absent.as_an_alias",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias import util` imports is not known: no folder holds `absent.stars.as_an_alias.util`, and whether `absent.stars.as_an_alias` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias_of_none.py",
+       "element": "takes_absent.as_an_alias_of_none",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias_of_none import util` imports is not known: `absent.stars.as_an_alias_of_none` is `known/src/absent/stars/as_an_alias_of_none.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_its_full_name.py",
+       "element": "takes_absent.by_its_full_name",
+       "line": 1,
+       "message": "what `from absent.stars.by_its_full_name import util` imports is not known: no folder holds `absent.stars.by_its_full_name.util`, and whether `absent.stars.by_its_full_name` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_two_stars.py",
+       "element": "takes_absent.by_two_stars",
+       "line": 1,
+       "message": "what `from absent.stars.by_two_stars import util` imports is not known: no folder holds `absent.stars.by_two_stars.util`, and whether `absent.stars.by_two_stars` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/caught.py",
+       "element": "takes_absent.caught",
+       "line": 1,
+       "message": "what `from absent.stars.caught import util` imports is not known: no folder holds `absent.stars.caught.util`, and whether `absent.stars.caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/listed.py",
+       "element": "takes_absent.listed",
+       "line": 1,
+       "message": "what `from absent.stars.listed import util` imports is not known: no folder holds `absent.stars.listed.util`, and whether `absent.stars.listed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/not_caught.py",
+       "element": "takes_absent.not_caught",
+       "line": 1,
+       "message": "what `from absent.stars.not_caught import util` imports is not known: no folder holds `absent.stars.not_caught.util`, and whether `absent.stars.not_caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/suppressed.py",
+       "element": "takes_absent.suppressed",
+       "line": 1,
+       "message": "what `from absent.stars.suppressed import util` imports is not known: no folder holds `absent.stars.suppressed.util`, and whether `absent.stars.suppressed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/under_a_condition.py",
+       "element": "takes_absent.under_a_condition",
+       "line": 1,
+       "message": "what `from absent.stars.under_a_condition import util` imports is not known: no folder holds `absent.stars.under_a_condition.util`, and whether `absent.stars.under_a_condition` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a call through a star of a package whose own module of the name may not be there, or is not": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "gone.run",
+       "line": 4,
+       "message": "`gone.run()` calls `absent.as_an_alias_of_none.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "util.run",
+       "line": 5,
+       "message": "`util.run()` calls `absent.suppressed.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.suppressed.util.run') names anything is not known: `absent.suppressed` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known: `absent.as_an_alias_of_none` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "the same where the package that has the star holds a module of the name, that module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a plain module that imports a module of its own, beside another finder": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain.py",
+       "element": "absent.plain",
+       "line": 3,
+       "message": "what `import absent.plain.util as util` imports is not known: `absent.plain.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain_with_a_path.py",
+       "element": "absent.plain_with_a_path",
+       "line": 4,
+       "message": "what `import absent.plain_with_a_path.util as util` imports is not known: no folder holds `absent.plain_with_a_path.util`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -25916,6 +26703,267 @@
        "because": null,
        "docs": null,
        "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "what a star gives of a package whose own module of the name may not be there, their files allowed": {
+     "examined": 16,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias.py",
+       "element": "takes_absent.as_an_alias",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias import util` imports is not known: no folder holds `absent.stars.as_an_alias.util`, and whether `absent.stars.as_an_alias` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/as_an_alias_of_none.py",
+       "element": "takes_absent.as_an_alias_of_none",
+       "line": 1,
+       "message": "what `from absent.stars.as_an_alias_of_none import util` imports is not known: `absent.stars.as_an_alias_of_none` is `known/src/absent/stars/as_an_alias_of_none.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_its_full_name.py",
+       "element": "takes_absent.by_its_full_name",
+       "line": 1,
+       "message": "what `from absent.stars.by_its_full_name import util` imports is not known: no folder holds `absent.stars.by_its_full_name.util`, and whether `absent.stars.by_its_full_name` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/by_two_stars.py",
+       "element": "takes_absent.by_two_stars",
+       "line": 1,
+       "message": "what `from absent.stars.by_two_stars import util` imports is not known: no folder holds `absent.stars.by_two_stars.util`, and whether `absent.stars.by_two_stars` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/caught.py",
+       "element": "takes_absent.caught",
+       "line": 1,
+       "message": "what `from absent.stars.caught import util` imports is not known: no folder holds `absent.stars.caught.util`, and whether `absent.stars.caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/listed.py",
+       "element": "takes_absent.listed",
+       "line": 1,
+       "message": "what `from absent.stars.listed import util` imports is not known: no folder holds `absent.stars.listed.util`, and whether `absent.stars.listed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/not_caught.py",
+       "element": "takes_absent.not_caught",
+       "line": 1,
+       "message": "what `from absent.stars.not_caught import util` imports is not known: no folder holds `absent.stars.not_caught.util`, and whether `absent.stars.not_caught` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/suppressed.py",
+       "element": "takes_absent.suppressed",
+       "line": 1,
+       "message": "what `from absent.stars.suppressed import util` imports is not known: no folder holds `absent.stars.suppressed.util`, and whether `absent.stars.suppressed` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/takes_absent/*.py' should only import files 'src/absent/**'",
+       "ruleId": null,
+       "file": "known/src/takes_absent/under_a_condition.py",
+       "element": "takes_absent.under_a_condition",
+       "line": 1,
+       "message": "what `from absent.stars.under_a_condition import util` imports is not known: no folder holds `absent.stars.under_a_condition.util`, and whether `absent.stars.under_a_condition` binds `util` is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a call through a star of a package whose own module of the name may not be there, or is not": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "gone.run",
+       "line": 4,
+       "message": "`gone.run()` calls `absent.as_an_alias_of_none.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "known/src/calls_absent.py",
+       "element": "util.run",
+       "line": 5,
+       "message": "`util.run()` calls `absent.suppressed.util.run`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.suppressed.util.run') names anything is not known: `absent.suppressed` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'src/calls_absent.py' should not call 'absent.suppressed.util.run', 'absent.as_an_alias_of_none.util.run'",
+       "line": 0,
+       "message": "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known: `absent.as_an_alias_of_none` binds `util` only on some ways through it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or bind it on every way. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "the same where the package that has the star holds a module of the name, that module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a plain module that imports a module of its own, beside another finder": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain.py",
+       "element": "absent.plain",
+       "line": 3,
+       "message": "what `import absent.plain.util as util` imports is not known: `absent.plain.util` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/absent/plain_with_a_path.py",
+       "element": "absent.plain_with_a_path",
+       "line": 4,
+       "message": "what `import absent.plain_with_a_path.util as util` imports is not known: no folder holds `absent.plain_with_a_path.util`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/*absent/plain*.py' should only import files 'src/absent/**' or the standard library",
+       "ruleId": null,
+       "file": "known/src/takes_absent/plain.py",
+       "element": "takes_absent.plain",
+       "line": 1,
+       "message": "what `from absent.plain import util` imports is not known: `absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

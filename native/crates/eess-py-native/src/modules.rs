@@ -254,6 +254,8 @@ pub(crate) struct Modules<'p> {
     /// What the request says the standard library's modules hold, for the names its rule asks for: the
     /// rule's, never the run's ([`crate::judge`] keeps the runs for rules of other names).
     pub(crate) named_stdlib_modules: &'p BTreeMap<String, Option<BTreeSet<String>>>,
+    /// The run's folder as the request spells it; empty where the request names no runs.
+    pub(crate) run: String,
     /// The other runs of pytest of the request, each by its folder as the request spells it, and their
     /// resolvers: a name no root of this run holds and one of theirs does is said to be theirs, and
     /// no root is asked for (plan 0686, task 97).
@@ -424,6 +426,7 @@ impl<'p> Modules<'p> {
             words,
             memo,
             named_stdlib_modules: &resolver.environment().named_stdlib_modules,
+            run: String::new(),
             elsewhere: Vec::new(),
         }
     }
@@ -823,10 +826,9 @@ impl<'p> Modules<'p> {
                 )
             }
             (None, runs) => {
-                let runs: Vec<_> = runs.iter().map(|run| format!("`{run}`")).collect();
                 let why = format!(
-                    "only another run of pytest finds `{name}` (the run from {}), whose folders this file's run does not have on its path: pytest run as the project runs it finds no `{name}` here; import it from a module this run finds, or move it to a package every run has",
-                    runs.join(", ")
+                    "{}, whose folders this file's run does not have on its path: pytest run as the project runs it finds no `{name}` here; import it from a module this run finds, or move it to a package every run has",
+                    only_another_run_finds(&name, runs)
                 );
                 (why, Some(WhereBorne::AsSaid))
             }
@@ -840,7 +842,7 @@ impl<'p> Modules<'p> {
     }
 
     /// The other runs of pytest whose roots hold a module named `name`, each by its folder.
-    fn held_elsewhere(&self, name: &str) -> Vec<&str> {
+    pub(crate) fn held_elsewhere(&self, name: &str) -> Vec<&str> {
         self.elsewhere
             .iter()
             .filter(|(_, resolver)| !resolver.found_in_any(name).is_empty())
@@ -1811,6 +1813,13 @@ impl Borne {
 /// That nothing holds a module of this name.
 pub(crate) fn held_by_nothing(name: &str) -> String {
     format!("`{name}` is neither a module of the project nor installed in this environment")
+}
+
+/// That a module of this name is another run's, one of `runs`, each by its folder.
+pub(crate) fn only_another_run_finds(name: &str, runs: &[&str]) -> String {
+    let runs: Vec<_> = runs.iter().map(|run| format!("`{run}`")).collect();
+    let runs = runs.join(", ");
+    format!("only another run of pytest finds `{name}` (the run from {runs})")
 }
 
 /// The folder of the project's that what lies at `path` would have to be imported from to be the module `name`, or its first part;
