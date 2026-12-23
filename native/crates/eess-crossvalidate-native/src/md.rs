@@ -2,6 +2,7 @@
 //! (its tables, its code blocks, its prose lines).
 use eess_kernel::glob::Glob;
 use eess_kernel::source_roots::SourceText;
+use eess_kernel::words::TYPESCRIPT;
 use eess_kernel::{js, paths};
 use serde_json::Value;
 use std::cell::OnceCell;
@@ -124,8 +125,8 @@ pub fn corpus_declared(
         .collect::<Result<_, _>>()?;
     let ignored = |rel: &str| ignores.iter().any(|g| g.is_match(rel));
     let empty = corpus_load::declared_empty(&declared.expect_empty_roots);
-    let faults =
-        corpus_load::declared_empty_faults(roots, &empty, &paths, &ignored).map_err(refused)?;
+    let faults = corpus_load::declared_empty_faults(roots, &empty, &paths, &ignored, &TYPESCRIPT)
+        .map_err(refused)?;
     if !faults.is_empty() {
         return Err(faults.join(" "));
     }
@@ -175,6 +176,7 @@ pub fn corpus_declared(
         declared.frozen.as_deref(),
         &declared.expect_empty_frozen,
         &loaded,
+        &TYPESCRIPT,
     )
     .map_err(refused)?
     {
