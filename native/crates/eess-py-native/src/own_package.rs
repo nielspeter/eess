@@ -222,11 +222,12 @@ impl<'a> Walk<'a, '_> {
         }
     }
 
-    /// A frame used so: its globals are a module's names, and so those of whoever is handed it to write to.
+    /// A frame used so: its globals are a module's names, and so those of whoever is handed it to write to. One kept in names alone is
+    /// followed by them; in a class they are its attributes, which are not followed.
     fn frame(&mut self, used: Used<'a>) {
         match used {
             Used::Said | Used::Asked | Used::Attribute(_) => {}
-            Used::Kept(targets) if targets.iter().all(Expr::is_name_expr) => {
+            Used::Kept(targets) if !self.in_a_class && targets.iter().all(Expr::is_name_expr) => {
                 let names = targets.iter().filter_map(Expr::as_name_expr);
                 if let Some(function) = self.function() {
                     function.frames.extend(names.map(|name| name.id.as_str()));
@@ -600,6 +601,7 @@ mod tests {
             "import sys\nif (f := sys._getframe()): fill(f)",
             "import sys\ndef a():\n    f = sys._getframe()\n    def b(): fill(f)",
             "import sys\ndef a():\n    global f\n    f = sys._getframe()",
+            "import sys\nclass A:\n    f = sys._getframe()\nfill(A.f)",
             "import sys\nfill(sys.modules)",
             "import sys\nfill(sys.modules[name])",
             "import sys\nme = sys.modules[name] or None",

@@ -90,9 +90,9 @@ Counted by the engine over the same 314 projects, the import rule and the cycles
 ## Verification
 
 - [x] Red test written first: the recorded set `package`, 17 rules, by CPython 3.12 to 3.15. The engine before is red on the 16 forms of `setattr` and its like that
-      give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 67 modules that
+      give no module its `__package__`, on the name a package takes by a relative import beside one, and on a cycle through one. Python itself was run on each of the 68 modules that
       takes `util` by a relative import, on all four versions, and takes the package the verdict says.
-- [x] Each form that stays a cause, red by its line: 37 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
+- [x] Each form that stays a cause, red by its line: 38 forms that work on the module's own names, hand a frame on or copy names in one function; a method that copies its own `self`; and a `setattr` where
       the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse, and in one the rule leaves out.
 - [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
 - [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways bug 0846 asked for (a test of the crate), and no answer of the other

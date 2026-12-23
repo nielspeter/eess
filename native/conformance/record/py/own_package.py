@@ -103,10 +103,11 @@ class Reading:
         return self.asked(node)
 
     def frame_is_read(self, node) -> bool:
-        """Or given to names alone, which are followed (`hands_on_a_kept_frame`)."""
+        """Or given to names alone, which are followed (`hands_on_a_kept_frame`); in a class they are its attributes, which are not."""
         over = self.over.get(node)
         targets = over.targets if isinstance(over, ast.Assign) else [over.target] if isinstance(over, (ast.AnnAssign, ast.NamedExpr)) else []
-        kept = bool(targets) and over.value is node and all(isinstance(target, ast.Name) for target in targets)
+        kept = bool(targets) and over.value is node and all(isinstance(target, ast.Name) for target in targets) \
+            and not isinstance(next(self.around(node), None), ast.ClassDef)
         return isinstance(over, ast.Attribute) or kept or self.asked(node)
 
     # The ways it may set its own.

@@ -197,6 +197,14 @@
             ]
           },
           {
+            "file": "quiet/src/app/own_frame_in_a_class.py",
+            "line": 11,
+            "says": [
+              "this module may set its own `__package__`",
+              "from which Python reads its relative imports"
+            ]
+          },
+          {
             "file": "quiet/src/app/own_frame_kept.py",
             "line": 5,
             "says": [

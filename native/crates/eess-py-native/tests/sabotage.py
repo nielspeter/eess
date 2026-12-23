@@ -683,7 +683,8 @@ ROWS = [
     ('own package: a frame that is kept and handed on is nothing', OWN_PACKAGE, 'let hands_on = !function.frames.is_disjoint(&function.handed_on)', 'let hands_on = false && !function.frames.is_disjoint(&function.handed_on)'),
     ('own package: a frame that a function inside hands on is nothing', OWN_PACKAGE, '            around.handed_on.extend(function.handed_on);\n', '            let _ = (around, function.handed_on);\n'),
     ('own package: a frame that is kept as a global is nothing', OWN_PACKAGE, '                    function\n                        .handed_on\n                        .extend(names.iter().map(|name| name.as_str()));', '                    let _ = (function, names);'),
-    ('own package: a frame that is kept on an object is only read', OWN_PACKAGE, 'Used::Kept(targets) if targets.iter().all(Expr::is_name_expr) => {', 'Used::Kept(targets) => {'),
+    ('own package: a frame that is kept on an object is only read', OWN_PACKAGE, 'Used::Kept(targets) if !self.in_a_class && targets.iter().all(Expr::is_name_expr) => {', 'Used::Kept(targets) if !self.in_a_class => {'),
+    ('own package: a frame that is kept in a class is followed', OWN_PACKAGE, 'Used::Kept(targets) if !self.in_a_class && targets', 'Used::Kept(targets) if targets'),
     ('own package: the frame of a frame, handed on, is nothing', OWN_PACKAGE, '            "f_back" => self.frame(used),\n', ''),
     ('own package: `sys.modules` handed on is nothing', OWN_PACKAGE, 'self.found.by_its_names |= !reads;', 'self.found.by_its_names |= !reads && false;'),
     ('own package: `sys.modules` asked for its keys may set it', OWN_PACKAGE, 'self.found.by_its_names |= !reads;', 'self.found.by_its_names |= true;'),
@@ -1531,7 +1532,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1295
+FLOOR = 1296
 
 
 def self_check() -> list[str]:
