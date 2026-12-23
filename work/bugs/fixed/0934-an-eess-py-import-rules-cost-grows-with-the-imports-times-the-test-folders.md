@@ -74,10 +74,16 @@ Both are looked up now, in what is made once for a resolver from its roots and t
   through these, in the order asked, and through the roots that are no folder, where Python would look inside an archive and the
   engine declines.
 
-**Why no answer can change.** Neither holds an answer. The first is the same set of entries, longest first and the first given
-first where two are one folder, which is what the comparison took. The second leaves out only roots whose listing has nothing
-that begins with the name: a search there ended in nothing and found no part of a namespace package. Both are made of the roots
-and the read alone, so no rule, and no order of rules, is in them. They go with the resolver.
+**Why no answer can change.** Neither holds an answer, and both are made of the roots and the read alone, so no rule, and no order
+of rules, is in them. They go with the resolver.
+
+- The entries over a file are the same, in another order. What a file is named goes into a set, or is taken where it is the only
+  one, so no order shows. Whose a file is was and is the longest entry's, and of two at one folder the first given.
+- Which root a file is of was the last of two at one folder and is the first now. No run has two: its roots are each once, by their
+  path (`each_once`, `judge.rs`). The one resolver that may have two (`find_with`) is asked where a name is; and two roots at one
+  folder give a file one name and hold the same modules, whichever is taken.
+- The second leaves out only roots whose listing has nothing that begins with the name: a search there ended in nothing and
+  found no part of a namespace package.
 
 ## After
 
@@ -105,17 +111,10 @@ roots. Of its 13 s, 37% reads the project and 15% parses a text again for one na
 - **Time.** Of the rule's 58.6 s, about 14 read the project. A text parsed again for each name asked of it is 15%
   ([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)), and a resolver made anew for each name that
   nothing holds, to say which root would, is 6%. Which root a file is of is under 1.5%.
-- **Answers kept by the order of the roots.** 95 file names of dify are in several roots (`conftest` in 20). A file with such a name
-  is asked with its own root first, so all it reaches is worked out and kept again for each: 77,660 answers for 23,118 names, in
-  640 orders, and 288,736 for 151,295 names in the code. A trial that asks the given order first, and the others only where
-  the answer turned on which root comes first, took 10 s of 64 off dify and 200 MB off its peak, with the same
-  answer, and a synthetic project made of nothing else from 2.3 to 0.19 s. It is not built: it needs one thing the engine does
-  not record, that the order of a namespace package's folders is the roots' order, and a law over orders to hold it. Recorded
-  in [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
-- **Memory is the facts, and in proportion to the source.** A rule that resolves nothing peaks at 2.2 GB over dify, 612 MB over
-  saleor and 142 MB over freqtrade: 22 to 31 bytes for each byte of source. Of dify's 1.6 GB held once it is read, 1,547,068 references
-  hold 937 MB, 534,085 calls 363 MB and 1,048,697 symbols 200 MB: a reference is 264 bytes, 200 of them what it resolves to, and
-  its texts another 225. It does not grow with the roots.
+- **Answers kept by the order of the roots**, about a sixth of that time and 200 MB:
+  [bug 0942](../0942-eess-py-works-out-again-what-an-import-reaches-for-each-order-of-the-roots.md).
+- **Memory is the facts, in proportion to the source and not to the roots**: 2.2 of the 2.6 GB, 31 bytes for each byte of source, 22 on
+  saleor and 26 on freqtrade: [bug 0943](../0943-the-facts-eess-py-holds-take-some-thirty-times-the-source.md).
 
 ## Verification
 
@@ -127,5 +126,5 @@ roots. Of its 13 s, 37% reads the project and 15% parses a text again for one na
 - [x] The same answer, by its hash, before and after, on dify, saleor, freqtrade and each synthetic project.
 - [x] GATES_LINE
 
-Deferred: the answers kept by the order of the roots, to
-[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
+Deferred: [bug 0942](../0942-eess-py-works-out-again-what-an-import-reaches-for-each-order-of-the-roots.md) and
+[bug 0943](../0943-the-facts-eess-py-holds-take-some-thirty-times-the-source.md), both measured here.
