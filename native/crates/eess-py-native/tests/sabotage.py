@@ -1971,20 +1971,20 @@ def read_of(ref: str, what: str, held: list[str] | None, floor: int) -> list[str
     return held
 
 
-def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], where: str = "RETIRED") -> list[str]:
+def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], where: str = "RETIRED", a: str = "a row") -> list[str]:
     """What is wrong between the base's names and these: each one the base holds more times than `now` does and
     `retired` does not name; each one `retired` names that `now` still holds; and each retirement with no reason,
     with a reason that more than `SHARED` of them share, or `renamed:` to a name `now` does not hold."""
     named = [what for what, _ in retired]
     lost = sorted({what for what in before if before.count(what) > now.count(what) and what not in named})
     reasons = [why.strip() for _, why in retired]
-    wrong = [f"a row of the base is gone and not retired (name it in {where} with why; if it was renamed, with "
+    wrong = [f"{a} of the base is gone and not retired (name it in {where} with why; if it was renamed, with "
              f"`renamed: <its new name>`): {what}" for what in lost]
-    wrong += [f"a retired row that is still held ({where}): {what}" for what in named if what in now]
-    wrong += [f"a row retired with no reason ({where}): {what}" for what, why in retired if not why.strip()]
+    wrong += [f"{a} retired and still held ({where}): {what}" for what in named if what in now]
+    wrong += [f"{a} retired with no reason ({where}): {what}" for what, why in retired if not why.strip()]
     wrong += [f"one reason retires {reasons.count(why)} rows, more than {SHARED} ({where}): say of each why it is gone: {why}"
               for why in sorted(set(reasons)) if why and reasons.count(why) > SHARED]
-    wrong += [f"a row retired as renamed to a name that is not held ({where}): {what} -> {why.strip()[8:].strip()}"
+    wrong += [f"{a} retired as renamed to a name that is not held ({where}): {what} -> {why.strip()[8:].strip()}"
               for what, why in retired if why.strip().startswith("renamed:") and why.strip()[8:].strip() not in now]
     return wrong
 
@@ -2075,12 +2075,12 @@ def check() -> int:
     try:
         ref, at, head = base()
         tree = git("ls-tree", "-r", "--name-only", "--full-tree", at).splitlines()
-        for what, read, now, retired, floor, where in [
-            ("rows", lambda: rows_at(at, tree), rows, RETIRED, FLOOR, "RETIRED"),
-            ("recorded rules", lambda: rules_in(lambda path: git("show", f"{at}:{path}"), tree), rules, RULES_RETIRED, RULES_FLOOR, "RULES_RETIRED"),
+        for what, read, now, retired, floor, where, a in [
+            ("rows", lambda: rows_at(at, tree), rows, RETIRED, FLOOR, "RETIRED", "a row"),
+            ("recorded rules", lambda: rules_in(lambda path: git("show", f"{at}:{path}"), tree), rules, RULES_RETIRED, RULES_FLOOR, "RULES_RETIRED", "a recorded rule"),
         ]:
             before = read_of(ref, what, read(), floor)
-            wrong += gone(before or [], now, retired if before is not None else [], where)
+            wrong += gone(before or [], now, retired if before is not None else [], where, a)
             said.append(held(what, ref, at, head, before, now, retired))
     except NoBase as error:
         wrong.append(f"the base cannot be read, so nothing says the matrix and the recorded rules kept what it holds: {error}")
@@ -2093,7 +2093,7 @@ def check() -> int:
     for line in wrong:
         print(line, file=sys.stderr)
     if wrong:
-        print(f"{len(wrong)} faults in the {len(ROWS)} rows of the sabotage matrix ({len(dead)} find their text other than once)", file=sys.stderr)
+        print(f"{len(wrong)} faults in the {len(ROWS)} rows of the sabotage matrix and the {len(rules)} recorded rules ({len(dead)} rows find their text other than once)", file=sys.stderr)
         return 1
     print(f"sabotage rows: OK — {len(ROWS)} rows (floor {FLOOR}), each a change that finds its text once in its file; "
           f"{said[0]}; {len(sources(globals()))} source files, each broken by a row; "
