@@ -232,20 +232,24 @@ def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_wh
         together.check()
 
 
-def test_a_name_is_asked_of_the_runs_a_rule_selects_something_in(tmp_path: pathlib.Path) -> None:
+def test_a_name_is_asked_of_the_runs_whose_files_a_rule_selects(tmp_path: pathlib.Path) -> None:
     # Bug 0915: the run of `a` has no `only_b`, and said that the name is nothing; declared missing, the run of `b` said that it is there.
     # Each member has an `app`, and `b`'s alone has a `db`: a rule over `a` that names `app.db` guards nothing there (ADR-018).
+    # `c` holds no call, and a rule over the calls of every file may name what only `c` has (the second look at the fix).
     for name, text in {
-        "pyproject.toml": '[project]\nname = "w"\nversion = "0"\n\n[tool.uv.workspace]\nmembers = ["a", "b"]\n',
-        "a/pyproject.toml": '[project]\nname = "a"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
-        "b/pyproject.toml": '[project]\nname = "b"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
+        "pyproject.toml": '[project]\nname = "w"\nversion = "0"\n\n[tool.uv.workspace]\nmembers = ["a", "b", "c"]\n',
+        **{f"{member}/pyproject.toml": f'[project]\nname = "{member}"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n' for member in "abc"},
+        "c/only_c.py": "def go() -> None: ...\n", "c/test_c.py": "from only_c import go\n",
         "a/test_a.py": "len([])\n", "b/only_b.py": "def go() -> None: ...\n", "b/test_b.py": "import only_b\n\nonly_b.go()\n",
         "a/app/__init__.py": "", "a/app/database.py": "", "b/app/__init__.py": "", "b/app/db.py": "",
     }.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text, encoding="utf-8")
     p = project(str(tmp_path), runs="members")
-    assert [run.folder for run in p.roots().runs] == [".", "a", "b"]
+    assert [run.folder for run in p.roots().runs] == [".", "a", "b", "c"]
+    assert not calls(p).should().not_call("only_c.go").violations()
+    with pytest.raises(ArchRuleError, match=r'expect_missing\("only_c.go"\) has expired'):
+        calls(p).should().not_call("only_c.go").expect_missing("only_c.go").check()
     found = calls(p).should().not_call("only_b.go").violations()
     assert [(pathlib.Path(f.file).name, f.line) for f in found] == [("test_b.py", 3)], found
     for name, why in {"only_b.gone": "`only_b` binds no `gone`", "nowhere.go": "`nowhere` is neither a module of the project nor"}.items():
@@ -255,7 +259,7 @@ def test_a_name_is_asked_of_the_runs_a_rule_selects_something_in(tmp_path: pathl
         calls(p).should().not_call("only_b.go").expect_missing("only_b.go").check()
     in_a = calls(p).that().reside_in("a/**").should()
     (said,) = in_a.not_call("only_b.go").violations()
-    assert f"names nothing: only another run of pytest finds `only_b` (the run from `{tmp_path}/b`), and this rule selects nothing there" in said.message, said
+    assert f"names nothing: only another run of pytest finds `only_b` (the run from `{tmp_path}/b`), and this rule selects no file there" in said.message, said
     in_a.not_call("only_b.go").expect_missing("only_b.go").check()
     for folder, right in {"a": False, "b": True, "{a,b}": True}.items():
         found = modules(p).that().reside_in(f"{folder}/**").should().not_import(modules_named("app.db")).violations()

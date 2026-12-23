@@ -333,9 +333,26 @@ struct Path {
     inside: bool,
 }
 
+impl Path {
+    /// `step` as a filter of paths, where it is one.
+    fn of(step: &PyStep) -> Result<Option<Self>, String> {
+        let ("resideIn" | "doNotResideIn", PyArgs::Glob(glob)) = (step.name, &step.args) else {
+            return Ok(None);
+        };
+        Ok(Some(Self {
+            glob: Glob::negatable(glob, false)?,
+            inside: step.name == "resideIn",
+        }))
+    }
+
+    fn admits(&self, file: &PyFile) -> bool {
+        self.glob.is_match(&file.path) == self.inside
+    }
+}
+
 impl<'p> Predicate<Element<'p>> for Path {
     fn test(&self, element: &Element<'p>) -> bool {
-        self.glob.is_match(&element.file.path) == self.inside
+        self.admits(element.file)
     }
 
     fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
@@ -373,13 +390,6 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
 struct Picked<'p> {
     selected: Vec<Element<'p>>,
     undecided: Vec<Undecided>,
-}
-
-impl Picked<'_> {
-    /// Whether the run's filters select anything.
-    fn any(&self) -> bool {
-        !self.selected.is_empty()
-    }
 }
 
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
@@ -420,15 +430,15 @@ impl PyRule {
         let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 's>> =
             vec![Box::new(Readable(&self.words))];
         for step in self.of_kind(Kind::Filter) {
+            if let Some(path) = Path::of(step)? {
+                predicates.push(Box::new(path));
+                continue;
+            }
             predicates.push(match (step.name, &step.args) {
                 (_, PyArgs::Written(written)) => match answers {
                     Some(answers) => Box::new(ByHand { written, answers }),
                     None => continue,
                 },
-                ("resideIn" | "doNotResideIn", PyArgs::Glob(glob)) => Box::new(Path {
-                    glob: Glob::negatable(glob, false)?,
-                    inside: step.name == "resideIn",
-                }),
                 ("arePublic", _) => Box::new(Is(is_public)),
                 ("areMethods", _) => Box::new(Is(is_method)),
                 ("areAsync", _) => Box::new(Is(is_async)),
@@ -957,6 +967,16 @@ impl PyRule {
         })
     }
 
+    /// The files the rule's globs select, each by its place in the walk.
+    fn reached(&self, project: &Project) -> Result<Vec<usize>, String> {
+        let globs = self.of_kind(Kind::Filter).map(Path::of);
+        let globs = globs.collect::<Result<Vec<_>, _>>()?;
+        let files = project.files.iter().enumerate();
+        let reached =
+            files.filter(|(_, file)| globs.iter().flatten().all(|glob| glob.admits(file)));
+        Ok(reached.map(|(place, _)| place).collect())
+    }
+
     /// The findings of `causes`, one for each, which nothing suppresses, but for one `already` says: each framed in the file
     /// of `project` it is at, as a condition's are.
     fn told(
@@ -1016,7 +1036,7 @@ impl PyRule {
         if self.asserts_nothing().is_none() {
             self.ask_conditions(&picked, &mut answers, host)?;
         }
-        self.told_of(project, runs, picked, &answers)
+        self.told_of(project, (runs, owners), picked, &answers)
             .map_err(Stopped::Refused)
     }
 
@@ -1024,7 +1044,7 @@ impl PyRule {
     fn told_of(
         &self,
         project: &Project,
-        runs: &[Modules<'_>],
+        (runs, owners): (&[Modules<'_>], &Owners),
         picked: Vec<Picked<'_>>,
         answers: &Answers,
     ) -> Result<CollectResult, String> {
@@ -1049,10 +1069,13 @@ impl PyRule {
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
-        // The rule's names are asked of the runs it selects something in: another run's say nothing of what it judges. Where it
-        // selects nothing at all, each run is asked.
-        let in_use = runs.iter().zip(&picked).filter(|(_, picked)| picked.any());
-        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(run, _)| run).collect();
+        // The rule's names are asked of the runs that judge a file its globs select, whether or not that file holds what the
+        // rule is of: another run's say nothing of what it judges. Where they select no file at all, each run is asked.
+        let reached = self.reached(project)?;
+        let in_use = runs.iter().enumerate();
+        let in_use =
+            in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));
+        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(_, run)| run).collect();
         if in_use.is_empty() {
             in_use.extend(runs);
         }
@@ -3326,7 +3349,7 @@ mod tests {
             .said
     }
 
-    /// A name of the rule's is asked of each run the rule selects something in, and answered once (bug 0915): `only_b` is a module
+    /// A name of the rule's is asked of each run whose files the rule selects, and answered once (bug 0915): `only_b` is a module
     /// of `apps/b`'s run alone, `plug` says itself in `apps/a` where its modules lie, so that run cannot say whether `plug.part`
     /// is there, and `pkg` is each member's own.
     #[test]
@@ -3388,8 +3411,8 @@ mod tests {
             of_itself(over, "modules", &asks, missing)
         };
         let (every, a, b) = ("{apps,tools}/**", "apps/a/**", "apps/b/**");
-        // A file with no call.
-        let none = "apps/b/more/pkg/second.py";
+        // A file with no call, of the run that has `only_b`; and no file.
+        let (no_call, none) = ("{apps/a/**,apps/b/more/pkg/second.py}", "gone/**");
         let asked: Vec<(&str, Vec<String>, &[&str])> = vec![
             (
                 "a run has the function",
@@ -3451,24 +3474,34 @@ mod tests {
                 ],
             ),
             (
-                "the rule selects nothing where the function is",
+                "the run that has the function holds no call",
+                calls(no_call, "only_b.go", &[]),
+                &[],
+            ),
+            (
+                "declared missing, and the run that has it holds no call",
+                calls(no_call, "only_b.go", &["only_b.go"]),
+                &["has expired: `only_b.go` is"],
+            ),
+            (
+                "the rule selects no file where the function is",
                 calls(a, "only_b.go", &[]),
                 &[
-                    "names nothing: only another run of pytest finds `only_b` (the run from `apps/b`), and this rule selects nothing there Fix: Correct the name, or select what that run judges too.",
+                    "names nothing: only another run of pytest finds `only_b` (the run from `apps/b`), and this rule selects no file there Fix: Correct the name, or select files of that run too.",
                 ],
             ),
             (
-                "the rule selects nothing where the module is",
+                "the rule selects no file where the module is",
                 imports(a, "only_b", &[]),
                 &["names no module: only another run of pytest finds `only_b`"],
             ),
             (
-                "the rule selects nothing where it is, and declares it missing",
+                "the rule selects no file where it is, and declares it missing",
                 calls(a, "only_b.go", &["only_b.go"]),
                 &[],
             ),
             (
-                "the rule selects something where it is alone",
+                "the rule selects files where it is alone",
                 imports(b, "only_b", &[]),
                 &[],
             ),
@@ -3478,12 +3511,12 @@ mod tests {
                 &["names no module: `pkg` has no module `second` Fix: Correct the name: "],
             ),
             (
-                "the rule selects nothing anywhere, and a run has it",
+                "the rule selects no file anywhere, and a run has it",
                 calls(none, "only_b.go", &[]),
                 &[],
             ),
             (
-                "the rule selects nothing anywhere, and no run has it",
+                "the rule selects no file anywhere, and no run has it",
                 calls(none, "nowhere.go", &[]),
                 &["names nothing: `nowhere` is neither"],
             ),

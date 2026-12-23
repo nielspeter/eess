@@ -296,7 +296,7 @@ ROWS = [
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
     ("rule: a left-out count passes links over", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python() && *kind == Kind::File"),
     ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python()"),
-    ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
+    ("rule: doNotResideIn read as resideIn", JUDGE, '            inside: step.name == "resideIn",', "            inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args, words)?;", "    let args = read_args(name, Args::Glob, args, words)?;"),
     ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
@@ -886,8 +886,9 @@ ROWS = [
     ("runs: what two runs say in the same words said twice", IMPORTS, "        if !told.contains(&fault) {", "        if true {"),
     ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
     ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
-    ("runs: a name asked of a run the rule selects nothing in", JUDGE, "zip(&picked).filter(|(_, picked)| picked.any());", "zip(&picked).filter(|_| true);"),
-    ("runs: a name of a rule that selects nothing asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
+    ("runs: a name asked of a run whose files the rule does not select", JUDGE, "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));", "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)) || true);"),
+    ("runs: a run whose files hold nothing the rule is of not asked of a name", JUDGE, "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));", "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)) && !picked[*at].selected.is_empty());"),
+    ("runs: a name of a rule that selects no file asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
     ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
     ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
     ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
@@ -1211,7 +1212,7 @@ ROWS = [
     ("runs: a file judged in its own run alone", JUDGE, '.is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))', '.is_some_and(|(owner, _)| *owner == self.at)'),
     ("runs: an element examined in each run that selects it", JUDGE, "        examined.dedup();\n", ""),
     # As it was until bug 0960: what only a run that collects the file selects was judged, and not counted.
-    ("runs: an element examined in the run that owns its file alone", JUDGE, "        self.told_of(project, runs, picked, &answers)\n", "        let own = picked.iter().enumerate().map(|(at, run)| run.selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).count()).sum::<usize>();\n        self.told_of(project, runs, picked, &answers).and_then(|mut told| { if let Some(evidence) = &mut told.evidence { evidence.examined = counted(own)?; } Ok(told) })\n"),
+    ("runs: an element examined in the run that owns its file alone", JUDGE, "        self.told_of(project, (runs, owners), picked, &answers)\n", "        let own = picked.iter().enumerate().map(|(at, run)| run.selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).count()).sum::<usize>();\n        self.told_of(project, (runs, owners), picked, &answers).and_then(|mut told| { if let Some(evidence) = &mut told.evidence { evidence.examined = counted(own)?; } Ok(told) })\n"),
     ("runs: the elements of a file examined as one", JUDGE, "let nth = elements.len();", "let nth = place;"),
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
@@ -1855,7 +1856,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1576
+FLOOR = 1577
 
 
 def self_check() -> list[str]:
