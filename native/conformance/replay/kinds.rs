@@ -60,8 +60,10 @@ pub fn hold(folder: &str, builders: Vec<Builder>, sentence: &Sentence<'_>) {
     }
     let written = format!("{:#}\n", json!({ "steps": steps }));
     let path = Path::new(folder).join("steps.json");
-    if std::env::var_os("EESS_WRITE_STEPS").is_some() {
-        std::fs::write(&path, &written).unwrap();
+    if std::env::var_os("EESS_WRITE_STEPS").is_some()
+        && let Err(why) = std::fs::write(&path, &written)
+    {
+        panic!("{}: {why}", path.display());
     }
     assert_eq!(
         std::fs::read_to_string(&path).unwrap_or_default(),

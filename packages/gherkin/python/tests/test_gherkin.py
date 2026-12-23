@@ -118,17 +118,21 @@ def test_a_filter_selects_what_is_judged(folder: pathlib.Path) -> None:
 
 
 def test_a_rule_about_nothing_fails(folder: pathlib.Path) -> None:
-    for roots, tag in ((["specs/*.md"], None), (["specs/**"], "wip"), (["specs/**"], "jobs")):  # `@jobs` is the feature's own
-        chosen = scenarios(features(roots=roots))
-        rule = (chosen if tag is None else chosen.that().have_tag(tag)).should().have_unique_titles()
+    for tag in ("wip", "jobs"):  # `@jobs` is the feature's own
+        rule = scenarios(features(roots=["specs/**"])).that().have_tag(tag).should().have_unique_titles()
         with pytest.raises(ArchRuleError, match="examined"):
             rule.check()
         rule.expect_empty().check()
+    # A set with no feature file in it is a fault of the roots, which no declaration covers.
+    none = scenarios(features(roots=["specs/*.md"])).should().have_unique_titles()
+    for rule in (none, none.expect_empty()):
+        with pytest.raises(ArchRuleError, match="loaded zero units"):
+            rule.check()
 
 
 def test_an_exclusion_leaves_the_others(folder: pathlib.Path) -> None:
     rule = scenarios(features(roots=["specs/**"])).should().have_unique_titles().rule(id="specs/titles")
-    for one in ("specs/jobs.feature:5 › Retry", pattern(r"JOBS\.FEATURE:5", "i"), silent("specs/jobs.feature:5 › Retry")):
+    for one in ("specs/jobs.feature:5 › Retry", pattern(r"^SPECS/JOBS\.FEATURE:5", "i"), silent("specs/jobs.feature:5 › Retry")):
         (left,) = rule.excluding(one).violations()
         assert left.line == 8
     with pytest.raises(ArchRuleError, match="suppressed every one of them"):
