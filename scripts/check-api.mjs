@@ -26,7 +26,7 @@
  * three tests after this. Two are for what the extractor cannot say of itself: `scripts/api/api.test.mjs`,
  * that the descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have
  * what the built packages do. The third, `scripts/api/replay.test.mjs`, is clause 4's: each recorded plan
- * written back as its rule in TypeScript makes the plan again; `npm run check:api-python` holds Python to the
+ * written back as its rule in TypeScript makes the plan again; `node --test scripts/api/replay-python.test.mjs` holds Python to the
  * same, with an interpreter that has eess's packages installed (`EESS_PYTHON`), in CI's `py-tests`.
  *
  * Run: `npm run check:api` (`--format json` puts every finding on stdout). This reads the packages'
