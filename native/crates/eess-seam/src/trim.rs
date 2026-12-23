@@ -227,24 +227,33 @@ mod tests {
         // 64 MB in blocks of 1,000 bytes, each written so its page is resident and each below
         // glibc's mmap threshold, so they come from the thread's arena; one block in 64 is kept,
         // the last among them, so the arena cannot shrink by itself when the others are freed.
-        let kept = std::thread::spawn(|| {
-            let blocks: Vec<Vec<u8>> = (0..64 * 1024).map(|i| vec![i as u8; 1000]).collect();
-            blocks
-                .into_iter()
-                .enumerate()
-                .filter(|(i, _)| i % 64 == 63)
-                .map(|(_, b)| b)
-                .collect::<Vec<_>>()
-        })
-        .join()
-        .unwrap();
-        let holding = resident_mb();
-        assert!(give_back(), "something was given back");
-        let after = resident_mb();
-        assert!(
-            after + 32 < holding,
-            "63 MB freed between {} held blocks: resident {holding} MB before giving it back, {after} MB after",
-            kept.len()
-        );
+        let freed = || {
+            std::thread::spawn(|| {
+                let blocks: Vec<Vec<u8>> = (0..64 * 1024).map(|i| vec![i as u8; 1000]).collect();
+                blocks
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(i, _)| i % 64 == 63)
+                    .map(|(_, b)| b)
+                    .collect::<Vec<_>>()
+            })
+            .join()
+            .unwrap()
+        };
+        // Whether something was given back, and the resident size before and after. A request that
+        // another test asks meanwhile gives it back first, for the process has grown (`before`):
+        // then it is freed again, and asked again.
+        let mut tried = Vec::new();
+        for _ in 0..20 {
+            let kept = freed();
+            let holding = resident_mb();
+            let gave = give_back();
+            let after = resident_mb();
+            if gave && after + 32 < holding {
+                return;
+            }
+            tried.push((gave, holding, after, kept.len()));
+        }
+        panic!("63 MB freed between held blocks was never given back: {tried:?}");
     }
 }
