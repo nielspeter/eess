@@ -16,6 +16,8 @@
         { "$ref": "#/$defs/eess-md-corpus" },
         { "$ref": "#/$defs/eess-md-judge" },
         { "$ref": "#/$defs/eess-md-drop" },
+        { "$ref": "#/$defs/eess-md-load" },
+        { "$ref": "#/$defs/eess-md-release" },
         { "$ref": "#/$defs/eess-mermaid-bridge" },
         { "$ref": "#/$defs/eess-mermaid-diagram" },
         { "$ref": "#/$defs/eess-mermaid-function" },
@@ -348,7 +350,7 @@
       ]
     },
     "eess-md-judge": {
-      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it.",
+      "description": "A rule or a preset call over held corpora, as the recorder writes it; its corpus argument is `{\"corpus\": \"<id>\"}`. Kind `validate` (finding 5205): the chain so far, its last step the one just written (or one function eess-md exports, alone), checked as eess-md checks that step's arguments at the call: `{\"judged\": true, \"refused\": <ArchConfigError message>}` or `{\"judged\": true, \"output\": {\"ok\": true}}`. Kind `describe` (finding 5206): one function eess-md exports, alone, with `\"as\": \"predicate\" | \"condition\"` in the plan: `{\"judged\": true, \"output\": {\"description\"}}`, the words a rule reads off it. `corpora`: what each corpus the plan names is, by the ticket and the key its `load` answered; the plan's names are then this request's own, and nothing handed over before (`corpus`) is read. `context: true`: the answer is what the kernel's `terminal` takes, `{\"judged\": true, \"receipt\": {\"violations\", \"evidence\"}, \"rule\": {…}}`, the receipt before the filters and the rule from the reader that judged it, both handed on as they are.",
       "allOf": [
         { "$ref": "#/$defs/envelope" },
         {
@@ -359,7 +361,64 @@
             "op": { "const": "judge" },
             "kind": { "enum": ["rule", "preset", "validate", "describe", "selectTables"] },
             "plan": { "type": "object", "properties": { "chain": { "$ref": "#/$defs/plan-chain" } } },
-            "unfiltered": { "type": "boolean" }
+            "unfiltered": { "type": "boolean" },
+            "context": { "type": "boolean" },
+            "corpora": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["ticket", "key"],
+                "additionalProperties": false,
+                "properties": {
+                  "ticket": { "type": "integer", "minimum": 0 },
+                  "key": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "eess-md-load": {
+      "description": "A corpus read by the engine and held until a `release` (finding 4313): its folder walked (`walk: true`, the engine's own list of folders not entered, or `{\"ignoreDirs\"}`, a host's), a host's own walk (`fileIndex`), or its files' texts (`texts`). One of the three is there, or it is refused: `{\"ok\": true, \"ticket\", \"key\", \"root\", \"documents\", …}`, `{\"ok\": false, \"refused\", \"subject\"}` or `{\"ok\": false, \"reason\"}`.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["root", "options"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "load" },
+            "root": { "type": ["string", "null"] },
+            "walk": {
+              "oneOf": [
+                { "enum": [true, null] },
+                {
+                  "type": "object",
+                  "required": ["ignoreDirs"],
+                  "additionalProperties": false,
+                  "properties": { "ignoreDirs": { "type": "array", "items": { "type": "string" } } }
+                }
+              ]
+            },
+            "fileIndex": { "type": "array", "items": { "type": "string" } },
+            "texts": { "type": ["object", "null"], "additionalProperties": { "type": "string" } },
+            "options": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "eess-md-release": {
+      "description": "Give back the ticket of a loaded corpus.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["ticket"],
+          "properties": {
+            "dialect": { "const": "eess-md" },
+            "op": { "const": "release" },
+            "ticket": { "type": "integer", "minimum": 0 }
           }
         }
       ]
@@ -1910,7 +1969,7 @@
       }
     },
     "declined": {
-      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle. `forked-process` is the Python loader's own: the process was forked from one where the library had started its threads or was judging, and a fork copies neither (bug 0887).",
+      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle. `forked-process` is the Python loader's own: the process was forked from one where the library had started its threads or was judging, and a fork copies neither (bug 0887). `corpus-of-another-process` and `corpus-released`: a corpus an eess-md `judge` names itself (`corpora`) is another one under that ticket in this process, or none.",
       "type": "object",
       "required": ["declined", "detail"],
       "additionalProperties": false,
@@ -1924,7 +1983,9 @@
             "no-working-directory",
             "no-binary-for-this-platform",
             "handle-already-judging",
-            "forked-process"
+            "forked-process",
+            "corpus-of-another-process",
+            "corpus-released"
           ]
         },
         "detail": { "type": "string" }

@@ -59,7 +59,7 @@ def adr_enforcement(corpus: Corpus, /, *, dir: str = _UNSET, section: str | Patt
     - `tiers`: Valid tier numbers. Default `[1,2,3,4,5]`.
     - `verify_citations`: Whether each file a mechanism cites is looked up. A cited title of a test is not.
     - `overrides`: A severity for a check by its id, `{"adr/citations-resolve": "warn"}`; `"off"` leaves it out. The checks: `"adr/enforcement-declared"` (the table is there), `"adr/valid-tiers"` (each clause has a tier) and `"adr/citations-resolve"` (each file cited is there).
-    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.
+    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""
