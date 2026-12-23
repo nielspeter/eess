@@ -154,11 +154,19 @@ def test_architecture(rule):
 that a rule is left, eess-py raises a `TypeError` on that line (a name that starts with `_` says it is meant). `rule.check`
 without its parentheses, a rule put in a list or returned and then left, and `.violations()` that nothing reads, pass.
 
+A green says what it rests on. Beside its summary `eess check` says which folder was read, how many Python
+files it holds and what the walk left out of it; which environment the rules were judged in, and which of
+the names the files import it holds nothing for (a rule needs an environment with every package of the
+workspace installed); what of the names a rule asks for no source says; and of how many variables a rule asks
+no hint. In `--format json` they are the document's `notes`, in `--format github` an annotation each. A
+failing `.check()` says them after its report, and `.violations()` hands them back (`.notes`).
+
 Under unittest, loop over `rules_of(RULES)` in a test, with a `self.subTest(rule=rule.id)` around each `rule.check()`.
 
 ## Waiving a finding
 
-- **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above.
+- **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above. At the end of a line of code it
+  waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. One that waives nothing is said to be unused, and
   fails nothing. A rule whose every finding is waived so fails, unless it says `.expect_all_excluded()`.

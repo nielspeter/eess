@@ -387,7 +387,8 @@ class Terminals(Chain):
         _write(said)
         result = said.get("result") or {}
         found = [Finding.of(v) for v in result.get("violations", [])]
-        return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"))
+        notes = [note["text"] for note in said.get("notes", [])]
+        return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"), notes)
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised."""
@@ -397,10 +398,12 @@ class Terminals(Chain):
         if format is not None:
             request["format"] = format
         said = self._judged(request)
-        # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
+        # Of what a verdict rests on, what may be wrong is warned beside a green, and `violations()` hands it
+        # back instead; the rest is said by the report of a rule that fails, and by `eess check`.
         if terminal != "violations":
             for note in said.get("notes", []):
-                warnings.warn(note, DeclarationContradicted, skip_file_prefixes=OURS)
+                if note["warns"]:
+                    warnings.warn(note["text"], DeclarationContradicted, skip_file_prefixes=OURS)
         return said
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:

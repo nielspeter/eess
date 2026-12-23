@@ -101,8 +101,8 @@ class Finding:
 class Receipt(list[Finding]):
     """What `.violations()` returns, as eess-ts's does: the findings the filters left, and the evidence
     beside them (ADR-010, ADR-014): how many subjects the rule examined (`examined`), and the rest of
-    what the kernel says of them (`evidence`); what the walk did not walk (`left_out`) and what the
-    caller declared of its tests' runs (`declared`)."""
+    what the kernel says of them (`evidence`); what the walk did not walk (`left_out`), what the caller
+    declared of its tests' runs (`declared`), and all that the verdict rests on, as a run says it (`notes`)."""
 
     def __init__(
         self,
@@ -110,12 +110,14 @@ class Receipt(list[Finding]):
         evidence: Mapping[str, Any] | None,
         left_out: Sequence[Mapping[str, Any]] = (),
         declared: Mapping[str, Any] | None = None,
+        notes: Sequence[str] = (),
     ) -> None:
         super().__init__(findings)
         self.evidence: dict[str, Any] = dict(evidence or {})
         self.examined: int = int(self.evidence.get("examined", 0))
         self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
         self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
+        self.notes: list[str] = list(notes)
 
 
 class ArchRuleError(AssertionError):
