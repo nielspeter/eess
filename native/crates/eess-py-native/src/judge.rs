@@ -1665,10 +1665,11 @@ fn judged_on(
 
 /// What the kernel's terminal `terminal` (`check`, `warn` or `violations`) says of a rule eess-py judged
 /// (plan 0686, task 56): the receipt evidenced and filtered by the rule's own `.excluding()`, each write
-/// the terminal made in order, and what it returned (`violations`: the findings left, and the
-/// evidence) or threw (`check` and `warn`: the findings and the reason, and the evidence where what it
-/// throws is the receipt itself). A host raises what is thrown and writes nothing of its own: the
-/// report is the kernel's. `Err`: a terminal that is none of the three.
+/// the terminal made in order, and either what it returned (`violations`: the findings left, and the
+/// evidence; `check` and `warn`: no finding, as the kernel's own `terminal` answers them) or what it threw
+/// (`check` and `warn`: the findings and the reason, and the evidence where what it throws is the receipt
+/// itself). One of the two is there, so a host takes no answer that lacks both for a pass. It raises what is
+/// thrown and writes nothing of its own: the report is the kernel's. `Err`: a terminal that is none of the three.
 ///
 /// The waivers are the project's, read from the comments its read holds ([`crate::waivers`], task 44): the file a
 /// finding is judged on is the file that waives it, and the disk is not read again.
@@ -1693,7 +1694,7 @@ pub fn terminal_answer(
     // What a waiver is written in, as each suppression the run's notice counts names it (plan 0686, task 43).
     session.words = rule.words.clone();
     let mut waivers = crate::waivers::HeldWaivers::of(project);
-    let (returned, threw) = match terminal {
+    let ended = match terminal {
         "violations" => {
             let evidence = receipt.evidence;
             let filtered = apply_filters(
@@ -1703,17 +1704,14 @@ pub fn terminal_answer(
                 &mut waivers,
                 Flavor::KERNEL,
             );
-            (Some((filtered.kept, evidence)), None)
+            Ok((filtered.kept, Some(evidence)))
         }
-        "check" => (
-            None,
-            terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options).err(),
-        ),
-        "warn" => (
-            None,
+        "check" => terminal::execute_check(&mut session, receipt, &ctx, &mut waivers, &options)
+            .map(|()| (Vec::new(), None)),
+        "warn" => {
             terminal::execute_warn_receipt(&mut session, receipt, &ctx, &mut waivers, &options)
-                .err(),
-        ),
+                .map(|()| (Vec::new(), None))
+        }
         other => {
             return Err(format!(
                 "`terminal` is {other:?}: a rule's terminal is \"check\", \"warn\" or \"violations\""
@@ -1733,8 +1731,8 @@ pub fn terminal_answer(
         "terminal": terminal,
         "writes": writes,
         "suppressions": session.comment_suppressions(),
-        "result": returned.map(|(found, evidence)| json!({ "violations": listed(&found), "evidence": evidence })),
-        "threw": threw.map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
+        "result": ended.as_ref().ok().map(|(found, evidence)| json!({ "violations": listed(found), "evidence": evidence })),
+        "threw": ended.as_ref().err().map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))
 }
 
@@ -3310,7 +3308,13 @@ mod tests {
             let wrote = said["writes"].as_array().unwrap();
             assert!(wrote.contains(&json!(["stderr", notice])), "{said}");
         }
+        // A rule that passed returned, and its answer says so: a host takes none that says neither for a pass (task 82).
         assert!(stale["threw"].is_null(), "{stale}");
+        assert_eq!(
+            stale["result"],
+            json!({ "violations": [], "evidence": null })
+        );
+        assert!(all_waived["result"].is_null(), "{all_waived}");
         assert_eq!(
             stale_left["result"]["violations"],
             json!([]),

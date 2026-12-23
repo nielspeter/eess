@@ -151,6 +151,6 @@ def test_eess_check_names_the_pattern_a_rule_file_could_not_write(app: pathlib.P
     (app / "arch_rules.py").write_text(
         "from eess_py import modules, pattern, project, stdlib\n"
         'RULES = [modules(project()).should().not_import(stdlib()).excluding(pattern(r"(?i)_PB2"))]\n', encoding="utf-8")
-    ran = subprocess.run([sys.executable, "-m", "eess_py", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
     assert ran.returncode != 0
     assert "pattern /(?i)_PB2/: ECMAScript has no `(?i)`" in ran.stdout + ran.stderr, ran.stdout + ran.stderr

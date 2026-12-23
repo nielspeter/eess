@@ -15,6 +15,7 @@ import jsonschema
 import pytest
 
 import eess_py
+from eess import internal
 from eess_py import (
     calls,
     comments,
@@ -101,7 +102,7 @@ def test_what_the_runtime_writes_by_hand_is_in_the_description() -> None:
     listed = {m["name"]: (m["role"], [p["name"] for p in m["params"]], m["returns"]) for m in rule["methods"] if m.get("runtime")}
     written = {
         name: ("terminal", [p for p in inspect.signature(f).parameters if p != "self"], returns_of(f))
-        for name, f in vars(Terminals).items()
+        for name, f in {**vars(internal.Terminals), **vars(Terminals)}.items()
         # What the runner and the pytest plugin ask of a rule, which no author calls.
         if inspect.isfunction(f) and not name.startswith("_") and name not in ("plan", "request")
     }
@@ -247,7 +248,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
         if not isinstance(chain, Terminals):
             # A chain with no condition has no terminal (plan 0686, task 56): its steps are still the plan's.
             no_terminal.append(name)
-        if canonical({"chain": _runtime._steps(chain._steps)}) != canonical(plan):
+        if canonical({"chain": _runtime.steps_of(chain._steps)}) != canonical(plan):
             differ.append(name)
             continue
         written += 1
@@ -260,7 +261,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
-    assert written == 1335
+    assert written == 1337
     # The chains the builder gives no terminal are exactly the written plans with no condition and no declaration
     # of what they select: the selections (`select: true`, whose door is to come) and the rules that assert nothing,
     # which the kernel would report. A chain with no condition is a type error at its terminal (plan 0686, task 56).

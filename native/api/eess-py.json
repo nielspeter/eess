@@ -1957,29 +1957,6 @@
    }
   },
   {
-   "name": "pattern",
-   "doc": "A pattern for `excluding`: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r\"_pb2\\.py$\", \"i\")`.\nWhat Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.\nSome forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:\n- `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.\n- `\\S` at U+0085 and U+001C to U+001F, and `\\s` at U+FEFF.\n- `[^s]`, `[^k]`, `[^i]` and their like with the flag `i`, at a letter that Python alone takes for one of theirs (`ſ`, the Kelvin sign, `İ`).\n- `.` and a class, which take a character beyond U+FFFF, such as an emoji, as two: `^.{2}$` matches one.\n- `^` and `$` with the flag `m`, which know `\\r` and U+2028 as line breaks too.\nThe same forms waive less the other way round (`\\w` and `\\d` match ASCII alone, `.` matches neither `\\r` nor U+2028), and `$` is the end of the text, never the place before its last line break.",
-   "role": "value",
-   "params": [
-    {
-     "name": "text",
-     "type": {
-      "is": "text"
-     }
-    },
-    {
-     "name": "flags",
-     "type": {
-      "is": "text"
-     },
-     "optional": true
-    }
-   ],
-   "returns": {
-    "is": "pattern"
-   }
-  },
-  {
    "name": "stdlib",
    "doc": "The standard library of the interpreter that runs the rules.",
    "role": "value",
@@ -1996,6 +1973,12 @@
    "returns": {
     "runtime": "Made"
    }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "pattern",
+   "dialect": "kernel"
   }
  ],
  "options": []
