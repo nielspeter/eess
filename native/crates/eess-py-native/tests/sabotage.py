@@ -2032,8 +2032,6 @@ FLOOR = 1500
 # behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
 # pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
-    ("runs: a name asked of a run the rule selects nothing in", "renamed: runs: a name asked of a run whose files the rule does not select"),
-    ("runs: a name of a rule that selects nothing asked of no run", "renamed: runs: a name of a rule that selects no file asked of no run"),
     ("frames: a cause's not among the keys a host reads", "the line it broke did nothing and is gone (plan 0686, task 42): a host's object holds a member with a value whether or not the finding's keys name it (`violation::host_object`), and `frames: none for a cause` holds that a cause has a frame"),
     ("stores: what is a module under one order of the roots is it under each", "the line it broke held the decision that bug 0973 turns round: a name that code sets on what is a module under one order of the roots alone counted as set on nothing; the two rows beginning `stores: what a name is under another order` and `stores: a module under one order` hold what counts now"),
 ]
