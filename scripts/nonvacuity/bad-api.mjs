@@ -14,7 +14,9 @@
  * - a step whose kind the source does not say, past the number pinned;
  * - a method of a generated builder edited by hand;
  * - a record of what the engine hands a caller's function: a field it sends that the description lacks, one it
- *   does not send, one of another type, one said to be the host's, a whole record; and an engine that says nothing;
+ *   does not send, one of another type, one said to be the host's, a whole record; an engine that says nothing; and
+ *   an element that is given to a function and described nowhere, a list of those that names one too many, and one whose
+ *   task is not there;
  * - a dialect a host has no builders for with no record saying when, a record of one it has, and a record
  *   that is not there, is closed, or does not say it.
  *
@@ -27,7 +29,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { KINDLESS, NOT_YET, apiFindings } from '../check-api.mjs'
+import { KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
 import { ROOT } from '../api/recorders.mjs'
 
 const NAME = 'bad-api'
@@ -120,7 +122,7 @@ const SAYS_LESS = [
 
 /**
  * Each scenario: what is planted, and each finding it must give (`[rule id, a word of its message]`);
- * `notYet`, in place of the gate's own.
+ * `notYet` and `undescribed`, in place of the gate's own.
  */
 const SCENARIOS = {
   'api/builder-method-undescribed': () => ({
@@ -213,6 +215,18 @@ const SCENARIOS = {
       ['api/element-differs', "nothing says what eess-md's sends"],
     ],
   }),
+  'api/element-not-described': () => ({
+    undescribed: {
+      plan: PLAN,
+      task: 9999,
+      elements: [...UNDESCRIBED.elements.filter((name) => name !== 'eess-md MdLink'), 'eess-py Function'],
+    },
+    gives: [
+      "eess-md MdLink: a caller's function is given one, and no description says what it holds",
+      'UNDESCRIBED names eess-py Function, which is described now',
+      `${PLAN} has no task 9999`,
+    ].map((says) => ['api/element-not-described', says]),
+  }),
   'api/host-without-a-dialect': () => ({
     notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-md')),
     gives: [['api/host-without-a-dialect', 'Python eess-md: the host has no generated builders']],
@@ -244,8 +258,8 @@ const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCE
 try {
   for (const id of chosen) {
     if (!Object.hasOwn(SCENARIOS, id)) throw new Error(`no scenario ${id}`)
-    const { overlay, gives, notYet, not } = SCENARIOS[id]()
-    const { findings } = apiFindings(overlay, notYet)
+    const { overlay, gives, notYet, undescribed, not } = SCENARIOS[id]()
+    const { findings } = apiFindings(overlay, notYet, undescribed)
     if (not && findings.some((f) => f.message.includes(not))) {
       console.error(`${NAME}: ${id} reported ${not}, which is right as it is: ${JSON.stringify(findings)}`)
       process.exit(0)

@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { snake } from './emit-python.mjs'
 import { SHARED_KINDS } from './extract.mjs'
+import { elementClasses } from './python-elements.mjs'
 import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
 import { WRITTEN_BY_HAND } from './vocabulary.mjs'
 import { PACKAGES, ROOT } from './recorders.mjs'
@@ -20,6 +21,35 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('exceptHandlers'), 'except_handlers')
   assert.equal(snake('and'), 'and_')
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
+})
+
+test("an element's class is its record where it is described, and an empty one where it is only named", () => {
+  const given = (element) => ({
+    params: [{ name: 'fn', type: { function: { params: [{ type: { element } }] } } }],
+  })
+  const api = {
+    functions: [
+      given({ name: 'Zebra' }),
+      given({ name: 'Unsaid' }),
+      given({ name: 'Other', dialect: 'eess-md' }),
+      given({ name: 'Root', package: 'mdast' }),
+    ],
+    elements: [
+      {
+        name: 'Zebra',
+        doc: 'One.',
+        fields: [{ name: 'isOld', type: { is: 'flag' }, optional: true }],
+      },
+    ],
+  }
+  const how = { snake, typeOf: () => 'bool', docstring: (doc) => (doc ? `    """${doc}"""\n` : '') }
+  const [zebra, unsaid, ...others] = elementClasses(api, how)
+  assert.deepEqual([zebra.name, unsaid.name, others], ['Zebra', 'Unsaid', []])
+  assert.match(
+    zebra.text,
+    /^@dataclass\(frozen=True.*\nclass Zebra:\n[^]*    is_old: bool \| None\n[^]*is_old=sent\["isOld"\],/,
+  )
+  assert.match(unsaid.text, /^class Unsaid:\n    """[^\n]*"""\n$/)
 })
 
 test('the steps every builder shares are the ones the kernel reads', () => {

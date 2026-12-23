@@ -33,7 +33,7 @@
           "items": { "$ref": "#/$defs/function" }
         },
         "reExports": {
-          "description": "What another package's entry points export and this one's export too (eess-md's `not`, the kernel's): the functions, constants and classes of `dialect`'s, so that one package is all a rule file imports. A host's module for this dialect exports what that description has from that description's.",
+          "description": "What another package's entry points export and this one's export too (eess-md's `not`, the kernel's): the functions, constants and classes of `dialect`'s, so that one package is all a rule file imports; or what that dialect's half in the host has where TypeScript has a literal and no name (`pattern`, the kernel's in Python). A host's module for this dialect exports what that description has from that description's.",
           "type": "array",
           "items": {
             "type": "object",

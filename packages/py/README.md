@@ -35,8 +35,10 @@ Then add eess-py as a development dependency, and commit `vendor/eess/` and `uv.
 uv add --dev eess-py
 ```
 
+It brings `eess`, whose command checks the rules of every dialect of the family, and `eess-binding`, the engine.
+
 For a newer build, empty the folder, fetch again, and tell the lock:
-`uv lock --upgrade-package eess-py --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
+`uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
 
 ## 2. Write a rule file
 
@@ -160,7 +162,10 @@ Under unittest, loop over `rules_of(RULES)` in a test, with a `self.subTest(rule
 
 - **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
-  is written by its dotted name. One that waives nothing is said to be unused, and
+  is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
+  regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
+  `re` reads otherwise (`(?P<name>…)`, `(?i)`, `\Z`, a backreference) is refused where it is written, with what to write, and
+  `\d`, `\w` and `\b` know ASCII alone. An exclusion that waives nothing is said to be unused, and
   fails nothing. A rule whose every finding is waived so fails, unless it says `.expect_all_excluded()`.
 
 ## What it cannot judge

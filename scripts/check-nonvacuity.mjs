@@ -104,7 +104,7 @@
  *                 description-missing,step-class-unrecorded,recorded-and-not-exported,
  *                 builder-in-another-form,type-without-a-word,word-that-says-less,
  *                 generated-method-edited,element-differs,elements-the-engine-does-not-say,
- *                 host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
+ *                 element-not-described,host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
  *                 (plan 0686 tasks 76 and 108, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
  *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
  *                 its own findings' rule ids and messages, and a row that plants several forms at once
@@ -6330,6 +6330,13 @@ const gates = [
     () =>
       gateNode('bad-api.mjs', 'bad-api: api/elements-the-engine-does-not-say reported', [
         'api/elements-the-engine-does-not-say',
+      ]),
+  ],
+  [
+    'api/element-not-described',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-not-described reported', [
+        'api/element-not-described',
       ]),
   ],
   [

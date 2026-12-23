@@ -13,7 +13,8 @@
  *   description is its API's source, so its builder is all there is to compare;
  * - **what the engine hands a caller's function** (`elements`, task 108), described for the hosts and said by
  *   the engine of itself (`SENT_BY`): a field that one has and the other lacks, or gives another type, is
- *   `api/element-differs`;
+ *   `api/element-differs`; an element a caller's function is given and no description says the fields of is
+ *   listed (`UNDESCRIBED`), and the list may only get shorter: `api/element-not-described`;
  * - **every host has every dialect's builders** (clause 1), or names the record that says when
  *   (`NOT_YET`): `api/host-without-a-dialect`, and a name there no longer needs is `api/not-yet-stale`.
  *   The record is read: a plan that is gone or closed, a task it does not have or has built, is
@@ -22,18 +23,20 @@
  *   counted, and their number may only fall (`KINDLESS`): `api/steps-without-a-kind`.
  *
  * That the descriptions are what the format says is the seam's test (`api_schema.rs`). `check:api` runs
- * two tests after this, for what the extractor cannot say of itself: `scripts/api/api.test.mjs`, that the
- * descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have what
- * the built packages do.
+ * three tests after this. Two are for what the extractor cannot say of itself: `scripts/api/api.test.mjs`,
+ * that the descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have
+ * what the built packages do. The third, `scripts/api/replay.test.mjs`, is clause 4's: each recorded plan
+ * written back as its rule in a host language makes the plan again.
  *
  * Run: `npm run check:api` (`--format json` puts every finding on stdout). This reads the packages'
- * `src` and needs no build; `built.test.mjs` needs one. Exits non-zero on any finding.
+ * `src` and needs no build; `built.test.mjs` and `replay.test.mjs` need one. Exits non-zero on any finding.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { counts, extractAll, written } from './api/extract.mjs'
 import { TARGETS, generated } from './api/emit-python.mjs'
+import { elementsNamed } from './api/python-elements.mjs'
 import { ROOT } from './api/recorders.mjs'
 
 const NAME = 'api'
@@ -61,6 +64,29 @@ export const NOT_YET = new Map([
 
 /** Where the engine of a dialect says what it sends a caller's function: its table, as data (`elements`). */
 const SENT_BY = new Map([['eess-py', 'native/crates/eess-py-native/steps.json']])
+
+/**
+ * `<dialect> <element>`: what a caller's function is given and no description says the fields of, and the task that
+ * says them. Python's class of each is empty (`elementClasses`), so a type checker refuses a function that reads one. The
+ * list may only get shorter. eess-ts's are not on it: Python has no builders of eess-ts (`NOT_YET`).
+ */
+export const UNDESCRIBED = {
+  plan: PLAN,
+  task: 83,
+  elements: [
+    'eess-gherkin GherkinScenario',
+    'eess-md MdDocument',
+    'eess-md MdLink',
+    'eess-md MdMention',
+    'eess-md MdPointer',
+    'eess-md MdRow',
+    'eess-md MdSectionElement',
+    'eess-md MdTerm',
+    'eess-md ParsedCodeBlock',
+    'eess-md ReadBox',
+    'eess-mermaid ArchClass',
+  ],
+}
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
 export const KINDLESS = 85
@@ -121,9 +147,9 @@ function firstDifference(a, b) {
 /**
  * Every finding of the gate, and what it looked at. `overlay` maps a file's absolute path to the text to
  * read in its place, `null` for a file that is not there: the non-vacuity fixtures plant a defect so,
- * with no file of the tree touched. `notYet`: `NOT_YET`, or a fixture's.
+ * with no file of the tree touched. `notYet` and `undescribed`: `NOT_YET` and `UNDESCRIBED`, or a fixture's.
  */
-export function apiFindings(overlay = new Map(), notYet = NOT_YET) {
+export function apiFindings(overlay = new Map(), notYet = NOT_YET, undescribed = UNDESCRIBED) {
   const read = (file) => {
     const path = join(ROOT, file)
     if (overlay.has(path)) return overlay.get(path) ?? undefined
@@ -199,6 +225,7 @@ export function apiFindings(overlay = new Map(), notYet = NOT_YET) {
     })
   }
   findings.push(...hostsWithout([...known], notYet, read))
+  findings.push(...notDescribed([...known], notYet, undescribed, read))
   if (refusals.length === 0) findings.push(...kindless(descriptions))
   return { findings, descriptions, builders, sources: sourcesOf(descriptions) }
 }
@@ -270,6 +297,54 @@ function elementsDiffer(file, read) {
     if (!host && !engine.has(name))
       out.push(finding(`${file} has ${name}, which the engine does not send`, fix))
   return out
+}
+
+/** The elements a caller's function is given that no description says the fields of, less those listed; and a list that is out of date. */
+function notDescribed(files, notYet, { plan, task, elements }, read) {
+  const finding = (message, suggestion) => ({
+    ruleId: 'api/element-not-described',
+    file: 'scripts/check-api.mjs',
+    message,
+    suggestion,
+  })
+  const now = new Set()
+  for (const file of files) {
+    const text = read(file)
+    // One that is not there is `api/description-differs`.
+    if (text === undefined) continue
+    const api = JSON.parse(text)
+    if (notYet.get(`Python ${api.dialect}`)?.outOfScope) continue
+    const described = new Set((api.elements ?? []).map((e) => e.name))
+    for (const name of elementsNamed(api))
+      if (!described.has(name)) now.add(`${api.dialect} ${name}`)
+  }
+  const why = elements.length > 0 ? noHome({ plan, task }, read) : undefined
+  return [
+    ...[...now]
+      .filter((name) => !elements.includes(name))
+      .map((name) =>
+        finding(
+          `${name}: a caller's function is given one, and no description says what it holds`,
+          "Say its fields in its dialect's description (`elements`), as eess-py's says `Function`'s.",
+        ),
+      ),
+    ...elements
+      .filter((name) => !now.has(name))
+      .map((name) =>
+        finding(
+          `UNDESCRIBED names ${name}, which is described now, or given to no function`,
+          'Take it out of UNDESCRIBED: the list may only get shorter.',
+        ),
+      ),
+    ...(why
+      ? [
+          finding(
+            `UNDESCRIBED says where ${String(elements.length)} elements are described, and ${why}`,
+            'Describe them, or name the open task that does.',
+          ),
+        ]
+      : []),
+  ]
 }
 
 /** A value as text, its keys in order. */
@@ -395,6 +470,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
   console.error(
-    `✓ ${NAME} — ${looked} · 0 differences, ${String(sum('kindless'))} steps whose kind only the engine says (${elapsed})`,
+    `  given to a caller's function, and not described yet (task ${String(UNDESCRIBED.task)}): ${UNDESCRIBED.elements.join(' · ')}`,
+  )
+  console.error(
+    `✓ ${NAME} — ${looked} · 0 differences, ${String(sum('kindless'))} steps whose kind only the engine says, ${String(UNDESCRIBED.elements.length)} elements not described yet (${elapsed})`,
   )
 }

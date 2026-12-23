@@ -91,14 +91,21 @@
     },
     {
      "name": "excluding",
-     "doc": "Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect.",
+     "doc": "Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect.",
      "role": "step",
      "kind": "exclusion",
      "params": [
       {
        "name": "elements",
        "type": {
-        "is": "text"
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "pattern"
+         }
+        ]
        },
        "rest": true
       }
@@ -1941,6 +1948,12 @@
    "returns": {
     "runtime": "Made"
    }
+  }
+ ],
+ "reExports": [
+  {
+   "name": "pattern",
+   "dialect": "kernel"
   }
  ],
  "options": [],
