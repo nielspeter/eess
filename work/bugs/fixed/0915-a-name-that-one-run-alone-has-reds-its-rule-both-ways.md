@@ -52,7 +52,7 @@ Left as it was: whether a `not_call` forbids nothing beside a `call` that keeps 
 - [x] `test_a_name_is_asked_of_the_runs_a_rule_selects_something_in` (`packages/py/tests/test_terminals.py`), through `violations()` and `check()`.
 - [x] The law of `native/crates/eess-py-native/tests/rule_runs.rs` says what it now holds of a rule's own names: each run is asked alone, and the names combined by hand. So does the law of the runs in
       `native/conformance/record/py/random_rules.py`, over projects made at random; its first form still held what the fix changes, and the review found that. Seed 915 (80 projects, 3.12) meets
-      17 names that some of the runs have and some have not: no rule breaks the law. With a name that one run has planted as nothing, 11 rules do; with every run asked, 20.
+      17 names that some of the runs have and some have not: no rule breaks the law. With a name that one run has planted as nothing, it says 11 differences; with every run asked, 20.
       That seed was red for one other reason, in the law of the cycles: [bug 0970](./0970-the-random-comparison-asks-for-a-cycle-through-a-package-that-sets-its-own-path.md).
 - [x] Thirteen sabotage rows, each red under `cargo test -p eess-py-native --lib a_name_that_one_run_alone_has_is_the_rules_name`, and two whose text moved.
 
