@@ -5,12 +5,14 @@ answers what is no answer refuses the rule by name; one that cannot judge an ele
 from __future__ import annotations
 
 import functools
+import gc
 import json
 import pathlib
 import subprocess
 import sys
 import textwrap
 import unittest
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -286,11 +288,19 @@ ANSWERED: list[tuple[Any, str]] = [
 
 @PLACES
 @pytest.mark.parametrize(("test", "says"), ANSWERED)
-@pytest.mark.filterwarnings("error")
 def test_an_answer_that_is_neither_true_nor_false_refuses_the_rule(judged_by: Callable[[Test], FunctionsRule], test: Test, says: str) -> None:
     with pytest.raises(ArchConfigError, match=says) as raised:
         judged_by(test).check()
     assert raised.value.reason == "author-function-answered-no-bool"
+
+
+def test_python_says_nothing_of_a_coroutine_beside_the_refusal() -> None:
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("always")
+        with pytest.raises(ArchConfigError):
+            in_filter(is_public, "are public").check()  # type: ignore[arg-type]  # mypy says so where it is written
+        gc.collect()
+    assert [str(warning.message) for warning in said] == []
 
 
 class Rules:
@@ -349,6 +359,7 @@ def test_ctrl_c_goes_through_as_it_is_and_the_project_judges_after() -> None:
 RULE_FILE = '''\
 import sys
 import unittest
+import warnings
 
 import pytest
 from eess_py import Function, define_condition, define_predicate, each, functions, project
