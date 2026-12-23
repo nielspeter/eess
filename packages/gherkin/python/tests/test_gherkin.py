@@ -16,6 +16,7 @@ import eess.internal
 import eess_binding
 import jsonschema
 import pytest
+from eess import _engine
 
 import eess_gherkin
 from eess_gherkin import (
@@ -181,6 +182,49 @@ def test_the_folder_is_the_one_a_set_was_read_from(folder: pathlib.Path, monkeyp
         assert (len(rule.violations()), rule.violations().examined) == (2, 4)
         # Any process judges it alike: what it stands on is its folder's name.
         assert pickle.loads(pickle.dumps(rule)).violations() == rule.violations()
+
+
+#: What TypeScript names `specs/jobs.feature` by for each way to write `cwd`, where the process stands in the folder above: what
+#: `features({ roots: ['**/jobs.feature'], cwd })` gives in Node.
+@pytest.mark.parametrize(("cwd", "file"), [
+    ("specs", "specs/jobs.feature"), ("./specs/", "specs/jobs.feature"), (".", "specs/jobs.feature"), ("", "specs/jobs.feature"),
+    ("../{here}/specs", "../{here}/specs/jobs.feature"), (None, "{whole}/specs/jobs.feature"), ("{whole}/specs", "{whole}/specs/jobs.feature"),
+])
+def test_a_file_is_named_as_typescript_names_it(cwd: str | None, file: str, folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    placed = {"here": folder.name, "whole": str(folder)}
+    named = {} if cwd is None else {"cwd": cwd.format(**placed)}
+    rule = scenarios(features(roots=["**/jobs.feature"], **named)).should().have_unique_titles()
+    file = file.format(**placed)
+    assert {one.file for one in rule.violations()} == {file}
+    with pytest.raises(ArchRuleError, match=r"\n  specs/jobs\.feature:5 — "):
+        rule.check()
+    # What excludes it is written once for both languages, at every end of the rule.
+    for end in (rule.excluding(file).check, rule.excluding(file).warn, rule.excluding(pattern(f"^{re.escape(file)}$")).check):
+        with pytest.raises(ArchRuleError, match="suppressed every one of them"):
+            end()
+    # From another folder that name is another file's, or none's: it is written from there, and an exclusion by the old one is told so.
+    write(folder, {"elsewhere/specs/jobs.feature": "Feature: Jobs\n\n  Scenario: Retry\n    Given a job\n"})
+    monkeypatch.chdir(folder / "elsewhere")
+    assert {one.file for one in rule.violations()} == {file if file.startswith("/") else "../specs/jobs.feature"}
+    with pytest.raises(ArchRuleError, match=r"\n  \.\./specs/jobs\.feature:5 — "):
+        rule.check()
+    if not file.startswith("/"):
+        with pytest.warns(ArchWarning, match=re.escape(f"Unused exclusion '{file}'")):
+            assert len(rule.excluding(file).violations()) == 2
+
+
+def test_a_rule_is_judged_in_the_folder_it_was_asked_in(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Another thread may move the process while a rule is judged: a clean file of the same name there is not the one judged."""
+    write(folder, {"elsewhere/specs/jobs.feature": "Feature: Jobs\n\n  Scenario: Retry\n    Given a job\n"})
+    rule = scenarios(features(roots=["**/jobs.feature"], cwd="specs")).should().have_unique_titles()
+
+    def moved(*args: Any) -> dict[str, Any]:
+        monkeypatch.chdir(folder / "elsewhere")
+        return _engine.judged(*args)
+
+    monkeypatch.setattr("eess._runtime.judged", moved)
+    with pytest.raises(ArchRuleError, match=r"\n  specs/jobs\.feature:5 — "):
+        rule.check()
 
 
 def test_a_set_is_what_a_rule_is_about() -> None:

@@ -295,10 +295,14 @@ impl Words {
         format!("{} eess-exclude", self.comment)
     }
 
-    /// What every finding nothing suppresses says of what does not suppress it (`UNSUPPRESSABLE`):
-    /// each way the host has, and how the rule is removed there. TypeScript's is
-    /// [`crate::violation::UNSUPPRESSABLE`], composed as every host's is.
+    /// What every finding nothing suppresses says of that: TypeScript's [`crate::violation::UNSUPPRESSABLE`], each way that
+    /// does not, and how the rule is removed there. A Python author is told that none does, and no more (the adopter's review of
+    /// plan 0686's task 43): the ways are as many letters as the advice before them, on every cause, and the last tells an agent
+    /// that deleting the rule works.
     pub fn unsuppressable(&self) -> String {
+        if self.language == Language::Python {
+            return "No waiver applies to this.".to_owned();
+        }
         let mut ways = vec![".warn()".to_owned()];
         if self.has("asSeverity") {
             ways.push(format!(".{}", self.called("asSeverity", &["warn"])));
@@ -307,28 +311,11 @@ impl Words {
             ways.push(format!(".{}()", self.step("excluding")));
         }
         ways.push(format!("a `{}` comment", self.waiver()));
-        let removed = match self.language {
-            Language::TypeScript => {
-                ways.extend(["a baseline".to_owned(), "diff-aware mode".to_owned()]);
-                format!(
-                    "A preset's overrides: {{ id: {} }} does remove it",
-                    self.text("off")
-                )
-            }
-            Language::Python => "Deleting the rule does remove it".to_owned(),
-        };
-        let removed = match self.language {
-            Language::TypeScript => format!("{removed}, by deleting the rule entirely"),
-            Language::Python => removed,
-        };
-        let last = ways.pop().unwrap_or_default();
-        let ways = if ways.is_empty() {
-            last
-        } else {
-            format!("{}, or {last}", ways.join(", "))
-        };
+        ways.push("a baseline".to_owned());
         format!(
-            "This finding cannot be suppressed: not by {ways}. {removed} — that is not a suppression, it is a permanent decision that never expires."
+            "This finding cannot be suppressed: not by {}, or diff-aware mode. A preset's overrides: {{ id: {} }} does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+            ways.join(", "),
+            self.text("off")
         )
     }
 }
@@ -394,7 +381,7 @@ mod tests {
     }
 
     /// A Python rule's words are its builder's: its spelling, its strings, its keyword options, its
-    /// comments, and only the ways of suppressing it has.
+    /// comments.
     #[test]
     fn pythons_words_are_its_builders() {
         let python = python();
@@ -413,10 +400,7 @@ mod tests {
         assert_eq!(python.waiver(), "# eess-exclude");
         assert_eq!(python.option_of("rule", "id"), "rule(id=…)");
         assert_eq!(python.with_list("rule", "id", &["a"]), "rule(id=[\"a\"])");
-        assert_eq!(
-            python.unsuppressable(),
-            "This finding cannot be suppressed: not by .warn(), .excluding(), or a `# eess-exclude` comment. Deleting the rule does remove it — that is not a suppression, it is a permanent decision that never expires."
-        );
+        assert_eq!(python.unsuppressable(), "No waiver applies to this.");
         assert_eq!(
             python.option("doNotResideIn", "\"a\""),
             "do_not_reside_in=\"a\""

@@ -153,7 +153,7 @@ pub fn unmet_expect_non_empty(ctx: &Ctx) -> Value {
 }
 
 pub fn zero_loaded_source(ctx: &Ctx) -> Value {
-    value_of(&vacuity::zero_loaded_source_violation(&facts(ctx)))
+    value_of(&vacuity::zero_loaded_source_violation(&facts(ctx), None))
 }
 
 /// `cardinalitySelectorFaultViolation`: an absence rule that examined nothing because a selector

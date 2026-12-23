@@ -204,7 +204,8 @@ def test_what_the_kernel_takes_for_no_root_is_refused(tmp_path: pathlib.Path) ->
 
 
 def a_preset(options: Mapping[str, object] | None = None, **said: object) -> Receipt:
-    return preset(Judges({"receipt": receipt(finding(1), finding(2)), **said}), {"op": "judge"}, "a_preset", options or {})
+    dialect = Judges({"receipt": receipt(finding(1), finding(2)), **said})
+    return preset(dialect, {"op": "judge"}, dialect.writing(), "a_preset", options or {})
 
 
 @pytest.mark.parametrize("report", ["throw", "warn", "return"])

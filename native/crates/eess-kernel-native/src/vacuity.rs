@@ -67,6 +67,19 @@ pub fn zero_examined_violation(facts: &RuleFacts) -> Violation {
     )
 }
 
+/// [`zero_examined_violation`] of a rule whose dialect knows which of its filters kept nothing: that, and what to do.
+pub fn nothing_selected_violation(facts: &RuleFacts, why: &str, mend: &str) -> Violation {
+    configuration_finding(
+        facts,
+        format!("{why}, so this rule checked nothing"),
+        Some(format!(
+            "If that is how it should be, add {}. If not, {mend}. {}",
+            facts.step("expectEmpty"),
+            facts.words.unsuppressable()
+        )),
+    )
+}
+
 /// `deadGlobViolation`
 pub fn dead_glob_violation(facts: &RuleFacts, dead_glob: &str) -> Violation {
     configuration_finding(
@@ -103,12 +116,14 @@ pub fn unmet_expect_non_empty_violation(facts: &RuleFacts) -> Violation {
     )
 }
 
-/// `zeroLoadedSourceViolation`
-pub fn zero_loaded_source_violation(facts: &RuleFacts) -> Violation {
+/// `zeroLoadedSourceViolation`, and after it why the dialect's source loaded nothing, where it says
+/// (`diagnosis`, a sentence).
+pub fn zero_loaded_source_violation(facts: &RuleFacts, diagnosis: Option<&str>) -> Violation {
+    let diagnosis = diagnosis.map_or_else(String::new, |why| format!(" {why}"));
     configuration_finding(
         facts,
         format!(
-            "this rule's source loaded zero units before any selection ran — an empty project, {}, or a glob resolving to nothing. This outranks any {} declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+            "this rule's source loaded zero units before any selection ran — an empty project, {}, or a glob resolving to nothing. This outranks any {} declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.{diagnosis}",
             facts.words.configuration(),
             facts.step("expectEmpty")
         ),

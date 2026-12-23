@@ -13,6 +13,7 @@
   class as [0242](./0242-a-waiver-on-a-non-anchor-file-silently-does-not-apply.md).
 - **Origin:** self-found · architect review of [proposal 010](../../proposals/010-ts-performance-at-scale.md), verified by execution
 - **Reported:** 2026-09-06
+- **PR:** #113 (from the board's row, 2026-12-23)
 
 ## Symptom
 

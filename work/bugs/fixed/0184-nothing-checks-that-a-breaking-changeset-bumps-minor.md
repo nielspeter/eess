@@ -3,6 +3,8 @@
 ## Status
 
 - **State:** Fixed — gated, sabotage-verified on the real repo.
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · devops review of the [bug 0179](./0179-adopted-doc-tests-resolve-the-repo-root-one-level-short.md) fix (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-20, devops review of the [bug 0179](./0179-adopted-doc-tests-resolve-the-repo-root-one-level-short.md) fix.
 

@@ -1250,7 +1250,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 58 functions in the 12 Python files read passes `resideIn('empty/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -3559,7 +3559,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `resideIn('app/private.py')` passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -4786,7 +4786,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 58 functions in the 12 Python files read passes `resideIn('empty/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -7095,7 +7095,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `resideIn('app/private.py')` passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -8332,7 +8332,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 58 functions in the 12 Python files read passes `resideIn('empty/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -10641,7 +10641,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `resideIn('app/private.py')` passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -11886,7 +11886,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 58 functions in the 12 Python files read passes `resideIn('empty/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -14195,7 +14195,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `resideIn('app/private.py')` passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,

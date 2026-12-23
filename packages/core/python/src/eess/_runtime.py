@@ -22,6 +22,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import cached_property
 from typing import Any, Final, Literal, NoReturn, Self
 
 import eess_binding
@@ -123,6 +124,17 @@ class Writing:
         self.functions: list[Callable[..., object]] = []
         #: The values of the author's own the plan names by reference, each at its number.
         self.values: list[object] = []
+
+    @cached_property
+    def here(self) -> str:
+        """The folder the process stands in as the rule is judged: asked once, for what is judged is read from it, and what is found is
+        said from it, whichever folder another thread moves the process to meanwhile."""
+        return os.getcwd()
+
+    def file(self, whole: str) -> str:
+        """The file of a finding, as its author names it: what the engine says, but in a dialect whose engine holds what was read by
+        its whole path."""
+        return whole
 
     def function(self, call: Callable[..., object]) -> int:
         """The number the plan names a function of the author's by."""
@@ -462,10 +474,16 @@ class Terminals(Chain):
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
+        self._checked(format)
+
+    def _checked(self, format: Format = UNSET) -> dict[str, Any]:
+        """`check()`, and of a rule that passes what the engine said."""
+        __tracebackhide__ = True
         said = self._terminal("check", format)
         if said["threw"] is not None:
             raise _failed(said)
         _write(said)
+        return said
 
     def warn(self, *, format: Format = UNSET) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
@@ -500,11 +518,12 @@ class Terminals(Chain):
         dialect's engine judges the rule, and the kernel's terminal ends it, over the receipt that engine answered."""
         __tracebackhide__ = True
         members = {} if not_given("format", format) else {"format": format}
-        request = self.request()
         if self._dialect.ends:
-            said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members})
+            said = self._judged({**self.request(), "terminal": terminal, "env": eess_binding.environment(), **members})
         else:
-            said = reported(terminal, self._judged(request), host=self._dialect.host, **members)
+            writing = self._dialect.writing()
+            request = self._dialect.request({"chain": self._chain(writing)}, writing)
+            said = reported(terminal, self._judged(request), writing, host=self._dialect.host, **members)
         return _verdict(said, terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
@@ -529,14 +548,14 @@ class Terminals(Chain):
         return f"{type(self).__name__}({len(self._steps)} steps)"
 
 
-def preset(dialect: Dialect, request: Mapping[str, Any], name: str, options: Mapping[str, Any]) -> Receipt:
-    """What the preset `name` finds, judged as it is called: its rules by the dialect's engine, which `request` asks, and their
-    findings ended by the kernel, as `options` say (`report`, `expectEmpty`, `format`, `reason`). One that fails raises
-    `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them."""
+def preset(dialect: Dialect, request: Mapping[str, Any], writing: Writing, name: str, options: Mapping[str, Any]) -> Receipt:
+    """What the preset `name` finds, judged as it is called: its rules by the dialect's engine, which `request` asks, its plan
+    written by `writing`, and their findings ended by the kernel, as `options` say (`report`, `expectEmpty`, `format`, `reason`). One
+    that fails raises `ArchRuleError`, as a rule's `.check()` does; asked to warn, or to hand them back, it returns them."""
     __tracebackhide__ = True
     said = judged(dialect.engine.judge, {**request, "stdoutIsTerminal": sys.stdout.isatty()}, name)
     ends = {each: options[each] for each in ("report", "expectEmpty", "format", "reason") if each in options}
-    done = _verdict(finished(said, name, host=dialect.host, **ends), "finish-preset")
+    done = _verdict(finished(said, writing, name, host=dialect.host, **ends), "finish-preset")
     # What its rules said beside what they found (a comment that waives nothing, for one) comes first, as it was said.
     told = "".join(line if line.endswith("\n") else f"{line}\n" for line in said.get("stderr", []))
     done["writes"] = [*([["stderr", told]] if told else []), *done.get("writes", [])]
@@ -642,11 +661,16 @@ def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rul
     def reported(rule: Terminals) -> None:
         __tracebackhide__ = True
         try:
-            rule.check()
-            return
+            said = rule._checked()
         except (ArchRuleError, ArchConfigError) as error:
-            said = str(error)
-        pytest.fail(said, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
+            failed = str(error)
+        else:
+            # What a green rests on, which `pytest -rP` shows; what may be wrong is warned already.
+            for note in said.get("notes", []):
+                if not note["warns"]:
+                    print(note["text"])
+            return
+        pytest.fail(failed, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
 
     def judged(rule: Rule) -> None: reported(rule)  # noqa: E704 - on one line, for that line is then the author's
 

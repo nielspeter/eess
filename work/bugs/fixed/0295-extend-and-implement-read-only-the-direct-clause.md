@@ -13,6 +13,7 @@
 - **Origin:** self-found · probing `eess-ts` against the findings of an external
   code-quality audit of an adopter monorepo.
 - **Reported:** 2026-09-14
+- **PR:** #171 (from the board's row, 2026-12-23)
 
 ## Symptom
 

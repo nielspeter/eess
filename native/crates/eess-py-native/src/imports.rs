@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
-use crate::defined::{found_of, no_module, perhaps_a_module};
+use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
@@ -19,9 +19,9 @@ use crate::modules::{
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin, first_name, is_dotted};
+use crate::resolve::{Decline, Found, ModuleOrigin, first_name, is_dotted};
 use crate::targets::Target;
-use crate::words::{on_its_path, on_one_line, or_its_folder, parted, scripts_in};
+use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scripts_in};
 
 /// What a condition says of one import, or of one call that imports.
 #[derive(Debug, PartialEq, Eq)]
@@ -74,6 +74,8 @@ pub(crate) enum Fault {
     Expired(String),
     /// Whether the target names anything is not known.
     Open(String),
+    /// What of a name that is there, or may be, no source says: disclosed, and no finding (`judge/rests.rs`).
+    NotChecked(Unchecked),
 }
 
 /// Strong Kleene's three values: whether a target names what an import names.
@@ -1027,22 +1029,39 @@ pub(crate) fn faults<'t>(
     Ok(faults)
 }
 
+/// `faults` with what several of them say said once.
+fn each_once(faults: impl Iterator<Item = Fault>) -> Vec<Fault> {
+    let mut told = Vec::new();
+    for fault in faults {
+        if !told.contains(&fault) {
+            told.push(fault);
+        }
+    }
+    told
+}
+
 /// What is wrong with one name of the rule, by what each run of pytest says of it: the name is the rule's and no run's (bug
 /// 0915). It is wrong to declare it missing where any run has it. Else it is right where any run has it, or where one passes it in
 /// silence, as it does alone; where none does, one that cannot say leaves it open; and where none has it for certain, the run that
-/// finds the most of it says why, and what to do is each such run's.
+/// finds the most of it says why, and what to do is each such run's. A run that passes a name it did not check passes it, and says
+/// so: where no run has the name for certain, that is what is said of it.
 pub(crate) fn of_the_runs(
     runs: &[&Modules<'_>],
     says: impl Fn(&Modules<'_>) -> Option<Fault>,
 ) -> Vec<Fault> {
     let said: Vec<Option<Fault>> = runs.iter().map(|run| says(run)).collect();
     let expired = |fault: &Fault| matches!(fault, Fault::Expired(_));
-    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {
-        return Vec::new();
+    let not_checked = |fault: &Fault| matches!(fault, Fault::NotChecked(_));
+    let passes = |fault: &Option<Fault>| fault.as_ref().is_none_or(not_checked);
+    if said.iter().any(passes) && !said.iter().flatten().any(expired) {
+        let certain = said.iter().any(Option::is_none);
+        let left = said.into_iter().flatten().filter(not_checked);
+        return each_once(left.filter(|_| !certain));
     }
     let weight = |fault: &Fault| match fault {
         Fault::Expired(_) | Fault::Open(_) => usize::MAX,
         Fault::Dead { found, .. } => *found,
+        Fault::NotChecked(_) => 0,
     };
     let most = said.iter().flatten().map(weight).max();
     let mut told: Vec<Fault> = Vec::new();
@@ -1081,7 +1100,9 @@ fn fault(
     let target = words.called("modulesNamed", &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
-        (Found::NotFound | Found::Declined { .. }, true) => None,
+        (Found::NotFound | Found::Declined { .. }, true) => {
+            declared_module(name, modules).map(Fault::NotChecked)
+        }
         (Found::NotFound, false) => {
             let (why, fix) = no_module(name, modules, &declared);
             Some(Fault::Dead {
@@ -1091,17 +1112,18 @@ fn fault(
             })
         }
         (Found::Declined { reason, by }, false) => {
-            let why = reason.why(name, &by, words);
+            let mut why = reason.why(name, &by, words);
+            // Another platform's Python may have it.
+            if reason == Decline::StdlibByName {
+                why = or_else(&why, &format!("declare it with .{declared}"));
+            }
             Some(Fault::Open(format!(
                 "whether the target {target} names a module is not known: {}",
                 perhaps_a_module(name, &why, modules, &declared)
             )))
         }
         (_, false) => None,
-        (found, true) => Some(Fault::Expired(format!(
-            ".{declared} has expired: `{name}` is {}.",
-            resolved_to(&found, modules)
-        ))),
+        (found, true) => Some(expired(&declared, name, &resolved_to(&found, modules))),
     }
 }
 

@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import pickle
+import re
 import subprocess
 import sys
 import textwrap
@@ -20,6 +21,7 @@ from typing import Any
 import eess_binding
 import pytest
 
+from eess import _engine as every_dialects
 from eess.internal import asked
 from eess_md import (
     ArchConfigError,
@@ -37,6 +39,7 @@ from eess_md import (
     define_condition,
     define_predicate,
     docs,
+    fields,
     in_documents,
     links,
     mentions,
@@ -254,8 +257,9 @@ def test_a_preset_that_fails_as_a_rule_file_is_loaded_fails_the_run(decided: Cor
 ])
 def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_path: pathlib.Path, judged: str, found: list[tuple[str, str, int]]) -> None:
     """`found` is what `eess-ts check --format json` answers for the same rule files written in TypeScript (`adrEnforcement(…)` and
-    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there. A finding
-    that has no place is given the rule file's here, as both languages give it to a rule's of `RULES`; there it has none."""
+    `….check()` at the top of a file), over these documents: each finding, then one of the rule file, which stopped there, by the line
+    of the call here (plan 0686, task 42) and by the file's first there. A finding that has no place is given the rule file's here, as
+    both languages give it to a rule's of `RULES`; there it has none."""
     write(tmp_path, DECIDED | {"docs/a.md": "# A\n\n[b](b.md)\n[c](c.md)\n[d](d.md)\n", "docs/b.md": "# B\n", "rules.py": f"""
         from eess_md import corpus, docs, links
         from eess_md.rules.adr import adr_enforcement
@@ -267,7 +271,7 @@ def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_pat
     said = json.loads(ran.stdout)
     places = [(v["ruleId"] or v["rule"], str(pathlib.Path(v["file"]).relative_to(tmp_path)) if v["file"].startswith("/") else v["file"], v["line"])
               for v in said["violations"]]
-    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 1)])
+    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 5)])
     assert said["summary"]["errors"] == len(found) + 1
     terminal = eess(tmp_path, "check", "--format", "terminal", "rules.py")
     assert terminal.returncode == 1 and "a fault of the rule file" not in terminal.stderr, terminal.stderr
@@ -286,6 +290,15 @@ def test_a_corpus_is_what_it_was_when_it_was_made(docs_folder: pathlib.Path) -> 
     links(corpus(roots=["docs/**"])).should().resolve().check()
 
 
+def test_what_a_rule_reads_beside_its_corpus_is_read_in_the_folder_of_the_corpus(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(tmp_path, {"short/docs/a.md": "# A\n\n`src/a.py:9`\n", "short/docs/src/a.py": "one\n", "long/docs/a.md": "# A\n", "long/docs/src/a.py": "line\n" * 20})
+    monkeypatch.chdir(tmp_path / "short")
+    rule = pointers(corpus(roots=["*.md"], cwd="docs")).should().resolve()
+    monkeypatch.chdir(tmp_path / "long")
+    with pytest.raises(ArchRuleError, match="stale code pointer"):
+        rule.check()
+
+
 def test_a_folder_the_engine_does_not_walk_is_none_a_link_resolves_to(docs_folder: pathlib.Path) -> None:
     write(docs_folder, {"docs/a.md": "# A\n\n[built](../dist/b.md)\n", "dist/b.md": "# B\n"})
     with pytest.raises(ArchRuleError, match="dist/b.md"):
@@ -296,10 +309,86 @@ def test_a_corpus_is_read_from_the_folder_it_is_given(docs_folder: pathlib.Path,
     here = corpus(roots=["**/*.md"], cwd="docs")
     monkeypatch.chdir("/")
     (one,) = links(here).should().resolve().violations()
-    assert one.file == str(docs_folder / "docs/a.md")
+    assert one.file == os.path.relpath(docs_folder / "docs/a.md", "/")
     with pytest.raises(ArchConfigError, match="names no folder") as refused:
         corpus(roots=["**"], cwd="")
     assert refused.value.subject == "corpus"
+
+
+#: What TypeScript names `docs/a.md` by for each way to write `cwd`, where the process stands in the folder above: what
+#: `corpus({ roots: ['**/a.md'], cwd })` gives in Node, which keeps a leading `./`.
+@pytest.mark.parametrize(("cwd", "file"), [
+    ("docs", "docs/a.md"), ("docs/", "docs/a.md"), ("./docs", "./docs/a.md"), (".", "./docs/a.md"), ("../{here}/docs", "../{here}/docs/a.md"),
+    (None, "{whole}/docs/a.md"), ("{whole}/docs", "{whole}/docs/a.md"),
+])
+def test_a_file_is_named_as_typescript_names_it(cwd: str | None, file: str, docs_folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    placed = {"here": docs_folder.name, "whole": str(docs_folder)}
+    named: Any = {} if cwd is None else {"cwd": cwd.format(**placed)}
+    file = file.format(**placed)
+    rule = links(corpus(roots=["**/a.md"], **named)).should().resolve().rule(id="docs/links")
+    assert [one.file for one in rule.violations()] == [file]
+    for end in (rule.excluding(file).check, rule.excluding(file).warn):
+        with pytest.raises(ArchRuleError, match="suppressed every one of them"):
+            end()
+    # Written from where the process stands by then, as a set of eess-gherkin's is in both languages.
+    write(docs_folder, {"elsewhere/docs/a.md": "# A\n"})
+    monkeypatch.chdir(docs_folder / "elsewhere")
+    assert [one.file for one in rule.violations()] == [file if file.startswith("/") else "../docs/a.md"]
+
+
+@pytest.mark.parametrize(("known", "judged", "file"), [
+    ({"cwd": "."}, {}, "{whole}/docs/b.md"), ({"cwd": "docs"}, {}, "{whole}/docs/b.md"), ({}, {"cwd": "."}, "./docs/b.md"),
+    ({"cwd": "docs"}, {"cwd": "."}, "./docs/b.md"), ({"cwd": "."}, {"cwd": "docs"}, "docs/b.md"), ({}, {}, "{whole}/docs/b.md"),
+])
+def test_a_file_is_named_by_its_own_corpus_and_not_by_one_whose_words_a_rule_reads(
+        known: Any, judged: Any, file: str, docs_folder: pathlib.Path) -> None:
+    """Each `file` as TypeScript says it. Named by the other corpus, an exclusion matches here that matches nothing in TypeScript."""
+    write(docs_folder, {"docs/words.md": "# Words\n\n## Open\n", "docs/b.md": "# B\n\n**Status:** Nope\n"})
+    words = vocabulary(corpus(roots=["**/words.md"], **known), from_headings={"files": "**/words.md", "depth": 2})
+    rule = fields(corpus(roots=["**/b.md"], **judged), label="Status", forms=["bold"]).should().resolve_against(words)
+    file = file.format(whole=docs_folder)
+    assert [one.file for one in rule.violations()] == [file]
+    rule.excluding(file).expect_all_excluded().check()
+    for other in {"docs/b.md", "./docs/b.md", f"{docs_folder}/docs/b.md"} - {file}:
+        with pytest.raises(ArchRuleError, match=f"(?s)Unused exclusion '{re.escape(other)}'.*'Nope'"):
+            rule.excluding(other).expect_all_excluded().check()
+
+
+def test_a_corpus_in_the_folder_above_names_its_files_from_there(docs_folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(docs_folder, {"tests/a.md": "# A\n\n[c](c.md)\n"})
+    monkeypatch.chdir(docs_folder / "tests")
+    found = links(corpus(roots=["**/a.md"], cwd="..")).should().resolve().violations()
+    assert [one.file for one in found] == ["../docs/a.md", "../tests/a.md"]
+
+
+def test_a_preset_names_its_files_alike(docs_folder: pathlib.Path) -> None:
+    write(docs_folder, {"plans/completed/1.md": "# 1\n\nState: Done\n\n- [ ] one\n"})
+    (one,) = honesty_at_close(corpus(roots=["**"], cwd="plans"), report="return")
+    assert one.file == "plans/completed/1.md"
+    with pytest.raises(ArchRuleError, match=r"\n  plans/completed/1\.md:5 — "):
+        honesty_at_close(corpus(roots=["**"], cwd="plans"))
+
+
+def test_a_waiver_is_read_in_the_folder_a_rule_is_judged_from(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Another thread may move the process while a rule is judged: a file of the same name there waives nothing here."""
+    bare, waived = "# A\n\n\n[c](c.md)\n", "# A\n\n<!-- eess-exclude docs/links: written later -->\n[c](c.md)\n"
+    write(tmp_path, {"bare/docs/a.md": bare, "waived/docs/a.md": waived})
+    monkeypatch.chdir(tmp_path / "bare")
+    rule = links(corpus(roots=["*.md"], cwd="docs")).should().resolve().rule(id="docs/links")
+    monkeypatch.chdir(tmp_path / "waived")
+    links(corpus(roots=["*.md"], cwd="docs")).should().resolve().rule(id="docs/links").check()
+    with pytest.raises(ArchRuleError, match=r"\.\./bare/docs/a\.md:4"):
+        rule.check()
+    monkeypatch.chdir(tmp_path / "bare")
+    reported = every_dialects.reported
+
+    def moved(*args: Any, **members: Any) -> dict[str, Any]:
+        monkeypatch.chdir(tmp_path / "waived")
+        return reported(*args, **members)
+
+    monkeypatch.setattr("eess._runtime.reported", moved)
+    with pytest.raises(ArchRuleError, match="broken link"):
+        rule.check()
 
 
 STATE: Any = {"label": "State", "forms": ["plain"]}

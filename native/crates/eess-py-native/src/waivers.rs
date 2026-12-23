@@ -35,15 +35,22 @@ impl<'p> HeldWaivers<'p> {
     }
 }
 
-/// The directives of `facts`' comments, as the kernel's parser reads them, naming `file`.
-fn parsed(comments: &[crate::facts::Comment], file: &str) -> ParseResult {
+/// The directives of `facts`' comments, as the kernel's parser reads them, each of the file `file`, which what is said of
+/// one names as a report does (`shown`, from the working directory).
+fn parsed(comments: &[crate::facts::Comment], file: &str, shown: &str) -> ParseResult {
     let lexed = comments.iter().map(|comment| {
         (
             u32::try_from(comment.line).unwrap_or(u32::MAX),
             comment.text.as_str(),
         )
     });
-    parse_lexed_comments(lexed, file, HASH)
+    let mut read = parse_lexed_comments(lexed, shown, HASH);
+    let waivers = read.exclusions.iter_mut().map(|waiver| &mut waiver.file);
+    let warnings = read.warnings.iter_mut().map(|warning| &mut warning.file);
+    waivers
+        .chain(warnings)
+        .for_each(|named| file.clone_into(named));
+    read
 }
 
 impl WaiverSource for HeldWaivers<'_> {
@@ -67,7 +74,9 @@ impl WaiverSource for HeldWaivers<'_> {
             return Waivers::Absent;
         };
         match &py.read {
-            Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, &py.named()))),
+            Read::Facts(facts) => {
+                Waivers::Read(Arc::new(parsed(&facts.comments, &py.named(), &py.file)))
+            }
             Read::Syntax { .. } | Read::Declined(_) => Waivers::Absent,
         }
     }
@@ -102,7 +111,7 @@ mod tests {
                 (6, "# eess-exclude-end"),
             ]
         );
-        let parsed = parsed(&held, "/p/a.py");
+        let parsed = parsed(&held, "/p/a.py", "a.py");
         let waived: Vec<(u32, &str)> = parsed
             .exclusions
             .iter()

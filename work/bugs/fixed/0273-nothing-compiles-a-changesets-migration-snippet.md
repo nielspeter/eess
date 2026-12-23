@@ -8,6 +8,7 @@
   Closed in its own PR.
 - **Severity:** Medium-to-high — raised from Medium by a product review: a changeset is copied verbatim into six published CHANGELOGs and reaches npm, so it is the one adopter-facing document with no gate.
 - **Origin:** self-found · enforcement and release reviews of PR #122, independently.
+- **PR:** #123 (from the board's row, 2026-12-23)
 
 ## Symptom
 

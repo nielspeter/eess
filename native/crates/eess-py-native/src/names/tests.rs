@@ -39,12 +39,17 @@ pub(crate) fn over<T>(
     let version = PyVersion::Py312;
     let cwd = dir.to_string_lossy();
     let (_, project, kept, _) = loaded(
-        (&plan, &eess_kernel::words::TYPESCRIPT),
+        &plan,
         &cwd,
         version,
         &environment,
-        &roots,
-        None,
+        &crate::judge::Given {
+            words: &TYPESCRIPT,
+            shared: &roots,
+            runs: None,
+            declared: None,
+            install: None,
+        },
         &mut crate::judge::Held::default(),
     )
     .unwrap();

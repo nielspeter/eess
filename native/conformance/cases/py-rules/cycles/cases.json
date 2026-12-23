@@ -844,7 +844,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles",
@@ -855,7 +855,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -881,7 +881,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -907,7 +907,7 @@
        "message": "`import late.b` is in an import cycle: `known/src/late/a.py:1` → `known/src/late/b.py:2` → `known/src/late/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -918,7 +918,7 @@
        "message": "`import late.a` is in an import cycle: `known/src/late/b.py:2` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -929,7 +929,7 @@
        "message": "`from late import a` is in an import cycle: `known/src/late/b.py:5` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -969,7 +969,7 @@
        "message": "`import late.d` is in an import cycle: `known/src/late/c.py:1` → `known/src/late/d.py:3` → `known/src/late/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{c,d}.py' should be free of cycles",
@@ -980,7 +980,7 @@
        "message": "`importlib.import_module(\"late.c\")` is in an import cycle: `known/src/late/d.py:3` → `known/src/late/c.py:1` → `known/src/late/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1321,7 +1321,7 @@
        "message": "`from bound import run` is in an import cycle: `known/src/bound/__init__.py:1` → `known/src/bound/run.py:1` → `known/src/bound/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/bound/*.py' should be free of cycles",
@@ -1332,7 +1332,7 @@
        "message": "`from bound import db` is in an import cycle: `known/src/bound/run.py:1` → `known/src/bound/__init__.py:1` → `known/src/bound/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1399,7 +1399,7 @@
        "message": "`from both import db` is in an import cycle: `known/src/both/run.py:1` → `known/src/both/__init__.py:1` → `known/src/both/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1452,7 +1452,7 @@
        "message": "`from pick import db` is in an import cycle: `known/src/pick/run.py:1` → `known/src/pick/__init__.py:1` → `known/src/pick/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pick/run.py' should be free of cycles",
@@ -1490,7 +1490,7 @@
        "message": "`import twice.b` is in an import cycle: `known/src/twice/a.py:2` → `known/src/twice/b.py:1` → `known/src/twice/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/twice/*.py' should be free of cycles",
@@ -1501,7 +1501,7 @@
        "message": "`import twice.a` is in an import cycle: `known/src/twice/b.py:1` → `known/src/twice/a.py:2` → `known/src/twice/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1527,7 +1527,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -1538,7 +1538,7 @@
        "message": "`import longer.c` is in an import cycle: `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -1549,7 +1549,7 @@
        "message": "`import longer.d` is in an import cycle: `known/src/longer/c.py:1` → `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -1560,7 +1560,7 @@
        "message": "`import longer.a` is in an import cycle: `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -1571,7 +1571,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:1` → `known/src/longer/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1653,7 +1653,7 @@
        "message": "`import star.user` is in an import cycle: `known/src/star/db.py:1` → `known/src/star/user.py:1` → `known/src/star/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{__init__,db,user}.py' should be free of cycles",
@@ -1664,7 +1664,7 @@
        "message": "`from star import *` is in an import cycle: `known/src/star/user.py:1` → `known/src/star/db.py:1` → `known/src/star/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1690,7 +1690,7 @@
        "message": "`from star.core import X` is in an import cycle: `known/src/star/back.py:1` → `known/src/star/core.py:1` → `known/src/star/back.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{core,back}.py' should be free of cycles",
@@ -1701,7 +1701,7 @@
        "message": "`from star.back import *` is in an import cycle: `known/src/star/core.py:1` → `known/src/star/back.py:1` → `known/src/star/core.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1727,7 +1727,7 @@
        "message": "`from . import b` is in an import cycle: `known/src/near/a.py:1` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -1738,7 +1738,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/near/a.py:2` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -1749,7 +1749,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/near/b.py:1` → `known/src/near/a.py:1` → `known/src/near/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1775,7 +1775,7 @@
        "message": "`importlib.import_module(\"called.b\")` is in an import cycle: `known/src/called/a.py:3` → `known/src/called/b.py:1` → `known/src/called/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/called/*.py' should be free of cycles",
@@ -1786,7 +1786,7 @@
        "message": "`import called.a` is in an import cycle: `known/src/called/b.py:1` → `known/src/called/a.py:3` → `known/src/called/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1812,7 +1812,7 @@
        "message": "`from plain import b` is in an import cycle: `known/src/plain/a.py:1` → `known/src/plain/b.py:1` → `known/src/plain/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/plain/*.py' should be free of cycles",
@@ -1823,7 +1823,7 @@
        "message": "`import plain.a` is in an import cycle: `known/src/plain/b.py:1` → `known/src/plain/a.py:1` → `known/src/plain/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1900,7 +1900,7 @@
        "message": "`import other.db` is in an import cycle: `known/src/linked/a.py:1` → `known/src/linked/db.py:1` → `known/src/linked/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{db,a}.py' should be free of cycles",
@@ -1911,7 +1911,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/linked/db.py:1` → `known/src/linked/a.py:1` → `known/src/linked/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1937,7 +1937,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/other/db.py:1` → `known/src/linked/a.py:1` → `known/src/other/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -1963,7 +1963,7 @@
        "message": "`import lib.c` is in an import cycle: `known/src/linked/b.py:1` → `known/src/linked/c.py:1` → `known/src/linked/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{b,c}.py' should be free of cycles",
@@ -1974,7 +1974,7 @@
        "message": "`import linked.b` is in an import cycle: `known/src/linked/c.py:1` → `known/src/linked/b.py:1` → `known/src/linked/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2000,7 +2000,7 @@
        "message": "`import built.fast` is in an import cycle: `known/src/built/a.py:1` → `known/src/built/fast.py:1` → `known/src/built/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/built/{fast,a}.py' should be free of cycles",
@@ -2011,7 +2011,7 @@
        "message": "`import built.a` is in an import cycle: `known/src/built/fast.py:1` → `known/src/built/a.py:1` → `known/src/built/fast.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2065,7 +2065,7 @@
        "message": "`from serves import table` is in an import cycle: `known/src/serves/late.py:1` → `known/src/serves/table.py:1` → `known/src/serves/late.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/serves/{table,late}.py' should be free of cycles",
@@ -2076,7 +2076,7 @@
        "message": "`import serves.late` is in an import cycle: `known/src/serves/table.py:1` → `known/src/serves/late.py:1` → `known/src/serves/table.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2677,7 +2677,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/fast/a.py:1` → `known/src/fast/b.py:1` → `known/src/fast/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/fast/*.py' should be free of cycles",
@@ -2688,7 +2688,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/fast/b.py:1` → `known/src/fast/a.py:1` → `known/src/fast/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2714,7 +2714,7 @@
        "message": "`from .b import Y` is in an import cycle: `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -2725,7 +2725,7 @@
        "message": "`from .inner import Z` is in an import cycle: `mono/my-lib/python/lib/a.py:2` → `mono/my-lib/python/lib/inner/__init__.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -2736,7 +2736,7 @@
        "message": "`from . import a` is in an import cycle: `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -2833,7 +2833,7 @@
        "message": "`import gone.d1` is in an import cycle: `open/src/gone/d.py:2` → `open/src/gone/d1.py:1` → `open/src/gone/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/gone/d.py' should be free of cycles",
@@ -3088,7 +3088,7 @@
        "message": "`from takes import *` is in an import cycle: `open/src/takes/user.py:1` → `open/src/takes/__init__.py:3` → `open/src/takes/db.py:1` → `open/src/takes/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -3314,7 +3314,7 @@
        "message": "`import app.made` is in an import cycle: `ignored/src/app/a.py:1` → `ignored/src/app/made.py:1` → `ignored/src/app/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -3363,7 +3363,7 @@
        "message": "`import both` is in an import cycle: `two/one/v.py:1` → `two/one/both.py:1` → `two/one/v.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -3495,7 +3495,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -3581,7 +3581,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -3624,7 +3624,7 @@
        "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4542,7 +4542,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -4553,7 +4553,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -4616,7 +4616,7 @@
        "message": "`from app.db.session import init` is in an import cycle: `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -4627,7 +4627,7 @@
        "message": "`from app.models import User` is in an import cycle: `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -4638,7 +4638,7 @@
        "message": "`from app.db.base import Base` is in an import cycle: `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4659,7 +4659,7 @@
        "message": "`import app.kit.leaf` is in an import cycle: `on_the_way/src/app/whole.py:1` → `on_the_way/src/app/kit/__init__.py:1` → `on_the_way/src/app/whole.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4680,7 +4680,7 @@
        "message": "`from .box import leaf` is in an import cycle: `on_the_way/src/app/near.py:1` → `on_the_way/src/app/box/__init__.py:1` → `on_the_way/src/app/box/tools.py:1` → `on_the_way/src/app/near.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4710,7 +4710,7 @@
        "message": "`import app.a as a` is in an import cycle: `hinted/src/app/b.py:6` → `hinted/src/app/a.py:1` → `hinted/src/app/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/{b,c,d}.py' should be free of cycles",
@@ -4721,7 +4721,7 @@
        "message": "`import app.a` is in an import cycle: `hinted/src/app/c.py:4` → `hinted/src/app/a.py:2` → `hinted/src/app/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4891,7 +4891,7 @@
        "message": "`import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:4` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/u.py' should be free of cycles",
@@ -4902,7 +4902,7 @@
        "message": "`compat.importlib.import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4923,7 +4923,7 @@
        "message": "`loader(\"app.db\")` is in an import cycle: `renames/src/app/w.py:3` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -4934,7 +4934,7 @@
        "message": "`runner(\"app.db\")` is in an import cycle: `renames/src/app/w.py:4` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -4945,7 +4945,7 @@
        "message": "`again(\"app.db\")` is in an import cycle: `renames/src/app/w.py:6` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -4966,7 +4966,7 @@
        "message": "`secret(\"app.db\")` is in an import cycle: `renames/src/app/x.py:3` → `renames/src/app/db.py:2` → `renames/src/app/x.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -7526,7 +7526,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles",
@@ -7537,7 +7537,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -7563,7 +7563,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -7589,7 +7589,7 @@
        "message": "`import late.b` is in an import cycle: `known/src/late/a.py:1` → `known/src/late/b.py:2` → `known/src/late/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -7600,7 +7600,7 @@
        "message": "`import late.a` is in an import cycle: `known/src/late/b.py:2` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -7611,7 +7611,7 @@
        "message": "`from late import a` is in an import cycle: `known/src/late/b.py:5` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -7651,7 +7651,7 @@
        "message": "`import late.d` is in an import cycle: `known/src/late/c.py:1` → `known/src/late/d.py:3` → `known/src/late/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{c,d}.py' should be free of cycles",
@@ -7662,7 +7662,7 @@
        "message": "`importlib.import_module(\"late.c\")` is in an import cycle: `known/src/late/d.py:3` → `known/src/late/c.py:1` → `known/src/late/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8003,7 +8003,7 @@
        "message": "`from bound import run` is in an import cycle: `known/src/bound/__init__.py:1` → `known/src/bound/run.py:1` → `known/src/bound/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/bound/*.py' should be free of cycles",
@@ -8014,7 +8014,7 @@
        "message": "`from bound import db` is in an import cycle: `known/src/bound/run.py:1` → `known/src/bound/__init__.py:1` → `known/src/bound/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8081,7 +8081,7 @@
        "message": "`from both import db` is in an import cycle: `known/src/both/run.py:1` → `known/src/both/__init__.py:1` → `known/src/both/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8134,7 +8134,7 @@
        "message": "`from pick import db` is in an import cycle: `known/src/pick/run.py:1` → `known/src/pick/__init__.py:1` → `known/src/pick/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pick/run.py' should be free of cycles",
@@ -8172,7 +8172,7 @@
        "message": "`import twice.b` is in an import cycle: `known/src/twice/a.py:2` → `known/src/twice/b.py:1` → `known/src/twice/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/twice/*.py' should be free of cycles",
@@ -8183,7 +8183,7 @@
        "message": "`import twice.a` is in an import cycle: `known/src/twice/b.py:1` → `known/src/twice/a.py:2` → `known/src/twice/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8209,7 +8209,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -8220,7 +8220,7 @@
        "message": "`import longer.c` is in an import cycle: `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -8231,7 +8231,7 @@
        "message": "`import longer.d` is in an import cycle: `known/src/longer/c.py:1` → `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -8242,7 +8242,7 @@
        "message": "`import longer.a` is in an import cycle: `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -8253,7 +8253,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:1` → `known/src/longer/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8335,7 +8335,7 @@
        "message": "`import star.user` is in an import cycle: `known/src/star/db.py:1` → `known/src/star/user.py:1` → `known/src/star/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{__init__,db,user}.py' should be free of cycles",
@@ -8346,7 +8346,7 @@
        "message": "`from star import *` is in an import cycle: `known/src/star/user.py:1` → `known/src/star/db.py:1` → `known/src/star/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8372,7 +8372,7 @@
        "message": "`from star.core import X` is in an import cycle: `known/src/star/back.py:1` → `known/src/star/core.py:1` → `known/src/star/back.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{core,back}.py' should be free of cycles",
@@ -8383,7 +8383,7 @@
        "message": "`from star.back import *` is in an import cycle: `known/src/star/core.py:1` → `known/src/star/back.py:1` → `known/src/star/core.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8409,7 +8409,7 @@
        "message": "`from . import b` is in an import cycle: `known/src/near/a.py:1` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -8420,7 +8420,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/near/a.py:2` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -8431,7 +8431,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/near/b.py:1` → `known/src/near/a.py:1` → `known/src/near/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8457,7 +8457,7 @@
        "message": "`importlib.import_module(\"called.b\")` is in an import cycle: `known/src/called/a.py:3` → `known/src/called/b.py:1` → `known/src/called/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/called/*.py' should be free of cycles",
@@ -8468,7 +8468,7 @@
        "message": "`import called.a` is in an import cycle: `known/src/called/b.py:1` → `known/src/called/a.py:3` → `known/src/called/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8494,7 +8494,7 @@
        "message": "`from plain import b` is in an import cycle: `known/src/plain/a.py:1` → `known/src/plain/b.py:1` → `known/src/plain/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/plain/*.py' should be free of cycles",
@@ -8505,7 +8505,7 @@
        "message": "`import plain.a` is in an import cycle: `known/src/plain/b.py:1` → `known/src/plain/a.py:1` → `known/src/plain/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8582,7 +8582,7 @@
        "message": "`import other.db` is in an import cycle: `known/src/linked/a.py:1` → `known/src/linked/db.py:1` → `known/src/linked/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{db,a}.py' should be free of cycles",
@@ -8593,7 +8593,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/linked/db.py:1` → `known/src/linked/a.py:1` → `known/src/linked/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8619,7 +8619,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/other/db.py:1` → `known/src/linked/a.py:1` → `known/src/other/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8645,7 +8645,7 @@
        "message": "`import lib.c` is in an import cycle: `known/src/linked/b.py:1` → `known/src/linked/c.py:1` → `known/src/linked/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{b,c}.py' should be free of cycles",
@@ -8656,7 +8656,7 @@
        "message": "`import linked.b` is in an import cycle: `known/src/linked/c.py:1` → `known/src/linked/b.py:1` → `known/src/linked/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8682,7 +8682,7 @@
        "message": "`import built.fast` is in an import cycle: `known/src/built/a.py:1` → `known/src/built/fast.py:1` → `known/src/built/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/built/{fast,a}.py' should be free of cycles",
@@ -8693,7 +8693,7 @@
        "message": "`import built.a` is in an import cycle: `known/src/built/fast.py:1` → `known/src/built/a.py:1` → `known/src/built/fast.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -8747,7 +8747,7 @@
        "message": "`from serves import table` is in an import cycle: `known/src/serves/late.py:1` → `known/src/serves/table.py:1` → `known/src/serves/late.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/serves/{table,late}.py' should be free of cycles",
@@ -8758,7 +8758,7 @@
        "message": "`import serves.late` is in an import cycle: `known/src/serves/table.py:1` → `known/src/serves/late.py:1` → `known/src/serves/table.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -9359,7 +9359,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/fast/a.py:1` → `known/src/fast/b.py:1` → `known/src/fast/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/fast/*.py' should be free of cycles",
@@ -9370,7 +9370,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/fast/b.py:1` → `known/src/fast/a.py:1` → `known/src/fast/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -9396,7 +9396,7 @@
        "message": "`from .b import Y` is in an import cycle: `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -9407,7 +9407,7 @@
        "message": "`from .inner import Z` is in an import cycle: `mono/my-lib/python/lib/a.py:2` → `mono/my-lib/python/lib/inner/__init__.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -9418,7 +9418,7 @@
        "message": "`from . import a` is in an import cycle: `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -9515,7 +9515,7 @@
        "message": "`import gone.d1` is in an import cycle: `open/src/gone/d.py:2` → `open/src/gone/d1.py:1` → `open/src/gone/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/gone/d.py' should be free of cycles",
@@ -9770,7 +9770,7 @@
        "message": "`from takes import *` is in an import cycle: `open/src/takes/user.py:1` → `open/src/takes/__init__.py:3` → `open/src/takes/db.py:1` → `open/src/takes/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -9996,7 +9996,7 @@
        "message": "`import app.made` is in an import cycle: `ignored/src/app/a.py:1` → `ignored/src/app/made.py:1` → `ignored/src/app/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -10045,7 +10045,7 @@
        "message": "`import both` is in an import cycle: `two/one/v.py:1` → `two/one/both.py:1` → `two/one/v.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -10177,7 +10177,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -10263,7 +10263,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -10306,7 +10306,7 @@
        "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11224,7 +11224,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -11235,7 +11235,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -11298,7 +11298,7 @@
        "message": "`from app.db.session import init` is in an import cycle: `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -11309,7 +11309,7 @@
        "message": "`from app.models import User` is in an import cycle: `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -11320,7 +11320,7 @@
        "message": "`from app.db.base import Base` is in an import cycle: `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11341,7 +11341,7 @@
        "message": "`import app.kit.leaf` is in an import cycle: `on_the_way/src/app/whole.py:1` → `on_the_way/src/app/kit/__init__.py:1` → `on_the_way/src/app/whole.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11362,7 +11362,7 @@
        "message": "`from .box import leaf` is in an import cycle: `on_the_way/src/app/near.py:1` → `on_the_way/src/app/box/__init__.py:1` → `on_the_way/src/app/box/tools.py:1` → `on_the_way/src/app/near.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11392,7 +11392,7 @@
        "message": "`import app.a as a` is in an import cycle: `hinted/src/app/b.py:6` → `hinted/src/app/a.py:1` → `hinted/src/app/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/{b,c,d}.py' should be free of cycles",
@@ -11403,7 +11403,7 @@
        "message": "`import app.a` is in an import cycle: `hinted/src/app/c.py:4` → `hinted/src/app/a.py:2` → `hinted/src/app/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11573,7 +11573,7 @@
        "message": "`import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:4` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/u.py' should be free of cycles",
@@ -11584,7 +11584,7 @@
        "message": "`compat.importlib.import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11605,7 +11605,7 @@
        "message": "`loader(\"app.db\")` is in an import cycle: `renames/src/app/w.py:3` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -11616,7 +11616,7 @@
        "message": "`runner(\"app.db\")` is in an import cycle: `renames/src/app/w.py:4` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -11627,7 +11627,7 @@
        "message": "`again(\"app.db\")` is in an import cycle: `renames/src/app/w.py:6` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -11648,7 +11648,7 @@
        "message": "`secret(\"app.db\")` is in an import cycle: `renames/src/app/x.py:3` → `renames/src/app/db.py:2` → `renames/src/app/x.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14218,7 +14218,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles",
@@ -14229,7 +14229,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14255,7 +14255,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14281,7 +14281,7 @@
        "message": "`import late.b` is in an import cycle: `known/src/late/a.py:1` → `known/src/late/b.py:2` → `known/src/late/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -14292,7 +14292,7 @@
        "message": "`import late.a` is in an import cycle: `known/src/late/b.py:2` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -14303,7 +14303,7 @@
        "message": "`from late import a` is in an import cycle: `known/src/late/b.py:5` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14343,7 +14343,7 @@
        "message": "`import late.d` is in an import cycle: `known/src/late/c.py:1` → `known/src/late/d.py:3` → `known/src/late/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{c,d}.py' should be free of cycles",
@@ -14354,7 +14354,7 @@
        "message": "`importlib.import_module(\"late.c\")` is in an import cycle: `known/src/late/d.py:3` → `known/src/late/c.py:1` → `known/src/late/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14695,7 +14695,7 @@
        "message": "`from bound import run` is in an import cycle: `known/src/bound/__init__.py:1` → `known/src/bound/run.py:1` → `known/src/bound/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/bound/*.py' should be free of cycles",
@@ -14706,7 +14706,7 @@
        "message": "`from bound import db` is in an import cycle: `known/src/bound/run.py:1` → `known/src/bound/__init__.py:1` → `known/src/bound/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14773,7 +14773,7 @@
        "message": "`from both import db` is in an import cycle: `known/src/both/run.py:1` → `known/src/both/__init__.py:1` → `known/src/both/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14826,7 +14826,7 @@
        "message": "`from pick import db` is in an import cycle: `known/src/pick/run.py:1` → `known/src/pick/__init__.py:1` → `known/src/pick/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pick/run.py' should be free of cycles",
@@ -14864,7 +14864,7 @@
        "message": "`import twice.b` is in an import cycle: `known/src/twice/a.py:2` → `known/src/twice/b.py:1` → `known/src/twice/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/twice/*.py' should be free of cycles",
@@ -14875,7 +14875,7 @@
        "message": "`import twice.a` is in an import cycle: `known/src/twice/b.py:1` → `known/src/twice/a.py:2` → `known/src/twice/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -14901,7 +14901,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -14912,7 +14912,7 @@
        "message": "`import longer.c` is in an import cycle: `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -14923,7 +14923,7 @@
        "message": "`import longer.d` is in an import cycle: `known/src/longer/c.py:1` → `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -14934,7 +14934,7 @@
        "message": "`import longer.a` is in an import cycle: `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -14945,7 +14945,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:1` → `known/src/longer/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15027,7 +15027,7 @@
        "message": "`import star.user` is in an import cycle: `known/src/star/db.py:1` → `known/src/star/user.py:1` → `known/src/star/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{__init__,db,user}.py' should be free of cycles",
@@ -15038,7 +15038,7 @@
        "message": "`from star import *` is in an import cycle: `known/src/star/user.py:1` → `known/src/star/db.py:1` → `known/src/star/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15064,7 +15064,7 @@
        "message": "`from star.core import X` is in an import cycle: `known/src/star/back.py:1` → `known/src/star/core.py:1` → `known/src/star/back.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{core,back}.py' should be free of cycles",
@@ -15075,7 +15075,7 @@
        "message": "`from star.back import *` is in an import cycle: `known/src/star/core.py:1` → `known/src/star/back.py:1` → `known/src/star/core.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15101,7 +15101,7 @@
        "message": "`from . import b` is in an import cycle: `known/src/near/a.py:1` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -15112,7 +15112,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/near/a.py:2` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -15123,7 +15123,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/near/b.py:1` → `known/src/near/a.py:1` → `known/src/near/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15149,7 +15149,7 @@
        "message": "`importlib.import_module(\"called.b\")` is in an import cycle: `known/src/called/a.py:3` → `known/src/called/b.py:1` → `known/src/called/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/called/*.py' should be free of cycles",
@@ -15160,7 +15160,7 @@
        "message": "`import called.a` is in an import cycle: `known/src/called/b.py:1` → `known/src/called/a.py:3` → `known/src/called/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15186,7 +15186,7 @@
        "message": "`from plain import b` is in an import cycle: `known/src/plain/a.py:1` → `known/src/plain/b.py:1` → `known/src/plain/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/plain/*.py' should be free of cycles",
@@ -15197,7 +15197,7 @@
        "message": "`import plain.a` is in an import cycle: `known/src/plain/b.py:1` → `known/src/plain/a.py:1` → `known/src/plain/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15274,7 +15274,7 @@
        "message": "`import other.db` is in an import cycle: `known/src/linked/a.py:1` → `known/src/linked/db.py:1` → `known/src/linked/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{db,a}.py' should be free of cycles",
@@ -15285,7 +15285,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/linked/db.py:1` → `known/src/linked/a.py:1` → `known/src/linked/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15311,7 +15311,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/other/db.py:1` → `known/src/linked/a.py:1` → `known/src/other/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15337,7 +15337,7 @@
        "message": "`import lib.c` is in an import cycle: `known/src/linked/b.py:1` → `known/src/linked/c.py:1` → `known/src/linked/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{b,c}.py' should be free of cycles",
@@ -15348,7 +15348,7 @@
        "message": "`import linked.b` is in an import cycle: `known/src/linked/c.py:1` → `known/src/linked/b.py:1` → `known/src/linked/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15374,7 +15374,7 @@
        "message": "`import built.fast` is in an import cycle: `known/src/built/a.py:1` → `known/src/built/fast.py:1` → `known/src/built/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/built/{fast,a}.py' should be free of cycles",
@@ -15385,7 +15385,7 @@
        "message": "`import built.a` is in an import cycle: `known/src/built/fast.py:1` → `known/src/built/a.py:1` → `known/src/built/fast.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -15439,7 +15439,7 @@
        "message": "`from serves import table` is in an import cycle: `known/src/serves/late.py:1` → `known/src/serves/table.py:1` → `known/src/serves/late.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/serves/{table,late}.py' should be free of cycles",
@@ -15450,7 +15450,7 @@
        "message": "`import serves.late` is in an import cycle: `known/src/serves/table.py:1` → `known/src/serves/late.py:1` → `known/src/serves/table.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16051,7 +16051,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/fast/a.py:1` → `known/src/fast/b.py:1` → `known/src/fast/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/fast/*.py' should be free of cycles",
@@ -16062,7 +16062,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/fast/b.py:1` → `known/src/fast/a.py:1` → `known/src/fast/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16088,7 +16088,7 @@
        "message": "`from .b import Y` is in an import cycle: `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -16099,7 +16099,7 @@
        "message": "`from .inner import Z` is in an import cycle: `mono/my-lib/python/lib/a.py:2` → `mono/my-lib/python/lib/inner/__init__.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -16110,7 +16110,7 @@
        "message": "`from . import a` is in an import cycle: `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16207,7 +16207,7 @@
        "message": "`import gone.d1` is in an import cycle: `open/src/gone/d.py:2` → `open/src/gone/d1.py:1` → `open/src/gone/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/gone/d.py' should be free of cycles",
@@ -16462,7 +16462,7 @@
        "message": "`from takes import *` is in an import cycle: `open/src/takes/user.py:1` → `open/src/takes/__init__.py:3` → `open/src/takes/db.py:1` → `open/src/takes/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16688,7 +16688,7 @@
        "message": "`import app.made` is in an import cycle: `ignored/src/app/a.py:1` → `ignored/src/app/made.py:1` → `ignored/src/app/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16737,7 +16737,7 @@
        "message": "`import both` is in an import cycle: `two/one/v.py:1` → `two/one/both.py:1` → `two/one/v.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16869,7 +16869,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16955,7 +16955,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -16998,7 +16998,7 @@
        "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -17916,7 +17916,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -17927,7 +17927,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -17990,7 +17990,7 @@
        "message": "`from app.db.session import init` is in an import cycle: `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -18001,7 +18001,7 @@
        "message": "`from app.models import User` is in an import cycle: `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -18012,7 +18012,7 @@
        "message": "`from app.db.base import Base` is in an import cycle: `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18033,7 +18033,7 @@
        "message": "`import app.kit.leaf` is in an import cycle: `on_the_way/src/app/whole.py:1` → `on_the_way/src/app/kit/__init__.py:1` → `on_the_way/src/app/whole.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18054,7 +18054,7 @@
        "message": "`from .box import leaf` is in an import cycle: `on_the_way/src/app/near.py:1` → `on_the_way/src/app/box/__init__.py:1` → `on_the_way/src/app/box/tools.py:1` → `on_the_way/src/app/near.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18084,7 +18084,7 @@
        "message": "`import app.a as a` is in an import cycle: `hinted/src/app/b.py:6` → `hinted/src/app/a.py:1` → `hinted/src/app/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/{b,c,d}.py' should be free of cycles",
@@ -18095,7 +18095,7 @@
        "message": "`import app.a` is in an import cycle: `hinted/src/app/c.py:4` → `hinted/src/app/a.py:2` → `hinted/src/app/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18265,7 +18265,7 @@
        "message": "`import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:4` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/u.py' should be free of cycles",
@@ -18276,7 +18276,7 @@
        "message": "`compat.importlib.import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18297,7 +18297,7 @@
        "message": "`loader(\"app.db\")` is in an import cycle: `renames/src/app/w.py:3` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -18308,7 +18308,7 @@
        "message": "`runner(\"app.db\")` is in an import cycle: `renames/src/app/w.py:4` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -18319,7 +18319,7 @@
        "message": "`again(\"app.db\")` is in an import cycle: `renames/src/app/w.py:6` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -18340,7 +18340,7 @@
        "message": "`secret(\"app.db\")` is in an import cycle: `renames/src/app/x.py:3` → `renames/src/app/db.py:2` → `renames/src/app/x.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -20918,7 +20918,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles",
@@ -20929,7 +20929,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -20955,7 +20955,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -20981,7 +20981,7 @@
        "message": "`import late.b` is in an import cycle: `known/src/late/a.py:1` → `known/src/late/b.py:2` → `known/src/late/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -20992,7 +20992,7 @@
        "message": "`import late.a` is in an import cycle: `known/src/late/b.py:2` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{a,b}.py' should be free of cycles",
@@ -21003,7 +21003,7 @@
        "message": "`from late import a` is in an import cycle: `known/src/late/b.py:5` → `known/src/late/a.py:1` → `known/src/late/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21043,7 +21043,7 @@
        "message": "`import late.d` is in an import cycle: `known/src/late/c.py:1` → `known/src/late/d.py:3` → `known/src/late/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/late/{c,d}.py' should be free of cycles",
@@ -21054,7 +21054,7 @@
        "message": "`importlib.import_module(\"late.c\")` is in an import cycle: `known/src/late/d.py:3` → `known/src/late/c.py:1` → `known/src/late/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21395,7 +21395,7 @@
        "message": "`from bound import run` is in an import cycle: `known/src/bound/__init__.py:1` → `known/src/bound/run.py:1` → `known/src/bound/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/bound/*.py' should be free of cycles",
@@ -21406,7 +21406,7 @@
        "message": "`from bound import db` is in an import cycle: `known/src/bound/run.py:1` → `known/src/bound/__init__.py:1` → `known/src/bound/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21473,7 +21473,7 @@
        "message": "`from both import db` is in an import cycle: `known/src/both/run.py:1` → `known/src/both/__init__.py:1` → `known/src/both/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21526,7 +21526,7 @@
        "message": "`from pick import db` is in an import cycle: `known/src/pick/run.py:1` → `known/src/pick/__init__.py:1` → `known/src/pick/run.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pick/run.py' should be free of cycles",
@@ -21564,7 +21564,7 @@
        "message": "`import twice.b` is in an import cycle: `known/src/twice/a.py:2` → `known/src/twice/b.py:1` → `known/src/twice/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/twice/*.py' should be free of cycles",
@@ -21575,7 +21575,7 @@
        "message": "`import twice.a` is in an import cycle: `known/src/twice/b.py:1` → `known/src/twice/a.py:2` → `known/src/twice/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21601,7 +21601,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -21612,7 +21612,7 @@
        "message": "`import longer.c` is in an import cycle: `known/src/longer/b.py:2` → `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -21623,7 +21623,7 @@
        "message": "`import longer.d` is in an import cycle: `known/src/longer/c.py:1` → `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -21634,7 +21634,7 @@
        "message": "`import longer.a` is in an import cycle: `known/src/longer/c.py:2` → `known/src/longer/a.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/longer/*.py' should be free of cycles",
@@ -21645,7 +21645,7 @@
        "message": "`import longer.b` is in an import cycle: `known/src/longer/d.py:1` → `known/src/longer/b.py:2` → `known/src/longer/c.py:1` → `known/src/longer/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21727,7 +21727,7 @@
        "message": "`import star.user` is in an import cycle: `known/src/star/db.py:1` → `known/src/star/user.py:1` → `known/src/star/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{__init__,db,user}.py' should be free of cycles",
@@ -21738,7 +21738,7 @@
        "message": "`from star import *` is in an import cycle: `known/src/star/user.py:1` → `known/src/star/db.py:1` → `known/src/star/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21764,7 +21764,7 @@
        "message": "`from star.core import X` is in an import cycle: `known/src/star/back.py:1` → `known/src/star/core.py:1` → `known/src/star/back.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/star/{core,back}.py' should be free of cycles",
@@ -21775,7 +21775,7 @@
        "message": "`from star.back import *` is in an import cycle: `known/src/star/core.py:1` → `known/src/star/back.py:1` → `known/src/star/core.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21801,7 +21801,7 @@
        "message": "`from . import b` is in an import cycle: `known/src/near/a.py:1` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -21812,7 +21812,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/near/a.py:2` → `known/src/near/b.py:1` → `known/src/near/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/near/*.py' should be free of cycles",
@@ -21823,7 +21823,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/near/b.py:1` → `known/src/near/a.py:1` → `known/src/near/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21849,7 +21849,7 @@
        "message": "`importlib.import_module(\"called.b\")` is in an import cycle: `known/src/called/a.py:3` → `known/src/called/b.py:1` → `known/src/called/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/called/*.py' should be free of cycles",
@@ -21860,7 +21860,7 @@
        "message": "`import called.a` is in an import cycle: `known/src/called/b.py:1` → `known/src/called/a.py:3` → `known/src/called/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21886,7 +21886,7 @@
        "message": "`from plain import b` is in an import cycle: `known/src/plain/a.py:1` → `known/src/plain/b.py:1` → `known/src/plain/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/plain/*.py' should be free of cycles",
@@ -21897,7 +21897,7 @@
        "message": "`import plain.a` is in an import cycle: `known/src/plain/b.py:1` → `known/src/plain/a.py:1` → `known/src/plain/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -21974,7 +21974,7 @@
        "message": "`import other.db` is in an import cycle: `known/src/linked/a.py:1` → `known/src/linked/db.py:1` → `known/src/linked/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{db,a}.py' should be free of cycles",
@@ -21985,7 +21985,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/linked/db.py:1` → `known/src/linked/a.py:1` → `known/src/linked/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22011,7 +22011,7 @@
        "message": "`import linked.a` is in an import cycle: `known/src/other/db.py:1` → `known/src/linked/a.py:1` → `known/src/other/db.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22037,7 +22037,7 @@
        "message": "`import lib.c` is in an import cycle: `known/src/linked/b.py:1` → `known/src/linked/c.py:1` → `known/src/linked/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/linked/{b,c}.py' should be free of cycles",
@@ -22048,7 +22048,7 @@
        "message": "`import linked.b` is in an import cycle: `known/src/linked/c.py:1` → `known/src/linked/b.py:1` → `known/src/linked/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22074,7 +22074,7 @@
        "message": "`import built.fast` is in an import cycle: `known/src/built/a.py:1` → `known/src/built/fast.py:1` → `known/src/built/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/built/{fast,a}.py' should be free of cycles",
@@ -22085,7 +22085,7 @@
        "message": "`import built.a` is in an import cycle: `known/src/built/fast.py:1` → `known/src/built/a.py:1` → `known/src/built/fast.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22139,7 +22139,7 @@
        "message": "`from serves import table` is in an import cycle: `known/src/serves/late.py:1` → `known/src/serves/table.py:1` → `known/src/serves/late.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/serves/{table,late}.py' should be free of cycles",
@@ -22150,7 +22150,7 @@
        "message": "`import serves.late` is in an import cycle: `known/src/serves/table.py:1` → `known/src/serves/late.py:1` → `known/src/serves/table.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22751,7 +22751,7 @@
        "message": "`from .b import X` is in an import cycle: `known/src/fast/a.py:1` → `known/src/fast/b.py:1` → `known/src/fast/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/fast/*.py' should be free of cycles",
@@ -22762,7 +22762,7 @@
        "message": "`from .a import Y` is in an import cycle: `known/src/fast/b.py:1` → `known/src/fast/a.py:1` → `known/src/fast/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22788,7 +22788,7 @@
        "message": "`from .b import Y` is in an import cycle: `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -22799,7 +22799,7 @@
        "message": "`from .inner import Z` is in an import cycle: `mono/my-lib/python/lib/a.py:2` → `mono/my-lib/python/lib/inner/__init__.py:1` → `mono/my-lib/python/lib/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'my-lib/python/lib/{a,b}.py' should be free of cycles",
@@ -22810,7 +22810,7 @@
        "message": "`from . import a` is in an import cycle: `mono/my-lib/python/lib/b.py:1` → `mono/my-lib/python/lib/a.py:1` → `mono/my-lib/python/lib/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -22907,7 +22907,7 @@
        "message": "`import gone.d1` is in an import cycle: `open/src/gone/d.py:2` → `open/src/gone/d1.py:1` → `open/src/gone/d.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/gone/d.py' should be free of cycles",
@@ -23162,7 +23162,7 @@
        "message": "`from takes import *` is in an import cycle: `open/src/takes/user.py:1` → `open/src/takes/__init__.py:3` → `open/src/takes/db.py:1` → `open/src/takes/user.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -23388,7 +23388,7 @@
        "message": "`import app.made` is in an import cycle: `ignored/src/app/a.py:1` → `ignored/src/app/made.py:1` → `ignored/src/app/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -23437,7 +23437,7 @@
        "message": "`import both` is in an import cycle: `two/one/v.py:1` → `two/one/both.py:1` → `two/one/v.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -23569,7 +23569,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -23655,7 +23655,7 @@
        "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -23698,7 +23698,7 @@
        "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24564,7 +24564,7 @@
        "message": "`lazy import app.b` is in an import cycle: `written/src/app/a.py:1` → `written/src/app/b.py:1` → `written/src/app/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/*.py' should be free of cycles",
@@ -24575,7 +24575,7 @@
        "message": "`import app.a` is in an import cycle: `written/src/app/b.py:1` → `written/src/app/a.py:1` → `written/src/app/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24613,7 +24613,7 @@
        "message": "`from pair import b` is in an import cycle: `known/src/pair/a.py:1` → `known/src/pair/b.py:1` → `known/src/pair/a.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -24624,7 +24624,7 @@
        "message": "`import pair.a` is in an import cycle: `known/src/pair/b.py:1` → `known/src/pair/a.py:1` → `known/src/pair/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/pair/*.py' should be free of cycles and not import the standard library",
@@ -24687,7 +24687,7 @@
        "message": "`from app.db.session import init` is in an import cycle: `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -24698,7 +24698,7 @@
        "message": "`from app.models import User` is in an import cycle: `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/**/*.py' should be free of cycles",
@@ -24709,7 +24709,7 @@
        "message": "`from app.db.base import Base` is in an import cycle: `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24730,7 +24730,7 @@
        "message": "`import app.kit.leaf` is in an import cycle: `on_the_way/src/app/whole.py:1` → `on_the_way/src/app/kit/__init__.py:1` → `on_the_way/src/app/whole.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24751,7 +24751,7 @@
        "message": "`from .box import leaf` is in an import cycle: `on_the_way/src/app/near.py:1` → `on_the_way/src/app/box/__init__.py:1` → `on_the_way/src/app/box/tools.py:1` → `on_the_way/src/app/near.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24781,7 +24781,7 @@
        "message": "`import app.a as a` is in an import cycle: `hinted/src/app/b.py:6` → `hinted/src/app/a.py:1` → `hinted/src/app/b.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/{b,c,d}.py' should be free of cycles",
@@ -24792,7 +24792,7 @@
        "message": "`import app.a` is in an import cycle: `hinted/src/app/c.py:4` → `hinted/src/app/a.py:2` → `hinted/src/app/c.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24962,7 +24962,7 @@
        "message": "`import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:4` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/u.py' should be free of cycles",
@@ -24973,7 +24973,7 @@
        "message": "`compat.importlib.import_module(\"app.db\")` is in an import cycle: `handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -24994,7 +24994,7 @@
        "message": "`loader(\"app.db\")` is in an import cycle: `renames/src/app/w.py:3` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -25005,7 +25005,7 @@
        "message": "`runner(\"app.db\")` is in an import cycle: `renames/src/app/w.py:4` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       },
       {
        "rule": "modules that reside in 'src/app/w.py' should be free of cycles",
@@ -25016,7 +25016,7 @@
        "message": "`again(\"app.db\")` is in an import cycle: `renames/src/app/w.py:6` → `renames/src/app/db.py:1` → `renames/src/app/w.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
@@ -25037,7 +25037,7 @@
        "message": "`secret(\"app.db\")` is in an import cycle: `renames/src/app/x.py:3` → `renames/src/app/db.py:2` → `renames/src/app/x.py`",
        "because": null,
        "docs": null,
-       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
       }
      ],
      "red": true,
