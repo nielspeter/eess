@@ -983,20 +983,26 @@ intended ones into `decided.json`.
 each (`cases.json`), recorded by `record/py/parse.py` with each interpreter it is given:
 `ast.parse` on the source's bytes, then `compile` of what it parses, each file in its own process. The oracle is CPython at the
 versions `pythons` names (`major.minor`: the full version). A case is the input's `file`, the
-`bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), and its
+`bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), or its `source` itself, where a set
+holds its sources in the cases and has no `inputs` beside them (`cpython`), and its
 `answers` by `major.minor`: `{ "valid": true }`, with `compiled`, the error of a source that parses
 and does not compile, where CPython's symbol table or compiler refuses it (bug 0694); a syntax error, `{ "error", "message", "lineno",
 "offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
 column 1-based and in characters; an error of the source as a whole has no place, or line 0);
 `{ "error": "UnicodeDecodeError", "message" }`, a format spec's text the decoder refuses, which the
-parser lets by with no place; or `{ "error": "MemoryError", "message" }`, CPython's "too
+parser lets by with no place, `UnicodeEncodeError`, a docstring with a surrogate, from 3.13, or `SystemError`, a fault of 3.12's own
+compiler; or `{ "error": "MemoryError", "message" }`, CPython's "too
 complex to parse", or `{ "error": "RecursionError", "message" }`, a tree too deep for CPython to
 build, each of which eess-py declines as `nested-too-deeply`. An answer to a source with a coding
 cookie also holds its `codec`, by the name Python's registry gives it, or the cookie's where it has
 none: a codec other than UTF-8 and ASCII is one eess-py declines (`encoding`; plan 0686, decision 3)
 whatever CPython answers, as it declines bytes that are not UTF-8 (`not-utf-8`), and the runner
 applies that. `known-differences.json` beside it names by `<file> · <major.minor>` each answer
-eess-py-native is known to give otherwise, with its cause.
+eess-py-native is known to give otherwise, as `{ "cause", "cpython", "engine" }`: why, and both
+answers as the runner compares them (`{ "valid": true }`, `{ "declined" }` or `{ "refused" }`, the
+last with what the set compares of an error). A listed answer that agrees fails, so the list only
+shrinks, and one that either side now gives otherwise fails, so no second difference hides behind a
+listed cause.
 
 The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
 `record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),
@@ -1008,15 +1014,25 @@ each; `encodings` (task 8; `record/py/encoding_inputs.py` writes its inputs, whi
 source says its bytes are in: each spelling of UTF-8 and of ASCII, where a cookie is one, a byte-order
 mark and a cookie together, a NUL byte, and bytes that are not UTF-8; `ruff` (tasks 9 and 10;
 `record/py/ruff_inputs.py` copies its inputs, with Ruff's licence beside them), the sources Ruff's own
-parser is tested on, valid and not, at the commit the vendored crates are from. The other sets compare
-a syntax error by its message, line and column; `ruff` by its line, as the errors there are the
-parser's, in its own words (bug 0860).
+parser is tested on, valid and not, at the commit the vendored crates are from; `grammar` (task 7;
+`record/py/grammar_inputs.py` writes its inputs), the forms one version has and another does not, tabs
+and spaces, a bracket never closed, a character no token starts with, a number and what stands right
+after it, and names of characters newer than a version's Unicode, each with valid forms beside it; `compile` (task 7;
+`record/py/compile_inputs.py` writes its inputs), what CPython parses and its compiler refuses, each beside its
+nearest form that runs (`<name>.py`, `<name>-ok.py`); `cpython` (task 7;
+`record/py/cpython_sources.py` takes its sources), what 33 test files of CPython 3.15.0 give to its grammar
+and its compiler, valid and not, named by the file and line it stands at, with CPython's licence beside them. The other sets compare
+a syntax error by its message, line and column; `ruff` and `cpython` by its line, as the errors there are
+often the parser's, in its own words (bug 0860).
 
 # Python character names — schema `eess-py-names/1`
 
 `cases/py-names/cases.json`, recorded by `record/py/tables.py` (plan 0686, task 6): for each version,
 its Unicode (`unicode`), how many of the `asked` names a string's `\N{…}` reads (`read`) and the
-SHA-256 of their list, a line each. The names asked are every one the newest interpreter's
+SHA-256 of their list, a line each. `codecs` holds the same of the names Python's `encodings.aliases` has
+for its UTF-8 and its ASCII codec (task 8), sorted, each with its codec. `in_a_name`, `first_in_a_name` and `printed` hold the
+same of its characters (task 7): those a name may hold, those it may begin with, and those CPython prints as they are, where it names
+another by its number. The names asked are every one the newest interpreter's
 `unicodedata` gives a code point, in order, then every alias of the vendored `NameAliases.txt`, in the
 file's order. The same recorder writes `crates/eess-py-native/src/tables.rs`, which holds only what
 each version reads and the one before it does not, and `--check` says whether both are what it would
@@ -1241,7 +1257,7 @@ then says what does not suppress it (plan 0686, task 43). The words are TypeScri
 Python's say is held over the same cases by the seam's own test (`eess-seam`, `tests/seam/py.rs`), and a finding's `codeFrame`, which no
 recording holds, by eess-py-native's `tests/words.rs`. `undecided` counts the subjects among the causes, never the elements.
 
-**What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
+**What is CPython's answer**: whether each file of the fixture reads (`compile` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
 on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII), and
 its facts (`eess-py-facts/1`, by the same oracle), and which module each import, and each module a rule
@@ -1254,7 +1270,8 @@ written otherwise than a glob is read), the filters (`haveDecorator` by the name
 imports give a decorator once its calls are taken off, `builtins.x` and `x` one name, a name the
 module binds as written or after the module's own; a name a `*` import may bind, one imported from two
 places and a decorator that is no name are not known, and the rule is undecided where that decides
-it), the conditions and what each finding says (`functions()`: a function partly hinted fails
+it; `call`, over `calls()`, keeps the calls that `notCall` of the same names would find, leaves undecided each of which `notCall` would have a cause, and drops a
+call that no dotted name makes), the conditions and what each finding says (`functions()`: a function partly hinted fails
 both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
 which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn` and
 `refuseAny`, an annotation that is `Any` and nothing else being no hint;
@@ -1325,7 +1342,7 @@ one of them has a cause. What is counted is how many sets of what is left of the
 apart two ways doubles them at each step) the rule has one cause, never a pass (ADR-016). The words of a cause are read from where the name's ways part, and the first by its words is said. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
 
-A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
+A name that `notCall`, `notRead`, `call` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
 name's first part past its module, as its source says or, for one of the standard library's, the interpreter (`named_stdlib_modules` of the
 environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too with those of every module under it, and a cause where the
 host sends nothing of it). `.expectMissing(name)` declares it, and expires; and a name it declares is none of what a package that is not there gives. Where no source
@@ -1441,7 +1458,7 @@ the case's roots), on a thread of 512 KiB, and compares the answer and the verdi
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
 other finding by its rule, rule id, file, element, line, message, reason, documentation, suggestion and whether nothing suppresses it against
-`findings` (a syntax error's words, which are each parser's own, are not compared; its line is). A rule the recorder does not judge
+`findings` (a syntax error's words, which are each parser's own, are not compared; its line is, and the Python it is one for). A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
 removed and the verdict holds; every `breaks` case and every pending one carries its verdict, and any other case may; a test of its own checks each against

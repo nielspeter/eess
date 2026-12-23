@@ -38,11 +38,14 @@ fn a_source_that_does_not_parse_gives_its_first_syntax_error_and_where_it_starts
 }
 
 #[test]
-fn a_lexical_error_that_is_no_tokenizer_limit_is_the_parsers_first_syntax_error() {
-    // An unterminated string, from the quote on, in Ruff's words.
+fn a_lexical_error_that_is_no_tokenizer_limit_is_the_first_syntax_error() {
+    // An unterminated string, from the quote on, in CPython's words (task 7).
     assert_eq!(
         syntax_error("x = 'abc\n"),
-        ("missing closing quote in string literal".to_owned(), 4)
+        (
+            "unterminated string literal (detected at line 1)".to_owned(),
+            4
+        )
     );
 }
 

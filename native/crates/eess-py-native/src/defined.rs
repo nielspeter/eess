@@ -1,4 +1,4 @@
-//! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `haveDecorator`; plan 0686, task 39):
+//! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `call`, `haveDecorator`; plan 0686, task 39):
 //! one that names nothing can match nothing, so the rule that asks for it passes for ever. A name is asked of as far as
 //! its first part past its module, and under a class as far as the class's source says what an object of it has
 //! ([`crate::classes`]): a rule that asks for that passes over each object (bug 0898).
