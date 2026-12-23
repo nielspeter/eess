@@ -4,7 +4,8 @@
 
 - **State:** Draft
 - **Severity:** Medium. A false green, what [bug 0898](./fixed/0898-a-rule-that-names-a-method-of-a-class-passes-over-every-object.md)'s fix
-  leaves: @@REST@@. Of 551 names that 284 public projects forbid, none is of this kind.
+  leaves: 2,764 of the 12,008 public methods that the public classes of the
+  standard library have, inherited ones included (Python 3.12.15). Of 551 names that 284 public projects forbid, none is of this kind.
 - **Origin:** self-found · the fix of [bug 0898](./fixed/0898-a-rule-that-names-a-method-of-a-class-passes-over-every-object.md)
 - **Reported:** 2026-12-23
 - **Scope:** eess-py: `not_call`, `not_read`, `have_decorator`, `call`
@@ -22,20 +23,29 @@ cursor.execute("delete from t")
 `calls(p).should().not_call("sqlite3.Cursor.execute").check()` passes, and says nothing of the name. The ten names of this kind that
 people are most likely to write, by my judgement, each asked on 2026-12-23:
 
-| name                                                  | why its source does not say it                                                                      |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `sqlite3.Cursor.execute`, `sqlite3.Connection.commit` | compiled                                                                                            |
-| `datetime.datetime.strftime`                          | compiled, and `datetime.py` takes it from there                                                     |
-| `dict.get`, `str.format`                              | builtins, compiled                                                                                  |
-| `re.Pattern.match`                                    | an assignment: `Pattern = type(_compiler.compile('', 0))`                                           |
-| `socket.socket.send`                                  | its base `_socket.socket` is compiled                                                               |
-| `numpy.ndarray.tostring`                              | compiled                                                                                            |
-| `pydantic.BaseModel.dict`                             | the package gives `BaseModel` by its `__getattr__`                                                  |
-| `unittest.TestCase.assertEquals`                      | gone from Python 3.12, and nothing says so: a function of the module sets names on what it is given |
+| name                                                  | why its source does not say it                                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `sqlite3.Cursor.execute`, `sqlite3.Connection.commit` | compiled                                                                                                           |
+| `datetime.datetime.strftime`                          | compiled, and `datetime.py` takes it from there                                                                    |
+| `dict.get`, `str.format`                              | builtins, compiled                                                                                                 |
+| `re.Pattern.match`                                    | an assignment: `Pattern = type(_compiler.compile('', 0))`                                                          |
+| `socket.socket.send`                                  | its base `_socket.socket` is compiled                                                                              |
+| `numpy.ndarray.tostring`                              | compiled                                                                                                           |
+| `sqlalchemy.orm.Query.get`                            | a decorator that nobody knows: `@util.became_legacy_20(…)`                                                         |
+| `unittest.TestCase.assertEquals`                      | gone from Python 3.12, and the class is handed to a function (`strclass(self.__class__)`), which may give it names |
 
 ## Root cause
 
-`classes.rs` reads the source of a class, and of each above it. @@WHY@@
+`classes.rs` reads the source of a class, and of each above it. Of the 2,764 methods of the standard library that it leaves unsaid:
+
+| methods | why                                                                                                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2,395   | the class that defines it has no source in Python: it is compiled, or made by a call                                                                                            |
+| 191     | the source defines it, and is not reached: below a base that is not read (`encodings.cp949.StreamWriter`), or in a class that an assignment names (`asyncio.SelectorEventLoop`) |
+| 91      | the body gives it by an assignment (`do_n = do_next` in `pdb.Pdb`)                                                                                                              |
+| 55      | it is not in the class's body: something gives it to the class                                                                                                                  |
+| 23      | a decorator that nobody knows                                                                                                                                                   |
+| 9       | an assigned call, or two of these                                                                                                                                               |
 
 ## Fix
 
