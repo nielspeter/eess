@@ -145,9 +145,9 @@ class Declined(RuntimeError):
         self.reason = reason
         self.detail = detail
 
-    def __reduce__(self) -> tuple[type[Declined], tuple[str, str]]:
-        """What it is made again from, where a worker process hands it to its parent."""
-        return type(self), (self.reason, self.detail)
+    def __reduce__(self) -> tuple[type[Declined], tuple[str, str], dict[str, Any]]:
+        """What it is made again from, where a worker process hands it to its parent: a note put on it too."""
+        return type(self), (self.reason, self.detail), dict(self.__dict__)
 
 
 #: Why no library is used, where none is; `None` where one is.

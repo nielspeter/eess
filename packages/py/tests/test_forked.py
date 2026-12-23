@@ -17,6 +17,7 @@ import sys
 import textwrap
 from typing import Any
 
+import eess
 import eess_binding
 import pytest
 
@@ -131,7 +132,7 @@ def test_a_worker_forked_from_eess_s_threads_is_refused_by_name_and_its_parent_c
 def raised() -> list[type[BaseException]]:
     """Every exception class of eess's own, wherever its packages define one."""
     found: set[type[BaseException]] = set()
-    for package in (eess_py, eess_binding):
+    for package in (eess, eess_py, eess_binding):
         names = [package.__name__, *(each.name for each in pkgutil.iter_modules(package.__path__, f"{package.__name__}."))]
         for module in (importlib.import_module(name) for name in names if not name.endswith("__main__")):
             found |= {kind for _, kind in inspect.getmembers(module, inspect.isclass)

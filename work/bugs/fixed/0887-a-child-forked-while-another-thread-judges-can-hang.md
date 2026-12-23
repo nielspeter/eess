@@ -46,4 +46,10 @@ that failed in a worker did the same with `spawn`. Every exception of eess's now
 
 ## Verification
 
-VERIFIED-0887
+- [x] A child forked while another thread judges, and one forked after the library started its threads, is refused by name
+      (`forked-process`), and one forked where neither holds judges: `native/crates/eess-seam-python/tests/test_forked.py`, each
+      case in a process of its own, on Python 3.12 here and in CI on each platform.
+- [x] What a rule raises in a worker is what its parent catches, with `Pool` and `ProcessPoolExecutor`, by `fork` and by `spawn`
+      (`packages/py/tests/test_forked.py`). Red with Python's own pickling put back: with `Pool` the parent waited past the test's
+      120 seconds, by `spawn` too, and with `ProcessPoolExecutor` it was told that the pool broke.
+- [x] Each branch broken by hand is red: nine in Python, and in Rust the three `pool:` rows of the sabotage matrix.

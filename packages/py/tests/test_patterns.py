@@ -140,10 +140,12 @@ def test_a_pattern_is_not_taken_where_none_is_read(app: pathlib.Path) -> None:
         modules(project()).that().reside_in(pattern("app")).should().not_import(files("b")).check()  # type: ignore[arg-type]
 
 
-def test_a_check_that_could_not_be_made_is_no_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(("said", "raised"), [
+    ({"declined": "bad-plan", "detail": "no such function"}, eess_py.Refused), ({"fault": "panic", "detail": "no such function"}, EngineFault)])
+def test_a_check_that_could_not_be_made_is_no_pass(monkeypatch: pytest.MonkeyPatch, said: dict[str, str], raised: type[Exception]) -> None:
     # A binding from before the kernel's function, or one that faulted: the pattern is not known to be read.
-    monkeypatch.setattr(eess_binding, "judge", lambda request: json.dumps({"declined": "bad-plan", "detail": "no such function"}))
-    with pytest.raises(EngineFault, match="no such function"):
+    monkeypatch.setattr(eess_binding, "judge", lambda request: json.dumps(said))
+    with pytest.raises(raised, match="no such function"):
         Pattern("a")
 
 
