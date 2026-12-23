@@ -9,8 +9,8 @@ default export holds its builders: a rule bound anywhere else is not one of the 
 chain is never judged by being named. A file that defines no `RULES`, or an entry that is no rule, is a
 configuration finding of the file's; a file that does not load is one too, its error named and no
 stack written; a rule the engine refuses is a finding naming the refusal, and fails the run as a
-violation does. Until eess's own Python distribution (plan 0686, task 89) ships the command, it ships
-with eess-py as the console script `eess`. Standard library and `eess_binding` only."""
+violation does. One command for the rules of every dialect, as `eess-ts check` is in TypeScript: it asks each rule for its
+receipt and knows no dialect. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ import importlib.metadata
 import importlib.util
 import json
 import os
+import re
 import sys
 import time
 import traceback
-import warnings
 from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
@@ -29,10 +29,8 @@ from typing import Any
 
 import eess_binding
 
-from eess import ArchConfigError, EngineFault, Terminals, rules_of
-from eess.internal import one_run
-
-from eess_py._runtime import DeclarationContradicted
+from eess._refusals import ArchConfigError, EngineFault
+from eess._runtime import Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -43,6 +41,9 @@ folder it is run in, which is where `project(".")` points. Exits 1 where a findi
 
   eess check tools/arch_rules.py
   eess --version"""
+
+#: A requirement of `eess` itself: what stands on it is a dialect.
+_ON_EESS = re.compile(r"eess(?![\w.-])")
 
 FORMATS = ("terminal", "json", "github", "auto")
 
@@ -146,10 +147,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
     for rule in rules:
         subject = rule.id or "(no id)"
         try:
-            # What a green rests on the kernel says beside the run's summary, not as a warning of each rule's.
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeclarationContradicted)
-                said = rule._terminal("violations", None)
+            said = rule._received()
         except ArchConfigError as error:
             builders.append({"threw": _config(error.subject or subject, error)})
             continue
@@ -162,8 +160,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
         waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
-        result = said.get("result") or {}
-        builder: dict[str, Any] = {"receipt": {"violations": result.get("violations", []), "evidence": result.get("evidence")}}
+        builder: dict[str, Any] = {"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}}
         if "declared" in said:
             builder["declared"] = said["declared"]
         builders.append(builder)
@@ -242,14 +239,13 @@ def _resolved(format: str) -> str:
 
 
 def _version() -> str:
-    """eess-py's version and the one the engine's library reports: a preview build's carries its commit
-    (`+<commits>.g<sha>`), so the line says which build ran."""
-    try:
-        own = importlib.metadata.version("eess-py")
-    except importlib.metadata.PackageNotFoundError:
-        own = "unknown"
+    """The versions the command runs with: `eess`'s, its engine's library's, and each installed dialect's. A preview build's
+    carries its commit (`+<time>.g<sha>`), so the line says which build ran."""
+    installed = list(importlib.metadata.distributions())
+    own = [d.version for d in installed if d.name == "eess"]
     engine: object = json.loads(eess_binding.version()).get("binding")
-    return f"eess-py {own}, eess-binding {engine if isinstance(engine, str) else 'unknown'}"
+    dialects = {f"{d.name} {d.version}" for d in installed if d.name.startswith("eess-") and any(_ON_EESS.match(r) for r in d.requires or ())}
+    return ", ".join([f"eess {own[0] if own else 'unknown'}", f"eess-binding {engine if isinstance(engine, str) else 'unknown'}", *sorted(dialects)])
 
 
 if __name__ == "__main__":

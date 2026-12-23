@@ -56,7 +56,7 @@ def here(path: str) -> str:
     return os.path.join(os.getcwd(), path)
 
 
-def writes(rule: eess_py.Terminals, terminal: str) -> str:
+def writes(rule: eess_py.Rule, terminal: str) -> str:
     """What the kernel's terminal wrote for `rule`, whole, as the engine answered it."""
     said = rule._terminal(terminal, None)
     return "".join(text for _, text in said["writes"])

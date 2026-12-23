@@ -25,11 +25,18 @@ classifiers = [
   "Typing :: Typed",
 ]
 
+[project.scripts]
+eess = "eess._cli:main"
+
 [project.urls]
 Homepage = "https://github.com/nielspeter/eess"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/eess"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider"]
 
 [tool.mypy]
 strict = true

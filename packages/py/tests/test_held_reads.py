@@ -486,7 +486,7 @@ def test_one_eess_check_reads_each_environment_once_and_a_held_project_each_rule
     app: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Bug 0832's narrowing: the environment is never held across rules, but one tool run reads its inputs once.
-    from eess_py import _cli
+    from eess import _cli
 
     write(app, {"rules.py": "from eess_py import files, modules, project\n"
                             "p = project()\n"

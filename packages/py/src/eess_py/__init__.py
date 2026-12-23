@@ -10,17 +10,20 @@ The builder is generated from eess-py's description (`native/api/eess-py.json`, 
 `eess_py._builder`), on eess's runtime for Python (`eess.internal`), to which `eess_py._runtime` gives a rule's request, with
 the environment the interpreter gives (`eess_py._environment`, ADR-026 clause 1) and the roots the
 project's files give, each run of pytest with its own (`eess_py._roots`, clause 2). A rule's terminals
-(`.check()`, `.warn()`, `.violations()`) are the kernel's; `eess check <rules.py>` judges a file's
-`RULES` (`eess_py._cli`). What eess raises is typed (`eess`), and re-exported here: `ArchRuleError`, an
+(`.check()`, `.warn()`, `.violations()`) are the kernel's; `eess check <rules.py>`, the kernel's command, judges a file's
+`RULES`. What eess raises is typed (`eess`), and re-exported here: `ArchRuleError`, an
 `AssertionError`, where a rule fails, and `ArchConfigError`, a refusal by name, where it cannot be
 judged."""
+
+from eess.internal import fits
+
+fits("eess-py")  # before anything of `eess` this version needs is asked for
 
 from eess import ArchConfigError as ArchConfigError
 from eess import ArchRuleError as ArchRuleError
 from eess import ArchWarning as ArchWarning
 from eess import EngineFault as EngineFault
 from eess import Finding as Finding
-from eess import Receipt as Receipt
 from eess import Refused as Refused
 from eess import rules_of as rules_of
 
@@ -29,7 +32,7 @@ from eess_py._builder import __all__ as _built
 from eess_py._environment import EnvironmentNotRead as EnvironmentNotRead
 from eess_py._roots import RootsNotRead as RootsNotRead
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
-from eess_py._runtime import Terminals as Terminals
+from eess_py._runtime import Receipt as Receipt
 
 __all__ = [
     *_built,
@@ -43,6 +46,9 @@ __all__ = [
     "Receipt",
     "Refused",
     "RootsNotRead",
-    "Terminals",
     "rules_of",
 ]
+
+# Where an author finds them, and so what pytest's filters and a traceback call them: not the file each is written in.
+for _public in (DeclarationContradicted, EnvironmentNotRead, RootsNotRead, Receipt):
+    _public.__module__ = __name__

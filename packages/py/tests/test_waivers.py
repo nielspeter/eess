@@ -19,7 +19,7 @@ import warnings
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, Terminals, except_handlers, modules, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, Rule, except_handlers, modules, project, stdlib
 
 ID = "app/no-stdlib"
 
@@ -41,12 +41,12 @@ def module(app: pathlib.Path, text: str, name: str = "a.py") -> None:
     (app / "app" / name).write_text(textwrap.dedent(text).lstrip("\n"), encoding="utf-8")
 
 
-def no_stdlib(rule_id: str | None = ID) -> Terminals:
+def no_stdlib(rule_id: str | None = ID) -> Rule:
     rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
     return rule if rule_id is None else rule.rule(id=rule_id)
 
 
-def lines_found(rule: Terminals) -> list[int]:
+def lines_found(rule: Rule) -> list[int]:
     """The lines of the findings `rule.check()` raises, none where it passes."""
     try:
         rule.check()

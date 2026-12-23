@@ -29,11 +29,6 @@ classifiers = [
 # What eess-py's own tests run with (py-tests, plan 0686's CI): never a dependency of the package.
 test = ["pytest>=9", "mypy==2.5.0", "jsonschema>=4", "types-jsonschema"]
 
-# The `eess` command (plan 0686, task 57) ships with eess-py until eess's own Python distribution does
-# (task 89), whose command it then is.
-[project.scripts]
-eess = "eess_py._cli:main"
-
 [project.urls]
 Homepage = "https://github.com/nielspeter/eess"
 

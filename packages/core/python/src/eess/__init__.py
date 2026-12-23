@@ -2,6 +2,10 @@
 `@nielspeter/eess` is in TypeScript: what every dialect's rules raise, warn and return. A rule file asks its dialect
 (`from eess_py import …`), which re-exports what it needs of this, and installs it; a dialect is built on `eess.internal`."""
 
+from eess._versions import fits as _fits
+
+_fits("eess", on="eess-binding")
+
 from eess._refusals import ArchConfigError as ArchConfigError
 from eess._refusals import ArchRuleError as ArchRuleError
 from eess._refusals import EngineFault as EngineFault
@@ -10,7 +14,8 @@ from eess._refusals import Receipt as Receipt
 from eess._refusals import Refused as Refused
 from eess._runtime import ArchWarning as ArchWarning
 from eess._runtime import Pattern as Pattern
-from eess._runtime import Terminals as Terminals
+from eess._runtime import Terminals as Rule
+from eess._runtime import pattern as pattern
 from eess._runtime import rules_of as rules_of
 
 __all__ = [
@@ -22,7 +27,8 @@ __all__ = [
     "Pattern",
     "Receipt",
     "Refused",
-    "Terminals",
+    "Rule",
+    "pattern",
     "rules_of",
 ]
 

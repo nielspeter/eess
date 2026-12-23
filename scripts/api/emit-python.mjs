@@ -185,7 +185,7 @@ function emitClass(c, names) {
   return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 
-/** What the runtime makes, `project(…)` and `pattern(…)`: its parameters are the runtime class's own, each by name. */
+/** What the runtime makes, `project(…)`: its parameters are the runtime class's own, each by name. */
 function emitHook(f) {
   const one = (p) => (p.optional ? keyword(p) : `${snake(p.name)}: ${pyType(p.type)}`)
   const of = (by) => f.params.filter((p) => (p.by === 'keyword') === by).map(one)
@@ -217,7 +217,7 @@ function emitMade(f) {
 function emitFunction(f) {
   if (f.role === 'entry' && f.returns?.class) return emitEntry(f)
   if (f.role === 'value' && f.returns?.runtime === 'Made') return emitMade(f)
-  if (f.role === 'value' && (f.returns?.runtime || f.returns?.is === 'pattern')) return emitHook(f)
+  if (f.role === 'value' && f.returns?.runtime) return emitHook(f)
   throw new Error(`emit-python: no shape for the function ${f.name} (${f.role})`)
 }
 
@@ -255,6 +255,7 @@ export function emit(api, from) {
   const exported = [
     ...api.functions.map((f) => snake(f.name)),
     ...ordered.map((c) => c.name),
+    ...(api.reExports ?? []).map((r) => snake(r.name)),
     'Made',
     'Pattern',
     'Project',
@@ -269,6 +270,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
 from eess_py._runtime import ${['Chain', 'Made', 'Pattern', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some

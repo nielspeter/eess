@@ -14,10 +14,11 @@ import json
 import os
 import posixpath
 import warnings
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path, PurePath, PurePosixPath
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
+import eess
 import eess_binding
 from eess import Pattern, internal
 from eess.internal import Chain, Dialect, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of
@@ -25,13 +26,29 @@ from eess.internal import Chain, Dialect, Format, InPlan, Made, given, kept_in_r
 from eess_py import _environment, _roots
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Terminals", "given", "one_run", "some", "steps_of"]
+__all__ = ["Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
 
 
 class DeclarationContradicted(UserWarning):
     """A rule judged as the caller declared its project's tests run (`project(runs=…)`), which the
     project's configuration contradicts: said beside a green, in the kernel's words, so a pass says
     what it rests on (plan 0686, task 97). pytest shows it among a run's warnings."""
+
+
+class Receipt(eess.Receipt):
+    """What `.violations()` returns, and beside it what only a project's read says: the folders the walk left out
+    (`left_out`), and what the caller declared of its tests' runs (`declared`, `project(runs=…)`), where it did."""
+
+    def __init__(
+        self,
+        findings: Sequence[eess.Finding],
+        evidence: Mapping[str, Any],
+        left_out: Sequence[Mapping[str, Any]],
+        declared: Mapping[str, Any] | None,
+    ) -> None:
+        super().__init__(findings, evidence)
+        self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
+        self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
 
 
 def _listed(option: str, given: list[str] | tuple[str, ...] | None) -> list[str] | None:
@@ -208,6 +225,12 @@ class Terminals(internal.Terminals):
         """The request the engine judges this rule by, `Project.request`'s, with the environment of the interpreter running
         this or the one given."""
         return self._dialect.request(self.plan(), environment)
+
+    if TYPE_CHECKING:
+        def violations(self) -> Receipt: ...
+
+    def _receipt(self, said: Mapping[str, Any]) -> Receipt:
+        return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"))
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
         said = super()._terminal(terminal, format)

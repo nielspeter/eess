@@ -13,7 +13,7 @@ import pytest
 
 from eess_py import modules, project, stdlib
 
-HEAD = "import pytest\nfrom eess_py import Terminals, calls, files, modules, project, rules_of, stdlib\n\np = project('.')\n"
+HEAD = "import pytest\nfrom eess_py import Rule, calls, files, modules, project, rules_of, stdlib\n\np = project('.')\n"
 #: Each way of forgetting the terminal, as the body of a test, or as a test of its own (`def test`). The line the error is to
 #: name is marked, and so is the place its remedy is written at (`@@`).
 FORGOTTEN = {
@@ -23,7 +23,7 @@ FORGOTTEN = {
     "steps of one name": "modules(p).should().not_import(stdlib()).excluding('a').excluding('b')@@  # <-",
     "names given with a star": "names = ['os.getenv']\n(\n    calls(p)  # <-\n    .should()\n    .not_call(*names)@@\n)",
     "a name never read": "rule = modules(p).should().not_import(stdlib())@@  # <-",
-    "a typed name never read": "rule: Terminals = modules(p).should().not_import(stdlib())@@  # <-",
+    "a typed name never read": "rule: Rule = modules(p).should().not_import(stdlib())@@  # <-",
     "a name, and no terminal": "rule = modules(p).should().not_import(stdlib())@@  # <-\nrule",
     "in a block": "if p is not None:\n    for _ in range(2):\n        modules(p).should().not_import(stdlib())@@  # <-",
     "beside one that is judged": "modules(p).should().not_import(files('app/a.py')).check()\nmodules(p).should().not_import(stdlib())@@  # <-",
@@ -161,8 +161,8 @@ RULES = [some.should().not_import(files("app/a.py")), some.should().be_free_of_c
 
 @dataclass
 class Layers:
-    domain: Terminals
-    other: Terminals
+    domain: Rule
+    other: Rule
 
 
 def layers():

@@ -30,9 +30,9 @@ dialect of [eess](../../README.md), built by
   refused by name (`ArchConfigError`, its `reason`: `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
 - The command: `eess check <rules.py>…`, which judges the rules each file holds in `RULES` and
   exits 1 where a finding is left (the report and the summary line are the kernel's, as
-  `eess-ts check` writes them). Until eess's own Python distribution ships it (plan 0686, task 89),
-  the command comes with this package, as the console script `eess` (`python -m eess_py` runs it
-  too).
+  `eess-ts check` writes them). It is `eess`'s, the kernel this package brings, and takes the rules of
+  every dialect; `python -m eess` runs it too. `eess --version` names the kernel, its engine and each
+  dialect installed.
 
 ## A rule file, and the two ways to run it
 
@@ -196,7 +196,7 @@ Then, from the workspace's root: `uv sync --all-packages` (the rules need every 
 ```sh
 uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding
 uv sync --all-packages
-uv run eess --version   # eess-py 1.0.0+<the new build>, eess-binding 1.0.3+<the new build>
+uv run eess --version   # eess 1.0.4+<the new build>, eess-binding 1.0.4+<the new build>, eess-py 1.0.0+<the new build>
 ```
 
 Without the first line every `uv sync` keeps the build the lock names, even with its wheels gone from

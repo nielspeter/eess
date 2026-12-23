@@ -29,7 +29,7 @@ from eess import _written
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
 __all__ = ["ArchWarning", "Chain", "Dialect", "Format", "InPlan", "Made", "Pattern", "Step", "Terminals", "given", "kept_in_run",
-           "one_run", "rules_of", "some", "steps_of"]
+           "one_run", "pattern", "rules_of", "some", "steps_of"]
 
 
 class _Run:
@@ -209,6 +209,20 @@ class Pattern(InPlan):
         return f"pattern({self._written['regex']!r}, {self._written['flags']!r})"
 
 
+def pattern(text: str, flags: str | None = None) -> Pattern:
+    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
+    What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
+    Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
+    - `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.
+    - `\\S` at U+0085 and U+001C to U+001F, and `\\s` at U+FEFF.
+    - `[^s]`, `[^k]`, `[^i]` and their like with the flag `i`, at a letter that Python alone takes for one of theirs (`ſ`, the Kelvin sign, `İ`).
+    - `.` and a class, which take a character beyond U+FFFF, such as an emoji, as two: `^.{2}$` matches one.
+    - `^` and `$` with the flag `m`, which know `\\r` and U+2028 as line breaks too.
+    The same forms waive less the other way round (`\\w` and `\\d` match ASCII alone, `.` matches neither `\\r` nor U+2028), and `$` is the end of the text, never the place before its last line break."""
+    __tracebackhide__ = True
+    return Pattern(text, flags)
+
+
 def _kernel(function: str, *args: object) -> Any:
     """What the kernel's `function` answers of `args`. Anything but its answer (a binding without the function, a fault) is
     raised: a check that could not be made is not one that passed."""
@@ -297,9 +311,8 @@ class Terminals(Chain):
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
         said = self._terminal("check", format)
-        threw = said.get("threw")
-        if threw is not None:
-            raise self._failed(said, threw)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
         _write(said)
 
     def warn(self, *, format: Format | None = None) -> None:
@@ -307,20 +320,29 @@ class Terminals(Chain):
         warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
         __tracebackhide__ = True
         said = self._terminal("warn", format)
-        threw = said.get("threw")
-        if threw is not None:
-            raise self._failed(said, threw)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
         _write(said)
 
     def violations(self) -> Receipt:
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
         them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
-        said = self._terminal("violations", None)
+        said = self._received()
         # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
         _write(said)
-        result = said.get("result") or {}
-        found = [Finding.of(v) for v in result.get("violations", [])]
-        return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"))
+        return self._receipt(said)
+
+    def _received(self) -> dict[str, Any]:
+        """What `violations()` returned, as the engine answers it; what it threw is raised, as `check()` raises it."""
+        said = self._terminal("violations", None)
+        if said["threw"] is not None:
+            raise self._failed(said, said["threw"])
+        return said
+
+    def _receipt(self, said: Mapping[str, Any]) -> Receipt:
+        """The receipt of what `_received()` answers. A dialect whose engine says more beside it gives its own."""
+        result = said["result"]
+        return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised. The one path of every
@@ -331,7 +353,7 @@ class Terminals(Chain):
         request["env"] = eess_binding.environment()
         if format is not None:
             request["format"] = format
-        return self._judged(request)
+        return _verdict(self._judged(request), terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
         """What the engine said of `request`; a refusal and a fault raised by name."""
@@ -371,6 +393,22 @@ class Terminals(Chain):
         found = [Finding.of(v) for v in threw.get("violations", [])]
         return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found,
                              reason if isinstance(reason, str) else None)
+
+
+def _verdict(said: dict[str, Any], terminal: str) -> dict[str, Any]:
+    """`said`, where it is what the kernel's terminal says of a rule: that it returned (`result`, and from `violations()` what
+    the rule examined) or threw (`threw`), one of the two. Any other answer is a fault, never a verdict: a pass is what the
+    terminal said, not what an answer lacks (ADR-010, ADR-014)."""
+    result, threw = said.get("result"), said.get("threw")
+    returned, thrown = (isinstance(end, Mapping) and isinstance(end.get("violations"), list) for end in (result, threw))
+    said_one = returned != thrown and "threw" in said and (threw if returned else result) is None
+    if said_one and returned and terminal == "violations":
+        evidence = said["result"].get("evidence")
+        if not isinstance(evidence, Mapping) or type(evidence.get("examined")) is not int:
+            raise EngineFault("no-verdict", f"`{terminal}` answered findings and not how many elements the rule examined, so none is no pass")
+    if not said_one:
+        raise EngineFault("no-verdict", f"`{terminal}` was asked of the kernel, and the answer says neither what it returned nor what it threw")
+    return said
 
 
 def _write(said: Mapping[str, Any]) -> None:

@@ -17,7 +17,8 @@ import pytest
 
 import eess_py
 from eess import internal
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, files, modules, project, rules_of, stdlib
+from eess_py._runtime import Terminals
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
