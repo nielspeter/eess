@@ -16,7 +16,7 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, host, preset, refusing, register_source_text
+from eess.internal import Dialect, Made, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
 
 from eess_md._steps import SPELLING
 
@@ -35,17 +35,34 @@ _LEFT: deque[int] = deque()
 class Corpus(Value):
     """The Markdown a rule judges: `corpus()` of files, or `corpus_from_text()` of texts."""
 
+    #: The folder it was read from, whole, and as its author named it; none of either, of texts.
+    _root: str | None = None
+    _cwd: str | None = None
+
     def __init__(self, made: Made) -> None:
         __tracebackhide__ = True
         super().__init__(made)
         [call] = made.chain()
         if call["name"] == "corpus":
-            # Read from this folder wherever the process stands later; an empty text is the engine's to refuse.
-            folder = call["args"][0].get("cwd")
-            self._folder = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
-        self._ticket, self._key = _loaded(call, self._folder)
+            # The engine keeps the corpus by its whole path, which is the same wherever the process stands when a rule asks more of it.
+            self._stood, self._cwd = os.getcwd(), call["args"][0].get("cwd")
+            # An empty text is the engine's to refuse.
+            self._root = self._cwd if self._cwd == "" else os.path.join(self._stood, self._cwd or "")
+        self._ticket, self._key = _loaded(call, self._root)
         # Not at the end of the process, which holds nothing after it.
         weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
+
+    def named(self, whole: str, here: str) -> str:
+        """A file of this corpus, as it is named where the process stands in `here`: by the `cwd` its author wrote, and by its whole
+        path where he wrote none or a whole one."""
+        if self._root is None or self._stood is None or self._cwd is None or os.path.isabs(self._cwd):
+            return whole
+        name = self._cwd if here == self._stood else seen_from(here, self._stood, self._cwd)
+        # A rule of the engine's keeps the folder as it was written (`./docs/a.md`), and `adr_enforcement()` does not, as in TypeScript.
+        written, normal = self._root.rstrip("/"), os.path.normpath(self._root).rstrip("/")
+        if whole.startswith(f"{written}/"):
+            return name.rstrip("/") + whole[len(written):]
+        return os.path.normpath(name + whole[len(normal):]) if whole.startswith(f"{normal}/") else whole
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         """A request names it; a plan that is read says the call that made it, as every host's does."""
@@ -81,6 +98,11 @@ class _Naming(Writing):
             at = len(self._corpora)
             self._corpora.append(corpus)
         return {"corpus": f"c{at}"}
+
+    def file(self, whole: str) -> str:
+        """The file of a finding, which is one of the corpus the rule is about, the first its plan names, and never of a corpus whose
+        words it reads (`vocabulary()`): named as TypeScript names it, by the `cwd` that corpus was given."""
+        return self._corpora[0].named(whole, self.here) if self._corpora else whole
 
     def corpora(self) -> dict[str, dict[str, Any]]:
         """What each name is: its ticket, which another process counts too, and the key of what was read."""
@@ -139,7 +161,7 @@ class Markdown(Dialect):
         writing = self.writing()
         plan = {"chain": made.chain(writing)}
         options: dict[str, Any] = next(iter(plan["chain"][0]["args"][1:]), {})
-        return preset(self, {**_judging("preset", plan, writing), "context": True}, _written(plan), options)
+        return preset(self, {**_judging("preset", plan, writing), "context": True}, writing, _written(plan), options)
 
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
@@ -156,7 +178,7 @@ def _request(op: str, **members: object) -> dict[str, Any]:
 
 def _judging(kind: str, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
     corpora = writing.corpora() if isinstance(writing, _Naming) else {}
-    return _request("judge", kind=kind, plan=dict(plan), corpora=corpora, host=WRITTEN)
+    return _request("judge", cwd=writing.here, kind=kind, plan=dict(plan), corpora=corpora, host=WRITTEN)
 
 
 def _written(plan: Mapping[str, Any]) -> str:
