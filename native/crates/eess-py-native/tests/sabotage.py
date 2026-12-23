@@ -377,7 +377,8 @@ ROWS = [
     ("undecided: a file with no facts passed over by variables()", JUDGE, "            match (&file.read, self.subject) {\n", "            match (&file.read, self.subject) {\n                (Read::Syntax { .. } | Read::Declined(_), \"variables\") => {}\n"),
     ("undecided: the Python that refuses a file not the one that read it", PROJECT, "                    version.name()\n", "                    PyVersion::Py312.name()\n"),
     ("cycles: a file left out that Python refuses is said on its first line", CYCLES, "let (line, message) = self.modules.why_no_facts(&absolute, &path);", "let (line, message) = (1, self.modules.why_no_facts(&absolute, &path).1);"),
-    ("cycles: why an extension's source does not read asked of the extension", MODULES, "let read = project::read_file(self.resolver.reading(), path, self.version);\n        let why", "let read = project::read_file(self.resolver.reading(), &path.with_extension(\"so\"), self.version);\n        let why"),
+    ("cycles: why an extension's source does not read asked of the extension", MODULES, "let read = project::read_file(self.resolver.reading(), path, self.version);\n        (read.line()", "let read = project::read_file(self.resolver.reading(), &path.with_extension(\"so\"), self.version);\n        (read.line()"),
+    ("undecided: a file with no facts that reads after all said to be nothing", PROJECT, "            None => Declined::NotRead.message(file),\n", "            None => String::new(),\n"),
     ('undecided: an `import_module` by a name the project does not write passed over', IMPORTS, '        if read.parts.last().is_some_and(|last| names.contains(last)) {\n            return true;\n        }\n', ''),
     ("select: hands back an undecided selection", JUDGE, '        refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;\n', ""),
     ("select: hands back a dead glob's nothing", JUDGE, ".find(|glob| !(glob.selects && declared))", ".find(|_| false)"),
@@ -1746,7 +1747,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1492
+FLOOR = 1493
 
 
 def self_check() -> list[str]:

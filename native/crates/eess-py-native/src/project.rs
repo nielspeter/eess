@@ -148,9 +148,13 @@ impl Read {
         }
     }
 
-    /// Why the file at `file`, which the project leaves out already, is not judged, and what to do about it.
-    pub(crate) fn why_and_mend(&self, file: &str) -> Option<String> {
-        Some(format!("{}; {}", self.why_not(file)?, self.mend()))
+    /// Why the file at `file`, which the project leaves out already, is not judged, and what to do about it. Of one that reads
+    /// it is said that it cannot be read: who asks has no facts of it, and that is never nothing.
+    pub(crate) fn why_and_mend(&self, file: &str) -> String {
+        match self.why_not(file) {
+            Some(why) => format!("{why}; {}", self.mend()),
+            None => Declined::NotRead.message(file),
+        }
     }
 
     /// What to do about it, but to leave the file out.
@@ -1039,6 +1043,27 @@ mod tests {
             .code_frame(1),
             None
         );
+    }
+
+    /// What is said of a file with no facts is never nothing: why, and what to do; and of one that reads after all, that it
+    /// cannot be read.
+    #[test]
+    fn a_file_with_no_facts_is_always_said_to_have_none() {
+        let path = std::env::temp_dir().join(format!("eess-py-unsaid-{}.py", std::process::id()));
+        let said = |source: &str, version| {
+            std::fs::write(&path, source).unwrap();
+            read_file(&Reading::new(), &path, version).why_and_mend("a.py")
+        };
+        let refused = said("class Box[T = int]: ...\n", PyVersion::Py312);
+        let read = said("class Box[T = int]: ...\n", PyVersion::Py313);
+        std::fs::remove_file(&path).unwrap();
+        assert!(
+            refused.starts_with(
+                "`a.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules ("
+            ) && refused.ends_with("; correct it"),
+            "{refused}"
+        );
+        assert_eq!(read, "`a.py` cannot be read; make it readable");
     }
 
     /// What bears a name is the file, the folder or the link of it, the first by its path, whether the walk kept what it holds

@@ -1606,11 +1606,7 @@ impl<'p> Modules<'p> {
         let source = self.resolver.source_beside(path);
         let path = source.as_deref().unwrap_or(path);
         let read = project::read_file(self.resolver.reading(), path, self.version);
-        let why = read.why_and_mend(shown);
-        (
-            read.line(),
-            why.unwrap_or_else(|| crate::Declined::NotRead.message(shown)),
-        )
+        (read.line(), read.why_and_mend(shown))
     }
 
     /// The facts of the module whose source is at `path`, whoever's it is: asked only what a name that a rule writes may be,
