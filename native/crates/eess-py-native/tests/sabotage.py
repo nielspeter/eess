@@ -788,6 +788,7 @@ ROWS = [
     # Task 39: what an assignment gives a name, what a call or a read names, and a name that names nothing.
     ('roots: a reason under one order is said of all', IMPORTS, 'Some(Answered { cause: false, .. })', 'Some(Answered { .. })'),
     ('cycles: a reason under one order is said of all', CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && reasons.contains(&None) {'),
+    ('roots: a file that a package may have moved away from is said to be the one', IMPORTS, 'lying(modules, module) + &elsewhere', 'lying(modules, module)'),
     ('cycles: one reason under every order is not said', CYCLES, 'if reasons.len() > 1 {', 'if !reasons.is_empty() {'),
     ("targets: a folder with no Python looked for under one order of the roots", MODULES, "let mut orders = self.resolver.orders_deciding(name).into_iter();", "let mut orders = [Order::default()].into_iter();"),
     # Bug 0747: what a package over several folders is shown as.
@@ -1341,7 +1342,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1127
+FLOOR = 1128
 
 
 def self_check() -> list[str]:

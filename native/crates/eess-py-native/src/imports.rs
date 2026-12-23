@@ -750,7 +750,16 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
         .first()
         .map_or(&named.module, |other| &other.thing);
     if let Thing::Module(module) = thing {
-        return lying(modules, module);
+        // It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
+        let elsewhere = module
+            .replaced
+            .as_ref()
+            .map_or_else(String::new, |package| {
+                format!(
+                    " (or another file, or none: `{package}` sets, or may set, its own `__path__`)"
+                )
+            });
+        return lying(modules, module) + &elsewhere;
     }
     let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
     if let Thing::Module(module) = &named.module {

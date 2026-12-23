@@ -2055,7 +2055,8 @@ class Project:
         """Which file an import is under one order of the roots; where Python finds nothing, the one it ran last, and what that lacks."""
         thing, module = named["others"][0] if named["others"] else named["module"], named["module"]
         if "places" in thing:
-            return self.lying(thing)
+            # It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
+            return self.lying(thing) + (f" (or another file, or none: `{thing['replaced']}` sets, or may set, its own `__path__`)" if thing["replaced"] else "")
         if "places" in module:
             name = (thing.get("perhaps") or thing.get("unplaced", [""])[0]).rpartition(".")[2]
             what = f"may give `{name}`" if "perhaps" in thing else f"{'holds' if module['namespace'] else 'binds'} no `{name}`"

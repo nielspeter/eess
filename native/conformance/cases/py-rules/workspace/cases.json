@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "141d90bb36e178f3feabaa98f446f6984d278636725383f49067776a88057135",
-  "fixture": "b39d34a5cf6c0c7f98f73e207a3ca95b134d1e1fa9a5a837344988259d258482"
+  "rules.json": "daf29d5e89e5ac75b23111f990c0df3af16e2b4eebe3de1638f91c3cdb3b4a12",
+  "fixture": "2791e62ea460940e214480ba48ff04f7fa783b12ca94cdf0a0f2613b28a64a22"
  },
  "rules": [
   "a name nothing imports, in_conda",
@@ -100,7 +100,9 @@
   "a violation of a target of four names",
   "a violation of a target of three names",
   "a violation of a target of four globs",
-  "a name that is set, deleted and read"
+  "a name that is set, deleted and read",
+  "a module that each order of the roots does not know for another reason",
+  "the same, asked for cycles"
  ],
  "answers": {
   "3.12": {
@@ -2700,10 +2702,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2722,10 +2724,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3658,10 +3660,10 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: `moved.deep` is neither a module of the project nor installed in this environment",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4141,6 +4143,74 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that each order of the roots does not know for another reason": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, asked for cycles": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -6749,10 +6819,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6771,10 +6841,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7707,10 +7777,10 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: `moved.deep` is neither a module of the project nor installed in this environment",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8190,6 +8260,74 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that each order of the roots does not know for another reason": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, asked for cycles": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -10815,10 +10953,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -10837,10 +10975,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11773,10 +11911,10 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: `moved.deep` is neither a module of the project nor installed in this environment",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12256,6 +12394,74 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that each order of the roots does not know for another reason": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, asked for cycles": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -14892,10 +15098,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14914,10 +15120,10 @@
        "file": "ways/a/tests/test_neither.py",
        "element": "test_neither",
        "line": 1,
-       "message": "what `from conftest import THREE` imports is not known: `conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read",
+       "message": "what `from conftest import THREE` imports is not known: it is `ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15850,10 +16056,10 @@
        "file": "away/a/tests/test_moved.py",
        "element": "test_moved",
        "line": 1,
-       "message": "what `import moved.deep` imports is not known: `moved.deep` is neither a module of the project nor installed in this environment",
+       "message": "what `import moved.deep` imports is not known: it is `away/a/tests/moved/deep.py` or `away/b/tests/moved.py` (which is no package), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16333,6 +16539,74 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that each order of the roots does not know for another reason": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "the same, asked for cycles": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_alike.py",
+       "element": "test_alike",
+       "line": 1,
+       "message": "what `from both.core import missing` imports is not known: `both.core` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/tests/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reasons/b/tests/test_parted.py",
+       "element": "test_parted",
+       "line": 1,
+       "message": "what `from space.core import missing` imports is not known: it is `reasons/one/space/__init__.py` (which holds no `core`) or `reasons/two/space/core/__init__.py` (which binds no `missing`), by which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
