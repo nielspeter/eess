@@ -221,6 +221,11 @@ LATER = {
     "backslash": "a $\ny = \\ 1\n",
     "string-then-another": "a $\ny = 'a\nz = \"b\n",
     "indent": "a $\n  y = 1\n",
+    # Of an indent that no block opens CPython says so and reads no further.
+    "string-below-an-indent": "x = 1\n    y = 2\nz = 'a\n",
+    "bracket-below-an-indent": "x = 1\n    a,\n    b=2,\n)\n",
+    "name-below-an-indent": "x = 1\n    y = 2\nz\u30fb = 1\n",
+    "string-below-an-indent-by-a-backslash": "x = 1\n  \\\n   y = 2\nz = 'a\n",
 }
 
 # Where a number ends: a letter right after it is an error of the number, but at a keyword that may follow it.

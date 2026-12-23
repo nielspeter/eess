@@ -1,10 +1,6 @@
 {
  "about": "The sources of Ruff's own parser tests that eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs, compared by verdict and line). A source here that CPython refuses and eess-py reads is judged as if it ran.",
  "cases": {
-  "inline/err/backslash_continuation_indentation_error.py · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 4}}, "engine": {"refused": {"line": 3}}},
-  "inline/err/backslash_continuation_indentation_error.py · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 4}}, "engine": {"refused": {"line": 3}}},
-  "inline/err/backslash_continuation_indentation_error.py · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 4}}, "engine": {"refused": {"line": 3}}},
-  "inline/err/backslash_continuation_indentation_error.py · 3.15": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 4}}, "engine": {"refused": {"line": 3}}},
   "inline/err/different_match_pattern_bindings.py · 3.12": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
   "inline/err/different_match_pattern_bindings.py · 3.13": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},
   "inline/err/different_match_pattern_bindings.py · 3.14": {"cause": "bug 0694: both refuse the source as it compiles, CPython for an error before the one that eess-py names", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 6}}},

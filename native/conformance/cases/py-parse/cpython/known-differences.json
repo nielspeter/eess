@@ -1,10 +1,6 @@
 {
  "about": "The sources of CPython's own tests of its grammar that eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs, compared by verdict and line). A source here that CPython refuses and eess-py reads is judged as if it ran.",
  "cases": {
-  "test_ast/test_ast.py:2040 · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 3}}, "engine": {"refused": {"line": 2}}},
-  "test_ast/test_ast.py:2040 · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 3}}, "engine": {"refused": {"line": 2}}},
-  "test_ast/test_ast.py:2040 · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 3}}, "engine": {"refused": {"line": 2}}},
-  "test_ast/test_ast.py:2040 · 3.15": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 3}}, "engine": {"refused": {"line": 2}}},
   "test_exceptions.py:233 · 3.12": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 3}}},
   "test_exceptions.py:233 · 3.13": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 3}}},
   "test_exceptions.py:233 · 3.14": {"cause": "bug 0860: both refuse the source, and eess-py names the line its parser stops at", "cpython": {"refused": {"line": 2}}, "engine": {"refused": {"line": 3}}},

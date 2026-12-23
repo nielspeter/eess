@@ -49,6 +49,7 @@ pub use text::text;
 use crate::checks::Refused;
 use ruff_python_ast::{ModModule, PySourceType, PythonVersion};
 use ruff_python_parser::{LexicalErrorType, ParseErrorType, Parsed, parse_unchecked_source_as};
+use ruff_text_size::TextSize;
 
 /// The CPython a source is read as: the versions eess-py claims (plan 0686). The version chooses the
 /// grammar, the character names a string reads, the names of a coding cookie's codecs, and the words
@@ -248,6 +249,13 @@ fn compiled(source: &str, version: PyVersion) -> Result<Compiled, Parse> {
                 return Err(Parse::Declined {
                     reason: Declined::NestedTooDeeply,
                 });
+            }
+            // CPython says so at the last character of the indent, and reads no further, whatever its tokenizer would refuse
+            // below.
+            ParseErrorType::UnexpectedIndentation => {
+                let message = "unexpected indent".into();
+                let offset = error.location.end() - TextSize::new(1);
+                return Err(Refused { message, offset }.into());
             }
             error_type => {
                 if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version) {
