@@ -28,7 +28,7 @@ Three more bodies of `app/__init__.py` do the same, and in each Python gives the
 
 - `globals()[name] = importlib.import_module(f"{__name__}.{name}")` in a `__getattr__`, which gives a name nothing but its module. The `__getattr__` alone is enough, with no `globals()`.
 - `_go(locals())`, where `_go` does nothing with what it is handed.
-- a class whose `__setattr__` calls `setattr` on what it stands for.
+- `setattr` on any object of its own, in a lambda or in a class's `__setattr__`.
 
 ## Root cause
 
@@ -42,18 +42,18 @@ Three more bodies of `app/__init__.py` do the same, and in each Python gives the
 Thirty of the causes that bug 0979 adds, by lot: ten of salt, ten of prefect, ten of the other projects. For each, the statement of the package that makes the doubt was found by leaving out the others one
 by one, and its outline run with Python 3.12 to 3.15. No package was run; vcrpy's was judged by reading.
 
-| project                     | what makes the doubt                                             | causes of the thirty | can the name be something else? |
-| --------------------------- | ---------------------------------------------------------------- | -------------------: | ------------------------------- |
-| salt                        | `setattr(builtins, …)` in a function                             |                   10 | no                              |
-| prefect                     | a `__getattr__` that loads the module and sets it by `globals()` |                   10 | no                              |
-| sqlalchemy                  | `__go(locals())`                                                 |                    3 | no                              |
-| pycord, `discord.utils`     | a `*` import of a module that imports `utils` itself             |                    1 | no                              |
-| disnake, `disnake.ui`       | a `*` import of a package whose `__all__` is built by `extend`   |                    1 | no                              |
-| cherrypy                    | `setattr` in a class's `__setattr__`                             |                    1 | no                              |
-| vcrpy                       | `setattr(module, "__class__", …)`, asked for `__package__`       |                    1 | no                              |
-| hug                         | `from falcon import *`, and falcon is not installed              |                    1 | if falcon has the name          |
-| pycord, `discord.ui.button` | `from .button import *`, whose `button` is a function            |                    1 | yes                             |
-| dask, `dask.array.random`   | another module of that name, where a setting says so             |                    1 | yes                             |
+| project | what makes the doubt | causes of the thirty | can the name be something else? |
+| --- | --- | ---: | --- |
+| salt | `setattr(builtins, …)` in a function | 10 | no |
+| prefect | a `__getattr__` that loads the module and sets it by `globals()` | 10 | no |
+| sqlalchemy | `__go(locals())` | 3 | no |
+| pycord, `discord.utils` | `from .http import *`, where `http` has `utils` by an import of its own | 1 | no |
+| disnake, `disnake.ui` | `from .webhook import *`, whose `__all__` is built by `extend` | 1 | no |
+| cherrypy | `setattr` on an object of its own, in a lambda | 1 | no |
+| vcrpy | `setattr(module, "__class__", …)`, asked for `__package__` | 1 | no |
+| hug | `from falcon import *`, and falcon is not installed | 1 | if falcon has the name |
+| pycord, `discord.ui.button` | `from .button import *`, whose `button` is a function | 1 | yes |
+| dask, `dask.array.random` | another module of that name, where a setting says so | 1 | yes |
 
 Over the 314 projects of the corpus, the causes that give this reason, of all the causes of the rule:
 
