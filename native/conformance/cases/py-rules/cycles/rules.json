@@ -14010,7 +14010,7 @@
    }
   },
   {
-   "name": "the same, ignoring deferred imports",
+   "name": "a read of its own package as it loads, ignoring deferred imports",
    "plan": {
     "chain": [
      {
@@ -14082,7 +14082,7 @@
    }
   },
   {
-   "name": "the same, of a package that may give the name another value",
+   "name": "a read of its own package, which may give the name another value",
    "plan": {
     "chain": [
      {
@@ -14473,7 +14473,7 @@
    }
   },
   {
-   "name": "the same, by an import of the package alone",
+   "name": "a read of a module of another package, by an import of the package alone",
    "plan": {
     "chain": [
      {
@@ -14533,7 +14533,7 @@
    }
   },
   {
-   "name": "the same, by a package that a from-import names",
+   "name": "a read of a module of another package, by a package that a from-import names",
    "plan": {
     "chain": [
      {
