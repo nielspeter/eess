@@ -1035,8 +1035,8 @@ impl PyRule {
         let looked = Looked {
             rule: self.description(),
             id,
-            examined: u64::try_from(examined).map_err(|error| error.to_string())?,
-            of: u64::try_from(of).map_err(|error| error.to_string())?,
+            examined: u64::try_from(examined).unwrap_or(u64::MAX),
+            of: u64::try_from(of).unwrap_or(u64::MAX),
         };
         Ok((
             rests::looked(project, looked, &self.subjects(of), files),

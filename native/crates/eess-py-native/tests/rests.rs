@@ -439,12 +439,15 @@ fn what_is_asked_past_a_builtins_name_is_disclosed() {
         &dir,
         "calls",
         json!({ "root": "." }),
-        should("notCall", json!(["print.nothing", "print"])),
+        should(
+            "notCall",
+            json!(["print.nothing", "builtins.print.deep", "print"]),
+        ),
     );
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         notes(&answer)[2],
-        "not checked, so that a misspelling would pass: whether `print` has a `nothing`"
+        "not checked, so that a misspelling would pass: whether `print` has a `nothing`; whether `print` has a `deep`"
     );
 }
 
