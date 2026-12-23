@@ -30,6 +30,7 @@ from eess_py import (
     RootsNotRead,
     calls,
     files,
+    functions,
     modules,
     modules_named,
     project,
@@ -99,12 +100,12 @@ def test_violations_hands_back_the_findings_with_what_was_examined(app: pathlib.
 
 
 def test_a_rule_that_examines_nothing_is_a_finding_of_every_terminal(app: pathlib.Path) -> None:
-    rule = modules(project()).that().reside_in("lib/**").should().not_import(stdlib())
+    rule = functions(project()).that().reside_in("app/**").should().have_type_hints()
     found = rule.violations()
-    assert found.examined == 0 and len(found) == 1 and "examined zero units" in found[0].message, found
-    with pytest.raises(ArchRuleError, match="examined zero units"):
+    assert found.examined == 0 and len(found) == 1 and "so this rule checked nothing" in found[0].message, found
+    with pytest.raises(ArchRuleError, match="so this rule checked nothing"):
         rule.check()
-    with pytest.raises(ArchRuleError, match="examined zero units"):
+    with pytest.raises(ArchRuleError, match="so this rule checked nothing"):
         rule.warn()
 
 
@@ -281,7 +282,7 @@ def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_lin
     note = "judged as the caller declared its tests run (runs=\"members\")"
     assert all(ran.returncode == 0 for ran in said.values()), said
     assert note in said["terminal"].stderr
-    assert note in json.loads(said["json"].stdout)["notes"][0]
+    assert note in json.loads(said["json"].stdout)["notes"][0]["text"]
     assert said["github"].stdout.startswith("::warning title=eess::" + note), said["github"].stdout
     rule = modules(project(str(folder), runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
     with warnings.catch_warnings(record=True) as caught:
@@ -310,7 +311,7 @@ def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: path
     rule = modules(project("pkg")).that().reside_in(glob).should().not_import(stdlib()).rule(id="pkg/no-stdlib")
     with pytest.raises(ArchRuleError) as failed:
         rule.check()
-    assert f"{found}:1" in str(failed.value) and "examined zero" not in str(failed.value), str(failed.value)
+    assert f"{found}:1" in str(failed.value) and "checked nothing" not in str(failed.value), str(failed.value)
     assert [f.file for f in failed.value.violations] == [here(found)]
 
 

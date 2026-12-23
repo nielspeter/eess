@@ -338,7 +338,7 @@ pub fn words_of(host: Option<&Value>) -> Result<Words, String> {
 }
 
 /// `camelCase` as the words a rule's sentence reads: `doNotResideIn` is `do not reside in`.
-fn words(name: &str) -> String {
+pub(crate) fn words(name: &str) -> String {
     let mut out = String::new();
     for c in name.chars() {
         if c.is_ascii_uppercase() {
@@ -803,7 +803,7 @@ impl PyRule {
     }
 
     /// The functions of its author's among the rule's steps of `kind`, in order.
-    pub(crate) fn written(&self, kind: Kind) -> impl Iterator<Item = &Written> {
+    pub(crate) fn by_hand(&self, kind: Kind) -> impl Iterator<Item = &Written> {
         self.of_kind(kind).filter_map(|step| match &step.args {
             PyArgs::Written(written) => Some(written),
             _ => None,

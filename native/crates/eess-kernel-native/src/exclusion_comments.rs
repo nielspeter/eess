@@ -341,7 +341,13 @@ impl Scan<'_> {
     /// A lent comment that names a directive and is none, said to the rule of each id it names: one dropped in
     /// silence leaves its author with a finding they waived and no reason why (ADR-009 rule 1).
     fn not_read(&mut self, comment: &str, line: u32) {
-        let (_, named) = comment.split_once("eess-exclude").unwrap_or_default();
+        let Some((before, named)) = comment.split_once("eess-exclude") else {
+            return;
+        };
+        if before.trim().is_empty() && (named.trim().is_empty() || named.starts_with(':')) {
+            self.names_no_rule(line);
+            return;
+        }
         let named = named.strip_prefix("-start").unwrap_or(named);
         if !named.starts_with([' ', '\t']) {
             return;
@@ -361,6 +367,27 @@ impl Scan<'_> {
         }
     }
 
+    /// A lent directive that names no rule, which waives nothing.
+    fn names_no_rule(&mut self, line: u32) {
+        let (file, introducer) = (self.file, self.introducer);
+        let message = format!(
+            "The waiver at {file}:{line} names no rule, so it waives nothing. Fix: write {introducer} eess-exclude <rule-id>: <why>, with the id of the rule it is to waive."
+        );
+        self.malformed(message, line);
+    }
+
+    /// Whether the file's comments were lent by a dialect's lexer: what is said of them alone, stock never said.
+    fn lent(&self) -> bool {
+        self.introducer != SLASHES
+    }
+
+    /// The ids and the reason of a directive. In a lent comment `<why>` is none: it is what eess prints where the reason goes.
+    fn read(&self, content: &str) -> (Vec<String>, String) {
+        let (ids, reason) = ids_and_reason(content);
+        let unwritten = self.lent() && reason == "<why>";
+        (ids, if unwritten { String::new() } else { reason })
+    }
+
     /// `handleBlockEnd`: the innermost open block ends here.
     fn block_end(&mut self, line: u32) {
         match self.open.pop() {
@@ -376,7 +403,7 @@ impl Scan<'_> {
 
     /// `handleBlockStart`: a block opens, whatever is wrong with it.
     fn block_start(&mut self, content: &str, line: u32) {
-        let (ids, reason) = ids_and_reason(content);
+        let (ids, reason) = self.read(content);
         if ids.is_empty() {
             let introducer = self.introducer;
             self.malformed(format!("eess-exclude-start names no rule id. Fix: write {introducer} eess-exclude-start <rule-id>: <why>, or delete the directive and its matching -end."), line);
@@ -404,7 +431,11 @@ impl Scan<'_> {
         if content.is_empty() || content.starts_with("-start") || content.starts_with("-end") {
             return;
         }
-        let (ids, reason) = ids_and_reason(content);
+        let (ids, reason) = self.read(content);
+        if ids.is_empty() && self.lent() {
+            self.names_no_rule(line);
+            return;
+        }
         if reason.is_empty() {
             warn_undocumented(
                 &mut self.result.warnings,
@@ -433,6 +464,12 @@ impl Scan<'_> {
         }
         self.result
     }
+}
+
+/// [`comment_covers`] a finding at `line` about what ends at `to`: a comment above any line of that covers it too, for its
+/// author may write it above the `def` and not above the first decorator (bug 0859).
+pub fn comment_covers_to(comment: &ExclusionComment, (line, to): (u32, u32)) -> bool {
+    comment_covers(comment, line) || (!comment.is_block && (line..to).contains(&comment.line))
 }
 
 /// Whether a comment reaches a line: a block its whole region, a single directive the next line.

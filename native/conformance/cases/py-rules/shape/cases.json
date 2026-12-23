@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "66fb80d11c990a638eec6bae921f38c809f4e8bde990941683f814fcd42adcd8",
-  "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
+  "rules.json": "eaf5ec9c5c33343dffe5b39fe33d97ee06c554d91ba97a07a0e44805248024b8",
+  "fixture": "5301430d7008fdf33042ac077718ec5610347f75fcdbe1b54e92d347e6fbe7e3"
  },
  "rules": [
   "no condition",
@@ -25,6 +25,7 @@
   "declared empty and not empty",
   "declared non-empty and empty",
   "a project with no Python",
+  "a source whose Python all lies in folders the walk leaves out, declared empty",
   "the caller's ignore",
   "a condition not judged yet",
   "declared non-empty and not empty",
@@ -695,6 +696,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -747,6 +758,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -803,6 +824,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -855,6 +886,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -911,6 +952,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -963,6 +1014,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1019,6 +1080,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1073,6 +1144,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1123,6 +1204,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1179,6 +1270,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1233,6 +1334,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1252,11 +1363,33 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
     },
     "the caller's ignore": {
      "examined": 9,
@@ -1296,6 +1429,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1358,6 +1501,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1410,6 +1563,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1466,6 +1629,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1520,6 +1693,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1572,6 +1755,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1633,6 +1826,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1690,6 +1893,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -1763,6 +1976,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -1826,6 +2049,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -2489,6 +2722,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -2541,6 +2784,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -2597,6 +2850,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -2649,6 +2912,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -2705,6 +2978,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -2757,6 +3040,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -2813,6 +3106,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -2867,6 +3170,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -2917,6 +3230,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -2973,6 +3296,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3027,6 +3360,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3046,11 +3389,33 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
     },
     "the caller's ignore": {
      "examined": 9,
@@ -3090,6 +3455,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -3152,6 +3527,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3204,6 +3589,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -3260,6 +3655,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3314,6 +3719,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3366,6 +3781,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -3427,6 +3852,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3484,6 +3919,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -3557,6 +4002,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -3620,6 +4075,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4293,6 +4758,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4345,6 +4820,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4401,6 +4886,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4453,6 +4948,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4509,6 +5014,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4561,6 +5076,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4617,6 +5142,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4671,6 +5206,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4721,6 +5266,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4777,6 +5332,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4831,6 +5396,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -4850,11 +5425,33 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
     },
     "the caller's ignore": {
      "examined": 9,
@@ -4894,6 +5491,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -4956,6 +5563,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -5008,6 +5625,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -5064,6 +5691,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -5118,6 +5755,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -5170,6 +5817,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -5231,6 +5888,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -5288,6 +5955,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -5361,6 +6038,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -5424,6 +6111,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6105,6 +6802,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6157,6 +6864,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6213,6 +6930,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6265,6 +6992,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6321,6 +7058,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6373,6 +7120,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6429,6 +7186,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6483,6 +7250,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6533,6 +7310,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6589,6 +7376,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6643,6 +7440,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6662,11 +7469,33 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a source whose Python all lies in folders the walk leaves out, declared empty": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `hidden` but in what the walk leaves out: `hidden/.made` (a hidden folder, 1 Python file)."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".notes",
+       "reason": "a hidden folder",
+       "files": 0
+      }
+     ]
     },
     "the caller's ignore": {
      "examined": 9,
@@ -6706,6 +7535,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6768,6 +7607,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6820,6 +7669,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -6876,6 +7735,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6930,6 +7799,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -6982,6 +7861,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -7043,6 +7932,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -7100,6 +7999,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",
@@ -7173,6 +8082,16 @@
        "reason": "a symbolic link to nothing"
       },
       {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
        "path": "linked",
        "reason": "a symbolic link to `app`, which the walk enters there"
       },
@@ -7236,6 +8155,16 @@
       {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "hidden/.made",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "hidden/.notes",
+       "reason": "a hidden folder",
+       "files": 0
       },
       {
        "path": "linked",

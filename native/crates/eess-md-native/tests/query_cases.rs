@@ -152,6 +152,7 @@ fn options_of(o: &Value) -> Result<Options, StageFault> {
         )));
     }
     Ok(Options {
+        words: eess_kernel::words::Words::default(),
         roots: strings_of(o.get("roots"), "roots")?,
         frozen: strings_of(o.get("frozen"), "frozen")?,
         ignore: strings_of(o.get("ignore"), "ignore")?.unwrap_or_default(),

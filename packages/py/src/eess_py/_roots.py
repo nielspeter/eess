@@ -95,12 +95,14 @@ class Roots:
     run (plan 0686, task 97). `of(run)` is one run's roots; `together()` every root in one list, as one
     run of everything would put them. `said` is how the caller said a workspace's tests run (`runs=`),
     where it had to, and `contradicts` what of the project's configuration says otherwise, which the
-    receipt carries beside a green."""
+    receipt carries beside a green. `install` is the command that installs every package of the project,
+    where one is known: a uv workspace's, whose plain `uv sync` installs its root alone."""
 
     shared: tuple[Root, ...]
     runs: tuple[Run, ...] = field(default_factory=tuple)
     said: Literal["members", "together"] | None = None
     contradicts: str | None = None
+    install: str | None = None
 
     def of(self, run: Run) -> list[Root]:
         return _unique([*self.shared, *run.roots])
@@ -119,6 +121,9 @@ BACKENDS: Final = (
     "poetry.core.masonry.api",
     "maturin",
 )
+
+#: What installs every member of a uv workspace, with what each may ask for.
+SYNC: Final = "uv sync --all-packages --all-extras"
 
 #: What pytest does not recurse into by default (`norecursedirs`), and the files it collects
 #: (`python_files`), as pytest 9 has them.
@@ -165,7 +170,8 @@ def roots(
                 _run(folder, ".", others, f"what no member holds, run from the project folder; {why}", keep=True),
                 *(_run(folder, m, [], f"`{m}`'s tests, a run of their own: {why}") for m in others),
             ]
-    return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None), said, contradicts)
+    install = None if _workspace(folder) is None else SYNC
+    return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None), said, contradicts, install)
 
 
 # ---- what a derivation read (bug 0797) -----------------------------------------------------------------------------

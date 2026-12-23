@@ -63,6 +63,15 @@ def test_each_rule_is_a_test_of_its_own_and_a_violation_fails_its_own_alone(fold
     assert re.search(rf"^\S*test_arch\.py:{LINE}: Failed: Architecture Violation", ran(folder, "--tb=line")[1], re.M)
 
 
+def test_what_a_green_rests_on_is_in_the_output_of_its_own_test(folder: pathlib.Path) -> None:
+    rests = "`app/no-cycles` looked at 2 of the 4 Python files read"
+    assert rests not in ran(folder)[1]
+    said = ran(folder, "-rP")[1]
+    _, passes = said.split("= PASSES =")
+    of = passes[passes.index("test_architecture[app/no-cycles]"):].split("\n___")[0]
+    assert "read 4 Python files under `" in of and rests in of, said
+
+
 def test_a_rule_eess_py_refuses_prints_its_reason_alone_and_an_engine_fault_its_trace(folder: pathlib.Path) -> None:
     (folder / "arch_rules.py").write_text(RULES + "from eess_py import modules_named\nRULES = [app.should().not_import(modules_named('app/db')).rule(id='odd')]\n", encoding="utf-8")
     code, said = ran(folder)

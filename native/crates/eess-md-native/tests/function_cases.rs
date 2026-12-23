@@ -111,6 +111,7 @@ fn corpus_call(name: &str, case: &Value) -> Result<Value, String> {
             return Err(format!("an option the loader does not read: `{k}`"));
         }
         Ok(Options {
+            words: eess_kernel::words::Words::default(),
             roots: list("roots")?,
             frozen: list("frozen")?,
             ignore: list("ignore")?.unwrap_or_default(),
@@ -220,7 +221,11 @@ fn corpus_call(name: &str, case: &Value) -> Result<Value, String> {
 fn engine_call(name: &str, args: Vec<Value>) -> Result<Value, String> {
     use eess_md_native::judge::Judgement;
     let step = json!({ "name": name, "args": args });
-    match eess_md_native::calls::call(&step, &std::collections::HashMap::new()) {
+    match eess_md_native::calls::call(
+        &step,
+        &std::collections::HashMap::new(),
+        &eess_kernel::words::TYPESCRIPT,
+    ) {
         Judgement::Output(v) => Ok(json!({ "value": v["value"] })),
         Judgement::Refused(m) => {
             Ok(json!({ "threw": { "name": "ArchConfigError", "message": m } }))

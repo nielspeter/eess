@@ -80,7 +80,7 @@ Architecture Violation [1 of 1]
 ```
 
 It exits 1 where a rule fails, and 0 where none does. `--format github` writes annotations, and `--format json` a report for a
-program.
+program. After its summary it says what the verdict rests on, as "What a green rests on" says below.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
 `project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an
@@ -111,6 +111,8 @@ uv run pytest tools/eess
 Each rule is a pytest test of its own, named by its id (`test_architecture[db/one-driver]`), so give each rule an id.
 Write the line at the top of the test file, under a name pytest collects (`test_…`): under another name there is no
 test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULES))`.
+
+A passing pytest run does not say what the verdict rests on. `eess check` does, and so does `pytest -rP`, for each rule.
 
 Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
 folder's rules twice and the second's never.
@@ -194,7 +196,8 @@ A rule is judged only by one of three calls. `eess check` and `rules_test(RULES)
 
 - `.check()` raises `ArchRuleError`, an `AssertionError` whose message is the report.
 - `.warn()` warns the report (an `ArchWarning`), and raises only for what no warning may pass.
-- `.violations()` returns the findings, with how many subjects were examined (`.examined`), and fails nothing.
+- `.violations()` returns the findings, with how many subjects were examined (`.examined`) and what that rests on
+  (`.notes`), and fails nothing.
 
 To do more than judge, write the test yourself. It is also the form for a hook that reads the `ArchRuleError`, for what
 `rules_test` raises is pytest's own failure:
@@ -217,9 +220,33 @@ without its parentheses, a rule put in a list or returned and then left, and `.v
 
 Under unittest, loop over `rules_of(RULES)` in a test, with a `self.subTest(rule=rule.id)` around each `rule.check()`.
 
+## What a green rests on
+
+A rule can pass because the code is right, or because the rule saw little of it. After its summary `eess check` says:
+
+- which folder was read, how many Python files it holds, and what was left out of it;
+- the environment the rules were judged in, and which of the modules the files import it does not hold. An import of a package
+  that is not installed cannot always be judged, so run the rules where all of them are;
+- the rule that looked at least, with how much it looked at: a filter that is too narrow shows here;
+- which of the names the rules ask for no source confirms. A misspelling of one would pass, so read them once;
+- of how many variables a rule asks no hint.
+
+```
+✓ eess — 2 rules across 1 file · 0 failing (31ms)
+  read 489 Python files under `/work/shop`; left out `.nox` (a hidden folder, 12 Python files)
+  imports resolved as Python 3.13 does, with the packages in `.venv/lib/python3.13/site-packages`: every module the files import is found (214)
+  the rule that looked at least: `one-config`, 10 of the 489 Python files read
+  not checked, so that a misspelling would pass: whether `datetime.datetime` has a `utcnow`
+```
+
+`--format json` has them as the document's `notes`, each `{"text", "warns"}`, and beside them `rules`, how much each rule
+looked at (`{"rule", "ruleId", "examined", "of"}`). In `--format github` they are lines of the log, and one that `warns` is an
+annotation. A rule that fails or warns says them after its report. `.violations().notes` are those of its rule, as in the JSON.
+
 ## Waiving a finding
 
-- **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above.
+- **On its line:** `# eess-exclude db/one-driver: why it is right here`, alone on the line above. At the end of a line of code it
+  waives the line below, not its own. A decorated function is found at its first decorator: write it there, or above the `def`.
 - **In the rule:** `.excluding("app.legacy")` waives the findings whose element, file or message is exactly that text. A module
   is written by its dotted name. `.excluding(pattern(r"_pb2\.py$", "i"))` waives those that hold the pattern: an ECMAScript
   regular expression with its flags, as in every language a rule is written in, so not a compiled `re.Pattern`. What Python's
@@ -236,7 +263,7 @@ gives the reason. Code run by `exec()` or `eval()` from a text is not read, and 
 
 ## A uv workspace of several members
 
-Install every member (`uv sync --all-packages`), and say how their tests run: `project(".", runs="members")`, each member's in a
+Install every member (`uv sync --all-packages --all-extras`), and say how their tests run: `project(".", runs="members")`, each member's in a
 run of pytest of its own, or `runs="together"`. Each file is then judged with the import paths of each run that collects it.
 Where the project's configuration says otherwise, the run says so beside its verdict.
 

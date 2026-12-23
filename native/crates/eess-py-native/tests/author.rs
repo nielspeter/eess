@@ -397,13 +397,9 @@ fn a_cause_of_the_authors_is_said_whole() {
 #[test]
 fn a_rule_whose_predicate_keeps_nothing_is_red() {
     let app = project("nothing", &APP);
-    let rule = |filter: Value| [filter, should(), step("haveTypeHints", json!([]))];
+    let of = |filter: Value| [filter, should(), step("haveTypeHints", json!([]))];
     let nothing = |id: u64, _: &str| json!(id != 0);
-    let of_the_engine = judged(
-        &app,
-        &rule(step("resideIn", json!(["app/a.py",]))),
-        &nothing,
-    );
+    let of_the_engine = judged(&app, &of(step("resideIn", json!(["app/a.py"]))), &nothing);
     assert_ne!(of_the_engine["examined"], 0, "{of_the_engine}");
     // `areMethods` over `app/b.py` keeps nothing.
     let in_b = |filter: Value| {
@@ -417,8 +413,52 @@ fn a_rule_whose_predicate_keeps_nothing_is_red() {
     let engine = judged(&app, &in_b(step("areMethods", json!([]))), &nothing);
     let author = judged(&app, &in_b(predicate(0, "are methods")), &nothing);
     assert_eq!(engine["examined"], 0, "{engine}");
-    assert_eq!(found(&author), found(&engine));
-    assert_eq!(found(&author).len(), 1, "{author}");
+    let rule = "functions that reside in 'app/b.py' and are methods should have type hints";
+    let left = "the only function left by `resideIn('app/b.py')` is not one that passes";
+    for (said, filter) in [
+        (&engine, "`areMethods()`"),
+        (&author, "the predicate `are methods`"),
+    ] {
+        let why = format!("{left} {filter}, so this rule checked nothing");
+        assert_eq!(found(said), pairs(&[(rule, &why)]), "{said}");
+    }
+    let mend = author.to_string();
+    assert!(mend.contains("correct the predicate"), "{author}");
+    // What an author wrote is asked last, wherever it is written: a filter of the engine's that keeps nothing is the one named.
+    let (short, methods) = (predicate(0, "are short"), step("areMethods", json!([])));
+    let in_b = step("resideIn", json!(["app/b.py"]));
+    let first = [
+        short,
+        in_b,
+        methods,
+        should(),
+        step("haveTypeHints", json!([])),
+    ];
+    let never = |_: u64, name: &str| -> Value { panic!("asked of {name}") };
+    let said = judged(&app, &first, &never);
+    let why = format!("{left} `areMethods()`, so this rule checked nothing");
+    assert_eq!(found(&said).len(), 1, "{said}");
+    assert_eq!(found(&said)[0].1, why, "{said}");
+    // Of the author's own, the one that leaves nothing of what those before it left: of two, and of one written before a filter.
+    let in_b = step("resideIn", json!(["app/b.py"]));
+    let have = [should(), step("haveTypeHints", json!([]))];
+    let two = [
+        in_b.clone(),
+        predicate(1, "are new"),
+        predicate(0, "are short"),
+    ];
+    let early = [predicate(0, "are short"), in_b];
+    for (filters, left) in [
+        (&two[..], "the predicate `are new`"),
+        (&early[..], "`resideIn('app/b.py')`"),
+    ] {
+        let said = judged(&app, &[filters, &have].concat(), &nothing);
+        let why = format!(
+            "the only function left by {left} is not one that passes the predicate `are short`, so this rule checked nothing"
+        );
+        assert_eq!(found(&said).len(), 1, "{said}");
+        assert_eq!(found(&said)[0].1, why, "{said}");
+    }
     assert!(
         author
             .to_string()
@@ -432,7 +472,7 @@ fn a_rule_whose_predicate_keeps_nothing_is_red() {
             json!(false)
         }
     };
-    let said = judged(&app, &rule(predicate(0, "are methods")), &but_one);
+    let said = judged(&app, &of(predicate(0, "are methods")), &but_one);
     let findings = found(&said);
     assert_eq!(said["examined"], 0, "{said}");
     assert!(
@@ -654,6 +694,48 @@ fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
         "{answer}"
     );
     assert_eq!(answer["examined"], 1, "{answer}");
+}
+
+/// The same member, where both runs select the function: each of its author's functions is asked of it once, so one that remembers what it
+/// saw has seen nothing before, and a `false` is not lost under a later `true`.
+#[test]
+fn a_function_that_two_runs_select_is_asked_about_once() {
+    let app = project("two-runs", &[("a/p/tests/test_p.py", "def of_p(): ...\n")]);
+    let steps = [
+        predicate(0, "are old"),
+        should(),
+        condition(1, "be new", "was seen before"),
+    ];
+    let mut request = request(&steps);
+    let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+    request["roots"] = json!([]);
+    request["runs"] = json!([
+        { "folder": ".", "reason": "the test's", "roots": [] },
+        { "folder": "a", "reason": "the test's", "roots": [root("a/p/tests")] },
+        { "folder": "a/p", "reason": "the test's", "roots": [root("a/p/tests")] },
+    ]);
+    request["declared"] = json!({ "runs": "members" });
+    for first in [true, false] {
+        let (mut asked, mut seen) = (Vec::new(), BTreeSet::new());
+        let mut host = |call: Value| {
+            let id = call["fn"].as_u64().unwrap();
+            asked.push((id, names(&call)));
+            let answers = names(&call)
+                .into_iter()
+                .map(|name| json!(id == 0 || seen.insert(name) == first));
+            Ok(json!({ "values": answers.collect::<Vec<Value>>() }))
+        };
+        let answer = said(&app, &request, false, Some(&mut host));
+        let once = |id| (id, vec!["of_p".to_owned()]);
+        assert_eq!(asked, [once(0), once(1)], "{answer}");
+        let wanted: &[(&str, &str)] = if first {
+            &[]
+        } else {
+            &[("of_p", "was seen before")]
+        };
+        assert_eq!(found(&answer), pairs(wanted), "{answer}");
+        assert_eq!(answer["examined"], 1, "{answer}");
+    }
 }
 
 /// What `satisfy()` was given is read or refused by name, before anything is asked.

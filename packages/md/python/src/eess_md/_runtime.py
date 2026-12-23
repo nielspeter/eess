@@ -16,13 +16,16 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, preset, refusing, register_source_text, spelt
+from eess.internal import Dialect, Made, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
 
 from eess_md._steps import SPELLING
 
 __all__ = ["HOOK", "AnchorRule", "Corpus", "ParsedCodeBlocks", "Vocabulary"]
 
 __tracebackhide__ = refusing
+
+#: Who writes the rules, and what opens a comment in the files they judge: a waiver is written `<!-- eess-exclude <id>: <why> -->`.
+WRITTEN = host(SPELLING, comment="<!--")
 
 #: The tickets of the corpora that are gone. A finaliser runs wherever Python collects, inside another request of this thread's
 #: too, so it only leaves the ticket here, and the next request gives it back.
@@ -32,12 +35,34 @@ _LEFT: deque[int] = deque()
 class Corpus(Value):
     """The Markdown a rule judges: `corpus()` of files, or `corpus_from_text()` of texts."""
 
+    #: The folder it was read from, whole, and as its author named it; none of either, of texts.
+    _root: str | None = None
+    _cwd: str | None = None
+
     def __init__(self, made: Made) -> None:
         __tracebackhide__ = True
         super().__init__(made)
-        self._ticket, self._key = _loaded(made.chain()[0])
+        [call] = made.chain()
+        if call["name"] == "corpus":
+            # The engine keeps the corpus by its whole path, which is the same wherever the process stands when a rule asks more of it.
+            self._stood, self._cwd = os.getcwd(), call["args"][0].get("cwd")
+            # An empty text is the engine's to refuse.
+            self._root = self._cwd if self._cwd == "" else os.path.join(self._stood, self._cwd or "")
+        self._ticket, self._key = _loaded(call, self._root)
         # Not at the end of the process, which holds nothing after it.
         weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
+
+    def named(self, whole: str, here: str) -> str:
+        """A file of this corpus, as it is named where the process stands in `here`: by the `cwd` its author wrote, and by its whole
+        path where he wrote none or a whole one."""
+        if self._root is None or self._stood is None or self._cwd is None or os.path.isabs(self._cwd):
+            return whole
+        name = self._cwd if here == self._stood else seen_from(here, self._stood, self._cwd)
+        # A rule of the engine's keeps the folder as it was written (`./docs/a.md`), and `adr_enforcement()` does not, as in TypeScript.
+        written, normal = self._root.rstrip("/"), os.path.normpath(self._root).rstrip("/")
+        if whole.startswith(f"{written}/"):
+            return name.rstrip("/") + whole[len(written):]
+        return os.path.normpath(name + whole[len(normal):]) if whole.startswith(f"{normal}/") else whole
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         """A request names it; a plan that is read says the call that made it, as every host's does."""
@@ -74,6 +99,11 @@ class _Naming(Writing):
             self._corpora.append(corpus)
         return {"corpus": f"c{at}"}
 
+    def file(self, whole: str) -> str:
+        """The file of a finding, which is one of the corpus the rule is about, the first its plan names, and never of a corpus whose
+        words it reads (`vocabulary()`): named as TypeScript names it, by the `cwd` that corpus was given."""
+        return self._corpora[0].named(whole, self.here) if self._corpora else whole
+
     def corpora(self) -> dict[str, dict[str, Any]]:
         """What each name is: its ticket, which another process counts too, and the key of what was read."""
         return {f"c{at}": {"ticket": each._ticket, "key": each._key} for at, each in enumerate(self._corpora)}
@@ -83,7 +113,7 @@ class Markdown(Dialect):
     """What eess-md gives the runtime of its rules."""
 
     package = "@nielspeter/eess-md"
-    spelling = SPELLING
+    host = WRITTEN
 
     def __init__(self) -> None:
         self._engine: eess_binding.Engine | None = None
@@ -131,7 +161,7 @@ class Markdown(Dialect):
         writing = self.writing()
         plan = {"chain": made.chain(writing)}
         options: dict[str, Any] = next(iter(plan["chain"][0]["args"][1:]), {})
-        return preset(self, {**_judging("preset", plan, writing), "context": True}, _written(plan), options)
+        return preset(self, {**_judging("preset", plan, writing), "context": True}, writing, _written(plan), options)
 
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
@@ -148,7 +178,7 @@ def _request(op: str, **members: object) -> dict[str, Any]:
 
 def _judging(kind: str, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
     corpora = writing.corpora() if isinstance(writing, _Naming) else {}
-    return _request("judge", kind=kind, plan=dict(plan), corpora=corpora)
+    return _request("judge", cwd=writing.here, kind=kind, plan=dict(plan), corpora=corpora, host=WRITTEN)
 
 
 def _written(plan: Mapping[str, Any]) -> str:
@@ -157,25 +187,24 @@ def _written(plan: Mapping[str, Any]) -> str:
     return SPELLING.get(name, name)
 
 
-def _loaded(call: Mapping[str, Any]) -> tuple[int, str]:
-    """The corpus a call of `corpus()` or `corpus_from_text()` says, read and held by the engine: its ticket, and the key of what
-    was read. What it refuses of one is raised in its words."""
+def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str]:
+    """The corpus a call of `corpus()`, read from `folder`, or of `corpus_from_text()` says, held by the engine: its ticket, and the
+    key of what was read. What it refuses of one is raised in its words."""
     __tracebackhide__ = True
     name, args = SPELLING.get(call["name"], call["name"]), call["args"]
     text = call["name"] == "corpusFromText"
     options: dict[str, Any] = dict(args[1] if text and len(args) > 1 else {} if text else args[0])
-    root, folder = options.pop("root", None), options.pop("cwd", None)
+    root = options.pop("root", None)
+    options.pop("cwd", None)
     if text:
-        load = _request("load", root=root, texts=args[0], options=options)
+        load = _request("load", root=root, texts=args[0], options=options, host=WRITTEN)
     else:
-        # Read from this folder wherever the process stands later; an empty text is the engine's to refuse. `walk`: the folders the
-        # engine does not enter are its own to list, for a copy here would be another verdict where the two part.
-        here = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
-        load = _request("load", root=here, walk=True, options=options)
+        # `walk`: the folders the engine does not enter are its own to list, for a copy here would be another verdict where the two part.
+        load = _request("load", root=folder, walk=True, options=options, host=WRITTEN)
     said = asked(HOOK.engine.judge, load, name)
     if said.get("ok") is not True:
         why = said.get("refused", said.get("reason", f"{said.get('unreadable')} could not be read"))
-        raise ArchConfigError(spelt(str(why), SPELLING), reason="corpus-not-taken", subject=name)
+        raise ArchConfigError(str(why), reason="corpus-not-taken", subject=name)
     ticket, key, at = said.get("ticket"), said.get("key"), said.get("root")
     if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str):
         raise EngineFault("load", str(said))

@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use eess_kernel::code_frame::generate_code_frame_in;
+use eess_kernel::code_frame::generate_code_frame_to;
 use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
 use eess_kernel::glob::Glob;
 use eess_kernel::stamp::Kind;
@@ -187,6 +187,9 @@ pub struct Unreadable {
 /// How many lines a code frame shows on each side of a finding's: the kernel's `code_frame`'s, as every dialect's.
 const CONTEXT_LINES: usize = 3;
 
+/// How many lines a frame may be long to reach the `def` of a function framed at its first decorator.
+const FRAME_LINES: u32 = 20;
+
 /// One Python file of the project.
 #[derive(Debug)]
 pub struct PyFile {
@@ -209,6 +212,12 @@ impl PyFile {
     /// The source around `line`, as the kernel frames it for a report; `None` of a line it does not have, and of bytes that
     /// are no text.
     pub(crate) fn code_frame(&self, line: u32) -> Option<String> {
+        self.code_frame_to(line, line)
+    }
+
+    /// [`PyFile::code_frame`] of what starts at `line` and has the line a reader knows it by at `to`: a function by its `def`,
+    /// below its decorators. One further down than a frame is long is not shown.
+    pub(crate) fn code_frame_to(&self, line: u32, to: u32) -> Option<String> {
         let source = crate::text::shown(self.bytes.as_deref()?)?;
         let ends = self.ends.get_or_init(|| {
             let index = LineIndex::from_source_text(source);
@@ -222,7 +231,12 @@ impl PyFile {
             }
             _ => (source, ends.as_slice()),
         };
-        let frame = generate_code_frame_in(source, ends, line, CONTEXT_LINES);
+        let to = if to.saturating_sub(line) < FRAME_LINES {
+            to
+        } else {
+            line
+        };
+        let frame = generate_code_frame_to(source, ends, (line, to), CONTEXT_LINES);
         (!frame.is_empty()).then_some(frame)
     }
 

@@ -26,6 +26,7 @@
 use std::path::Path;
 
 use eess_kernel::Invocation;
+use eess_kernel::notes::Note;
 use eess_py_native::resolve::{Environment, Resolver, Root, dynamic_imports, qualify_relative};
 use eess_py_native::{Declined, Parse, PyVersion, request};
 use serde_json::{Map, Value, json};
@@ -243,28 +244,17 @@ fn rule(
         return Ok(answered.said);
     };
     let from = eess_py_native::judge::report_from(request, cwd)?;
-    let mut said = eess_py_native::judge::terminal_answer(
-        &rule,
-        collected,
-        (terminal, &project),
-        format,
-        from,
-    )
-    .map_err(Refused::from)?;
-    // What the walk did not walk and what the caller declared, as the receipt carries them, and what a
-    // green says of a declaration the project's configuration contradicts (task 97).
+    let at = (terminal, &*project, &*answered.notes);
+    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, at, format, from)
+        .map_err(Refused::from)?;
+    // What the walk did not walk and what the caller declared, as the receipt carries them, and what the
+    // verdict rests on, for the host to hand on with its run (tasks 97 and 42).
     for key in ["leftOut", "declared"] {
         if let Some(value) = answered.said.get(key) {
             said[key] = value.clone();
         }
     }
-    let notes: Vec<String> = answered
-        .said
-        .get("declared")
-        .and_then(request::contradicted)
-        .into_iter()
-        .collect();
-    said["notes"] = json!(notes);
+    said["notes"] = answered.notes.iter().map(Note::for_host).collect();
     Ok(said)
 }
 

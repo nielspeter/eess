@@ -1,20 +1,21 @@
 //! `terminal-builder.ts`: what a rule builder's terminal does with what the rule collected. The
 //! vacuity findings for a selection that examined nothing, the filters, and `.check()`.
 use crate::baseline::Baseline;
-use crate::collect_result::{CollectResult, Evidence};
+use crate::collect_result::{CollectResult, Evidence, WhyNothing};
 use crate::diff_aware::DiffFilter;
 use crate::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, WaiverSource, apply_filters};
 use crate::format::{FormatOptions, format_shown};
 use crate::format_github::format_shown_github;
-use crate::format_json::format_shown_json;
+use crate::format_json::{Beside, format_shown_json};
 use crate::report::{OutputFormat, RuleError, report_violations_with};
 use crate::rows::Shown;
 use crate::session::Session;
 use crate::vacuity::{
-    RuleFacts, dead_glob_violation, expired_expect_empty_violation,
+    RuleFacts, dead_glob_violation, expired_expect_empty_violation, nothing_selected_violation,
     unmet_expect_non_empty_violation, zero_examined_violation, zero_loaded_source_violation,
 };
 use crate::violation::{MemberWriter, Severity, Violation, severity_for};
+use crate::words::Language;
 
 /// What a rule is, as far as its terminal cares.
 #[derive(Clone, Debug, Default)]
@@ -50,16 +51,23 @@ impl TerminalRule {
 /// `TerminalBuilder.evidencedViolations()`, for a rule whose selector cannot be at fault. A receipt's
 /// `dead_glob`, the diagnosis of a selector that matches nothing, is what a rule that examined
 /// nothing says instead of the generic finding, as a host's `deadGlob()` is
-/// ([`crate::host_rule`]). A receipt with no evidence is read as one that examined nothing.
+/// ([`crate::host_rule`]); its `why_nothing`, why the source loaded nothing or which filter kept nothing, is said in the
+/// kernel's finding of that. A receipt with no evidence is read as one that examined nothing.
 pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult {
     let evidence = collected.evidence.unwrap_or_default();
     let examined = evidence.examined;
     let undecided = evidence.undecided != 0;
     let mut violations = collected.violations;
+    // What contradicts the declaration is said below, once where the host is Python: stock's emitter says it again, in the
+    // same words under an id of its own, of evidence that still claims it.
+    let expired = rule.expect_empty == Some(true)
+        && examined > 0
+        && rule.words.language() == Language::Python;
     let out = Evidence {
         examined,
         source_empty: evidence.source_empty,
         declared_empty: !undecided
+            && !expired
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
         dead_glob: evidence.dead_glob,
@@ -68,7 +76,12 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
     let facts = rule.facts();
     if examined == 0 {
         if out.source_empty {
-            violations.push(zero_loaded_source_violation(&facts));
+            let why = evidence.why_nothing.as_deref();
+            let why = why.and_then(|why| match why {
+                WhyNothing::Loaded(why) => Some(why.as_str()),
+                WhyNothing::Selected { .. } => None,
+            });
+            violations.push(zero_loaded_source_violation(&facts, why));
         } else if rule.expect_empty == Some(true) {
         } else if rule.expect_empty == Some(false) {
             violations.push(unmet_expect_non_empty_violation(&facts));
@@ -76,7 +89,12 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
         } else if let Some(dead) = &out.dead_glob {
             violations.push(dead_glob_violation(&facts, dead));
         } else if !undecided {
-            violations.push(zero_examined_violation(&facts));
+            violations.push(match evidence.why_nothing.as_deref() {
+                Some(WhyNothing::Selected { why, mend }) => {
+                    nothing_selected_violation(&facts, why, mend)
+                }
+                _ => zero_examined_violation(&facts),
+            });
         }
     } else if rule.expect_empty == Some(true) {
         violations.push(expired_expect_empty_violation(&facts, examined));
@@ -442,8 +460,11 @@ pub fn write_warnings_shown(
                 filtered,
                 reason,
                 examined,
-                &[],
-                session.comment_suppressions(),
+                Beside {
+                    suppressed: session.comment_suppressions(),
+                    notes: session.notes(),
+                    ..Beside::default()
+                },
                 writer,
             );
             session.write_made(made, |s, text| {
@@ -1743,15 +1764,12 @@ mod tests {
             crate::session::kept_file_name(1)
         );
         let later = Answering::new("/t/a.md", None);
-        let report = format_violations_json(
-            &[],
-            None,
-            None,
-            &[],
-            session.comment_suppressions(),
-            Some(&later),
-        )
-        .unwrap_or_default();
+        let waived = Beside {
+            suppressed: session.comment_suppressions(),
+            ..Beside::default()
+        };
+        let report =
+            format_violations_json(&[], None, None, waived, Some(&later)).unwrap_or_default();
         assert!(
             report.contains("\"ruleId\": \"q\",\n      \"file\": \"docs/q.md\""),
             "{report}"
@@ -1767,9 +1785,28 @@ mod tests {
         );
         assert_eq!(later.said(), "kept json 1 file, kept text 1");
         // With no host to write it, a JSON report that reads it says so.
-        assert!(
-            format_violations_json(&[], None, None, &[], session.comment_suppressions(), None)
-                .is_err()
+        assert!(format_violations_json(&[], None, None, waived, None).is_err());
+    }
+
+    /// A waiver of a Python host's keeps the line it is at, which the JSON report gives as the notice does. One in a `//`
+    /// comment, whose line stock's report does not have, is written as it was.
+    #[test]
+    fn a_report_gives_the_line_of_a_waiver_that_has_one() {
+        let mut session = session();
+        session.record_comment_suppression_in("a/b", "app.py", ("#", 3));
+        session.record_comment_suppression("c/d", "app.ts");
+        let waived = Beside {
+            suppressed: session.comment_suppressions(),
+            ..Beside::default()
+        };
+        let report = format_violations_json(&[], None, None, waived, None).unwrap_or_default();
+        let report: serde_json::Value = serde_json::from_str(&report).unwrap();
+        assert_eq!(
+            report["commentSuppressed"],
+            serde_json::json!([
+                { "ruleId": "a/b", "file": "app.py", "line": 3 },
+                { "ruleId": "c/d", "file": "app.ts" },
+            ])
         );
     }
 

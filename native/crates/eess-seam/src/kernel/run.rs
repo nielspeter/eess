@@ -35,6 +35,7 @@
 use eess_kernel::baseline::Baseline;
 use eess_kernel::cli::{Ending, RuleFile, RunChanged, RunFilters, Summary, collect, finish_run};
 use eess_kernel::diff_aware::DiffFilter;
+use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
 use eess_kernel::{CollectResult, Session, Violation};
 use serde_json::{Map, Value, json};
@@ -130,77 +131,15 @@ fn command_of(
 }
 
 /// The `eess check` command of eess's Python packages (plan 0686, task 57): eess-ts's `check` over the
-/// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`; and
-/// on the terminal, beside it, each declaration a rule's receipt carries (a builder's `declared`) that
-/// the project's configuration contradicts (task 97), so a green says what it rests on. What the run
-/// finds of a rule's receipt is said as its host writes rules (task 43), as every request's is.
+/// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`, and
+/// what the run finds of a rule's receipt said as its host writes rules (task 43), as every request's is.
 #[cfg(feature = "py")]
 fn eess(
     request: &Map<String, Value>,
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
-    let format = format_of(request)?;
-    let mut notes: Vec<String> = Vec::new();
-    for file in request
-        .get("ruleFiles")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-    {
-        for builder in file["builders"].as_array().into_iter().flatten() {
-            let note = builder
-                .get("declared")
-                .and_then(eess_py_native::request::contradicted);
-            if let Some(note) = note.filter(|note| !notes.contains(note)) {
-                notes.push(note);
-            }
-        }
-    }
-    let mut line = command_of("eess", Command::Python, request, session, host)?;
-    if let (false, Some(writes)) = (notes.is_empty(), line["writes"].as_array_mut()) {
-        said_beside(format, &notes, writes);
-    }
-    Ok(line)
-}
-
-/// What a green rests on, said in each format a run writes (the enforcement review of tasks 97, 56 and 57,
-/// its F1): on the terminal a line beside the summary; in JSON a `notes` list, the document's first member;
-/// on GitHub a warning annotation each, which a workflow's log and its summary show.
-#[cfg(feature = "py")]
-fn said_beside(format: OutputFormat, notes: &[String], writes: &mut Vec<Value>) {
-    match format {
-        OutputFormat::Terminal => {
-            writes.extend(
-                notes
-                    .iter()
-                    .map(|note| json!(["stderr", format!("  {note}\n")])),
-            );
-        }
-        OutputFormat::Json => {
-            let listed = serde_json::to_string(notes).unwrap_or_default();
-            for write in writes.iter_mut() {
-                let opened = write[1].as_str().and_then(|text| text.strip_prefix("{\n"));
-                if let (Some("stdout"), Some(rest)) = (write[0].as_str(), opened) {
-                    *write = json!(["stdout", format!("{{\n  \"notes\": {listed},\n{rest}")]);
-                    return;
-                }
-            }
-        }
-        OutputFormat::Github => {
-            let escaped = |note: &str| {
-                note.replace('%', "%25")
-                    .replace('\r', "%0D")
-                    .replace('\n', "%0A")
-            };
-            writes.extend(notes.iter().map(|note| {
-                json!([
-                    "stdout",
-                    format!("::warning title=eess::{}\n", escaped(note))
-                ])
-            }));
-        }
-    }
+    command_of("eess", Command::Python, request, session, host)
 }
 
 /// Which of eess-ts's commands reads the rule files: what each makes of a rule file whose load
@@ -644,6 +583,15 @@ fn finished(
             (None, None) => None,
         },
     };
+    // What the verdict rests on, as each rule's answer said it (task 42).
+    for note in request
+        .get("notes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        session.note(Note::of_host(note)?);
+    }
     let done = finish_run(session, collected, format, &filters, ending, Some(&callers));
     answered(session, callers.ended(), || match ending {
         Ending::Command(_) => json!({ "count": done.errors, "written": done.written }),

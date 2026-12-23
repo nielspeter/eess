@@ -3,6 +3,9 @@
 //! `haveTextMatching` and conditions `haveTextMatching`, `notExist`, and the boxes it cannot read
 //! wherever its predicates reach them (`box-mark-findings.ts`). A box is `(document, index in its
 //! document's boxes, state)`: the state is the box's own, or one `inScope` reads an unread box as.
+use eess_kernel::words::Words;
+
+use crate::ledger::{NOT_A_BOX, undeclared_mark_remedy};
 use crate::num::usize_of;
 use std::collections::HashSet;
 
@@ -29,7 +32,6 @@ pub struct B {
 
 const UNDECLARED_BOX_MARK: &str = "md/undeclared-box-mark";
 const MALFORMED_BOX: &str = "md/malformed-box";
-const NOT_A_BOX: &str = "If it is not a box, write the bracket escaped (`\\[`) or in inline code.";
 
 /// The boxes of a corpus, read once for a run.
 pub struct Boxes {
@@ -185,6 +187,7 @@ fn unread_findings(
     boxes: &Boxes,
     reached: &[(usize, usize)],
     examined_nothing: bool,
+    words: &Words,
 ) -> Vec<Found> {
     let why = if examined_nothing {
         " They are why this rule examined nothing."
@@ -235,9 +238,7 @@ fn unread_findings(
                 if one { "it is" } else { "they are" },
                 if one { "it" } else { "them" }
             ),
-            &format!(
-                "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): {{ '{mark}': 'open' }} if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. {NOT_A_BOX}"
-            ),
+            &undeclared_mark_remedy(&mark, words),
         ));
     }
     out
@@ -383,7 +384,13 @@ fn unread_reached(
     let causes = undecided_findings(&undecided, ctx, &base.found);
     let n = causes.len();
     let mut out = causes;
-    out.extend(unread_findings(c, boxes, &in_order, base.examined == 0));
+    out.extend(unread_findings(
+        c,
+        boxes,
+        &in_order,
+        base.examined == 0,
+        &ctx.words,
+    ));
     (out, n)
 }
 

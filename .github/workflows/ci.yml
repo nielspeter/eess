@@ -87,6 +87,9 @@ jobs:
       - run: npm run check:mermaid-parses
       # Dogfood: honesty at close — a done record carries no undisposed `- [ ]`.
       - run: npm run check:ledger
+      # The bug board, written from the records into this job's summary: its rows are committed nowhere, so no two
+      # branches meet in them (scripts/bugs-board.mjs). A view, not a gate.
+      - run: node scripts/bugs-board.mjs --stdout >> "$GITHUB_STEP_SUMMARY"
       # Dogfood: eess-ts binds README Packages table + CLAUDE ADR-index to the code.
       - run: npm run check:spec
       # Work-item numbers are unique across every lane (plans, bugs, proposals).
@@ -405,7 +408,7 @@ jobs:
             "python$python" -m venv "$venv"
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
-            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/py
+            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/gherkin/python -e packages/mermaid/python -e packages/crossvalidate/python -e packages/py
             "$venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess's tests
@@ -413,6 +416,15 @@ jobs:
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: eess-md's tests in Python
         working-directory: packages/md/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-gherkin's tests in Python
+        working-directory: packages/gherkin/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-mermaid's tests in Python
+        working-directory: packages/mermaid/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-crossvalidate's tests in Python
+        working-directory: packages/crossvalidate/python
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: eess-py's tests
         working-directory: packages/py
@@ -422,16 +434,19 @@ jobs:
       - name: A forked process, refused or judged
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: mypy --strict
-        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
       - name: eess check arch_rules.py
         run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
-      - name: The same five on 3.15
+      - name: The same eight on 3.15
         run: |
           (cd packages/core/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/md/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/gherkin/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/mermaid/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/crossvalidate/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/py && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
-          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/py/src packages/py/tests arch_rules.py
+          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/gherkin/python packages/mermaid/python packages/crossvalidate/python packages/py/src packages/py/tests arch_rules.py
           "$RUNNER_TEMP/venv-3.15/bin/eess" check arch_rules.py
       # The binding's own tests: the script that builds its wheels, the wheel as installed, and the fallback
       # that a machine without a library gets, alone in a venv, which refuses every request.

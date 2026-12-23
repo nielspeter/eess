@@ -22,6 +22,17 @@ pub fn generate_code_frame_in(
     target_line: u32,
     context_lines: usize,
 ) -> String {
+    generate_code_frame_to(source, breaks, (target_line, target_line), context_lines)
+}
+
+/// [`generate_code_frame_in`] that shows every line up to `to`, where that lies beyond the context: the `def` of a function
+/// whose finding is at its first decorator (bug 0859).
+pub fn generate_code_frame_to(
+    source: &str,
+    breaks: &[usize],
+    (target_line, to): (u32, u32),
+    context_lines: usize,
+) -> String {
     if source.is_empty() {
         return String::new();
     }
@@ -40,7 +51,7 @@ pub fn generate_code_frame_in(
         return String::new();
     }
     let start = (target - 1).saturating_sub(context_lines);
-    let end = (target + context_lines).min(count);
+    let end = (target + context_lines).max(to as usize).min(count);
     let width = end.to_string().len();
     let frame: Vec<String> = (start..end)
         .map(|i| {

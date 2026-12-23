@@ -5,6 +5,8 @@
 - **State:** Fixed — was NOT latent after all; see the first box.
   Previously read: Draft — latent. Nothing is broken today; the exposure is that the two
   paths can drift and no test would notice.
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · architecture review of PR #75 (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-21, architecture review of PR #75.
 

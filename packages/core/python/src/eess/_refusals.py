@@ -53,15 +53,18 @@ def refusing(excinfo: Any) -> bool:
     return bool(excinfo.errisinstance(ArchConfigError))
 
 
+def line_of(error: BaseException, file: str) -> int | None:
+    """The line of `file` where `error` was raised."""
+    resolved = Path(file).resolve()
+    raised = (frame.lineno for frame in reversed(traceback.extract_tb(error.__traceback__)) if Path(frame.filename).resolve() == resolved)
+    return next(raised, None)
+
+
 def said_of(error: BaseException, file: str, called: str) -> str:
     """What an author's code raised, as one line: its kind, its words, and where in `file` it was raised, a report's name for which is
     `called`."""
-    where = ""
-    resolved = Path(file).resolve()
-    for frame in reversed(traceback.extract_tb(error.__traceback__)):
-        if Path(frame.filename).resolve() == resolved:
-            where = f" (at {called}:{frame.lineno})"
-            break
+    line = line_of(error, file)
+    where = "" if line is None else f" (at {called}:{line})"
     words = str(error)
     if isinstance(error, (AttributeError, NameError, ImportError)):
         # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.
@@ -98,8 +101,9 @@ class EngineFault(_Sent, RuntimeError):
 class Finding:
     """One finding, as the kernel wrote it: what is wrong (`message`) with which element of which file
     and line, under which rule, why the rule holds (`because`) and what to do (`suggestion`). `file` is
-    the file's absolute path, as eess-ts's findings name theirs; the report writes it from the working
-    directory. `data` is the finding whole, every key the kernel wrote."""
+    the file's absolute path, as eess-ts's findings name theirs; or, of a corpus or a feature set its author read
+    from a folder named from where the process stands (`cwd="docs"`), the path from there, `docs/a.md`. The report
+    writes it from the working directory. `data` is the finding whole, every key the kernel wrote."""
 
     rule: str
     element: str
