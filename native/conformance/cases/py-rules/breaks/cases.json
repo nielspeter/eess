@@ -1945,7 +1945,7 @@
        "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1967,7 +1967,7 @@
        "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3885,7 +3885,7 @@
        "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3907,7 +3907,7 @@
        "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5842,7 +5842,7 @@
        "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5864,7 +5864,7 @@
        "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7810,7 +7810,7 @@
        "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7832,7 +7832,7 @@
        "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
