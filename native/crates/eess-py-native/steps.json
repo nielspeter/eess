@@ -73,6 +73,16 @@
       }
     },
     {
+      "name": "call",
+      "kind": "filter",
+      "subjects": [
+        "calls"
+      ],
+      "args": {
+        "names": "definition"
+      }
+    },
+    {
       "name": "areClassFields",
       "kind": "filter",
       "subjects": [

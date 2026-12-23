@@ -29,28 +29,38 @@
  },
  "loads": {
   "attrs": {
+   "by one not known": 0,
    "imports as it loads": 36,
    "modules that do not load": 0,
+   "not known": 3,
    "on a cycle": 0
   },
   "django": {
+   "by one not known": 13,
    "imports as it loads": 4242,
    "modules that do not load": 91,
+   "not known": 37,
    "on a cycle": 206
   },
   "fastapi": {
+   "by one not known": 0,
    "imports as it loads": 200,
    "modules that do not load": 0,
+   "not known": 1,
    "on a cycle": 37
   },
   "langchain/core": {
+   "by one not known": 0,
    "imports as it loads": 635,
    "modules that do not load": 0,
+   "not known": 0,
    "on a cycle": 0
   },
   "pydantic": {
+   "by one not known": 0,
    "imports as it loads": 405,
    "modules that do not load": 3,
+   "not known": 67,
    "on a cycle": 2
   }
  },
@@ -67,20 +77,103 @@
   }
  },
  "packages": {
-  "causes": 8001,
+  "causes": 15970,
   "causes of a long name": {},
   "causes of cycles": {
-   "IPython": 1,
-   "chromadb": 72,
-   "debugpy": 1363,
-   "execnet": 2,
-   "onnxruntime": 13,
-   "oracledb": 29,
-   "psutil": 12,
-   "requests": 1,
-   "setuptools": 2,
-   "sqlalchemy": 5,
-   "zmq": 26
+   "IPython": 32,
+   "PIL": 44,
+   "_pytest": 13,
+   "aiohttp": 273,
+   "anyio": 153,
+   "attr": 13,
+   "bleach": 25,
+   "blib2to3": 3,
+   "bs4": 26,
+   "cairocffi": 74,
+   "cffi": 15,
+   "charset_normalizer": 38,
+   "chromadb": 74,
+   "click": 24,
+   "cssselect2": 2,
+   "dateutil": 15,
+   "debugpy": 1369,
+   "defusedxml": 5,
+   "dotenv": 3,
+   "execnet": 10,
+   "executing": 7,
+   "fastjsonschema": 8,
+   "filelock": 83,
+   "fireworks": 85,
+   "flask": 25,
+   "fsspec": 12,
+   "git": 5,
+   "graphql": 1,
+   "greenlet": 17,
+   "groq": 84,
+   "grpc": 8,
+   "httpx": 35,
+   "httpx2": 34,
+   "importlib_resources": 19,
+   "inline_snapshot": 37,
+   "ipykernel": 11,
+   "ipywidgets": 20,
+   "jinja2": 58,
+   "jupyter_builder": 7,
+   "jupyter_client": 15,
+   "jupyter_core": 2,
+   "jupyter_lsp": 6,
+   "jupyter_server": 9,
+   "jupyterlab_server": 16,
+   "langsmith": 206,
+   "lark": 49,
+   "logfire": 178,
+   "markdown": 10,
+   "mpmath": 280,
+   "multidict": 19,
+   "oauthlib": 17,
+   "onnxruntime": 39,
+   "oracledb": 153,
+   "packaging": 2,
+   "perplexity": 84,
+   "pexpect": 3,
+   "pluggy": 14,
+   "portalocker": 3,
+   "prompt_toolkit": 8,
+   "psutil": 132,
+   "psycopg": 71,
+   "public": 3,
+   "pydantic": 138,
+   "pydantic_ai": 346,
+   "pydantic_graph": 1,
+   "pydantic_settings": 22,
+   "pytest_examples": 3,
+   "qdrant_client": 11,
+   "redis": 12,
+   "requests": 99,
+   "rich": 46,
+   "sentry_sdk": 2,
+   "setuptools": 258,
+   "slugify": 2,
+   "sqlalchemy": 1763,
+   "sqlmodel": 20,
+   "strawberry": 10,
+   "syrupy": 21,
+   "tenacity": 5,
+   "tqdm": 12,
+   "traitlets": 20,
+   "trio": 428,
+   "truststore": 10,
+   "typer": 46,
+   "urllib3": 20,
+   "uvloop": 3,
+   "vcr": 3,
+   "watchfiles": 5,
+   "websocket": 16,
+   "websockets": 78,
+   "werkzeug": 65,
+   "wrapt": 7,
+   "yaml": 2,
+   "zmq": 32
   },
   "causes of handlers": {
    "_pytest": 1,
@@ -99,16 +192,21 @@
   "judged": 285,
   "larger, not judged": 16,
   "of a path": {
-   "cairocffi": 16,
+   "_pytest": 4,
+   "anyio": 90,
+   "cairocffi": 4,
    "chromadb": 194,
-   "debugpy": 23,
-   "filelock": 36,
+   "debugpy": 22,
+   "filelock": 38,
+   "fireworks": 3,
    "huggingface_hub": 24,
+   "logfire": 1,
    "oracledb": 30,
-   "psutil": 18,
+   "psutil": 5,
    "pygments": 1,
-   "setuptools": 278,
-   "trio": 2,
+   "setuptools": 213,
+   "sqlalchemy": 209,
+   "trio": 90,
    "zmq": 63,
    "zstandard": 1
   },
@@ -257,10 +355,12 @@
      "findings": 0
     },
     "no import cycle": {
+     "causes": 13,
      "examined": 19,
-     "findings": 2
+     "findings": 0
     },
     "no import cycle, deferred imports left out": {
+     "causes": 13,
      "examined": 19,
      "findings": 0
     },
@@ -280,8 +380,12 @@
      "examined": 14,
      "findings": 9
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 0,
+     "findings": 0
+    },
     "only the standard library and itself": {
-     "causes": 1,
+     "causes": 14,
      "examined": 19,
      "findings": 0
     },
@@ -320,13 +424,14 @@
      "findings": 20
     },
     "no import cycle": {
-     "causes": 47,
+     "causes": 138,
      "examined": 909,
-     "findings": 1817
+     "findings": 1707
     },
     "no import cycle, deferred imports left out": {
+     "causes": 86,
      "examined": 909,
-     "findings": 530
+     "findings": 486
     },
     "no name of seven parts": {
      "examined": 113459,
@@ -337,6 +442,7 @@
      "findings": 64
     },
     "no raw query": {
+     "causes": 1,
      "examined": 38674,
      "findings": 0
     },
@@ -366,7 +472,7 @@
      "findings": 0
     },
     "nothing beside it imports django/template/backends/jinja2.py": {
-     "causes": 2,
+     "causes": 3,
      "examined": 6,
      "findings": 0
     },
@@ -374,6 +480,10 @@
      "causes": 9,
      "examined": 8,
      "findings": 0
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 44,
+     "findings": 24
     },
     "public async methods hinted": {
      "examined": 181,
@@ -384,12 +494,12 @@
      "findings": 3064
     },
     "the drivers stay in their backends": {
-     "causes": 52,
+     "causes": 127,
      "examined": 813,
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 74,
+     "causes": 174,
      "examined": 909,
      "findings": 0
     }
@@ -416,10 +526,12 @@
      "findings": 9
     },
     "no import cycle": {
+     "causes": 2,
      "examined": 54,
      "findings": 67
     },
     "no import cycle, deferred imports left out": {
+     "causes": 2,
      "examined": 54,
      "findings": 61
     },
@@ -440,7 +552,7 @@
      "findings": 12
     },
     "nothing beside it imports fastapi/requests.py": {
-     "causes": 9,
+     "causes": 11,
      "examined": 54,
      "findings": 1
     },
@@ -449,12 +561,16 @@
      "examined": 5,
      "findings": 11
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 10,
+     "findings": 1
+    },
     "public fields hinted": {
      "examined": 331,
      "findings": 6
     },
     "the package imports no example": {
-     "causes": 9,
+     "causes": 11,
      "examined": 54,
      "findings": 0
     }
@@ -469,6 +585,7 @@
      "findings": 0
     },
     "deprecated functions hinted": {
+     "causes": 1,
      "examined": 13,
      "findings": 0
     },
@@ -489,7 +606,7 @@
      "findings": 7
     },
     "no import cycle": {
-     "causes": 4,
+     "causes": 20,
      "examined": 188,
      "findings": 202
     },
@@ -519,18 +636,23 @@
      "findings": 89
     },
     "nothing beside it imports langchain_core/document_loaders/langsmith.py": {
-     "causes": 2,
+     "causes": 5,
      "examined": 4,
      "findings": 1
     },
     "nothing beside it imports langchain_core/output_parsers/pydantic.py": {
+     "causes": 31,
      "examined": 12,
      "findings": 1
     },
     "nothing beside it imports langchain_core/utils/pydantic.py": {
-     "causes": 2,
+     "causes": 11,
      "examined": 21,
      "findings": 3
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 33,
+     "findings": 26
     },
     "public fields hinted": {
      "examined": 701,
@@ -587,11 +709,12 @@
      "findings": 2230
     },
     "no import cycle": {
-     "causes": 5,
+     "causes": 164,
      "examined": 106,
-     "findings": 545
+     "findings": 267
     },
     "no import cycle, deferred imports left out": {
+     "causes": 138,
      "examined": 106,
      "findings": 2
     },
@@ -613,12 +736,16 @@
      "findings": 87
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
-     "causes": 72,
+     "causes": 106,
      "examined": 26,
      "findings": 4
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 5,
+     "findings": 2
+    },
     "only the package and what it installs": {
-     "causes": 146,
+     "causes": 442,
      "examined": 106,
      "findings": 2
     },
@@ -627,12 +754,12 @@
      "findings": 192
     },
     "pydantic-core has one reader": {
-     "causes": 142,
+     "causes": 292,
      "examined": 76,
      "findings": 63
     },
     "the package imports no test": {
-     "causes": 146,
+     "causes": 443,
      "examined": 106,
      "findings": 0
     }
@@ -661,10 +788,12 @@
      "findings": 0
     },
     "no import cycle": {
+     "causes": 13,
      "examined": 19,
-     "findings": 2
+     "findings": 0
     },
     "no import cycle, deferred imports left out": {
+     "causes": 13,
      "examined": 19,
      "findings": 0
     },
@@ -684,7 +813,12 @@
      "examined": 14,
      "findings": 9
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 0,
+     "findings": 0
+    },
     "only the standard library and itself": {
+     "causes": 13,
      "examined": 19,
      "findings": 0
     },
@@ -723,13 +857,14 @@
      "findings": 20
     },
     "no import cycle": {
-     "causes": 47,
+     "causes": 138,
      "examined": 909,
-     "findings": 1817
+     "findings": 1707
     },
     "no import cycle, deferred imports left out": {
+     "causes": 86,
      "examined": 909,
-     "findings": 530
+     "findings": 486
     },
     "no name of seven parts": {
      "examined": 113459,
@@ -740,6 +875,7 @@
      "findings": 64
     },
     "no raw query": {
+     "causes": 1,
      "examined": 38674,
      "findings": 0
     },
@@ -769,7 +905,7 @@
      "findings": 0
     },
     "nothing beside it imports django/template/backends/jinja2.py": {
-     "causes": 2,
+     "causes": 3,
      "examined": 6,
      "findings": 0
     },
@@ -777,6 +913,10 @@
      "causes": 9,
      "examined": 8,
      "findings": 0
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 44,
+     "findings": 24
     },
     "public async methods hinted": {
      "examined": 181,
@@ -787,12 +927,12 @@
      "findings": 3064
     },
     "the drivers stay in their backends": {
-     "causes": 51,
+     "causes": 126,
      "examined": 813,
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 73,
+     "causes": 173,
      "examined": 909,
      "findings": 0
     }
@@ -819,10 +959,12 @@
      "findings": 9
     },
     "no import cycle": {
+     "causes": 2,
      "examined": 54,
      "findings": 67
     },
     "no import cycle, deferred imports left out": {
+     "causes": 2,
      "examined": 54,
      "findings": 61
     },
@@ -847,12 +989,16 @@
      "examined": 5,
      "findings": 0
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 10,
+     "findings": 1
+    },
     "public fields hinted": {
      "examined": 331,
      "findings": 6
     },
     "the package imports no example": {
-     "causes": 289,
+     "causes": 305,
      "examined": 54,
      "findings": 0
     }
@@ -867,7 +1013,7 @@
      "findings": 0
     },
     "deprecated functions hinted": {
-     "causes": 1,
+     "causes": 2,
      "examined": 13,
      "findings": 0
     },
@@ -888,7 +1034,7 @@
      "findings": 7
     },
     "no import cycle": {
-     "causes": 4,
+     "causes": 20,
      "examined": 188,
      "findings": 202
     },
@@ -916,6 +1062,10 @@
     "no silent handler": {
      "examined": 249,
      "findings": 89
+    },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 33,
+     "findings": 26
     },
     "public fields hinted": {
      "examined": 701,
@@ -972,11 +1122,12 @@
      "findings": 2230
     },
     "no import cycle": {
-     "causes": 5,
+     "causes": 164,
      "examined": 106,
-     "findings": 545
+     "findings": 267
     },
     "no import cycle, deferred imports left out": {
+     "causes": 138,
      "examined": 106,
      "findings": 2
     },
@@ -998,12 +1149,16 @@
      "findings": 87
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
-     "causes": 69,
+     "causes": 103,
      "examined": 26,
      "findings": 4
     },
+    "of the calls that read a variable or print, none prints": {
+     "examined": 5,
+     "findings": 2
+    },
     "only the package and what it installs": {
-     "causes": 141,
+     "causes": 437,
      "examined": 106,
      "findings": 2
     },
@@ -1012,12 +1167,12 @@
      "findings": 192
     },
     "pydantic-core has one reader": {
-     "causes": 139,
+     "causes": 289,
      "examined": 76,
      "findings": 63
     },
     "the package imports no test": {
-     "causes": 141,
+     "causes": 438,
      "examined": 106,
      "findings": 0
     }

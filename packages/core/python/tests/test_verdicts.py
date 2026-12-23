@@ -121,3 +121,16 @@ def test_what_violations_threw_is_raised() -> None:
     threw: dict[str, Any] = {"violations": [], "reason": "a configuration finding", "evidence": None}
     with pytest.raises(AssertionError, match="a configuration finding"):
         judged({**RETURNED, "result": None, "threw": threw}).violations()
+
+
+def test_a_function_given_to_a_step_is_refused_in_the_dialects_words() -> None:
+    # The kernel says that no plan writes one. What to write instead is a dialect's to say (eess-py: a dotted name).
+    with pytest.raises(TypeError, match="^function is no value a plan writes$"):
+        judged(RETURNED)._step("matching", without)
+
+    class Named(Answers):
+        def of_a_function(self, function: Callable[..., object]) -> str:
+            return f": write the name of `{function.__name__}`"
+
+    with pytest.raises(TypeError, match="^function is no value a plan writes: write the name of `without`$"):
+        Terminals(Named(RETURNED), ())._step("matching", [without])

@@ -616,10 +616,14 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     # project does not hold (bugs 0844 and 0848).
     gone = ["common.gone", "common.cond"]
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
-    for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
-                                      ("calls", "notCall", gone),
-                                      ("calls", "notCall", ["common.own", "sorted"]), ("references", "notRead", ["os.environ"])):
-        plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
+    should, own = ("should",), ("common.own", "sorted")
+    for subject, *steps in (("calls", should, ("notCall", *runs["names"])), ("references", should, ("notRead", *runs["names"])),
+                            ("calls", should, ("notCall", "os.getenv")), ("calls", should, ("notCall", *gone)),
+                            ("calls", should, ("notCall", *own)), ("references", should, ("notRead", "os.environ")),
+                            # What the filter keeps, by what is examined and by what is asked of it, and what it cannot judge.
+                            ("calls", ("call", *runs["names"]), should, ("expectNonEmpty",)), ("calls", ("call", *own), should, ("notCall", *runs["names"])),
+                            ("calls", ("call", *gone), should, ("expectEmpty",))):
+        plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
         receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))

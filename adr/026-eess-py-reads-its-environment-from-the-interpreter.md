@@ -101,7 +101,7 @@ name, and a decline is never a pass.**
    (Proposed amendment, not yet accepted.) With a rule it also sends **what the names that the rule asks for may be**:
    - `builtin_names`: the interpreter's `dir(builtins)`;
    - `named_stdlib_modules`: what the standard library's modules hold, for each dotted name a rule asks for of what a
-     module defines (`notCall`, `notRead`, `haveDecorator`) whose first part is in `sys.stdlib_module_names`. The
+     module defines (`notCall`, `notRead`, `call`, `haveDecorator`) whose first part is in `sys.stdlib_module_names`. The
      host imports each prefix of the name under `-I`, the shortest first, and stops at the first that is no module:
      of `datetime.datetime.now` it imports `datetime`, and `datetime.datetime` is no module. For each module it
      sends, by its dotted name, `dir()` of it, and the next part of the name too where `hasattr` finds it. A module
