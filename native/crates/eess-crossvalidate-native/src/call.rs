@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use eess_gherkin_native::load::{self, FeatureSet};
 use eess_kernel::collect_result::CollectResult;
+use eess_kernel::recorded_rule::{Stopped, stopped_answer};
 use eess_kernel::source_roots::SourceText;
 use eess_kernel::violation::host_answer;
 use serde_json::{Map, Value, json};
@@ -464,8 +465,12 @@ fn line_citations_of(
 }
 
 /// What a judged call answers: a preset's receipt before `finishPreset`, every finding the host's
-/// object with `keys`, its evidence beside them; or a value.
-fn receipt(r: &CollectResult) -> Value {
+/// object with `keys`, its evidence beside them, or with `context` as the kernel takes it, which a
+/// host hands on unread; or a value.
+fn receipt(r: &CollectResult, context: bool) -> Value {
+    if context {
+        return json!({ "judged": true, "receipt": r });
+    }
     let evidence = r.evidence.clone().unwrap_or_default();
     json!({ "receipt": {
         "violations": r.violations.iter().map(host_answer).collect::<Vec<_>>(),
@@ -490,13 +495,16 @@ pub fn answer(
     from: &str,
     projects: &mut ts::Projects,
     host: Option<&mut Host<'_>>,
+    context: bool,
 ) -> Value {
     if let Some(what) = args.iter().find_map(opaque) {
         return json!({ "refused": "value-not-data", "detail": format!("{function}() was given {what}") });
     }
     let mut io = crate::preset::session(from);
-    match judged(function, args, from, projects, &mut io, host) {
+    match judged(function, args, from, projects, &mut io, host, context) {
         Ok(Ok(v)) => v,
+        Ok(Err(message)) if context => stopped_answer(Stopped::Threw(message)),
+        Err(r) if context => stopped_answer(Stopped::Refused(r.detail)),
         Ok(Err(message)) => json!({ "threw": message }),
         Err(r) => json!({ "refused": r.reason, "detail": r.detail }),
     }
@@ -521,6 +529,7 @@ fn judged(
     projects: &mut ts::Projects,
     io: &mut eess_kernel::Session,
     host: Option<&mut Host<'_>>,
+    context: bool,
 ) -> Result<Result<Value, String>, Refusal> {
     let arg = |i: usize| args.get(i).cloned().unwrap_or(Value::Null);
     let mut call = Call {
@@ -531,6 +540,7 @@ fn judged(
         io,
         host,
         realm: SourceText::default(),
+        context,
     };
     let judged: Result<Value, String> = match function {
         "adrCitationsResolve" | "adrCitationStats" => return call.md_ts(),
@@ -609,6 +619,7 @@ struct Call<'c, 'h> {
     io: &'c mut eess_kernel::Session,
     host: Option<&'c mut Host<'h>>,
     realm: SourceText,
+    context: bool,
 }
 
 impl Call<'_, '_> {
@@ -646,7 +657,7 @@ impl Call<'_, '_> {
                 let project = project_of(&self.arg(1), from, self.projects)?;
                 self.io.source_text = std::mem::take(&mut self.realm);
                 md_ts::adr_citations_resolve(&corpus, &project, &options, self.io)
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.context))
             }
         })
     }
@@ -666,7 +677,7 @@ impl Call<'_, '_> {
                 &unfinished(&o),
                 self.io,
             )
-            .map(|r| receipt(&r))
+            .map(|r| receipt(&r, self.context))
         })
     }
 
@@ -696,7 +707,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r))
+                .map(|r| receipt(&r, self.context))
             }
         })
     }
@@ -771,7 +782,7 @@ impl Call<'_, '_> {
             } else {
                 self.io.source_text = std::mem::take(&mut self.realm);
                 mermaid_bind::table_er_agree(&corpus, &options, &unfinished(&o), self.io)
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.context))
             }
         })
     }
@@ -815,7 +826,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r))
+                .map(|r| receipt(&r, self.context))
             }
         })
     }
@@ -858,7 +869,7 @@ impl Call<'_, '_> {
                         &unfinished(&o),
                         self.io,
                     )
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.context))
                 }
                 "scenarioExemptionsCurrent" => {
                     let Some(id) = host_id(o.get("isExempt")) else {
@@ -877,7 +888,7 @@ impl Call<'_, '_> {
                         &unfinished(&o),
                         self.io,
                     )
-                    .map(|r| receipt(&r))
+                    .map(|r| receipt(&r, self.context))
                 }
                 _ => gherkin_ts::scenario_tests_resolve_by(
                     &project,
@@ -886,7 +897,7 @@ impl Call<'_, '_> {
                     &unfinished(&o),
                     self.io,
                 )
-                .map(|r| receipt(&r)),
+                .map(|r| receipt(&r, self.context)),
             }
         })
     }

@@ -2,10 +2,11 @@
 //!
 //! - `{"op":"bindings","cwd","cases"}`: what `eess-crossvalidate-native bindings <cases.json>`
 //!   writes, run in `cwd`.
-//! - `{"op":"call","cwd","function","args"}`: an exported function of the package as the host
-//!   called it, its arguments as the host's recorder writes them (`eess_crossvalidate_native::call`):
-//!   a preset's receipt before `finishPreset`, a value, what it throws, or why it is refused. A
-//!   function the caller wrote is called back on the host (`judge_with`, ADR-025 clause 6).
+//! - `{"op":"call","cwd","function","args","context"?}`: an exported function of the package as the
+//!   host called it, its arguments as the host's recorder writes them
+//!   (`eess_crossvalidate_native::call`): a preset's receipt before `finishPreset`, a value, what it
+//!   throws, or why it is refused; with `context`, a preset's receipt in the form the kernel's
+//!   `finish-preset` takes it, and a refusal as every dialect's rule says it. A function the caller wrote is called back on the host (`judge_with`, ADR-025 clause 6).
 //!
 //! The projects the requests read are the handle's, kept between requests at most
 //! [`crate::PROJECTS_AT_MOST`] (findings 4164, 4175).
@@ -68,6 +69,7 @@ fn call(
         asked
             .as_mut()
             .map(|f| f as &mut eess_crossvalidate_native::call::Host<'_>),
+        request.get("context") == Some(&Value::Bool(true)),
     );
     Said::out(format!("{answer}\n"))
 }

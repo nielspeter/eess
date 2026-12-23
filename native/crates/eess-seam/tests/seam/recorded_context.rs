@@ -2,10 +2,13 @@
 //! asks so (`context`), its receipt and the rule in the form the kernel's `terminal` takes (plan
 //! 0686, task 82). A host hands both on unread, so what a rule excludes, is named by or demands reaches
 //! the verdict only by what stands there.
+use std::path::Path;
+
 use eess_seam::Engine;
 use serde_json::{Value, json};
 
 use crate::named_corpora::said;
+use crate::support::schema::Schema;
 use crate::support::{request, scratch};
 
 /// A rule of a dialect's that finds two things, and what names the first of them: a text, and a
@@ -63,6 +66,14 @@ fn asked(of: &Finds, name: &str, more: &[Value], members: Value) -> Value {
     request(of.dialect, "rule", Some(&folder), body)
 }
 
+fn in_the_schema(answer: &Value) {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/eess-plan-1.schema.json");
+    Schema::read(&path)
+        .check("eess-context-said", answer)
+        .unwrap_or_else(|why| panic!("{why}\n{answer}"));
+}
+
 /// What the kernel's `terminal` answers of the rule, its receipt and its rule handed on as they came.
 fn ended(of: &Finds, name: &str, more: &[Value]) -> Value {
     ended_by("violations", of, name, more)
@@ -72,6 +83,7 @@ fn ended_by(terminal: &str, of: &Finds, name: &str, more: &[Value]) -> Value {
     let engine = Engine::new();
     let judged = said(&engine, &asked(of, name, more, json!({ "context": true })));
     assert_eq!(judged["judged"], true, "{judged}");
+    in_the_schema(&judged);
     let body =
         json!({ "terminal": terminal, "receipt": judged["receipt"], "rule": judged["rule"] });
     said(
@@ -169,9 +181,68 @@ fn what_it_says_is_in_its_hosts_words_and_a_host_that_is_none_is_refused() {
         );
         let refused = judged(json!({ "language": "cobol" }));
         assert_eq!(refused["judged"], false, "{refused}");
+        in_the_schema(&refused);
         assert!(
             refused["reason"].as_str().unwrap().contains("cobol"),
             "{refused}"
         );
     }
+}
+
+/// Two citations in one document, the second of a scenario that is none, asked of eess-crossvalidate.
+fn citations(name: &str, members: &Value) -> Value {
+    let folder = scratch(name);
+    std::fs::write(
+        folder.join("a.feature"),
+        "Feature: A\n\n  Scenario: Retry\n",
+    )
+    .unwrap();
+    std::fs::write(
+        folder.join("a.md"),
+        "# A\n\n`a.feature` \"Retry\"\n\n`a.feature` \"Gone\"\n",
+    )
+    .unwrap();
+    let made = |name: &str| json!({ "chain": [{ "name": name, "args": [{ "roots": ["**"] }] }] });
+    let mut body = members.clone();
+    body["function"] = json!("scenarioCitationsResolve");
+    if body.get("args").is_none() {
+        body["args"] = json!([made("corpus"), made("features")]);
+    }
+    request("eess-crossvalidate", "call", Some(&folder), body)
+}
+
+#[test]
+fn a_bindings_receipt_reaches_the_kernels_end_of_a_preset_as_it_came() {
+    let engine = Engine::new();
+    let judged = said(
+        &engine,
+        &citations("context-call", &json!({ "context": true })),
+    );
+    in_the_schema(&judged);
+    assert_eq!(judged["judged"], true, "{judged}");
+    let body = json!({ "receipt": judged["receipt"], "report": "return" });
+    let ended = said(
+        &engine,
+        &request("eess", "finish-preset", Some("/".as_ref()), body),
+    );
+    assert_eq!(kept(&ended), 1, "{ended}");
+    assert_eq!(ended["result"]["evidence"]["examined"], 2, "{ended}");
+    let found = &judged["receipt"]["violations"][0];
+    assert!(
+        found["message"].as_str().unwrap().contains("'Gone'"),
+        "{found}"
+    );
+    // One it does not read is refused as a rule is, and a host that asks for no `context` is
+    // answered as before.
+    let refused = said(
+        &engine,
+        &citations(
+            "context-call-refused",
+            &json!({ "context": true, "args": [] }),
+        ),
+    );
+    in_the_schema(&refused);
+    assert_eq!(refused["judged"], false, "{refused}");
+    let plain = said(&engine, &citations("context-call-plain", &json!({})));
+    assert_eq!(plain["receipt"]["examined"], 2, "{plain}");
 }

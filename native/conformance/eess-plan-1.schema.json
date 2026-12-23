@@ -520,7 +520,9 @@
             "dialect": { "const": "eess-mermaid" },
             "op": { "const": "rule" },
             "plan": { "$ref": "#/$defs/plan" },
-            "select": { "type": "boolean" }
+            "select": { "type": "boolean" },
+            "context": { "$ref": "#/$defs/context" },
+            "host": { "$ref": "#/$defs/host" }
           }
         }
       ]
@@ -569,7 +571,9 @@
             "dialect": { "const": "eess-gherkin" },
             "op": { "const": "rule" },
             "plan": { "$ref": "#/$defs/plan" },
-            "select": { "type": "boolean" }
+            "select": { "type": "boolean" },
+            "context": { "$ref": "#/$defs/context" },
+            "host": { "$ref": "#/$defs/host" }
           }
         }
       ]
@@ -606,7 +610,39 @@
         {
           "type": "object",
           "required": ["cwd", "function", "args"],
-          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" } }
+          "properties": { "dialect": { "const": "eess-crossvalidate" }, "op": { "const": "call" }, "function": { "type": "string" }, "args": { "type": "array" }, "context": { "$ref": "#/$defs/context" } }
+        }
+      ]
+    },
+    "context": {
+      "description": "`true`: what is judged is answered as the kernel's `terminal` and `finish-preset` take it (`eess-context-said`), for a host that hands it on unread (plan 0686, task 82).",
+      "type": "boolean"
+    },
+    "eess-context-said": {
+      "description": "The stdout line of a request with `context: true`, in every dialect one shape. Judged: `receipt`, before the filters, and beside a rule's the `rule` they filter by, from the reader that judged it (a preset has none). Not judged: `reason`, or what a function of the caller's or the binding `threw`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["judged", "receipt"],
+          "additionalProperties": false,
+          "properties": {
+            "judged": { "const": true },
+            "receipt": {
+              "type": "object",
+              "required": ["violations", "evidence"],
+              "properties": {
+                "violations": { "type": "array", "items": { "type": "object", "required": ["rule", "element", "file", "line", "message"] } },
+                "evidence": { "type": "object", "required": ["examined"], "properties": { "examined": { "type": "integer", "minimum": 0 } } }
+              }
+            },
+            "rule": { "type": "object", "required": ["exclusions"], "properties": { "exclusions": { "type": "array" } } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["judged"],
+          "additionalProperties": false,
+          "properties": { "judged": { "const": false }, "reason": { "type": "string" }, "threw": { "type": "string" } }
         }
       ]
     },
