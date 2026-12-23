@@ -34,6 +34,7 @@ import os
 import platform as _platform
 import sys
 import sysconfig
+import traceback
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final, NoReturn
 
@@ -184,17 +185,16 @@ _forked: str | None = None
 _inside: Final[set[object]] = set()
 
 
-class _Call:
-    """A call into the library, known while it lasts: what a fork meanwhile leaves out of the child is
-    the thread that is in it."""
-
-    __slots__ = ()
-
-    def __enter__(self) -> None:
-        _inside.add(self)
-
-    def __exit__(self, *_: object) -> None:
-        _inside.discard(self)
+def _within(door: Callable[..., Any], *given: object) -> Any:
+    """`door`, known while it lasts: what a fork meanwhile leaves out of the child is the thread that is
+    in it. A signal's handler that raises (Ctrl-C, a deadline) leaves no call behind, which would have
+    every later child refused: it is known within the `try`, and forgotten before Python runs a handler."""
+    call = object()
+    try:
+        _inside.add(call)
+        return door(*given)
+    finally:
+        _inside.discard(call)
 
 
 def _in_child() -> None:
@@ -207,9 +207,10 @@ def _in_child() -> None:
     else:
         return
     detail = (
-        f"this process was forked from another {found}, so a rule judged here would wait for ever: "
-        'call `multiprocessing.set_start_method("spawn")` before the first worker starts, run the tests '
-        "with pytest-xdist, or judge the rules in the first process"
+        f"this process was forked from another {found}, so a rule judged here could wait for ever: "
+        'start the workers with `multiprocessing.get_context("spawn")`, or, where a library starts them, call '
+        '`multiprocessing.set_start_method("spawn")` before anything else of multiprocessing\'s; where the process is '
+        "forked by `os.fork()`, run the tests with pytest-xdist, or judge the rules in the first process"
     )
     _forked = json.dumps({"declined": FORKED, "detail": detail}, separators=(",", ":"))
 
@@ -222,8 +223,8 @@ def _ask(door: Callable[..., str], *given: object) -> str:
     """The library asked through one of its doors."""
     if _forked is not None:
         return _forked
-    with _Call():
-        return door(*given)
+    answer: str = _within(door, *given)
+    return answer
 
 
 def _kept_here(host: Callable[[str], str]) -> Callable[[str], str]:
@@ -234,23 +235,30 @@ def _kept_here(host: Callable[[str], str]) -> Callable[[str], str]:
 
     def here(text: str) -> str:
         try:
-            return host(text)
-        finally:
+            answer = host(text)
+        except BaseException as raised:
             if os.getpid() != asking:
-                _left()
+                _left(raised)
+            raise
+        if os.getpid() != asking:
+            _left()
+        return answer
 
     return here
 
 
-def _left() -> NoReturn:
-    """Ends a child that left the function it was forked in, saying so. Python's own way out would run
-    the parent's exit handlers and write what it has not yet written."""
+def _left(raised: BaseException | None = None) -> NoReturn:
+    """Ends a child that left the function it was forked in, saying so after what it `raised`: an error
+    before its `os._exit()` is the likeliest way out, and nothing else would show it. Python's own way out
+    would run the parent's exit handlers and write what it has not yet written."""
     said = (
         "eess: a rule's function forked, and the child left the function. The rule is judged by the parent alone, "
         "so the child ends here: end it inside the function, by os._exit(), or start it with multiprocessing\n"
     )
     try:
-        os.write(2, said.encode())
+        if raised is not None:
+            said = "".join(traceback.format_exception(raised)) + said
+        os.write(2, said.encode(errors="backslashreplace"))
     finally:
         os._exit(70)
 
@@ -333,8 +341,8 @@ class Engine:
         self._inner: _native.Engine | None = None
         self._threads = threads or 0
         if available and _forked is None:
-            with _Call():
-                self._inner = _native.Engine(threads)
+            # Not known as a call in the library: it never lets go of the interpreter, so no fork comes inside it.
+            self._inner = _native.Engine(threads)
 
     def _asked(self, door: str, *given: object) -> str:
         """The handle asked through its `door`, or why it is not."""
@@ -362,8 +370,8 @@ class Engine:
         by unwinding its stack, the engine's frames too. `Predicates.run` is the same. Join the
         thread, or have `host` return, before the process exits.
 
-        A process that `host` forks may not leave it: it is ended where it does, with 70 its exit code
-        and a sentence on stderr."""
+        A process that `host` forks may not leave it: it is ended where it does, with 70 its exit code,
+        and what it raised and a sentence on stderr."""
         return self._asked("judge_with", request, _kept_here(host))
 
     def judge_texts(self, request: str, texts: Sequence[str]) -> str:
@@ -380,8 +388,7 @@ class Engine:
 
     def clear(self) -> None:
         if self._inner is not None and _forked is None:
-            with _Call():
-                self._inner.clear()
+            _within(self._inner.clear)
 
 
 class Predicates:

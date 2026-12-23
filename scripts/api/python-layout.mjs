@@ -117,8 +117,13 @@ class Layout {
     // The functions first: a dict two of them share is named after the first.
     const laid = offered.map((f) => this.#function(f))
     const classes = this.#isKernel ? [this.#rule()] : offered.flatMap((f) => this.#stages(f))
+    // What a function of the author's is given, where the description says its fields (`elementClasses`).
+    const elements = this.#own.elements?.map((e) => ({
+      ...e,
+      fields: e.fields.map((f) => ({ ...f, type: this.#type(f.type, e.name + capital(f.name)) })),
+    }))
     const [dicts, unions] = [[...this.#dicts.values()], [...this.#unions.values()]]
-    return { dialect, package: from, classes, functions: laid, dicts, unions }
+    return { dialect, package: from, classes, functions: laid, dicts, unions, elements }
   }
 
   /** Whether Python leaves a thing out, by its name or by what it is; noted. */

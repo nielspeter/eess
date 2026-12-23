@@ -7,6 +7,7 @@
  * names each and what it takes, so that one misspelt, or of another form, is
  * refused at the author's line whether or not a type checker reads the file.
  */
+import { elementClasses } from './python-elements.mjs'
 import { layOut } from './python-layout.mjs'
 import { pythonDoc } from './python-words.mjs'
 
@@ -50,11 +51,11 @@ export class Laid {
     this.#snake = snake
     this.#used = used
     this.#isKernel = api.dialect === kernel.dialect
-    for (const { classes, functions, options } of [api, kernel])
+    for (const { classes, functions, options, elements = [] } of [api, kernel])
       for (const { name } of [
         ...functions,
         ...classes.flatMap((c) => c.methods),
-        ...options.flatMap((o) => o.fields),
+        ...[...options, ...elements].flatMap((o) => o.fields),
       ])
         // `and`, `not` and `is` are English in a doc; what else a keyword takes a `_` for is a call.
         this.#names.set(name, snake(name))
@@ -318,9 +319,24 @@ export class Laid {
   #union = ({ name, at, dicts }) =>
     `#: ${onOneLine(this.#doc(at))}\ntype ${name} = ${dicts.join(' | ')}\n`
 
-  /** What a function of the author's is given: a class, so that a type checker tells one element from another. */
-  #element = (name) =>
-    `class ${name}:\n${this.#docstring(`${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`, '    ')}`
+  /** What a function of the author's is given: a class of each, so that a type checker tells one element from another. */
+  #elements() {
+    const said = (one, at) => ({ ...one, doc: this.#doc(at, one.doc) })
+    const elements = this.#api.elements?.map((e) => ({
+      ...said(e, e.name),
+      fields: e.fields.map((f) => said(f, `${e.name}.${f.name}`)),
+    }))
+    return elementClasses(
+      { ...this.#api, elements },
+      {
+        typeOf: (type) => this.#type(type, false),
+        docstring: (doc, indent) => this.#docstring(doc, indent),
+        snake: (name) => this.#snake(name),
+        docOf: (name) =>
+          `${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`,
+      },
+    )
+  }
 
   #key(name) {
     const key = this.#snake(name)
@@ -373,7 +389,7 @@ export class Laid {
     )
     const dicts = this.#dictsOf(types)
     const unions = this.#api.unions.filter((u) => dicts.some((d) => u.dicts.includes(d.name)))
-    const elements = root ? this.elements() : []
+    const elements = root ? this.#elements() : []
     const text = [
       ...classes.map((c) => this.#class(c)),
       ...written.map((f) => this.#function(f)),
@@ -383,7 +399,7 @@ export class Laid {
       ...[...this.#tables.values()].map(({ name, fields }) => this.#table(name, fields)),
     ].join('\n')
     const kinds = [
-      ...elements.map(this.#element),
+      ...elements.map((e) => e.text),
       ...dicts.map((d) => this.#dict(d)),
       ...unions.map(this.#union),
     ].join('\n\n')
@@ -392,7 +408,7 @@ export class Laid {
       ...written.map((f) => this.#snake(f.name)),
       ...dicts.map((d) => d.name),
       ...unions.map((u) => u.name),
-      ...elements,
+      ...elements.map((e) => e.name),
     ].sort()
     const body = [kinds, shapes, text].filter(Boolean).join('\n\n')
     if (this.#faults.length)
@@ -422,16 +438,6 @@ ${body}`
     return `${this.#api.dialect}'s presets in Python: each judges when it is called.`
   }
 
-  /** Each element a rule's functions are given, by its name. */
-  elements() {
-    const found = new Set()
-    JSON.stringify(this.#api, (k, v) => {
-      if (k === 'element' && v?.name) found.add(v.name)
-      return v
-    })
-    return [...found].sort()
-  }
-
   /** The imports the text uses, and no other. */
   #imports(text, exported) {
     const uses = (name) => new RegExp(`(?<![\\w."])${name}(?!\\w)`).test(text)
@@ -442,11 +448,14 @@ ${body}`
         : ''
     }
     const own = (names) => names.map((n) => [n])
+    // A doc says the word too, where no code of the file does.
+    const any = this.#api.elements ? ['Any'] : []
     const as = (names) => names.map((n) => [n, `_${n}`])
     const lines = [
       [
         from('collections.abc', own(['Callable', 'Mapping', 'Sequence'])),
-        from('typing', own(['Literal', 'NotRequired', 'Self', 'TypedDict', 'overload'])),
+        from('dataclasses', own(['dataclass'])),
+        from('typing', own([...any, 'Literal', 'NotRequired', 'Self', 'TypedDict', 'overload'])),
       ],
       this.#isKernel
         ? [
@@ -515,7 +524,8 @@ function namesOf(api, snake) {
       snake(c.name),
       ...[...c.params, ...(c.options?.fields ?? [])].map((p) => snake(p.name)),
     )
-  for (const d of api.dicts) names.push(...d.fields.map((f) => snake(f.name)))
+  for (const d of [...api.dicts, ...(api.elements ?? [])])
+    names.push(...d.fields.map((f) => snake(f.name)))
   JSON.stringify(api, (k, v) => {
     if (k === 'oneOf') names.push(...v.map(wordOf))
     if ((k === 'element' || k === 'value') && v?.name) names.push(v.name)

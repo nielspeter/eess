@@ -600,6 +600,52 @@ mod tests {
         );
     }
 
+    /// What a verdict over nothing is told to do has each host's own names (plan 0686, task 114): no Python author has a
+    /// `collectResult` to declare it on, or a tsconfig that could not be read.
+    #[test]
+    fn a_verdict_over_nothing_is_told_what_to_do_in_the_sessions_words() {
+        let host = serde_json::json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
+        let python = crate::words::Words::of_host(Some(&host)).unwrap();
+        let said = |words: &crate::words::Words, evidence: Evidence| {
+            let gated = with_evidence_gate_in(CollectResult::new(Vec::new(), evidence), words);
+            let [only] = gated.violations.as_slice() else {
+                panic!("not one finding: {:?}", gated.violations);
+            };
+            let fix = format!("{} {}", only.message, words.unsuppressable());
+            assert_eq!(only.suggestion.as_deref(), Some(fix.as_str()));
+            only.message.clone()
+        };
+        let nothing = || Evidence::examined(0);
+        let unread = || Evidence {
+            source_empty: true,
+            ..Evidence::examined(0)
+        };
+        for (evidence, theirs, ours) in [
+            (
+                nothing(),
+                "collectResult(",
+                "expect_empty=True where it is called, or .expect_empty() on a rule",
+            ),
+            (unread(), "tsconfig", "roots that hold no file"),
+        ] {
+            let typescript = said(&crate::words::TYPESCRIPT, evidence.clone());
+            assert!(typescript.contains(theirs), "{typescript}");
+            let python = said(&python, evidence);
+            assert!(
+                python.contains(ours) && !python.contains(theirs),
+                "{python}"
+            );
+        }
+        assert_eq!(
+            said(&crate::words::TYPESCRIPT, nothing()),
+            pass_without_evidence_violation().message
+        );
+        assert_eq!(
+            said(&crate::words::TYPESCRIPT, unread()),
+            source_empty_violation().message
+        );
+    }
+
     /// eess's answers (`tests/eess_pool/record.mjs`) for `withEvidenceGate` through `finishPreset`
     /// (every receipt returned, with and without `expectEmpty`; some thrown, warned and written in
     /// each format) and `reportViolations`: what each returned or threw, wrote and counted.

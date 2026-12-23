@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { generated, snake } from './emit-python.mjs'
 import { SHARED_KINDS } from './extract.mjs'
+import { elementClasses } from './python-elements.mjs'
 import { Descriptions, isOutside, unwritten } from './plan-values.mjs'
 import { WRITTEN_BY_HAND } from './vocabulary.mjs'
 import { PACKAGES, ROOT } from './recorders.mjs'
@@ -22,14 +23,20 @@ test("a description's names in Python's spelling", () => {
   assert.equal(snake('expectNonEmpty'), 'expect_non_empty')
 })
 
-/** What the emitter says of a description with `change` made in it; nothing where it writes the builders. */
-function refusal(dialect, change) {
+/** What the emitter writes of a description with `change` made in it: every file it generates. */
+function written(dialect, change) {
   const file = `native/api/${dialect}.json`
   const api = json(file)
   change(api)
-  const read = (at) => (at === file ? JSON.stringify(api) : readFileSync(join(ROOT, at), 'utf8'))
+  return generated((at) =>
+    at === file ? JSON.stringify(api) : readFileSync(join(ROOT, at), 'utf8'),
+  )
+}
+
+/** What the emitter says of a description with `change` made in it; nothing where it writes the builders. */
+function refusal(dialect, change) {
   try {
-    generated(read)
+    written(dialect, change)
   } catch (error) {
     return error.message
   }
@@ -69,6 +76,60 @@ test('what has no place in Python, and what is said of nothing, stops the emitte
   )
 })
 
+test('a described element of a dialect laid out for Python is its record in the builder', () => {
+  const described = (doc) => (md) => {
+    const text = { is: 'text' }
+    const fields = [
+      { name: 'relPath', doc: 'Its path from the root.', type: text },
+      { name: 'firstTitle', doc, type: text, optional: true },
+      { name: 'links', doc: 'Its links.', type: { list: { element: { name: 'MdLink' } } } },
+    ]
+    md.elements = [{ name: 'MdDocument', doc: 'A document.', fields }]
+  }
+  const builder = written('eess-md', described('Its title, beside `relPath`.')).find(({ target }) =>
+    target.endsWith('eess_md/_builder.py'),
+  )
+  assert.match(
+    builder.text,
+    /\nfrom dataclasses import dataclass\nfrom typing import Any, [^]*\n@dataclass\([^)]*\)\nclass MdDocument:\n[^]*    rel_path: str\n[^]*    first_title: str \| None\n    """Its title, beside `rel_path`\."""\n[^]*    links: tuple\[MdLink, \.\.\.\]\n/,
+  )
+  // One that is only named beside it is empty still, and a doc of a record is held to what every doc is.
+  assert.match(builder.text, /\nclass MdLink:\n    """[^\n]*"""\n\n/)
+  assert.match(
+    refusal('eess-md', described('Its title ([bug 0497](https://x)).')),
+    /MdDocument\.firstTitle/,
+  )
+})
+
+test("an element's class is its record where it is described, and an empty one where it is only named", () => {
+  const given = (element) => ({
+    params: [{ name: 'fn', type: { function: { params: [{ type: { element } }] } } }],
+  })
+  const api = {
+    functions: [
+      given({ name: 'Zebra' }),
+      given({ name: 'Unsaid' }),
+      given({ name: 'Other', dialect: 'eess-md' }),
+      given({ name: 'Root', package: 'mdast' }),
+    ],
+    elements: [
+      {
+        name: 'Zebra',
+        doc: 'One.',
+        fields: [{ name: 'isOld', type: { is: 'flag' }, optional: true }],
+      },
+    ],
+  }
+  const how = { snake, typeOf: () => 'bool', docstring: (doc) => (doc ? `    """${doc}"""\n` : '') }
+  const [zebra, unsaid, ...others] = elementClasses(api, how)
+  assert.deepEqual([zebra.name, unsaid.name, others], ['Zebra', 'Unsaid', []])
+  assert.match(
+    zebra.text,
+    /^@dataclass\(frozen=True.*\nclass Zebra:\n[^]*    is_old: bool \| None\n[^]*is_old=sent\["isOld"\],/,
+  )
+  assert.match(unsaid.text, /^class Unsaid:\n    """[^\n]*"""\n$/)
+})
+
 test('the steps every builder shares are the ones the kernel reads', () => {
   const source = readFileSync(
     join(ROOT, 'native/crates/eess-kernel-native/src/recorded_rule.rs'),
@@ -82,7 +143,7 @@ test('the steps every builder shares are the ones the kernel reads', () => {
   assert.deepEqual(read.sort(), Object.keys(SHARED_KINDS).sort())
 })
 
-test('every class and option shape a description refers to is described', () => {
+test('every class, option shape and record a description refers to is described', () => {
   const apis = new Map(
     readdirSync(join(ROOT, 'native/api'))
       .filter((f) => !f.endsWith('.schema.json'))
@@ -105,9 +166,17 @@ test('every class and option shape a description refers to is described', () => 
         references++
         if (!has(api.options, v.options)) missing.push(`${dialect}: the option shape ${v.options}`)
       }
+      if (v.element && api.elements) {
+        references++
+        if (!has(api.elements, v.element.name))
+          missing.push(`${dialect}: the record ${v.element.name}`)
+      }
       for (const inner of Object.values(v)) refer(inner)
     }
-    refer([api.classes, api.functions, api.options])
+    refer([api.classes, api.functions, api.options, api.elements ?? []])
+    for (const { name, subject } of api.elements ?? [])
+      if (subject && !api.subjects?.includes(subject))
+        missing.push(`${dialect}: ${name}'s subject ${subject}`)
   }
   assert.ok(references > 100, `${references} references read`)
   assert.deepEqual(missing, [])

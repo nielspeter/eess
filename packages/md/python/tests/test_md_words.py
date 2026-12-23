@@ -42,8 +42,8 @@ from eess_md import (
 from eess_md.rules.adr import adr_enforcement
 from eess_md.rules.ledger import honesty_at_close
 
-#: The names that Python writes in another way: the plan's, as TypeScript writes them.
-THEIRS = re.compile(rf"\b(?:{'|'.join(sorted(name for name, ours in _steps.SPELLING.items() if name != ours))})\b")
+#: The names that Python writes in another way: the plan's, as TypeScript writes them; and what no project of Python's has.
+THEIRS = re.compile(rf"\b(?:{'|'.join(sorted({*(name for name, ours in _steps.SPELLING.items() if name != ours), 'collectResult', 'tsconfig'}))})\b")
 
 FILES = {
     "docs/a.md": "# A\n\n**Status:** Open\n\n[b](b.md#nowhere)\n[folder](sub/)\n\n- [ ] one\n- [-] two\n",
@@ -83,6 +83,10 @@ def said(what: Callable[[], object]) -> str:
 
 def everything() -> Any:
     return corpus(roots=["docs/**"], frozen=["docs/old/**"])
+
+
+def nothing() -> Any:
+    return corpus(roots=["nowhere/**"], expect_empty_roots=["nowhere/**"])
 
 
 VALUE = pattern(r"(?<value>\w+)")
@@ -135,6 +139,8 @@ CASES: dict[str, tuple[Callable[[], object], str]] = {
         lambda: honesty_at_close(everything(), states=["Open"]), "`states` without `terminal_states`"),
     "a label that is empty": (lambda: honesty_at_close(everything(), label=""), """e.g. label="Status"."""),
     "a preset over a folder of nothing": (lambda: adr_enforcement(everything(), dir="nowhere/**"), "expect_empty"),
+    "a rule over a corpus that holds nothing": (lambda: docs(nothing()).should().have_title(), "roots that hold no file"),
+    "a preset over a corpus that holds nothing": (lambda: adr_enforcement(nothing()), "the project, its roots, or the glob"),
     "a value of another type": (lambda: docs(everything()).that().have_name_matching(UNTYPED).should().have_title(), 'write `pattern(r"no pattern")`'),
     "fields that are none": (lambda: fields(everything(), label="Nothing", forms=["bold"]).should().resolve_against(pattern("x")), ".expect_empty()"),
 }

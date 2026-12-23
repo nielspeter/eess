@@ -698,7 +698,9 @@ A library's `version()` names the plan formats it reads (`reads`); a request in 
 change to what a request or an answer means is a new version, in a new file beside this one.
 `handle-already-judging` (finding 5048) was added to the closed list of declines without one: it
 answers a request that got no answer before (a host function that asked the handle judging it
-waited for itself for ever), and no answer the library gave changed.
+waited for itself for ever), and no answer the library gave changed. `forked-process` (plan 0686, task 82) joined it
+the same way: it answers in a process forked from one whose library threads or judging thread it does not have, where a
+request could wait for ever.
 Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
 judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
 its shape does not validate, and the schema's closed lists are the seam's own.
