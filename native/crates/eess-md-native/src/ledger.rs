@@ -1,6 +1,6 @@
 //! eess-md's `rules/ledger.ts`: the State reader, the done-item test, `ledgerStats` and the three
 //! rules of `honestyAtClose`, with `model/label.ts` and the part of `model/fields.ts` they use.
-use eess_kernel::words::Words;
+use eess_kernel::words::{Language, Words};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, PoisonError};
 
@@ -1230,8 +1230,13 @@ pub fn honesty_at_close_receipt(
     stderr: &mut crate::ledger_findings::Writes,
 ) -> Receipt {
     let named = labels_named(&lane.labels);
+    // The three rules are the preset's, so no author gives one an id. In TypeScript the published sentence stands (bug 0955).
+    let words = match lane.words.language() {
+        Language::TypeScript => lane.words.clone(),
+        Language::Python => lane.words.clone().of_preset("honestyAtClose"),
+    };
     let free = |description: &'static str, expect_empty: bool| Rule {
-        words: &lane.words,
+        words: &words,
         description,
         id: None,
         expect_empty,
