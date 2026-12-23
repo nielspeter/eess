@@ -2922,11 +2922,10 @@
     {
      "name": "options",
      "type": {
-      "ts": "TaskItemOptions",
+      "ts": "TaskItemOptions | undefined",
       "options": "TaskItemOptions"
      },
-     "optional": true,
-     "default": "{}"
+     "optional": true
     }
    ],
    "returns": {

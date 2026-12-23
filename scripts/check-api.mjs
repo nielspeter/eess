@@ -19,12 +19,13 @@
  *   counted, and their number may only fall (`KINDLESS`): `api/steps-without-a-kind`.
  *
  * That the descriptions are what the format says is the seam's test (`api_schema.rs`). `check:api` runs
- * two tests after this, for what the extractor cannot say of itself: `scripts/api/api.test.mjs`, that the
- * descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have what
- * the built packages do.
+ * three tests after this. Two are for what the extractor cannot say of itself: `scripts/api/api.test.mjs`,
+ * that the descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have
+ * what the built packages do. The third, `scripts/api/replay.test.mjs`, is clause 4's: each recorded plan
+ * written back as its rule in a host language makes the plan again.
  *
  * Run: `npm run check:api` (`--format json` puts every finding on stdout). This reads the packages'
- * `src` and needs no build; `built.test.mjs` needs one. Exits non-zero on any finding.
+ * `src` and needs no build; `built.test.mjs` and `replay.test.mjs` need one. Exits non-zero on any finding.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
