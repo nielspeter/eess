@@ -57,7 +57,7 @@ pub(super) fn through_imports<'f>(
         }
         let of = statements.read_by(read);
         let sure = is_only_an_import(read);
-        // Said once of all that ask the same: what the first leads to, the next leads to as well.
+        // What the first of those that ask the same leads to, the next leads to as well, so it is looked into once.
         if of.is_empty() || later(&read.resolved.scope) || !asked.insert((sure, of.clone())) {
             continue;
         }
@@ -99,8 +99,8 @@ impl Statements {
             bases: BTreeMap::new(),
         };
         for (index, import) in facts.imports.iter().enumerate() {
-            // `from __future__ import …` is no import, and one for type checking alone never runs.
-            if import.context.type_checking || import.is_of_the_future() {
+            // One for type checking alone never runs.
+            if import.context.type_checking {
                 continue;
             }
             let located = modules.located(file, import);
@@ -117,11 +117,12 @@ impl Statements {
                     .extend(taken.map(|name| format!("{module}.{name}")));
                 statements.loaded.insert(module.clone());
             }
+            // `import a.b` binds `a`, and `import a.b as c` the module `a.b`.
             let base = match (&import.name, &import.asname) {
-                (Some(_), _) if taken.is_none() => continue,
                 (None, None) => first_name(&module),
                 _ => module,
             };
+            // What is installed, and the standard library, import none of the project's: a read of those is not looked into.
             if modules.is_from_the_project(file, &import_of(&base, import.line)) {
                 statements
                     .bases
@@ -180,9 +181,7 @@ fn taken(
         if !is_module {
             break;
         }
-        let is_over = own
-            .strip_prefix(&to)
-            .is_some_and(|under| under.is_empty() || under.starts_with('.'));
+        let is_over = own.starts_with(&format!("{to}."));
         if !is_loaded || is_over {
             imports.push(takes);
         }

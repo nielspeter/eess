@@ -1,3 +1,3 @@
-import near.sub
+import near.sub.deep
 
-kept = near.sub.X
+kept = near.sub.deep.X

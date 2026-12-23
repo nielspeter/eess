@@ -70,13 +70,6 @@ pub struct Import {
     pub context: ImportContext,
 }
 
-impl Import {
-    /// Whether it is `from __future__ import …`, which tells the compiler how to read the file: no import.
-    pub(crate) fn is_of_the_future(&self) -> bool {
-        self.level == 0 && self.module.as_deref() == Some("__future__")
-    }
-}
-
 /// The kind of a function's parameter, by the names CPython's `ast.arguments` gives its lists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum ParamKind {

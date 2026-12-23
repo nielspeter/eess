@@ -14237,7 +14237,7 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "set before the module is loaded, and Python raises all the same: `above` has no `db` yet",
+    "note": "set before the module is loaded, and Python raises all the same: `above` has no `db` yet; of two such reads, the first is said",
     "because": [
      {
       "file": "reads/src/above/db/core.py",
@@ -14861,7 +14861,57 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "its own package is only on the way to it"
+    "note": "its own package is only on the way to it, as the one between is, which the statement loads too"
+   }
+  },
+  {
+   "name": "a read of a module that a from-import takes",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package has it by then"
    }
   },
   {
@@ -14911,7 +14961,319 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "it goes through no package"
+    "note": "it goes through no package, and its own is only on the way to it"
+   }
+  },
+  {
+   "name": "a read of a name that its package sets itself, over a module of that name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/binds/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python loads it, and what is read is the module while the package runs and its own name once it has run",
+    "because": [
+     {
+      "file": "reads/src/binds/core.py",
+      "line": 3,
+      "says": [
+       "the read of `binds.sub` is in an import cycle",
+       "`reads/src/binds/core.py:3` → `reads/src/binds/__init__.py:1` → `reads/src/binds/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/binds/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/binds/__init__.py:1` → `reads/src/binds/core.py:3` → `reads/src/binds/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module that is imported for type checking alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_hinted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the statement never runs: module `hinted` has no attribute `c`",
+    "because": [
+     {
+      "file": "reads/src/takes_hinted.py",
+      "line": 7,
+      "says": [
+       "the read of `hinted.c.X` is in an import cycle",
+       "`reads/src/takes_hinted.py:7` → `reads/src/hinted/c.py:1` → `reads/src/takes_hinted.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module that is imported in a function, ignoring deferred imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_later.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoring": "deferred-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the read is made as the module loads, and the import is not",
+    "because": [
+     {
+      "file": "reads/src/takes_later.py",
+      "line": 8,
+      "says": [
+       "the read of `later.c.X` is in an import cycle",
+       "`reads/src/takes_later.py:8` → `reads/src/later/c.py:1` → `reads/src/takes_later.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read on a cycle that a statement closes already",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_once.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the statement alone is said: the read leads to `once` too, and to a module that imports nothing",
+    "because": [
+     {
+      "file": "reads/src/takes_once.py",
+      "line": 1,
+      "says": [
+       "`import once.b` is in an import cycle",
+       "`reads/src/takes_once.py:1` → `reads/src/once/__init__.py:2` → `reads/src/takes_once.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module of another package, by a relative import",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/inside/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the statement loads `inside.b`, and the read is of `inside.b.c`",
+    "because": [
+     {
+      "file": "reads/src/inside/takes.py",
+      "line": 3,
+      "says": [
+       "the read of `b.c.X` is in an import cycle",
+       "`reads/src/inside/takes.py:3` → `reads/src/inside/b/c.py:1` → `reads/src/inside/takes.py`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -15068,6 +15430,144 @@
       "line": 5,
       "says": [
        "what `given.db.db` reads is not known: this module gives `given` another value too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of its own package, in a file that is a module only by the interpreter's path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads_by_path"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "my-lib/python/kit/db/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads_by_path"
+   ],
+   "environment": {
+    "sys_path": [
+     "reads_by_path/my-lib/python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`my-lib` is no name of a module, so no root gives it one",
+    "because": [
+     {
+      "file": "reads_by_path/my-lib/python/kit/db/core.py",
+      "line": 3,
+      "says": [
+       "the read of `kit.db.db` is in an import cycle",
+       "`reads_by_path/my-lib/python/kit/db/core.py:3` → `reads_by_path/my-lib/python/kit/db/__init__.py:1` → `reads_by_path/my-lib/python/kit/db/core.py`"
+      ]
+     },
+     {
+      "file": "reads_by_path/my-lib/python/kit/db/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads_by_path/my-lib/python/kit/db/__init__.py:1` → `reads_by_path/my-lib/python/kit/db/core.py:3` → `reads_by_path/my-lib/python/kit/db/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read by a relative import, in a file that is a module only by the interpreter's path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads_by_path"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "my-lib/python/kit/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads_by_path"
+   ],
+   "environment": {
+    "sys_path": [
+     "reads_by_path/my-lib/python"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the import is of `kit`, which only the path says",
+    "because": [
+     {
+      "file": "reads_by_path/my-lib/python/kit/takes.py",
+      "line": 3,
+      "says": [
+       "the read of `b.c.X` is in an import cycle",
+       "`reads_by_path/my-lib/python/kit/takes.py:3` → `reads_by_path/my-lib/python/kit/b/c.py:1` → `reads_by_path/my-lib/python/kit/takes.py`"
       ]
      }
     ]
