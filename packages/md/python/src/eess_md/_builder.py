@@ -166,7 +166,7 @@ class AnchorRuleDict(TypedDict):
     aliases: NotRequired[Callable[[str], list[str]]]
     #: Whether the renderer keeps attribute `attribute` of HTML element `element` as an anchor.
     keeps_html_anchor: Callable[[str, str], bool]
-    #: The pages the host shows for a directory, by file name, tried in order (GitHub's: `README.md`), against the first that exists of which a fragment on a directory link is judged (bug 0575). Absent or empty: such a fragment is not judged.
+    #: The pages the host shows for a directory, by file name, tried in order (GitHub's: `README.md`), against the first that exists of which a fragment on a directory link is judged. Absent or empty: such a fragment is not judged.
     directory_pages: NotRequired[list[str] | tuple[str, ...]]
 
 
@@ -905,7 +905,7 @@ class PointersConditions(Chain):
     def resolve(self, *, paths: Literal["exact", "suffix"] | None = None, external_roots: list[str] | tuple[str, ...] | None = None) -> PointersRule:
         """Each pointer resolves to a file that is there, its line within it. A pointer names a file by the end of its path, where one file alone ends so (`admin/index.vue`); `paths="exact"` asks for the whole path from the repository's root.
         - `paths`: - `suffix` (default) — a pointer resolves to the one file whose repo-relative   path *ends with* the pointer path on a `/` boundary. Bare basenames are the   single-segment case, so `index.vue` and `admin/index.vue` resolve by the   same rule. Multiple matches → ambiguous, which is a violation naming the   candidates. `external_roots` are tried first and win if the   pointer grounds there; if they do not resolve it — including when none is   present on disk — the ambiguity is reported rather than skipped. - `exact` — a pointer must be the exact repo-relative path; no suffix or   basename leniency. Choose this when pointers are required to carry full   paths (e.g. the external repo's `spec-check.ts` strictness).
-        - `external_roots`: Additional absolute roots to try when a pointer does not resolve in-repo — e.g. a sibling checkout of the legacy system a traceability matrix cites (plan 0069 Phase 5). Resolution under an external root is by exact relative path (no suffix leniency; no tree walk). Semantics when a pointer fails in-repo:  - some listed root exists → the pointer must ground there (broken/stale    violations name the roots searched);  - **no listed root exists** → the pointer is **skipped, not passed** — it    yields no violation, and the calling gate must say so out loud (use    `present_external_roots` to report the skipped scope in its summary line;    a skip that reads as a pass is the vacuity this option must not create)."""
+        - `external_roots`: Additional absolute roots to try when a pointer does not resolve in-repo — e.g. a sibling checkout of the legacy system a traceability matrix cites. Resolution under an external root is by exact relative path (no suffix leniency; no tree walk). Semantics when a pointer fails in-repo:  - some listed root exists → the pointer must ground there (broken/stale    violations name the roots searched);  - **no listed root exists** → the pointer is **skipped, not passed** — it    yields no violation, and the calling gate must say so out loud (use    `present_external_roots` to report the skipped scope in its summary line;    a skip that reads as a pass is the vacuity this option must not create)."""
         return self._to(PointersRule, "resolve", *_PointerResolveOptions.given(paths=paths, external_roots=external_roots))
 
     def not_exist(self) -> PointersRule:
@@ -1208,7 +1208,7 @@ class TermsConditions(Chain):
         return self._to(TermsRule, "resolveAgainst", _Takes(value=(Pattern, Vocabulary))("allowed", allowed))
 
     def be_unique_by(self, key: Callable[[MdTerm], str], what: str, /) -> TermsRule:
-        """Assert no two values share `key`'s value (plan 0459's addendum), each occurrence a finding at its own line naming the others. Exact match: normalise in `key` (`066` and `0066` differ unless it does). A value this rule cannot read is reported on its own, never grouped."""
+        """Assert no two values share `key`'s value, each occurrence a finding at its own line naming the others. Exact match: normalise in `key` (`066` and `0066` differ unless it does). A value this rule cannot read is reported on its own, never grouped."""
         return self._to(TermsRule, "beUniqueBy", _Takes(called=True)("key", key), _TEXT("what", what))
 
     def not_exist(self) -> TermsRule:
@@ -1275,14 +1275,14 @@ def corpus(*, roots: list[str] | tuple[str, ...], frozen: list[str] | tuple[str,
     - `roots`: Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`.
     - `frozen`: Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too.
     - `ignore`: Globs of the files that are not loaded as documents. A link into one resolves, and its fragment is reported as not judged. The folders never walked are `node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt` and `.vercel`.
-    - `cwd`: Repo root the globs and pointers resolve against. Defaults to `process.cwd()`.
-    - `expect_empty_roots`: Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code rather than documents (`'src/**'`), or a test fixture that writes only the folder its rule reads. Beside a root that loads, a root that matches no file, or files but no Markdown document, is refused unless it is named here. The declaration expires (ADR-010 §3): a named root that loads a document is refused, so the folder is never silently unexamined once it fills. Each name must be one of `roots`.
-    - `expect_empty_frozen`: Frozen globs that mark no document on purpose: a lifecycle folder with no record yet (`'**\\/wont-do/**'` before anything is filed there). A named glob may mark nothing without being refused. The declaration expires (ADR-010 §3): a named glob that marks a document is refused, so the declaration is dropped once the folder fills. Each name must be one of `frozen`."""
+    - `cwd`: The folder the globs and the pointers are read from: the one the process runs in, where it is left out.
+    - `expect_empty_roots`: Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code rather than documents (`'src/**'`), or a test fixture that writes only the folder its rule reads. Beside a root that loads, a root that matches no file, or files but no Markdown document, is refused unless it is named here. The declaration expires: a named root that loads a document is refused, so the folder is never silently unexamined once it fills. Each name must be one of `roots`.
+    - `expect_empty_frozen`: Frozen globs that mark no document on purpose: a lifecycle folder with no record yet (`'**/wont-do/**'` before anything is filed there). A named glob may mark nothing without being refused. The declaration expires: a named glob that marks a document is refused, so the declaration is dropped once the folder fills. Each name must be one of `frozen`."""
     return Corpus(_HOOK.taken(_Made("corpus", (*_CorpusOptions.given(roots=roots, frozen=frozen, ignore=ignore, cwd=cwd, expect_empty_roots=expect_empty_roots, expect_empty_frozen=expect_empty_frozen),), "@nielspeter/eess-md")))
 
 
 def corpus_from_text(files: Mapping[str, str], /, *, roots: list[str] | tuple[str, ...] | None = None, frozen: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, expect_empty_roots: list[str] | tuple[str, ...] | None = None, expect_empty_frozen: list[str] | tuple[str, ...] | None = None, root: str | None = None) -> Corpus:
-    """A corpus built from text, for tests and for reading records held as text (plan 0455, plan 0632). `files` maps repo-relative POSIX paths to their text: the documents, and any other file a link or pointer names. It is `corpus()` with the walk swapped out, so links, pointers and every rule resolve as they would over the same files on disk, and a waiver directive applies as it would on disk: the corpus registers its texts with the kernel, which reads a violating document's waivers from them (ADR-024).
+    """A corpus built from text, for tests and for reading records held as text. `files` maps repo-relative POSIX paths to their text: the documents, and any other file a link or pointer names. It is `corpus()` with the walk swapped out, so links, pointers and every rule resolve as they would over the same files on disk, and a waiver directive applies as it would on disk: the corpus registers its texts with the kernel, which reads a violating document's waivers from them.
     - `roots`: Globs selecting the documents. Defaults to every `.md` path in `files`.
     - `frozen`: As `corpus()`'s `frozen`: no document is frozen unless its folder is named.
     - `ignore`: As `corpus()`'s `ignore`: matching paths stay in the index and are not loaded.
@@ -1345,7 +1345,7 @@ def have_title(name: str | Pattern | None = None, /) -> Condition[MdDocument]:
 
 
 def in_documents(p: Predicate[MdDocument], /) -> Predicate[object]:
-    """Lift a document predicate onto any element that carries its document: `task_items(c).that().satisfy(in_documents(are_live()))`. A document the predicate cannot judge (ADR-021) leaves its elements undecided, reported by the rule, never dropped."""
+    """Lift a document predicate onto any element that carries its document: `task_items(c).that().satisfy(in_documents(are_live()))`. A document the predicate cannot judge leaves its elements undecided, reported by the rule, never dropped."""
     return Predicate(_HOOK.taken(_Made("inDocuments", (_Takes(value=Predicate)("p", p),), "@nielspeter/eess-md")))
 
 
@@ -1395,7 +1395,7 @@ def predicate_have_field(*, label: str, forms: list[Literal["bold", "bold-line",
 
 
 def predicate_have_section(name: str | Pattern, /, *, depth: int | None = None, satisfying: Predicate[MdSectionElement] | None = None) -> Predicate[MdDocument]:
-    """Predicate form of `have_section` — "documents that have section X", at `depth` when given (plan 0496). The name is recorded for the section-name scan of the rule that holds it.
+    """Predicate form of `have_section` — "documents that have section X", at `depth` when given. The name is recorded for the section-name scan of the rule that holds it.
     - `depth`: The heading level the section must have (1 to 6). Without it, any level counts.
     - `satisfying`: A section predicate at least one of the matching sections must satisfy, such as `sections_with_code_pointer()`. A section it cannot judge leaves the document undecided: reported where the verdict depends on it, never a pass and never dropped."""
     return Predicate(_HOOK.taken(_Made("predicateHaveSection", (_Takes(value=Pattern, text=True)("name", name), *_HaveSectionOptions.given(depth=depth, satisfying=satisfying),), "@nielspeter/eess-md")))
@@ -1459,12 +1459,12 @@ def sections_with_content() -> Predicate[MdSectionElement]:
 
 
 def sections_with_link() -> Predicate[MdSectionElement]:
-    """Sections that hold a link, as `links()` reads one: inline, reference-style, or an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is undecided: a rule reports each such site at its own line, and never selects or drops the section silently. Its `test()` called directly on such a section throws an `ArchConfigError`: apply it through a rule, or forward its `undecided()` with its `test()`. The predicate behind `sections().have_link()` (plan 0636)."""
+    """Sections that hold a link, as `links()` reads one: inline, reference-style, or an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is undecided: a rule reports each such site at its own line, and never selects or drops the section silently. Its `test()` called directly on such a section throws an `ArchConfigError`: apply it through a rule, or forward its `undecided()` with its `test()`. The predicate behind `sections().have_link()`."""
     return Predicate(_HOOK.taken(_Made("sectionsWithLink", (), "@nielspeter/eess-md")))
 
 
 def sections_with_list_item() -> Predicate[MdSectionElement]:
-    """Sections that hold a list item, at any depth. The predicate behind `sections().have_list_item()` (plan 0636)."""
+    """Sections that hold a list item, at any depth. The predicate behind `sections().have_list_item()`."""
     return Predicate(_HOOK.taken(_Made("sectionsWithListItem", (), "@nielspeter/eess-md")))
 
 

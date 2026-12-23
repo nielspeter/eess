@@ -44,7 +44,7 @@ def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, 
     - `states`: Every word a state may be, such as `["Draft", "Ready", "Done"]`; any other is reported. Give it with `terminal_states`, or neither, for the plans' own.
     - `terminal_states`: Which of the `states` say that an item is finished; bugs pass `["Fixed", "Rejected"]`. Each is a known state, listed in `states` or not.
     - `expect_empty_headers`: Whether the corpus may hold no item yet. It is reported the day it holds one, so it is taken away then.
-    - `marks`: Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged (plan 0454, bug 0525): a declared open mark is an open box and needs a disposition like `[ ]`; a declared done mark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An undeclared mark in a done record is a finding. Pass the same object you pass to `task_items()`.
+    - `marks`: Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged: a declared open mark is an open box and needs a disposition like `[ ]`; a declared done mark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An undeclared mark in a done record is a finding. Pass the same object you pass to `task_items()`.
     - `label`: The label a record's state is written under. Default `State`. A corpus that writes `**Status:** Done` passes `label: 'Status'`.
     - `aliases`: Other labels read as the state, beside `label`: `["Status"]`.
     - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.

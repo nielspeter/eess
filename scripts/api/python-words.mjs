@@ -4,7 +4,8 @@
  * doc is TypeScript's first paragraph, its names spelled as Python's (`pythonDoc`). An entry here is by the
  * description's name (`DocsRuleBuilder.haveSection`, `fields`, `LinkResolveOptions.tryIndex`).
  *
- * An entry no builder shows is stale, and a doc that keeps a word of TypeScript's is refused, both by name.
+ * An entry no builder shows is stale, and a doc that keeps a word of TypeScript's, or the number of a record, is refused,
+ * both by name.
  */
 
 /** The names in a doc as Python spells them, of `names`, each to its Python name: within backticks alone, for `check` is also a word. */
@@ -18,7 +19,10 @@ export const inPython = (text, names) =>
 
 /** What only TypeScript writes. */
 const TYPESCRIPT =
-  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`/
+  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|\bprocess\.|\\\//
+
+/** A record of this repository's, which an author does not have. */
+const RECORD = String.raw`\b(?:ADR-|(?:bug|finding|plan|proposal|spike)\s)\d+`
 
 /** A doc as Python's builder shows it; `at` is the name its own words may stand under, `used` is told of each that was, and `faults` of a doc no Python author reads. */
 export function pythonDoc(at, doc, names, used, faults) {
@@ -35,11 +39,12 @@ export function pythonDoc(at, doc, names, used, faults) {
       .replaceAll('`RegExp`', '`pattern()`')
       .replaceAll('`true`', '`True`')
       .replaceAll('`false`', '`False`')
-      // The records are this repository's, which an author does not have.
-      .replace(/ \((?:ADR-|bug |finding |plan |proposal |spike )\d+\)/g, ''),
+      // `**/` ends a comment in TypeScript, so its docs write it `**\/`.
+      .replaceAll('*\\/', '*/')
+      .replace(new RegExp(`\\s\\(${RECORD}[^()]*\\)`, 'g'), ''),
     names,
   ).replaceAll('\n', ' ')
-  const left = TYPESCRIPT.exec(spelt)
+  const left = TYPESCRIPT.exec(spelt) ?? new RegExp(RECORD).exec(spelt)
   if (left) faults.push(`${at} says ${JSON.stringify(left[0])}: ${spelt}`)
   return spelt
 }
@@ -228,6 +233,10 @@ export const WORDS = new Map([
   [
     'CodeBlockParser.parse',
     'A verdict for each text, in their order. The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.',
+  ],
+  [
+    'CorpusOptions.cwd',
+    'The folder the globs and the pointers are read from: the one the process runs in, where it is left out.',
   ],
   [
     'CorpusOptions.frozen',

@@ -3,7 +3,7 @@ is meant, and is judged by its terminal:
 
     from eess_md import corpus, links
 
-    c = corpus(["docs/**/*.md"])
+    c = corpus(roots=["docs/**/*.md"])
     links(c).that().are_internal().should().resolve().check()
 
 The builder is generated from eess-md's description (`native/api/eess-md.json`), which is TypeScript's: a rule means the same in
@@ -33,6 +33,7 @@ from eess import not_ as not_
 from eess import or_ as or_
 from eess import pattern as pattern
 from eess import rules_of as rules_of
+from eess import rules_test as rules_test
 from eess import silent as silent
 
 from eess_md._builder import *  # noqa: F403
@@ -68,5 +69,6 @@ __all__ = [
     "or_",
     "pattern",
     "rules_of",
+    "rules_test",
     "silent",
 ]

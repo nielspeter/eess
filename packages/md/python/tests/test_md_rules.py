@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import textwrap
 import traceback
 from collections.abc import Callable
 from typing import Any
@@ -230,6 +231,13 @@ def test_no_terminal_and_no_preset_passes_before_a_rule_can_be_judged() -> None:
         with pytest.raises(ArchConfigError, match="writes rules and judges none yet, so nothing was checked") as refused:
             judge()
         assert refused.value.reason == "not-judged-yet"
+
+
+def test_the_example_the_package_opens_with_is_a_rule() -> None:
+    lines = [line for line in (eess_md.__doc__ or "").splitlines() if line.startswith("    ")]
+    assert lines[-1].endswith(".check()")
+    with pytest.raises(ArchConfigError, match="judges none yet"):  # it is written, and asked of its terminal
+        exec(textwrap.dedent("\n".join(lines)), {})
 
 
 # ---- the package -------------------------------------------------------------------------------------------------------------------

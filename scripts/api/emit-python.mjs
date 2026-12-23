@@ -214,7 +214,7 @@ function emitClass(c, names) {
   // A class of the description's, or the runtime's (`runtime`), which has the methods marked so: the terminals.
   const base = [
     ...(c.runtime ? [c.runtime] : []),
-    ...(c.extends ?? []).map((b) => (b.dialect === 'kernel' ? `_Kernel${b.name}` : b.name)),
+    ...(c.extends ?? []).map((b) => (b.dialect === 'kernel' ? '_KernelRule' : b.name)),
   ]
   const methods = c.methods.filter((m) => !m.runtime).map((m) => emitMethod(c, m, names))
   return `class ${c.name}(${base.join(', ') || 'Chain'}):\n${docstring(c.doc, '    ')}${methods.join('')}`
