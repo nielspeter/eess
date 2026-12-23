@@ -56,7 +56,8 @@ one run now come in the walk's order, where those of the files it collects came 
 - `packages/py/tests/test_roots.py` · `test_what_only_the_outer_run_selects_in_a_nested_member_is_examined`: the three rules above from Python, and a count over
   both members. Red before, all three.
 - The law counts by hand what the runs select, each asked alone, and holds a third made workspace: a function that the outer run alone selects beside one that both do.
-  How many each made workspace examines is written down beside it, so the engine and the law cannot be wrong together there. With the old counting planted, both are red.
+  How many each made workspace examines is written down beside it, so the engine and the law cannot be wrong together there. With the old counting planted, the law is red over that workspace, and over
+  no recorded case.
 - Three rows in `native/crates/eess-py-native/tests/sabotage.py`: the old counting, an element counted in each run that selects it, and the elements of a file
   counted as one.
 
