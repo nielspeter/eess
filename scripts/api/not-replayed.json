@@ -1,5 +1,34 @@
 {
   "typescript": {
+    "kernel": {
+      "calls": [
+        "collectResult",
+        "diffAware",
+        "dispatchRule",
+        "finishPreset",
+        "globAnyOf",
+        "mergeCollectResults",
+        "reportViolations",
+        "silent",
+        "withBaseline",
+        "CorrespondenceBuilder.andShould",
+        "CorrespondenceBuilder.preserveRelations",
+        "TerminalBuilder.expectNonEmpty",
+        "TerminalBuilder.expectAllExcluded",
+        "TerminalBuilder.because"
+      ],
+      "options": [
+        "correspondence keyBy.left",
+        "correspondence keyBy.right",
+        "correspondence matchBy",
+        "correspondence suggest",
+        "TerminalBuilder.rule because",
+        "TerminalBuilder.rule suggestion",
+        "TerminalBuilder.rule docs",
+        "TerminalBuilder.rule imperative",
+        "TerminalBuilder.rule declarationSpelling"
+      ]
+    },
     "eess-md": {
       "calls": [
         "githubAnchors",
@@ -196,6 +225,86 @@
         "predicateNotImportFrom ignoreTypeImports",
         "ModuleRuleBuilder.contain scopeToModule",
         "ModuleRuleBuilder.useInsteadOf scopeToModule"
+      ]
+    }
+  },
+  "python": {
+    "kernel": {
+      "calls": [
+        "collectResult",
+        "correspondence",
+        "defineCondition",
+        "definePredicate",
+        "diffAware",
+        "dispatchRule",
+        "finishPreset",
+        "globAnyOf",
+        "globNode",
+        "mergeCollectResults",
+        "reportViolations",
+        "silent",
+        "withBaseline",
+        "CorrespondenceBuilder.should",
+        "CorrespondenceBuilder.andShould",
+        "CorrespondenceBuilder.beComplete",
+        "CorrespondenceBuilder.preserveRelations",
+        "RuleBuilder.select",
+        "TerminalBuilder.expectNonEmpty",
+        "TerminalBuilder.expectAllExcluded",
+        "TerminalBuilder.because"
+      ],
+      "options": [
+        "TerminalBuilder.rule because",
+        "TerminalBuilder.rule suggestion",
+        "TerminalBuilder.rule docs",
+        "TerminalBuilder.rule imperative",
+        "TerminalBuilder.rule declarationSpelling"
+      ]
+    },
+    "eess-md": {
+      "calls": [
+        "githubAnchors",
+        "haveSection",
+        "haveTable",
+        "haveTableRowsSatisfying",
+        "haveTitle",
+        "longestOf",
+        "untilDelimiter"
+      ],
+      "options": [
+        "adrEnforcement tiers",
+        "adrEnforcement expectEmpty",
+        "adrEnforcement format",
+        "adrEnforcement reason",
+        "corpus expectEmptyFrozen",
+        "corpusFromText expectEmptyRoots",
+        "corpusFromText expectEmptyFrozen",
+        "corpusFromText root",
+        "honestyAtClose expectEmpty",
+        "honestyAtClose format",
+        "honestyAtClose reason",
+        "mentions resolve.tryIndex",
+        "mentions resolve.rootDir",
+        "mentions resolve.resolveDirectories",
+        "mentions resolve.anchorRule",
+        "predicateHaveField aliases",
+        "predicateHaveField value",
+        "predicateHaveField split",
+        "predicateHaveField region",
+        "terms value",
+        "vocabulary normalize",
+        "DocsRuleBuilder.haveTable section",
+        "DocsRuleBuilder.agreeWithFolder field.aliases",
+        "DocsRuleBuilder.agreeWithFolder field.value",
+        "DocsRuleBuilder.agreeWithFolder field.region",
+        "LinkRuleBuilder.haveLiveTargets tryIndex",
+        "LinkRuleBuilder.haveLiveTargets rootDir",
+        "LinkRuleBuilder.haveLiveTargets resolveDirectories",
+        "LinkRuleBuilder.haveLiveTargets anchorRule",
+        "LinkRuleBuilder.beLinkedBack tryIndex",
+        "LinkRuleBuilder.beLinkedBack rootDir",
+        "LinkRuleBuilder.beLinkedBack resolveDirectories",
+        "LinkRuleBuilder.beLinkedBack anchorRule"
       ]
     }
   }

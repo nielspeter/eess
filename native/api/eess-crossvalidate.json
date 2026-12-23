@@ -154,7 +154,14 @@
         }
        ],
        "returns": {
-        "options": "ExtractedTestCitation"
+        "either": [
+         {
+          "options": "ExtractedTestCitation"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      }
@@ -1394,7 +1401,14 @@
         }
        ],
        "returns": {
-        "options": "ExtractedTestCitation"
+        "either": [
+         {
+          "options": "ExtractedTestCitation"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      },
@@ -1466,7 +1480,14 @@
         }
        ],
        "returns": {
-        "options": "ExtractedTestCitation"
+        "either": [
+         {
+          "options": "ExtractedTestCitation"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      },
@@ -1538,7 +1559,14 @@
         }
        ],
        "returns": {
-        "options": "ExtractedTestCitation"
+        "either": [
+         {
+          "options": "ExtractedTestCitation"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      },
@@ -1735,7 +1763,14 @@
         }
        ],
        "returns": {
-        "is": "text"
+        "either": [
+         {
+          "is": "text"
+         },
+         {
+          "is": "nothing"
+         }
+        ]
        }
       }
      }

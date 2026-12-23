@@ -1830,6 +1830,45 @@ mod tests {
         );
     }
 
+    /// Bug 0934: which root a file is of is asked for each of its imports and each name taken of it, and what holds a module is
+    /// asked for each name. Both were looked for in every root, of which pytest makes one for each test folder without an
+    /// `__init__.py`, so a project cost its imports and its names times its roots. A rule asks as many folders with sixty
+    /// roots as with one, where the others hold nothing of what it asks for.
+    #[test]
+    fn a_root_that_holds_nothing_of_what_a_rule_asks_for_costs_it_nothing() {
+        let dir = std::env::temp_dir().join(format!("eess-py-many-roots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        let each = |line: fn(usize) -> String| (0..40).map(line).collect::<String>();
+        let core = each(|at| format!("def f{at}(x):\n    return len(x)\n"));
+        std::fs::write(dir.join("app/core.py"), core).unwrap();
+        let api = each(|at| format!("from app.core import f{at}\n"));
+        std::fs::write(dir.join("app/api.py"), api).unwrap();
+        let folders: Vec<String> = (0..60).map(|at| format!("tests/t{at}")).collect();
+        for folder in &folders {
+            std::fs::create_dir_all(dir.join(folder)).unwrap();
+        }
+        let named = json!([{ "chain": [step("modulesNamed", json!(["app.core"]))] }]);
+        let steps = [step("should", json!([])), step("notImport", named)];
+        let plan = json!({ "chain": chain("modules", json!(steps)) });
+        let ask = |folders: &[String]| {
+            let given = folders.iter().map(String::as_str);
+            let roots: Vec<Root> = std::iter::once("")
+                .chain(given)
+                .flat_map(|folder| root_at(&dir.join(folder)))
+                .collect();
+            let before = crate::resolve::FOLDERS_ASKED.get();
+            let said = findings(&plan, &dir, &roots, &of_os(true));
+            (said, crate::resolve::FOLDERS_ASKED.get() - before)
+        };
+        let (few, many) = (ask(&folders[..1]), ask(&folders));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(few.0["findings"].as_array().map(Vec::len), Some(40));
+        assert_eq!(few.0, many.0);
+        assert!(few.1 > 40, "asked for each import, or this counts nothing");
+        assert_eq!(few.1, many.1, "more roots, and more to compare");
+    }
+
     /// Two projects, `one` and `two`, each a module that imports `os`, in a folder of the test's `name`, settled so that a
     /// read of either is kept.
     fn two_projects(name: &str) -> std::path::PathBuf {

@@ -54,17 +54,14 @@ class InstalledWheel(unittest.TestCase):
 
     def test_the_extension_has_what_its_stub_says(self) -> None:
         stub = pathlib.Path(eess_binding.__file__).with_name("_native.pyi")
-        tree = ast.parse(stub.read_text(encoding="utf-8"))
-        named = 0
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-                held = getattr(eess_binding._native, node.name)
-                named += 1
-                if isinstance(node, ast.ClassDef):
-                    for member in node.body:
-                        if isinstance(member, ast.FunctionDef):
-                            self.assertTrue(hasattr(held, member.name), f"{node.name}.{member.name}")
-        self.assertEqual(named, 4)
+        said = {node.name: node for node in ast.parse(stub.read_text(encoding="utf-8")).body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
+        # Both ways: a function of the library with no line in the stub is one that no type checker knows.
+        self.assertEqual(sorted(said), sorted(name for name in dir(eess_binding._native) if not name.startswith("_")))
+        for node in said.values():
+            if isinstance(node, ast.ClassDef):
+                for member in node.body:
+                    if isinstance(member, ast.FunctionDef):
+                        self.assertTrue(hasattr(getattr(eess_binding._native, node.name), member.name), f"{node.name}.{member.name}")
 
     def test_a_request_is_judged_and_an_engine_keeps_its_pool(self) -> None:
         # The library answers, by its own reason: a plan format it does not read, never the loader's.

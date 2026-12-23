@@ -8,8 +8,11 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+from eess import Rule as _KernelRule
 from eess import pattern as pattern
+from eess import silent as silent
 
+from eess_py._runtime import UNSET as _UNSET
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
@@ -59,53 +62,15 @@ __all__ = [
     "pattern",
     "project",
     "references",
+    "silent",
     "stdlib",
     "third_party",
     "variables",
 ]
 
 
-class Rule(Terminals):
-    """What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
-
-    def because(self, reason: str) -> Self:
-        """Why the rule holds, said with each finding."""
-        return self._step("because", reason)
-
-    @overload
-    def rule(self, *, id: str, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str) -> Self: ...
-
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
-        """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`)."""
-        return self._step("rule", _some("rule", {"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
-
-    def excluding(self, *elements: str | Pattern) -> Self:
-        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect."""
-        return self._step("excluding", *elements)
-
-    def expect_empty(self) -> Self:
-        """Declares that the rule may select nothing."""
-        return self._step("expectEmpty")
-
-    def expect_non_empty(self) -> Self:
-        """Declares that the rule selects something."""
-        return self._step("expectNonEmpty")
-
-    def expect_all_excluded(self) -> Self:
-        """Declares that every finding is waived."""
-        return self._step("expectAllExcluded")
+class Rule(Terminals, _KernelRule):
+    """What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
 
 
 class FunctionsFilters(Chain):
@@ -155,9 +120,9 @@ class Functions(FunctionsFilters):
 class FunctionsConditions(Chain):
     """The conditions of `functions`."""
 
-    def have_type_hints(self, *, ignore_star_args: bool | None = None, ignore_init_return: bool | None = None, refuse_any: bool | None = None) -> FunctionsRule:
+    def have_type_hints(self, *, ignore_star_args: bool = _UNSET, ignore_init_return: bool = _UNSET, refuse_any: bool = _UNSET) -> FunctionsRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(FunctionsRule, "haveTypeHints", *_given({"ignoreStarArgs": ignore_star_args, "ignoreInitReturn": ignore_init_return, "refuseAny": refuse_any}))
+        return self._to(FunctionsRule, "haveTypeHints", *_given(ignore_star_args=("ignoreStarArgs", ignore_star_args), ignore_init_return=("ignoreInitReturn", ignore_init_return), refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> FunctionsRule:
         """Nothing is annotated."""
@@ -223,9 +188,9 @@ class ModulesConditions(Chain):
         """Imports nothing but the targets."""
         return self._to(ModulesRule, "onlyImport", target, *targets)
 
-    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] | None = None) -> ModulesRule:
+    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] = _UNSET) -> ModulesRule:
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
-        return self._to(ModulesRule, "beFreeOfCycles", *_given({"ignoring": ignoring}))
+        return self._to(ModulesRule, "beFreeOfCycles", *_given(ignoring=("ignoring", ignoring)))
 
     def expect_empty(self) -> ModulesRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
@@ -455,9 +420,9 @@ class Variables(VariablesFilters):
 class VariablesConditions(Chain):
     """The conditions of `variables`."""
 
-    def have_type_hints(self, *, refuse_any: bool | None = None) -> VariablesRule:
+    def have_type_hints(self, *, refuse_any: bool = _UNSET) -> VariablesRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(VariablesRule, "haveTypeHints", *_given({"refuseAny": refuse_any}))
+        return self._to(VariablesRule, "haveTypeHints", *_given(refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> VariablesRule:
         """Nothing is annotated."""
@@ -536,7 +501,7 @@ class CommentsRule(Rule):
         return self._to(CommentsConditions, "andShould")
 
 
-def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, runs: Literal["members", "together"] | None = None) -> Project:
+def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
     """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
 

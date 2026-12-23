@@ -1,8 +1,9 @@
 """eess's runtime for Python (ADR-027 clause 2): what every dialect's generated builder stands on, written by hand once. It
-knows no dialect: it holds a rule as the steps of its plan, encodes each value as the plan writes it (a made value as the
-chain that made it, a pattern as ECMAScript's text and flags, an option left out as absent, never `null`), and judges a rule by
-its terminals. What a dialect adds is its hook (`Dialect`): the engine its rules are judged on, and the request each is
-judged by. The dialects read this from `eess.internal`; an author reads it from the dialect, which re-exports what a rule
+knows no dialect: it holds a rule as the steps of its plan, each with what it was given, writes the plan of them (a made value
+as the chain that made it, a pattern as ECMAScript's text and flags, a function of the author's by its number, an option left out
+as absent, never `null`), and judges a rule by its terminals. What a dialect adds is its hook (`Dialect`): the engine its rules
+are judged on, what that refuses of a step as it is written, and the request each rule is judged by. The dialects read this from
+`eess.internal`; an author reads it from the dialect, which re-exports what a rule
 file needs, so that installing one dialect is enough (plan 0089).
 
 The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`Terminals`), so a chain with no condition
@@ -21,15 +22,16 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, Literal, NoReturn, Self
+from typing import Any, Final, Literal, NoReturn, Self
 
 import eess_binding
 
 from eess import _written
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
+from eess._steps import SPELLING
 
-__all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "InPlan", "Made", "Pattern", "Step", "Terminals", "given",
-           "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
+__all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "Function", "InPlan", "Made", "Pattern", "Referred", "Step", "Terminals",
+           "Writing", "given", "host", "kept_in_run", "one_run", "pattern", "rules_of", "rules_test", "some", "steps_of"]
 
 __tracebackhide__ = refusing
 
@@ -75,7 +77,8 @@ def kept_in_run[T](key: Hashable, read: Callable[[], T]) -> T:
     return kept
 
 
-#: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
+#: A step of a plan: its name, as the plan writes it, and what it was given (`_value`): data, and the values that are more than
+#: that, each itself (`InPlan`), so that a rule keeps what it refers to, wherever in an argument it stands.
 Step = tuple[str, tuple[Any, ...]]
 
 #: The formats a terminal's report is written in: `auto` is GitHub's annotations in a GitHub Actions
@@ -89,8 +92,8 @@ def host(spelling: Mapping[str, str]) -> dict[str, Any]:
     return {"language": "python", "spelling": dict(spelling)}
 
 
-#: The host of a run (`eess check`), which knows no dialect: of the steps, what the kernel says of a run names this one alone.
-HOST = host({"excluding": "excluding"})
+#: The host of a run (`eess check`), which knows no dialect, and names of the steps those every rule has.
+HOST = host(SPELLING)
 
 #: eess's own files: a warning is attributed to the first line outside them and the dialect's, which is the author's.
 OURS = (os.path.join(os.path.dirname(__file__), ""),)
@@ -104,16 +107,79 @@ class ArchWarning(UserWarning):
     dialect's command line does."""
 
 
+class Writing:
+    """One plan being written (`steps_of`): it writes each value a rule was given, and numbers what a plan names and does not
+    hold, a function of the author's and an element of a selection of theirs, in the order the plan names them, as every host of
+    the family does."""
+
+    def __init__(self) -> None:
+        #: The author's functions the plan names, each at its number.
+        self.functions: list[Callable[..., object]] = []
+        #: The values of the author's own the plan names by reference, each at its number.
+        self.values: list[object] = []
+
+    def function(self, call: Callable[..., object]) -> int:
+        """The number the plan names a function of the author's by."""
+        self.functions.append(call)
+        return len(self.functions) - 1
+
+    def referred(self, value: object) -> Any:
+        """How the plan names a value of the author's own, which it never copies."""
+        self.values.append(value)
+        return {"$host": len(self.values) - 1}
+
+    def value(self, value: Any) -> Any:
+        """A value a step was given, as the plan writes it."""
+        if isinstance(value, InPlan):
+            return value.in_plan(self)
+        if isinstance(value, dict):
+            return {key: self.value(each) for key, each in value.items()}
+        return [self.value(each) for each in value] if isinstance(value, list) else value
+
+    def steps(self, steps: Sequence[Step], package: str | None = None) -> list[dict[str, Any]]:
+        """The steps as the plan writes them, the first from the `package` that offers it, where the dialect's plans say it."""
+        return [{"name": name, **({"from": package} if package is not None and not at else {}), "args": [self.value(each) for each in args]}
+                for at, (name, args) in enumerate(steps)]
+
+
 class InPlan(ABC):
     """A value of a rule that is more than data, a project or what a function makes: it says how the plan writes it."""
 
     @abstractmethod
-    def in_plan(self) -> dict[str, Any]:
-        """The value as the plan writes it."""
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        """The value as the plan being written writes it."""
+
+
+class Function(InPlan):
+    """A function of the author's a rule was given (`key=lambda d: …`): the plan names it by its number, and the engine calls it
+    back."""
+
+    def __init__(self, call: Callable[..., object]) -> None:
+        self.call = call
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        return {"host": writing.function(self.call), "as": "function", "description": ""}
+
+
+class Referred(InPlan):
+    """A value of the author's own in a rule, an element of a selection they made: the plan names it, and holds nothing of it."""
+
+    def __init__(self, value: object) -> None:
+        self.value = value
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        said: dict[str, Any] = writing.referred(self.value)
+        return said
 
 
 class Dialect(ABC):
     """What a dialect gives the runtime of its rules, its hook (ADR-027 clause 2): written by hand, one for each dialect."""
+
+    #: The npm package a plan says its first step is from, where the dialect's plans say it: a chain given as a value may
+    #: be another dialect's.
+    package: str | None = None
+    #: How Python spells the names what the engine refuses of a step is said in, where it says them as a plan does.
+    spelling: Mapping[str, str] = {}
 
     @property
     @abstractmethod
@@ -129,16 +195,40 @@ class Dialect(ABC):
     def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
         """The request the engine answers with `plan`'s sentence (`describeRule()`), judging nothing."""
 
+    def refused(self, plan: Mapping[str, Any]) -> str | None:
+        """What the engine refuses of the last step of `plan` as it is written; nothing where it takes it, or says it only of
+        the whole rule, when it is judged."""
+        return None
+
+    def taken[M: Made](self, made: M) -> M:
+        """A value a function of the dialect's made, where its engine takes what the function was given."""
+        __tracebackhide__ = True
+        self._ask(made.chain())
+        return made
+
+    def _ask(self, chain: list[dict[str, Any]]) -> None:
+        """Raises what the engine refuses of the last step of `chain`, in the words and the spelling its author reads."""
+        __tracebackhide__ = True
+        why = self.refused({"chain": chain})
+        if why is not None:
+            raise ArchConfigError(_spelt(why, self.spelling), reason="step-not-taken", subject=_spelt(chain[-1]["name"], self.spelling))
+
+
+def _spelt(text: str, spelling: Mapping[str, str]) -> str:
+    """What the engine says of a step, each name as Python writes it (`haveSection` → `have_section`)."""
+    return re.sub(r"\b[a-z]+[A-Z][A-Za-z]*\b", lambda name: spelling.get(name[0], name[0]), text)
+
 
 def _value(value: object) -> Any:
-    """A value as the plan writes it."""
+    """What a step was given, as it is kept: data copied, so that what the author changes later is not in the rule, and a value
+    that is more (`InPlan`) itself. What no plan writes is refused here, at the author's line."""
     __tracebackhide__ = True  # pytest shows the author's line, which gave a value no plan writes
     if isinstance(value, InPlan):
-        return value.in_plan()
+        return value
     if isinstance(value, re.Pattern):
         raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
-        return {str(k): _value(v) for k, v in value.items() if v is not None}
+        return {str(k): _value(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_value(v) for v in value]
     if value is None:
@@ -148,20 +238,45 @@ def _value(value: object) -> Any:
     raise TypeError(f"{type(value).__name__} is no value a plan writes")
 
 
-def steps_of(steps: Sequence[Step]) -> list[dict[str, Any]]:
+def steps_of(steps: Sequence[Step], package: str | None = None, writing: Writing | None = None) -> list[dict[str, Any]]:
     """The steps as the plan writes them."""
-    return [{"name": name, "args": [_value(a) for a in args]} for name, args in steps]
+    return (writing or Writing()).steps([(name, tuple(_value(a) for a in args)) for name, args in steps], package)
 
 
-def given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options a builder's method was given, as one argument, or none where none is: an option left out is absent."""
-    there = {k: v for k, v in options.items() if v is not None}
+class _Unset:
+    """What an option is that its author did not write. It is not `None`, which is what a computed option is that was lost
+    (`limits.get("depth")`): read as one left out, the rule judges something else than was written, without a word (ADR-009)."""
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:
+        return "<not given>"
+
+
+#: The default of every option a rule can leave out. Of any type, so that a signature says what the option takes and no more.
+UNSET: Final[Any] = _Unset()
+
+
+def not_given(name: str, value: object) -> bool:
+    """Whether the option `name` was left out. One given `None` was not, and is refused where it is written."""
+    __tracebackhide__ = True
+    if value is None:
+        raise TypeError(f"`{name}` is `None`, which is no value: leave it out, or give it one")
+    return value is UNSET
+
+
+def given(**options: tuple[str, object]) -> tuple[dict[str, Any], ...]:
+    """The options a builder's method was given, as one argument, or none where none is: an option left out is absent. Each by
+    the name its author writes, with the plan's name for it and its value."""
+    __tracebackhide__ = True
+    there = {name: value for own, (name, value) in options.items() if not not_given(own, value)}
     return (there,) if there else ()
 
 
-def some(step: str, options: dict[str, Any]) -> dict[str, Any]:
+def some(step: str, **options: tuple[str, object]) -> dict[str, Any]:
     """The options given, of which `step` takes at least one."""
-    there = given(options)
+    __tracebackhide__ = True
+    there = given(**options)
     if not there:
         raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
     return there[0]
@@ -169,19 +284,21 @@ def some(step: str, options: dict[str, Any]) -> dict[str, Any]:
 
 class Made(InPlan):
     """A value a function of the dialect makes, such as `files("app/**")`: written as the chain that
-    made it."""
+    made it, from the `package` whose function it is, where the dialect's plans say it."""
 
-    def __init__(self, name: str, args: Sequence[Any]) -> None:
-        self._step: Step = (name, tuple(args))
+    def __init__(self, name: str, args: Sequence[Any], package: str | None = None) -> None:
+        __tracebackhide__ = True
+        self._step: Step = (name, tuple(_value(a) for a in args))
+        self._package = package
 
-    def chain(self) -> list[dict[str, Any]]:
-        return steps_of([self._step])
+    def chain(self, writing: Writing | None = None) -> list[dict[str, Any]]:
+        return steps_of([self._step], self._package, writing)
 
-    def in_plan(self) -> dict[str, Any]:
-        return {"chain": self.chain()}
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        return {"chain": self.chain(writing)}
 
     def __repr__(self) -> str:
-        return f"Made({json.dumps(self.chain())})"
+        return f"{type(self).__name__}({json.dumps(self.chain())})"
 
 
 def _of_python(text: object, flags: int) -> str:
@@ -190,12 +307,17 @@ def _of_python(text: object, flags: int) -> str:
     if not isinstance(text, str):
         return "a pattern of bytes: an element, a file and a message are texts"
     letters = "".join(letter for flag, letter in ((re.I, "i"), (re.M, "m"), (re.S, "s")) if flags & flag)
-    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
-    write = f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
+    write = raw_pattern(text, letters)
     verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
     fault = _kernel("patternFault", text, letters)
     return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
             f"write `{write}`{verbose}" + (f", and in it, what this says: {fault}" if fault is not None else ""))
+
+
+def raw_pattern(text: str, letters: str = "") -> str:
+    """The call that writes this text as a pattern, raw where it can be."""
+    raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
+    return f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
 
 
 class Pattern(InPlan):
@@ -203,28 +325,29 @@ class Pattern(InPlan):
     is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
     so one that would waive another finding, or none, is refused at the author's line and never held."""
 
-    def __init__(self, text: str, flags: str | None = None) -> None:
+    def __init__(self, text: str, flags: str = UNSET) -> None:
         __tracebackhide__ = True
+        flags = "" if not_given("flags", flags) else flags
         if isinstance(text, re.Pattern):
             raise TypeError(_of_python(text.pattern, text.flags))
         if isinstance(flags, int):
             raise TypeError(_of_python(text, flags))
-        if not isinstance(text, str) or not isinstance(flags, (str, type(None))):
+        if not isinstance(text, str) or not isinstance(flags, str):
             given = text if not isinstance(text, str) else flags
             raise TypeError(f"pattern() takes a text and its flags as a text, and was given {type(given).__name__}")
-        self._written = {"regex": text, "flags": flags or ""}
-        fault = _kernel("patternFault", text, flags or "")
+        self._written = {"regex": text, "flags": flags}
+        fault = _kernel("patternFault", text, flags)
         if fault is not None:
             raise ArchConfigError(str(fault), reason="pattern-not-read", subject=repr(self))
 
-    def in_plan(self) -> dict[str, Any]:
+    def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
         return dict(self._written)
 
     def __repr__(self) -> str:
         return f"pattern({self._written['regex']!r}, {self._written['flags']!r})"
 
 
-def pattern(text: str, flags: str | None = None) -> Pattern:
+def pattern(text: str, flags: str = UNSET) -> Pattern:
     """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
     What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
     Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
@@ -251,8 +374,8 @@ def _kernel(function: str, *args: object) -> Any:
 
 class Chain:
     """A rule as it is written, step by step: each step makes a new chain, so a chain written once can
-    start several rules. What a step is given is written as the plan writes it at once, so what no plan writes is refused
-    at the author's line. Only a rule (`Terminals`) is judged."""
+    start several rules. What no plan writes, and what the dialect's engine refuses of a step (`Dialect.refused`), is refused as
+    the step is written, at the author's line. Only a rule (`Terminals`) is judged."""
 
     def __init__(self, dialect: Dialect, steps: tuple[Step, ...]) -> None:
         self._dialect = dialect
@@ -261,15 +384,15 @@ class Chain:
     @classmethod
     def _start(cls, dialect: Dialect, name: str, *args: Any) -> Self:
         __tracebackhide__ = True
-        return cls(dialect, ((name, tuple(_value(a) for a in args)),))
+        return _taken(cls(dialect, ((name, tuple(_value(a) for a in args)),)))
 
     def _step(self, name: str, *args: Any) -> Self:
         __tracebackhide__ = True
-        return _kept(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args)))))
+        return _kept(_taken(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
 
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
         __tracebackhide__ = True
-        return _kept(kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args)))))
+        return _kept(_taken(kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args))))))
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
@@ -277,7 +400,19 @@ class Chain:
                         "to ask whether there is a rule, write `rule is not None`")
 
     def __repr__(self) -> str:
-        return f"{type(self).__name__}({json.dumps({'chain': steps_of(self._steps)})})"
+        return f"{type(self).__name__}({json.dumps({'chain': self._chain()})})"
+
+    def _chain(self, writing: Writing | None = None) -> list[dict[str, Any]]:
+        """The rule's steps, as the plan writes them."""
+        return (writing or Writing()).steps(self._steps, self._dialect.package)
+
+
+def _taken[C: Chain](made: C) -> C:
+    """The chain a step made, where the dialect's engine takes the step; what it refuses of one is raised as it is written, as
+    the TypeScript dialects raise it (ADR-027 clause 4)."""
+    __tracebackhide__ = True
+    made._dialect._ask(made._chain())
+    return made
 
 
 def _kept[C: Chain](made: C) -> C:
@@ -315,13 +450,13 @@ class Terminals(Chain):
 
     def plan(self) -> dict[str, Any]:
         """The rule's plan (`eess-plan/1`'s `plan`), as TypeScript's builder would write it."""
-        return {"chain": steps_of(self._steps)}
+        return {"chain": self._chain()}
 
     def request(self) -> dict[str, Any]:
         """The request the engine judges this rule by, its dialect's (`Dialect.request`)."""
         return self._dialect.request(self.plan())
 
-    def check(self, *, format: Format | None = None) -> None:
+    def check(self, *, format: Format = UNSET) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
@@ -330,7 +465,7 @@ class Terminals(Chain):
             raise self._failed(said, said["threw"])
         _write(said)
 
-    def warn(self, *, format: Format | None = None) -> None:
+    def warn(self, *, format: Format = UNSET) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
         warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
         __tracebackhide__ = True
@@ -349,7 +484,7 @@ class Terminals(Chain):
 
     def _received(self) -> dict[str, Any]:
         """What `violations()` returned, as the engine answers it; what it threw is raised, as `check()` raises it."""
-        said = self._terminal("violations", None)
+        said = self._terminal("violations")
         if said["threw"] is not None:
             raise self._failed(said, said["threw"])
         return said
@@ -359,15 +494,13 @@ class Terminals(Chain):
         result = said["result"]
         return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
 
-    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+    def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised. The one path of every
         terminal of every dialect. The terminal is asked in the rule's own request, which eess-py's engine answers; task 99
         makes it the kernel's `terminal` op, here."""
-        request = self.request()
-        request["terminal"] = terminal
-        request["env"] = eess_binding.environment()
-        if format is not None:
-            request["format"] = format
+        __tracebackhide__ = True
+        asked = {} if not_given("format", format) else {"format": format}
+        request = {**self.request(), "terminal": terminal, "env": eess_binding.environment(), **asked}
         return _verdict(self._judged(request), terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
