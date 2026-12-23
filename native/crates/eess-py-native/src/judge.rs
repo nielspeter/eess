@@ -7,7 +7,7 @@ use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
-    Door, Predicate, RuleOf, Undecided, partition, refuse_undecided, undecided_violations,
+    Door, Predicate, RuleOf, Undecided, advised, partition, refuse_undecided, undecided_violations,
 };
 use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
 use eess_kernel::violation::{Violation, add_key, written_keys};
@@ -667,6 +667,8 @@ impl PyRule {
                 ));
                 continue;
             }
+            let advice = said.advice.as_deref().map(advised);
+            let fix = advice.as_deref().unwrap_or(fix);
             judged
                 .violations
                 .push(self.found(&name, file, said.line, said.message, fix));
@@ -2818,6 +2820,42 @@ mod tests {
             says(finding, "too many roots hold modules of one name") && finding["line"] == 3
         };
         assert!(found.iter().any(cut), "{answer}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A rule that asks for what an object of a class has finds it on none, and says so (bug 0898); so does one that declares the
+    /// name missing, for it is there.
+    #[test]
+    fn what_an_object_has_is_a_finding_of_the_rule_that_asks_for_it() {
+        let dir = std::env::temp_dir().join(format!("eess-py-objects-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let m = "class A:\n    def go(self): ...\n    @classmethod\n    def make(cls): ...\n\na = A()\na.go()\nA.make()\n";
+        std::fs::write(dir.join("m.py"), m).unwrap();
+        let over = "passes over every object: `m.A.go` is a method of `m.A`'s objects";
+        let expired =
+            ".expectMissing('m.A.go') has expired: `m.A.go` is a method of `m.A`'s objects";
+        let nothing = "names nothing: the source of `m.A` gives it no `goo`";
+        for (name, missing, line, words) in [
+            ("m.A.go", false, 0, over),
+            ("m.A.go", true, 0, expired),
+            ("m.A.goo", false, 0, nothing),
+            ("m.A.make", false, 8, "`m.A.make`"),
+            // What the finding says to write.
+            ("m.a.go", false, 7, "`m.a.go`"),
+        ] {
+            let mut steps = vec![step("should", json!([])), step("notCall", json!([name]))];
+            steps.extend(missing.then(|| step("expectMissing", json!([name]))));
+            let plan = json!({ "chain": chain("calls", Value::from(steps)) });
+            let answer = findings(&plan, &dir, &root_at(&dir), &with_os());
+            let [found] = answer["findings"].as_array().unwrap().as_slice() else {
+                panic!("{name}: {answer}")
+            };
+            assert!(
+                says(found, words) && found["line"] == line,
+                "{name}: {answer}"
+            );
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
