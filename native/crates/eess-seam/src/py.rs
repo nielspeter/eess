@@ -243,8 +243,9 @@ fn rule(
     let (Some(terminal), Some((rule, collected, project))) = (terminal, answered.judged) else {
         return Ok(answered.said);
     };
+    let from = eess_py_native::judge::report_from(request, cwd)?;
     let at = (terminal, &*project, &*answered.notes);
-    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, at, format, cwd)
+    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, at, format, from)
         .map_err(Refused::from)?;
     // What the walk did not walk and what the caller declared, as the receipt carries them, and what the
     // verdict rests on, for the host to hand on with its run (tasks 97 and 42).

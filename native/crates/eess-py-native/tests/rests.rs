@@ -978,3 +978,107 @@ fn an_exclusion_that_waives_nothing_says_to_remove_it() {
         "{stderr}"
     );
 }
+
+/// `request` judged in the runs of pytest from `folders`, each with its own `tests`, and those of `also` on the path too.
+fn in_runs(dir: &Path, mut request: Value, folders: &[(&str, &[&str])]) -> RuleAnswer {
+    let runs = folders.iter().map(|(folder, also)| {
+        let own = format!("{folder}/tests");
+        let roots = std::iter::once(own.as_str()).chain(also.iter().copied());
+        let roots: Vec<Value> = roots
+            .map(|path| json!({ "path": path, "reason": "the test's" }))
+            .collect();
+        json!({ "folder": folder, "reason": "the test's", "roots": roots })
+    });
+    let mut every = vec![json!({ "folder": ".", "reason": "the test's", "roots": [] })];
+    every.extend(runs);
+    request["runs"] = every.into();
+    request["roots"] = json!([]);
+    rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap()
+}
+
+/// A function that only the outer of two runs selects is one the rule looked at, and one that a filter kept (bug 0960): `cache` is
+/// `functools.cache` in the run that has `apps/a/tests` on its path, and nothing the plugin's own run can find.
+#[test]
+fn what_only_an_outer_run_selects_is_looked_at_and_kept_by_a_filter() {
+    let dir = project(
+        "outer",
+        &[
+            ("apps/a/tests/marks_x.py", "from functools import cache\n"),
+            (
+                "apps/a/plugins/p/tests/test_p.py",
+                "from marks_x import cache\n\n\n@cache\ndef outer(): ...\n\n\ndef plain(): ...\n",
+            ),
+        ],
+    );
+    let of = |filters: &[Value]| {
+        let mut steps = vec![json!({ "name": "that", "args": [] })];
+        steps.extend_from_slice(filters);
+        steps.extend(
+            should("haveTypeHints", json!([]))
+                .as_array()
+                .unwrap()
+                .clone(),
+        );
+        let mut request = the_request(&dir, "functions", json!({ "root": "." }), json!(steps));
+        request["environment"]["stdlib_module_names"] = json!(["os", "enum", "functools"]);
+        request["environment"]["named_stdlib_modules"] = json!({ "functools": ["cache"] });
+        let inner = "apps/a/plugins/p";
+        let its = "apps/a/plugins/p/tests";
+        in_runs(&dir, request, &[("apps/a", &[its]), (inner, &[])])
+    };
+    let decorated = json!({ "name": "haveDecorator", "args": ["functools.cache"] });
+    let selects = of(std::slice::from_ref(&decorated));
+    let keeps = of(&[
+        decorated,
+        json!({ "name": "resideIn", "args": ["apps/a/tests/**"] }),
+    ]);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(selects.said["examined"], 1, "{}", selects.said);
+    let looked = notes(&selects);
+    assert!(
+        looked.iter().any(|note| note
+            .ends_with("looked at 1 of the 2 functions, in 1 of the 2 Python files read")),
+        "{looked:#?}"
+    );
+    assert_eq!(keeps.said["examined"], 0, "{}", keeps.said);
+    let said = keeps.said["findings"].to_string();
+    assert!(
+        said.contains("the only function left by `haveDecorator('functools.cache')` is not one that passes `resideIn('apps/a/tests/**')`"),
+        "{said}"
+    );
+}
+
+/// A name is the rule's and no run's (bug 0915): where one run has it for certain nothing is left unchecked, and where none has, what
+/// a run that passes it did not check is said, once.
+#[test]
+fn a_name_one_run_has_is_checked_and_one_that_no_run_can_tell_of_is_disclosed_once() {
+    let (knows, cannot) = (Some("fast.py"), Some("fast.so"));
+    for (a, b, disclosed) in [(knows, cannot, 0), (cannot, None, 1), (cannot, cannot, 1)] {
+        let mut files = vec![
+            ("apps/a/tests/test_a.py".to_owned(), "print('a')\n"),
+            ("apps/b/tests/test_b.py".to_owned(), "print('b')\n"),
+        ];
+        for (member, file) in [("a", a), ("b", b)] {
+            files.extend(file.map(|file| {
+                let text = if file == "fast.py" {
+                    "def dumps(): ...\n"
+                } else {
+                    ""
+                };
+                (format!("apps/{member}/tests/{file}"), text)
+            }));
+        }
+        let files: Vec<(&str, &str)> = files.iter().map(|(file, text)| (&**file, *text)).collect();
+        let dir = project("knows", &files);
+        let steps = should("notCall", json!(["fast.dumps"]));
+        let request = the_request(&dir, "calls", json!({ "root": "." }), steps);
+        let answer = in_runs(&dir, request, &[("apps/a", &[]), ("apps/b", &[])]);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(answer.said["findings"], json!([]), "{a:?} {b:?}");
+        let unchecked = notes(&answer)
+            .join("\n")
+            .matches("whether `fast` has a `dumps`")
+            .count();
+        assert_eq!(unchecked, disclosed, "{a:?} {b:?}: {:#?}", notes(&answer));
+    }
+}

@@ -11,6 +11,7 @@ use eess_kernel::glob::Glob;
 use eess_kernel::glob_syntax::{
     GlobTextFault, TextBase, glob_text_fault, repo_relative_correction,
 };
+use eess_kernel::words::Words;
 
 /// The folders `corpus()`'s walk does not enter (eess-md's `BUILTIN_IGNORE`).
 pub const BUILTIN_IGNORE: [&str; 7] = [
@@ -37,6 +38,8 @@ pub struct Options {
     pub ignore: Vec<String>,
     pub expect_empty_roots: Vec<String>,
     pub expect_empty_frozen: Vec<String>,
+    /// The words its refusals are said in: the host's that wrote the options.
+    pub words: Words,
 }
 
 #[derive(Clone, Debug)]
@@ -145,6 +148,7 @@ pub fn assemble(
         options.frozen.as_deref(),
         &options.expect_empty_frozen,
         &loaded,
+        &options.words,
     )? {
         return Err(Refused::Config(refusal));
     }
@@ -176,7 +180,7 @@ pub fn select(
 
     // `declaredEmptyFaults` (bug 0475)
     let declared = declared_empty(&options.expect_empty_roots);
-    let faults = declared_empty_faults(roots, &declared, paths, &ignored)?;
+    let faults = declared_empty_faults(roots, &declared, paths, &ignored, &options.words)?;
     if !faults.is_empty() {
         return Err(Refused::Config(faults.join(" ")));
     }
@@ -202,9 +206,10 @@ pub fn select(
     }
     if !dead.is_empty() && dead.len() < roots.len() {
         return Err(Refused::Config(format!(
-            "corpus root{} {} — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose.",
+            "corpus root{} {} — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in {} if it is empty on purpose.",
             if dead.len() > 1 { "s" } else { "" },
-            dead.join("; ")
+            dead.join("; "),
+            options.words.step("expectEmptyRoots")
         )));
     }
 
@@ -233,18 +238,20 @@ pub fn declared_empty_faults(
     declared: &[&String],
     paths: &[String],
     ignored: &dyn Fn(&str) -> bool,
+    words: &Words,
 ) -> Result<Vec<String>, Refused> {
+    let option = words.step("expectEmptyRoots");
     let mut faults = Vec::new();
     for glob in declared {
         if !roots.contains(glob) {
-            faults.push(format!("expectEmptyRoots names '{glob}', which is not one of this corpus's roots — remove it, or add the root."));
+            faults.push(format!("{option} names '{glob}', which is not one of this corpus's roots — remove it, or add the root."));
         } else {
             let m = Matcher::new(std::slice::from_ref(*glob)).map_err(Refused::Unreadable)?;
             if paths
                 .iter()
                 .any(|rel| rel.ends_with(".md") && m.is_match(rel) && !ignored(rel))
             {
-                faults.push(format!("corpus root '{glob}' is declared empty in expectEmptyRoots, but it loads documents now — remove it from expectEmptyRoots so they are read."));
+                faults.push(format!("corpus root '{glob}' is declared empty in {option}, but it loads documents now — remove it from {option} so they are read."));
             }
         }
     }
@@ -257,8 +264,10 @@ pub fn frozen_refusal(
     frozen: Option<&[String]>,
     expect_empty_frozen: &[String],
     loaded: &[&str],
+    words: &Words,
 ) -> Result<Option<String>, Refused> {
-    let faults = frozen_glob_faults(frozen, expect_empty_frozen, loaded)?;
+    let option = words.step("expectEmptyFrozen");
+    let faults = frozen_glob_faults(frozen, (option, expect_empty_frozen), loaded)?;
     Ok((!faults.is_empty()).then(|| format!(
         "{} A frozen glob that marks nothing leaves a rule over the frozen documents judging fewer than you named, and an absence rule over them passing on none.",
         faults.join(" ")
@@ -287,14 +296,14 @@ fn repo_relative_text_problem(glob: &str) -> Option<(String, String)> {
 
 fn frozen_glob_faults(
     globs: Option<&[String]>,
-    declared: &[String],
+    (option, declared): (&str, &[String]),
     loaded: &[&str],
 ) -> Result<Vec<String>, Refused> {
     let mut faults = Vec::new();
     let frozen = globs.unwrap_or(&[]);
     for glob in declared {
         if !frozen.contains(glob) {
-            faults.push(format!("expectEmptyFrozen names '{glob}', which is not one of the frozen globs — remove it, or add the glob to frozen."));
+            faults.push(format!("{option} names '{glob}', which is not one of the frozen globs — remove it, or add the glob to frozen."));
         }
     }
     for glob in frozen {
@@ -307,13 +316,13 @@ fn frozen_glob_faults(
         if declared.contains(glob) {
             if marked > 0 {
                 faults.push(format!(
-                    "corpus frozen glob '{glob}' is declared in expectEmptyFrozen, but it marks {marked} document{} now — drop it from expectEmptyFrozen.",
+                    "corpus frozen glob '{glob}' is declared in {option}, but it marks {marked} document{} now — drop it from {option}.",
                     if marked == 1 { "" } else { "s" }
                 ));
             }
         } else if !loaded.is_empty() && marked == 0 {
             faults.push(format!(
-                "corpus frozen glob '{glob}' marks none of the corpus's {} documents — correct the glob, or name it in expectEmptyFrozen if its folder holds no record yet. Removing it is not the same: a record that lands there later is read as live.",
+                "corpus frozen glob '{glob}' marks none of the corpus's {} documents — correct the glob, or name it in {option} if its folder holds no record yet. Removing it is not the same: a record that lands there later is read as live.",
                 loaded.len()
             ));
         }
@@ -361,14 +370,16 @@ fn not_canonical(p: &str) -> Option<&'static str> {
 }
 
 /// `refuseUnlessCanonical`
-fn refuse_unless_canonical(paths: &[String]) -> Result<(), Refused> {
+fn refuse_unless_canonical(paths: &[String], words: &Words) -> Result<(), Refused> {
+    let from_text = words.step("corpusFromText");
     let config = |m: String| Err(Refused::Config(m));
     let mut directories: Vec<(String, String)> = Vec::new();
     let mut spellings: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     for p in paths {
         if let Some(why) = not_canonical(p) {
             return config(format!(
-                "corpusFromText: '{p}' {why} — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md')."
+                "{from_text}: '{p}' {why} — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. {}).",
+                words.text("docs/guide.md")
             ));
         }
         let segments: Vec<&str> = p.split('/').collect();
@@ -377,7 +388,7 @@ fn refuse_unless_canonical(paths: &[String]) -> Result<(), Refused> {
             .find(|s| BUILTIN_IGNORE.contains(s))
         {
             return config(format!(
-                "corpusFromText: '{p}' lies under '{dir}/', a directory corpus() never walks — a test over it would pass on a file CI cannot see. Move it, or leave it out."
+                "{from_text}: '{p}' lies under '{dir}/', a directory corpus() never walks — a test over it would pass on a file CI cannot see. Move it, or leave it out."
             ));
         }
         for i in 1..=segments.len() {
@@ -392,7 +403,7 @@ fn refuse_unless_canonical(paths: &[String]) -> Result<(), Refused> {
                 }
                 Some(seen) if *seen != prefix => {
                     return config(format!(
-                        "corpusFromText: '{prefix}' and '{seen}' differ only in letter case — a case-insensitive disk (the macOS and Windows default) cannot hold both, so the map would index a tree corpus() could not. Spell them one way."
+                        "{from_text}: '{prefix}' and '{seen}' differ only in letter case — a case-insensitive disk (the macOS and Windows default) cannot hold both, so the map would index a tree corpus() could not. Spell them one way."
                     ));
                 }
                 Some(_) => {}
@@ -402,7 +413,7 @@ fn refuse_unless_canonical(paths: &[String]) -> Result<(), Refused> {
     for p in paths {
         if let Some((_, under)) = directories.iter().find(|(d, _)| d == p) {
             return config(format!(
-                "corpusFromText: '{p}' is a file and also the directory of '{under}' — on disk one path cannot be both. Rename one of them."
+                "{from_text}: '{p}' is a file and also the directory of '{under}' — on disk one path cannot be both. Rename one of them."
             ));
         }
     }
@@ -419,13 +430,14 @@ fn js_normal(p: &str) -> String {
 }
 
 /// `refuseReservedRoot`
-fn refuse_reserved_root(root: &str) -> Result<(), Refused> {
+fn refuse_reserved_root(root: &str, words: &Words) -> Result<(), Refused> {
     let normal = js_normal;
     let (mine, reserved) = (normal(root), normal(TEXT_ROOT));
     let under = |p: &str, q: &str| p == q || p.starts_with(&format!("{q}/"));
     if under(&mine, &reserved) || under(&reserved, &mine) {
         return Err(Refused::Config(format!(
-            "corpusFromText: root '{root}' lies under or above '{TEXT_ROOT}', where default roots are named by their content. Leave `root` unset, or name a root outside it."
+            "{}: root '{root}' lies under or above '{TEXT_ROOT}', where default roots are named by their content. Leave `root` unset, or name a root outside it.",
+            words.step("corpusFromText")
         )));
     }
     Ok(())
@@ -449,7 +461,7 @@ pub fn text_plan(
     options: &Options,
 ) -> Result<TextPlan, Refused> {
     if let Some(r) = root {
-        refuse_reserved_root(r)?;
+        refuse_reserved_root(r, &options.words)?;
     }
     let root = root.map_or_else(
         || format!("{TEXT_ROOT}/{}", content_name(files)),
@@ -457,7 +469,7 @@ pub fn text_plan(
     );
     let mut paths: Vec<String> = files.iter().map(|(k, _)| k.clone()).collect();
     paths.sort_by(|a, b| js_cmp(a, b));
-    refuse_unless_canonical(&paths)?;
+    refuse_unless_canonical(&paths, &options.words)?;
     let roots = options.roots.clone().unwrap_or_else(|| {
         paths
             .iter()
@@ -644,9 +656,9 @@ mod tests {
         ] {
             assert_eq!(js_normal(p), n, "{p}");
         }
-        assert!(refuse_reserved_root("/").is_err());
-        assert!(refuse_reserved_root("__eess_text_corpus__/x").is_ok());
-        assert!(refuse_reserved_root("/__eess_text_corpus__/x/").is_err());
+        assert!(refuse_reserved_root("/", &Words::default()).is_err());
+        assert!(refuse_reserved_root("__eess_text_corpus__/x", &Words::default()).is_ok());
+        assert!(refuse_reserved_root("/__eess_text_corpus__/x/", &Words::default()).is_err());
     }
 
     /// The recorded loader cases of a glob led by `!` (finding 5627): `cases/host/eess-md.json`,
@@ -694,6 +706,7 @@ mod tests {
                 ignore: s(ignore),
                 expect_empty_roots: s(empty[0]),
                 expect_empty_frozen: s(empty[1]),
+                words: Words::default(),
             }
         };
         let none: [&[&str]; 2] = [&[], &[]];

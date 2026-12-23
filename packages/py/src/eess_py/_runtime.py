@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import eess
 import eess_binding
-from eess import Pattern, internal
+from eess import Pattern, Refused, internal
 from eess.internal import UNSET, Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, not_given, one_run, some, steps_of
 
 from eess_py import _environment, _roots
@@ -77,7 +77,13 @@ class Project(Dialect, InPlan):
     does not carry). Its rules share one engine handle, whose read of the project is checked against the
     disk for each rule; so are the paths its roots were derived from, which are derived again where one changed
     (bugs 0797 and 0832). The interpreter's environment is read again for each rule, but once in a run of `eess check`.
-    `clear()` forgets them all."""
+    `clear()` forgets them all.
+
+    Its folder is the one the process stood in when it was made, as a TypeScript project's is and a corpus's: a rule judged
+    after an `os.chdir()`, of any thread's, is judged on its own project (bug 0965). Its report shows each path from the folder
+    the process stands in by then, where a reader follows it, as a rule of every dialect's does."""
+
+    host = HOST
 
     def __init__(
         self,
@@ -88,6 +94,12 @@ class Project(Dialect, InPlan):
     ) -> None:
         __tracebackhide__ = True
         self.root: str | None = None if not_given("root", root) else root
+        try:
+            #: The folder the process stood in then, which every request's paths are read from.
+            self._from = os.getcwd()
+        except FileNotFoundError:
+            raise Refused("project", "no-working-directory", "the folder this process stands in is no longer there, and a project is "
+                          "read from it: move to one that is (`os.chdir()`), or start again from there") from None
         self.script_dirs = _listed("script_dirs", script_dirs)
         self.ignore = _listed("ignore", ignore)
         self.runs: Literal["members", "together"] | None = None if not_given("runs", runs) else runs
@@ -96,8 +108,8 @@ class Project(Dialect, InPlan):
         #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
         #: its own, so a change to one's inputs derives that one again and not the others (bug 0831).
         self._roots_read: _roots.Read | None = None
-        #: The folder the roots were derived in, as it resolved then: the folder the rules run in, or a root that is a link,
-        #: may name another since (the enforcement review of #399, its P3).
+        #: The folder the roots were derived in, as it resolved then: a root that is a link may name another since (the
+        #: enforcement review of #399, its P3b).
         self._roots_folder: Path | None = None
 
     def chain(self) -> list[dict[str, Any]]:
@@ -108,19 +120,18 @@ class Project(Dialect, InPlan):
         return {"chain": self.chain()}
 
     def folder(self) -> Path:
-        """The project's folder, from the folder the rules run in."""
-        return Path(self.root if self.root is not None else ".").resolve()
+        """The project's folder, from the folder it was made in."""
+        return Path(self._from, self.root if self.root is not None else ".").resolve()
 
     def written(self, path: str) -> str:
-        """A path from the project's folder (a root's, a run's), written from the folder the rules run in: a request is
-        read from the process's working directory, as every host of the family sends it, so the root is applied once
-        (bug 0787). A path inside the project is written under the root as the plan writes it, so the engine sees it in
+        """A path from the project's folder (a root's, a run's), written from the folder the project was made
+        in: a request is read from there, so the root is applied once (bug 0787). A path inside the project is written under the root as the plan writes it, so the engine sees it in
         the project. One that climbs (`..`), from a root that climbs or out of the project's folder, is read where the
         operating system reads it, from the folder's real path: `..` is never cancelled against a name as text, which
         through a link names another folder (the enforcement review of bug 0787, its B1)."""
         root = self.root if self.root is not None else "."
         if ".." in PurePosixPath(path).parts or ".." in PurePath(root).parts:
-            return Path(os.path.relpath((self.folder() / path).resolve(), os.getcwd())).as_posix()
+            return Path(os.path.relpath((self.folder() / path).resolve(), self._from)).as_posix()
         return root if path == "." else posixpath.join(root, path)
 
     def roots(self) -> _roots.Roots:
@@ -158,7 +169,7 @@ class Project(Dialect, InPlan):
         """Whether what `read` saw still holds, as the engine judges its stamps. Anything but that answer (the engine
         declined, as for a name that is not UTF-8, or a binding without the op; or it faulted) is no answer, so the
         derivation is made again: held roots are never trusted unasked (the reviews of #399, F1 and C2)."""
-        request = {"version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": os.getcwd(), "derived": read.request()}
+        request = {"version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": self._from, "derived": read.request()}
         try:
             answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
             return "stdout" in answer and json.loads(answer["stdout"]).get("holds") is True
@@ -171,8 +182,8 @@ class Project(Dialect, InPlan):
     def request(self, plan: Mapping[str, Any], writing: Writing, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges a rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
-        the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read, as every
-        host of the family's request is, from the process's working directory. Every verdict is judged from this
+        the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read from the
+        folder the project was made in, and shown from where the process stands (`reportFrom`). Every verdict is judged from this
         request, so it asks first whether what the roots and the environment were derived from still holds (`fresh()`;
         the enforcement review of #399, its re-check's N2)."""
         self.fresh()
@@ -183,11 +194,12 @@ class Project(Dialect, InPlan):
             "version": "eess-plan/1",
             "dialect": "eess-py",
             "op": "rule",
-            "cwd": os.getcwd(),
+            "cwd": self._from,
             "plan": dict(plan),
             "environment": dict(environment) if environment is not None else self.environment(plan),
             "roots": shared,
             "host": HOST,
+            **self._shown_from(),
         }
         if roots.runs:
             paths = {root.path for root in roots.shared}
@@ -208,6 +220,15 @@ class Project(Dialect, InPlan):
             request["install"] = roots.install
         return request
 
+    def _shown_from(self) -> dict[str, str]:
+        """Where the process stands, for the report's paths, where that is another folder than the project was made in: said from
+        that one, a path would name another file of the same place here. One that is no longer there leaves the project's."""
+        try:
+            here = os.getcwd()
+        except FileNotFoundError:
+            return {}
+        return {} if here == self._from else {"reportFrom": here}
+
     def of_a_function(self, function: Callable[..., object]) -> str:
         """A rule names a function of the author's or of a library by a text. One of eess-py's own was given in place of what it
         makes (`stdlib` for `stdlib()`), and is told nothing of names."""
@@ -216,7 +237,7 @@ class Project(Dialect, InPlan):
         return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
-        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": self._from, "plan": dict(plan), "describe": True}
         described = internal.asked(eess_binding.judge, request, "(no id)").get("described")
         return described.get("rule") if isinstance(described, Mapping) else None
 

@@ -5,7 +5,9 @@
 use crate::num::{i64_of, u32_of, u64_of};
 use std::sync::Arc;
 
-use eess_kernel::collect_result::{CollectResult, Evidence, merge_collect_results};
+use eess_kernel::collect_result::{
+    CollectResult, Evidence, merge_collect_results, merge_collect_results_in,
+};
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Flavor, RuleContext, WaiverSource, Waivers};
 use eess_kernel::report::with_evidence_gate;
@@ -142,10 +144,13 @@ impl Receipt {
     }
 }
 
-/// `mergeCollectResults`. The second value is how many findings the merge itself appended.
-pub fn merge(parts: Vec<Receipt>) -> (Receipt, usize) {
+/// `mergeCollectResults`, what it finds said in `words`. The second value is how many findings the merge itself appended.
+pub fn merge(parts: Vec<Receipt>, words: &eess_kernel::words::Words) -> (Receipt, usize) {
     let given: usize = parts.iter().map(|p| p.v.len()).sum();
-    let merged = merge_collect_results(&parts.iter().map(Receipt::collected).collect::<Vec<_>>());
+    let merged = merge_collect_results_in(
+        &parts.iter().map(Receipt::collected).collect::<Vec<_>>(),
+        words,
+    );
     (Receipt::from(&merged), merged.len().saturating_sub(given))
 }
 
@@ -183,6 +188,8 @@ pub fn finish(
 
 /// What a builder rule is, as far as the terminal cares.
 pub struct Rule<'a> {
+    /// The words its findings are said in: its host's.
+    pub words: &'a eess_kernel::words::Words,
     pub description: &'a str,
     pub id: Option<&'a str>,
     /// `.expectEmpty()` was declared.
@@ -197,6 +204,7 @@ pub struct Rule<'a> {
 /// `TerminalBuilder.evidencedViolations()`: the kernel's, over this gate's shapes.
 pub fn evidenced(rule: &Rule, collected: Receipt) -> Receipt {
     let terminal = TerminalRule {
+        words: rule.words.clone(),
         description: rule.description.to_string(),
         id: rule.id.map(str::to_string),
         expect_empty: rule.expect_empty.then_some(true),
@@ -242,6 +250,7 @@ pub fn apply_filters(
 ) -> Vec<V> {
     let mut session = Session::new(String::new());
     let context = RuleContext {
+        words: rule.words.clone(),
         describe: Some(rule.description.to_string()),
         id: rule.id.map(str::to_string),
         because: rule.because.map(str::to_string),

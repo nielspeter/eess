@@ -9,7 +9,9 @@ use serde_json::{Map, Value, json};
 use crate::model;
 use crate::rules::{Refused, Rule, load_diagram_in};
 use eess_kernel::jsre::why_refused;
-use eess_kernel::recorded_rule::{Host, Stopped, receipt_answer, selection_answer, stopped_answer};
+use eess_kernel::recorded_rule::{
+    Host, Stopped, asked_answer, plan_answer, selection_answer, stopped_answer,
+};
 use eess_kernel::words::TYPESCRIPT;
 
 /// A value as the seam's plans write it, in the shape the command line's plans have
@@ -170,16 +172,23 @@ pub fn read_answer(what: &str, text: &str) -> Value {
     }
 }
 
-/// The seam's answer to `{"op":"rule","plan":{"chain"},"select"?}` in the working directory `cwd`,
-/// its hand-written functions called back on `host`: `{"judged": true, "findings", "examined", …}`,
-/// the evidenced receipt before the filters, each finding the host's object with `keys`; with
-/// `select`, `{"judged": true, "elements", "sourceEmpty"}`, the indices of the classes every
-/// predicate admits; `{"judged": false, "reason"}` for a rule this crate does not read; or
-/// `{"judged": false, "threw"}`, what a hand-written function threw.
-pub fn answer(plan: &Value, select: bool, cwd: &str, host: Option<&mut Host<'_>>) -> Value {
-    let mut host = host;
-    let mut judged = || -> Result<Value, Stopped> {
-        let refused = |Refused(why): Refused| Stopped::Refused(why_refused(plan, &TYPESCRIPT, why));
+/// The seam's answer to the `request` `{"op":"rule","plan":{"chain"},"select"?,"context"?,"host"?}`
+/// in the working directory `cwd`, its hand-written functions called back on `host`:
+/// `{"judged": true, "findings", "examined", …}`, the evidenced receipt before the filters, each
+/// finding the host's object with `keys`; with `context`, the receipt and the rule as the kernel's
+/// `terminal` takes them ([`asked_answer`]); with `select`, `{"judged": true, "elements",
+/// "sourceEmpty"}`, the indices of the classes every predicate admits; `{"judged": false, "reason"}`
+/// for a rule this crate does not read; or `{"judged": false, "threw"}`, what a hand-written function
+/// threw.
+/// What it says is in the words of the request's `host`.
+pub fn answer(
+    request: &Map<String, Value>,
+    select: bool,
+    cwd: &str,
+    mut host: Option<&mut Host<'_>>,
+) -> Value {
+    plan_answer(request, |plan, words| {
+        let refused = |Refused(why): Refused| Stopped::Refused(why_refused(plan, &words, why));
         let chain: Vec<Value> = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?
@@ -188,7 +197,9 @@ pub fn answer(plan: &Value, select: bool, cwd: &str, host: Option<&mut Host<'_>>
             .collect();
         let input = diagram_input(&plan["chain"][0]["args"][0]).map_err(refused)?;
         // The one project is the diagram `diagram_input` read of the same argument.
-        let rule = Rule::from_chain(&chain, &|_| Ok(0)).map_err(refused)?;
+        let rule = Rule::from_chain(&chain, &|_| Ok(0))
+            .map_err(refused)?
+            .in_words(words.clone());
         let project = load_diagram_in(&input, cwd).map_err(|errors| {
             Stopped::Refused(format!("the diagram does not parse: {}", errors.join("; ")))
         })?;
@@ -198,9 +209,9 @@ pub fn answer(plan: &Value, select: bool, cwd: &str, host: Option<&mut Host<'_>>
                 false,
             ));
         }
-        Ok(receipt_answer(&rule.evidenced(&project, &mut host)?))
-    };
-    judged().unwrap_or_else(stopped_answer)
+        let receipt = rule.evidenced(&project, &mut host)?;
+        Ok(asked_answer(request, &receipt, || rule.filtered_by()))
+    })
 }
 
 /// The seam's answer to `{"op":"rule","plan":{"chain"},"describe":true}`: `describeRule()` of the
@@ -222,6 +233,12 @@ pub fn describe_answer(plan: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`super::answer`] of a request that says no more than its plan.
+    fn answer(plan: &Value, select: bool, cwd: &str, host: Option<&mut Host<'_>>) -> Value {
+        let request = Map::from_iter([("plan".to_owned(), plan.clone())]);
+        super::answer(&request, select, cwd, host)
+    }
 
     fn plan(steps: Value) -> Value {
         let mut chain = vec![

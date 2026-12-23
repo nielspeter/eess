@@ -34,9 +34,15 @@ impl PyRule {
     ) -> Result<WhyNothing, String> {
         let read = |file: &&crate::project::PyFile| matches!(file.read, Read::Facts(_));
         let files = project.files.iter().filter(read).count();
-        // Each subject in the run that owns it, as it is examined.
-        let mut left: Vec<Element<'_>> = self.elements(project)?;
-        left.retain(is_subject);
+        // Each subject, with the runs that judge it and have kept it so far: one is examined where any of them selects it.
+        let every = self.elements(project)?.into_iter().filter(is_subject);
+        let judging = |element: &Element<'_>| {
+            let place = element.place;
+            let all = 0..runs.len();
+            all.filter(|run| owners.run(*run).judges(place)).collect()
+        };
+        let mut left: Vec<(Element<'_>, Vec<usize>)> =
+            every.map(|element| (element, judging(&element))).collect();
         if left.is_empty() {
             let hold = if files == 1 { "holds" } else { "hold" };
             return Ok(WhyNothing::Selected {
@@ -58,12 +64,15 @@ impl PyRule {
         let mut among = format!("in the {} read", python_files(files));
         for (at, filter) in self.of_kind(Kind::Filter).enumerate() {
             let before = left.len();
-            left.retain(|element| {
-                let runs = asked.iter().enumerate();
-                let mut owns = runs.filter(|(run, _)| owners.run(*run).owns(element.place));
-                // The first of a rule's predicates asks whether the file has facts, as each left here has.
-                let asks = owns.next().and_then(|(_, asked)| asked.get(at + 1));
-                asks.is_some_and(|asks| membership(&[&**asks], Op::All, element) != Membership::No)
+            left.retain_mut(|(element, runs)| {
+                runs.retain(|run| {
+                    // The first of a rule's predicates asks whether the file has facts, as each left here has.
+                    let asks = asked.get(*run).and_then(|asked| asked.get(at + 1));
+                    asks.is_some_and(|asks| {
+                        membership(&[&**asks], Op::All, element) != Membership::No
+                    })
+                });
+                !runs.is_empty()
             });
             let (passes, mend) = self.passes(filter);
             if left.is_empty() {

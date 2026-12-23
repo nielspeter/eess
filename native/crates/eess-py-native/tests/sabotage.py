@@ -105,6 +105,9 @@ DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
 MD = "crates/eess-md-native/src"
+GHERKIN = "crates/eess-gherkin-native/src/plan.rs"
+MERMAID = "crates/eess-mermaid-native/src/plan.rs"
+CROSSVALIDATE = "crates/eess-crossvalidate-native/src/call.rs"
 HANDLES = f"{SEAM}/src/handles.rs"
 POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
@@ -146,9 +149,25 @@ ROWS = [
     ("corpora: another process's not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusOfAnotherProcess", "Declined::OperationNotRead"),
     ("corpora: one given back not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusReleased", "Declined::OperationNotRead"),
     ("context: the receipt after its filters", f"{MD}/cmd/serve.rs", '            let unfiltered = context || request["unfiltered"]', '            let unfiltered = request["unfiltered"]'),
-    ("context: a rule without its id", f"{MD}/builder.rs", '            ("id", meta.id),\n', ""),
-    ("context: a rule without its reason", f"{MD}/builder.rs", '            ("reason", self.reason.clone()),\n', ""),
-    ("context: a rule without what it excludes", f"{MD}/builder.rs", '        said.insert("exclusions".into(), Value::Array(exclusions));', '        said.insert("exclusions".into(), Value::Array(exclusions.into_iter().take(0).collect()));'),
+    ("context: a rule without its id", FILTERS, '            ("id", &self.id),\n', ""),
+    ("context: a rule without its reason", FILTERS, '            ("reason", &self.reason),\n', ""),
+    ("context: a rule without what it excludes", FILTERS, "        let exclusions = self.exclusions.iter().map(Exclusion::said).collect();", "        let exclusions = self.exclusions.iter().take(0).map(Exclusion::said).collect();"),
+    ("context: a pattern without its flags", FILTERS, 'json!({ "regex": source, "flags": flags })', 'json!({ "regex": source, "flags": &flags[..0] })'),
+    ("context: a silent exclusion told as stale", FILTERS, "        if !silent.is_empty() {\n            silent.sort", "        if silent.len() > 9 {\n            silent.sort"),
+    ("context: a rule that says all may be excluded, unheard", FILTERS, 'json!(self.expect_all_excluded)', "json!(false)"),
+    ("context: a rule's receipt as TypeScript's host takes it", READER, '    if request.get("context") == Some(&Value::Bool(true)) {', '    if request.get("context") == Some(&Value::Bool(false)) {'),
+    ("context: a rule judged for a host that is not read", READER, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
+    ("context: eess-gherkin's receipt without its rule", GHERKIN, "|| rule.filtered_by()", "Default::default"),
+    ("gherkin words: a rule not told of its host's words", GHERKIN, "ScenarioRule { words, ..rule }", "ScenarioRule { words: Default::default(), ..rule }"),
+    ("context: eess-mermaid's receipt without its rule", MERMAID, "|| rule.filtered_by()", "Default::default"),
+    ("mermaid words: a rule not told of its host's words", MERMAID, ".in_words(words.clone())", ".in_words(TYPESCRIPT)"),
+    ("context: a binding's receipt as TypeScript's host takes it", CROSSVALIDATE, "    if context {\n        return json!({ \"judged\": true, \"receipt\": r });\n    }", "    let _ = context;"),
+    ("context: a binding's refusal as TypeScript's host takes it", CROSSVALIDATE, "        if context {\n            stopped_answer(Stopped::Refused(r.detail))", "        if false {\n            stopped_answer(Stopped::Refused(r.detail))"),
+    ("context: what a binding threw as TypeScript's host takes it", CROSSVALIDATE, "        Some(threw) if context => stopped_answer(Stopped::Threw(threw.to_owned())),\n", ""),
+    ("crossvalidate words: a corpus refused in no host's words", CROSSVALIDATE, "        words: words.clone(),", "        words: Words::default(),"),
+    # eess-md's sentences in the words of its request's host (tasks 82 and 114), red in the seam's `md_words`.
+    ("md words: a rule judged for a host that is not read", f"{MD}/cmd/serve.rs", 'let words = match Words::of_host(request.get("host")) {', "let words = match Words::of_host(None) {"),
+    ("md words: a corpus read for a host that is not", f"{MD}/cmd/loaded.rs", 'Words::of_host(request.get("host")).map_err(refuse)?', "Words::of_host(None).map_err(refuse)?"),
     ("folders: the engine's own folders entered", f"{MD}/cmd/loaded.rs", "        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());", "        return Ok(corpus_load::BUILTIN_IGNORE[..1].iter().map(|d| (*d).to_string()).collect());"),
     ("folders: one that names no folder taken for one that names none", f"{MD}/cmd/loaded.rs", """        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),""", "        _ => Ok(Vec::new()),"),
     ("folders: an index nobody walked taken for an empty one", f"{MD}/cmd/loaded.rs", """            .filter(|i| i.is_array())\n            .ok_or_else(|| {\n                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")\n            })?;\n        strings(index)""", """            .unwrap_or(&Value::Null);\n        strings(index)"""),
@@ -400,7 +419,7 @@ ROWS = [
     ("targets: a name no module has passed over", IMPORTS, '        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);', '        (Found::NotFound, false) if !name.is_empty() => None,\n        (Found::NotFound, false) => {\n            let (why, fix) = no_module(name, modules, &declared);'),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
-    ("targets: said of a project with no Python", JUDGE, "            if !project.source_empty() {\n                let faults", "            if true {\n                let faults"),
+    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
@@ -885,7 +904,20 @@ ROWS = [
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
     ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
     ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
-    ("dead names: none said", JUDGE, ".filter_map(|wanted| defined::fault(wanted, modules, &self.words))", ".filter_map(|wanted| defined::fault(wanted, modules, &self.words).filter(|_| false))"),
+    ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(passes) && !said.iter().flatten().any(expired) {", "    if false {"),
+    ("runs: a name declared missing passed over where one run has it", IMPORTS, "    if said.iter().any(passes) && !said.iter().flatten().any(expired) {", "    if said.iter().any(passes) {"),
+    ("runs: a run that finds less of a name says why too", IMPORTS, "fault.filter(|fault| Some(weight(fault)) == most) else {", "fault else {"),
+    ("runs: a name of no run said by each", IMPORTS, "            if !told.is_empty() {\n                continue;\n            }\n", ""),
+    ("runs: what two runs say in the same words said twice", IMPORTS, "        if !told.contains(&fault) {\n            told.push(fault);\n        }\n    }\n    if let", "        told.push(fault);\n    }\n    if let"),
+    ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
+    ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
+    ("runs: a name asked of a run the rule selects nothing in", JUDGE, "zip(picked).filter(|(_, picked)| picked.any());", "zip(picked).filter(|_| true);"),
+    ("runs: a name of a rule that selects nothing asked of no run", JUDGE, "    if any.is_empty() {\n        runs.iter().collect()", "    if false {\n        runs.iter().collect()"),
+    ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
+    ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
+    ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
+    ("runs: how much of a name is there not weighed", DEFINED, "longest(name, modules).map_or(0, |(module, _)| module.len())", "longest(name, modules).map_or(0, |_| 0)"),
+    ("dead names: none said", JUDGE, "|run| defined::fault(wanted, run, &self.words))", "|run| defined::fault(wanted, run, &self.words).filter(|_| false))"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -1205,11 +1237,16 @@ ROWS = [
     ("runs: the declaration not carried", JUDGE, "            said[\"declared\"] = declared.clone();", "            let _ = declared;"),
     ("runs: a request's runs not read", REQUEST, "    Ok(Some(read))\n}", "    let _ = read;\n    Ok(None)\n}"),
     ("runs: a file judged in its own run alone", JUDGE, '.is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))', '.is_some_and(|(owner, _)| *owner == self.at)'),
-    ("runs: a collected subject examined twice", JUDGE, "examined += picked.owned.len();", "examined += selected.len();"),
+    ("runs: an element examined in each run that selects it", JUDGE, "        examined.dedup();\n", ""),
+    # As it was until bug 0960: what only a run that collects the file selects was judged, and not counted.
+    ("runs: an element examined in the run that owns its file alone", JUDGE, "examined.extend(selected.iter().map(|element| element.nth));", "examined.extend(selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).map(|element| element.nth));"),
+    ("runs: the elements of a file examined as one", JUDGE, "let nth = elements.len();", "let nth = place;"),
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
     # An unused `.excluding()` is the kernel's notice, as in every dialect, and no finding of eess-py's own.
+    ("terminal: a path shown from the project's folder wherever its reader stands", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(cwd),"),
+    ("terminal: a path shown from a folder that is none", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) => Ok(from),"),
     ("terminal: an unused exclusion noted nowhere", FILTERS, "        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {", "        } else if false {"),
     # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
@@ -1308,7 +1345,7 @@ ROWS = [
     ("rests: of another platform's name no declaration offered", DEFINED, 'let of_another = of_python.then(|| {', 'let of_another = (of_python && first.is_empty()).then(|| {'),
     ("rests: of another platform's module no declaration offered", IMPORTS, 'if reason == Decline::StdlibByName {', 'if reason == Decline::StdlibByName && name.is_empty() {'),
     ("rests: what a rule looked at counted without its filters", JUDGE, '            examined: u64::try_from(examined)', '            examined: u64::try_from(of)'),
-    ("rests: in which files a rule looked not counted", JUDGE, '            files.extend(picked.owned.iter().map(|element| element.place));\n', '            files.extend(picked.owned.first().map(|element| element.place));\n'),
+    ("rests: in which files a rule looked not counted", JUDGE, '                files.extend(selected.iter().map(|element| element.place));\n', '                files.extend(selected.first().map(|element| element.place));\n'),
     ("notes: the rule that looked at most said", NOTES, 'if one.1.is_less(least.1) { one } else { least }', 'if one.1.is_less(least.1) { least } else { one }'),
     ("notes: a rule that looked at nothing said to have looked at least", NOTES, 'Told::Least(looked) if looked.examined > 0 => Some((note, looked)),', 'Told::Least(looked) => Some((note, looked)),'),
     ("notes: what two rules list said in two lines", NOTES, '(Told::Together(items), Told::Together(more)) if alike => {', '(Told::Together(items), Told::Together(more)) if alike && more.is_empty() => {'),
@@ -1320,6 +1357,10 @@ ROWS = [
     ("rests: a file with no facts not said beside the packages", RESTS, "    if without_facts > 0 {", "    if false {"),
     ("rests: a relative import's name taken for a package's", RESTS, "facts.imports.iter().filter(|import| import.level == 0)", "facts.imports.iter().filter(|import| import.level < 9)"),
     ("rests: what is past a name's first attribute not disclosed", DEFINED, "let as_far = (first != inside).then(|| format!(\"{module}.{first}\"));", "let as_far = None;"),
+    ("runs: a name one run has said to be not checked", IMPORTS, "        let certain = said.iter().any(Option::is_none);", "        let certain = false;"),
+    ("runs: a name no run can tell of not said to be so", IMPORTS, "        let certain = said.iter().any(Option::is_none);", "        let certain = true;"),
+    ("runs: what two runs did not check said twice", IMPORTS, "    for fault in faults {\n        if !told.contains(&fault) {", "    for fault in faults {\n        if true {"),
+    ("nothing kept: a subject asked of the first run that judges it alone", NOTHING_KEPT, "all.filter(|run| owners.run(*run).judges(place)).collect()", "all.rev().find(|run| owners.run(*run).judges(place)).into_iter().collect()"),
     ("rests: a name of a compiled module not disclosed", DEFINED, "        None => Is::Unsaid(module.to_owned()),", "        None => Is::There(String::new(), None),"),
     ("rests: how many variables are asked no hint not counted", VARIABLES, "            self.none_asked.borrow_mut().insert(at);\n", "            let _ = at;\n"),
     # What task 42 adds from the adopter's review of task 43: which filter kept nothing (bug 0858), a declaration that a module is
@@ -1863,9 +1904,15 @@ def of_corpora(path: str) -> bool:
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
-    alone, and for one that breaks how eess-md names a corpus, that crate's and the seam's of it: no
-    other crate's reach it."""
+    alone, for one that breaks what eess-gherkin, eess-mermaid or eess-crossvalidate answers the kernel's end of a rule, the seam's
+    of that, and for one that
+    breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    if broken in (GHERKIN, MERMAID, CROSSVALIDATE):
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "recorded_context"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
     if of_corpora(broken):
         held = subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "cmd::"],
@@ -1920,7 +1967,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1633
+FLOOR = 1669
 
 
 def self_check() -> list[str]:

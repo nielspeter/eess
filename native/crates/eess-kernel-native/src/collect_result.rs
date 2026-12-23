@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::emitter::{
     Flag, contradictory_evidence_violation, no_receipt_violation, pass_without_evidence_violation,
-    source_empty_violation,
+    said_in, source_empty_violation,
 };
 use crate::violation::{Severity, Violation};
 
@@ -132,6 +132,14 @@ impl CollectResult {
 
 /// `mergeCollectResults`: one receipt for several builders, refusing the ways a merged pass can lie.
 pub fn merge_collect_results(parts: &[CollectResult]) -> CollectResult {
+    merge_collect_results_in(parts, &crate::words::TYPESCRIPT)
+}
+
+/// [`merge_collect_results`], what it finds said in the `words` of the host that wrote the rules (plan 0686, task 114).
+pub fn merge_collect_results_in(
+    parts: &[CollectResult],
+    words: &crate::words::Words,
+) -> CollectResult {
     let mut violations: Vec<Violation> = parts
         .iter()
         .flat_map(|p| p.violations.iter().cloned())
@@ -141,22 +149,21 @@ pub fn merge_collect_results(parts: &[CollectResult]) -> CollectResult {
         .map(|p| p.evidence.as_ref())
         .collect::<Option<Vec<&Evidence>>>()
     else {
-        violations.push(no_receipt_violation());
+        violations.push(said_in(words, no_receipt_violation()));
         return CollectResult::new(violations, Evidence::examined(0));
     };
     let summed: i64 = evidence.iter().map(|e| e.examined).sum();
     if let Some(at) = (0..parts.len())
         .find(|&i| evidence[i].not_run && (evidence[i].examined > 0 || !parts[i].is_empty()))
     {
-        violations.push(contradictory_evidence_violation(
-            evidence[at].examined,
-            parts[at].len(),
-            Flag::NotRun,
+        violations.push(said_in(
+            words,
+            contradictory_evidence_violation(evidence[at].examined, parts[at].len(), Flag::NotRun),
         ));
         return CollectResult::new(violations, Evidence::examined(summed));
     }
     if evidence.iter().any(|e| e.source_empty && e.examined == 0) {
-        violations.push(source_empty_violation());
+        violations.push(said_in(words, source_empty_violation()));
         return CollectResult::new(
             violations,
             Evidence {
@@ -176,7 +183,7 @@ pub fn merge_collect_results(parts: &[CollectResult]) -> CollectResult {
         })
         .count();
     if dead > 0 && parts.len() > 1 {
-        violations.push(pass_without_evidence_violation());
+        violations.push(said_in(words, pass_without_evidence_violation()));
         return CollectResult::new(violations, Evidence::examined(summed));
     }
     let any_source_empty = evidence.iter().any(|e| e.source_empty);

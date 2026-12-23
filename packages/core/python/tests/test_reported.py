@@ -13,7 +13,7 @@ import eess_binding
 import pytest
 
 from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Receipt, Refused, _engine
-from eess.internal import Dialect, Terminals, Writing, preset, register_source_text
+from eess.internal import Dialect, Terminals, Writing, host, preset, register_source_text
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -40,7 +40,7 @@ RULE = {"describe": "things should hold", "exclusions": []}
 class Judges(Dialect):
     """A dialect whose engine answers a rule with `said`."""
 
-    spelling = {"haveDepth": "have_depth"}
+    host = host({"haveDepth": "have_depth"})
 
     def __init__(self, said: Mapping[str, Any]) -> None:
         self._said = {"judged": True, **said}
@@ -93,13 +93,13 @@ def test_a_receipt_without_its_rule_is_no_verdict(terminal: Callable[[Terminals]
 @pytest.mark.parametrize("terminal", TERMINALS)
 def test_a_rule_taken_for_misconfigured_is_refused_in_the_engines_words(terminal: Callable[[Terminals], object]) -> None:
     with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
-        terminal(rule(refused="haveDepth: no such thing"))
+        terminal(rule(refused="have_depth: no such thing"))
     assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "things should hold")
 
 
 @pytest.mark.parametrize("terminal", TERMINALS)
 def test_a_rule_the_engine_does_not_judge_is_refused_in_its_words(terminal: Callable[[Terminals], object]) -> None:
-    for said, words in (({"reason": "haveDepth with no depth"}, "have_depth with no depth"), ({}, "the engine judged nothing")):
+    for said, words in (({"reason": "have_depth with no depth"}, "have_depth with no depth"), ({}, "the engine judged nothing")):
         with pytest.raises(Refused, match=words) as refused:
             terminal(rule(judged=False, **said))
         assert (refused.value.reason, refused.value.subject) == ("rule-kind-not-ported", "things should hold")
@@ -217,7 +217,7 @@ def test_a_preset_without_its_evidence_is_no_verdict(report: str) -> None:
 
 def test_a_preset_the_engine_refuses_is_refused() -> None:
     with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
-        a_preset({"report": "return"}, refused="haveDepth: no such thing")
+        a_preset({"report": "return"}, refused="have_depth: no such thing")
     assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "a_preset")
     with pytest.raises(Refused, match="no preset of mine") as declined:
         a_preset({"report": "return"}, judged=False, reason="no preset of mine")
@@ -271,11 +271,23 @@ def test_a_report_is_coloured_as_the_authors_terminal_asks(monkeypatch: pytest.M
         rule(receipt=receipt(finding(1)), rule=RULE).check()
 
 
-def test_a_reporting_engine_that_faulted_says_that_nothing_more_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Broken:
-        def judge(self, _request: str) -> str:
-            return json.dumps({"fault": "panic", "detail": "planted", "at": "x.rs"})
+def test_a_reporting_engine_that_faulted_says_what_is_lost_with_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    class BreaksOnce:
+        """A handle whose engine faults once, and which has a new one then, as the real one's does: `a_run_after_a_fault_is_reported_and_counted_anew` in
+        `native/crates/eess-seam/src/handles.rs` asks that of the handle itself."""
 
-    monkeypatch.setattr(_engine, "_REPORTER", Broken())
-    with pytest.raises(EngineFault, match="planted: no rule of this process can be reported from here on, so start it again"):
-        rule(receipt=receipt(), rule=RULE).check()
+        def __init__(self) -> None:
+            self.engine: eess_binding.Engine | None = None
+
+        def judge(self, request: str) -> str:
+            if self.engine is None:
+                self.engine = eess_binding.Engine()
+                return json.dumps({"fault": "panic", "detail": "planted", "at": "x.rs"})
+            return self.engine.judge(request)
+
+    monkeypatch.setattr(_engine, "_REPORTER", BreaksOnce())
+    with pytest.raises(EngineFault, match="planted: this rule was not reported. The rules after it are, "
+                                          "and the run's counts start again at none: what comments waived, what a diff hid, and the allowlists that nothing tested$"):
+        rule(receipt=receipt(finding(1)), rule=RULE).check()
+    with pytest.raises(ArchRuleError):
+        rule(receipt=receipt(finding(1)), rule=RULE).check()

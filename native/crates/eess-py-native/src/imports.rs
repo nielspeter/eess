@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
-use crate::defined::{Unchecked, declared_module, expired, no_module, perhaps_a_module};
+use crate::defined::{Unchecked, declared_module, expired, found_of, no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
@@ -63,8 +63,13 @@ impl Answered {
 /// What is wrong with a target of the rule, whatever the modules import.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Fault {
-    /// The target names nothing, so the condition can never find what it was written for.
-    Dead { message: String, fix: String },
+    /// The target names nothing, so the condition can never find what it was written for; and how much of the name
+    /// is a module that is there, or the whole of it where it is no name a rule can ask for.
+    Dead {
+        message: String,
+        fix: String,
+        found: usize,
+    },
     /// `.expectMissing()` declares a name that has a module.
     Expired(String),
     /// Whether the target names anything is not known.
@@ -969,14 +974,18 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
 /// What each target of `targets` that names nothing says (spike 0695, point 7): a `files` glob that
 /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
 /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
-/// may be misspelt, and only the caller can say it is meant.
+/// may be misspelt, and only the caller can say it is meant. A name is asked of each run of `runs`
+/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each.
 pub(crate) fn faults<'t>(
     targets: impl Iterator<Item = &'t Target>,
     missing: &BTreeSet<&String>,
-    modules: &Modules<'_>,
+    runs: &[&Modules<'_>],
     words: &Words,
 ) -> Result<Vec<Fault>, String> {
     let mut faults = Vec::new();
+    let Some(modules) = runs.first() else {
+        return Ok(faults);
+    };
     for target in targets {
         match target {
             Target::Files(globs) => {
@@ -997,6 +1006,7 @@ pub(crate) fn faults<'t>(
                                 words.called("files", &[glob])
                             ),
                             fix: "Correct the glob.".to_owned(),
+                            found: 0,
                         });
                     }
                 }
@@ -1005,7 +1015,7 @@ pub(crate) fn faults<'t>(
                 faults.extend(
                     names
                         .iter()
-                        .filter_map(|name| fault(name, missing, modules, words)),
+                        .flat_map(|name| of_the_runs(runs, |run| fault(name, missing, run, words))),
                 );
             }
             Target::Stdlib | Target::ThirdParty => {}
@@ -1014,7 +1024,68 @@ pub(crate) fn faults<'t>(
     Ok(faults)
 }
 
-/// What is wrong with the `modulesNamed` name `name`, if anything.
+/// `faults` with what several of them say said once.
+fn each_once(faults: impl Iterator<Item = Fault>) -> Vec<Fault> {
+    let mut told = Vec::new();
+    for fault in faults {
+        if !told.contains(&fault) {
+            told.push(fault);
+        }
+    }
+    told
+}
+
+/// What is wrong with one name of the rule, by what each run of pytest says of it: the name is the rule's and no run's (bug
+/// 0915). It is wrong to declare it missing where any run has it. Else it is right where any run has it, or where one passes it in
+/// silence, as it does alone; where none does, one that cannot say leaves it open; and where none has it for certain, the run that
+/// finds the most of it says why, and what to do is each such run's. A run that passes a name it did not check passes it, and says
+/// so: where no run has the name for certain, that is what is said of it.
+pub(crate) fn of_the_runs(
+    runs: &[&Modules<'_>],
+    says: impl Fn(&Modules<'_>) -> Option<Fault>,
+) -> Vec<Fault> {
+    let said: Vec<Option<Fault>> = runs.iter().map(|run| says(run)).collect();
+    let expired = |fault: &Fault| matches!(fault, Fault::Expired(_));
+    let not_checked = |fault: &Fault| matches!(fault, Fault::NotChecked(_));
+    let passes = |fault: &Option<Fault>| fault.as_ref().is_none_or(not_checked);
+    if said.iter().any(passes) && !said.iter().flatten().any(expired) {
+        let certain = said.iter().any(Option::is_none);
+        let left = said.into_iter().flatten().filter(not_checked);
+        return each_once(left.filter(|_| !certain));
+    }
+    let weight = |fault: &Fault| match fault {
+        Fault::Expired(_) | Fault::Open(_) => usize::MAX,
+        Fault::Dead { found, .. } => *found,
+        Fault::NotChecked(_) => 0,
+    };
+    let most = said.iter().flatten().map(weight).max();
+    let mut told: Vec<Fault> = Vec::new();
+    let mut fixes: Vec<(&str, String)> = Vec::new();
+    for (run, fault) in runs.iter().zip(said) {
+        let Some(fault) = fault.filter(|fault| Some(weight(fault)) == most) else {
+            continue;
+        };
+        if let Fault::Dead { fix, .. } = &fault {
+            if fixes.iter().all(|(_, had)| had != fix) {
+                fixes.push((&run.run, fix.clone()));
+            }
+            if !told.is_empty() {
+                continue;
+            }
+        }
+        if !told.contains(&fault) {
+            told.push(fault);
+        }
+    }
+    if let ([Fault::Dead { fix, .. }], [_, _, ..]) = (&mut told[..], &fixes[..]) {
+        let each = fixes.iter();
+        let each = each.map(|(run, fix)| format!("In the run of pytest from `{run}`: {fix}"));
+        *fix = each.collect::<Vec<_>>().join(" ");
+    }
+    told
+}
+
+/// What is wrong with the `modulesNamed` name `name`, if anything, in one run.
 fn fault(
     name: &String,
     missing: &BTreeSet<&String>,
@@ -1032,6 +1103,7 @@ fn fault(
             Some(Fault::Dead {
                 message: format!("{target} names no module: {why}"),
                 fix,
+                found: found_of(name, modules),
             })
         }
         (Found::Declined { reason, by }, false) => {

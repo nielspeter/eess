@@ -311,13 +311,39 @@ def test_a_cleared_handle_never_vouches_for_what_it_did_not_see(app: pathlib.Pat
     assert fresh != before and judged(held) == fresh, (before, fresh)
 
 
-def test_the_working_directory_moved_to_another_project_is_read_again(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # The enforcement review's P3: `project()` with no root reads the folder the rules run in.
-    write(app, {"one/pyproject.toml": SETUPTOOLS, "one/setup.cfg": WHERE_LIB, "one/lib/m.py": "", "one/app/m_user.py": "import m\n",
-                "two/pyproject.toml": SETUPTOOLS, "two/m.py": "", "two/lib/m.py": "", "two/app/m_user.py": "import m\n"})
+#: Two projects, of which only the first puts `lib` on the path, so `import m` is `lib/m.py` there and `m.py` in the other.
+ONE_AND_TWO = {"one/pyproject.toml": SETUPTOOLS, "one/setup.cfg": WHERE_LIB, "one/lib/m.py": "", "one/app/m_user.py": "import m\n",
+               "two/pyproject.toml": SETUPTOOLS, "two/m.py": "", "two/lib/m.py": "", "two/app/m_user.py": "import m\n"}
+
+
+def test_a_held_project_answers_for_its_own_folder_and_a_new_one_for_the_folder_it_is_made_in(app: pathlib.Path,
+                                                                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    # The enforcement review's P3 asked that a held project follow the process to another folder. Bug 0965 decided otherwise: a
+    # rule that does so passes on a tree its author did not name.
+    write(app, ONE_AND_TWO)
     monkeypatch.chdir(app / "one")
-    before, held, fresh = stale_after(lambda: os.chdir(app / "two"))
-    assert fresh != before and held == fresh, (before, held, fresh)
+    before, held, new = stale_after(lambda: os.chdir(app / "two"))
+    assert held == before and str(app / "one/app/m_user.py") in held, "the held project still answers for `one`"
+    assert new == "green", "a new `project()` made after the change of folder answers for `two`"
+
+
+@pytest.mark.parametrize("change", ["what its roots are derived from", "a file its rule judges"])
+def test_a_change_under_a_projects_folder_is_read_again_from_another_one(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, change: str) -> None:
+    # What the review's P3 was after: that a held read is never stale (bug 0965).
+    write(app, ONE_AND_TWO)
+    monkeypatch.chdir(app / "one")
+    held = project()
+    time.sleep(SETTLE)
+    before = judged(held)
+    os.chdir(app)
+    if change == "a file its rule judges":
+        write(app, {"one/app/m_user.py": "\n\nimport m\n"})
+    else:
+        (app / "one/setup.cfg").unlink()
+    time.sleep(SETTLE)
+    after = judged(held)
+    os.chdir(app / "one")
+    assert after != before and after == judged(project()), (before, after)
 
 
 def test_a_root_that_is_a_link_retargeted_is_read_again(app: pathlib.Path) -> None:

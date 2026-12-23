@@ -496,6 +496,7 @@ fn a_host_that_cannot_answer_is_a_reason() {
         rule_id: None,
         suggestion: None,
         docs: None,
+        words: eess_kernel::words::Words::default(),
     };
     assert!(
         host.evaluate(0, &[], &ctx)

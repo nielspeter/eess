@@ -37,6 +37,8 @@ pub struct Words {
     /// What a project of the rule's dialect is read from, as the message of a source that loaded
     /// nothing names it.
     configured_by: &'static str,
+    /// The preset whose own rule is spoken of, by its name in the plan: no author gives that rule an id.
+    preset: Option<&'static str>,
 }
 
 /// TypeScript's words: the plan's own names, and `//`.
@@ -45,6 +47,7 @@ pub const TYPESCRIPT: Words = Words {
     spelling: None,
     comment: SLASHES,
     configured_by: "an unreadable tsconfig",
+    preset: None,
 };
 
 impl Default for Words {
@@ -53,10 +56,15 @@ impl Default for Words {
     }
 }
 
+/// What opens a comment in Markdown: HTML's. Written `<!-- eess-exclude <id>: <why> -->`.
+pub const MARKUP: &str = "<!--";
+
 /// The comments a waiver is written in, by what opens them: a host hands a recorded suppression's
 /// back as text (`"#"`), and the kernel keeps it as one of these.
 pub fn comment_of(text: &str) -> Option<&'static str> {
-    [SLASHES, "#"].into_iter().find(|known| *known == text)
+    [SLASHES, "#", MARKUP]
+        .into_iter()
+        .find(|known| *known == text)
 }
 
 impl Words {
@@ -94,15 +102,26 @@ impl Words {
                 ));
             }
         };
-        Ok(Words {
-            language,
-            spelling,
+        let comment = match host.get("comment") {
             // The host's own files', until a dialect says what the files it judges open one with.
-            comment: match language {
+            None => match language {
                 Language::TypeScript => SLASHES,
                 Language::Python => "#",
             },
-            ..TYPESCRIPT
+            Some(said) => said.as_str().and_then(comment_of).ok_or_else(|| {
+                format!("a `host` whose `comment` opens no comment a waiver is read in: {said}")
+            })?,
+        };
+        Ok(Words {
+            language,
+            spelling,
+            comment,
+            configured_by: match language {
+                Language::TypeScript => TYPESCRIPT.configured_by,
+                // Until a dialect says what its own is read from: no source of Python's is a tsconfig's.
+                Language::Python => "roots that hold no file",
+            },
+            preset: None,
         })
     }
 
@@ -122,6 +141,30 @@ impl Words {
         Words {
             configured_by,
             ..self
+        }
+    }
+
+    /// These words, of a rule with no id that is the preset `name`'s own.
+    #[must_use]
+    pub fn of_preset(self, name: &'static str) -> Words {
+        Words {
+            preset: Some(name),
+            ..self
+        }
+    }
+
+    /// What to do about an exclusion comment meant for a rule with no id: to give it one, or, for a
+    /// preset's rule, which its author can give none, to clear what it finds.
+    pub fn without_id(&self) -> String {
+        match self.preset {
+            Some(preset) => format!(
+                "clear what it finds: it is a rule of {}(), which no comment excludes",
+                self.step(preset)
+            ),
+            None => format!(
+                "give the rule an id with .{}",
+                self.with_option("rule", "id", "<your-id>")
+            ),
         }
     }
 
@@ -200,6 +243,53 @@ impl Words {
         }
     }
 
+    /// The option `key` as it is written with the value `value`, itself as the host writes it:
+    /// `label: 'Status'`, `label="Status"`.
+    pub fn option(&self, key: &str, value: &str) -> String {
+        match self.language {
+            Language::TypeScript => format!("{key}: {value}"),
+            Language::Python => format!("{}={value}", self.step(key)),
+        }
+    }
+
+    /// What says yes: `true`, `True`.
+    pub fn yes(&self) -> &'static str {
+        match self.language {
+            Language::TypeScript => "true",
+            Language::Python => "True",
+        }
+    }
+
+    /// An object of the fields `fields`, each with its text, or `None` where the value is the
+    /// author's: `{ outcome: 'invalid', message }`, `{"outcome": "invalid", "message": …}`.
+    pub fn record(&self, fields: &[(&str, Option<&str>)]) -> String {
+        let fields: Vec<String> = fields
+            .iter()
+            .map(|(key, value)| match (self.language, value) {
+                (Language::TypeScript, None) => (*key).to_owned(),
+                (Language::TypeScript, Some(value)) => format!("{key}: {}", self.text(value)),
+                (Language::Python, value) => format!(
+                    "{}: {}",
+                    self.text(self.step(key)),
+                    value.map_or("…".to_owned(), |value| self.text(value))
+                ),
+            })
+            .collect();
+        match self.language {
+            Language::TypeScript => format!("{{ {} }}", fields.join(", ")),
+            Language::Python => format!("{{{}}}", fields.join(", ")),
+        }
+    }
+
+    /// A table of one entry, whose key is no name: `{ '-': 'open' }`, `{"-": "open"}`.
+    pub fn entry(&self, key: &str, value: &str) -> String {
+        let entry = format!("{}: {}", self.text(key), self.text(value));
+        match self.language {
+            Language::TypeScript => format!("{{ {entry} }}"),
+            Language::Python => format!("{{{entry}}}"),
+        }
+    }
+
     /// What opens a waiver in a file of the rule: `# eess-exclude`.
     pub fn waiver(&self) -> String {
         format!("{} eess-exclude", self.comment)
@@ -275,6 +365,13 @@ mod tests {
             typescript.with_list("project", "ignore", &["a", "b"]),
             "project({ ignore: ['a', 'b'] })"
         );
+        assert_eq!(typescript.option("label", "'Status'"), "label: 'Status'");
+        assert_eq!(typescript.yes(), "true");
+        assert_eq!(
+            typescript.record(&[("outcome", Some("invalid")), ("perBlockMs", None)]),
+            "{ outcome: 'invalid', perBlockMs }"
+        );
+        assert_eq!(typescript.entry("b", "open"), "{ 'b': 'open' }");
         assert_eq!(typescript.unsuppressable(), UNSUPPRESSABLE);
         // A TypeScript host whose table lacks a step offers no remedy by it.
         let named =
@@ -304,6 +401,24 @@ mod tests {
         assert_eq!(python.option_of("rule", "id"), "rule(id=…)");
         assert_eq!(python.with_list("rule", "id", &["a"]), "rule(id=[\"a\"])");
         assert_eq!(python.unsuppressable(), "No waiver applies to this.");
+        assert_eq!(
+            python.option("doNotResideIn", "\"a\""),
+            "do_not_reside_in=\"a\""
+        );
+        assert_eq!(python.yes(), "True");
+        assert_eq!(
+            python.record(&[("outcome", Some("invalid")), ("doNotResideIn", None)]),
+            "{\"outcome\": \"invalid\", \"do_not_reside_in\": …}"
+        );
+        assert_eq!(python.entry("-", "open"), "{\"-\": \"open\"}");
+        assert_eq!(
+            python.without_id(),
+            "give the rule an id with .rule(id=\"<your-id>\")"
+        );
+        assert_eq!(
+            python.clone().of_preset("doNotResideIn").without_id(),
+            "clear what it finds: it is a rule of do_not_reside_in(), which no comment excludes"
+        );
         assert_eq!(python.configured_by("x").configuration(), "x");
     }
 
@@ -317,5 +432,18 @@ mod tests {
             refused(json!({ "language": "python", "spelling": { "a": 1 } }))
                 .contains("spelling of `a`")
         );
+        for comment in [json!("%"), json!(1)] {
+            let host = json!({ "language": "python", "spelling": {}, "comment": comment });
+            assert!(refused(host).contains("whose `comment` opens no comment"));
+        }
+    }
+
+    /// A dialect whose files are not its host's says what opens a comment in them: Markdown's is HTML's.
+    #[test]
+    fn a_host_says_what_opens_a_comment_in_the_files_it_judges() {
+        let host = json!({ "language": "python", "spelling": {}, "comment": "<!--" });
+        let markdown = Words::of_host(Some(&host)).unwrap();
+        assert_eq!(markdown.waiver(), "<!-- eess-exclude");
+        assert_eq!(comment_of(markdown.comment()), Some(MARKUP));
     }
 }

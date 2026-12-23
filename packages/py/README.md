@@ -83,7 +83,9 @@ It exits 1 where a rule fails, and 0 where none does. `--format github` writes a
 program. After its summary it says what the verdict rests on, as "What a green rests on" says below.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
-`project(str(Path(__file__).parents[2]))` in the rule file.
+`project(str(Path(__file__).parents[2]))` in the rule file. It is that folder as it is when `project()` is called: an
+`os.chdir()` after it changes nothing of what a rule judges. The report writes each path from the folder you stand in by
+then.
 
 An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
 environment has installed. Where the program runs with another folder on its path, as a script does with its own, name
@@ -216,6 +218,10 @@ gives the reason. Code run by `exec()` or `eval()` from a text is not read, and 
 Install every member (`uv sync --all-packages --all-extras`), and say how their tests run: `project(".", runs="members")`, each member's in a
 run of pytest of its own, or `runs="together"`. Each file is then judged with the import paths of each run that collects it.
 Where the project's configuration says otherwise, the run says so beside its verdict.
+
+A module a rule names is looked for in the runs of the members the rule selects. So a rule over `a/**` that `a` may not use
+`b`'s `only_b` says that only the run of `b` finds it. Declare it: `.expect_missing("only_b")`. An import of it in `a` is found
+all the same.
 
 ## Many rules, one read
 

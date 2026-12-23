@@ -14,8 +14,9 @@ use std::sync::Arc;
 
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
 use eess_kernel::filters::{Exclusion, Flavor, RuleContext, WaiverSource, Waivers, apply_filters};
-use eess_kernel::terminal::assertion_less_violation;
+use eess_kernel::terminal::assertion_less_violation_in;
 use eess_kernel::vacuity::{self, RuleFacts};
+use eess_kernel::words::Words;
 use eess_kernel::{Session, Violation};
 use serde_json::{Value, json};
 
@@ -76,6 +77,8 @@ pub struct Ctx {
     pub rule_id: Option<String>,
     pub suggestion: Option<String>,
     pub docs: Option<String>,
+    /// The words a condition's findings are said in: the rule's ([`Terminal::words`]).
+    pub words: Words,
 }
 
 impl Ctx {
@@ -106,38 +109,33 @@ pub struct Terminal {
     /// The receipt is wanted before the kernel's filters (`evidencedViolations()`), for a caller
     /// that runs the filters itself (`judge.rs`); `violations()` then hands the evidence back as is.
     pub unfiltered: bool,
+    /// The words of the host that wrote the rule (plan 0686, task 43): how its findings and its
+    /// refusals name a step, an option or a waiver.
+    pub words: Words,
 }
 
 impl Terminal {
-    /// The rule as the kernel's `terminal` reads one (`context_of` in the seam): its names, its
-    /// sentence and its exclusions. Every member a rule can say, so that none is lost between two
-    /// engines: what this reader refuses (`silent()`, `imperative`) never gets here.
-    fn said(&self, sentence: &str) -> Value {
-        let meta = self.metadata.clone().unwrap_or_default();
-        let exclusions: Vec<Value> = self
-            .exclusions
-            .iter()
-            .map(|x| match x {
-                Excluded::Text(text) => json!({ "text": text }),
-                Excluded::Pattern { source, flags } => json!({ "regex": source, "flags": flags }),
-            })
-            .collect();
-        let mut said = serde_json::Map::new();
-        for (name, text) in [
-            ("id", meta.id),
-            ("reason", self.reason.clone()),
-            ("suggestion", meta.suggestion),
-            ("docs", meta.docs),
-            ("describe", Some(sentence.to_string())),
-        ] {
-            said.extend(text.map(|text| (name.to_string(), Value::String(text))));
-        }
-        said.insert("exclusions".into(), Value::Array(exclusions));
-        said.insert(
-            "expectAllExcluded".into(),
-            Value::Bool(self.expect_all_excluded),
-        );
-        Value::Object(said)
+    /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
+    /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
+    /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
+    fn filtered_by(&self, sentence: &str) -> Result<RuleContext, String> {
+        let exclusions = self.exclusions.iter().map(|x| match x {
+            Excluded::Text(text) => Ok(Exclusion::Text(text.clone())),
+            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags),
+        });
+        let m = self.metadata.clone().unwrap_or_default();
+        Ok(RuleContext {
+            words: self.words.clone(),
+            reason: self.reason.clone(),
+            describe: Some(sentence.to_string()),
+            id: m.id,
+            because: m.because,
+            suggestion: m.suggestion,
+            docs: m.docs,
+            exclusions: exclusions.collect::<Result<_, _>>()?,
+            expect_all_excluded: self.expect_all_excluded,
+            silent: HashSet::new(),
+        })
     }
     /// `.that()`
     pub fn that(&mut self) {
@@ -185,6 +183,7 @@ impl Terminal {
             rule_id: m.id,
             suggestion: m.suggestion,
             docs: m.docs,
+            words: self.words.clone(),
         }
     }
 
@@ -235,7 +234,7 @@ impl Terminal {
             }
         });
         // The object `assertionLessViolation` makes: its keys, in its order (finding 5474).
-        let v = assertion_less_violation(&id, &self.advice(conditions));
+        let v = assertion_less_violation_in(&id, &self.advice(conditions), &self.words);
         let given = v
             .keys
             .as_ref()
@@ -248,7 +247,7 @@ impl Terminal {
 
     fn facts<'a>(&'a self, sentence: &'a str) -> RuleFacts<'a> {
         RuleFacts {
-            words: &eess_kernel::words::TYPESCRIPT,
+            words: &self.words,
             rule: Some(sentence),
             id: self.id(),
             class_name: "",
@@ -351,9 +350,10 @@ pub struct Receipt {
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
-    /// written by the reader that judged it ([`Terminal::said`]), where the receipt is handed over
-    /// before its filters. `None` where they ran here, and for a preset, which has no one rule.
-    pub rule: Option<Value>,
+    /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
+    /// where the receipt is handed over before its filters. `None` where they ran here, and for a
+    /// preset, which has no one rule.
+    pub rule: Option<Result<Value, String>>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -456,30 +456,11 @@ pub fn violations(
 ) -> Result<Receipt, String> {
     if t.unfiltered {
         return Ok(Receipt {
-            rule: Some(t.said(sentence)),
+            rule: Some(t.filtered_by(sentence).map(|rule| rule.said())),
             ..evidenced
         });
     }
-    let mut exclusions = Vec::new();
-    for x in &t.exclusions {
-        exclusions.push(match x {
-            Excluded::Text(s) => Exclusion::Text(s.clone()),
-            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags)?,
-        });
-    }
-    let m = t.metadata.clone().unwrap_or_default();
-    let ctx = RuleContext {
-        words: eess_kernel::words::TYPESCRIPT,
-        reason: t.reason.clone(),
-        describe: Some(sentence.to_string()),
-        id: m.id,
-        because: m.because,
-        suggestion: m.suggestion,
-        docs: m.docs,
-        exclusions,
-        expect_all_excluded: t.expect_all_excluded,
-        silent: HashSet::new(),
-    };
+    let ctx = t.filtered_by(sentence)?;
     // Each finding's place in the list is its identity through the filters, so the fix it carries
     // is found again.
     let mut given: Vec<Option<Found>> = Vec::new();

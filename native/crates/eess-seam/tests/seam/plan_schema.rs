@@ -273,12 +273,57 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         None,
         json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs }),
     ));
+    // The same, written in Python, whose waivers stand in Markdown.
+    let python = json!({ "language": "python", "spelling": { "haveTitle": "have_title" }, "comment": "<!--" });
+    requests.push(request(
+        "eess-md",
+        "judge",
+        None,
+        json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs, "host": python }),
+    ));
     requests.push(request(
         "eess-md",
         "release",
         None,
         json!({ "ticket": 1_000_000 }),
     ));
+    // The rules of two more dialects and a call of a binding, asked for as the kernel takes them.
+    let python = json!({ "language": "python", "spelling": {} });
+    let made = |name: &str, args: Value| json!({ "chain": [{ "name": name, "args": args }] });
+    let features = made("features", json!([{ "roots": ["features/**"] }]));
+    let diagram = json!({ "chain": [{ "name": "diagram", "from": "@nielspeter/eess-mermaid", "args": ["classDiagram\nclass A"] }] });
+    let should = json!({ "name": "should", "args": [] });
+    requests.extend([
+        request(
+            "eess-gherkin",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "scenarios", "args": [features] },
+                should,
+                { "name": "haveUniqueTitles", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-mermaid",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "classes", "from": "@nielspeter/eess-mermaid", "args": [diagram] },
+                should,
+                { "name": "notExist", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-crossvalidate",
+            "call",
+            Some(&dir),
+            json!({ "context": true, "function": "scenarioCitationsResolve", "args": [
+                made("corpus", json!([{ "roots": ["a.md"] }])),
+                features,
+            ] }),
+        ),
+    ]);
     // `matchers: null` is no matchers.
     requests.push(request(
         "eess-ts",
@@ -656,7 +701,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (39, 23, 4),
+        (43, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -741,6 +786,12 @@ fn the_validator_refuses_what_the_schema_does_not_allow() {
         (
             "request",
             json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        // A host whose waivers would open as no host's do.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "plan": { "chain": [] },
+                "host": { "language": "python", "spelling": {}, "comment": "--" } }),
         ),
         // A corpus named without its key, which another process's ticket would pass for, and a walk
         // that says nothing of what it does not enter.

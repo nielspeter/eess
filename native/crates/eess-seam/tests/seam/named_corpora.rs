@@ -20,14 +20,14 @@ fn answered(engine: &Engine, r: &Value) -> Value {
     serde_json::from_str(&engine.judge(&r.to_string())).unwrap()
 }
 
-fn said(engine: &Engine, r: &Value) -> Value {
+pub(crate) fn said(engine: &Engine, r: &Value) -> Value {
     let answer = answered(engine, r);
     assert_eq!(answer["exit"], 0, "{answer}");
     serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap()
 }
 
 /// A text corpus of one document, loaded: what a request names it by.
-fn loaded(engine: &Engine, root: &str, text: &str) -> Value {
+pub(crate) fn loaded(engine: &Engine, root: &str, text: &str) -> Value {
     let body = json!({ "root": root, "options": {}, "texts": { "a.md": text } });
     let answer = said(
         engine,
