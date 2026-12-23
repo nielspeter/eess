@@ -100,7 +100,7 @@ def planned(stage: Stage, text: str) -> object:
 
 def main() -> None:
     _runtime.HOOK.preset = called  # type: ignore[method-assign]
-    _runtime.HOOK.host = {"language": "typescript", "spelling": {}}
+    _runtime.WRITTEN = {"language": "typescript", "spelling": {}}
     rules = json.load(sys.stdin)
     stage = Stage(rules)
     json.dump({rule["id"]: planned(stage, rule["text"]) for rule in rules}, sys.stdout)
