@@ -8,7 +8,7 @@ use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
-    Door, Predicate, RuleOf, Undecided, partition, refuse_undecided, undecided_violations,
+    Door, Predicate, RuleOf, Undecided, advised, partition, refuse_undecided, undecided_violations,
 };
 use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
 use eess_kernel::violation::{Violation, add_key, written_keys};
@@ -651,6 +651,8 @@ impl PyRule {
                 ));
                 continue;
             }
+            let advice = said.advice.as_deref().map(advised);
+            let fix = advice.as_deref().unwrap_or(fix);
             judged
                 .violations
                 .push(self.found(&name, file, said.line, said.message, fix));
