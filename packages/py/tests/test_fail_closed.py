@@ -268,7 +268,9 @@ def test_the_object_that_a_finding_says_to_name_is_found_wherever_the_code_calls
     assert found.suggestion is not None and "Name an object that a module binds" in found.suggestion, found
     with pytest.raises(ArchRuleError) as failed:
         calls(p).should().not_call("app.store.store.commit").check()
-    assert [(f.line, FORBIDS in f.message) for f in failed.value.violations] == [(9, True)]
+    # A decorator with no parentheses is a call of it too.
+    said = [(os.path.relpath(f.file), f.line, FORBIDS in f.message) for f in failed.value.violations]
+    assert sorted(said) == [(USER, 9, True), ("app/store.py", 28, True)], said
     kept = functions(p).that().have_decorator("app.store.store.commit").should().have_type_hints().violations()
     assert [f.element for f in kept] == ["decorated"], kept
 
@@ -276,7 +278,7 @@ def test_the_object_that_a_finding_says_to_name_is_found_wherever_the_code_calls
 def test_what_is_called_through_a_class_is_a_name_a_rule_may_ask_for(at: Write) -> None:
     p = at({**APP, "app/store.py": STORE, USER: USES_STORE})
     # Each is found where it is called, and says nothing else of its name.
-    for name, line in {"app.store.Store": 23, "app.store.Store.connect": 7, "app.store.Store.Error": 8}.items():
+    for name, line in {"app.store.Store": 25, "app.store.Store.connect": 7, "app.store.Store.Error": 8}.items():
         assert [(f.line, FORBIDS in f.message) for f in calls(p).should().not_call(name).violations()] == [(line, True)], name
     for name in ("datetime.datetime.now", "pathlib.Path.cwd", "uuid.UUID", "threading.Thread.__init__"):
         assert list(calls(p).should().not_call(name).violations()) == [], name

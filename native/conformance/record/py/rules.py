@@ -3363,7 +3363,7 @@ def statements(body):
 
 
 class Source:
-    """The source of a class: its module's tree, each node with what is around it."""
+    '''The source of a class: its module's tree, each node with what is around it.'''
 
     def __init__(self, kind):
         self.module = sys.modules.get(kind.__module__)
@@ -3385,7 +3385,7 @@ class Source:
             yield node
 
     def receiver(self, node):
-        """The first parameter of the method around a node, and whether it is one of the class."""
+        '''The first parameter of the method around a node, and whether it is one of the class.'''
         method = next((each for each in self.over(node) if isinstance(each, FUNCTIONS) and isinstance(self.around[each], ast.ClassDef)
                        or isinstance(each, FUNCTIONS) and any(each in statements(one.body) for one in self.written)), None)
         first = [*method.args.posonlyargs, *method.args.args][:1] if method else []
@@ -3408,7 +3408,7 @@ class Source:
         return node.args[0] if named and len(node.args) == 1 else None
 
     def is_handed_on(self, node):
-        """Whether what reads the class may give it names, or hand it to what does."""
+        '''Whether what reads the class may give it names, or hand it to what does.'''
         up = self.around[node]
         while isinstance(up, ast.Tuple):
             node, up = up, self.around[up]
@@ -3426,8 +3426,8 @@ class Source:
         return not (annotated or isinstance(up, ast.Subscript) and node is up.value)
 
     def says(self, name):
-        """What the class's own source says of `name`: what it is, `nothing`, `unread`; and whether the class, and an object of it,
-        may have more."""
+        '''What the class's own source says of `name`: what it is, `nothing`, `unread`; and whether the class, and an object of it,
+        may have more.'''
         if not self.written:
             return "unread", True, True
         here = [each for one in self.written for each in statements(one.body)]
@@ -3458,7 +3458,7 @@ class Source:
         return "an attribute" if has else "nothing", to_class, to_object
 
     def gives(self, node):
-        """Whether a node gives an object of the class, or the class, a name that it does not spell."""
+        '''Whether a node gives an object of the class, or the class, a name that it does not spell.'''
         inside = any(each in self.written for each in self.over(node))
         its = lambda each: self.is_object(each) or self.is_class(each)
         if isinstance(node, ast.Attribute):
