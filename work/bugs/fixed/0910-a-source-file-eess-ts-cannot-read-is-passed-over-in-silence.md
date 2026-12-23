@@ -91,6 +91,9 @@ asked of it.
 
 - **A package's file in `node_modules`**, the table's three rows:
   [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md).
+- **A folder that cannot be listed**, whose files eess never learns of:
+  [bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md) here, and
+  [bug 0950](../0950-eess-md-passes-over-a-folder-that-cannot-be-read.md) in eess-md.
 - **A project the caller holds through `_project`**, whose files are ts-morph's own list:
   [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md).
 - **A refused project is read again for each rule**, as every refused project is. Over 3,450 files 40 rules took
@@ -108,5 +111,7 @@ asked of it.
 - [x] What `tsc` accepts stays green, each compared with `tsc`: a link that leads nowhere or to itself, a
       folder named `x.ts`, a socket, a named pipe, an excluded file and one no file reaches.
 
-Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md) and
+Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md),
+[bug 0950](../0950-eess-md-passes-over-a-folder-that-cannot-be-read.md),
+[bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md) and
 [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md), the limits above.
