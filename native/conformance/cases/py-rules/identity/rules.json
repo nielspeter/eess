@@ -24895,6 +24895,7 @@
       "file": "stored/src/uses/given.py",
       "line": 1,
       "says": [
+       "what `from given import DB` imports is not known",
        "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
       ]
      },
@@ -25003,6 +25004,7 @@
       "file": "stored/src/uses/given.py",
       "line": 1,
       "says": [
+       "what `from given import DB` imports is not known",
        "`given` binds no `DB` itself: `stored/src/boot.py:18` sets `DB` on `given`, and whether that has run by then is not known"
       ]
      },
@@ -25381,7 +25383,7 @@
     "red": false,
     "kind": "none",
     "note": "`where` gives the package where `one` comes first, as it does here, and an object where `two` does: what it is set on is not the package under each order of the roots, so the import takes the module, also where `one` does come first (bugs 0850 and 0853)",
-    "leftOut": 0
+    "leftOut": []
    }
   }
  ],
