@@ -130,9 +130,9 @@ ROWS = [
     ("context: a rule without its id", f"{MD}/builder.rs", '            ("id", meta.id),\n', ""),
     ("context: a rule without its reason", f"{MD}/builder.rs", '            ("reason", self.reason.clone()),\n', ""),
     ("context: a rule without what it excludes", f"{MD}/builder.rs", '        said.insert("exclusions".into(), Value::Array(exclusions));', '        said.insert("exclusions".into(), Value::Array(exclusions.into_iter().take(0).collect()));'),
-    ("walk: the engine's own folders entered", f"{MD}/cmd/loaded.rs", "        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());", "        return Ok(corpus_load::BUILTIN_IGNORE[..1].iter().map(|d| (*d).to_string()).collect());"),
-    ("walk: one that names no folder taken for one that names none", f"{MD}/cmd/loaded.rs", """        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),""", "        _ => Ok(Vec::new()),"),
-    ("walk: an index nobody walked taken for an empty one", f"{MD}/cmd/loaded.rs", """            .filter(|i| i.is_array())\n            .ok_or_else(|| {\n                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")\n            })?;\n        strings(index)""", """            .unwrap_or(&Value::Null);\n        strings(index)"""),
+    ("folders: the engine's own folders entered", f"{MD}/cmd/loaded.rs", "        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());", "        return Ok(corpus_load::BUILTIN_IGNORE[..1].iter().map(|d| (*d).to_string()).collect());"),
+    ("folders: one that names no folder taken for one that names none", f"{MD}/cmd/loaded.rs", """        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),""", "        _ => Ok(Vec::new()),"),
+    ("folders: an index nobody walked taken for an empty one", f"{MD}/cmd/loaded.rs", """            .filter(|i| i.is_array())\n            .ok_or_else(|| {\n                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")\n            })?;\n        strings(index)""", """            .unwrap_or(&Value::Null);\n        strings(index)"""),
     # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
     # process by the seam's `tests/threads.rs`.
     ("pool: a pool whose threads stay not said", POOL, "    STARTED.store(true, Ordering::Release);\n", ""),
