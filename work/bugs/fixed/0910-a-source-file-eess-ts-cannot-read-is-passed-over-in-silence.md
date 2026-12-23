@@ -97,7 +97,8 @@ asked of it.
 - **A project the caller holds through `_project`**, whose files are ts-morph's own list:
   [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md).
 - **A refused project is read again for each rule**, as every refused project is. Over 3,450 files 40 rules took
-  61 s to fail, and 5 s where every file can be read. A project that is not refused costs what it did.
+  61 s to fail, and 5 s where every file can be read. A project that is not refused costs what it did. Recorded as
+  [bug 0958](../0958-a-refused-project-is-read-again-for-each-rule.md).
 
 ## Verification
 
@@ -113,5 +114,8 @@ asked of it.
 
 Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md),
 [bug 0950](../0950-eess-md-passes-over-a-folder-that-cannot-be-read.md),
-[bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md) and
-[bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md), the limits above.
+[bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md),
+[bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md) and
+[bug 0958](../0958-a-refused-project-is-read-again-for-each-rule.md), the limits above.
+[Bug 0957](../0957-a-source-file-saved-as-utf-16-is-passed-over-in-silence.md), a file that can be read and is read
+as noise, was found beside them.
