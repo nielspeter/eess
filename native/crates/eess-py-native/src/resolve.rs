@@ -262,7 +262,7 @@ pub struct Resolver {
     /// The Python that reads them.
     version: PyVersion,
     /// The files the walk of the project met, each its real path: none of them is an installed one.
-    walked: BTreeSet<PathBuf>,
+    walked: Arc<BTreeSet<PathBuf>>,
 }
 
 impl Resolver {
@@ -294,13 +294,32 @@ impl Resolver {
             owners: RefCell::new(BTreeMap::new()),
             path_uses: RefCell::new(BTreeMap::new()),
             version,
-            walked: BTreeSet::new(),
+            walked: Arc::default(),
         }
     }
 
     /// With the files the walk of the project met, each its real path.
     pub(crate) fn of_the_project(self, walked: BTreeSet<PathBuf>) -> Self {
-        Resolver { walked, ..self }
+        Resolver {
+            walked: Arc::new(walked),
+            ..self
+        }
+    }
+
+    /// What `name` would be found as with `folder` given too: after the roots there are and before the interpreter's path, where
+    /// a host puts one that its caller names. Asked of a resolver of its own, which reads the disk through the same read.
+    pub(crate) fn find_with(&self, folder: &Path, name: &str) -> Found {
+        let mut roots = self.roots.clone();
+        roots.push(Root {
+            path: folder.to_path_buf(),
+            reason: String::new(),
+        });
+        let reading = Arc::clone(&self.reading);
+        let with = Resolver {
+            walked: Arc::clone(&self.walked),
+            ..Resolver::new(reading, self.environment.clone(), roots, self.version)
+        };
+        with.find_by_finders(name, Order::default())
     }
 
     /// Whether the file at `path` lies in what is installed, and is none the walk of the project met.

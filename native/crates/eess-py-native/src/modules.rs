@@ -1739,12 +1739,38 @@ impl<'p> Modules<'p> {
         self.resolver.suffixes().chain([".pyi"]).collect()
     }
 
-    /// What of the project's bears `first`, the first part of a name that nothing holds: the file, the folder or the link that is
-    /// first by its path. None where a root or a folder of the path holds that part, which is then what the name is of.
-    pub(crate) fn bears(&self, first: &str) -> Option<Borne> {
-        let unheld = self.resolver.found_in_any(first).is_empty();
-        let bearer = self.stems().0.get(first).filter(|_| unheld);
-        bearer.map(|path| Borne::of(path, first))
+    /// What of the project's bears the first part of `name`, which nothing holds: the file, the folder or the link that is first
+    /// by its path. None where a root or a folder of the path holds that part, which is then what the name is of.
+    pub(crate) fn bears(&self, name: &str) -> Option<Borne> {
+        let first = first_name(name);
+        let unheld = self.resolver.found_in_any(&first).is_empty();
+        let bearer = self.stems().0.get(&*first).filter(|_| unheld);
+        bearer.map(|path| Borne {
+            path: path.clone(),
+            folder: self.root_for(path, &first, name),
+        })
+    }
+
+    /// What of the project's, at `path`, is `name` by a root that is not given.
+    pub(crate) fn borne_whole(&self, path: &str, name: &str) -> Borne {
+        Borne {
+            path: path.to_owned(),
+            folder: self.root_for(path, name, name),
+        }
+    }
+
+    /// The folder that what lies at `path` would be imported from as `borne`, where giving it has Python find `name` there: the
+    /// resolver is asked, with the folder given. So it is no advice where Python takes something else first (a package that has
+    /// an `__init__.py`), nor where what lies there is no module of that name (a stub alone).
+    pub(crate) fn root_for(&self, path: &str, borne: &str, name: &str) -> Option<String> {
+        let folder = folder_over(path, borne)?;
+        let [given, at] = [&folder, path].map(|path| project::normal(&self.root.join(path)));
+        let is_there = match self.resolver.find_with(&given, name) {
+            Found::File { path, .. } => path.starts_with(&at),
+            Found::Namespace { portions } => portions.iter().any(|path| path.starts_with(&at)),
+            _ => false,
+        };
+        is_there.then_some(folder)
     }
 }
 
@@ -1756,7 +1782,8 @@ struct Bearer {
     in_a_package: bool,
 }
 
-/// What of the project's bears a name that nothing holds: its path, and the folder it would be imported from by that name.
+/// What of the project's bears a name that nothing holds: its path, and the folder that would have Python find the name there
+/// ([`Modules::root_for`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Borne {
     path: String,
@@ -1764,13 +1791,6 @@ pub(crate) struct Borne {
 }
 
 impl Borne {
-    pub(crate) fn of(path: &str, name: &str) -> Borne {
-        Borne {
-            path: path.to_owned(),
-            folder: folder_over(path, name),
-        }
-    }
-
     /// That it bears the name, as a reason goes on to say it.
     pub(crate) fn said(&self, modules: &Modules<'_>) -> String {
         let path = project::from_cwd(&modules.project.root, &self.path);

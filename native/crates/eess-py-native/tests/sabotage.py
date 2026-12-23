@@ -1140,8 +1140,8 @@ ROWS = [
     ("frames: a cause's not among the keys a host reads", JUDGE, "                    add_key(cause, \"codeFrame\");\n", ""),
     ("frames: the lines cut at `\\n` alone", PROJECT, "            let starts = index.line_starts().iter().skip(1);\n            starts.map(|start| start.to_usize() - 1).collect()", "            let _ = index;\n            source.match_indices('\\n').map(|(at, _)| at).collect()"),
     ("frames: an empty one shown past the last line", PROJECT, "(!frame.is_empty()).then_some(frame)", "Some(frame)"),
-    ("bearers: none named", MODULES, "self.stems().0.get(first).filter(|_| unheld)", "self.stems().0.get(first).filter(|_| unheld && first.is_empty())"),
-    ("bearers: named though a root holds the name", MODULES, "self.stems().0.get(first).filter(|_| unheld)", "self.stems().0.get(first)"),
+    ("bearers: none named", MODULES, "self.stems().0.get(&*first).filter(|_| unheld)", "self.stems().0.get(&*first).filter(|_| unheld && first.is_empty())"),
+    ("bearers: named though a root holds the name", MODULES, "self.stems().0.get(&*first).filter(|_| unheld)", "self.stems().0.get(&*first)"),
     # Named, and a root over it spoken of, only where it is why (the architecture review, its finding 2).
     ("bearers: named where it is not why", IMPORTS, "bearer.filter(|_| turns_on_it)", "bearer.filter(|_| turns_on_it || true)"),
     ('bearers: named where another target leaves the import open whatever bears it', IMPORTS, 'let each: Option<Vec<Borne>> = each.collect();', 'let each: Option<Vec<Borne>> = Some(each.flatten().collect());'),
@@ -1169,13 +1169,19 @@ ROWS = [
     ("correct: a method offered as its module's function", DEFINED, "defs.find(|def| !def.qualname.contains('.') && ", 'defs.find(|def| '),
     ("correct: a read of what no environment holds is no package's", DEFINED, '            let fix = if wanted.called {', '            let fix = if wanted.called || !wanted.called {'),
     ('correct: what no Python has is installed', DEFINED, '            let fix = if wanted.called {', '            let fix = if false && wanted.called {'),
-    ("correct: what of the project's bears a target's name not said", DEFINED, '    let borne = modules.bears(&first_name(absent));', '    let borne = modules.bears(&first_name(absent)).filter(|_| false);'),
+    ("correct: what of the project's bears a target's name not said", DEFINED, '    let borne = modules.bears(absent);', '    let borne = modules.bears(absent).filter(|_| false);'),
     ("correct: that a name may be another environment's not said", DEFINED, '"{to_do} Where no environment is meant to hold it, declare it with .{declared}."', '"{to_do} (.{declared})"'),
     ('folder: `__init__` is a part of the name', MODULES, '    parts.pop_if(|last| stem(last) == "__init__");\n', '    parts.pop_if(|last| stem(last) == "__init__" && false);\n'),
     ("folder: another file than the module's gives its folder", MODULES, '    names.then(|| {\n        if over.is_empty() {', '    (names || true).then(|| {\n        if over.is_empty() {'),
     ("folder: the project's own has no name", MODULES, '            ".".to_owned()\n        } else {\n            over.join("/")', '            String::new()\n        } else {\n            over.join("/")'),
     ('folder: not offered where what bears the name is why', IMPORTS, 'or_its_folder(*actions, bearer.folder.as_deref(), modules.words)', 'or_its_folder(*actions, bearer.folder.as_deref().filter(|_| false), modules.words)'),
-    ('folder: not offered for a file of a name that is installed', IMPORTS, '        let folder = folder_over(rival, name);', '        let folder = folder_over(rival, name).filter(|_| false);'),
+    ('folder: not offered for a file of a name that is installed', IMPORTS, "        let folder = modules.root_for(rival, name, name);", "        let folder = modules.root_for(rival, name, name).filter(|_| false);"),
+    # A folder is offered where Python, asked with it given, finds the name there (random rules, seed 243515407).
+    ("folder: offered without asking what Python finds with it given", MODULES, "is_there.then_some(folder)", "(is_there || true).then_some(folder)"),
+    ("folder: asked with it given for the first part of the name alone", MODULES, "self.root_for(path, &first, name)", "self.root_for(path, &first, &first)"),
+    ("folder: offered where Python takes the installed one still", MODULES, "Found::File { path, .. } => path.starts_with(&at),", "Found::File { path, .. } => !path.starts_with(&at) || path.starts_with(&at),"),
+    ("folder: not offered where what it gives has no `__init__`", MODULES, "portions.iter().any(|path| path.starts_with(&at))", "portions.iter().any(|path| path.starts_with(&at) && false)"),
+    ("folder: another root spoken of to a relative import", CYCLES, "                missing: true,\n", "                missing: _,\n"),
     ('folder: not said where the walk leaves it out', IMPORTS, '            let folder = folder_over(unread, name);', '            let folder = folder_over(unread, name).filter(|_| false);'),
     ("folder: given in TypeScript's words", WORDS, '    words.with_list("project", "scriptDirs", &[folder])', '    let _ = words;\n    eess_kernel::words::TYPESCRIPT.with_list("project", "scriptDirs", &[folder])'),
     ('bearers: a folder offered for what only another run holds', MODULES, '(why, Some(WhereBorne::AsSaid))', '(why, Some(WhereBorne::OrItsFolder(INSTALL_OR_CORRECT)))'),
@@ -1306,7 +1312,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1104
+FLOOR = 1109
 
 
 def self_check() -> list[str]:

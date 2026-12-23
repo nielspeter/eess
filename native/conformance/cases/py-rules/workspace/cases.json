@@ -1650,7 +1650,7 @@
        "message": "what `import in_broken_link` imports is not known: `in_broken_link` is neither a module of the project nor installed in this environment, though the project's `tree/third/in_broken_link` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `third` on its path, add project({ scriptDirs: ['third'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1716,7 +1716,7 @@
        "message": "what `import in_stub` imports is not known: `in_stub` is neither a module of the project nor installed in this environment, though the project's `tree/typed/in_stub.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5699,7 +5699,7 @@
        "message": "what `import in_broken_link` imports is not known: `in_broken_link` is neither a module of the project nor installed in this environment, though the project's `tree/third/in_broken_link` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `third` on its path, add project({ scriptDirs: ['third'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5765,7 +5765,7 @@
        "message": "what `import in_stub` imports is not known: `in_stub` is neither a module of the project nor installed in this environment, though the project's `tree/typed/in_stub.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9765,7 +9765,7 @@
        "message": "what `import in_broken_link` imports is not known: `in_broken_link` is neither a module of the project nor installed in this environment, though the project's `tree/third/in_broken_link` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `third` on its path, add project({ scriptDirs: ['third'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9831,7 +9831,7 @@
        "message": "what `import in_stub` imports is not known: `in_stub` is neither a module of the project nor installed in this environment, though the project's `tree/typed/in_stub.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -13842,7 +13842,7 @@
        "message": "what `import in_broken_link` imports is not known: `in_broken_link` is neither a module of the project nor installed in this environment, though the project's `tree/third/in_broken_link` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `third` on its path, add project({ scriptDirs: ['third'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -13908,7 +13908,7 @@
        "message": "what `import in_stub` imports is not known: `in_stub` is neither a module of the project nor installed in this environment, though the project's `tree/typed/in_stub.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

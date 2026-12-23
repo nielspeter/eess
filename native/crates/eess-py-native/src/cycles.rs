@@ -13,7 +13,7 @@ use std::sync::Arc;
 use crate::PyVersion;
 use crate::facts::{AllOp, Facts, Import};
 use crate::imports::{self, Importing};
-use crate::modules::{Borne, Depends, Either, Modules, Named, Place, Thing};
+use crate::modules::{Depends, Either, Modules, Named, Place, Thing};
 use crate::project::{self, PyFile, Read};
 use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
@@ -376,19 +376,23 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// Why what an import names by `thing` is not known. An import that nothing holds leads to no file of the project unless one
     /// bears its name ([`Cycles::missing`]), so what bears it is named: what has the name's first part, or, where a folder of
-    /// the path holds that part, the file that has the whole.
+    /// the path holds that part, the file that has the whole. A relative import is of the package its file is in, whatever other
+    /// root is given.
     fn cause(&self, written: &str, thing: &Thing, importing: &Path) -> String {
         let names: &[String] = match thing {
-            Thing::Unplaced { names, .. } => names,
+            Thing::Unplaced {
+                names,
+                missing: true,
+                ..
+            } => names,
             _ => &[],
         };
-        let first = names.first().map(|name| first_name(name));
-        let bearer = first.and_then(|first| self.modules.bears(&first));
+        let bearer = names.first().and_then(|name| self.modules.bears(name));
         let bearer = bearer.or_else(|| {
             names.iter().find_map(|name| {
                 let whole = self.modules.bearing(name, importing, &[]);
                 let path = whole.iter().find_map(|place| place.paths.first())?;
-                Some(Borne::of(path, name))
+                Some(self.modules.borne_whole(path, name))
             })
         });
         imports::cause(self.modules, written, thing, bearer.as_ref())

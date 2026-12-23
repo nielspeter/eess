@@ -624,6 +624,23 @@ fn what_the_kernel_cannot_read_is_declined() {
             json!({ "record": [{ "ruleId": "a", "file": 1 }] }),
             r#"a suppression that is not one: {"ruleId":"a","file":1}"#,
         ),
+        // A comment no dialect opens one with would be handed on as `//`, and the notice name the wrong one.
+        (
+            "state",
+            json!({ "record": [{ "ruleId": "a", "file": "a.lua", "comment": "--" }] }),
+            r#"a suppression whose comment is none: {"ruleId":"a","file":"a.lua","comment":"--"}"#,
+        ),
+        // A host the kernel has no words for is told so, in whatever it asks, and never answered in TypeScript's.
+        (
+            "state",
+            json!({ "read": true, "host": { "language": "lua" } }),
+            r#"a `host` whose `language` is not "typescript" or "python": {"language":"lua"}"#,
+        ),
+        (
+            "terminal",
+            json!({ "terminal": "check", "receipt": { "violations": [], "evidence": { "examined": 1 } }, "rule": {}, "host": { "language": "python" } }),
+            r#"a `host` with no `spelling` of its steps (an object of texts): {"language":"python"}"#,
+        ),
     ] {
         let a = answer(request("eess", op, Some(&dir), body.clone()));
         assert_eq!(

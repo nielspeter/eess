@@ -5974,14 +5974,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "`old/pack` is the project's, and what it lacks may import any module",
+    "note": "`old/pack` is the project's, and what it lacks may import any module; its folder given, Python finds no `pack.more` either, so it is not offered",
     "because": [
      {
       "file": "unrooted/src/app/d.py",
       "line": 1,
       "says": [
        "`import pack.more`",
-       "`pack.more` is neither a module of the project nor installed in this environment"
+       "`pack.more` is neither a module of the project nor installed in this environment, though the project's `unrooted/old/pack` bears the name; install the package that provides it in this environment, or correct the name."
       ]
      }
     ]

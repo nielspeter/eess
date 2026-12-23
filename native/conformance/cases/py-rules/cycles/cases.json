@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "aac354486c347c620c4a0eeac0a78fd55a2c6ff6c760a1223080388147535e58",
+  "rules.json": "d7ce01db8924461f17332efbe8273b27efa5f799c4887701a08097abc2f45e49",
   "fixture": "3b802d25590d6dea0d240436631afe4cbaa6319e1f57988cd49b6288b30a64ee"
  },
  "rules": [
@@ -3281,7 +3281,7 @@
        "message": "what `import pack.more` imports is not known: `pack.more` is neither a module of the project nor installed in this environment, though the project's `unrooted/old/pack` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `old` on its path, add project({ scriptDirs: ['old'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9674,7 +9674,7 @@
        "message": "what `import pack.more` imports is not known: `pack.more` is neither a module of the project nor installed in this environment, though the project's `unrooted/old/pack` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `old` on its path, add project({ scriptDirs: ['old'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16077,7 +16077,7 @@
        "message": "what `import pack.more` imports is not known: `pack.more` is neither a module of the project nor installed in this environment, though the project's `unrooted/old/pack` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `old` on its path, add project({ scriptDirs: ['old'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22488,7 +22488,7 @@
        "message": "what `import pack.more` imports is not known: `pack.more` is neither a module of the project nor installed in this environment, though the project's `unrooted/old/pack` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `old` on its path, add project({ scriptDirs: ['old'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

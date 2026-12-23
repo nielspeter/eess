@@ -6352,7 +6352,7 @@
        "message": "what `import stubbed` imports is not known: `stubbed` is neither a module of the project nor installed in this environment, though the project's `names/typed/stubbed.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16596,7 +16596,7 @@
        "message": "what `import stubbed` imports is not known: `stubbed` is neither a module of the project nor installed in this environment, though the project's `names/typed/stubbed.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -26871,7 +26871,7 @@
        "message": "what `import stubbed` imports is not known: `stubbed` is neither a module of the project nor installed in this environment, though the project's `names/typed/stubbed.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -37154,7 +37154,7 @@
        "message": "what `import stubbed` imports is not known: `stubbed` is neither a module of the project nor installed in this environment, though the project's `names/typed/stubbed.pyi` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `typed` on its path, add project({ scriptDirs: ['typed'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
