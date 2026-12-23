@@ -3,7 +3,7 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/refusals.rs`, `src/scopes/code.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/cycles.rs`, `src/cycles/reads.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
 filters, causes (`undecided.rs`), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
@@ -72,6 +72,7 @@ MODULES = f"{CRATE}/src/modules.rs"
 BINDINGS = f"{CRATE}/src/bindings.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
 CYCLES = f"{CRATE}/src/cycles.rs"
+READS = f"{CRATE}/src/cycles/reads.rs"
 DEFINED = f"{CRATE}/src/defined.rs"
 ELEMENTS = f"{CRATE}/src/elements.rs"
 CLASSES = f"{CRATE}/src/classes.rs"
@@ -1768,6 +1769,39 @@ ROWS = [
     ('under a class: what only asks is not read in its keywords', CLASSES, '                    let given = call.arguments.args.iter().chain(keywords);', '                    let given = call.arguments.args.iter().chain(keywords.take(0));'),
     ('under a class: a class met by a second way is not known', CLASSES, '        if !met.insert((path.clone(), first.clone())) {\n            continue;', '        if !met.insert((path.clone(), first.clone())) {\n            return None;'),
     ('under a class: a base inside a class taken from elsewhere is not read', CLASSES, '                    None => classes(\n                        &module,\n                        &resolution.found,\n                        &format!("{taken}.{rest}"),\n                        modules,\n                    )?,', '                    None => return None,'),
+    # A read of a name through an import, which counts as an import of what it reads (bug 0979).
+    ('reads: none counts as an import', CYCLES, '        self.link_reads(node, at, facts);\n', ''),
+    ("reads: a name of two values is the import's", CYCLES, 'let mut doubt = reading.given.map(|name| {', 'let mut doubt = reading.given.filter(|_| false).map(|name| {'),
+    ('reads: one is surer than the import it goes through', CYCLES, '            doubt = doubt.or_else(|| statement.of_a_read(&not_known));', '            let _ = statement;'),
+    ('reads: why it is not known is said of an import', CYCLES, '        Some(why.replacen(&imports, not_known, 1))', '        let _ = (imports, not_known);\n        Some(why.clone())'),
+    ('reads: one that is not known leads there for certain', CYCLES, '            if doubt.is_some() {\n', '            if false {\n'),
+    ('reads: what a statement leads to is a way of it too', CYCLES, '            if !one.any && one.possible().is_subset(led) {', '            if false {'),
+    ('reads: what may be any module leads nowhere', CYCLES, '            if !one.any && one.possible().is_subset(led) {', '            if one.possible().is_subset(led) {'),
+    ('reads: each of two that lead to one is said', CYCLES, '            if !led.holds(&link) {', '            if true {'),
+    ('reads: one that may be any module is said beside its import', CYCLES, '            && (self.any || !link.any)', '            && !link.any'),
+    ('reads: one that alone may be any module is not said', CYCLES, '            && (self.any || !link.any)', ''),
+    ('reads: one that may lead elsewhere is not said', CYCLES, '            && link.possible().is_subset(&self.possible)\n', ''),
+    ('reads: one that leads for certain where a statement may is not said', CYCLES, '        link.certain().is_subset(&self.certain)\n            && ', '        '),
+    ('reads: the advice of an import is given for one', CYCLES, '                let how = match link.read {', '                let how = match false {'),
+    ("reads: a cycle by one is said to be an import's", CYCLES, 'if link.read { "the read of " } else { "" }', 'if false { "the read of " } else { "" }'),
+    ('reads: one for type checking alone counts', READS, '        if read.type_checking || read.resolved.lookup.is_none() {', '        if read.resolved.lookup.is_none() {'),
+    ('reads: an annotation that is never evaluated counts', READS, '        if read.type_checking || read.resolved.lookup.is_none() {', '        if read.type_checking {'),
+    ('reads: one in a function counts where deferred imports do not', READS, '        if of.is_empty() || later(&read.resolved.scope) {', '        if of.is_empty() {'),
+    ('reads: what is imported for type checking alone is loaded', READS, '            if import.context.type_checking {', '            if false {'),
+    ('reads: what is imported in a function is loaded where that does not count', READS, '            if !lazily(import) {', '            if true {'),
+    ('reads: `import a.b as c` binds `a`', READS, '                (None, None) => first_name(&module),', '                (None, _) => first_name(&module),'),
+    ('reads: `import a.b` binds `a.b`', READS, '                (None, None) => first_name(&module),', '                (None, None) => module.clone(),'),
+    ('reads: a package over a module that is loaded is not loaded', READS, '                statements.loaded.extend(over);', '                let _ = over;'),
+    ('reads: what a `from` import takes is not loaded', READS, '!either && statements.taken.contains(&to);', 'false;'),
+    ('reads: what a `from` import may take is loaded', READS, '!either && statements.taken.contains(&to);', 'statements.taken.contains(&to);'),
+    ('reads: a relative import is of no package by the path alone', READS, '            let located = modules.located(file, import);', '            let located = std::borrow::Cow::Borrowed(import);'),
+    ('reads: a module by the path alone has no package that runs', READS, '    let own = modules.name_of(file).unwrap_or_default();', '    let own = modules.resolver.module_of(file).map_or_else(String::new, |(own, _)| own);'),
+    ('reads: a package over the module that reads has run', READS, '        let is_over = own.starts_with(&format!("{to}."));', '        let is_over = false;'),
+    ('reads: a name that a package sets itself is its module', READS, ' && other.takes != Takes::Bound', ''),
+    ('reads: a module that no statement loads asks nothing of its package', READS, '        if !is_module || !is_loaded {', '        if !is_module {'),
+    ('reads: a name of a package asks nothing of it', READS, '        if !is_module || !is_loaded {', '        if !is_loaded {'),
+    ("reads: a name that is given another too is an import's alone", READS, '    resolved.aliases.is_empty() && !resolved.value', '    !resolved.value'),
+    ("reads: a name that is given a value too is an import's alone", READS, '    resolved.aliases.is_empty() && !resolved.value', '    resolved.aliases.is_empty()'),
 ]
 
 
