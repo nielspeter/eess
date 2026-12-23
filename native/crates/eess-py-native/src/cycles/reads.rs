@@ -29,45 +29,27 @@ pub(super) struct Reading<'f> {
 type Base = (String, Option<String>);
 
 /// What the import statements of a module load, and what the names they bind are.
-struct Statements {
-    /// What those made while the module loads load: one in a function has loaded nothing for a read that is made by then.
-    loading: Loaded,
-    every: Loaded,
+#[derive(Default)]
+struct Statements<'f> {
+    /// Each module that is loaded, by its name, and each package over it: once it is, the package over it has it. With the imports that
+    /// load it.
+    modules: BTreeMap<String, Vec<&'f Import>>,
+    /// What each `from` import takes of its module: a module of it, or what the package binds by that name.
+    taken: BTreeMap<String, Vec<&'f Import>>,
     /// By the import's index in the facts.
     bases: BTreeMap<usize, Base>,
 }
 
-/// What some import statements load.
-#[derive(Default)]
-struct Loaded {
-    /// Each module by its name, and each package over it: once it is loaded, the package over it has it.
-    modules: BTreeSet<String>,
-    /// What each `from` import takes of its module: a module of it, or what the package binds by that name.
-    taken: BTreeSet<String>,
-}
-
-impl Loaded {
-    fn add(&mut self, module: &str, taken: Option<&str>) {
-        let parts = module.match_indices('.');
-        let over = parts.filter_map(|(end, _)| module.get(..end).map(str::to_owned));
-        self.modules.extend(over);
-        self.modules.insert(module.to_owned());
-        self.taken
-            .extend(taken.map(|name| format!("{module}.{name}")));
-    }
-}
-
 /// The reads of the module `facts`, read at `file`, that go through an import of what may be the project's: each that asks for the same
-/// once, in the order they stand. `is_later`: whether what is written in a scope runs only later; `made_later`: whether an import is made
-/// later, by where it stands or lazily. `ignoring`: whether what runs later is left out.
+/// once, in the order they stand. `is_later`: whether what is written in a scope runs only later; `ignoring`: whether that is left out.
 pub(super) fn through_imports<'f>(
     file: &Path,
     facts: &'f Facts,
     modules: &Modules<'_>,
-    (is_later, made_later): (impl Fn(&str) -> bool, impl Fn(&Import) -> bool),
+    is_later: impl Fn(&str) -> bool,
     ignoring: bool,
 ) -> Vec<Reading<'f>> {
-    let statements = Statements::of(file, facts, modules, made_later);
+    let statements = Statements::of(file, facts, modules);
     if statements.bases.is_empty() {
         return Vec::new();
     }
@@ -98,19 +80,17 @@ pub(super) fn through_imports<'f>(
         }
         let rest = read.parts.get(1..).unwrap_or_default();
         let sure = is_only_an_import(read);
-        // What the first of those that ask the same by the same imports leads to, the next leads to as well, so it is looked into once.
-        if !asked.insert((sure, later, by.clone(), rest)) {
-            continue;
-        }
         // Where it starts, and the names it takes one after another from there, by each import that binds its first name.
         let bases = by.iter().filter_map(|index| statements.bases.get(index));
         let of = bases.map(|(at, taken)| (at, taken.iter().chain(rest).collect()));
         let of: BTreeSet<(&String, Vec<&String>)> = of.collect();
         let counts_as = of.iter();
-        let counts_as =
-            counts_as.flat_map(|(at, names)| counting.taken(at, names, (read.line, later)));
+        let counts_as = counts_as.flat_map(|(at, names)| counting.taken(at, names, read));
         let counts_as: Vec<Import> = counts_as.collect();
-        if counts_as.is_empty() {
+        // What the first of those that ask the same by the same imports leads to, the next leads to as well, so it is looked into once.
+        let asks = |import: &Import| (import.module.clone(), import.name.clone());
+        let asks: Vec<_> = counts_as.iter().map(asks).collect();
+        if asks.is_empty() || !asked.insert((sure, later, by.clone(), asks)) {
             continue;
         }
         readings.push(Reading {
@@ -125,18 +105,9 @@ pub(super) fn through_imports<'f>(
     readings
 }
 
-impl Statements {
-    fn of(
-        file: &Path,
-        facts: &Facts,
-        modules: &Modules<'_>,
-        made_later: impl Fn(&Import) -> bool,
-    ) -> Statements {
-        let mut statements = Statements {
-            loading: Loaded::default(),
-            every: Loaded::default(),
-            bases: BTreeMap::new(),
-        };
+impl<'f> Statements<'f> {
+    fn of(file: &Path, facts: &'f Facts, modules: &Modules<'_>) -> Statements<'f> {
+        let mut statements = Statements::default();
         for (index, import) in facts.imports.iter().enumerate() {
             // One for type checking alone never runs.
             if import.context.type_checking {
@@ -147,10 +118,7 @@ impl Statements {
                 continue;
             };
             let taken = import.name.as_deref().filter(|name| *name != "*");
-            statements.every.add(&module, taken);
-            if !made_later(import) {
-                statements.loading.add(&module, taken);
-            }
+            statements.add(import, &module, taken);
             // `import a.b` binds `a`, and `import a.b as c` the module `a.b`.
             let base = match (&import.name, &import.asname) {
                 (None, None) => first_name(&module),
@@ -165,6 +133,26 @@ impl Statements {
         }
         statements
     }
+
+    /// `import`, which loads `module` and takes `taken` of it.
+    fn add(&mut self, import: &'f Import, module: &str, taken: Option<&str>) {
+        let parts = module.match_indices('.');
+        let over = parts.filter_map(|(end, _)| module.get(..end));
+        for loaded in over.chain([module]) {
+            let by = self.modules.entry(loaded.to_owned()).or_default();
+            by.push(import);
+        }
+        if let Some(name) = taken {
+            let by = self.taken.entry(format!("{module}.{name}")).or_default();
+            by.push(import);
+        }
+    }
+}
+
+/// Whether one of the imports `by` has always been made before `read`: it stands above it, in the same block or in one around that. One in
+/// another function, below, or on one way only (under an `if`, in a `try`), may have loaded nothing by then.
+fn is_made(by: Option<&Vec<&Import>>, read: &Reference) -> bool {
+    by.is_some_and(|by| by.iter().any(|import| import.made.contains(&read.at)))
 }
 
 /// Whether nothing but its imports gives the first name of `read`: no assignment, and nothing that no name says.
@@ -177,7 +165,7 @@ fn is_only_an_import(read: &Reference) -> bool {
 struct Counting<'c, 'p> {
     file: &'c Path,
     modules: &'c Modules<'p>,
-    statements: &'c Statements,
+    statements: &'c Statements<'c>,
     /// The module that reads, whose packages are running while it does, whatever loads them.
     own: String,
     /// What each name of a package that was asked for is.
@@ -195,14 +183,10 @@ struct Taken {
 
 impl Counting<'_, '_> {
     /// Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a
-    /// module of a package is that module, and the package's too where no statement of the file loads it: it has to be there by then.
-    fn taken(&mut self, at: &str, names: &[&String], (line, later): (usize, bool)) -> Vec<Import> {
+    /// module of a package is that module, and the package's too where no statement has loaded it by then: it has to be there.
+    fn taken(&mut self, at: &str, names: &[&String], read: &Reference) -> Vec<Import> {
         let (mut at, mut imports) = (at.to_owned(), Vec::new());
-        let statements = self.statements;
-        let loaded = match later {
-            true => &statements.every,
-            false => &statements.loading,
-        };
+        let (statements, line) = (self.statements, read.line);
         for name in names {
             let to = format!("{at}.{name}");
             let takes = Import {
@@ -213,8 +197,8 @@ impl Counting<'_, '_> {
             let known = self.known.get(&to).copied();
             let taken = known.unwrap_or_else(|| self.asked(&to, &takes));
             self.known.insert(to.clone(), taken);
-            let is_loaded =
-                loaded.modules.contains(&to) || !taken.either && loaded.taken.contains(&to);
+            let is_loaded = is_made(statements.modules.get(&to), read)
+                || !taken.either && is_made(statements.taken.get(&to), read);
             if !taken.is_module || !is_loaded {
                 imports.push(import_of(&at, line));
             }

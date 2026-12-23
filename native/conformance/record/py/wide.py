@@ -161,6 +161,9 @@ def without_removed(want: dict, got: dict) -> dict:
     """As `tests/facts_cases.rs` compares: what CPython leaves no answer for is not compared, and
     counted (`exempt`)."""
     want = dict(want)
+    # What only the rules' evaluator reads is no field of the facts.
+    for unwritten in ("typing_reads", "made"):
+        want.pop(unwritten, None)
     removed = {tuple(place) for place in want.pop("removed", [])}
     for name in ("calls", "references"):
         for mine, theirs in zip(got.get(name, []), want.get(name, [])):

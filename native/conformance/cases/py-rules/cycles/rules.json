@@ -14192,11 +14192,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -14776,11 +14776,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -14836,11 +14836,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -14896,11 +14896,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -14956,11 +14956,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -15016,11 +15016,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -15776,7 +15776,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the walk does not read it, so it may import any: no statement names it",
+    "note": "the walk does not read it, so it may import any: no statement names it; the second read says no more than the first",
     "because": [
      {
       "file": "reads/src/takes_linked.py",
@@ -15960,11 +15960,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -16020,11 +16020,11 @@
     "leftOut": [
      {
       "path": ".out",
-      "files": 1
+      "files": 2
      },
      {
       "path": "src/linked/shared",
-      "files": 1
+      "files": 2
      }
     ]
    }
@@ -16145,6 +16145,661 @@
        "what `lent.db.db` reads is not known",
        "this module gives `lent` another value too"
       ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read above the statement that loads what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/below/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python refuses it: partially initialized module `below` has no attribute `late`",
+    "because": [
+     {
+      "file": "reads/src/below/core.py",
+      "line": 3,
+      "says": [
+       "the read of `below.late.X` is in an import cycle",
+       "`reads/src/below/core.py:3` → `reads/src/below/__init__.py:1` → `reads/src/below/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/below/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/below/__init__.py:1` → `reads/src/below/core.py:3` → `reads/src/below/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in the other arm of the `if` that loads what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/arms/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one arm runs, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/arms/core.py",
+      "line": 6,
+      "says": [
+       "the read of `arms.late.X` is in an import cycle",
+       "`reads/src/arms/core.py:6` → `reads/src/arms/__init__.py:1` → `reads/src/arms/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/arms/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/arms/__init__.py:1` → `reads/src/arms/core.py:6` → `reads/src/arms/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read below an `if` that may have loaded what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/maybe/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it has not, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/maybe/core.py",
+      "line": 5,
+      "says": [
+       "the read of `maybe.late.X` is in an import cycle",
+       "`reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/maybe/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/maybe/__init__.py:1` → `reads/src/maybe/core.py:5` → `reads/src/maybe/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read below a `with` that may have left what loads it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/swallows/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the body raises before it, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/swallows/core.py",
+      "line": 7,
+      "says": [
+       "the read of `swallows.late.X` is in an import cycle",
+       "`reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/swallows/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/swallows/__init__.py:1` → `reads/src/swallows/core.py:7` → `reads/src/swallows/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a block, below the statement of that block or of one around it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/block/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python loads it",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a function that is written below the statement",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/held/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whoever calls it, the statement has run",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a function that is written above the statement",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/between/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is called before that, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/between/core.py",
+      "line": 5,
+      "says": [
+       "the read of `between.late.X` is in an import cycle",
+       "`reads/src/between/core.py:5` → `reads/src/between/__init__.py:1` → `reads/src/between/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/between/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/between/__init__.py:1` → `reads/src/between/core.py:5` → `reads/src/between/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a function, below a statement in it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/within/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python loads it",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a function of its own package, of a module that another function imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/other/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "nobody has called the other, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/other/core.py",
+      "line": 9,
+      "says": [
+       "the read of `other.late.X` is in an import cycle",
+       "`reads/src/other/core.py:9` → `reads/src/other/__init__.py:1` → `reads/src/other/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/other/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/other/__init__.py:1` → `reads/src/other/core.py:9` → `reads/src/other/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module that __lazy_modules__ lists, on 3.15",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/lazies/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "environment": {
+    "version_info": [
+     3,
+     15,
+     0
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "PEP 810: the read imports it",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
      }
     ]
    }

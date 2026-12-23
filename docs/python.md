@@ -144,7 +144,7 @@ urllib.request.urlopen("http://localhost")  # not seen: `urllib.request` is neve
 
 Each import on a cycle is found. One under `if TYPE_CHECKING:` never runs and is left out, and `ignoring="deferred-imports"` leaves out those made inside a function, one that is called while the module loads among them.
 
-A read of a name through an import counts as an import of what it reads, made where the read stands: `import app.stock.items` asks nothing of a package that is still running, and `app.stock.items` asks it for the name. A read inside a function is found as an import there is, whether or not anything calls the function, and the same option leaves out both.
+A read of a name through an import counts as an import of what it reads, made where the read stands: `import app.stock.items` asks nothing of a package that is still running, and `app.stock.items` asks it for the name. What a statement has loaded that always ran before the read adds nothing: one above it, in the same block or in one around that. A statement under an `if` or in a `try` counts for what stands in there with it, and not for what comes after. A read inside a function is found as an import there is, whether or not anything calls the function, and the same option leaves out both.
 
 ```python
 # app/orders.py

@@ -2676,17 +2676,17 @@ class Cycles:
         """Each read of a name through an import: the read, whether it is made in a function, why what the name is is not known, with the line
         that says it, and the imports the read counts as."""
         project, package = self.project, path.endswith("/__init__.py")
-        # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it.
-        # `[False]` of those made while the module loads, `[True]` of all: a read outside every function is made before what a function imports.
-        # And where a read of the name each binds starts from: the module, and what of it the name is.
-        loaded, takes, bases = {False: set(), True: set()}, {False: set(), True: set()}, {}
+        # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it; with the
+        # places in the file where that has been done for certain. And where a read of the name each binds starts from: the module, and what of
+        # it the name is.
+        loaded, takes, bases = collections.defaultdict(list), collections.defaultdict(list), {}
         for index, row in enumerate(facts["imports"]):
             module = absolute_module(project.located(row, path, own), own, package)
             if module is None or row["type_checking"] or row["module"] == "__future__" and not row["level"]:
                 continue
-            for by_then in {True, bool(row["function"] or row["lazy"] or self.lazy(facts, row, own, path))}:
-                loaded[by_then] |= {".".join(module.split(".")[:n]) for n in range(1, module.count(".") + 2)}
-                takes[by_then] |= {f"{module}.{row['name']}"} if row["name"] not in (None, "*") else set()
+            for n in range(1, module.count(".") + 2):
+                loaded[".".join(module.split(".")[:n])].append(facts["made"][index])
+            takes[f"{module}.{row['name']}"].append(facts["made"][index])
             if row["name"] != "*":
                 bases[index] = (module, (row["name"],)) if row["name"] else (module if row["asname"] else module.partition(".")[0], ())
         typing, itself = set(facts.get("typing_reads", ())), own or project.by_the_path(path)[0]
@@ -2696,7 +2696,8 @@ class Cycles:
             if index in typing or read["lookup"] is None or self.deferred and function:
                 continue
             of = sorted({bases[each] for each in read["imports"] if each in bases and self.of_the_project(bases[each][0].partition(".")[0])})
-            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], (loaded[function], takes[function]), itself, read, function, path, own)]
+            has = [{name for name, places in names.items() if any(start < [read["line"], read["col"]] < end for start, end in places)} for names in (loaded, takes)]
+            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], has, itself, read, function, path, own)] if of else []
             if not rows:
                 continue
             doubt, written = None, as_called(read)
@@ -2712,9 +2713,9 @@ class Cycles:
                     doubt = why and (row["line"], why)
             yield read, function, doubt, rows
 
-    def taken(self, at: str, names: list, statements: tuple, itself, read: dict, function: bool, path: str, own):
+    def taken(self, at: str, names: list, statements: list, itself, read: dict, function: bool, path: str, own):
         """Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a
-        module of a package is that module, and the package's too where no statement of the file loads it: it has to be there by then."""
+        module of a package is that module, and the package's too where no statement of the file has loaded it by then: it has to be there."""
         for name in names:
             to = f"{at}.{name}"
             row = {"line": read["line"], "kind": "from", "module": at, "level": 0, "name": name, "asname": None, "lazy": False, "eager": True,

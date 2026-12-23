@@ -1360,6 +1360,13 @@ if UNKNOWN_TYPE_COMMENTS or TYPE_IGNORES is None:
 if facts.typing_reads:
     # The reads of names that never run, each by its index: for the rules' evaluator, and no field of the facts.
     answer["typing_reads"] = sorted(PLACES[at] for at in facts.typing_reads)
+if facts.imports:
+    # Where what each import gives has been imported for certain, for the same evaluator: from its place to the end of the block its statement is in,
+    # and so in every block and function inside that. Behind the block it may have been skipped: one arm of an `if`, the body of a function.
+    blocks = [block for node in ast.walk(tree) for _, block in ast.iter_fields(node) if isinstance(block, list) and block and isinstance(block[-1], ast.stmt)]
+    made = {facts.alias_index[id(alias)]: [[alias.lineno, alias.col_offset], [block[-1].end_lineno, block[-1].end_col_offset]]
+            for block in blocks for stmt in block if isinstance(stmt, (ast.Import, ast.ImportFrom)) for alias in stmt.names}
+    answer["made"] = [made[index] for index in range(len(facts.imports))]
 print(json.dumps(answer))
 """
 
@@ -1380,7 +1387,8 @@ def answer(python: str, path: pathlib.Path) -> dict:
         [python, "-I", "-c", ORACLE, str(path)], check=True, capture_output=True, text=True
     ).stdout
     facts = json.loads(out)
-    facts.pop("typing_reads", None)
+    for unwritten in ("typing_reads", "made"):
+        facts.pop(unwritten, None)
     return facts
 
 

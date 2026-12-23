@@ -269,9 +269,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
     fn link_reads(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts, mut known: Known) {
         let ignoring = self.ignoring_deferred;
         let is_later = |scope: &str| is_in_a_function(&facts.scopes, scope);
-        let made_later = |import: &Import| self.is_made_later(import, &at.absolute, facts);
-        let made = (is_later, made_later);
-        let readings = reads::through_imports(&at.absolute, facts, self.modules, made, ignoring);
+        let readings =
+            reads::through_imports(&at.absolute, facts, self.modules, is_later, ignoring);
         let mut leads = Leads::default();
         for link in &self.nodes[node].links {
             leads.add(link);
