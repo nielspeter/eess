@@ -664,7 +664,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (39, 23, 4),
+        (40, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
