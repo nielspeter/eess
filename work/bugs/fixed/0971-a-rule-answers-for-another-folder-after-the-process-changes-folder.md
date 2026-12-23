@@ -154,6 +154,15 @@ and writes, so that the call leads to the same files from any folder. No Rust ch
 - **eess-crossvalidate** is unchanged: it writes its inputs through the kernel's `toPlan`, so each input is
   judged in its own folder, two inputs made in two folders too.
 
+- **The command lines' own input, the rule files** (the review of the fix, its S1). `eess-ts` and
+  `eess-mermaid` each have a loader of their own, and both looked for a rule file when its turn came, so a rule
+  file that calls `process.chdir` as it loads moved where the next was read from: with a file of the same name
+  there, `eess-ts check mover.rules.ts plain.rules.ts` judged that file and exited 0. Every rule file is now
+  looked for from the folder the run began in, read once before the first loads
+  (`packages/ts/src/cli/load-rules.ts:36`, `packages/mermaid/src/cli/load-rules.ts:55`): `check`,
+  `check --fix`, `baseline`, `doctor` and `explain`, and the config's `rules` list, which is the same list. The
+  kernel has no loader of rule files. A name in a message is as written, as before.
+
 **Found while fixing, the same defect on one more input, and fixed here:** a binding of eess-crossvalidate
 read a `corpus()` again from its recorded call, as it reads a project. So a corpus made with no `cwd`, or a
 relative one, was the corpus of the folder the process stood in when the binding ran. eess-md's own rules were
@@ -176,6 +185,16 @@ What was to settle, as settled:
   this rule there: not done here, see the ledger.
 - **`project()`'s kept value:** see eess-ts above.
 
+Left as they are, and said:
+
+- A rule file that loads after another moved the process makes its own values where the process stands by
+  then: `project('tsconfig.json')` in it is the tsconfig of that folder. That is a value made after the change,
+  and the rule file's author moved the process. Watch mode starts each run where the process stands.
+- eess-md's relative `file` after a move still names the other folder's file, the verdict being right:
+  [bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md).
+- Nothing holds the rule for the next making call:
+  [bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md).
+
 Two limits, as before the fix: a value whose files are gone is refused or fails, and eess-mermaid's refusal
 then names the wrong cause (a path that names no file is read as a diagram's own text). And a process whose
 working directory is deleted cannot ask the engine anything: Node's own error.
@@ -197,8 +216,19 @@ working directory is deleted cannot ask the engine anything: Node's own error.
 - [x] A value made after the change of folder answers for the new folder: in each file.
 - [x] The recorded host cases replay unchanged (`native/conformance/replay/ts-host-cases.mjs`,
       `md-host-cases.mjs`).
+- [x] The rule files of a run are found from the folder it began in, through the built command lines, exit
+      code and summary both: `packages/ts/tests/cli/rule-files-are-found-before-any-loads.test.ts` (4 of 5 red
+      before: `check` by arguments and by the config's list, `check --fix`, `doctor` and `explain`) and
+      `packages/mermaid/tests/cli/rule-files-are-found-before-any-loads.test.ts` (`check` both ways, exit 0
+      and "0 failing" before).
+- [ ] deferred→[bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md): eess-md's
+      relative `file` after a move.
+- [ ] deferred→[bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md): a gate for
+      the rule.
 - [ ] deferred→[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
       builders of eess-ts, eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate are on the branch
       `eess-py`, not on `main`, and write the same plans: the rule is theirs to hold there.
 
-Deferred: [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+Deferred: [bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md),
+[bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md),
+[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)

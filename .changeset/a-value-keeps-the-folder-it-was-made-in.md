@@ -36,8 +36,14 @@ What changes, per package:
 - **eess-crossvalidate**: every binding judges each input in the folder that input was made in, a
   `corpus()` too: a binding read a corpus made with no `cwd`, or a relative one, from the folder the
   process stood in.
-- **eess-md**: its own rules were right and are unchanged; `corpus()` now records its folder for the
-  bindings above.
+- **eess-md**: its own rules judged the right folder and are unchanged; `corpus()` now records its folder
+  for the bindings above. Not fixed: a corpus made with a relative `cwd` still reports `docs/x.md`, which
+  after a change of folder names the file of the folder the process stands in, though the finding is the
+  other one's. `adrCitationsResolve` does the same with no `cwd`.
+- **The command lines** `eess-ts` and `eess-mermaid`: every rule file, given as an argument or in the
+  config's `rules`, is looked for from the folder the run began in. A rule file that calls `process.chdir`
+  as it loads moved where the next one was looked for, and with a file of the same name there, that file's
+  rules were judged and the run exited 0.
 - **eess** (the kernel): the plan a rule is judged by is written with these paths from where the process
   stands. No public API changes.
 
