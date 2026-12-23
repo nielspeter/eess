@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from typing import Literal
 
 from eess import Receipt
-from eess.internal import Made as _Made, FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
+from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
 from eess_md._runtime import Corpus
 from eess_md._runtime import HOOK as _HOOK
@@ -36,7 +36,7 @@ _HonestyAtCloseOptions = _Shape({
 })
 
 
-def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, ...] | None = None, board_files: list[str] | tuple[str, ...] | None = None, close_in_place: bool | None = None, states: list[str] | tuple[str, ...] | None = None, terminal_states: list[str] | tuple[str, ...] | None = None, expect_empty_headers: bool | None = None, marks: Mapping[str, Literal["done", "open", "unjudged"]] | None = None, label: str | None = None, aliases: list[str] | tuple[str, ...] | None = None, report: Literal["return", "raise", "warn"] | None = None, expect_empty: bool | None = None, format: Literal["github", "json", "terminal"] | None = None, reason: str | None = None) -> Receipt:
+def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, ...] = _UNSET, board_files: list[str] | tuple[str, ...] = _UNSET, close_in_place: bool = _UNSET, states: list[str] | tuple[str, ...] = _UNSET, terminal_states: list[str] | tuple[str, ...] = _UNSET, expect_empty_headers: bool = _UNSET, marks: Mapping[str, Literal["done", "open", "unjudged"]] = _UNSET, label: str = _UNSET, aliases: list[str] | tuple[str, ...] = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
     """A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was. Placement is checked of every item; the boxes and what was deferred, of finished items alone. So a corpus in which it finds no finished item passes: where yours holds some, say so with a rule of your own, for a wrong `done_folders` or `states` would find none either.
     - `done_folders`: The parts of a path that mark a document as finished, beside a state that says so. Default: `["/completed/", "/fixed/", "/wont-do/", "/delivered/", "/archived/"]`.
     - `board_files`: The files that are boards or indexes and no items, by name, which are never read. Default: `["ROADMAP.md", "BUGS.md", "REFINEMENT.md", "SUPPORT.md", "README.md"]`.
@@ -47,7 +47,7 @@ def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, 
     - `marks`: Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged: a declared open mark is an open box and needs a disposition like `[ ]`; a declared done mark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An undeclared mark in a done record is a finding. Pass the same object you pass to `task_items()`.
     - `label`: The label an item's state is written under. Default: `"State"`. A corpus that writes `**Status:** Done` passes `label="Status"`.
     - `aliases`: Other labels read as the state, beside `label`: `["Status"]`.
-    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.
+    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""

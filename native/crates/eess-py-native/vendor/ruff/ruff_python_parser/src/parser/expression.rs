@@ -318,6 +318,8 @@ impl<'src> Parser<'src> {
                     node
                 }
             };
+            // eess-py-native patch 10: the parentheses were the left side's.
+            left.is_parenthesized = false;
         }
 
         left
@@ -435,7 +437,20 @@ impl<'src> Parser<'src> {
     ///
     /// [Python grammar]: https://docs.python.org/3/reference/grammar.html
     fn parse_expression_with_bitwise_or_precedence(&mut self) -> ParsedExpr {
+        self.parse_expression_with_bitwise_or_precedence_unless_for(false)
+    }
+
+    /// The same, where a `for` that follows may lift the limit (eess-py-native patch 11).
+    fn parse_expression_with_bitwise_or_precedence_unless_for(
+        &mut self,
+        any_before_for: bool,
+    ) -> ParsedExpr {
         let parsed_expr = self.parse_conditional_expression_or_higher();
+
+        if any_before_for && matches!(self.current_token_kind(), TokenKind::Async | TokenKind::For)
+        {
+            return parsed_expr;
+        }
 
         if parsed_expr.is_parenthesized {
             // Parentheses resets the precedence, so we don't need to validate it.
@@ -2151,7 +2166,8 @@ impl<'src> Parser<'src> {
         if self.eat(TokenKind::DoubleStar) {
             // Handle dictionary unpacking. Here, the grammar is `'**' bitwise_or`
             // which requires limiting the expression.
-            let value = self.parse_expression_with_bitwise_or_precedence();
+            // eess-py-native patch 11: before a `for` it is `'**' expression`.
+            let value = self.parse_expression_with_bitwise_or_precedence_unless_for(true);
             let unpack_range = TextRange::new(after_brace, value.range().end());
 
             if matches!(self.current_token_kind(), TokenKind::Async | TokenKind::For) {
@@ -2313,7 +2329,10 @@ impl<'src> Parser<'src> {
         // Use the more general rule of the three to parse the first element
         // and limit it later.
         let mut parsed_expr = self.parse_named_expression_or_higher(
-            ExpressionContext::yield_or_starred_bitwise_or().with_for_excluded(),
+            // eess-py-native patch 11: before a `for` it is `'*' expression`.
+            ExpressionContext::yield_or_starred_bitwise_or()
+                .with_for_excluded()
+                .with_any_starred_before_for(),
         );
 
         match self.current_token_kind() {
@@ -2718,9 +2737,11 @@ impl<'src> Parser<'src> {
                     // print(* *[])
                     context.disallow_starred_expressions(),
                 ),
-            StarredExpressionPrecedence::BitwiseOr => {
-                self.parse_expression_with_bitwise_or_precedence()
-            }
+            // eess-py-native patch 11.
+            StarredExpressionPrecedence::BitwiseOr => self
+                .parse_expression_with_bitwise_or_precedence_unless_for(
+                    context.is_any_starred_before_for(),
+                ),
         };
 
         ast::ExprStarred {
@@ -3154,6 +3175,10 @@ bitflags! {
         /// This flag is set when the `for` keyword, or `async` starting `async for`, should be
         /// excluded from an expression.
         const EXCLUDE_FOR = 1 << 4;
+
+        /// eess-py-native patch 11: this flag is set where a starred expression before a `for`
+        /// matches `'*' expression`, whatever its precedence is elsewhere.
+        const ANY_STARRED_BEFORE_FOR = 1 << 5;
     }
 }
 
@@ -3213,6 +3238,17 @@ impl ExpressionContext {
     /// Returns a new [`ExpressionContext`] which excludes `for` from an expression.
     fn with_for_excluded(self) -> Self {
         ExpressionContext(self.0 | ExpressionContextFlags::EXCLUDE_FOR)
+    }
+
+    /// eess-py-native patch 11: a starred expression before a `for` matches `'*' expression`.
+    fn with_any_starred_before_for(self) -> Self {
+        ExpressionContext(self.0 | ExpressionContextFlags::ANY_STARRED_BEFORE_FOR)
+    }
+
+    /// Returns `true` if a starred expression before a `for` matches `'*' expression`.
+    const fn is_any_starred_before_for(self) -> bool {
+        self.0
+            .contains(ExpressionContextFlags::ANY_STARRED_BEFORE_FOR)
     }
 
     /// Returns `true` if the `in` keyword should be excluded from a comparison expression.

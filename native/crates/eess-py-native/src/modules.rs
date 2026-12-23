@@ -1629,6 +1629,15 @@ impl<'p> Modules<'p> {
         })
     }
 
+    /// Why the source at `path`, shown as `shown`, has no facts ([`Modules::facts_at`]) and what to do about it, and the line it
+    /// is on. Read again to tell: of a file no rule judges, a read keeps the facts alone.
+    pub(crate) fn why_no_facts(&self, path: &Path, shown: &str) -> (usize, String) {
+        let source = self.resolver.source_beside(path);
+        let path = source.as_deref().unwrap_or(path);
+        let read = project::read_file(self.resolver.reading(), path, self.version);
+        (read.line(), read.why_and_mend(shown))
+    }
+
     /// The facts of the module whose source is at `path`, whoever's it is: asked only what a name that a rule writes may be,
     /// never for what the code imports.
     pub(crate) fn any_facts_at(&self, path: &Path) -> Option<std::sync::Arc<Facts>> {

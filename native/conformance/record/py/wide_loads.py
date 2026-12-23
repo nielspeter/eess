@@ -10,6 +10,7 @@ take after it failed is not seen: a statement found only by the engine is checke
 """
 
 import ast
+import collections
 import json
 import pathlib
 import shutil
@@ -101,18 +102,24 @@ def on_a_cycle(taken: list) -> set:
     return {(file, line) for file, line, other in taken if file != other and file in reached.get(other, ())}
 
 
-def statements(root: pathlib.Path, places: set) -> set:
-    """Each place as the first line of the import statement it is in: the engine names the line of the name."""
-    out = set()
+def statements(root: pathlib.Path, places: set) -> dict:
+    """Each place as the import statement it is in, by its file and first line (the engine names the line of the name), and how many
+    names that statement has."""
+    out = {}
     for file in {file for file, _ in places}:
         nodes = [node for node in ast.walk(ast.parse((root / file).read_text(encoding="utf-8"))) if isinstance(node, (ast.Import, ast.ImportFrom))]
-        out |= {(file, node.lineno) for node in nodes for at, line in places if at == file and node.lineno <= line <= node.end_lineno}
+        out |= {(at, line): ((at, node.lineno), len(node.names)) for node in nodes for at, line in places if at == file and node.lineno <= line <= node.end_lineno}
     return out
 
 
 def compare(project: str, where: pathlib.Path, venv: str, environment: dict, judge, plan: dict) -> tuple:
-    """How many statements of a project's package are on a cycle as Python loads it, and the places where the engine's
-    answer to `plan` is another."""
+    """How many statements of a project's package are on a cycle as Python loads it, how many of all of them the engine says it
+    does not know, and the places where its answer to `plan` is another.
+
+    What the engine does not know is a cause where the import stands that is not known, and not where another leads to it. So
+    a statement that is on a cycle only by way of such imports has no finding of its own: it is counted (`by one not known`), and not
+    wrong. One that is on a cycle without them has to be found, and one that is on none must not be. A statement of several names is
+    left out only where none of them is known."""
     package, prelude = PACKAGES[project]
     with tempfile.TemporaryDirectory(prefix="eess-py-loads-") as tmp:
         root = pathlib.Path(tmp).resolve() / "copy"
@@ -123,10 +130,18 @@ def compare(project: str, where: pathlib.Path, venv: str, environment: dict, jud
         if not out.exists():
             raise SystemExit(f"{project}: {venv} did not load it:\n{ran.stderr[-2000:]}")
         answer = json.loads(out.read_text(encoding="utf-8"))
-        theirs = {(str(pathlib.Path(file).relative_to(root)), line) for file, line in on_a_cycle(answer["taken"])}
         said = judge([{"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(root), "plan": plan, "environment": environment,
                        "roots": [{"path": ".", "reason": "wide"}]}])[0]
-        ours = {(finding["file"], finding["line"]) for finding in said["findings"]}
-        theirs, ours = statements(root, theirs), statements(root, ours)
-    return ({"imports as it loads": len(answer["taken"]), "on a cycle": len(theirs), "modules that do not load": len(answer["failed"])},
-            sorted(theirs ^ ours))
+        found = [(finding["file"], finding["line"], finding["message"], bool(finding.get("bypassFilters"))) for finding in said["findings"]]
+        taken = {(str(pathlib.Path(file).relative_to(root)), line, str(pathlib.Path(other).relative_to(root))) for file, line, other in answer["taken"]}
+        of = statements(root, {(file, line) for file, line, *_ in [*found, *taken]})
+        ours = {of[file, line][0] for file, line, _, cause in found if not cause}
+        # Each name of a statement that is not known has a cause of its own, which opens with the import of that name.
+        causes = collections.Counter(each for each, _ in {(of[file, line], message.split("`")[1]) for file, line, message, cause in found if cause})
+        unknown, wholly = {at for at, _ in causes}, {at for (at, names), count in causes.items() if count >= names}
+        taken = {(*of[file, line][0], other) for file, line, other in taken}
+        theirs = on_a_cycle(taken)
+        known = on_a_cycle({each for each in taken if each[:2] not in wholly})
+        by_unknown = theirs - ours - unknown - known
+    return ({"imports as it loads": len(answer["taken"]), "on a cycle": len(theirs), "modules that do not load": len(answer["failed"]),
+             "not known": len(unknown), "by one not known": len(by_unknown)}, sorted((theirs ^ ours) - unknown - by_unknown))

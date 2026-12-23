@@ -111,10 +111,11 @@ pub fn project_call(value: &Value, words: &Words) -> Result<ProjectCall, String>
 #[derive(Debug)]
 pub enum Read {
     Facts(std::sync::Arc<Facts>),
-    /// A syntax error, with its message and the line it is on.
+    /// A syntax error, with its message and the line it is on, for the Python that read it.
     Syntax {
         message: String,
         line: usize,
+        version: PyVersion,
     },
     /// Declined, for this reason.
     Declined(Declined),
@@ -125,7 +126,9 @@ impl Read {
     fn why_not(&self, file: &str) -> Option<String> {
         match self {
             Read::Facts(_) => None,
-            Read::Syntax { message, .. } => {
+            Read::Syntax {
+                message, version, ..
+            } => {
                 // The parser names a token it cannot take as it is written, and Python 2's `` `x` `` has one that would
                 // quote the rest of this text: what to do among it.
                 let paired = message.matches('`').count().is_multiple_of(2);
@@ -134,11 +137,23 @@ impl Read {
                 } else {
                     Cow::Owned(message.replace('`', "backtick"))
                 };
+                // The Python that runs the rules reads the files, whatever the project says it is for: what is valid for
+                // another is an error here, and only its version says so.
                 Some(format!(
-                    "`{file}` cannot be parsed: a syntax error ({message})"
+                    "`{file}` cannot be parsed: a syntax error for Python {}, which runs these rules ({message})",
+                    version.name()
                 ))
             }
             Read::Declined(reason) => Some(reason.why(file)),
+        }
+    }
+
+    /// Why the file at `file`, which the project leaves out already, is not judged, and what to do about it. Of one that reads
+    /// it is said that it cannot be read: who asks has no facts of it, and that is never nothing.
+    pub(crate) fn why_and_mend(&self, file: &str) -> String {
+        match self.why_not(file) {
+            Some(why) => format!("{why}; {}", self.mend()),
+            None => Declined::NotRead.message(file),
         }
     }
 
@@ -203,9 +218,7 @@ impl PyFile {
     /// [`PyFile::code_frame`] of what starts at `line` and has the line a reader knows it by at `to`: a function by its `def`,
     /// below its decorators. One further down than a frame is long is not shown.
     pub(crate) fn code_frame_to(&self, line: u32, to: u32) -> Option<String> {
-        let source = std::str::from_utf8(self.bytes.as_deref()?).ok()?;
-        // A byte-order mark is no part of the text (`text`), and a report would show it as nothing.
-        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
+        let source = crate::text::shown(self.bytes.as_deref()?)?;
         let ends = self.ends.get_or_init(|| {
             let index = LineIndex::from_source_text(source);
             let starts = index.line_starts().iter().skip(1);
@@ -991,6 +1004,7 @@ pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> R
             line: LineIndex::from_source_text(source.unwrap_or_default())
                 .line_index(TextSize::from(offset))
                 .get(),
+            version,
         },
         Err(Parse::Declined { reason }) => Read::Declined(reason),
         Err(Parse::Module { .. }) => Read::Declined(Declined::NotRead),
@@ -1043,6 +1057,27 @@ mod tests {
             .code_frame(1),
             None
         );
+    }
+
+    /// What is said of a file with no facts is never nothing: why, and what to do; and of one that reads after all, that it
+    /// cannot be read.
+    #[test]
+    fn a_file_with_no_facts_is_always_said_to_have_none() {
+        let path = std::env::temp_dir().join(format!("eess-py-unsaid-{}.py", std::process::id()));
+        let said = |source: &str, version| {
+            std::fs::write(&path, source).unwrap();
+            read_file(&Reading::new(), &path, version).why_and_mend("a.py")
+        };
+        let refused = said("class Box[T = int]: ...\n", PyVersion::Py312);
+        let read = said("class Box[T = int]: ...\n", PyVersion::Py313);
+        std::fs::remove_file(&path).unwrap();
+        assert!(
+            refused.starts_with(
+                "`a.py` cannot be parsed: a syntax error for Python 3.12, which runs these rules ("
+            ) && refused.ends_with("; correct it"),
+            "{refused}"
+        );
+        assert_eq!(read, "`a.py` cannot be read; make it readable");
     }
 
     /// What bears a name is the file, the folder or the link of it, the first by its path, whether the walk kept what it holds

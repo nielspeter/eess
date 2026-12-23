@@ -265,6 +265,13 @@ pub(super) fn fix_of(f: &Value) -> Result<eess_kernel::apply_fixes::Fix, String>
     })
 }
 
+/// The findings a rule error carried, which are the host's own (`given`).
+fn carried(list: &Value, given: &mut Vec<Violation>) -> Result<Vec<Violation>, String> {
+    let violations = findings(list)?;
+    given.extend(violations.iter().cloned());
+    Ok(violations)
+}
+
 /// The findings a command makes of what a rule file threw: eess-ts's, or, for `eess check`, Python's.
 fn thrown_of(
     command: Command,
@@ -279,7 +286,9 @@ fn thrown_of(
             reason = "a count of rule files, far below 2^52"
         )]
         let total = at.total as f64;
-        return eess_py_native::words::rule_file_findings(at.file, thrown, total);
+        return eess_py_native::words::rule_file_findings(at.file, thrown, total, |list| {
+            carried(list, given)
+        });
     }
     let _ = command;
     thrown_findings(thrown, given, at)
@@ -298,11 +307,7 @@ fn thrown_findings(
     use eess_ts_native::rule_file_findings::{
         Thrown, baseline_not_applied, failure_or_violations, rule_file_truncated,
     };
-    let error = Thrown::from_host(thrown, |list| {
-        let violations = findings(list)?;
-        given.extend(violations.iter().cloned());
-        Ok(violations)
-    })?;
+    let error = Thrown::from_host(thrown, |list| carried(list, given))?;
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count of rule files, far below 2^52"

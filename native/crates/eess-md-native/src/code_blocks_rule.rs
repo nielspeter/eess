@@ -422,7 +422,7 @@ fn summary(language: &str, name: &str, version: &str, n: usize, failure: Option<
 /// parser is given (the canaries first) and the budget it runs in.
 pub fn parse_plan(
     args: &[Value],
-    corpora: &std::collections::HashMap<String, crate::judge::Held>,
+    corpora: &crate::judge::Corpora,
 ) -> Result<crate::judge::Judgement, String> {
     use crate::judge::Judgement;
     let refuse = |m: String| Ok(Judgement::Refused(m));

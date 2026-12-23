@@ -15,6 +15,7 @@ const RECORDED = new Map([
     {
       plans: 1_534,
       corpora: 1_154,
+      refused: 35,
       left: {
         "a list of the test's own class, which a plan writes as an empty one": 1,
         'a function that reads what only its test holds, asked as it was written': 1,
@@ -31,6 +32,7 @@ const RECORDED = new Map([
     {
       plans: 2_099,
       corpora: 0,
+      refused: 0,
       left: {
         'a step the native release took out': 66,
         'a function of eess that no entry point exports': 115,

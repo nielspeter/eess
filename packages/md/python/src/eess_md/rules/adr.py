@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import Literal, TypedDict
 
 from eess import Pattern, Receipt
-from eess.internal import Made as _Made, FLAG as _FLAG, NUMBER as _NUMBER, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
+from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, NUMBER as _NUMBER, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
 from eess_md._runtime import Corpus
 from eess_md._runtime import HOOK as _HOOK
@@ -51,7 +51,7 @@ _AdrEnforcementOptions = _Shape({
 })
 
 
-def adr_enforcement(corpus: Corpus, /, *, dir: str | None = None, section: str | Pattern | None = None, columns: AdrEnforcementColumns | None = None, tiers: Sequence[int] | None = None, verify_citations: bool | None = None, overrides: Mapping[str, Literal["error", "off", "warn"]] | None = None, report: Literal["return", "raise", "warn"] | None = None, expect_empty: bool | None = None, format: Literal["github", "json", "terminal"] | None = None, reason: str | None = None) -> Receipt:
+def adr_enforcement(corpus: Corpus, /, *, dir: str = _UNSET, section: str | Pattern = _UNSET, columns: AdrEnforcementColumns = _UNSET, tiers: Sequence[int] = _UNSET, verify_citations: bool = _UNSET, overrides: Mapping[str, Literal["error", "off", "warn"]] = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
     """A preset: each decision record of the corpus has its `## Enforcement` table, each clause in it a tier, and, unless `verify_citations` is `False`, each file it cites is there. A tier that says no machine checks the clause passes. Each check has an id, which `overrides` turns down or off. It resolves a backticked path to a file and nothing else: a test's title, a rule's id or a job's name is not resolved.
     - `dir`: Glob selecting ADR files. Default `docs/adr/**`.
     - `section`: The heading the table stands under. Default: `"Enforcement"`, in any letter case.
@@ -59,7 +59,7 @@ def adr_enforcement(corpus: Corpus, /, *, dir: str | None = None, section: str |
     - `tiers`: Valid tier numbers. Default `[1,2,3,4,5]`.
     - `verify_citations`: Whether each file a mechanism cites is looked up. A cited title of a test is not.
     - `overrides`: A severity for a check by its id, `{"adr/citations-resolve": "warn"}`; `"off"` leaves it out. The checks: `"adr/enforcement-declared"` (the table is there), `"adr/valid-tiers"` (each clause has a tier) and `"adr/citations-resolve"` (each file cited is there).
-    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.
+    - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""

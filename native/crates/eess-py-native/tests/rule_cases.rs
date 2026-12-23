@@ -115,7 +115,7 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
 /// `said` without what a syntax error says in its parentheses, up to what to do about it, where the text goes on to say that: the
 /// parser's own words, which CPython's are not.
 fn without_the_parsers_words(said: &str) -> String {
-    let error = " cannot be parsed: a syntax error";
+    let error = ", which runs these rules";
     match said.split_once(&format!("{error} (")) {
         Some((file, words)) if !words.is_empty() => {
             let to_do = words

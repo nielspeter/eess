@@ -72,8 +72,8 @@ fn facts(dir: &Path, minor: u64, files: &[&str]) -> Value {
 #[test]
 fn each_answer_a_file_can_have_is_given_by_name() {
     let dir = scratch("py-files");
-    // A bracket never closed: a syntax error, its offset a byte offset in the source (here its end).
-    // Whether the message is CPython's is the parse cases' to say (`tests/parse_cases.rs`).
+    // A bracket never closed: a syntax error, its offset a byte offset in the source (here where the
+    // bracket opens). Whether the message is CPython's is the parse cases' to say (`tests/parse_cases.rs`).
     std::fs::write(dir.join("open.py"), "x = (1,\n").unwrap();
     // A module's annotation: compiled where it is written on Python 3.12 (the name looked up as a
     // name), from 3.14 on inside its `__annotate__` function (looked up as a global).
@@ -97,7 +97,7 @@ fn each_answer_a_file_can_have_is_given_by_name() {
         syntax["message"].as_str().is_some_and(|m| !m.is_empty()),
         "{syntax}"
     );
-    assert_eq!(syntax["offset"], 8, "{syntax}");
+    assert_eq!(syntax["offset"], 4, "{syntax}");
     assert_eq!(on_312["latin.py"]["declined"], "not-utf-8");
     assert_eq!(on_312["deep.py"]["declined"], "nested-too-deeply");
     assert_eq!(on_312["missing.py"]["declined"], "not-read");
@@ -980,6 +980,43 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         "{github}"
     );
     assert_eq!(github.to_string().matches("::").count(), 2, "{github}");
+}
+
+/// What a preset or a rule's `.check()` found as a rule file was loaded is in the run's report as the kernel wrote it,
+/// each finding at its own place, before the one that says the file stopped there.
+#[test]
+fn what_a_rule_file_found_as_it_was_loaded_is_reported_at_its_own_place() {
+    let dir = scratch("py-stopped");
+    let found = json!([
+        { "rule": "a tier is one", "ruleId": "adr/tiers", "element": "row 1", "file": "/adr/1.md", "line": 5, "message": "9 is none" },
+        { "rule": "a tier is one", "element": "row 2", "file": "", "line": 0, "message": "nothing was read" },
+    ]);
+    let ended = request(
+        "eess",
+        "run",
+        Some(&dir),
+        json!({ "run": "eess", "format": "json", "started": 0,
+                "ruleFiles": [{ "file": "rules.py", "threw": { "rule": { "message": "m", "violations": found } } }] }),
+    );
+    let ran = said(&ended);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(ran["count"], 3, "{ran}");
+    let report = ran["writes"][0][1].as_str().unwrap();
+    let report: Value = serde_json::from_str(report).unwrap();
+    let places: Vec<Value> = report["violations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| json!([v["ruleId"], v["rule"], v["file"], v["line"]]))
+        .collect();
+    assert_eq!(
+        json!(places),
+        json!([
+            ["adr/tiers", "a tier is one", "/adr/1.md", 5],
+            [null, "a tier is one", "rules.py", 1],
+            [null, "eess: rule file", "rules.py", 1],
+        ])
+    );
 }
 
 /// The words the Python host sends with each request: its generated spelling table (`eess_py/_steps.py`), read as

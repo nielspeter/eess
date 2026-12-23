@@ -10,7 +10,7 @@ import pathlib
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import eess_binding
 import pytest
@@ -55,6 +55,8 @@ NOWHERE = "`{}` is neither a module of the project nor installed in this environ
 FIND_IT = "Install the package that provides it in this environment, or correct the name."
 #: What to do with a file that is not UTF-8, but for what comes first where a comment says so.
 LEAVE_IT_OUT = 'or leave it out: project(ignore=["app/domain/user.py"]).'
+#: What a file that Python refuses says, before its parser's words: which Python it is.
+REFUSED = f"`{USER}` cannot be parsed: a syntax error for Python {sys.version_info[0]}.{sys.version_info[1]}, which runs these rules "
 WHEN_IT_RUNS, WRITE_IT = "it imports a module by name when it runs", "Write an import statement, or "
 
 CRITERIA = [
@@ -93,7 +95,8 @@ CRITERIA = [
     Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS, fix=WRITE_IT),
     Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS, fix=WRITE_IT),
     # A file with no facts; the ones Python rejects are below.
-    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` cannot be parsed: a syntax error (source code string cannot contain null bytes)"),
+    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, REFUSED + "(source code string cannot contain null bytes)"),
+    Criterion("a file with another control character", "X = 1\x07\n", 1, REFUSED + "(invalid non-printable character U+0007)"),
     Criterion("a file in another encoding", "# -*- coding: latin-1 -*-\nX = '\xe9'\n".encode("latin-1"), 1,
               "`app/domain/user.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
               fix="Save it as UTF-8 and remove the `coding` comment, " + LEAVE_IT_OUT),
@@ -139,22 +142,17 @@ def test_a_criterion_is_red_on_its_fixture_and_green_with_its_fault_mended(at: W
     assert list(mended) == [] and mended.examined == 2
 
 
-def passes(bug: str) -> pytest.MarkDecorator:
-    """A file that passes today, though Python rejects it: its row turns red the day `bug` is mended, and is then a plain one."""
-    return pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason=bug)
-
-
 #: The nine files of spike 0417's Result 3, which CPython 3.12 to 3.15 reject, and the line of each finding.
 REJECTED = [
     pytest.param("x = 1\n1syntax_error\n", 2, id="a name that starts with a digit"),
     pytest.param("def f(:\n    pass\n", 1, id="a broken signature"),
     pytest.param("x = = 1\n", 1, id="two equals signs"),
-    pytest.param("x = (1,\ny = 2\n", 2, id="a parenthesis never closed"),
+    pytest.param("x = (1,\ny = 2\n", 1, id="a parenthesis never closed"),
     pytest.param('print "hello"\n', 1, id="a print statement"),
-    pytest.param("def f():\n\tif x:\n        return 1\n", 3, id="a tab, then spaces", marks=passes("bug 0870")),
-    pytest.param("return 1\n", 1, id="return outside a function", marks=passes("bug 0694")),
+    pytest.param("def f():\n\tif x:\n        return 1\n", 3, id="a tab, then spaces"),
+    pytest.param("return 1\n", 1, id="return outside a function"),
     pytest.param("class = 1\n", 1, id="a keyword as a name"),
-    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice", marks=passes("bug 0694")),
+    pytest.param("def f(a, a):\n    pass\n", 1, id="an argument named twice"),
 ]
 
 
@@ -166,7 +164,7 @@ def test_a_file_python_rejects_has_no_facts_and_is_a_finding(at: Write, written:
     with pytest.raises(ArchRuleError) as failed:
         not_infra(p).check()
     (found,) = failed.value.violations
-    assert (os.path.relpath(found.file), found.line) == (USER, line) and "`app/domain/user.py` cannot be parsed: a syntax error" in found.message
+    assert (os.path.relpath(found.file), found.line) == (USER, line) and found.message.startswith(REFUSED + "(")
 
 
 #: A rule that names nothing: what it says, with the rule as it was meant as its twin.
@@ -361,3 +359,26 @@ def test_judging_a_project_runs_none_of_it(at: Write) -> None:
     # Run as the project is, from its folder, it does write.
     subprocess.run([sys.executable, "-B", "-c", "import json"], check=True)
     assert list(pathlib.Path().rglob("*.ran")) == [pathlib.Path("json.ran")]
+
+
+UNTYPED = "from typing import Any\n\n\ndef spend(amount: Any) -> Any:\n    return amount\n"
+
+
+def test_an_option_that_was_lost_is_no_option_left_out(at: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An option a rule computes, and gets `None` for: read as one left out, the rule judges something else than its author
+    wrote, and is green. It is refused where it is written, with what to write."""
+    limits = {"refuse_any": True}
+    project_of_two = at({"app/a.py": UNTYPED, "one/app/a.py": "X = 1\n"})
+    with pytest.raises(ArchRuleError):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits["refuse_any"]).check()
+    with pytest.raises(TypeError, match=r"^`refuse_any` is `None`, which is no value: leave it out, or give it one$"):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits.get("refuse-any")).check()  # type: ignore[arg-type]
+    # The folder a project is in, from a variable that is not set: another project was judged, whichever the rules run in.
+    monkeypatch.chdir("one")
+    monkeypatch.delenv("APP_ROOT", raising=False)
+    with pytest.raises(TypeError, match=r"^`root` is `None`, which is no value: leave it out, or give it one$"):
+        modules(project(os.environ.get("APP_ROOT"))).that().reside_in("app/**").should().not_import(third_party()).check()  # type: ignore[arg-type]
+    lost: Any = None
+    for option in ("script_dirs", "ignore", "runs"):
+        with pytest.raises(TypeError, match=f"^`{option}` is `None`, which is no value: leave it out, or give it one$"):
+            project(**{option: lost})

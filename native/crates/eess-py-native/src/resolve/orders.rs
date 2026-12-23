@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::project::normal;
 
-use super::{Found, Resolver};
+use super::{Found, Resolver, first_name};
 
 /// An order of the roots: these first, each by its index, then the others as they are given.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -22,10 +22,11 @@ impl Order {
         order
     }
 
-    /// The indices of `roots` roots, in this order.
-    pub(super) fn over(self, roots: usize) -> impl Iterator<Item = usize> {
+    /// The first of this order, then `roots`, each by its index.
+    pub(super) fn over(self, roots: &BTreeSet<usize>) -> impl Iterator<Item = usize> {
         let first = self.0.into_iter().flatten();
-        first.chain((0..roots).filter(move |at| !self.0.contains(&Some(*at))))
+        let others = roots.iter().copied();
+        first.chain(others.filter(move |at| !self.0.contains(&Some(*at))))
     }
 }
 
@@ -68,10 +69,9 @@ impl Resolver {
 
     fn deciding(&self, name: &str) -> Option<Question> {
         let mut folders: Vec<(usize, std::path::PathBuf)> = self
-            .roots
-            .iter()
-            .enumerate()
-            .map(|(at, root)| (at, root.path.clone()))
+            .roots_with(&first_name(name))
+            .into_iter()
+            .filter_map(|at| Some((at, self.roots.get(at)?.path.clone())))
             .collect();
         let mut asked = String::new();
         for part in name.split('.') {
@@ -242,20 +242,21 @@ mod tests {
                     std::fs::write(root.join(file), "").unwrap();
                 }
             }
-            Root {
-                path: root,
-                reason: "given".to_owned(),
-            }
+            root
         });
-        let roots = roots.collect();
-        let reading = std::sync::Arc::new(crate::disk::Reading::new());
-        let resolver = Resolver::new(
-            reading,
-            Environment::default(),
-            roots,
-            crate::PyVersion::Py312,
-        );
+        let resolver = resolver_of(roots, Environment::default());
         (dir, resolver)
+    }
+
+    /// A resolver of a read of its own, with each of `roots` given.
+    fn resolver_of(roots: impl Iterator<Item = PathBuf>, environment: Environment) -> Resolver {
+        let roots = roots.map(|path| Root {
+            path,
+            reason: "given".to_owned(),
+        });
+        let reading = std::sync::Arc::new(crate::disk::Reading::new());
+        let version = crate::PyVersion::Py312;
+        Resolver::new(reading, environment, roots.collect(), version)
     }
 
     fn permutations(of: &[usize]) -> Vec<Vec<usize>> {
@@ -280,6 +281,77 @@ mod tests {
             .iter()
             .map(|name| first.iter().copied().find(|at| holds(name, at)))
             .collect()
+    }
+
+    /// Bug 0934: a top-level name is looked for in the roots where a finder could find it, by a folder of the name or a file of the
+    /// name and a loader's suffix, which need not begin with a dot (`_d.pyd`, of a debug build on Windows); and in a root that
+    /// is no folder, where Python looks inside an archive: a search that comes to it first is declined, wherever else the name
+    /// is. What says so weighs with what the resolver keeps.
+    #[test]
+    fn a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other() {
+        let dir = std::env::temp_dir().join(format!("eess-py-roots-with-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let root = |at: &str| dir.join(at);
+        let folders = [
+            "none",
+            "file",
+            "space/one",
+            "package/one",
+            "beside",
+            "debug",
+        ];
+        for folder in folders {
+            std::fs::create_dir_all(root(folder)).unwrap();
+        }
+        let files = [
+            "none/other.py",
+            "file/one.py",
+            "package/one/__init__.py",
+            "beside/one.txt",
+            "debug/one_d.pyd",
+            "archive",
+        ];
+        for file in files {
+            std::fs::write(root(file), "").unwrap();
+        }
+        let given = [
+            "none", "file", "space", "package", "beside", "debug", "archive",
+        ];
+        let environment = Environment {
+            extension_suffixes: vec!["_d.pyd".to_owned()],
+            ..Environment::default()
+        };
+        let resolver = resolver_of(given.map(root).into_iter(), environment);
+        let weighed = resolver.weight();
+        let looked_in: Vec<usize> = resolver.roots_with("one").into_iter().collect();
+        let weighs = resolver.weight() - weighed;
+        let found = |first: &[usize]| match resolver.find_by_finders("one", Order::of(first)) {
+            Found::File { path, .. } => path.strip_prefix(&dir).unwrap().display().to_string(),
+            found => format!("{found:?}"),
+        };
+        let answers = [&[][..], &[2], &[3], &[4], &[5], &[2, 3], &[6]].map(found);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(looked_in, [1, 2, 3, 5, 6]);
+        let [_, file, package, _, debug, _] = files;
+        assert_eq!(answers[..6], [file, file, package, file, debug, package]);
+        assert!(answers[6].contains("ZipPathEntry"), "{answers:?}");
+        assert_eq!(weighs, 2 * crate::resolve::KEPT_ANSWER, "`one` and `other`");
+    }
+
+    /// Bug 0934: the root a file is of is the longest root over it, whatever entry of the interpreter's path lies between the
+    /// two, as an editable install's does; its module is named from there.
+    #[test]
+    fn the_root_a_file_is_of_is_the_longest_root_and_no_entry_of_the_path() {
+        let environment = Environment {
+            sys_path: vec!["/p/libs/inner".into()],
+            ..Environment::default()
+        };
+        let roots = ["/p", "/p/libs"].map(PathBuf::from);
+        let resolver = resolver_of(roots.into_iter(), environment);
+        let own = |file: &str| resolver.own(file.as_ref());
+        assert_eq!(own("/p/libs/inner/a.py"), Some(("inner.a".to_owned(), 1)));
+        assert_eq!(own("/p/a.py"), Some(("a".to_owned(), 0)));
+        assert_eq!(own("/q/a.py"), None);
     }
 
     #[test]
@@ -311,7 +383,10 @@ mod tests {
                         answers.filter(|answer| answer[0] == Some(own)).collect()
                     };
                     let tried = resolver.orders_over(Some(("own", own)), &names);
-                    let orders = tried.orders.iter().map(|order| order.over(5).collect());
+                    let orders = tried
+                        .orders
+                        .iter()
+                        .map(|order| order.over(&(0..5).collect()).collect());
                     let (tried_give, all_give) = (of(orders.collect()), of(every.clone()));
                     if tried.every {
                         complete += 1;

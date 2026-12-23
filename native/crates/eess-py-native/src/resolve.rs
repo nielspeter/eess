@@ -17,8 +17,8 @@
 //! archive) cannot be searched here: a search that reaches one is declined by name (task 27 widens
 //! the declines).
 
-use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet};
+use std::cell::{OnceCell, RefCell};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -232,13 +232,6 @@ enum Searched {
     Nothing,
 }
 
-/// A root or an entry of the interpreter's path, as it is given and with its links followed.
-struct SearchEntry {
-    given: PathBuf,
-    real: PathBuf,
-    root: bool,
-}
-
 /// About what one answer a resolver or a run's modules keep weighs, in bytes, with its key: a path or a name,
 /// what was found, and the questions it turned on.
 pub(crate) const KEPT_ANSWER: usize = 256;
@@ -246,14 +239,27 @@ pub(crate) const KEPT_ANSWER: usize = 256;
 /// An answer, and the questions about the order of the roots that turned on.
 type Asked<T> = (T, BTreeSet<String>);
 
+/// The roots that have something of each name, by their indices, and those that are a file.
+type OfEachName = (HashMap<String, BTreeSet<usize>>, BTreeSet<usize>);
+
+#[cfg(test)]
+thread_local! {
+    /// How many folders were asked on this thread, whether one is the root that a file is of, or whether it holds a module
+    /// (bug 0934).
+    pub(crate) static FOLDERS_ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// The resolver of one project: its environment, its roots, and the folders it has read.
 pub struct Resolver {
     /// The project's read: every folder, path and file this resolver asks of the disk.
     reading: Arc<Reading>,
     environment: Environment,
     roots: Vec<Root>,
-    /// The roots, then the path's entries.
-    entries: Vec<SearchEntry>,
+    /// What [`Resolver::roots_with`] looks up: made once, of the roots and the read alone, whichever name is asked for first.
+    by_name: OnceCell<OfEachName>,
+    /// The roots, then the path's entries, each by its index at the folder it is: as they are given, and with their links
+    /// followed.
+    entries: [HashMap<PathBuf, Vec<usize>>; 2],
     /// Each module found, by its name and the order of the roots it was found in.
     found: RefCell<BTreeMap<(String, Order), Asked<Found>>>,
     /// What decides each name asked of among the roots, where their order does; and those names among what
@@ -275,22 +281,26 @@ impl Resolver {
     pub fn new(
         reading: Arc<Reading>,
         environment: Environment,
-        roots: Vec<Root>,
+        mut roots: Vec<Root>,
         version: PyVersion,
     ) -> Self {
-        let entry = |path: &Path, root: bool| SearchEntry {
-            given: normal(path),
-            real: reading.real_path(path).unwrap_or_else(|| normal(path)),
-            root,
-        };
-        let entries = roots
-            .iter()
-            .map(|root| entry(&root.path, true))
-            .chain(environment.sys_path.iter().map(|path| entry(path, false)))
-            .collect();
+        // One spelling of each: a file's folders are looked up among them, and what is in one is asked of the disk once.
+        for root in &mut roots {
+            root.path = normal(&root.path);
+        }
+        let mut entries = <[HashMap<PathBuf, Vec<usize>>; 2]>::default();
+        let paths = roots.iter().map(|root| &root.path);
+        for (at, path) in paths.chain(&environment.sys_path).enumerate() {
+            let given = normal(path);
+            let real = reading.real_path(path).unwrap_or_else(|| given.clone());
+            for (entries, folder) in entries.iter_mut().zip([given, real]) {
+                entries.entry(folder).or_default().push(at);
+            }
+        }
         Resolver {
             reading,
             environment,
+            by_name: OnceCell::new(),
             roots,
             entries,
             found: RefCell::new(BTreeMap::new()),
@@ -347,9 +357,8 @@ impl Resolver {
 
     /// The longest root that holds `file`, by its index.
     fn root_of(&self, file: &Path) -> Option<usize> {
-        (0..self.roots.len())
-            .filter(|at| file.starts_with(&self.roots[*at].path))
-            .max_by_key(|at| self.roots[*at].path.components().count())
+        let mut over = self.entries_over(file, false).map(|(at, _)| at);
+        over.find(|at| *at < self.roots.len())
     }
 
     /// Every module name `path`, a file or a namespace package's `folder`, has: from each root and each
@@ -357,13 +366,29 @@ impl Resolver {
     /// for a path that is (`real`). One file under two of them is imported by either name.
     pub(crate) fn names_at(&self, path: &Path, folder: bool, real: bool) -> Vec<String> {
         let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();
-        self.entries
-            .iter()
-            .filter_map(|entry| {
-                let entry = if real { &entry.real } else { &entry.given };
-                module_at(path.strip_prefix(entry).ok()?, folder, &suffixes)
-            })
+        let inside = self.entries_over(path, real).map(|(_, inside)| inside);
+        inside
+            .filter_map(|inside| module_at(inside, folder, &suffixes))
             .collect()
+    }
+
+    /// Each entry over `path`, by its index, the longest first and of two at one folder the first, with what of the path is
+    /// inside it: as the entries are given, or with their links followed (`real`). Looked up by the folders over the path, and
+    /// not looked for among the entries: it is asked of a file for each of its imports and each name taken of it, and a large
+    /// project has hundreds of roots (bug 0934).
+    fn entries_over<'a>(
+        &'a self,
+        path: &'a Path,
+        real: bool,
+    ) -> impl Iterator<Item = (usize, &'a Path)> {
+        let [given, followed] = &self.entries;
+        let at = if real { followed } else { given };
+        path.ancestors().flat_map(move |over| {
+            #[cfg(test)]
+            FOLDERS_ASKED.with(|asked| asked.set(asked.get() + 1));
+            let here = at.get(over).into_iter().flatten();
+            here.filter_map(move |entry| Some((*entry, path.strip_prefix(over).ok()?)))
+        })
     }
 
     /// Whose the found file or folder at `path` is: the longest root's or path entry's that holds the
@@ -387,24 +412,10 @@ impl Resolver {
 
     /// Whose `path` is by the longest entry that holds it, each with its links followed where `real`.
     pub(crate) fn holder(&self, path: &Path, real: bool) -> Option<ModuleOrigin> {
-        let at = |entry: &SearchEntry| {
-            if real {
-                entry.real.clone()
-            } else {
-                entry.given.clone()
-            }
-        };
-        // The last of the longest, so the roots, which come first, are asked last.
-        let entry = self
-            .entries
-            .iter()
-            .rev()
-            .filter(|entry| path.starts_with(at(entry)))
-            .max_by_key(|entry| at(entry).components().count())?;
-        if entry.root {
+        let (at, inside) = self.entries_over(path, real).next()?;
+        if at < self.roots.len() {
             return Some(ModuleOrigin::Project);
         }
-        let inside = path.strip_prefix(at(entry)).ok()?;
         let first = inside.components().next()?.as_os_str().to_string_lossy();
         let stem = first.split('.').next().unwrap_or_default();
         Some(if self.environment.stdlib_module_names.contains(stem) {
@@ -439,8 +450,10 @@ impl Resolver {
 
     /// Whether every root lies in the folder `real`, its links followed.
     pub(crate) fn roots_lie_in(&self, real: &Path) -> bool {
-        let mut roots = self.entries.iter().filter(|entry| entry.root);
-        roots.all(|root| root.real.starts_with(real))
+        let is_root = |at: &usize| *at < self.roots.len();
+        let [_, followed] = &self.entries;
+        let mut roots = followed.iter().filter(|(_, at)| at.iter().any(is_root));
+        roots.all(|(root, _)| root.starts_with(real))
     }
 
     /// Whether a root holds `path` as it is written.
@@ -639,9 +652,8 @@ impl Resolver {
     fn path_use_of(&self, name: &str, path: &Path, order: Order) -> PathUse {
         let read = self.reading.own_path(path, self.version, || {
             let at = self.source_beside(path);
-            let source = self.reading.bytes(at.as_deref().unwrap_or(path));
-            // A byte that is not UTF-8 stands in a text or a comment, or the parse fails.
-            let source = source.map(|source| String::from_utf8_lossy(&source).into_owned());
+            let at = at.as_deref().unwrap_or(path);
+            let source = self.reading.text(at, self.version);
             let read = source.map(|source| own_path::read(&source, self.version));
             read.unwrap_or_else(own_path::OwnPath::not_read)
         });
@@ -854,7 +866,8 @@ impl Resolver {
         }
         match name.rsplit_once('.') {
             None => {
-                let roots = order.over(self.roots.len()).filter_map(|at| {
+                let with = self.roots_with(name);
+                let roots = order.over(&with).filter_map(|at| {
                     let root = self.roots.get(at)?;
                     Some((root.path.as_path(), Some(Entry::Root(at))))
                 });
@@ -881,6 +894,37 @@ impl Resolver {
         }
     }
 
+    /// The roots, by their indices, in which a search for the top-level `part` could end or find a folder: those with a folder
+    /// of the name, or a file of the name and a loader's suffix, as [`Resolver::search`] reads them, and those that are a file.
+    /// A name is looked for in these alone, for most of a large project's roots are test folders that hold nothing of the name
+    /// (bug 0934).
+    fn roots_with(&self, part: &str) -> BTreeSet<usize> {
+        let (names, files) = self.by_name.get_or_init(|| {
+            let mut names: HashMap<String, BTreeSet<usize>> = HashMap::new();
+            let mut files = BTreeSet::new();
+            for (at, root) in self.roots.iter().enumerate() {
+                match self.searched(&root.path) {
+                    Searched::Folder(listing) => {
+                        let modules = listing.files.iter().flat_map(|file| {
+                            self.suffixes()
+                                .filter_map(move |suffix| file.strip_suffix(suffix))
+                        });
+                        for name in modules.chain(listing.dirs.iter().map(String::as_str)) {
+                            names.entry(name.to_owned()).or_default().insert(at);
+                        }
+                    }
+                    Searched::File => {
+                        files.insert(at);
+                    }
+                    Searched::Nothing => {}
+                }
+            }
+            (names, files)
+        });
+        let named = names.get(part).into_iter().flatten();
+        named.chain(files).copied().collect()
+    }
+
     fn frozen(&self, name: &str) -> Option<Found> {
         self.environment
             .frozen_module_names
@@ -898,6 +942,8 @@ impl Resolver {
     ) -> Found {
         let mut portions = Vec::new();
         for (folder, entry) in entries {
+            #[cfg(test)]
+            FOLDERS_ASKED.with(|asked| asked.set(asked.get() + 1));
             let listing = match self.searched(folder) {
                 Searched::Folder(listing) => listing,
                 Searched::File => {
@@ -975,7 +1021,8 @@ impl Resolver {
     pub(crate) fn weight(&self) -> usize {
         let found = self.found.borrow().len() + self.path_uses.borrow().len();
         let other = self.questions.borrow().len() + self.owners.borrow().len();
-        KEPT_ANSWER * (found + other)
+        let names = self.by_name.get().map_or(0, |(names, _)| names.len());
+        KEPT_ANSWER * (found + other + names)
     }
 }
 

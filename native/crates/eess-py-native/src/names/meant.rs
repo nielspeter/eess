@@ -41,6 +41,14 @@ impl Asked {
         })
     }
 
+    /// Whether what is said to be `answer` is one of these: `No` is not known once there was too much to look for.
+    pub(crate) fn unless_it_ran_out(&self, answer: Names) -> Names {
+        match answer {
+            Names::No => self.ran_out().map_or(Names::No, Names::Open),
+            known => known,
+        }
+    }
+
     /// `missing`: the names that the rule declares missing.
     pub(crate) fn of<'m>(
         names: &[String],
@@ -106,6 +114,18 @@ impl<'m, 'p> Meant<'m, 'p> {
             id,
             names: everywhere(id, file, modules),
         })
+    }
+
+    /// Of a dotted name that a rule writes, which is read in no file.
+    pub(crate) fn of_a_name(name: &str, modules: &'m Modules<'p>) -> Self {
+        let (id, file) = (modules.names.dotted(name), PathBuf::new());
+        Meant {
+            modules,
+            written: name.to_owned(),
+            id,
+            names: everywhere(id, &file, modules),
+            file,
+        }
     }
 
     /// Whether it may be a value that no one name says: a parameter's, a tuple, what a call gives.

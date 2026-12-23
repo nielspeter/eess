@@ -6,7 +6,7 @@
 - **Severity:** Medium — a false green, reached by following the finding's own `Fix:` line; the finding itself is right.
 - **Origin:** self-found · the review of the filter `call()` ([plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 105), its finding 9
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
-- **Scope:** eess-py: `not_call` and `have_decorator` of a module's name; `call` when it is merged, for it asks the same function.
+- **Scope:** eess-py: `not_call` and `have_decorator` of a module's name, and the filter `call`, which asks the same function (merged from `eess-py` meanwhile).
 
 ## Symptom
 

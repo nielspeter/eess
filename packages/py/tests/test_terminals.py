@@ -59,7 +59,7 @@ def here(path: str) -> str:
 
 def writes(rule: eess_py.Rule, terminal: str) -> str:
     """What the kernel's terminal wrote for `rule`, whole, as the engine answered it."""
-    said = rule._terminal(terminal, None)
+    said = rule._terminal(terminal)
     return "".join(text for _, text in said["writes"])
 
 

@@ -12,6 +12,7 @@ from eess import Rule as _KernelRule
 from eess import pattern as pattern
 from eess import silent as silent
 
+from eess_py._runtime import UNSET as _UNSET
 from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
@@ -119,9 +120,9 @@ class Functions(FunctionsFilters):
 class FunctionsConditions(Chain):
     """The conditions of `functions`."""
 
-    def have_type_hints(self, *, ignore_star_args: bool | None = None, ignore_init_return: bool | None = None, refuse_any: bool | None = None) -> FunctionsRule:
+    def have_type_hints(self, *, ignore_star_args: bool = _UNSET, ignore_init_return: bool = _UNSET, refuse_any: bool = _UNSET) -> FunctionsRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(FunctionsRule, "haveTypeHints", *_given({"ignoreStarArgs": ignore_star_args, "ignoreInitReturn": ignore_init_return, "refuseAny": refuse_any}))
+        return self._to(FunctionsRule, "haveTypeHints", *_given(ignore_star_args=("ignoreStarArgs", ignore_star_args), ignore_init_return=("ignoreInitReturn", ignore_init_return), refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> FunctionsRule:
         """Nothing is annotated."""
@@ -187,9 +188,9 @@ class ModulesConditions(Chain):
         """Imports nothing but the targets."""
         return self._to(ModulesRule, "onlyImport", target, *targets)
 
-    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] | None = None) -> ModulesRule:
+    def be_free_of_cycles(self, *, ignoring: Literal["deferred-imports"] = _UNSET) -> ModulesRule:
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
-        return self._to(ModulesRule, "beFreeOfCycles", *_given({"ignoring": ignoring}))
+        return self._to(ModulesRule, "beFreeOfCycles", *_given(ignoring=("ignoring", ignoring)))
 
     def expect_empty(self) -> ModulesRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
@@ -223,6 +224,10 @@ class CallsFilters(Chain):
         """Keeps the elements in files the glob does not match."""
         return self._step("doNotResideIn", glob)
 
+    def call(self, name: str, /, *names: str) -> Self:
+        """Keeps the calls of these dotted names, however the file imports them: for a call that must be there, `reside_in("app/main.py").call("logging.config.dictConfig").should().expect_non_empty()`. To forbid a call, write `not_call`. Several names go in one `call()`. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these."""
+        return self._step("call", name, *names)
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")
@@ -244,7 +249,7 @@ class CallsConditions(Chain):
     """The conditions of `calls`."""
 
     def not_call(self, name: str, /, *names: str) -> CallsRule:
-        """Calls none of these dotted names, however the code names them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`)."""
+        """Calls none of these dotted names, however the file imports them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read."""
         return self._to(CallsRule, "notCall", name, *names)
 
     def expect_empty(self) -> CallsRule:
@@ -419,9 +424,9 @@ class Variables(VariablesFilters):
 class VariablesConditions(Chain):
     """The conditions of `variables`."""
 
-    def have_type_hints(self, *, refuse_any: bool | None = None) -> VariablesRule:
+    def have_type_hints(self, *, refuse_any: bool = _UNSET) -> VariablesRule:
         """Each parameter and the return is annotated (a function), or some statement annotates the name (a variable)."""
-        return self._to(VariablesRule, "haveTypeHints", *_given({"refuseAny": refuse_any}))
+        return self._to(VariablesRule, "haveTypeHints", *_given(refuse_any=("refuseAny", refuse_any)))
 
     def not_have_type_hints(self) -> VariablesRule:
         """Nothing is annotated."""
@@ -500,7 +505,7 @@ class CommentsRule(Rule):
         return self._to(CommentsConditions, "andShould")
 
 
-def project(root: str | None = None, *, script_dirs: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, runs: Literal["members", "together"] | None = None) -> Project:
+def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
     """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
 

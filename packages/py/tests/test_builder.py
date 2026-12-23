@@ -141,7 +141,7 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
     (given,) = head["args"]
     (project_step,) = given["chain"]
     options = project_step["args"][0] if project_step["args"] else {}
-    p = project(options.get("root"), script_dirs=options.get("scriptDirs"), ignore=options.get("ignore"))
+    p = project(**{snake(name): value for name, value in options.items()})
     chain: Any = getattr(eess_py, snake(head["name"]))(p)
     for step in rest:
         args: list[Any] = []
@@ -263,7 +263,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
-    assert written == 1308
+    assert written == 1345
     # The chains the builder gives no terminal are exactly the written plans with no condition and no declaration
     # of what they select: the selections (`select: true`, whose door is to come) and the rules that assert nothing,
     # which the kernel would report. A chain with no condition is a type error at its terminal (plan 0686, task 56).

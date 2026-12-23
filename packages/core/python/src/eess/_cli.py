@@ -30,7 +30,8 @@ from typing import Any
 
 import eess_binding
 
-from eess._refusals import ArchConfigError, EngineFault
+from eess._engine import asked, reporter, reset
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding
 from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
@@ -92,21 +93,34 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
     notes: list[dict[str, Any]] = []
-    # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
-    with one_run():
-        rule_files = [_rule_file(file, waived, notes) for file in files]
-    run = eess_binding.Engine()
-    # What comments waived in each rule's terminal, taken in by the run's handle, whose report counts them: the
-    # kernel's `state` op, as eess-ts's terminals judged on a handle of their own are taken in (task 44).
+    try:
+        reset()
+        # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
+        with one_run():
+            rule_files = [_rule_file(file, waived, notes) for file in files]
+        said = _ended(rule_files, waived, notes, format, started)
+    except (ArchConfigError, EngineFault) as error:
+        name = error.fault if isinstance(error, EngineFault) else error.reason
+        print(f"eess: the run could not be ended ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
+        return 1
+    for stream, text in said.get("writes", []):
+        if isinstance(text, str):
+            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+    if "raise" in said:
+        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
+        return 1
+    count = said.get("count")
+    return 1 if not isinstance(count, int) or count > 0 else 0
+
+
+def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], notes: list[dict[str, Any]],
+           format: str, started: int) -> dict[str, Any]:
+    """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
+    engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
+    run = reporter()
     if waived:
-        recorded = eess_binding.parse(run.judge(json.dumps(
-            {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived})))
-        if "stdout" not in recorded:
-            detail = recorded.get("detail", recorded)
-            print(f"eess: what comments waived could not be counted ({recorded.get('declined') or recorded.get('fault')}): {detail}",
-                  file=sys.stderr)
-            return 1
-    request = {
+        asked(run.judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, "eess check")
+    return asked(run.judge, {
         "version": "eess-plan/1",
         "dialect": "eess",
         "op": "run",
@@ -120,21 +134,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         "ruleFiles": rule_files,
         # What the rules' verdicts rest on, which the kernel says once beside the run's summary (task 42).
         "notes": notes,
-    }
-    answer = eess_binding.parse(run.judge(json.dumps(request)))
-    if "stdout" not in answer:
-        detail = answer.get("detail", answer)
-        print(f"eess: the run could not be ended ({answer.get('declined') or answer.get('fault')}): {detail}", file=sys.stderr)
-        return 1
-    said = json.loads(answer["stdout"])
-    for stream, text in said.get("writes", []):
-        if isinstance(text, str):
-            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
-    if "raise" in said:
-        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
-        return 1
-    count = said.get("count")
-    return 1 if not isinstance(count, int) or count > 0 else 0
+    }, "eess check")
 
 
 def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, Any]]) -> dict[str, Any]:
@@ -148,7 +148,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
-        return {"file": file, "threw": _threw(error, file)}
+        return {"file": file, "threw": _found(error, file) or _threw(error, file)}
     builders: list[dict[str, Any]] = []
     for rule in rules:
         subject = rule.id or "(no id)"
@@ -169,6 +169,18 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
         builders.append({"receipt": {"violations": said["result"]["violations"], "evidence": said["result"]["evidence"]}})
         notes.extend(said.get("notes", []))
     return {"file": file, "builders": builders}
+
+
+def _found(error: BaseException, file: str) -> dict[str, Any] | None:
+    """What a preset or a rule's `.check()` found as the rule file was loaded, as eess-ts's command hands it on: each finding as
+    the kernel wrote it. None where `error` is no such thing, or holds a finding the kernel did not write (an author's own)."""
+    if not isinstance(error, ArchRuleError):
+        return None
+    written = [dict(one.data) for one in error.violations if isinstance(one, Finding) and one.data]
+    if not written or len(written) != len(error.violations):
+        return None
+    line = _line(error, file)
+    return {"rule": {"message": _said(error, file, line), "violations": written}, **_at(line)}
 
 
 def _written(said: dict[str, Any]) -> None:
@@ -226,7 +238,11 @@ def _config(subject: str, error: ArchConfigError) -> dict[str, Any]:
 def _threw(error: BaseException, file: str) -> dict[str, Any]:
     """What a rule file raised, as the kernel's run reads it: its words, and the line of the file it is about, where it has one."""
     line = _line(error, file)
-    return {"error": _said(error, file, line), **({} if line is None else {"line": line})}
+    return {"error": _said(error, file, line), **_at(line)}
+
+
+def _at(line: int | None) -> dict[str, int]:
+    return {} if line is None else {"line": line}
 
 
 def _no_python(error: BaseException, file: str) -> bool:

@@ -109,6 +109,36 @@ pub struct Terminal {
 }
 
 impl Terminal {
+    /// The rule as the kernel's `terminal` reads one (`context_of` in the seam): its names, its
+    /// sentence and its exclusions. Every member a rule can say, so that none is lost between two
+    /// engines: what this reader refuses (`silent()`, `imperative`) never gets here.
+    fn said(&self, sentence: &str) -> Value {
+        let meta = self.metadata.clone().unwrap_or_default();
+        let exclusions: Vec<Value> = self
+            .exclusions
+            .iter()
+            .map(|x| match x {
+                Excluded::Text(text) => json!({ "text": text }),
+                Excluded::Pattern { source, flags } => json!({ "regex": source, "flags": flags }),
+            })
+            .collect();
+        let mut said = serde_json::Map::new();
+        for (name, text) in [
+            ("id", meta.id),
+            ("reason", self.reason.clone()),
+            ("suggestion", meta.suggestion),
+            ("docs", meta.docs),
+            ("describe", Some(sentence.to_string())),
+        ] {
+            said.extend(text.map(|text| (name.to_string(), Value::String(text))));
+        }
+        said.insert("exclusions".into(), Value::Array(exclusions));
+        said.insert(
+            "expectAllExcluded".into(),
+            Value::Bool(self.expect_all_excluded),
+        );
+        Value::Object(said)
+    }
     /// `.that()`
     pub fn that(&mut self) {
         self.in_conditions = false;
@@ -320,6 +350,10 @@ pub struct Receipt {
     pub dead_glob: Option<String>,
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
+    /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
+    /// written by the reader that judged it ([`Terminal::said`]), where the receipt is handed over
+    /// before its filters. `None` where they ran here, and for a preset, which has no one rule.
+    pub rule: Option<Value>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -392,6 +426,7 @@ pub fn evidenced(
         declared_empty,
         dead_glob,
         undecided,
+        rule: None,
     }
 }
 
@@ -420,7 +455,10 @@ pub fn violations(
     waivers: &mut dyn WaiverSource,
 ) -> Result<Receipt, String> {
     if t.unfiltered {
-        return Ok(evidenced);
+        return Ok(Receipt {
+            rule: Some(t.said(sentence)),
+            ..evidenced
+        });
     }
     let mut exclusions = Vec::new();
     for x in &t.exclusions {
@@ -480,6 +518,32 @@ pub fn violations(
         })
         .collect();
     Ok(Receipt { found, ..evidenced })
+}
+
+/// The receipt as the kernel's `terminal` reads one: the findings in the kernel's own form, each
+/// with the fix it carries, which the kernel does not read and the host keeps, and the evidence.
+pub fn terminal_json(r: &Receipt) -> Value {
+    let violations: Vec<Value> = r
+        .found
+        .iter()
+        .map(|f| {
+            let mut v = json!(f.v);
+            if let (Some(fix), Value::Object(members)) = (&f.fix, &mut v) {
+                members.insert("fix".into(), fix.clone());
+            }
+            v
+        })
+        .collect();
+    let evidence = eess_kernel::collect_result::Evidence {
+        examined: i64_of(r.examined),
+        source_empty: r.source_empty,
+        declared_empty: r.declared_empty,
+        not_run: false,
+        dead_glob: r.dead_glob.clone(),
+        undecided: i64_of(r.undecided),
+        why_nothing: None,
+    };
+    json!({ "violations": violations, "evidence": evidence })
 }
 
 /// A finding as the recorder writes it: the seventeen members, absent ones `null`.

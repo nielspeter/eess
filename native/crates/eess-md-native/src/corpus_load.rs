@@ -12,7 +12,8 @@ use eess_kernel::glob_syntax::{
     GlobTextFault, TextBase, glob_text_fault, repo_relative_correction,
 };
 
-const BUILTIN_IGNORE: [&str; 7] = [
+/// The folders `corpus()`'s walk does not enter (eess-md's `BUILTIN_IGNORE`).
+pub const BUILTIN_IGNORE: [&str; 7] = [
     "node_modules",
     ".git",
     "dist",

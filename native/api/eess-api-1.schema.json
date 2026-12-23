@@ -111,6 +111,7 @@
         "doc": { "type": "string" },
         "role": { "enum": ["step", "value", "terminal", "query"] },
         "kind": { "$ref": "#/$defs/kind" },
+        "asked": { "$ref": "#/$defs/asked" },
         "runtime": {
           "description": "The host's runtime has it, written by hand once, so no emitter writes it: listed for a reader, and for the test that holds the list to the runtime (eess-py's `check()`, `warn()` and `violations()`).",
           "const": true
@@ -121,6 +122,10 @@
         "overloads": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/signature" } }
       },
       "oneOf": [{ "required": ["params", "returns"] }, { "required": ["overloads"] }]
+    },
+    "asked": {
+      "description": "The engine is asked of its arguments as it is written (`judge` kind `validate`), so that what is refused of them is raised at the author's line, not when the rule is judged: where the TypeScript source calls `refusedAtCall()` of it. A builder of another language asks where this stands and nowhere else, so both refuse the same call.",
+      "const": true
     },
     "kind": {
       "description": "Where a step stands in the rule's sentence. The kernel's (its `read_rule_steps`, the steps every builder shares): `phase` (`that`, `and`, `should`, `andShould`, the words that move the sentence between what is selected and what it must meet), `metadata` (`because`, `rule`), `exclusion` (`excluding`), `declaration` (`expectEmpty`, `expectNonEmpty`, `expectAllExcluded`). A dialect's own: `filter` (it selects), `condition` (what is selected must meet it), `dual` (a filter before `should()` and a condition after it, or either by what it is given, as `satisfy()`), `declaration`, and `setup`: it sets the rule up, and neither selects nor asks (what is compared, `side`; how strictly, `minLines`; how a finding is shown, `groupByFolder`). eess-py's are its engine's step table's; a TypeScript builder's are what the step's body adds (`addPredicate`, `addCondition`, `dualUse`), and left out where the source says none (a step whose engine alone knows it), so a generator that needs a kind stops there: plan 0686's task 87 joins those from the engine, and `check:api` lets their number only fall.",
@@ -142,6 +147,7 @@
           "items": { "type": "string" }
         },
         "constant": { "description": "An exported value, not a function: written in a plan with no arguments (`named(…)`).", "const": true },
+        "asked": { "$ref": "#/$defs/asked" },
         "file": { "type": "string" },
         "plan": {
           "description": "What the recorder writes into the plan for it: the step's `name` and `from`, as literals of the source (`nativeCalled('not', '@nielspeter/eess', …)`). Left out where the plan writes no `from` (a step class's constructor records the entry; eess-crossvalidate's functions are called by name).",

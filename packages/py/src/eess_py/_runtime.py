@@ -14,20 +14,20 @@ import json
 import os
 import posixpath
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePath, PurePosixPath
 from typing import TYPE_CHECKING, Any, Literal
 
 import eess
 import eess_binding
 from eess import Pattern, internal
-from eess.internal import Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, one_run, some, steps_of
+from eess.internal import UNSET, Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, not_given, one_run, some, steps_of
 
 from eess_py import _environment, _roots
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
+__all__ = ["UNSET", "Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 
@@ -64,11 +64,11 @@ class Receipt(eess.Receipt):
         self.notes: list[dict[str, Any]] = [dict(note) for note in notes]
 
 
-def _listed(option: str, given: list[str] | tuple[str, ...] | None) -> list[str] | None:
-    """The texts an option lists. One text alone is refused, with the form to write: its letters would be the texts."""
+def _listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | None:
+    """The texts an option lists, or `None` where it is left out. One text alone is refused, with the form to write: its letters would be the texts."""
     if isinstance(given, str):
         raise TypeError(f"`{option}` takes a list of texts, and was given one text: write `{option}=[{json.dumps(given, ensure_ascii=False)}]`")
-    return list(given) if given is not None else None
+    return None if not_given(option, given) else list(given)
 
 
 class Project(Dialect, InPlan):
@@ -81,15 +81,16 @@ class Project(Dialect, InPlan):
 
     def __init__(
         self,
-        root: str | None = None,
-        script_dirs: list[str] | tuple[str, ...] | None = None,
-        ignore: list[str] | tuple[str, ...] | None = None,
-        runs: Literal["members", "together"] | None = None,
+        root: str = UNSET,
+        script_dirs: list[str] | tuple[str, ...] = UNSET,
+        ignore: list[str] | tuple[str, ...] = UNSET,
+        runs: Literal["members", "together"] = UNSET,
     ) -> None:
-        self.root = root
+        __tracebackhide__ = True
+        self.root: str | None = None if not_given("root", root) else root
         self.script_dirs = _listed("script_dirs", script_dirs)
         self.ignore = _listed("ignore", ignore)
-        self.runs = runs
+        self.runs: Literal["members", "together"] | None = None if not_given("runs", runs) else runs
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
         #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
@@ -101,7 +102,7 @@ class Project(Dialect, InPlan):
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
-        return steps_of([("project", (options,))])
+        return steps_of([("project", ({name: value for name, value in options.items() if value is not None},))])
 
     def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
         return {"chain": self.chain()}
@@ -164,7 +165,10 @@ class Project(Dialect, InPlan):
         except (ValueError, UnicodeError):
             return False
 
-    def request(self, plan: Mapping[str, Any], environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    #: Its engine ends a rule in the request that judges it, for the waivers are in the read that judged (until task 99).
+    ends = True
+
+    def request(self, plan: Mapping[str, Any], writing: Writing, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges a rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
         the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read, as every
@@ -204,8 +208,17 @@ class Project(Dialect, InPlan):
             request["install"] = roots.install
         return request
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}
+    def of_a_function(self, function: Callable[..., object]) -> str:
+        """A rule names a function of the author's or of a library by a text. One of eess-py's own was given in place of what it
+        makes (`stdlib` for `stdlib()`), and is told nothing of names."""
+        if str(getattr(function, "__module__", "")).split(".")[0] == "eess_py":
+            return ""
+        return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
+
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}
+        described = internal.asked(eess_binding.judge, request, "(no id)").get("described")
+        return described.get("rule") if isinstance(described, Mapping) else None
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -240,7 +253,7 @@ class Terminals(internal.Terminals):
     def request(self, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges this rule by, `Project.request`'s, with the environment of the interpreter running
         this or the one given."""
-        return self._dialect.request(self.plan(), environment)
+        return self._dialect.request(self.plan(), self._dialect.writing(), environment)
 
     if TYPE_CHECKING:
         def violations(self) -> Receipt: ...
@@ -249,7 +262,7 @@ class Terminals(internal.Terminals):
         return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"),
                        [{"text": note["text"], "warns": note["warns"]} for note in said.get("notes", [])])
 
-    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+    def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         said = super()._terminal(terminal, format)
         # Of what a verdict rests on, what may be wrong is warned beside a green, and `violations()` hands it back
         # instead; the rest is said by the report that shows a finding, by `rules_test()` in the test's own output,

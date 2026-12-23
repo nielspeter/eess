@@ -15,7 +15,8 @@ from typing import Any, get_args, get_overloads, get_type_hints
 import pytest
 
 import eess_md
-from eess_md import ArchConfigError, _builder
+from eess.internal import UNSET
+from eess_md import ArchConfigError, Refused, _builder
 from eess_md.rules import adr, ledger
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
@@ -91,11 +92,11 @@ TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())"
 
 @pytest.mark.parametrize("chain", [chain for _, chain, _ in CHAINS if not chain.startswith(TYPES_ALONE)])
 def test_a_wrong_chain_is_refused_where_no_type_checker_is_used(chain: str) -> None:
-    names: dict[str, Any] = {**vars(eess_md), "adr_enforcement": adr.adr_enforcement, "c": eess_md.corpus(roots=["docs/**/*.md"])}
+    names: dict[str, Any] = {**vars(eess_md), "adr_enforcement": adr.adr_enforcement, "c": eess_md.corpus_from_text({"a.md": "# A\n"})}
     with pytest.raises((AttributeError, TypeError, ArchConfigError)) as refused:
         eval(chain, names)
-    # Refused as it is written: a rule that came to its terminal would say that it is not judged yet.
-    assert getattr(refused.value, "reason", None) != "not-judged-yet"
+    # Refused as it is written, not as it is judged.
+    assert not isinstance(refused.value, Refused)
 
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
@@ -109,3 +110,7 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     assert {name for name, kind in typed.items() if "object" in kind} == {
         "in_documents(return)", "in_sections(return)", "predicate_have_text_matching(return)"}
     assert len(public) > 100
+    # An option left out has the default that says so: `None` would be one that was lost, read as one left out.
+    defaults = [(f"{f.__qualname__}({each.name})", each.default) for f in public for each in inspect.signature(f).parameters.values()
+                if each.default is not inspect.Parameter.empty]
+    assert [name for name, default in defaults if default is not UNSET] == [] and len(defaults) > 80

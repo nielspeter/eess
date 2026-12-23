@@ -16,16 +16,24 @@ PATH, SAME = "__path__", "submodule_search_locations"
 NAMESPACES = ("globals", "locals", "vars")
 
 
+def source_of(path: str) -> str:
+    """The text of a module that eess-py reads: in UTF-8, whatever name of it a cookie gives (plan 0686, decision 3)."""
+    return pathlib.Path(path).read_text(encoding="utf-8-sig")
+
+
 class Reading:
     """`use`: what the uses of the path by its name do; `unseen`: whether something else in the module may change it
-    without naming it; `stars`: the modules it takes `*` from, each by its dots and its name."""
+    without naming it; `stars`: the modules it takes `*` from, each by its dots and its name. `init` is none where
+    eess-py does not read it, and then it may do anything."""
 
-    def __init__(self, init: str, facts=None):
+    def __init__(self, init: str | None, facts=None):
         self.use, self.unseen, self.stars = REPLACES, True, []
+        if init is None:
+            return
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                self.tree = ast.parse(pathlib.Path(init).read_bytes())
+                self.tree = ast.parse(source_of(init))
         except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
             return
         self.over = {child: node for node in ast.walk(self.tree) for child in ast.iter_child_nodes(node)}
@@ -237,7 +245,7 @@ def listed(path: str) -> tuple:
     or more of one."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        tree = ast.parse(pathlib.Path(path).read_bytes())
+        tree = ast.parse(source_of(path))
     over = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     texts, names, read = [], [], True
 
