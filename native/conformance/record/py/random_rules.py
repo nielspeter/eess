@@ -756,7 +756,7 @@ LETS_PASS = {
         {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nlib.db.__dict__.update(util=1)\n"},
         {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
     # `pkg` sets its own path, so `pkg.db` is another file than the one read as it, and that one imports `lib` while `lib` runs: a cycle, and what
-    # `import pkg.db` imports is said to be not known (bug 0968). Broken: what `pkg` does with its path not told.
+    # `import pkg.db` imports is said to be not known (bug 0970). Broken: what `pkg` does with its path not told.
     "a cycle through a package that sets its own path": (
         {"lib.py": "import pkg.db\n", "pkg/__init__.py": "__path__ = [__path__[0] + '/core']\n", "pkg/db.py": "", "pkg/core/db.py": "from lib import missing\n"},
         {}, ("Project", "path_use", lambda *_: rules.own_path.READS)),

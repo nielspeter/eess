@@ -1,4 +1,4 @@
-# Bug 0968: the random comparison asks for a cycle through a package that sets its own path
+# Bug 0970: the random comparison asks for a cycle through a package that sets its own path
 
 ## Status
 

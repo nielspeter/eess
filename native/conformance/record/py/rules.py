@@ -4161,7 +4161,7 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
             named = project.things(project.located(row, file, own), reading, file)
             ways, any_, _ = cycles.one(named, row["name"] == "*", file, "")
             to.setdefault(code, set()).update(*ways)
-            # Where a package sets its own path another file may be found first, and the reading says so (bug 0968).
+            # Where a package sets its own path another file may be found first, and the reading says so (bug 0970).
             moved = any(thing.get("replaced") or thing.get("spans") for thing in [named["module"], *named["others"]])
             any_to |= {code} if any_ or moved else set()
     owns = {module_name(pathlib.Path(file), project.roots)[0] for file in facts} - {None, "__main__"}
