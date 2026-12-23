@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "ac817815c73c10bdbeefc0781fedeae03377e2e15abe4aed9c15215d92a34f9b",
-  "fixture": "a5659b7e8dd65d132fc253a215067a067bac5aceee9fc088202e8f9c9c9f4c31"
+  "rules.json": "3f5961d8570d372adeded9bbb51769fcb42d473f110f1047c251b0619d979bdd",
+  "fixture": "ab5ce0fe2b9af57eeb33815c7dd704761d3b59729cb004cdc1dc837ee0ed9c34"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -366,7 +366,8 @@
   "a cycle that is one only where the import takes the module, and a name set on its package",
   "the same of a package with no `__init__`",
   "a name set on a module that two roots hold, one of them forbidden",
-  "a name set on what is a package only where one root comes first"
+  "a name set on what is a package only where one root comes first",
+  "a name set on a module that is found only where one root comes first"
  ],
  "answers": {
   "3.12": {
@@ -10639,8 +10640,41 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/by_order/takes.py' should only import files 'src/by_order/util.py', 'src/by_order/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/by_order/takes.py",
+       "element": "by_order.takes",
+       "line": 2,
+       "message": "`from by_order import util` imports `by_order` (`stored/src/by_order/__init__.py`), which is none of what the rule allows: files 'src/by_order/util.py', 'src/by_order/_set.py'. `stored/src/by_order/_set.py:2` sets `util` on `by_order`, so this import may take that and not the module `by_order.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `by_order.util`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that is found only where one root comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'two/uses/late.py' should only import files 'two/app/core/db.py'",
+       "ruleId": null,
+       "file": "orders/two/uses/late.py",
+       "element": "uses.late",
+       "line": 1,
+       "message": "`from app.core import db` imports `app.core` (`orders/two/app/core/__init__.py`), which is none of what the rule allows: files 'two/app/core/db.py'. `orders/one/sets.py:3` sets `db` on `app.core`, so this import may take that and not the module `app.core.db`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `app.core.db`."
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -20919,8 +20953,41 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/by_order/takes.py' should only import files 'src/by_order/util.py', 'src/by_order/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/by_order/takes.py",
+       "element": "by_order.takes",
+       "line": 2,
+       "message": "`from by_order import util` imports `by_order` (`stored/src/by_order/__init__.py`), which is none of what the rule allows: files 'src/by_order/util.py', 'src/by_order/_set.py'. `stored/src/by_order/_set.py:2` sets `util` on `by_order`, so this import may take that and not the module `by_order.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `by_order.util`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that is found only where one root comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'two/uses/late.py' should only import files 'two/app/core/db.py'",
+       "ruleId": null,
+       "file": "orders/two/uses/late.py",
+       "element": "uses.late",
+       "line": 1,
+       "message": "`from app.core import db` imports `app.core` (`orders/two/app/core/__init__.py`), which is none of what the rule allows: files 'two/app/core/db.py'. `orders/one/sets.py:3` sets `db` on `app.core`, so this import may take that and not the module `app.core.db`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `app.core.db`."
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -31218,8 +31285,41 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/by_order/takes.py' should only import files 'src/by_order/util.py', 'src/by_order/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/by_order/takes.py",
+       "element": "by_order.takes",
+       "line": 2,
+       "message": "`from by_order import util` imports `by_order` (`stored/src/by_order/__init__.py`), which is none of what the rule allows: files 'src/by_order/util.py', 'src/by_order/_set.py'. `stored/src/by_order/_set.py:2` sets `util` on `by_order`, so this import may take that and not the module `by_order.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `by_order.util`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that is found only where one root comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'two/uses/late.py' should only import files 'two/app/core/db.py'",
+       "ruleId": null,
+       "file": "orders/two/uses/late.py",
+       "element": "uses.late",
+       "line": 1,
+       "message": "`from app.core import db` imports `app.core` (`orders/two/app/core/__init__.py`), which is none of what the rule allows: files 'two/app/core/db.py'. `orders/one/sets.py:3` sets `db` on `app.core`, so this import may take that and not the module `app.core.db`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `app.core.db`."
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -41513,8 +41613,41 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/by_order/takes.py' should only import files 'src/by_order/util.py', 'src/by_order/_set.py'",
+       "ruleId": null,
+       "file": "stored/src/by_order/takes.py",
+       "element": "by_order.takes",
+       "line": 2,
+       "message": "`from by_order import util` imports `by_order` (`stored/src/by_order/__init__.py`), which is none of what the rule allows: files 'src/by_order/util.py', 'src/by_order/_set.py'. `stored/src/by_order/_set.py:2` sets `util` on `by_order`, so this import may take that and not the module `by_order.util`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `by_order.util`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name set on a module that is found only where one root comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'two/uses/late.py' should only import files 'two/app/core/db.py'",
+       "ruleId": null,
+       "file": "orders/two/uses/late.py",
+       "element": "uses.late",
+       "line": 1,
+       "message": "`from app.core import db` imports `app.core` (`orders/two/app/core/__init__.py`), which is none of what the rule allows: files 'two/app/core/db.py'. `orders/one/sets.py:3` sets `db` on `app.core`, so this import may take that and not the module `app.core.db`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import the module as `app.core.db`."
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }

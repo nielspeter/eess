@@ -51,6 +51,7 @@ alarm where the roots do come in the harmless order.
       own, and the rule of [bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md) has its verdict turned, with the reason.
 - [x] The seed's own project, thirty files, by the comparison's law: red with the evaluator before, silent with it now.
 - [x] Two sabotage rows, one for each half: the first order alone is asked, and all orders must agree. They replace the one row that held the old answer. @ROWS@
-- [x] Over 314 public projects: @WIDE@
+- [x] Over 314 public projects (106,380 modules; each pinned to a version or a commit), one import rule and `beFreeOfCycles`, by the engine before and after: 362,630 and
+      138,798 findings each time, none new and none gone. So none of them has the form, and the count shows only that nothing else moved.
 
 Deferred: none
