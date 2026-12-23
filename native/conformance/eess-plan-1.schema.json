@@ -515,7 +515,7 @@
           "type": "object",
           "required": ["refused", "detail"],
           "additionalProperties": false,
-          "properties": { "refused": { "enum": ["value-not-data", "rule-kind-not-ported"] }, "detail": { "type": "string" } }
+          "properties": { "refused": { "enum": ["value-not-data", "rule-kind-not-ported", "source-file-not-read"] }, "detail": { "type": "string" } }
         }
       ]
     },

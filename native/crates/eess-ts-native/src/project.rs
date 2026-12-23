@@ -19,6 +19,7 @@ mod esm;
 mod type_directives;
 mod typescript_first;
 mod unread;
+pub use unread::SOURCE_FILE_NOT_READ;
 
 /// One module as read: its facts, its edges, the files it leads the compiler to, each with how,
 /// and why the project is refused, where something in it names a file this engine cannot follow

@@ -32,7 +32,11 @@ function refused(run: () => unknown): string {
     thrown = error
   }
   expect(isArchConfigError(thrown)).toBe(true)
-  return String(thrown)
+  const said = String(thrown)
+  expect(said).toContain('(source-file-not-read): ')
+  expect(said).not.toContain('rule-kind-not-ported')
+  expect(said).not.toContain('JavaScript engine')
+  return said
 }
 
 const DIAGRAM = 'classDiagram\n  class A\n'

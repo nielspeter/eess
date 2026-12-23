@@ -60,6 +60,13 @@ function lockOne(): string {
   return at('src/locked.ts')
 }
 
+/** What every refusal here is named by, and what it leaves out: another engine would read no more. */
+function namesItsReason(said: string, where?: string): void {
+  expect(said, where).toContain('(source-file-not-read): ')
+  expect(said, where).not.toContain('rule-kind-not-ported')
+  expect(said, where).not.toContain('JavaScript engine')
+}
+
 /** Root reads a file whatever its mode, so there is no file it may not read to test with. */
 const ROOT = process.getuid?.() === 0
 
@@ -78,6 +85,7 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     expect(r.out.replace(/\s+/g, ' ')).toContain(
       'Fix: give the user who runs eess-ts permission to read the file',
     )
+    namesItsReason(r.out)
     // The rule file is not at fault, and an edit to it cures nothing.
     expect(r.out).not.toContain('misconfigured')
     expect(r.out).not.toContain('Fix the call to')
@@ -105,6 +113,7 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     const r = eessTs('doctor', 'arch.rules.ts')
     expect(r.status).toBe(1)
     expect(r.out).toContain(reason(file))
+    namesItsReason(r.out)
   })
 
   it('is kept by --changed, though the file is not one of the changed ones', () => {
@@ -190,6 +199,7 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
       expect(isArchConfigError(thrown), name).toBe(true)
       expect(String(thrown), name).toContain(reason(file))
       expect(String(thrown), name).toContain('\nFix: ')
+      namesItsReason(String(thrown), name)
     }
     expect(fs.existsSync(at('script.json'))).toBe(false)
   })
@@ -209,7 +219,7 @@ describe.skipIf(ROOT)('a source file this user may not read (skipped for root)',
     }
     expect(isArchConfigError(thrown)).toBe(true)
     expect(String(thrown)).toContain(
-      `${at('tsconfig.json')}: this project holds a source file that cannot be read`,
+      `(source-file-not-read): ${at('tsconfig.json')}: this project holds a source file that cannot be read`,
     )
     expect(String(thrown)).toContain(reason(file))
   })

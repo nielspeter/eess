@@ -20,6 +20,7 @@ use eess_gherkin_native::load::{self, FeatureSet};
 use eess_kernel::collect_result::CollectResult;
 use eess_kernel::source_roots::SourceText;
 use eess_kernel::violation::host_answer;
+use eess_ts_native::project::SOURCE_FILE_NOT_READ;
 use serde_json::{Map, Value, json};
 
 use crate::cases::preset;
@@ -30,8 +31,9 @@ use crate::{files, gherkin_ts, it_title, md_gherkin, md_ts, mermaid_bind, ts};
 
 /// Why a call was not judged: a reason for the host to refuse it by, and what it says.
 pub struct Refusal {
-    /// `value-not-data` (a hand-written function, a value the recorder could not write) or
-    /// `rule-kind-not-ported` (a function, option or input shape this crate does not read).
+    /// `value-not-data` (a hand-written function, a value the recorder could not write),
+    /// `source-file-not-read` (a TypeScript project with a source file that cannot be read, bug 0910)
+    /// or `rule-kind-not-ported` (a function, option or input shape this crate does not read).
     pub reason: &'static str,
     pub detail: String,
 }
@@ -45,7 +47,14 @@ fn not_ported(detail: impl Into<String>) -> Refusal {
 
 impl From<String> for Refusal {
     fn from(detail: String) -> Self {
-        not_ported(detail)
+        // A project's refusal is one text, which opens with its reason where it has one of its own.
+        match detail.split_once(": ") {
+            Some((SOURCE_FILE_NOT_READ, said)) => Refusal {
+                reason: SOURCE_FILE_NOT_READ,
+                detail: said.to_string(),
+            },
+            _ => not_ported(detail),
+        }
     }
 }
 
@@ -977,6 +986,25 @@ mod tests {
                 "{a}"
             );
         }
+    }
+
+    /// A project with a source file that cannot be read is refused by that reason, not by the one of a
+    /// shape this crate does not read (bug 0910).
+    #[test]
+    fn a_project_with_a_file_that_cannot_be_read_is_refused_by_its_own_reason() {
+        let fx = Fixture::new();
+        let tsconfig = fx.0.join("tsconfig.json").to_string_lossy().into_owned();
+        std::fs::write(&tsconfig, r#"{ "files": ["gone.ts"] }"#).unwrap();
+        let project = json!({ "chain": [{ "name": "project", "args": [tsconfig] }] });
+        let refused = project_of(&project, "/", &mut ts::Projects::default())
+            .err()
+            .expect("a refusal");
+        assert_eq!(refused.reason, "source-file-not-read", "{}", refused.detail);
+        assert!(
+            refused.detail.starts_with(&format!("{tsconfig}: ")),
+            "{}",
+            refused.detail
+        );
     }
 
     /// A pattern the binding tests as the caller's own RegExp, given `g` or `y`, is declined: eess

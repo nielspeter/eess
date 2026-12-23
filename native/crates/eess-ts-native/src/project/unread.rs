@@ -17,6 +17,11 @@ use crate::disk::Door;
 use crate::reader;
 use crate::tsconfig::Config;
 
+/// The reason such a refusal is named by, of the closed list (ADR-025 clause 5). A refusal is one text
+/// here, as every reason a project is refused by is, so it opens with it, `source-file-not-read: …`,
+/// and the kernel's host reads it there.
+pub const SOURCE_FILE_NOT_READ: &str = "source-file-not-read";
+
 /// A source file of the project, and what reading it answered.
 pub(super) struct Unread {
     path: String,
@@ -32,8 +37,9 @@ impl Unread {
     }
 }
 
-/// The modules of `read`, or why the project of `configs` is refused: the first of its files that could
-/// not be read, how many more there are, and what to do about the first, on a line of its own.
+/// The modules of `read`, or why the project of `configs` is refused: its reason's name, the first of its
+/// files that could not be read, how many more there are, and what to do about the first, on a line of
+/// its own.
 ///
 /// One that is not there refuses only where a tsconfig takes it in. An import leads to a file that was
 /// there when it was resolved, so one gone since is an import of nothing, which the next read sees.
@@ -72,7 +78,7 @@ pub(super) fn all_read(
     }
     .node();
     Err(format!(
-        "{}: this project holds a source file that cannot be read, so no rule can judge the project: {reason}{more}\nFix: {fix}",
+        "{SOURCE_FILE_NOT_READ}: {}: this project holds a source file that cannot be read, so no rule can judge the project: {reason}{more}\nFix: {fix}",
         config.path
     ))
 }
@@ -120,7 +126,7 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
 
-    use super::{ErrorKind, Unread, all_read};
+    use super::{ErrorKind, SOURCE_FILE_NOT_READ, Unread, all_read};
     use crate::disk::plain;
     use crate::project::{Project, load};
     use crate::reader::Matchers;
@@ -152,9 +158,11 @@ mod tests {
             let config = tsconfig::read(&self.path("tsconfig.json")).unwrap();
             load(&[config], false, &Matchers::none())
         }
-        /// Why the project is refused: its reason and its remedy.
+        /// Why the project is refused, after the reason's name: what it says and its remedy.
         fn refused(&self) -> (String, String) {
             let said = self.load().err().expect("a refusal");
+            let (name, said) = said.split_once(": ").expect("a reason's name");
+            assert_eq!(name, SOURCE_FILE_NOT_READ, "{said}");
             let (reason, fix) = said.split_once("\nFix: ").expect("a remedy");
             (reason.to_string(), fix.to_string())
         }
@@ -294,6 +302,17 @@ mod tests {
             "{reason}"
         );
         assert!(fix.ends_with("names a folder."), "{fix}");
+        // What no other remedy is for: a link to itself.
+        std::fs::remove_dir(folder.0.join("src/gone.ts")).unwrap();
+        std::os::unix::fs::symlink("gone.ts", folder.0.join("src/gone.ts")).unwrap();
+        let (reason, fix) = folder.refused();
+        assert!(
+            reason.ends_with(&format!(
+                "ELOOP: too many symbolic links encountered, open '{path}'"
+            )),
+            "{reason}"
+        );
+        assert!(fix.starts_with("clear what the system reports"), "{fix}");
     }
 
     /// Of a workspace's tsconfigs, the one that holds the file is named.
@@ -304,7 +323,10 @@ mod tests {
         let paths = [good.path("tsconfig.json"), bad.path("tsconfig.json")];
         let configs = paths.each_ref().map(|path| tsconfig::read(path).unwrap());
         let said = load(&configs, true, &Matchers::none()).err().unwrap();
-        assert!(said.starts_with(&format!("{}: ", paths[1])), "{said}");
+        assert!(
+            said.starts_with(&format!("{SOURCE_FILE_NOT_READ}: {}: ", paths[1])),
+            "{said}"
+        );
     }
 
     /// A name in `files` with no extension is the file with one added, as the compiler finds it.
