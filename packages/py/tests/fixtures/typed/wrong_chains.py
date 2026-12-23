@@ -99,6 +99,15 @@ def forgets(function: Function) -> bool:  # E: Missing return statement  [return
         return True
 
 
+def forgets_why(function: Function) -> str | None:  # E: Missing return statement  [return]
+    if is_short(function):
+        return "is short"
+
+
+def is_long(function: Function) -> bool:
+    return not function.lines  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
+
+
 functions(p).that().satisfy(define_predicate("are short", lambda function: function.lines < 3))  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
 functions(p).that().satisfy(define_predicate("are flags", is_flag))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Parameter], bool]"; expected "Callable[[Function], bool]"  [arg-type]
 functions(p).that().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Condition[Function]"; expected "Predicate[Function]"  [arg-type]
