@@ -103,6 +103,16 @@ export const SETUP = new Set([
 /** What a step is, by the builder's method its body calls to add it (each `RuleBuilder`'s own). */
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
+/**
+ * The kinds eess-md's engine gives its steps, by `<dialect> <class>.<step>`, where the TypeScript body only
+ * copies the builder: `native/crates/eess-md-native/tests/step_kinds.rs` writes them from the engine's reading.
+ */
+const ENGINES = new Map(
+  JSON.parse(readFileSync(join(ROOT, 'native/crates/eess-md-native/steps.json'), 'utf8')).steps.map(
+    (s) => [`eess-md ${s.class}.${s.name}`, s.kind],
+  ),
+)
+
 /** The entry points no rule is written from: the family's own plumbing, and a command. */
 export const NOT_AN_API = new Set(['./internal', './cli'])
 
@@ -116,6 +126,28 @@ export const RECORDED_INSIDE = new Map([
   ['eess-md testInSections', "how the engine is asked `sectionsInSection()`'s test"],
   ['eess-md testDocument', "how the engine is asked a document predicate's test"],
 ])
+
+/**
+ * The types of the API that no entry point exports, each with why. An author who annotates a function has a name for
+ * every other type a description has.
+ */
+export const NOT_EXPORTED = new Map([
+  [
+    'OrphanExclusionOptions',
+    "eess-ts's `orphanExclusions()` takes it as an object an author writes out",
+  ],
+  [
+    'PairConditionContext',
+    "what a pair condition of an author's is told (eess-ts), read from the condition it is written in",
+  ],
+])
+
+/**
+ * What a function of the author's answers, where its declaration says `unknown`: by the shape and the function, the
+ * type its doc names. TypeScript leaves it open, for the engine checks each answer whatever its type said; another
+ * host's author has that type to write by.
+ */
+export const MEANT = new Map([['CodeBlockParser.parse', 'CodeBlockVerdict']])
 
 /** How many calls (or `new`s) down from an exported function what it records is looked for. */
 const DOWN = 3
@@ -205,9 +237,17 @@ class Package {
   named(symbol) {
     const pkg = moduleKey(symbol.declarations?.[0].getSourceFile().fileName ?? '')?.split(':')[0]
     return {
-      name: symbol.getName(),
+      name: this.exportedName(symbol),
       ...(pkg && pkg !== this.pkg ? { dialect: DIALECT_OF.get(pkg) } : {}),
     }
+  }
+
+  /** The name an author has for a type: an entry point's, which may export it by another than it is declared by. */
+  exportedName(symbol) {
+    const name = this.typeNames.get(symbol)
+    // A builder's class has the name its description gives it, whichever class of the package's it is.
+    if (name === undefined && !this.stepClasses.has(symbol)) this.unexported.add(symbol)
+    return name ?? symbol.getName()
   }
 
   /** A class reference: which description holds it. */
@@ -297,7 +337,13 @@ class Package {
     if (cls) return { ...out, class: this.classOf(cls, type, node) }
     const [made, more] = parts(type)
     const symbol = made && !more && symbolOf(this.checker.getAwaitedType(made) ?? made)
-    if (!symbol || !this.made.has(symbol)) return out
+    if (!symbol || !this.made.has(symbol)) {
+      // A function of eess's, which an author gives where one of theirs would stand (`longestOf()`).
+      const [signature, another] = made && !more ? made.getCallSignatures() : []
+      return signature && !another
+        ? { ...out, ...this.takenBy(undefined, () => this.wordsOf(made, node)) }
+        : out
+    }
     const { value, promise } = this.takenBy(undefined, () => this.wordsOf(made, node))
     return { ...out, ...(promise ? { promise } : { value }) }
   }
@@ -321,14 +367,18 @@ class Package {
   shapeOf(type, node) {
     const checker = this.checker
     if (!(type.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) return undefined
-    const fieldsOf = (t) =>
+    const fieldsOf = (t, of) =>
       checker
         .getPropertiesOfType(t)
         .filter((f) => !f.escapedName.startsWith('__@'))
         .map((f) => ({
           name: f.getName(),
           ...withDoc(doc(checker, f)),
-          type: this.typeOf(checker.getTypeOfSymbolAtLocation(f, node), node),
+          type: this.meant(
+            `${of}.${f.getName()}`,
+            this.typeOf(checker.getTypeOfSymbolAtLocation(f, node), node),
+            node,
+          ),
           ...(f.flags & ts.SymbolFlags.Optional ? { optional: true } : {}),
         }))
     const named = symbolOf(type)
@@ -339,7 +389,7 @@ class Package {
     )
     if (named?.declarations?.some(ts.isClassLike)) return undefined
     if (!decl) return fieldsOf(type)
-    const name = named.getName()
+    const name = this.exportedName(named)
     const file = relative(ROOT, decl.getSourceFile().fileName)
     const before = this.shapes.get(name)
     if (before && before.file !== file)
@@ -353,10 +403,28 @@ class Package {
       }
       this.shapes.set(name, shape)
       shape.fields = this.takenBy(`the shape ${name}`, () =>
-        fieldsOf(checker.getDeclaredTypeOfSymbol(named)),
+        fieldsOf(checker.getDeclaredTypeOfSymbol(named), name),
       )
     }
     return name
+  }
+
+  /** The type of a shape's field, with what its function answers said where `MEANT` says it. */
+  meant(at, type, node) {
+    const name = MEANT.get(at)
+    if (name === undefined) return type
+    this.answered.add(at)
+    const [symbol] = [...this.typeNames].find(([, exported]) => exported === name) ?? []
+    if (!symbol) {
+      this.refuse(node, `MEANT says ${at}() answers ${name}, which no entry point exports`)
+      return type
+    }
+    const says = this.wordsOf(this.checker.getDeclaredTypeOfSymbol(symbol), node)
+    const { params, returns } = type.function
+    const said = JSON.parse(JSON.stringify(returns), (_, v) => (v?.is === 'anything' ? says : v))
+    if (JSON.stringify(said) === JSON.stringify(returns))
+      this.refuse(node, `MEANT says what ${at}() answers, and its declaration does: take it out`)
+    return { ...type, function: { params, returns: said } }
   }
 
   refuse(node, why) {
@@ -445,12 +513,14 @@ function isHidden(member) {
 }
 
 /**
- * A step's kind: a shared step's, `setup` (`SETUP`), or what its body adds; none where the source says
- * none of these.
+ * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds; none
+ * where none of these says it.
  */
 function kindOf(p, cls, name, body) {
   if (Object.hasOwn(SHARED_KINDS, name)) return SHARED_KINDS[name]
-  if (SETUP.has(`${p.dialect} ${cls}.${name}`)) return 'setup'
+  const key = `${p.dialect} ${cls}.${name}`
+  if (SETUP.has(key)) return 'setup'
+  if (ENGINES.has(key)) return ENGINES.get(key)
   const adds = new Set(
     callsUnder(body)
       .map((c) => c.expression)
@@ -669,6 +739,34 @@ function exportsOf(p) {
   return [...found.values()]
 }
 
+/**
+ * The name each type is exported by, of every package's entry points. One declared as another
+ * (`type MdTaskItem = ReadBox`) names that one too, for the checker reads the type by its own name, and an
+ * author has only the exported one; where the type is itself exported, its own name stands.
+ */
+function typeNamesOf(program, checker) {
+  const own = new Map()
+  const aliased = new Map()
+  for (const [pkg] of PACKAGES)
+    for (const [key, file] of entryPoints(pkg)) {
+      if (NOT_AN_API.has(key)) continue
+      const module = checker.getSymbolAtLocation(program.getSourceFile(file))
+      for (const exported of checker.getExportsOfModule(module)) {
+        const symbol = resolved(checker, exported)
+        if (!(symbol.flags & ts.SymbolFlags.Type)) continue
+        own.set(symbol, exported.getName())
+        // Read from the declaration: a type made here would change the order TypeScript prints a union in.
+        const alias = symbol.declarations?.find(ts.isTypeAliasDeclaration)?.type
+        if (alias && ts.isTypeReferenceNode(alias) && !alias.typeArguments)
+          aliased.set(
+            resolved(checker, checker.getSymbolAtLocation(alias.typeName)),
+            exported.getName(),
+          )
+      }
+    }
+  return new Map([...aliased, ...own])
+}
+
 /** The site an export records at: the one named as it, the only one, or the one its package names so elsewhere. */
 function siteOf(p, name, decl) {
   const found = sitesFor(p, decl, name)
@@ -870,6 +968,21 @@ function refuseUnattached(p, functions) {
   }
 }
 
+/** Every type a description names that no entry point exports, and every stale exception. */
+function refuseUnexported({ unexported, refusals }) {
+  const met = new Set([...unexported].map((s) => s.getName()))
+  for (const s of unexported)
+    if (!NOT_EXPORTED.has(s.getName()))
+      refusals.push(
+        `${at(s.declarations[0])}: ${s.getName()} is a type of the API and no entry point exports it, so an author has no name for it: export it, or name it in NOT_EXPORTED (scripts/api/extract.mjs) with why`,
+      )
+  for (const name of NOT_EXPORTED.keys())
+    if (!met.has(name))
+      refusals.push(
+        `scripts/api/extract.mjs: NOT_EXPORTED names ${name}, which an entry point exports now, or no description has: take it out`,
+      )
+}
+
 /**
  * Every package's description, the kernel's first, and what could not be read (`refusals`: where, and
  * what to do). `overlay`: texts read in place of files of the tree (`programOf`).
@@ -897,6 +1010,9 @@ export function extractAll(overlay) {
     refusals,
     presets,
     stepClasses: classes.found,
+    typeNames: typeNamesOf(program, checker),
+    unexported: new Set(),
+    answered: new Set(),
     taken: new Map(),
     unsettled: [],
     madeByFunction: new Set(),
@@ -937,10 +1053,21 @@ export function extractAll(overlay) {
     }
   })
   settleRoles(shared)
+  refuseUnexported(shared)
+  for (const key of MEANT.keys())
+    if (!shared.answered.has(key))
+      refusals.push(
+        `scripts/api/extract.mjs: MEANT names ${key}, which no description has: take it out`,
+      )
   for (const key of SETUP)
     if (!descriptions.some((d) => hasStep(d, key)))
       refusals.push(
         `scripts/api/extract.mjs: SETUP names ${key}, which is no step now: take it out`,
+      )
+  for (const key of ENGINES.keys())
+    if (!descriptions.some((d) => hasStep(d, key)))
+      refusals.push(
+        `native/crates/eess-md-native/steps.json: ${key} is no step now: take it out of tests/step_kinds.rs, which writes the file`,
       )
   return { descriptions, refusals }
 }

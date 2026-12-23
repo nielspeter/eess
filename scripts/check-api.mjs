@@ -26,7 +26,8 @@
  * three tests after this. Two are for what the extractor cannot say of itself: `scripts/api/api.test.mjs`,
  * that the descriptions have what a recorded plan holds, and `scripts/api/built.test.mjs`, that they have
  * what the built packages do. The third, `scripts/api/replay.test.mjs`, is clause 4's: each recorded plan
- * written back as its rule in a host language makes the plan again.
+ * written back as its rule in TypeScript makes the plan again; `node --test scripts/api/replay-python.test.mjs` holds Python to the
+ * same, with an interpreter that has eess's packages installed (`EESS_PYTHON`), in CI's `py-tests`.
  *
  * Run: `npm run check:api` (`--format json` puts every finding on stdout). This reads the packages'
  * `src` and needs no build; `built.test.mjs` and `replay.test.mjs` need one. Exits non-zero on any finding.
@@ -53,8 +54,6 @@ const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md
  * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.
  */
 export const NOT_YET = new Map([
-  ['Python kernel', { plan: PLAN, task: 82 }],
-  ['Python eess-md', { plan: PLAN, task: 82 }],
   ['Python eess-gherkin', { plan: PLAN, task: 82 }],
   ['Python eess-mermaid', { plan: PLAN, task: 82 }],
   ['Python eess-crossvalidate', { plan: PLAN, task: 82 }],
@@ -81,15 +80,15 @@ export const UNDESCRIBED = {
     'eess-md MdPointer',
     'eess-md MdRow',
     'eess-md MdSectionElement',
+    'eess-md MdTaskItem',
     'eess-md MdTerm',
     'eess-md ParsedCodeBlock',
-    'eess-md ReadBox',
     'eess-mermaid ArchClass',
   ],
 }
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
-export const KINDLESS = 85
+export const KINDLESS = 40
 
 /** A description as its items: what each is called → `{ text, file }`. */
 function itemsOf(api) {
@@ -224,7 +223,9 @@ export function apiFindings(overlay = new Map(), notYet = NOT_YET, undescribed =
       suggestion: `Edit ${from}, not the generated file, then run \`npm run generate:api\` and commit what it writes.`,
     })
   }
-  findings.push(...hostsWithout([...known], notYet, read))
+  // The extractor answers every dialect written in TypeScript, in part where it refuses something of one.
+  const typescript = new Set(descriptions.map((d) => d.dialect))
+  findings.push(...hostsWithout([...known], { TypeScript: typescript, ...HOSTS }, notYet, read))
   findings.push(...notDescribed([...known], notYet, undescribed, read))
   if (refusals.length === 0) findings.push(...kindless(descriptions))
   return { findings, descriptions, builders, sources: sourcesOf(descriptions) }
@@ -366,7 +367,7 @@ function kindless(descriptions) {
       file: 'scripts/check-api.mjs',
       message: `${String(now)} steps have no kind, and ${String(KINDLESS)} is the number pinned: ${more ? 'a step is new whose kind the source does not say' : 'fewer than there were'}`,
       suggestion: more
-        ? "Add the step's predicate or condition with addPredicate(), addCondition() or dualUse(), or name it in SETUP (scripts/api/extract.mjs) where it sets the rule up."
+        ? "Add the step's predicate or condition with addPredicate(), addCondition() or dualUse(), or name it in SETUP (scripts/api/extract.mjs) where it sets the rule up; one of eess-md's goes in native/crates/eess-md-native/tests/step_kinds.rs."
         : `Write KINDLESS = ${String(now)}: the number may only fall.`,
     },
   ]
@@ -401,10 +402,9 @@ function noHome({ plan, task, outOfScope }, read) {
 }
 
 /** The dialects a host has no builders for, less those `notYet` names; its stale names, and those with no home. */
-function hostsWithout(files, notYet, read) {
+function hostsWithout(files, hosts, notYet, read) {
   const dialects = files.map((f) => f.slice(FOLDER.length + 1, -'.json'.length))
-  const source = new Set(dialects.filter((d) => !TARGETS.some(([t]) => t === d)))
-  const missing = Object.entries({ TypeScript: source, ...HOSTS }).flatMap(([host, has]) =>
+  const missing = Object.entries(hosts).flatMap(([host, has]) =>
     dialects.filter((d) => !has.has(d)).map((d) => `${host} ${d}`),
   )
   const file = 'scripts/check-api.mjs'

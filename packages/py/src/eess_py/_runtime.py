@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Pattern, internal
-from eess.internal import Chain, Dialect, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of
+from eess.internal import Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, one_run, some, steps_of
 
 from eess_py import _environment, _roots
 from eess_py._steps import SPELLING
@@ -99,7 +99,7 @@ class Project(Dialect, InPlan):
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
         return steps_of([("project", (options,))])
 
-    def in_plan(self) -> dict[str, Any]:
+    def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
         return {"chain": self.chain()}
 
     def folder(self) -> Path:

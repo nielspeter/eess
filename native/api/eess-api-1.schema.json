@@ -216,6 +216,7 @@
         },
         "oneOf": { "description": "One of these texts.", "type": "array", "minItems": 1, "items": { "type": "string" } },
         "either": { "description": "A value of any of these types.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/type" } },
+        "name": { "description": "The name an author has for an `either` whose types have none of their own.", "type": "string" },
         "list": { "description": "A list of values of this type; with `written: set`, a set of them.", "$ref": "#/$defs/type" },
         "map": {
           "description": "Values of one type by a text the author chooses, or by one of `keys`; with `written: map`, JavaScript's `Map`.",
