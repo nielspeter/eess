@@ -39,13 +39,13 @@ same alone and beside others.
 
 An import is read under each order of the roots. Where each order had a reason, the import rules (`Condition::say`,
 `native/crates/eess-py-native/src/imports.rs`) and the cycles (`Cycles::depend`, `cycles.rs`) said "the first by its words". So a reason
-that holds under one order was said of all, which is what bug 0790 mended for an order that has none. And the words of one reason
+that holds under one order was said of all, which is what [bug 0790](./0790-the-runs-law-is-red-where-two-runs-read-one-file-as-two-modules.md) mended for an order that has none. And the words of one reason
 turn on the other runs: "`space.core` is neither…" becomes "only another run of pytest finds `space.core`…" where another run
 finds it, which sorts after "no folder holds…" and not before. The reference evaluator read it alike.
 
 ## Fix
 
-Bug 0790's way, for this too: one reason under every order is said, and where the orders have reasons of their own, `turns_on_the_roots` says
+[Bug 0790](./0790-the-runs-law-is-red-where-two-runs-read-one-file-as-two-modules.md)'s way, for this too: one reason under every order is said, and where the orders have reasons of their own, `turns_on_the_roots` says
 which file it is under each and what that one lacks. Those words come from the files, so they do not turn on the runs. Nothing new is
 named. An import that is found wrong under every order still says one of them: that finding holds whichever root is first. Engine and
 evaluator alike.

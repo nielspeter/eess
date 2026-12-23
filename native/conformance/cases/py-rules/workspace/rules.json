@@ -2934,7 +2934,7 @@
       "line": 1,
       "says": [
        "`from conftest import THREE`",
-       "`conftest` is `ways/a/tests/conftest.py`, which binds no `THREE` that can be read"
+       "`ways/a/tests/conftest.py` (which binds no `THREE`) or `ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first"
       ]
      }
     ]
@@ -3012,7 +3012,7 @@
       "line": 1,
       "says": [
        "`from conftest import THREE`",
-       "which binds no `THREE` that can be read"
+       "`ways/b/tests/conftest.py` (which binds no `THREE`), by which root comes first"
       ]
      }
     ]
@@ -5785,7 +5785,7 @@
       "line": 1,
       "says": [
        "`import moved.deep`",
-       "is neither a module of the project nor installed in this environment"
+       "`away/a/tests/moved/deep.py` (or another file, or none: `moved` sets, or may set, its own `__path__`) or `away/b/tests/moved.py` (which is no package), by which root comes first"
       ]
      }
     ]

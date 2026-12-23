@@ -9737,10 +9737,10 @@
        "file": "many/tests/a/helpers/star_use.py",
        "element": "helpers.star_use",
        "line": 1,
-       "message": "what `import star_one.gone` imports is not known: `star_one.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import star_one.gone` imports is not known: what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -9771,10 +9771,10 @@
        "file": "many/tests/a/helpers/odd_one.py",
        "element": "helpers.odd_one",
        "line": 1,
-       "message": "what `import odd.gone` imports is not known: `odd.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import odd.gone` imports is not known: it is `many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -20017,10 +20017,10 @@
        "file": "many/tests/a/helpers/star_use.py",
        "element": "helpers.star_use",
        "line": 1,
-       "message": "what `import star_one.gone` imports is not known: `star_one.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import star_one.gone` imports is not known: what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -20051,10 +20051,10 @@
        "file": "many/tests/a/helpers/odd_one.py",
        "element": "helpers.odd_one",
        "line": 1,
-       "message": "what `import odd.gone` imports is not known: `odd.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import odd.gone` imports is not known: it is `many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -30316,10 +30316,10 @@
        "file": "many/tests/a/helpers/star_use.py",
        "element": "helpers.star_use",
        "line": 1,
-       "message": "what `import star_one.gone` imports is not known: `star_one.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import star_one.gone` imports is not known: what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -30350,10 +30350,10 @@
        "file": "many/tests/a/helpers/odd_one.py",
        "element": "helpers.odd_one",
        "line": 1,
-       "message": "what `import odd.gone` imports is not known: `odd.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import odd.gone` imports is not known: it is `many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -40611,10 +40611,10 @@
        "file": "many/tests/a/helpers/star_use.py",
        "element": "helpers.star_use",
        "line": 1,
-       "message": "what `import star_one.gone` imports is not known: `star_one.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import star_one.gone` imports is not known: what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -40645,10 +40645,10 @@
        "file": "many/tests/a/helpers/odd_one.py",
        "element": "helpers.odd_one",
        "line": 1,
-       "message": "what `import odd.gone` imports is not known: `odd.gone` is neither a module of the project nor installed in this environment",
+       "message": "what `import odd.gone` imports is not known: it is `many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

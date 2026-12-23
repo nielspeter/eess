@@ -3376,10 +3376,10 @@
        "file": "reasons/c/t.py",
        "element": "t",
        "line": 1,
-       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment",
+       "message": "what `import lib.util` imports is not known: it is `reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9769,10 +9769,10 @@
        "file": "reasons/c/t.py",
        "element": "t",
        "line": 1,
-       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment",
+       "message": "what `import lib.util` imports is not known: it is `reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16172,10 +16172,10 @@
        "file": "reasons/c/t.py",
        "element": "t",
        "line": 1,
-       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment",
+       "message": "what `import lib.util` imports is not known: it is `reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22583,10 +22583,10 @@
        "file": "reasons/c/t.py",
        "element": "t",
        "line": 1,
-       "message": "what `import lib.util` imports is not known: `lib.util` is neither a module of the project nor installed in this environment",
+       "message": "what `import lib.util` imports is not known: it is `reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first",
        "because": null,
        "docs": null,
-       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
