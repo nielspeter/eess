@@ -121,6 +121,13 @@ def test_a_corpus_that_cites_nothing_fails(folder: pathlib.Path) -> None:
 RECORDED = json.loads((REPO / "native/conformance/cases/functions/eess-crossvalidate/scenarioCitationsResolve.json").read_text(encoding="utf-8"))
 
 
+def in_python(recorded: str) -> str:
+    """What the kernel says otherwise to an author who writes Python: an option by its name here, and no tsconfig."""
+    for typescript, python in (("expectEmpty", "expect_empty"), ("an unreadable config", "roots that hold no file"), ("the tsconfig", "its roots")):
+        recorded = recorded.replace(typescript, python)
+    return recorded
+
+
 @pytest.mark.parametrize("case", RECORDED["cases"], ids=lambda case: case["key"])
 def test_each_recorded_call_finds_what_it_found_from_typescript(case: dict[str, Any], tmp_path: pathlib.Path) -> None:
     def there(value: Any) -> Any:
@@ -150,12 +157,11 @@ def test_each_recorded_call_finds_what_it_found_from_typescript(case: dict[str, 
         asked["report"] = "return"
     found = ask(made(read), made(feature_files), **asked)
     assert found.examined == receipt["props"]["examined"]
-    # What the kernel says of a declaration that is no more so names the option, which is Python's here.
     said = [there(one) for one in receipt["$array"]]
     assert [(one.element, one.file, one.line, one.rule_id) for one in found] == [
         (one["element"], one["file"], one["line"], one["ruleId"]) for one in said]
     for one, recorded in zip(found, said, strict=True):
-        assert (one.message, one.because) == (recorded["message"].replace("expectEmpty", "expect_empty"), recorded.get("because"))
+        assert (one.message, one.because) == (in_python(recorded["message"]), recorded.get("because"))
 
 
 # ---- what it reads ------------------------------------------------------------------------------------------------------------------
