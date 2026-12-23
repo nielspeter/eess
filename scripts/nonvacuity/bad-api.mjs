@@ -212,6 +212,13 @@ const SCENARIOS = {
     overlay: planted('  havePlanted(_p: Planted): this {\n    return this.copy()\n  }', [['interface Planted {\n  readonly depth?: number\n}']]),
     gives: [['api/not-read', 'Planted is a type of the API and no entry point exports it']],
   }),
+  'api/asked-of-what-is-not-described': () => ({
+    overlay: edited(DOCS, "refusedAtCall(this, 'haveSection', ", "refusedAtCall(this, 'haveSections', ", "refusedAtCall(this, 'haveField', ", 'refusedAtCall(this, `${"have"}Field`, '),
+    gives: [
+      ['api/not-read', 'DocsRuleBuilder.haveSections is asked of the engine here, and the description of eess-md has none'],
+      ['api/not-read', 'what the engine is asked of here cannot be read'],
+    ],
+  }),
   'api/exception-stale': () => ({
     overlay: together(
       edited(TS_INDEX, "export type { OrphanExclusion } from './core/orphan-exclusions.js'", "export type { OrphanExclusion, OrphanExclusionOptions } from './core/orphan-exclusions.js'"),

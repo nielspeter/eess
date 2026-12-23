@@ -30,6 +30,7 @@ from typing import Any
 
 import eess_binding
 
+from eess._engine import asked, reporter, reset
 from eess._refusals import ArchConfigError, EngineFault
 from eess._runtime import HOST, Terminals, one_run, rules_of
 
@@ -91,21 +92,33 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
-    # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
-    with one_run():
-        rule_files = [_rule_file(file, waived) for file in files]
-    run = eess_binding.Engine()
-    # What comments waived in each rule's terminal, taken in by the run's handle, whose report counts them: the
-    # kernel's `state` op, as eess-ts's terminals judged on a handle of their own are taken in (task 44).
+    try:
+        reset()
+        # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
+        with one_run():
+            rule_files = [_rule_file(file, waived) for file in files]
+        said = _ended(rule_files, waived, format, started)
+    except (ArchConfigError, EngineFault) as error:
+        name = error.fault if isinstance(error, EngineFault) else error.reason
+        print(f"eess: the run could not be ended ({name}): {getattr(error, 'detail', error)}", file=sys.stderr)
+        return 1
+    for stream, text in said.get("writes", []):
+        if isinstance(text, str):
+            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+    if "raise" in said:
+        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
+        return 1
+    count = said.get("count")
+    return 1 if not isinstance(count, int) or count > 0 else 0
+
+
+def _ended(rule_files: list[dict[str, Any]], waived: list[dict[str, Any]], format: str, started: int) -> dict[str, Any]:
+    """The end of the run, on the engine that ended its rules (`reporter`), whose report counts what each of them waived. What an
+    engine that ends its dialect's rules itself (eess-py's) waived is taken in first, by the kernel's `state`."""
+    run = reporter()
     if waived:
-        recorded = eess_binding.parse(run.judge(json.dumps(
-            {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived})))
-        if "stdout" not in recorded:
-            detail = recorded.get("detail", recorded)
-            print(f"eess: what comments waived could not be counted ({recorded.get('declined') or recorded.get('fault')}): {detail}",
-                  file=sys.stderr)
-            return 1
-    request = {
+        asked(run.judge, {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived}, "eess check")
+    return asked(run.judge, {
         "version": "eess-plan/1",
         "dialect": "eess",
         "op": "run",
@@ -117,21 +130,7 @@ def check(files: Sequence[str], format: str = "auto") -> int:
         "started": started,
         "host": HOST,
         "ruleFiles": rule_files,
-    }
-    answer = eess_binding.parse(run.judge(json.dumps(request)))
-    if "stdout" not in answer:
-        detail = answer.get("detail", answer)
-        print(f"eess: the run could not be ended ({answer.get('declined') or answer.get('fault')}): {detail}", file=sys.stderr)
-        return 1
-    said = json.loads(answer["stdout"])
-    for stream, text in said.get("writes", []):
-        if isinstance(text, str):
-            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
-    if "raise" in said:
-        print(f"eess: {said['raise'].get('message', said['raise'])}", file=sys.stderr)
-        return 1
-    count = said.get("count")
-    return 1 if not isinstance(count, int) or count > 0 else 0
+    }, "eess check")
 
 
 def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:

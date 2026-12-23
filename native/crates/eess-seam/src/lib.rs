@@ -167,10 +167,15 @@ pub enum Declined {
     /// threads ([`threads_started`]) or was judging, and a fork copies neither. The library itself
     /// never answers it: asked there, it would wait for ever (bug 0887).
     ForkedProcess,
+    /// A corpus an eess-md request names by a ticket this process gave another corpus: a rule
+    /// written in one process and judged in another (plan 0686, task 82).
+    CorpusOfAnotherProcess,
+    /// A corpus an eess-md request names by a ticket no corpus has here.
+    CorpusReleased,
 }
 
 impl Declined {
-    pub const ALL: [Declined; 8] = [
+    pub const ALL: [Declined; 10] = [
         Declined::NotARequest,
         Declined::PlanVersionNotRead,
         Declined::DialectNotInThisBinding,
@@ -179,6 +184,8 @@ impl Declined {
         Declined::NoBinaryForThisPlatform,
         Declined::HandleAlreadyJudging,
         Declined::ForkedProcess,
+        Declined::CorpusOfAnotherProcess,
+        Declined::CorpusReleased,
     ];
 
     pub fn code(self) -> &'static str {
@@ -191,6 +198,8 @@ impl Declined {
             Declined::NoBinaryForThisPlatform => "no-binary-for-this-platform",
             Declined::HandleAlreadyJudging => "handle-already-judging",
             Declined::ForkedProcess => "forked-process",
+            Declined::CorpusOfAnotherProcess => "corpus-of-another-process",
+            Declined::CorpusReleased => "corpus-released",
         }
     }
 

@@ -14,6 +14,7 @@ holds(
         corpora: 1_154,
         // Refused by the types of Python's builder, where TypeScript's compiler refuses them and the engine did as well.
         typed: 23,
+        refused: 38,
         left: {
           // Python's own.
           'a predicate that says more than what it tests, which only TypeScript writes': 18,

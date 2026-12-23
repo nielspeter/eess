@@ -92,7 +92,7 @@ TYPES_ALONE = ("assert_type(", "docs(c).that().satisfy(sections_with_content())"
 
 @pytest.mark.parametrize("chain", [chain for _, chain, _ in CHAINS if not chain.startswith(TYPES_ALONE)])
 def test_a_wrong_chain_is_refused_where_no_type_checker_is_used(chain: str) -> None:
-    names: dict[str, Any] = {**vars(eess_md), "adr_enforcement": adr.adr_enforcement, "c": eess_md.corpus(roots=["docs/**/*.md"])}
+    names: dict[str, Any] = {**vars(eess_md), "adr_enforcement": adr.adr_enforcement, "c": eess_md.corpus_from_text({"a.md": "# A\n"})}
     with pytest.raises((AttributeError, TypeError, ArchConfigError)) as refused:
         eval(chain, names)
     # Refused as it is written: a rule that came to its terminal would say that it is not judged yet.

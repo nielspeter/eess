@@ -95,6 +95,10 @@ Where does the kernel read a violating file's waivers when the file is not on di
      the new then refuses or reports.
    - Entries are never released. The bound is one entry per distinct root and map for the life of the
      realm.
+   - In Python ([ADR-027](./027-every-host-language-writes-every-dialect.md)) the registry is the package `eess`'s, one for each
+     process, for a Python environment holds one `eess` and every dialect uses it. It is handed to the kernel with each rule that
+     ends: every root, and the texts of the files a finding names. (Added 2026-12-23, with
+     [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82.)
 7. **The registered text is parsed as text from disk is.** It goes through `parseExclusionComments`
    with the same masking, so a waiver behaves as on disk, whether it is valid, undocumented, unused
    or malformed. Parity, not a new guarantee: where

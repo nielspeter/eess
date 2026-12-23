@@ -9,10 +9,10 @@ import pathlib
 import re
 import textwrap
 import traceback
+import types
 from collections.abc import Callable
 from typing import Any
 
-import eess_binding
 import jsonschema
 import pytest
 
@@ -21,10 +21,12 @@ import eess.internal
 import eess_md
 from eess_md import (
     ArchConfigError,
+    ArchRuleError,
     Corpus,
     EngineFault,
     LinkResolve,
     Predicate,
+    Refused,
     are_frozen,
     are_live,
     code_blocks,
@@ -64,7 +66,8 @@ KERNEL = json.loads((REPO / "native/api/kernel.json").read_text(encoding="utf-8"
 SCHEMA = json.loads((REPO / "native/conformance/eess-plan-1.schema.json").read_text(encoding="utf-8"))
 MD = "@nielspeter/eess-md"
 
-c = corpus(roots=["docs/**/*.md"])
+#: What a chain names is this call, whatever it read: each is written here, and `test_md_judged.py` judges.
+c = corpus(roots=["docs/**/*.md"], cwd=str(REPO))
 
 
 def made(name: str, *args: Any, of: str = MD) -> dict[str, Any]:
@@ -80,7 +83,7 @@ def regex(text: str, flags: str = "") -> dict[str, str]:
     return {"regex": text, "flags": flags}
 
 
-C = made("corpus", {"roots": ["docs/**/*.md"]})
+C = made("corpus", {"roots": ["docs/**/*.md"], "cwd": str(REPO)})
 
 
 # ---- what no recorded plan has (`scripts/api/not-replayed.json`), as TypeScript's builder writes it ------------------------------
@@ -130,9 +133,12 @@ NOT_REPLAYED: list[tuple[Callable[[], Any], dict[str, Any]]] = [
      made("predicateHaveField", {
          "label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "split": hand(1), "region": "header", "oneOf": regex("x")})),
     (lambda: vocabulary(c, terms=["a"], normalize=str.lower), made("vocabulary", C, {"terms": ["a"], "normalize": hand(0)})),
-    (lambda: corpus(roots=["a"], expect_empty_frozen=["b"]), made("corpus", {"roots": ["a"], "expectEmptyFrozen": ["b"]})),
-    (lambda: corpus_from_text({"my_doc.md": "# A"}, root="/r", expect_empty_roots=["a"], expect_empty_frozen=["b"]),
-     made("corpusFromText", {"my_doc.md": "# A"}, {"root": "/r", "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"]})),
+    (lambda: corpus(roots=["README.md"], frozen=["b"], cwd=str(REPO), expect_empty_frozen=["b"]),
+     made("corpus", {"roots": ["README.md"], "frozen": ["b"], "cwd": str(REPO), "expectEmptyFrozen": ["b"]})),
+    (lambda: corpus_from_text(
+        {"my_doc.md": "# A"}, root="/r", roots=["*.md", "a"], frozen=["b"], expect_empty_roots=["a"], expect_empty_frozen=["b"]),
+     made("corpusFromText", {"my_doc.md": "# A"}, {
+         "roots": ["*.md", "a"], "frozen": ["b"], "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"], "root": "/r"})),
 ]
 SHARED: dict[str, Any] = {"expect_empty": True, "format": "json", "reason": "why", "report": "raise"}
 PLANNED = {"expectEmpty": True, "format": "json", "reason": "why", "report": "throw"}
@@ -240,9 +246,9 @@ def test_what_eess_md_refuses_of_a_step_is_refused_on_its_line(write: Callable[[
 ], ids=["no library", "a panic", "nothing", "another answer"])
 def test_an_engine_that_does_not_answer_takes_no_step(monkeypatch: pytest.MonkeyPatch, answer: dict[str, object], says: str) -> None:
     # Read as one that takes the step, a rule it would refuse is written with no word.
-    monkeypatch.setattr(eess_binding, "judge", lambda request: json.dumps(answer))
-    with pytest.raises(EngineFault, match=re.escape(says)):
-        docs(c).should().have_title()
+    monkeypatch.setattr(eess_md._runtime.HOOK, "_engine", types.SimpleNamespace(judge=lambda request: json.dumps(answer)))
+    with pytest.raises((EngineFault, Refused), match=re.escape(says)):
+        docs(c).should().have_section("A")
 
 
 def test_the_two_commonest_mistakes_are_told_what_to_write() -> None:
@@ -270,24 +276,20 @@ def test_a_corpus_is_what_a_rule_is_about() -> None:
     assert isinstance(c, Corpus) and isinstance(links(c).that().satisfy(predicate), eess.internal.Chain)
 
 
-# ---- nothing is judged yet, and nothing says it was ---------------------------------------------------------------------------------
+# ---- the package's example ------------------------------------------------------------------------------------------------------------
 
 
-def test_no_terminal_and_no_preset_passes_before_a_rule_can_be_judged() -> None:
-    rule = docs(c).that().satisfy(are_frozen()).should().not_exist()
-    judged: list[Callable[[], object]] = [
-        rule.check, rule.warn, rule.violations, rule.request, lambda: adr_enforcement(c), lambda: honesty_at_close(c, report="return")]
-    for judge in judged:
-        with pytest.raises(ArchConfigError, match="writes rules and judges none yet, so nothing was checked") as refused:
-            judge()
-        assert refused.value.reason == "not-judged-yet"
-
-
-def test_the_example_the_package_opens_with_is_a_rule() -> None:
+def test_the_example_the_package_opens_with_is_a_rule(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     lines = [line for line in (eess_md.__doc__ or "").splitlines() if line.startswith("    ")]
     assert lines[-1].endswith(".check()")
-    with pytest.raises(ArchConfigError, match="judges none yet"):  # it is written, and asked of its terminal
-        exec(textwrap.dedent("\n".join(lines)), {})
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/a.md").write_text("# A\n\n[b](b.md)\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    example = textwrap.dedent("\n".join(lines))
+    with pytest.raises(ArchRuleError, match="b.md"):
+        exec(example, {})
+    (tmp_path / "docs/b.md").write_text("# B\n", encoding="utf-8")
+    exec(example, {})
 
 
 # ---- the package -------------------------------------------------------------------------------------------------------------------

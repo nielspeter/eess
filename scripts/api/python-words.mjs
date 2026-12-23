@@ -223,6 +223,10 @@ export const WORDS = new Map([
     "A preset: each decision record of the corpus has its `## Enforcement` table, each clause in it a tier, and, unless `verify_citations` is `False`, each file it cites is there. A tier that says no machine checks the clause passes. Each check has an id, which `overrides` turns down or off. It resolves a backticked path to a file and nothing else: a test's title, a rule's id or a job's name is not resolved.",
   ],
   [
+    'corpus',
+    'The Markdown your rules judge: every document the `roots` match, read as this is called. A rule judges the documents as they were then, so a file changed since is seen by a corpus made after it. The files beside them are known by name, which is what a link or a pointer resolves to.',
+  ],
+  [
     'codeBlocks',
     'Rules over the code blocks one call of `parse_code_blocks()` parsed: `code_blocks(parsed).should().parse()`.',
   ],
