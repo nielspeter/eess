@@ -76,7 +76,7 @@ def test_each_import_that_cannot_be_judged_is_in_the_report(app: pathlib.Path) -
     (app / "app/three.py").write_text("".join(f"import {name}\n" for name in names), encoding="utf-8")
     file = rules(app, '''
         only = modules(p).that().reside_in("app/three.py").should()
-        RULES = [only.not_import(modules_named("sqlite3")).rule(id="db/one-driver"), only.not_import(modules_named("sqlite3")).rule(id="db/one-driver")]
+        RULES = [only.not_import(stdlib()).rule(id="app/no-stdlib"), only.not_import(stdlib()).rule(id="app/no-stdlib")]
     ''')
     ran = eess(app, "check", "--format", "json", file)
     said = json.loads(ran.stdout)
@@ -86,7 +86,7 @@ def test_each_import_that_cannot_be_judged_is_in_the_report(app: pathlib.Path) -
     assert all("Reported 2 times in this run" in v["message"] for v in said["violations"]), said
     terminal = eess(app, "check", "--format", "terminal", file)
     assert (ran.returncode, terminal.returncode) == (1, 1)
-    assert all(f"app/three.py:{line}" in terminal.stderr and f"holds `{name}`" in terminal.stderr for line, name in enumerate(names, 1)), terminal.stderr
+    assert all(f"app/three.py:{line}" in terminal.stderr and f"`{name}` is neither" in terminal.stderr for line, name in enumerate(names, 1)), terminal.stderr
 
 
 @pytest.mark.parametrize(("where", "glob", "found"), [(".", "tests/**", "pkg/tests/test_a.py"), ("pkg", "a.py", "pkg/a.py")])
