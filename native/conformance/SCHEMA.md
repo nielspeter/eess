@@ -1338,7 +1338,7 @@ that a `*` import binds beside another, or may bind where what it gives is not r
 or not, whose end is asked for, and one taken from past the top-level package; each is as much so through a module of the project that hands it on. `notCall`, `notRead`, `call` and `haveDecorator` ask one thing
 more: what is taken of a module nobody finds that is the project's own is a cause by whatever name, asked last, so that a cause of the name's end keeps its words. The module is the project's own where another run
 of pytest finds it, where a file of the project would be it once that file's folder is given, and where the nearest package or module over it that is found is the project's; but what such a module takes by an
-import is whose the import says. Of another's module that is not installed nothing is said, as of one that is (the limit below). Where a package binds the name of
+import is whose the import says. The first of the three is held by the crate's own tests and by eess-py's (`packages/py/tests/test_not_found.py`), not by the evaluator, whose project has one run. Of another's module that is not installed nothing is said, as of one that is (the limit below). Where a package binds the name of
 a module of its own to something else, that is what the name is; where it binds it to the module too (`from . import x`, and `import y as x` under an `if`), it is either. A name
 that nothing binds in a package's `__init__` is the package's module of that name, where there is one: importing a submodule binds its name in the package. Nothing cuts a name
 short (spike 0759): a loop (`node = node.next`) gives every name that it can, `tree`, `tree.next`, and so on, and a rule that asks for

@@ -102,4 +102,6 @@ def test_a_module_that_the_projects_own_package_lacks_is_not_judged(tmp_path: pa
 def test_what_another_projects_module_hands_on_is_passed_over(tmp_path: pathlib.Path, name: str) -> None:
     # Installed, it is passed over too, so to install it would change nothing (the plan's limit; `calls`, "imported from what is not there").
     folder = str(writes(tmp_path, {"app/__init__.py": "", "app/uses.py": TAKES.format(module="nowhere_z")}))
-    RULES[name](project(folder)).check()
+    rule = RULES[name](project(folder))
+    rule.check()
+    assert rule.violations().examined == {"have_decorator": 0, "call": 0, "not_call": 2, "not_read": 4}[name]
