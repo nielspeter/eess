@@ -14,7 +14,7 @@
  * Exits non-zero on any finding. Run: `npm run check:ledger`.
  */
 import { corpus } from '@nielspeter/eess-md'
-import { honestyAtClose, ledgerStats } from '@nielspeter/eess-md/rules/ledger'
+import { findState, honestyAtClose, ledgerStats } from '@nielspeter/eess-md/rules/ledger'
 import {
   collectResult,
   finishPreset,
@@ -52,8 +52,27 @@ const scans = LANES.map((lane) => {
   // green non-vacuous. A denominator that can disagree with the gate is not one.
   const stats = ledgerStats(c, opts)
   const violations = honestyAtClose(c, { ...opts, report: 'return' })
-  return { lane, stats, violations }
+  return { lane, stats, violations, byState: countByState(c, lane) }
 })
+
+/**
+ * How many of a lane's records say each State, for the summary only: the board's counts, which were
+ * written by hand in `work/bugs/BUGS.md` and edited by every branch that filed or closed a bug. Read
+ * with the preset's own `findState`, as `findFinishedNotClosed` reads it, so this is no second
+ * opinion of what a record says; a record with no State the vocabulary reads is counted under its
+ * own heading, never dropped. No verdict depends on it.
+ */
+function countByState(c, lane) {
+  const counts = new Map(lane.states.map((state) => [state, 0]))
+  let unread = 0
+  for (const doc of c.documents()) {
+    if (lane.boardFiles.includes(doc.relPath.split('/').at(-1))) continue
+    const state = findState(doc.text, lane.states, doc.root)?.state
+    if (state === undefined) unread += 1
+    else counts.set(state, (counts.get(state) ?? 0) + 1)
+  }
+  return { counts: [...counts], unread }
+}
 
 // The reverse check (bug 0121): a `work/` subdirectory no LANES entry claims,
 // but which carries State:-shaped records, is exactly the blindness that let
@@ -203,6 +222,11 @@ for (const sc of scans) {
     `${sc.stats.scanned} scanned · ${sc.stats.withReadableState} with a readable State · ` +
       `${sc.stats.doneItems} done (${doneNote})`,
   )
+}
+for (const sc of scans) {
+  const said = sc.byState.counts.map(([state, n]) => `${n} ${state}`).join(' · ')
+  const unread = sc.byState.unread === 0 ? '' : ` · ${sc.byState.unread} with no State it reads`
+  line('by State', `${sc.lane.name}: ${said}${unread}`)
 }
 line(
   'lanes',
