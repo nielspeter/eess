@@ -118,12 +118,17 @@ fn a_green_says_what_was_read_and_in_which_environment() {
     assert_eq!(notes(&none).len(), 3, "{:?}", notes(&none));
 }
 
+/// A relative import names no package: `near` is asked of no environment.
 #[test]
 fn an_environment_that_holds_all_the_files_import_says_so() {
     let dir = project(
         "whole",
         &[
-            ("app/a.py", "import os\nimport app\n"),
+            (
+                "app/a.py",
+                "import os\nimport app\nfrom .near import here\n",
+            ),
+            ("app/near.py", "here = 1\n"),
             ("other/b.py", "import (\n"),
         ],
     );
