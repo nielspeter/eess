@@ -700,6 +700,50 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
     return failures, counted
 
 
+# What the comparison lets pass beside what it is asked, each as a project Python runs: silent as the evaluator reads it, and red where the
+# evaluator is broken in that very shape. For each, what a break puts in place of which of its methods.
+LETS_PASS = {
+    # `lib` has no `db` yet in what `lib.db` loads: what is half run is `lib.db`, and it is on a cycle (bug 0884). Broken: the cycle not told.
+    "a submodule its package has not got yet": (
+        {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nlib.db.__dict__.update(util=1)\n"},
+        {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
+    # A name that a `*` import gives when all has run, and not while what it takes from runs: only the `__getattr__` may give it then, and
+    # it raises (bug 0935). Broken: said to be so of a module that has no `__getattr__`, where nothing gives it.
+    "what only a `__getattr__` may give, beside a `*`": (
+        {"pkg/__init__.py": "", "pkg/util.py": "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\nfrom .db import *\n",
+         "pkg/db.py": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from .util import X\n"},
+        {"pkg/util.py": "from .db import *\n"}, ("Project", "bound_taken", lambda *_: ("served", None))),
+}
+
+
+def lets_pass(base: pathlib.Path, python: str, environment: dict, oracle: str, driver: str) -> list:
+    """Where the comparison is red on a shape it is to let pass, or silent on it with the evaluator broken there."""
+    def compared(at: pathlib.Path, files: dict) -> str:
+        for path, text in files.items():
+            (at / path).parent.mkdir(parents=True, exist_ok=True)
+            (at / path).write_text(text, encoding="utf-8")
+        facts = rules.facts_of(python, oracle, driver, rules.python_paths(at))
+        try:
+            rules.ran_as_found(python, at, ["."], rules.resolutions(python, at, ["."], {**environment, "sys_path": []}, facts, []), facts)
+        except SystemExit as stopped:
+            return str(stopped)
+        return ""
+
+    failures = []
+    for number, (shape, (files, broken, (owner, method, instead))) in enumerate(LETS_PASS.items()):
+        told = compared(base / f"lets-{number}", files)
+        if told:
+            failures.append(f"{shape}: Python runs it as it is read, and the comparison says {told}")
+        read = getattr(getattr(rules, owner), method)
+        setattr(getattr(rules, owner), method, instead)
+        try:
+            if not compared(base / f"lets-{number}-broken", {**files, **broken}):
+                failures.append(f"{shape}: the comparison is silent with the evaluator broken there")
+        finally:
+            setattr(getattr(rules, owner), method, read)
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("python")
@@ -719,6 +763,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
+        failures += lets_pass(pathlib.Path(tmp).resolve(), args.python, environment, oracle, driver)
         projects = [] if args.only_names or args.only_elements else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
 
         def evaluate(made: Made):
@@ -817,6 +862,7 @@ def main() -> int:
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
+          f"let pass: {counted['served']} names that only a `__getattr__` may give, which gave none; asked for a cycle: {counted['half']} modules half run, {counted['submodule']} of them a submodule its package had not got yet; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
           f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:

@@ -29,8 +29,10 @@ import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
+from eess import ArchConfigError
+from eess.internal import refusing
+
 from eess_py import _steps
-from eess_py._refusals import ArchConfigError, refusing
 
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
 

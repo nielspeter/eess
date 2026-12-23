@@ -402,14 +402,15 @@ impl<'r, 'p> Condition<'r, 'p> {
         answers.dedup();
         let answered = match answers.as_slice() {
             [one] => one.clone()?,
-            // Found wrong, or not known, under each of them: whichever it is, it is said once.
+            // Found wrong under each of them: whichever it is, it is said once.
             [Some(first), ..]
                 if answers
                     .iter()
-                    .all(|answer| matches!(answer, Some(other) if other.cause == first.cause)) =>
+                    .all(|answer| matches!(answer, Some(Answered { cause: false, .. }))) =>
             {
                 first.clone()
             }
+            // Not known under each for a reason of its own, too: the reason of one order is not said as if it held under all (bug 0927).
             _ => {
                 let which = turns_on_the_roots(self.modules, &readings);
                 Answered::cause(format!("what `{written}` imports is not known: {which}"))
@@ -754,7 +755,16 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
         .first()
         .map_or(&named.module, |other| &other.thing);
     if let Thing::Module(module) = thing {
-        return lying(modules, module);
+        // It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
+        let elsewhere = module
+            .replaced
+            .as_ref()
+            .map_or_else(String::new, |package| {
+                format!(
+                    " (or another file, or none: `{package}` sets, or may set, its own `__path__`)"
+                )
+            });
+        return lying(modules, module) + &elsewhere;
     }
     let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
     if let Thing::Module(module) = &named.module {

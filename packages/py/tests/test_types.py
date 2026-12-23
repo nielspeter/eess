@@ -17,7 +17,9 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, calls, files, modules, project, rules_of, rules_test, stdlib
+from eess import internal
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, calls, files, modules, project, rules_of, rules_test, stdlib
+from eess_py._runtime import Terminals
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
@@ -52,7 +54,7 @@ def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(erro
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     # `Any` would let every mistake after it through, and the wrong chains above are not one of each step and subject.
     offered = [f for f in vars(_builder).values() if getattr(f, "__module__", "") == _builder.__name__]
-    owners = [c for c in [*offered, Terminals] if inspect.isclass(c)]
+    owners = [c for c in [*offered, Terminals, internal.Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
     typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of, rules_test]
@@ -90,11 +92,11 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
         (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
          Refused, r"reside_in\(\) takes one glob, a text"),
         (lambda: modules(p).should().not_import(stdlib).check(),  # type: ignore[arg-type]
-         TypeError, "function is no value a plan writes"),
+         TypeError, "function is no value a plan writes$"),
         (lambda: calls(p).that().call(os.getenv).should().expect_non_empty().check(),  # type: ignore[arg-type]
          TypeError, "function is no value a plan writes: a rule names a function or a class by its dotted name, a text"),
         (lambda: calls(p).should().not_call("os.getenv()").check(),
-         Refused, r'not_call\(\) takes a name and no call: write "os.getenv", without the `\(\)`'),
+         Refused, r'not_call\(\) takes dotted names .*; "os.getenv\(\)" is a call: write "os.getenv", without the `\(\)`'),
         (lambda: calls(p).that().call("os.getenv").call("os.putenv").should().expect_empty().check(),
          Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
         (lambda: calls(p).that().call("os.getenv").and_().call("os.putenv").should().expect_non_empty().check(),
@@ -105,7 +107,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
          Refused, "`ignoring` is \"deferred_imports\", not one of 'deferred-imports'"),
         (lambda: modules(p).should().not_import(stdlib()).check(format="xml"),  # type: ignore[arg-type]
          Refused, 'a `format` that is not .*: "xml"'),
-        (lambda: rules_of([modules(p)]),  # type: ignore[list-item]
+        (lambda: rules_of([modules(p)]),  # type: ignore[type-var]
          ArchConfigError, r"RULES\[0\] is not a rule \(got Modules\)"),
     ]
     for judge, raised, says in wrong:
