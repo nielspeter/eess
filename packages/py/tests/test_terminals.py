@@ -284,11 +284,12 @@ def test_a_rule_is_judged_in_the_folder_its_project_was_written_in(tmp_path: pat
                                                                    where: str, root: str | None, by: str) -> None:
     # Bug 0965: the project was looked for where the process stood as the rule was judged, which any thread may change, so
     # a rule that fails in `one` passed on what each root names from `away/two`, and said that it had examined a module there.
-    for name, text in {"one/app/a.py": "import os\n", "two/a.py": "", "away/two/app/a.py": "", "away/two/one/app/a.py": "", "away/one/app/a.py": ""}.items():
+    clean = {f"{at}/app/{name}.py": "" for at in ("away/two", "away/two/one", "away/one") for name in "ab"}
+    for name, text in {"one/app/a.py": "from app import b\n", "one/app/b.py": "", "two/a.py": "", **clean}.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text, encoding="utf-8")
     monkeypatch.chdir(tmp_path / where)
-    rule = modules(project() if root is None else project(root)).that().reside_in("app/**").should().not_import(stdlib()).rule(id="app/no-stdlib")
+    rule = modules(project() if root is None else project(root)).that().reside_in("app/a.py").should().not_import(files("app/b.py")).rule(id="app/no-b")
     if by == "another thread":
         moves = threading.Thread(target=os.chdir, args=(tmp_path / "away/two",))
         moves.start()
@@ -299,7 +300,7 @@ def test_a_rule_is_judged_in_the_folder_its_project_was_written_in(tmp_path: pat
         rule.check()
     found = rule.violations()
     assert [f.file for f in failed.value.violations] == [f.file for f in found] == [str(tmp_path / "one/app/a.py")]
-    assert found.examined == 1
+    assert found.examined == 1 and found[0].message.startswith("`from app import b` imports `app.b`"), found[0].message
     # The report writes a path from the folder the project was written in.
     shown = {"one": "app/a.py:1", ".": "one/app/a.py:1", "two": "../one/app/a.py:1"}[where]
     assert f"  {shown}" in str(failed.value), str(failed.value)
