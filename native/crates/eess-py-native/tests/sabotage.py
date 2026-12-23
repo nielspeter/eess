@@ -1985,7 +1985,9 @@ FLOOR = 1500
 # number the OK line prints (`N held, M retired`) and the names in the diff. An entry may be deleted once the base no longer holds its row; one left
 # behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
 # pull request merged, and a misspelt name is seen at once: its row is then reported gone.
-RETIRED: list[tuple[str, str]] = []
+RETIRED: list[tuple[str, str]] = [
+    ("frames: a cause's not among the keys a host reads", "the line it broke did nothing and is gone (plan 0686, task 42): a host's object holds a member with a value whether or not the finding's keys name it (`violation::host_object`), and `frames: none for a cause` holds that a cause has a frame"),
+]
 SHARED = 3
 
 # The recorded rules, held the same way (the enforcement review of #441, its B1): every rule a set's `rules.json`
