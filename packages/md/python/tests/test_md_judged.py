@@ -243,7 +243,7 @@ def test_a_preset_that_fails_as_a_rule_file_is_loaded_fails_the_run(decided: Cor
 
 
 @pytest.mark.parametrize(("judged", "found"), [
-    pytest.param("adr_enforcement(corpus(roots=['adr/**']))",
+    pytest.param("adr_enforcement(corpus(roots=['adr/**']), dir='adr/**')",
                  [("adr/enforcement-declared", "adr/002.md", 1), ("adr/valid-tiers", "adr/001.md", 5), ("adr/citations-resolve", "adr/001.md", 5)],
                  id="a preset"),
     pytest.param("links(corpus(roots=['docs/**'])).should().resolve().rule(id='docs/links').check()",
