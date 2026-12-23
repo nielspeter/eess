@@ -81,9 +81,22 @@ and the read alone, so no rule, and no order of rules, is in them. They go with 
 
 ## After
 
-AFTER_TABLE
+The same rules and the same answers, by their hash; CPU:
 
-**saleor and freqtrade gain nothing**, for theirs is another cost: saleor's file is asked for its root 527,577 times too, of two
+| project                         | before  | after  |
+| ------------------------------- | ------- | ------ |
+| dify, 373 roots                 | 325.2 s | 58.6 s |
+| 250 modules, 50 test folders    | 0.34 s  | 0.12 s |
+| 500 modules, 100 test folders   | 1.26 s  | 0.28 s |
+| 1,000 modules, 200 test folders | 4.49 s  | 0.57 s |
+| 2,000 modules, 400 test folders | 16.57 s | 1.31 s |
+| saleor, 2 roots                 | 13.3 s  | 13.8 s |
+| freqtrade, 5 roots              | 1.45 s  | 1.42 s |
+
+So the time follows the imports now: twice the project, twice the time. dify's "before" is the release build's; every other figure is
+the quick profile's, which took the same as the release build on the synthetic projects before (16.6 and 16.7 s).
+
+**saleor and freqtrade gain nothing**, for theirs is another cost: saleor's files are asked for their root 527,577 times too, of two
 roots. Of its 13 s, 37% reads the project and 19% parses a text again for one name
 ([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)).
 
@@ -94,7 +107,7 @@ roots. Of its 13 s, 37% reads the project and 19% parses a text again for one na
 - **Answers kept by the order of the roots.** 95 file names of dify are in several roots (`conftest` in 20). A file with such a name
   is asked with its own root first, so all it reaches is worked out and kept again for each: 77,660 answers for 23,118 names, in
   640 orders, and 288,736 for 151,295 names in the code. A trial that asks the given order first, and the others only where
-  the answer turned on which root comes first, took dify from 64.3 to 54.7 s of CPU and 200 MB off its peak, with the same
+  the answer turned on which root comes first, took 10 s of 64 off dify and 200 MB off its peak, with the same
   answer, and a synthetic project made of nothing else from 2.3 to 0.19 s. It is not built: it needs one thing the engine does
   not record, that the order of a namespace package's folders is the roots' order, and a law over orders to hold it. Recorded
   in [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
