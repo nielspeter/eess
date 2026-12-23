@@ -12,10 +12,17 @@ const MARK: &[u8] = "\u{feff}".as_bytes();
 /// `bytes` as UTF-8.
 #[expect(
     clippy::disallowed_methods,
-    reason = "the door itself: its cookie is read before"
+    reason = "the door itself: `text` reads the cookie before, and `shown` judges nothing"
 )]
 fn utf_8(bytes: &[u8]) -> Option<&str> {
     std::str::from_utf8(bytes).ok()
+}
+
+/// The text of a source of these `bytes` as a report shows it, its byte-order mark taken off as [`text`] takes it, so a line of
+/// one is a line of the other; `None` of bytes that are not UTF-8. A source that Python refuses is shown too, so nothing is
+/// judged by this text.
+pub(crate) fn shown(bytes: &[u8]) -> Option<&str> {
+    utf_8(bytes.strip_prefix(MARK).unwrap_or(bytes))
 }
 
 /// The text of a source of these `bytes` as `version` reads them, its byte-order mark taken off as

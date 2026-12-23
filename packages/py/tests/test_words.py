@@ -435,6 +435,7 @@ def test_no_folder_is_offered_that_would_not_give_the_name(app: pathlib.Path, wr
 def test_a_file_with_no_facts_says_what_to_do_with_it(app: pathlib.Path) -> None:
     module(app, "import os\ndef f(:\n")
     [cause] = in_the_app().violations()
-    assert cause.message.startswith("`app/a.py` cannot be parsed: a syntax error ("), cause
+    version = f"{sys.version_info[0]}.{sys.version_info[1]}"
+    assert cause.message.startswith(f"`app/a.py` cannot be parsed: a syntax error for Python {version}, which runs these rules ("), cause
     assert cause.suggestion is not None and cause.suggestion.startswith('Correct it, or leave it out: project(ignore=["app/a.py"]). '), cause
     assert "  > 2 | def f(:" in cause.data["codeFrame"], cause.data

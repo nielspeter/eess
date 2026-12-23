@@ -7,9 +7,8 @@ CPython's facts of the same files, each receipt compared whole. The projects and
 
 It prints, for each project and rule, what was examined, the findings, how many differ, and how long
 the engine took, and holds the counts to `wide-expected.json`'s `rules`: any change is red until
-`--update` records it on purpose. A file CPython's compiler refuses where `ast.parse` reads it (bug
-0694) has no facts to compare: a rule that selects one is red, naming it. `--only` is for iterating:
-it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
+`--update` records it on purpose. A file CPython refuses has no facts: a cause of a rule that selects it, on
+both sides. `--only` is for iterating: it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
 venv holds, a call of `import_module`) is counted apart, as its causes. Beside them, each package the projects install is judged as
 the project itself, by the engine alone, for how many causes it gives. `cargo` must be on the PATH.
 """
@@ -177,7 +176,7 @@ def view(findings: list) -> collections.Counter:
     """Findings as the rule cases' runner identifies them, however the host's object is written: the words of a
     syntax error are the parser's."""
     return collections.Counter(
-        (f["rule"], f.get("ruleId"), f["file"], f["element"], f["line"], f["message"].partition(" cannot be parsed: a syntax error (")[0],
+        (f["rule"], f.get("ruleId"), f["file"], f["element"], f["line"], f["message"].partition(", which runs these rules")[0],
          bool(f.get("bypassFilters") or f.get("unsuppressable")), f.get("suggestion"))
         for f in findings)
 
@@ -195,8 +194,6 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
         reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
         with tempfile.TemporaryDirectory(prefix="eess-py-wide-rules-") as tmp:
             facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
-        # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
-        reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
         # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
         held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
                 if key in ("builtin_names", "named_stdlib_modules")}

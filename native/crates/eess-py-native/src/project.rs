@@ -111,10 +111,11 @@ pub fn project_call(value: &Value, words: &Words) -> Result<ProjectCall, String>
 #[derive(Debug)]
 pub enum Read {
     Facts(std::sync::Arc<Facts>),
-    /// A syntax error, with its message and the line it is on.
+    /// A syntax error, with its message and the line it is on, for the Python that read it.
     Syntax {
         message: String,
         line: usize,
+        version: PyVersion,
     },
     /// Declined, for this reason.
     Declined(Declined),
@@ -125,7 +126,9 @@ impl Read {
     fn why_not(&self, file: &str) -> Option<String> {
         match self {
             Read::Facts(_) => None,
-            Read::Syntax { message, .. } => {
+            Read::Syntax {
+                message, version, ..
+            } => {
                 // The parser names a token it cannot take as it is written, and Python 2's `` `x` `` has one that would
                 // quote the rest of this text: what to do among it.
                 let paired = message.matches('`').count().is_multiple_of(2);
@@ -134,12 +137,20 @@ impl Read {
                 } else {
                     Cow::Owned(message.replace('`', "backtick"))
                 };
+                // The Python that runs the rules reads the files, whatever the project says it is for: what is valid for
+                // another is an error here, and only its version says so.
                 Some(format!(
-                    "`{file}` cannot be parsed: a syntax error ({message})"
+                    "`{file}` cannot be parsed: a syntax error for Python {}, which runs these rules ({message})",
+                    version.name()
                 ))
             }
             Read::Declined(reason) => Some(reason.why(file)),
         }
+    }
+
+    /// Why the file at `file`, which the project leaves out already, is not judged, and what to do about it.
+    pub(crate) fn why_and_mend(&self, file: &str) -> Option<String> {
+        Some(format!("{}; {}", self.why_not(file)?, self.mend()))
     }
 
     /// What to do about it, but to leave the file out.
@@ -194,9 +205,7 @@ impl PyFile {
     /// The source around `line`, as the kernel frames it for a report; `None` of a line it does not have, and of bytes that
     /// are no text.
     pub(crate) fn code_frame(&self, line: u32) -> Option<String> {
-        let source = std::str::from_utf8(self.bytes.as_deref()?).ok()?;
-        // A byte-order mark is no part of the text (`text`), and a report would show it as nothing.
-        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
+        let source = crate::text::shown(self.bytes.as_deref()?)?;
         let ends = self.ends.get_or_init(|| {
             let index = LineIndex::from_source_text(source);
             let starts = index.line_starts().iter().skip(1);
@@ -977,6 +986,7 @@ pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> R
             line: LineIndex::from_source_text(source.unwrap_or_default())
                 .line_index(TextSize::from(offset))
                 .get(),
+            version,
         },
         Err(Parse::Declined { reason }) => Read::Declined(reason),
         Err(Parse::Module { .. }) => Read::Declined(Declined::NotRead),

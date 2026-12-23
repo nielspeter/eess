@@ -1231,7 +1231,7 @@ then says what does not suppress it (plan 0686, task 43). The words are TypeScri
 Python's say is held over the same cases by the seam's own test (`eess-seam`, `tests/seam/py.rs`), and a finding's `codeFrame`, which no
 recording holds, by eess-py-native's `tests/words.rs`. `undecided` counts the subjects among the causes, never the elements.
 
-**What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
+**What is CPython's answer**: whether each file of the fixture reads (`compile` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
 on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII), and
 its facts (`eess-py-facts/1`, by the same oracle), and which module each import, and each module a rule
@@ -1431,7 +1431,7 @@ the case's roots), on a thread of 512 KiB, and compares the answer and the verdi
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
 other finding by its rule, rule id, file, element, line, message, reason, documentation, suggestion and whether nothing suppresses it against
-`findings` (a syntax error's words, which are each parser's own, are not compared; its line is). A rule the recorder does not judge
+`findings` (a syntax error's words, which are each parser's own, are not compared; its line is, and the Python it is one for). A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
 removed and the verdict holds; every `breaks` case and every pending one carries its verdict, and any other case may; a test of its own checks each against

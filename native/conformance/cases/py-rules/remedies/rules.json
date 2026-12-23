@@ -2328,16 +2328,16 @@
       "file": "cookies/accented.py",
       "line": 1,
       "says": [
-       "`cookies/accented.py` has no facts",
-       "save it as UTF-8 and remove the cookie, or leave it out"
+       "`cookies/accented.py` cannot be read",
+       "its `coding` comment declares `latin-1`, and eess reads UTF-8 only"
       ]
      },
      {
       "file": "cookies/old.py",
       "line": 1,
       "says": [
-       "`cookies/old.py` has no facts",
-       "save it as UTF-8 and remove the cookie, or leave it out"
+       "`cookies/old.py` cannot be read",
+       "its `coding` comment declares `latin-1`, and eess reads UTF-8 only"
       ]
      }
     ]
@@ -5634,8 +5634,8 @@
    "rule": "a file whose cookie names another codec",
    "file": "cookies/old.py",
    "line": 1,
-   "try": "save it as UTF-8 and remove the cookie",
-   "says": "save it as UTF-8 and remove the cookie",
+   "try": "save it as UTF-8, with no comment",
+   "says": "Save it as UTF-8 and remove the `coding` comment",
    "edits": [],
    "clears": 1,
    "write": {
@@ -5646,8 +5646,8 @@
    "rule": "a file whose cookie names another codec",
    "file": "cookies/accented.py",
    "line": 1,
-   "try": "save it as UTF-8 and remove the cookie",
-   "says": "save it as UTF-8 and remove the cookie",
+   "try": "save it as UTF-8, with no comment",
+   "says": "Save it as UTF-8 and remove the `coding` comment",
    "edits": [],
    "clears": 1,
    "write": {
@@ -5659,7 +5659,7 @@
    "file": "cookies/old.py",
    "line": 1,
    "try": "leave it out",
-   "says": "leave it out of the project's files",
+   "says": "or leave it out: project({ ignore: ['old.py'] })",
    "edits": [],
    "clears": 1,
    "runs": false,

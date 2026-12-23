@@ -354,6 +354,13 @@ ROWS = [
     ("undecided: a selector that may match an unreadable folder dead", GLOBS, "!matches_any(glob, &kept)? && !may_match_unread(glob, project)?", "!matches_any(glob, &kept)?"),
     ("undecided: an ignore that may match an unreadable folder dead", GLOBS, "!matches_any(glob, &walked)? && !may_match_unread(glob, project)?", "!matches_any(glob, &walked)?"),
     ("undecided: a syntax error on the first line", PROJECT, ".line_index(TextSize::from(offset))", ".line_index(TextSize::from(0))"),
+    # A file with no facts is a cause, whatever the subject.
+    ("undecided: a file with no facts passed over by comments()", JUDGE, "            match (&file.read, self.subject) {\n", "            match (&file.read, self.subject) {\n                (Read::Syntax { .. } | Read::Declined(_), \"comments\") => {}\n"),
+    ("undecided: a file with no facts passed over by references()", JUDGE, "            match (&file.read, self.subject) {\n", "            match (&file.read, self.subject) {\n                (Read::Syntax { .. } | Read::Declined(_), \"references\") => {}\n"),
+    ("undecided: a file with no facts passed over by variables()", JUDGE, "            match (&file.read, self.subject) {\n", "            match (&file.read, self.subject) {\n                (Read::Syntax { .. } | Read::Declined(_), \"variables\") => {}\n"),
+    ("undecided: the Python that refuses a file not the one that read it", PROJECT, "                    version.name()\n", "                    PyVersion::Py312.name()\n"),
+    ("cycles: a file left out that Python refuses is said on its first line", CYCLES, "let (line, message) = self.modules.why_no_facts(&absolute, &path);", "let (line, message) = (1, self.modules.why_no_facts(&absolute, &path).1);"),
+    ("cycles: why an extension's source does not read asked of the extension", MODULES, "let read = project::read_file(self.resolver.reading(), path, self.version);\n        let why", "let read = project::read_file(self.resolver.reading(), &path.with_extension(\"so\"), self.version);\n        let why"),
     ('undecided: an `import_module` by a name the project does not write passed over', IMPORTS, '        if read.parts.last().is_some_and(|last| names.contains(last)) {\n            return true;\n        }\n', ''),
     ("select: hands back an undecided selection", JUDGE, '        refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;\n', ""),
     ("select: hands back a dead glob's nothing", JUDGE, ".find(|glob| !(glob.selects && declared))", ".find(|_| false)"),
@@ -1224,6 +1231,7 @@ ROWS = [
     # What CPython's tokenizer says.
     ("tokenizer: its own error in Ruff's words", LIB, "if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version) {", "if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version).filter(|_| false) {"),
     ("tokenizer: a parser's error not held back", LIB, "Err(held_back.unwrap_or(refused).into())", "Err(held_back.filter(|_| false).unwrap_or(refused).into())"),
+    ("tokenizer: an unexpected indent held back for an error below it", LIB, "ParseErrorType::UnexpectedIndentation => {", "ParseErrorType::UnexpectedIndentation if errors.is_empty() => {"),
     ("tokenizer: a form no version has not held back", LIB, "        (Some(refused), _) => refused,\n", "        (Some(refused), _) => return Err(refused.into()),\n"),
     ("tokenizer: a character handed on is its own error", TOKENIZER, "LexicalErrorType::UnrecognizedToken { tok } if tok.is_ascii_graphic() => return None,", "LexicalErrorType::UnrecognizedToken { tok } if tok.is_ascii_graphic() && false => return None,"),
     ("tokenizer: a string in triple quotes said to be in one", TOKENIZER, ".is_some_and(StringFlags::is_triple_quoted);", ".is_some_and(|_| false);"),
@@ -1255,7 +1263,7 @@ ROWS = [
     ("lexer: a tab of two columns", INDENTATION, "const TAB_SIZE: u32 = 8;", "const TAB_SIZE: u32 = 2;"),
     ("lexer: tabs and spaces an unindent", INDENTATION, "            LexicalErrorType::TabError\n", "            LexicalErrorType::IndentationError\n"),
     ("lexer: an unindent that matches none tabs and spaces", INDENTATION, "if closes && level.column < indentation.column {", "if false {"),
-    ("lexer: a level closed before not counted", LEXER, "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        self.indentations.mismatch(indentation, true),", "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        self.indentations.mismatch(indentation, false),"),
+    ("lexer: a level closed before not counted", LEXER, "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        // eess-py-native patch 6: which of the two errors it is.\n                        self.indentations.mismatch(indentation, true),", "                self.pending_indentation = Some(indentation);\n\n                if self.indentations.dedent_one(indentation).is_err() {\n                    return Some(self.push_error(LexicalError::new(\n                        // eess-py-native patch 6: which of the two errors it is.\n                        self.indentations.mismatch(indentation, false),"),
     ("lexer: tabs before a backslash counted", INDENTATION, "character: Character(self.column.0),", "character: self.character,"),
     ("lexer: a break in a spec an error in 3.12", LEXER, "self.line_break_ends_format_spec = version < PythonVersion::PY313;", "self.line_break_ends_format_spec = false;"),
     ("lexer: a break ends a spec in every version", LEXER, "self.line_break_ends_format_spec = version < PythonVersion::PY313;", "self.line_break_ends_format_spec = true;"),
@@ -1375,6 +1383,7 @@ ROWS = [
     ("hidden: a constraint called a bound", SCOPES, "            Some(Expr::Tuple(_)) => \"a TypeVar constraint\",\n", ""),
     ("hidden: a lambda or a comprehension in a class's read by 3.12", REFUSALS, "        if self.version == PyVersion::Py312 && self.current.can_see_class {", "        if false {"),
     ("hidden: one in no class's refused", REFUSALS, "        if self.version == PyVersion::Py312 && self.current.can_see_class {", "        if self.version == PyVersion::Py312 && matches!(self.current.block, Block::Hidden(_)) {"),
+    ("hidden: one in a string's annotation of a class's generic method refused", SCOPES, "&& self.current.can_see_class && self.evaluated;", "&& self.current.can_see_class;"),
     ("hidden: one in a class's refused after 3.12", REFUSALS, "        if self.version == PyVersion::Py312 && self.current.can_see_class {", "        if self.current.can_see_class {"),
     ("hidden: a lambda in a class's read by 3.12", SCOPES, "        self.not_in_a_class_scope(\"lambda\", lambda.start());\n", ""),
     ("hidden: a comprehension in a class's read by 3.12", SCOPES, "        self.not_in_a_class_scope(\"comprehension\", at);\n", ""),
@@ -1537,7 +1546,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1306
+FLOOR = 1314
 
 
 def self_check() -> list[str]:
