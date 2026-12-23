@@ -50,7 +50,9 @@ these projects is no reason to pass: `tsc` never claims to have checked the file
 
 - **Only a file that is there.** An import that names nothing is as before, and so is a file that goes
   between its import's resolution and its read. A file in a folder that may not be entered cannot be seen to
-  be there, so its import names nothing too, as for stock and `tsc`.
+  be there, so its import names nothing too, as for stock. `tsc` passes over it where the import is
+  `import './x.js'` alone, and fails where a name of it is used (`TS2307`):
+  [bug 0959](../0959-an-import-into-a-folder-that-may-not-be-entered-is-an-import-of-nothing.md).
 - **Only a file the project holds**, which a rule can be asked of: a source file, a declaration or a `.json`
   that an import, a reference or a type root outside `node_modules` reaches. A package's file in `node_modules`
   is none; stock refused those too: [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md).
@@ -65,4 +67,5 @@ these projects is no reason to pass: `tsc` never claims to have checked the file
       0910's own commit, green after; the same file has the absent import and the package's file, both green.
 - [x] A test in the crate and a planted fault for each of the three limits.
 
-Deferred: [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md).
+Deferred: [bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md) and
+[bug 0959](../0959-an-import-into-a-folder-that-may-not-be-entered-is-an-import-of-nothing.md).

@@ -20,6 +20,7 @@
 | nothing                                 | the finding, exit 1         | the finding, exit 1               | exit 0           |
 | the folder (`chmod 000`)                | **`✓ … 0 failing`, exit 0** | `EACCES … scandir`, named, exit 1 | exit 0           |
 | the folder may be listed, its files not | refused, named, exit 1      | passed over, exit 0               | `TS6053`, exit 2 |
+| the same, and the file one folder down  | **`✓ … 0 failing`, exit 0** | `EACCES … scandir`, named, exit 1 | exit 0           |
 
 ## Reproduction
 
@@ -30,7 +31,11 @@ folder.
 
 `walk` (`native/crates/eess-ts-native/src/tsconfig.rs`), the include walk, returns with nothing where a folder's
 listing fails. [bug 0910](./fixed/0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md)'s fix does not reach it: it refuses a file the project holds and
-cannot read, and here the walk lists none. It came with the native engine, as
+cannot read, and here the walk lists none.
+
+The table's last row is the same walk: in a folder that may be listed and not entered (`chmod 444`) nothing says
+which entries are folders, so each is taken for a file, and `inner`, which has no source extension, is dropped
+with what it holds. Both came with the native engine, as
 [bug 0910](./fixed/0910-a-source-file-eess-ts-cannot-read-is-passed-over-in-silence.md) did.
 
 ## Fix
@@ -52,4 +57,5 @@ To settle: a folder the tsconfig excludes, `node_modules` for one, must stay as 
 
 - [ ] Red test written first, through the built CLI: a folder under `include` that may not be listed. As root
       it says so and does not pass by it.
+- [ ] The same for a subfolder of a folder that may be listed and not entered.
 - [ ] An excluded folder that may not be listed stays green.

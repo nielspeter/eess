@@ -58,6 +58,10 @@ is left out of this record.
   went between the listing and the read, anything else the system says. The command line shows that line
   as the finding's `Fix:`, where a refusal's was "Fix the call to … in this rule file", which would have
   cured nothing here.
+- **Its reason has a name of its own**, `source-file-not-read`, one more in the closed list of
+  [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5. The
+  first commit left it under `rule-kind-not-ported`, with "No JavaScript engine answers in its place", which
+  sends a reader to the wrong cause; review found it.
 - **Which files.** Every one a tsconfig takes in by `files` or `include`: `tsc` fails on each (`TS6053`), also
   under `noCheck`, `skipLibCheck`, `noResolve` and JavaScript it does not check (nine projects, nine
   failures), and a missing name or a folder in `files` with it. Of the 2,525 tsconfigs on one developer's
@@ -79,7 +83,7 @@ asked of it.
 | ---------------------------------------------------------------------- | -------------------- | ------------- | ----------- |
 | `.ts`, by an import, by three imports, by `import()`, by a type import | yes                  | refused       | refused     |
 | `.d.ts`, by an import, by `/// <reference path>`, by a type root       | yes                  | refused       | refused     |
-| `.json`, by an import, under `resolveJsonModule`                       | yes                  | refused       | refused     |
+| `.json`, by an import, with `resolveJsonModule` or without it          | yes                  | refused       | refused     |
 | `.js`, by an import, without `allowJs`                                 | no                   | passed over   | the same    |
 | none: an import of a file that is not there, used or not               | no                   | passed over   | the same    |
 | a package's `.d.ts`, by its `types` or by another of its files         | no                   | refused       | passed over |
@@ -94,6 +98,10 @@ asked of it.
 - **A folder that cannot be listed**, whose files eess never learns of:
   [bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md) here, and
   [bug 0950](../0950-eess-md-passes-over-a-folder-that-cannot-be-read.md) in eess-md.
+- **A folder that may not be entered**, which only an import or a reference leads into:
+  [bug 0959](../0959-an-import-into-a-folder-that-may-not-be-entered-is-an-import-of-nothing.md).
+- **A file saved as UTF-16**, which can be read and is read as noise:
+  [bug 0957](../0957-a-source-file-saved-as-utf-16-is-passed-over-in-silence.md).
 - **A project the caller holds through `_project`**, whose files are ts-morph's own list:
   [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md).
 - **A refused project is read again for each rule**, as every refused project is. Over 3,450 files 40 rules took
@@ -106,6 +114,10 @@ asked of it.
       and names the file (`packages/ts/tests/cli/a-source-file-that-cannot-be-read.test.ts`, with every
       other door). Red on 1.0.5's engine, ten of its eleven tests, green after. As root, who can read any
       file, those tests are skipped and say so.
+- [x] After review, the doors that had no test, each red on 1.0.5's engine: `doctor`, `--changed` with nothing
+      changed, `workspace()` with the file in its second tsconfig, a folder and a link to itself in `files`, and
+      eess-crossvalidate's `diagramMatchesCode` and `adrCitationsResolve` over a file with mode 000. In CI a test
+      fails where the suite runs as root, which would skip most of these.
 - [x] The same for a name that is not UTF-8, on Linux; skipped where the file system takes no such name.
 - [x] The recorded cases looked at: none has a source file that cannot be read or a name in `files` not
       there, and no recorded answer changed.
@@ -115,7 +127,7 @@ asked of it.
 Deferred: [bug 0944](../0944-a-project-held-through-project-leaves-out-a-file-ts-morph-did-not-find.md),
 [bug 0950](../0950-eess-md-passes-over-a-folder-that-cannot-be-read.md),
 [bug 0951](../0951-eess-ts-passes-over-a-folder-under-include-that-cannot-be-read.md),
-[bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md) and
-[bug 0958](../0958-a-refused-project-is-read-again-for-each-rule.md), the limits above.
-[Bug 0957](../0957-a-source-file-saved-as-utf-16-is-passed-over-in-silence.md), a file that can be read and is read
-as noise, was found beside them.
+[bug 0952](../0952-a-package-file-that-cannot-be-read-changes-resolution-in-silence.md),
+[bug 0957](../0957-a-source-file-saved-as-utf-16-is-passed-over-in-silence.md),
+[bug 0958](../0958-a-refused-project-is-read-again-for-each-rule.md) and
+[bug 0959](../0959-an-import-into-a-folder-that-may-not-be-entered-is-an-import-of-nothing.md), the limits above.
