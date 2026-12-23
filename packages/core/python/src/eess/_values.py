@@ -7,13 +7,14 @@ only."""
 from __future__ import annotations
 
 import difflib
+import inspect
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence, Sized
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from eess._refusals import ArchConfigError, Finding
-from eess._runtime import Function, InPlan, Made, Pattern, Referred, Writing, _value, not_given
+from eess._runtime import Function, InPlan, Made, Pattern, Referred, Writing, _value, not_given, raw_pattern
 
 if TYPE_CHECKING:
     from eess._builder import ConditionContext
@@ -62,14 +63,16 @@ class _Written(InPlan):
 
 def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predicate[T]:
     """A filter of your own, for `.that().satisfy(…)`: `test` is given each element and says whether it is judged. `description`
-    says it in the rule's sentence."""
+    says it in the rule's sentence. The fields of an element are not typed yet: annotate the parameter of `test` as `Any` to read
+    them."""
     __tracebackhide__ = True
     return Predicate(_Written("predicate", *_described("define_predicate", description, test)))
 
 
 def define_condition[T](description: str, evaluate: Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
     """A condition of your own, for `.should().satisfy(…)`: `evaluate` is given the elements judged and what the rule says of
-    itself (`ConditionContext`), and answers a finding for each that fails."""
+    itself (`ConditionContext`), and answers a finding for each that fails: `Finding(rule=context["rule"], element=…, file=…,
+    line=…, message=…)`. The fields of an element are not typed yet: annotate the elements as `list[Any]` to read them."""
     __tracebackhide__ = True
     return Condition(_Written("condition", *_described("define_condition", description, evaluate)))
 
@@ -78,7 +81,27 @@ def _described(call: str, description: object, function: Callable[..., object]) 
     __tracebackhide__ = True
     if not isinstance(description, str) or not callable(function) or isinstance(function, InPlan):
         raise TypeError(f"{call}() takes what it is called in the rule's sentence, a text, and then the function")
+    _, write = _made_by(function)
+    if write:
+        raise TypeError(f"{call}() takes a function that is given what the rule judges, which `{function.__name__}` is not: write {write}")
     return description, function
+
+
+def _made_by(function: Callable[..., object]) -> tuple[str | None, str | None]:
+    """What a function an author gave without calling it makes, `Predicate` or `Condition` by its annotation, and the call to write:
+    of `are_live`, or of a function that takes no element. Of one that is given elements, and of a lambda, neither."""
+    name = getattr(function, "__name__", "")
+    if not name.isidentifier():  # a lambda
+        return None, None
+    try:
+        signature = inspect.signature(function)
+    except (NameError, TypeError, ValueError):  # an annotation that is not there when it is run (3.14 and later); no signature
+        return None, None
+    makes = re.search(r"\b(?:Predicate|Condition)\b", str(signature.return_annotation))
+    if not makes and signature.parameters:
+        return None, None
+    needed = [p for p in signature.parameters.values() if p.default is p.empty]
+    return makes and makes[0], f"`{name}({'…' if needed else ''})`"
 
 
 class MadeFunction(Made):
@@ -123,11 +146,13 @@ class OneOf:
 
 class Takes:
     """What an argument may be: each form it takes, and how what is in it is kept. Its type says the same; this holds where no type
-    checker reads the rule, for the engine would judge an option of another form as one left out."""
+    checker reads the rule, for the engine would judge an option of another form as one left out. `filled`: a list or a dict that
+    names what the rule asks for, so that one that came out empty asks for nothing, and is refused."""
 
     def __init__(self, *, text: bool | OneOf = False, number: bool = False, flag: bool = False, listed: Convert | None = None,
-                 mapped: Convert | None = None, shape: Shape | None = None, called: bool = False, value: type | tuple[type, ...] = ()) -> None:
-        self._text, self._number, self._flag, self._called = text, number, flag, called
+                 mapped: Convert | None = None, shape: Shape | None = None, called: bool = False, value: type | tuple[type, ...] = (),
+                 filled: bool = False) -> None:
+        self._text, self._number, self._flag, self._called, self._filled = text, number, flag, called, filled
         self._listed, self._mapped, self._shape = listed, mapped, shape
         self._value = value if isinstance(value, tuple) else (value,)
 
@@ -141,20 +166,28 @@ class Takes:
             return value if self._text is True else self._text.read(where, value, self._forms())
         if (type(value) is bool and self._flag) or (type(value) is int and self._number):
             return value
+        if self._filled and isinstance(value, Sized) and not len(value) and not isinstance(value, (str, bytes)):
+            raise TypeError(f"`{where}` is empty, so it asks for nothing: name one at least, and where any will do, `pattern(\".\")`")
         if isinstance(value, Mapping):
             if self._shape is not None:
                 return self._shape.read(where, value)
             if self._mapped is not None:
                 return {_text_key(where, key): _held(f"{where}[{key!r}]", each, self._mapped) for key, each in value.items()}
-        if isinstance(value, (list, tuple)) and self._listed is not None:
+        if isinstance(value, Sequence) and not isinstance(value, (str, bytes)) and self._listed is not None:
             return [_held(f"{where}[{at}]", each, self._listed) for at, each in enumerate(value)]
         if callable(value) and self._called and not isinstance(value, InPlan):
             return Function(value)
         given, write = _said(value), None
         if isinstance(value, str) and self._listed is not None:
             given, write = "one text", f"`{where}=[{json.dumps(value, ensure_ascii=False)}]`"
-        elif callable(value) and {Predicate, Condition} & {*self._value}:
-            write = f'`define_{self._value[0].__name__.lower()}("what it says", …)`'
+        elif isinstance(value, str) and Pattern in self._value:
+            write = f"`{raw_pattern(value)}`"
+        elif callable(value) and (kinds := {Predicate, Condition} & {*self._value}):
+            wanted, (makes, write) = kinds.pop().__name__, _made_by(value)
+            if makes not in (None, wanted):  # its call would be refused as well
+                given, write = f"a function that makes a `{makes}`", None
+            else:
+                given, write = "a function", write or f'`define_{wanted.lower()}("what it says", …)`'
         raise TypeError(_refusal(where, self._forms(), given, write))
 
     def _forms(self) -> list[str]:

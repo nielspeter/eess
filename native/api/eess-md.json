@@ -214,6 +214,7 @@
      "doc": "Dual-use: predicate after `.that()`, condition after `.should()`. With `depth` (plan 0496), only\na heading at that level counts, a heading of the name at another level is named in the finding,\nand the name is scanned for a heading this rule cannot read (`SectionRuleBuilder`'s scan). With\n`satisfying` (plan 0582), at least one section of the name must satisfy a section predicate, such\nas `sectionsWithCodePointer()`: one finding per document, at the first such section, naming\nevery one; a section the predicate cannot judge is reported at its own line (ADR-021).",
      "role": "step",
      "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "name",
@@ -249,6 +250,7 @@
      "doc": "Dual-use (plan 0469): after `.that()`, select the documents whose labelled value resolves (and,\nwith `oneOf`, is allowed); after `.should()`, assert every selected document has it. The value is\nread as `fields()` reads it, and resolved in one place: structured forms beat plain prose, two\nstructured values conflict. Every cause that makes a value unreadable is reported in either\nposition: as a selector, such a document is undecided (ADR-021), neither selected nor dropped,\nand `.select()` over it refuses. A readable value outside `oneOf` is, as a selector, the filter\ndoing its job: pair the rule with `fields(...).resolveAgainst(...)` to catch a misspelling.",
      "role": "step",
      "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "spec",
@@ -374,6 +376,7 @@
      "doc": "Plan 0556 (proposal 017, block 16): a value read out of each document's own path and the same\nvalue read out of its title agree, such as a record's number in its file name and in its H1. Each\npattern's named group `value` is the value (a pattern without one is refused here); a value that\nis not there, or is empty, is never a value, so two sides that read nothing do not agree. A\ndocument whose path, title, or title's value cannot be read is its own finding; a pattern that\nreads nothing across the selection is one finding, not one per document. Compared as exact\nstrings unless `normalize` is given, which applies to both.",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -598,6 +601,7 @@
      "doc": "Every selected mention sits in a link. Presence only: the link's target is not judged. With\n`fix`, a plain mention exactly one record holds carries a fix linking it there (plan 0550).",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "typeParams": [
       {
        "name": "R"
@@ -624,6 +628,7 @@
      "doc": "Every selected mention names code that appears in the file it cites (plan 0648): the pattern's\n`name` group, as a whole token, in the file its `path` group resolves to, in code or in text. It\nclaims the file holds the name, not that a cited line does. Needs the mentions read with\n`keepBackticks`, and `name` and `path` each inside one code span; refused when the rule is\nbuilt otherwise. A mention it cannot judge is a finding that fails `.warn()`.",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "params": [],
      "returns": {
       "ts": "this",
@@ -677,6 +682,7 @@
      "doc": "Condition: pointers resolve to a real file with the line in range. By\ndefault a pointer resolves by unique path-suffix (`admin/index.vue` matches\nthe one file ending in it); pass `{ paths: 'exact' }` to require full\nrepo-relative paths.",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -762,6 +768,7 @@
      "doc": "Filter to sections whose heading level is `depth` (1 to 6; anything else is refused).",
      "role": "step",
      "kind": "filter",
+     "asked": true,
      "params": [
       {
        "name": "depth",
@@ -807,6 +814,7 @@
      "doc": "Dual-use: after `.that()`, the sections that contain a section of `name`; after `.should()`,\nevery selected section must contain one. With `depth`, only a subsection at that level counts.",
      "role": "step",
      "kind": "dual",
+     "asked": true,
      "params": [
       {
        "name": "name",
@@ -842,6 +850,7 @@
      "doc": "Assert every selected section contains a table with the columns. `docs().haveTable({ section })`\npasses when any table under a heading of the name has them; this asserts it of each section.",
      "role": "step",
      "kind": "condition",
+     "asked": true,
      "params": [
       {
        "name": "options",
@@ -934,7 +943,7 @@
       {
        "ts": "ReadBox",
        "element": {
-        "name": "ReadBox"
+        "name": "MdTaskItem"
        }
       }
      ]
@@ -1548,6 +1557,7 @@
    "name": "fields",
    "doc": "Entry point: rules over a labelled value, read in the forms the caller names (plan 0468):\n`fields(c, { label: 'Status', forms: ['bold', 'heading'] }).should().resolveAgainst(states)`.\nA label the rule's selection writes with markup it does not read is reported; plain prose is not.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -1696,6 +1706,7 @@
    "name": "haveSection",
    "doc": "Condition: every matched document must have a heading matching `name` (at `depth`, when given).\nA heading of the name that does not count, at another depth or inside a list item or blockquote,\nis named in the finding. With `depth`, the name is recorded for the section-name scan (plan 0496).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2157,6 +2168,7 @@
    "name": "mentions",
    "doc": "Entry point: rules over every match of `pattern` in the corpus's text (plan 0539):\n`mentions(c, { pattern: /\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b/gi }).should().beLinked().check()`.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2263,6 +2275,7 @@
    "name": "predicateHaveField",
    "doc": "`haveField` as a predicate: documents whose value exists and is allowed (plan 0469). A document\nwhose value cannot be read is undecided (ADR-021). Its region is checked at the call, by the\nengine, as eess-md checks it.",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2299,6 +2312,7 @@
    "name": "predicateHaveSection",
    "doc": "Predicate form of `haveSection` — \"documents that have section X\", at `depth` when given (plan\n0496). The name is recorded for the section-name scan of the rule that holds it.",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2636,6 +2650,7 @@
    "name": "sectionsAtDepth",
    "doc": "The heading level is `depth` (1 to 6; anything else is refused).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2908,6 +2923,7 @@
    "name": "sectionsWithSubsection",
    "doc": "Sections that contain a section of `name` (at `depth`, when given).",
    "role": "value",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -2960,6 +2976,7 @@
    "name": "taskItems",
    "doc": "Entry point: build rules over the corpus's boxes. Declare each box mark beyond GFM's in `marks`,\nopen, done or unjudged: `taskItems(c, { marks: { '~': 'open', '?': 'unjudged' } })`.",
    "role": "entry",
+   "asked": true,
    "file": "packages/md/src/index.ts",
    "entryPoints": [
     "."
@@ -3989,13 +4006,181 @@
         "either": [
          {
           "list": {
-           "is": "anything"
+           "either": [
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"valid\"",
+                "oneOf": [
+                 "valid"
+                ]
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"invalid\"",
+                "oneOf": [
+                 "invalid"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "line",
+               "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+               "type": {
+                "ts": "number | null",
+                "either": [
+                 {
+                  "is": "nothing"
+                 },
+                 {
+                  "is": "number"
+                 }
+                ]
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            },
+            {
+             "options": [
+              {
+               "name": "outcome",
+               "type": {
+                "ts": "\"unrecognised\"",
+                "oneOf": [
+                 "unrecognised"
+                ]
+               }
+              },
+              {
+               "name": "message",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              },
+              {
+               "name": "remedy",
+               "type": {
+                "ts": "string",
+                "is": "text"
+               }
+              }
+             ]
+            }
+           ],
+           "name": "CodeBlockVerdict"
           }
          },
          {
           "promise": {
            "list": {
-            "is": "anything"
+            "either": [
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"valid\"",
+                 "oneOf": [
+                  "valid"
+                 ]
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"invalid\"",
+                 "oneOf": [
+                  "invalid"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "line",
+                "doc": "1-based, counted from the block's first body line; `null` when the parser cannot tell.",
+                "type": {
+                 "ts": "number | null",
+                 "either": [
+                  {
+                   "is": "nothing"
+                  },
+                  {
+                   "is": "number"
+                  }
+                 ]
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             },
+             {
+              "options": [
+               {
+                "name": "outcome",
+                "type": {
+                 "ts": "\"unrecognised\"",
+                 "oneOf": [
+                  "unrecognised"
+                 ]
+                }
+               },
+               {
+                "name": "message",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               },
+               {
+                "name": "remedy",
+                "type": {
+                 "ts": "string",
+                 "is": "text"
+                }
+               }
+              ]
+             }
+            ],
+            "name": "CodeBlockVerdict"
            }
           }
          }

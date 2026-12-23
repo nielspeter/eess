@@ -18,6 +18,7 @@ from eess_md import (
     have_title,
     links,
     mentions,
+    parse_code_blocks,
     pattern,
     pointers,
     rows,
@@ -65,6 +66,7 @@ vocabulary(c)  # E: No overload variant of "vocabulary" matches argument type "C
 links(c).should().resolve(anchor_rule={"name": "x"})  # E: Argument "anchor_rule" to "resolve" of "LinksConditions" has incompatible type "dict[str, str]"; expected "AnchorRule | AnchorRuleDict"  [arg-type]
 docs(c).should().have_title().rule("my-id")  # E: No overload variant of "rule" of "Rule" matches argument type "str"  [call-overload]
 docs(c).should().have_title().excluding(3)  # E: Argument 1 to "excluding" of "Rule" has incompatible type "int"; expected "str | Pattern | SilentExclusion"  [arg-type]
+parse_code_blocks(c, language="m", parser={"name": "p", "version": "1", "canaries": [{"text": "x", "expect": "invalid"}], "parse": lambda texts, options: [{"valid": True}]})  # E: List item 0 has incompatible type "dict[str, bool]"; expected "CodeBlockVerdictValid | CodeBlockVerdictInvalid | CodeBlockVerdictUnrecognised"  [list-item]
 adr_enforcement(c, report="throw")  # E: Argument "report" to "adr_enforcement" has incompatible type "Literal['throw']"; expected "Literal['return', 'raise', 'warn']"  [arg-type]
 # A predicate where a condition stands, a condition where a predicate does, and one of another element.
 docs(c).that().satisfy(have_title("A"))  # E: Argument 1 to "satisfy" of "DocsFilters" has incompatible type "Condition[MdDocument]"; expected "Predicate[MdDocument]"  [arg-type]

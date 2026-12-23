@@ -2693,6 +2693,7 @@ pub(crate) fn term_rule_of(chain: &[Value], words: &Words) -> Result<TermRule, R
         chain: Default::default(),
         source,
     };
+    r.chain.t.words = words.clone();
     let leaf = |name: &str, args: &[Value]| -> Result<TermLeaf, String> {
         if let Some(h) = host_test(name, args) {
             return Ok(TermLeaf::Host(h));

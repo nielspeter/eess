@@ -4,6 +4,35 @@
       "calls": [],
       "options": []
     },
+    "kernel": {
+      "calls": [
+        "collectResult",
+        "diffAware",
+        "dispatchRule",
+        "finishPreset",
+        "globAnyOf",
+        "mergeCollectResults",
+        "reportViolations",
+        "silent",
+        "withBaseline",
+        "CorrespondenceBuilder.andShould",
+        "CorrespondenceBuilder.preserveRelations",
+        "TerminalBuilder.expectNonEmpty",
+        "TerminalBuilder.expectAllExcluded",
+        "TerminalBuilder.because"
+      ],
+      "options": [
+        "correspondence keyBy.left",
+        "correspondence keyBy.right",
+        "correspondence matchBy",
+        "correspondence suggest",
+        "TerminalBuilder.rule because",
+        "TerminalBuilder.rule suggestion",
+        "TerminalBuilder.rule docs",
+        "TerminalBuilder.rule imperative",
+        "TerminalBuilder.rule declarationSpelling"
+      ]
+    },
     "eess-md": {
       "calls": [
         "githubAnchors",
@@ -207,6 +236,38 @@
     "eess-gherkin": {
       "calls": [],
       "options": []
+    },
+    "kernel": {
+      "calls": [
+        "collectResult",
+        "correspondence",
+        "defineCondition",
+        "definePredicate",
+        "diffAware",
+        "dispatchRule",
+        "finishPreset",
+        "globAnyOf",
+        "globNode",
+        "mergeCollectResults",
+        "reportViolations",
+        "silent",
+        "withBaseline",
+        "CorrespondenceBuilder.should",
+        "CorrespondenceBuilder.andShould",
+        "CorrespondenceBuilder.beComplete",
+        "CorrespondenceBuilder.preserveRelations",
+        "RuleBuilder.select",
+        "TerminalBuilder.expectNonEmpty",
+        "TerminalBuilder.expectAllExcluded",
+        "TerminalBuilder.because"
+      ],
+      "options": [
+        "TerminalBuilder.rule because",
+        "TerminalBuilder.rule suggestion",
+        "TerminalBuilder.rule docs",
+        "TerminalBuilder.rule imperative",
+        "TerminalBuilder.rule declarationSpelling"
+      ]
     },
     "eess-md": {
       "calls": [

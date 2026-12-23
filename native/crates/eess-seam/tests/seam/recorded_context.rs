@@ -29,20 +29,31 @@ fn asked(name: &str, more: &[Value], members: Value) -> Value {
 
 /// What the kernel's `terminal` answers of the rule, its receipt and its rule handed on as they came.
 fn ended(name: &str, more: &[Value]) -> Value {
+    ended_by("violations", name, more)
+}
+
+fn ended_by(terminal: &str, name: &str, more: &[Value]) -> Value {
     let engine = Engine::new();
     let judged = said(&engine, &asked(name, more, json!({ "context": true })));
     assert_eq!(judged["judged"], true, "{judged}");
     let body =
-        json!({ "terminal": "violations", "receipt": judged["receipt"], "rule": judged["rule"] });
+        json!({ "terminal": terminal, "receipt": judged["receipt"], "rule": judged["rule"] });
     said(
         &engine,
         &request("eess", "terminal", Some("/".as_ref()), body),
     )
 }
 
-/// How many findings a terminal handed back: two where nothing is excluded.
-fn kept(answer: &Value) -> usize {
-    answer["result"]["violations"].as_array().unwrap().len()
+/// How many findings a terminal handed back: two where nothing is excluded. It names those of the
+/// receipt by their places, a run of them as one.
+fn kept(answer: &Value) -> u64 {
+    let runs = answer["result"]["violations"].as_array().unwrap();
+    runs.iter()
+        .map(|run| match run["at"].as_u64() {
+            Some(at) => run["to"].as_u64().map_or(1, |to| to - at),
+            None => 1,
+        })
+        .sum()
 }
 
 fn step(name: &str, args: Value) -> Value {
@@ -54,13 +65,12 @@ const FIRST: &str = "a.feature:3 › Retry";
 #[test]
 fn a_rule_reaches_its_terminal_with_all_that_its_verdict_hangs_on() {
     let meta = json!({ "id": "a/titles", "because": "cited", "suggestion": "rename one", "docs": "https://d" });
-    let answer = ended("context-meta", &[step("rule", json!([meta]))]);
-    let found = &answer["result"]["violations"];
-    assert_eq!(found.as_array().unwrap().len(), 2, "{answer}");
-    let told = answer.to_string();
+    let told = ended_by("check", "context-meta", &[step("rule", json!([meta]))]).to_string();
     for part in ["a/titles", "cited", "rename one", "https://d"] {
         assert!(told.contains(part), "`{part}` is not in {told}");
     }
+    let answer = ended("context-all-kept", &[]);
+    assert_eq!(kept(&answer), 2, "{answer}");
     assert_eq!(answer["result"]["evidence"]["examined"], 2, "{answer}");
     for excluded in [json!(FIRST), json!({ "regex": "FEATURE:3", "flags": "i" })] {
         let answer = ended("context-excluded", &[step("excluding", json!([excluded]))]);

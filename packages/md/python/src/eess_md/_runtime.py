@@ -112,7 +112,7 @@ class Markdown(Dialect):
         return _Naming()
 
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
-        """What eess-md refuses of the step, asked of its engine at every step: which steps it checks is the engine's to know."""
+        """What eess-md's engine refuses of the step, asked where the TypeScript builder asks it."""
         __tracebackhide__ = True
         said = asked(self.engine.judge, _judging("validate", plan, writing), _written(plan))
         refused = said.get("refused")
