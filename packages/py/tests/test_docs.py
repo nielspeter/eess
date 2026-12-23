@@ -16,7 +16,7 @@ import typing
 
 import pytest
 
-from eess_py import rules_of
+from eess_py import functions, project, rules_of
 from eess_py._runtime import Terminals
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -62,6 +62,15 @@ def test_a_section_says_what_its_rule_finds_and_what_it_does_not_see(
     said = "\n".join(f"{each.file}:{each.line}: {each.message}" for each in found)
     marked = {(file, at) for file, text in written.items() for at, line in enumerate(text.splitlines(), 1) if FOUND.search(line)}
     assert {(str(pathlib.Path(each.file).relative_to(tmp_path)), each.line) for each in found} == marked, said
+
+
+def test_a_function_that_passes_an_option_on_leaves_it_out_as_the_readme_does() -> None:
+    written, = re.findall(r"^```python\n(def typed\(.*?)^```", README.read_text(encoding="utf-8"), re.M | re.S)
+    held: dict[str, typing.Any] = {"functions": functions}
+    exec(written, held)
+    left_out, given = held["typed"](project(".")), held["typed"](project("."), refuse_any=True)
+    assert left_out.plan() == functions(project(".")).should().have_type_hints().plan()
+    assert given.plan() == functions(project(".")).should().have_type_hints(refuse_any=True).plan() != left_out.plan()
 
 
 def report(folder: pathlib.Path) -> str:

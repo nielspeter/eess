@@ -19,7 +19,7 @@ import pytest
 import eess_py
 from eess import _builder as kernel
 from eess import internal
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, calls, files, modules, project, rules_of, rules_test, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, _builder, calls, files, modules, pattern, project, rules_of, rules_test, stdlib
 from eess_py._runtime import Terminals
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
@@ -49,7 +49,7 @@ def test_each_step_of_a_right_chain_gives_the_type_it_should(errors: list[tuple[
 def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(errors: list[tuple[str, str]]) -> None:
     said = [(where, message) for where, message in errors if where.startswith("wrong_chains.py")]
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
-    assert len(CHAINS) == 37
+    assert len(CHAINS) == 39
 
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
@@ -64,11 +64,15 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
         # The plan and the request are JSON objects.
         "Terminals.plan(return)", "Terminals.request(return)", "Terminals.request(environment)"}
     assert len(public) > 100
+    # An option left out has the default that says so: `None` would be one that was lost, read as one left out.
+    defaults = [(f"{f.__qualname__}({each.name})", each.default) for f in [*public, Project.__init__, pattern]
+                for each in inspect.signature(f).parameters.values() if each.default is not inspect.Parameter.empty]
+    assert {name for name, default in defaults if default is not internal.UNSET} == {"Terminals.request(environment)"} and len(defaults) >= 20
 
 
 @pytest.mark.parametrize(("chain", "expected"), [
     (chain, error) for _, chain, error in CHAINS
-    if error.endswith(("[attr-defined]", "[call-arg]", "[call-overload]")) or 'expected "list[str]' in error])
+    if error.endswith(("[attr-defined]", "[call-arg]", "[call-overload]")) or 'expected "list[str]' in error or 'type "None"' in error])
 def test_a_wrong_chain_fails_where_it_is_run(chain: str, expected: str) -> None:
     raised = AttributeError if expected.endswith("[attr-defined]") else TypeError
     name = re.findall(r'"(\w+)"', expected)[1 if raised is AttributeError else 0]

@@ -14,7 +14,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from eess._refusals import ArchConfigError, Finding
-from eess._runtime import Function, InPlan, Made, Pattern, Referred, Writing, _value, raw_pattern
+from eess._runtime import Function, InPlan, Made, Pattern, Referred, Writing, _value, not_given, raw_pattern
 
 if TYPE_CHECKING:
     from eess._builder import ConditionContext
@@ -213,12 +213,12 @@ class Shape:
         return Takes(shape=self)(where, value)
 
     def given(self, **options: object) -> tuple[dict[str, Any], ...]:
-        """The options of a step as one argument of its plan, or none where none is given: `None` is an option left out."""
+        """The options of a step as one argument of its plan, or none where none is given."""
         __tracebackhide__ = True
         for name in self._needs:
             if options[name] is None:
                 raise TypeError(f"`{name}` is `None`, and the step needs it")
-        given = {name: value for name, value in options.items() if value is not None}
+        given = {name: value for name, value in options.items() if not not_given(name, value)}
         return (self._kept(given, ""),) if given else ()
 
     def some(self, step: str, **options: object) -> dict[str, Any]:
@@ -265,7 +265,7 @@ def _held(where: str, value: object, takes: Convert) -> Any:
 def there(takes: Convert, where: str, value: object) -> tuple[Any, ...]:
     """An argument that may be left out, as the plan has it: absent, never null."""
     __tracebackhide__ = True
-    return () if value is None else (takes(where, value),)
+    return () if not_given(where, value) else (takes(where, value),)
 
 
 def _refusal(where: str, forms: Sequence[str], given: str, write: str | None) -> str:
