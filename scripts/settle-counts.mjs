@@ -86,8 +86,10 @@ function countUndone(side, base, patterns) {
   for (const pattern of patterns) {
     const inBase = base.split('\n').filter((l) => pattern.test(l))
     const at = lines.flatMap((l, i) => (pattern.test(l) ? [i] : []))
-    if (inBase.length !== 1) return { why: `the merge base writes ${pattern} ${inBase.length} times` }
-    if (at.length !== 1) return { why: `the side that writes the count writes ${pattern} ${at.length} times` }
+    if (inBase.length !== 1)
+      return { why: `the merge base writes ${pattern} ${inBase.length} times` }
+    if (at.length !== 1)
+      return { why: `the side that writes the count writes ${pattern} ${at.length} times` }
     lines = lines.with(at[0], inBase[0])
   }
   return { text: lines.join('\n') }
@@ -95,11 +97,17 @@ function countUndone(side, base, patterns) {
 
 function settle(file, stages) {
   if (stages.join('') !== '123')
-    return { left: `it is not changed on both sides (stages ${stages.join(', ')}): added or deleted on one` }
-  const [base, ours, theirs] = [1, 2, 3].map((n) => git(['show', `:${n}:${file.path}`], { cwd: root }).out)
+    return {
+      left: `it is not changed on both sides (stages ${stages.join(', ')}): added or deleted on one`,
+    }
+  const [base, ours, theirs] = [1, 2, 3].map(
+    (n) => git(['show', `:${n}:${file.path}`], { cwd: root }).out,
+  )
   const derived = [file.derived(ours), file.derived(theirs)]
   if (!derived[0] && !derived[1])
-    return { left: 'neither side has taken the counts out: merge the branch that did (origin/eess-py) first' }
+    return {
+      left: 'neither side has taken the counts out: merge the branch that did (origin/eess-py) first',
+    }
   let [mine, yours] = [ours, theirs]
   if (!derived[0]) {
     const undone = countUndone(ours, base, file.count)
@@ -125,7 +133,8 @@ function settle(file, stages) {
       at('base', base),
       at('theirs', yours),
     ])
-    if (merged.code < 0 || merged.code > 127) return { left: `git merge-file failed: ${merged.err.trim()}` }
+    if (merged.code < 0 || merged.code > 127)
+      return { left: `git merge-file failed: ${merged.err.trim()}` }
     writeFileSync(join(root, file.path), merged.out)
     if (merged.code === 0) {
       const added = git(['add', '--', file.path], { cwd: root })
@@ -141,7 +150,9 @@ function settle(file, stages) {
 
 const paths = unmerged()
 if (paths.size === 0) {
-  console.error('settle-counts: no unmerged file; nothing to settle (run it in the middle of a merge)')
+  console.error(
+    'settle-counts: no unmerged file; nothing to settle (run it in the middle of a merge)',
+  )
   process.exit(0)
 }
 let left = 0
