@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "9741b137ae6736b6d9cccfb9765a632dc43261aa0fda7582b29356d9c033ef5c",
+  "rules.json": "b887d1822b492ca8c7d95af93afc820da13e06afc0e405c82685aefcd8e6a5bd",
   "fixture": "2791e62ea460940e214480ba48ff04f7fa783b12ca94cdf0a0f2613b28a64a22"
  },
  "rules": [
@@ -4003,21 +4003,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
-       "ruleId": null,
-       "file": "words/src/app/lacks_beside.py",
-       "element": "app.lacks_beside",
-       "line": 1,
-       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -8120,21 +8107,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
-       "ruleId": null,
-       "file": "words/src/app/lacks_beside.py",
-       "element": "app.lacks_beside",
-       "line": 1,
-       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -12254,21 +12228,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
-       "ruleId": null,
-       "file": "words/src/app/lacks_beside.py",
-       "element": "app.lacks_beside",
-       "line": 1,
-       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -16399,21 +16360,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
-       "ruleId": null,
-       "file": "words/src/app/lacks_beside.py",
-       "element": "app.lacks_beside",
-       "line": 1,
-       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
-       "because": null,
-       "docs": null,
-       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a violation of a target of four names": {
