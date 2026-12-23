@@ -1085,3 +1085,32 @@ fn a_name_one_run_has_is_checked_and_one_that_no_run_can_tell_of_is_disclosed_on
         assert_eq!(unchecked, disclosed, "{a:?} {b:?}: {:#?}", notes(&answer));
     }
 }
+
+/// A file that cannot be read as Python is none of those read: the count beside a filter that keeps nothing leaves it out.
+#[test]
+fn a_file_that_does_not_parse_is_not_among_those_a_filter_was_asked_of() {
+    let dir = project(
+        "broken",
+        &[("app/a.py", "def f(): ...\n"), ("broken/b.py", "def (:\n")],
+    );
+    let mut steps = vec![
+        json!({ "name": "that", "args": [] }),
+        json!({ "name": "areAsync", "args": [] }),
+        json!({ "name": "resideIn", "args": ["app/**"] }),
+    ];
+    steps.extend(
+        should("haveTypeHints", json!([]))
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let answer = asked(&dir, "functions", json!({ "root": "." }), json!(steps));
+    std::fs::remove_dir_all(&dir).unwrap();
+    let said = answer.said["findings"].to_string();
+    assert!(
+        said.contains(
+            "the only function in the 1 Python file read is not one that passes `areAsync()`"
+        ),
+        "{said}"
+    );
+}
