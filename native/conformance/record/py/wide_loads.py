@@ -111,8 +111,8 @@ def statements(root: pathlib.Path, places: set) -> set:
 
 
 def compare(project: str, where: pathlib.Path, venv: str, environment: dict, judge, plan: dict) -> tuple:
-    """How many statements of a project's package are on a cycle as Python loads it, and the places where the engine's
-    answer to `plan` is another."""
+    """How many statements of a project's package are on a cycle as Python loads it, how many of them all the engine says it does not
+    know, and the places where its answer to `plan` is another."""
     package, prelude = PACKAGES[project]
     with tempfile.TemporaryDirectory(prefix="eess-py-loads-") as tmp:
         root = pathlib.Path(tmp).resolve() / "copy"
@@ -126,7 +126,8 @@ def compare(project: str, where: pathlib.Path, venv: str, environment: dict, jud
         theirs = {(str(pathlib.Path(file).relative_to(root)), line) for file, line in on_a_cycle(answer["taken"])}
         said = judge([{"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(root), "plan": plan, "environment": environment,
                        "roots": [{"path": ".", "reason": "wide"}]}])[0]
-        ours = {(finding["file"], finding["line"]) for finding in said["findings"]}
-        theirs, ours = statements(root, theirs), statements(root, ours)
-    return ({"imports as it loads": len(answer["taken"]), "on a cycle": len(theirs), "modules that do not load": len(answer["failed"])},
-            sorted(theirs ^ ours))
+        ours, unknown = ({(finding["file"], finding["line"]) for finding in said["findings"] if bool(finding.get("bypassFilters")) == cause}
+                         for cause in (False, True))
+        theirs, ours, unknown = statements(root, theirs), statements(root, ours), statements(root, unknown)
+    return ({"imports as it loads": len(answer["taken"]), "on a cycle": len(theirs), "modules that do not load": len(answer["failed"]),
+             "not known": len(unknown)}, sorted((theirs ^ ours) - unknown))
