@@ -13,11 +13,11 @@
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::CollectResult;
-use crate::filters::Exclusion;
+use crate::filters::{Exclusion, RuleContext};
 pub use crate::host_rule::{Host, Stopped};
 use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
-use crate::words::TYPESCRIPT;
+use crate::words::{TYPESCRIPT, Words};
 
 /// One call to `host`: its answer, or what the function threw (`Err`: the host could not answer,
 /// or the function threw).
@@ -135,6 +135,39 @@ pub fn receipt_answer(receipt: &CollectResult) -> Value {
         answer["deadGlob"] = dead_glob.into();
     }
     answer
+}
+
+/// The seam's answer for a judged rule as the kernel's `terminal` takes it (`"context": true`): the
+/// receipt before the filters and the rule they filter by, which the host hands on unread, so that a
+/// verdict hangs on nothing the host took apart (plan 0686, task 82).
+pub fn terminal_answer(receipt: &CollectResult, rule: &RuleContext) -> Value {
+    json!({ "judged": true, "receipt": receipt, "rule": rule.said() })
+}
+
+/// The seam's answer for a judged rule as its `request` takes it: with `"context": true`
+/// [`terminal_answer`], of the rule `filtered_by` says, and [`receipt_answer`] without.
+pub fn asked_answer(
+    request: &Map<String, Value>,
+    receipt: &CollectResult,
+    filtered_by: impl FnOnce() -> RuleContext,
+) -> Value {
+    if request.get("context") == Some(&Value::Bool(true)) {
+        terminal_answer(receipt, &filtered_by())
+    } else {
+        receipt_answer(receipt)
+    }
+}
+
+/// The seam's answer to a `request` that carries a `plan`: what `judge` makes of it, in the words of
+/// the request's `host`, or why not. One for every dialect that reads its rule off the plan alone.
+pub fn plan_answer(
+    request: &Map<String, Value>,
+    judge: impl FnOnce(&Value, Words) -> Result<Value, Stopped>,
+) -> Value {
+    Words::of_host(request.get("host"))
+        .map_err(Stopped::Refused)
+        .and_then(|words| judge(request.get("plan").unwrap_or(&Value::Null), words))
+        .unwrap_or_else(stopped_answer)
 }
 
 /// The seam's answer for `.select()`: the indices of the elements every predicate admits, and
@@ -370,6 +403,76 @@ mod tests {
 
     fn step(name: &str, args: Value) -> Value {
         json!({ "name": name, "args": args })
+    }
+
+    /// All that the filters read of a rule stands in what its terminal is asked with (`context_of` in
+    /// the seam reads it back): one member lost there is another verdict, or a finding with no name.
+    #[test]
+    fn a_rule_is_handed_to_its_terminal_whole() {
+        let rule = RuleContext {
+            id: Some("a/b".into()),
+            reason: Some("why".into()),
+            suggestion: Some("do".into()),
+            docs: Some("https://d".into()),
+            describe: Some("should hold".into()),
+            exclusions: vec![
+                Exclusion::Text("one".into()),
+                Exclusion::pattern("T.O", "i").unwrap(),
+                Exclusion::Text("three".into()),
+            ],
+            expect_all_excluded: true,
+            silent: [2, 0].into(),
+            ..RuleContext::default()
+        };
+        let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+        let answer = terminal_answer(&receipt, &rule);
+        assert_eq!(
+            answer,
+            json!({
+                "judged": true,
+                "receipt": { "violations": [], "evidence": { "examined": 3 } },
+                "rule": {
+                    "id": "a/b", "reason": "why", "suggestion": "do", "docs": "https://d", "describe": "should hold",
+                    "exclusions": [{ "text": "one" }, { "regex": "T.O", "flags": "i" }, { "text": "three" }],
+                    "silent": [0, 2],
+                    "expectAllExcluded": true,
+                },
+            })
+        );
+    }
+
+    /// A request says in whose words its plan is judged, and in which form it takes the receipt.
+    #[test]
+    fn a_plan_is_answered_as_its_request_asks() {
+        let answer = |request: Value| {
+            let request = request.as_object().unwrap().clone();
+            plan_answer(&request, |plan, words| {
+                let named = words.step(plan["step"].as_str().unwrap()).to_owned();
+                let rule = RuleContext {
+                    id: Some(named),
+                    ..RuleContext::default()
+                };
+                let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+                Ok(asked_answer(&request, &receipt, || rule))
+            })
+        };
+        let plan = json!({ "step": "expectEmpty" });
+        let taken = |host: Value| answer(json!({ "plan": plan, "context": true, "host": host }));
+        let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
+        assert_eq!(taken(python)["rule"]["id"], "expect_empty");
+        let node = answer(json!({ "plan": plan, "context": true }));
+        assert_eq!(node["rule"]["id"], "expectEmpty");
+        assert_eq!(taken(json!({ "language": "cobol" }))["judged"], false);
+        for unasked in [
+            json!({ "plan": plan }),
+            json!({ "plan": plan, "context": false }),
+        ] {
+            let answer = answer(unasked);
+            assert_eq!(
+                (&answer["examined"], &answer["rule"]),
+                (&json!(3), &Value::Null)
+            );
+        }
     }
 
     /// The reason and metadata the shared steps leave are `TerminalBuilder`'s, as eess-gherkin reads

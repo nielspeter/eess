@@ -9,9 +9,11 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
+use serde_json::{Value, json};
+
 use crate::exclusion_comments::{
     Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
-    WarningKind, comment_covers, is_code_like, is_markdown_like, parse_classified,
+    WarningKind, comment_covers_to, is_code_like, is_markdown_like, parse_classified,
     parse_exclusion_comments,
 };
 use crate::js;
@@ -22,23 +24,38 @@ use crate::violation::{
     MemberWriter, Severity, Thrown, Unreadable, Violation, Writing, Written, WrittenMember,
     add_key, disambiguate_identities,
 };
+use crate::words::Language;
 
 /// One `.excluding()` argument.
 #[derive(Clone, Debug)]
 pub enum Exclusion {
     /// Excludes a finding whose element, file or message IS this text.
     Text(String),
-    /// Excludes a finding whose element, file or message the pattern matches. `display` is
-    /// `String(pattern)`.
-    Pattern { regex: JsRegex, display: String },
+    /// Excludes a finding whose element, file or message the pattern matches: its `source` and
+    /// `flags` as written, and `display`, which is `String(pattern)`.
+    Pattern {
+        regex: JsRegex,
+        source: String,
+        flags: String,
+        display: String,
+    },
 }
 
 impl Exclusion {
     pub fn pattern(source: &str, flags: &str) -> Result<Self, String> {
         Ok(Self::Pattern {
             regex: JsRegex::new(source, flags)?,
+            source: source.to_owned(),
+            flags: flags.to_owned(),
             display: JsRegex::display(source, flags),
         })
+    }
+    /// As a request of the kernel's `terminal` names it (`context_of` in the seam).
+    fn said(&self) -> Value {
+        match self {
+            Exclusion::Text(text) => json!({ "text": text }),
+            Exclusion::Pattern { source, flags, .. } => json!({ "regex": source, "flags": flags }),
+        }
     }
     /// Whether `[v.element, v.file, v.message]` holds this text (`===`), or one the pattern matches
     /// (`test`, which writes it). A member the host holds is never the text, and is written by
@@ -101,6 +118,32 @@ pub struct RuleContext {
     pub expect_all_excluded: bool,
     /// The words what the filters say of the rule is said in (plan 0686, task 43).
     pub words: crate::words::Words,
+}
+
+impl RuleContext {
+    /// The rule as a request of the kernel's `terminal` names it (`context_of` in the seam reads it
+    /// back): every member that is read there, so that none is lost between two engines.
+    pub fn said(&self) -> Value {
+        let mut said = serde_json::Map::new();
+        for (name, text) in [
+            ("id", &self.id),
+            ("reason", &self.reason),
+            ("suggestion", &self.suggestion),
+            ("docs", &self.docs),
+            ("describe", &self.describe),
+        ] {
+            said.extend(text.as_ref().map(|text| (name.to_owned(), json!(text))));
+        }
+        let exclusions = self.exclusions.iter().map(Exclusion::said).collect();
+        said.insert("exclusions".into(), Value::Array(exclusions));
+        let mut silent: Vec<usize> = self.silent.iter().copied().collect();
+        if !silent.is_empty() {
+            silent.sort_unstable();
+            said.insert("silent".into(), json!(silent));
+        }
+        said.insert("expectAllExcluded".into(), json!(self.expect_all_excluded));
+        Value::Object(said)
+    }
 }
 
 /// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describe`], finding 6202),
@@ -190,13 +233,24 @@ pub trait WaiverSource {
 pub struct DiskWaivers<'m> {
     read: std::collections::HashMap<String, Option<Arc<ParseResult>>>,
     mask: Option<MaskNonComment<'m>>,
+    /// Where a file named by a relative path is read from: the process's own folder, where it is empty.
+    folder: std::path::PathBuf,
 }
 
 impl<'m> DiskWaivers<'m> {
     pub fn with_mask(mask: MaskNonComment<'m>) -> Self {
         Self {
-            read: Default::default(),
             mask: Some(mask),
+            ..Self::default()
+        }
+    }
+
+    /// A finding's file that is a relative path is read from `folder`, a request's `cwd`. The process may
+    /// stand in another one by then, which has a file of that name with a waiver of its own.
+    pub fn in_folder(folder: &str) -> Self {
+        Self {
+            folder: folder.into(),
+            ..Self::default()
         }
     }
 }
@@ -206,9 +260,9 @@ impl WaiverSource for DiskWaivers<'_> {
         if file.is_empty() {
             return Waivers::Absent;
         }
-        let mask = self.mask;
+        let (mask, at) = (self.mask, self.folder.join(file));
         let parsed = self.read.entry(file.to_string()).or_insert_with(|| {
-            let bytes = std::fs::read(file).ok()?;
+            let bytes = std::fs::read(at).ok()?;
             Some(Arc::new(parse_exclusion_comments(
                 &String::from_utf8_lossy(&bytes),
                 file,
@@ -566,7 +620,11 @@ pub(crate) fn excluded_said(
         if refused.contains(&index) {
             session.write_stderr(&format!("[eess] Exclusion '{shown}' in rule '{rule_id}' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead."));
         } else if !matched.contains(&index) && !ctx.silent.contains(&index) {
-            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename."));
+            let mend = match ctx.words.language() {
+                Language::Python => " Remove it, or correct it.",
+                Language::TypeScript => "",
+            };
+            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename.{mend}"));
         } else if let Some((_, edges)) = cycle_edges
             .iter()
             .find(|(i, set)| *i == index && set.len() > 1)
@@ -861,6 +919,7 @@ fn waive_by_comment(
             rule_id: v.rule_id.as_deref(),
             file: std::borrow::Cow::Owned(file_key(&v)),
             line: v.line,
+            to_line: v.to_line,
             held_line: v.held("line"),
             held_file: v.held("file"),
         };
@@ -873,7 +932,43 @@ fn waive_by_comment(
     if !stale_said(session, rule_id, comments, (&spent, &reached), writer) {
         return (Vec::new(), Vec::new());
     }
+    if session.words.language() == Language::Python {
+        others_said(session, rule_id, comments, &kept);
+    }
     (kept, waived_ones)
+}
+
+/// Each waiver over a finding of the rule that is `kept`, where it names other rules alone: a mistyped id waives nothing, and
+/// its author is told which id was meant. Of a Python host's, for stock says none of it.
+fn others_said(
+    session: &mut Session,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    kept: &[Violation],
+) {
+    let mut said: Vec<(&str, u32, Vec<String>)> = Vec::new();
+    for c in comments.iter().filter(|c| c.rule_id != rule_id) {
+        let over = |v: &Violation| {
+            !v.bypass_filters && v.file == c.file && comment_covers_to(c, (v.line, v.to_line))
+        };
+        if !kept.iter().any(over) {
+            continue;
+        }
+        let id = format!("'{}'", c.rule_id);
+        let mut same = said.iter_mut();
+        match same.find(|(file, line, _)| *file == c.file && *line == c.line) {
+            Some((_, _, ids)) => ids.push(id),
+            None => said.push((&c.file, c.line, vec![id])),
+        }
+    }
+    for (file, line, ids) in said {
+        let notice = format!(
+            "[eess] The waiver at {}:{line} waives nothing of '{rule_id}', which has a finding there: it names {}.",
+            session.shown(file),
+            ids.join(" and ")
+        );
+        session.write_stderr(&notice);
+    }
 }
 
 /// Marks each of the rule's waivers that covers `v`, a finding no waiver may suppress (an ADR-021
@@ -893,7 +988,7 @@ pub(crate) fn reached_unsuppressable(
         return;
     }
     for (k, c) in comments.iter().enumerate() {
-        if c.rule_id == rule_id && c.file == v.file && comment_covers(c, v.line) {
+        if c.rule_id == rule_id && c.file == v.file && comment_covers_to(c, (v.line, v.to_line)) {
             reached[k] = true;
         }
     }
@@ -918,6 +1013,8 @@ pub(crate) struct Waivable<'a> {
     pub rule_id: Option<&'a str>,
     pub file: std::borrow::Cow<'a, str>,
     pub line: u32,
+    /// The last line of what it is about ([`Violation::to_line`]).
+    pub to_line: u32,
     pub held_line: Option<u64>,
     pub held_file: Option<u64>,
 }
@@ -942,7 +1039,7 @@ pub(crate) fn waived(
             && c.file == w.file;
         match (same, w.held_line, c.end_line) {
             (false, _, _) => Ok(false),
-            (true, None, _) => Ok(comment_covers(c, w.line)),
+            (true, None, _) => Ok(comment_covers_to(c, (w.line, w.to_line))),
             // `violationLine === comment.line + 1` never holds of a value the host holds.
             (true, Some(_), _) if !c.is_block => Ok(false),
             (true, Some(_), None) => Ok(false),
@@ -1002,7 +1099,8 @@ pub(crate) fn waived(
         }
         None => w.file.clone(),
     };
-    session.record_comment_suppression(recorded, &recorded_file);
+    let comment = session.words.comment();
+    session.record_comment_suppression_in(recorded, &recorded_file, (comment, w.line));
     Some(true)
 }
 
@@ -1024,7 +1122,16 @@ pub(crate) fn stale_said(
                 stale_comment_notice
             };
             match file_written(session, writer, &c.file) {
-                Ok(file) => session.write_stderr(&said(rule_id, &file, c.line)),
+                Ok(file) => {
+                    let of_python = session.words.language() == Language::Python;
+                    let mend = if of_python && !reached[k] {
+                        " Remove it, or write it above the line it is to waive."
+                    } else {
+                        ""
+                    };
+                    let said = said(rule_id, &session.shown(&file), c.line);
+                    session.write_stderr(&format!("{said}{mend}"));
+                }
                 Err(thrown) => {
                     session.raise(thrown);
                     return false;
@@ -1090,7 +1197,7 @@ pub(crate) fn say_no_id(
                     .join(", ")
             )
         };
-        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, give the rule an id with .{}; directives naming other rules are not this rule's to honour.", ctx.words.with_option("rule", "id", "<your-id>")));
+        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, {}; directives naming other rules are not this rule's to honour.", ctx.words.without_id()));
     }
 }
 
@@ -1405,6 +1512,26 @@ mod tests {
             }
         }
         used.check(true);
+    }
+
+    /// A finding's file that is a relative path is the one in the folder the reader was given, wherever the
+    /// process stands; an absolute one is itself.
+    #[test]
+    fn a_relative_file_is_read_in_the_folder_it_is_said_from() {
+        let dir = std::env::temp_dir().join(format!("eess-waivers-in-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("docs")).unwrap();
+        let whole = dir.join("docs/a.md");
+        std::fs::write(&whole, "<!-- eess-exclude r: why -->\n").unwrap();
+        let mut here = DiskWaivers::in_folder(&dir.to_string_lossy());
+        for file in ["docs/a.md", whole.to_str().unwrap()] {
+            let Waivers::Read(read) = here.waivers(file) else {
+                panic!("{file}: not read")
+            };
+            assert_eq!(read.exclusions.len(), 1, "{file}");
+            assert!(matches!(here.waivers("a.md"), Waivers::Absent));
+            here = DiskWaivers::in_folder("/");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A reader given a mask parses the masked text: a directive the mask blanks is not read.

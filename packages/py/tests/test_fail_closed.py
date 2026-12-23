@@ -329,7 +329,7 @@ def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
     for written in ("def f(:\n", "import app.gone\n", "import importlib\nimportlib.import_module(NAME)\n"):
         rule = not_infra(at({**APP, USER: written})).excluding("app.domain.user", USER, os.path.abspath(USER))
         for judge in (rule.check, rule.warn):
-            with pytest.raises(ArchRuleError, match="cannot be suppressed"):
+            with pytest.raises(ArchRuleError, match="No waiver applies to this"):
                 judge()
 
 

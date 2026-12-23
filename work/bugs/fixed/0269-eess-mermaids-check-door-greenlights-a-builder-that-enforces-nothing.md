@@ -11,6 +11,7 @@
   as though it were covered.
 - **Origin:** self-found · product review of PR #118
 - **Reported:** 2026-09-07
+- **PR:** #119 (from the board's row, 2026-12-23)
 
 ## Symptom
 

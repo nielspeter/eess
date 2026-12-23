@@ -263,7 +263,15 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
-    assert written == 1350
+    # How many is not written here as one number that every branch edits. What holds the recorded rules is
+    # `native/crates/eess-py-native/tests/sabotage.py --check`, in CI's `test` job, where history is fetched: every
+    # rule the merge base's sets name is still named, or retired with why. This test runs where no base can be read,
+    # so it keeps a coarse floor, raised at a release and never lowered to pass, and asks that every set gave a plan.
+    # (That `written` is what is left of the plans after the two pinned lists follows from the two asserts above; it
+    # is not asserted again, for it could not fail.)
+    sets = {folder.name for folder in (REPO / "native/conformance/cases/py-rules").iterdir() if folder.is_dir()}
+    assert sets and {name.split(": ", 1)[0] for name, _ in recorded_plans()} == sets, "a recorded set that gives no plan"
+    assert written >= 1300, f"{written} recorded plans written again, fewer than the floor"
     # The chains the builder gives no terminal are exactly the written plans with no condition and no declaration
     # of what they select: the selections (`select: true`, whose door is to come) and the rules that assert nothing,
     # which the kernel would report. A chain with no condition is a type error at its terminal (plan 0686, task 56).
@@ -275,7 +283,9 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     no_condition = sorted(n for n in written_plans if not any(s["name"] in asserting for s in plans[n]["chain"]))
     assert sorted(no_terminal) == no_condition
     selections = recorded_selections()
-    assert len([n for n in no_terminal if selections[n]]) == 17 and len(no_terminal) == 58, len(no_terminal)
+    # Both kinds are among them: the selections, and the rules that assert nothing. How many of each is not
+    # written: `no_terminal` is, by the assert above, a function of the recorded plans, which are held by name.
+    assert {selections[n] for n in no_terminal} == {True, False}, len(no_terminal)
     print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
 
 

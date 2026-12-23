@@ -32,6 +32,7 @@
      "name": "haveStereotype",
      "doc": "After `.that()`: filter classes carrying the `<<name>>` stereotype.\nAfter `.should()`: assert matched classes carry the `<<name>>` stereotype.",
      "role": "step",
+     "kind": "dual",
      "params": [
       {
        "name": "name",
@@ -50,6 +51,7 @@
      "name": "haveNameMatching",
      "doc": "Filter to classes whose name matches the pattern.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "pattern",
@@ -68,6 +70,7 @@
      "name": "haveNameStartingWith",
      "doc": "Filter to classes whose name starts with the given prefix.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "prefix",
@@ -86,6 +89,7 @@
      "name": "haveNameEndingWith",
      "doc": "Filter to classes whose name ends with the given suffix.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "suffix",
@@ -104,6 +108,7 @@
      "name": "haveMemberNamed",
      "doc": "Filter to classes declaring a member (field or method) with the given name.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "name",
@@ -122,6 +127,7 @@
      "name": "haveMethodNamed",
      "doc": "Filter to classes declaring a method with the given name.",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "name",
@@ -140,6 +146,7 @@
      "name": "areAbstract",
      "doc": "Filter to classes marked `<<abstract>>`.",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -150,6 +157,7 @@
      "name": "haveAtLeastOneMethod",
      "doc": "Filter to classes declaring at least one method.",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -160,6 +168,7 @@
      "name": "haveNoMembers",
      "doc": "Filter to classes with no members (empty body).",
      "role": "step",
+     "kind": "filter",
      "params": [],
      "returns": {
       "ts": "this",
@@ -170,6 +179,7 @@
      "name": "extendName",
      "doc": "Filter to classes that extend the named superclass at any depth, through inheritance or\nrealization edges (ADR-017).",
      "role": "step",
+     "kind": "filter",
      "params": [
       {
        "name": "superName",
@@ -188,6 +198,7 @@
      "name": "notExtendStereotype",
      "doc": "Assert matched classes have no ancestor, at any depth, carrying the `<<name>>` stereotype.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "name",
@@ -206,6 +217,7 @@
      "name": "extend",
      "doc": "Assert matched classes extend the named superclass at any depth (ADR-017).",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "superName",
@@ -224,6 +236,7 @@
      "name": "notExist",
      "doc": "Assert no class matched the preceding filters (the selection must be empty).",
      "role": "step",
+     "kind": "condition",
      "params": [],
      "returns": {
       "ts": "this",
@@ -234,6 +247,7 @@
      "name": "notHaveStereotype",
      "doc": "Assert matched classes do not carry the `<<name>>` stereotype.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "name",
@@ -252,6 +266,7 @@
      "name": "dependOn",
      "doc": "Assert matched classes depend on the named target class.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "targetName",
@@ -270,6 +285,7 @@
      "name": "notDependOn",
      "doc": "Assert matched classes do not depend on the named target class.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "targetName",
@@ -288,6 +304,7 @@
      "name": "notDependOnStereotype",
      "doc": "Assert matched classes do not depend on any class carrying the `<<stereotype>>`.",
      "role": "step",
+     "kind": "condition",
      "params": [
       {
        "name": "stereotype",

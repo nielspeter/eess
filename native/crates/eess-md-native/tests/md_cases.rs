@@ -49,6 +49,7 @@ use eess_md_native::ledger_preset::{self, Answer, Refusal};
 use std::rc::Rc;
 
 use eess_kernel::report::ReportMode;
+use eess_kernel::words::TYPESCRIPT;
 use eess_md_native::adr_rule::{self, AdrOptions, Answer as AdrAnswer};
 use eess_md_native::agree_rule::{
     self, Direction, Field, FolderAgreement, FolderGroup, HaveField, PathAgreement,
@@ -280,6 +281,7 @@ fn options_of(o: &Value) -> Result<Options, StageFault> {
         )));
     }
     Ok(Options {
+        words: eess_kernel::words::Words::default(),
         roots: strings_of(o.get("roots"), "roots")?,
         frozen: strings_of(o.get("frozen"), "frozen")?,
         ignore: strings_of(o.get("ignore"), "ignore")?.unwrap_or_default(),
@@ -600,7 +602,7 @@ fn judge_preset(case: &Value, staged: &Staged, eess: &str) -> Verdict {
         Refusal::Unsupported(why) => Verdict::Declined(format!("{name}: {why}")),
     };
     if name == "ledgerStats" {
-        return match ledger_preset::ledger_stats(&docs, &options) {
+        return match ledger_preset::ledger_stats(&docs, &options, &TYPESCRIPT) {
             Err(r) => refusal(r),
             Ok(s) => {
                 let got = json!({ "scanned": s.scanned, "withReadableState": s.with_readable_state, "unreadableState": s.unreadable_state, "doneItems": s.done_items });
@@ -624,7 +626,7 @@ fn judge_preset(case: &Value, staged: &Staged, eess: &str) -> Verdict {
         };
     }
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
-    let answer = match ledger_preset::honesty_at_close(&docs, &options, &texts) {
+    let answer = match ledger_preset::honesty_at_close(&docs, &options, &TYPESCRIPT, &texts) {
         Err(r) => return refusal(r),
         Ok(a) => a,
     };
@@ -1278,7 +1280,11 @@ fn doc_rule_of(chain: &[Value]) -> Result<DocRule, RunError> {
                         "docs(): agreeWithPath patterns that are not patterns".into(),
                     ));
                 };
-                r.condition(DocCond::Path(Rc::new(PathAgreement::new(path, title)?)));
+                r.condition(DocCond::Path(Rc::new(PathAgreement::new(
+                    path,
+                    title,
+                    &TYPESCRIPT,
+                )?)));
             }
             _ => r.predicate(Pred::Leaf(doc_leaf(name, &args)?)),
         }
@@ -1697,7 +1703,7 @@ fn judge_code_blocks(case: &Value, chain: &[Value], staged: &Staged, eess: &str)
 
 /// `rows(corpus, options)…`, read by the library's reader (`judge::row_rule_of`).
 fn judge_rows(case: &Value, chain: &[Value], staged: &Staged, eess: &str) -> Verdict {
-    let rule = match eess_md_native::judge::row_rule_of(chain) {
+    let rule = match eess_md_native::judge::row_rule_of(chain, &TYPESCRIPT) {
         Ok(r) => r,
         Err(RunError::Unsupported(why)) => return Verdict::Declined(why),
         Err(RunError::Config(m)) => return refused(case, eess, &m),
@@ -1768,7 +1774,7 @@ fn task_rule_of(chain: &[Value]) -> Result<TaskRule, RunError> {
             "taskItems(): the option `{k}`"
         )));
     }
-    r.marks = ledger_preset::validate_marks(&options).map_err(|e| match e {
+    r.marks = ledger_preset::validate_marks(&options, &TYPESCRIPT).map_err(|e| match e {
         Refusal::Config(m) => RunError::Config(m),
         Refusal::Unsupported(m) => RunError::Unsupported(format!("taskItems(): {m}")),
     })?;
@@ -1919,7 +1925,7 @@ fn mention_rule_of(chain: &[Value]) -> Result<MentionRule, RunError> {
                     let fix = mention_fix_of(&o["fix"]).ok_or(u(
                         "`beLinked({ fix })` whose functions are not the stand-ins".into(),
                     ))?;
-                    let foreign = fix.checked()?;
+                    let foreign = fix.checked(&TYPESCRIPT)?;
                     r.chain
                         .condition(MentionCond::BeLinked(Some(Rc::new((fix, foreign)))));
                 }

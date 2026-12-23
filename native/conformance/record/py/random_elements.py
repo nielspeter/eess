@@ -38,6 +38,8 @@ class Module:
     def __init__(self, rnd: random.Random, name: str, others: dict):
         self.rnd, self.name, self.others, self.count = rnd, name, others, 0
         self.held, self.enums, self.lines, self.comments = {}, [], [], []
+        # The name each name was given alone, in the order they were.
+        self.given = {}
         # The functions whose handler may be said not to be known, and those whose handler is broad and not said to be.
         self.unknown, self.either, self.limits = [], [], []
         for _ in range(rnd.choice((2, 4, 6))):
@@ -70,13 +72,13 @@ class Module:
         written = f".{other.rpartition('.')[2]}" if near and self.rnd.random() < 0.6 else other
         if self.rnd.random() < 0.3:
             # One that two `*` imports give, the one by way of the other perhaps, may be said not to be known.
-            self.held |= {name: "either" if kind == "broad" and name in self.held else kind for name, kind in held.items()}
+            self.bind({name: "either" if kind == "broad" and name in self.held else kind for name, kind in held.items()})
             over = sorted(name for name, kind in held.items() if kind in ("broad", "narrow", "broads", "narrows"))
             if over and self.rnd.random() < 0.5:
                 # A name of its own that the star takes over, or that takes the star's over.
                 name = self.rnd.choice(over)
                 is_one = not held[name].endswith("s")
-                self.held[name] = "unknowns" if not is_one else "narrow" if held[name] == "narrow" else "unknown"
+                self.bind({name: "unknowns" if not is_one else "narrow" if held[name] == "narrow" else "unknown"})
                 lines = [f"{name} = " + ("ValueError" if is_one else "(ValueError,)"), f"from {written} import *"]
                 self.lines += lines if self.rnd.random() < 0.6 else lines[::-1]
                 return
@@ -85,6 +87,14 @@ class Module:
             name, mine = self.rnd.choice(sorted(held)), self.fresh()
             self.held[mine] = held[name]
             self.lines.append(self.rnd.choice((f"from {written} import {name} as {mine}", f"import {other} as {mine}m\n{mine} = {mine}m.{name}")))
+
+    def bind(self, names: dict) -> None:
+        """Names that are bound, some of them once more. The order of a module's lines is not read, so what a name was given
+        before it was bound again is no more known than what it holds after (bug 0911)."""
+        self.held |= names
+        for mine, name in self.given.items():
+            if self.held[mine] in ("broad", "either") and self.held.get(name) in ("either", "unknown"):
+                self.held[mine] = self.held[name]
 
     def take_one_of(self, kinds: dict) -> None:
         """A name that one module or another gives, or this one."""
@@ -111,7 +121,7 @@ class Module:
         kind = self.rnd.choice(("broad", "narrow", "broads", "narrows"))
         value, mine = self.named(kind), self.fresh()
         if value:
-            self.held[mine] = kind
+            self.held[mine], self.given[mine] = kind, value
             self.lines.append(self.rnd.choice((f"{mine} = {value}", f"{mine}: object = {value}", f"({mine} := {value})", f"{mine}, {mine}z = {value}, 1")))
 
     def several(self) -> None:
@@ -145,7 +155,7 @@ class Module:
     def by_function(self) -> None:
         value, mine = self.named("broad", "narrow"), self.fresh()
         kind = self.held.get(value) or ("broad" if value.endswith("Exception") else "narrow")
-        self.held[mine] = kind
+        self.held[mine], self.given[mine] = kind, value
         self.lines.append(f"def make{mine}() -> None:\n    global {mine}\n    {mine} = {value}\n\n\nmake{mine}()")
 
     def its_own(self) -> None:

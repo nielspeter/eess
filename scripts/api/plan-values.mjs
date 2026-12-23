@@ -45,13 +45,19 @@ export class Descriptions {
 
   /**
    * The function a chain begins with, with its dialect: the one its `from` names, or, where a case's own
-   * recorder wrote the module it was defined in, the one of its name, its package's own before another's.
+   * recorder wrote the module it was defined in (`mermaid:core/diagram`), the one of its name, its package's own
+   * before another's.
    */
   functionOf({ name, from }) {
     const found = this.functionsNamed(name)
     const at = (is) =>
       found.find(({ dialect, function: f }) => is(f, this.apis.get(dialect).package))
-    return at((f) => f.plan?.from === from) ?? at((_, p) => from?.startsWith(`${p}/`)) ?? found[0]
+    const own = (p) => [`${p}/`, `${p.replace('@nielspeter/eess-', '')}:`]
+    return (
+      at((f) => f.plan?.from === from) ??
+      at((_, p) => own(p).some((it) => from?.startsWith(it))) ??
+      found[0]
+    )
   }
 
   /** Why no signature of a callable takes `args`, or nothing: one does. */

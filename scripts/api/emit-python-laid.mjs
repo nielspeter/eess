@@ -17,8 +17,14 @@ const BY_HAND = ['defineCondition', 'definePredicate']
 const OTHERWISE = new Map([['throw', 'raise']])
 /** A word of an option as Python has it. */
 export const wordOf = (word) => OTHERWISE.get(word) ?? word
-/** The kernel's names a description's types have, as Python has them. */
-const RENAMED = new Map([['ArchViolation', 'Finding']])
+/** The names of a description's types that say TypeScript's, or another thing than theirs, and Python's for them. */
+const RENAMED = new Map([
+  ['ArchViolation', 'Finding'],
+  // eess-mermaid's: a diagram, and a class drawn in it.
+  ['ArchProject', 'Diagram'],
+  ['ArchClass', 'DiagramClass'],
+])
+const named = (name) => RENAMED.get(name) ?? name
 
 const quoted = (text) => JSON.stringify(text)
 const listOf = (items) => `[\n${items.map((i) => `    ${quoted(i)},\n`).join('')}]`
@@ -97,10 +103,9 @@ export class Laid {
       const each = type.either.toSorted((a, b) => last(a) - last(b))
       return [...new Set(each.map((t) => this.#type(t, given)))].join(' | ')
     }
-    if (type.value)
-      return `${RENAMED.get(type.value.name) ?? type.value.name}${this.#args(type.value.typeArgs)}`
+    if (type.value) return `${named(type.value.name)}${this.#args(type.value.typeArgs)}`
     if (type.dict) return `${type.dict.name}${this.#args(type.dict.typeArgs)}`
-    if (type.element) return type.element.name
+    if (type.element) return named(type.element.name)
     if (type.typeParam) return this.#any.has(type.typeParam) ? 'object' : type.typeParam
     if (type.oneOf)
       return `Literal[${type.oneOf.map((w) => quoted(OTHERWISE.get(w) ?? w)).join(', ')}]`
@@ -274,7 +279,7 @@ export class Laid {
         `${made}(${quoted(f.name)}, (${args
           .map((a) => `${a}, `)
           .join('')
-          .trimEnd()}), ${quoted(f.plan.from)})`
+          .trimEnd()})${f.plan.from === undefined ? '' : `, ${quoted(f.plan.from)}`})`
       if (f.role === 'entry') {
         if (f.plan.from !== this.#api.package)
           throw new Error(`emit-python: ${f.name}() starts a rule from ${f.plan.from}`)
@@ -295,11 +300,21 @@ export class Laid {
         return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
       return this.#callable(f, {
         returns,
-        body: (args) => `${f.returns.value.name}(${taken(call(args))})`,
+        body: (args) => `${named(f.returns.value.name)}(${taken(call(args))})`,
       })
     } finally {
       this.#any = new Set()
     }
+  }
+
+  /** A function of a project no Python author has: whatever it is given, why it is not judged, and where it is. */
+  #refusal({ name }) {
+    const own = this.#snake(name)
+    return `def ${own}(*_: object, **__: object) -> NoReturn:
+    """Refused by name (ADR-027 clause 5): ${OF_A_PROJECT}."""
+    __tracebackhide__ = True
+    raise Refused(${quoted(own)}, "rule-kind-not-ported", ${quoted(OF_A_PROJECT)})
+`
   }
 
   // ─── The dicts and the tables ─────────────────────────────────────────────────────────────────────────────
@@ -332,6 +347,7 @@ export class Laid {
         typeOf: (type) => this.#type(type, false),
         docstring: (doc, indent) => this.#docstring(doc, indent),
         snake: (name) => this.#snake(name),
+        named,
         docOf: (name) =>
           `${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`,
       },
@@ -376,13 +392,15 @@ export class Laid {
 
   // ─── A file ───────────────────────────────────────────────────────────────────────────────────────────────
 
-  /** The builder of one entry point of the package (`.`, `./rules/adr`): a whole Python file. */
+  /** The builder of one entry point of the package (`.`, `./rules/adr`), or of all it has (`*`): a whole Python file. */
   file(from, entryPoint = '.') {
-    const root = entryPoint === '.'
+    const all = entryPoint === '*'
+    const root = all || entryPoint === '.'
     this.#tables = new Map()
-    const functions = this.#api.functions.filter((f) => f.entryPoint === entryPoint)
+    const functions = this.#api.functions.filter((f) => all || f.entryPoint === entryPoint)
     const classes = root ? this.#api.classes : []
     const written = functions.filter((f) => !(this.#isKernel && BY_HAND.includes(f.name)))
+    const refused = root ? this.#api.refused : []
     const callables = [...functions, ...classes.flatMap((c) => c.methods)]
     const types = callables.flatMap((c) =>
       [...c.params, ...(c.options?.fields ?? [])].map((p) => p.type),
@@ -393,6 +411,7 @@ export class Laid {
     const text = [
       ...classes.map((c) => this.#class(c)),
       ...written.map((f) => this.#function(f)),
+      ...refused.map((f) => this.#refusal(f)),
     ].join('\n\n')
     const shapes = [
       ...this.#dictsOf(types, { given: true }).map((d) => this.#table(d.name, d.fields)),
@@ -405,7 +424,7 @@ export class Laid {
     ].join('\n\n')
     const exported = [
       ...classes.map((c) => c.name),
-      ...written.map((f) => this.#snake(f.name)),
+      ...[...written, ...refused].map((f) => this.#snake(f.name)),
       ...dicts.map((d) => d.name),
       ...unions.map((u) => u.name),
       ...elements.map((e) => e.name),
@@ -438,6 +457,16 @@ ${body}`
     return `${this.#api.dialect}'s presets in Python: each judges when it is called.`
   }
 
+  /** Each element of `another` dialect's a function here is given, by its name. */
+  elements(another) {
+    const found = new Set()
+    JSON.stringify(this.#api, (k, v) => {
+      if (k === 'element' && v?.name && v.dialect === another) found.add(v.name)
+      return v
+    })
+    return [...found].sort()
+  }
+
   /** The imports the text uses, and no other. */
   #imports(text, exported) {
     const uses = (name) => new RegExp(`(?<![\\w."])${name}(?!\\w)`).test(text)
@@ -455,7 +484,10 @@ ${body}`
       [
         from('collections.abc', own(['Callable', 'Mapping', 'Sequence'])),
         from('dataclasses', own(['dataclass'])),
-        from('typing', own([...any, 'Literal', 'NotRequired', 'Self', 'TypedDict', 'overload'])),
+        from(
+          'typing',
+          own([...any, 'Literal', 'NoReturn', 'NotRequired', 'Self', 'TypedDict', 'overload']),
+        ),
       ],
       this.#isKernel
         ? [
@@ -465,7 +497,10 @@ ${body}`
             from('eess._values', as(RUNTIME)),
           ]
         : [
-            from('eess', own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Rule'])),
+            from(
+              'eess',
+              own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule']),
+            ),
             from('eess.internal', own(['Chain'])),
             from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),
           ],
@@ -475,6 +510,9 @@ ${body}`
             from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, own(this.#values())),
             from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, [['HOOK', '_HOOK']]),
           ],
+      this.#others().map((dialect) =>
+        from(dialect.replaceAll('-', '_'), own(this.elements(dialect).map(named))),
+      ),
     ]
     return lines
       .map((group) => group.filter(Boolean).join('\n'))
@@ -482,14 +520,24 @@ ${body}`
       .join('\n\n')
   }
 
-  /** The dialect's own values, which its runtime declares. */
+  /** The dialects whose elements this one hands to a function of the author's. */
+  #others() {
+    const found = new Set()
+    JSON.stringify(this.#api, (k, v) => {
+      if (k === 'element' && v?.dialect) found.add(v.dialect)
+      return v
+    })
+    return [...found].sort()
+  }
+
+  /** The dialect's own values, and those of others it takes, which its runtime declares. */
   #values() {
     const found = new Set()
     JSON.stringify(this.#api, (k, v) => {
       if (k === 'value' && v?.name && !KERNELS.has(v.name)) found.add(v.name)
       return v
     })
-    return [...found].sort()
+    return [...found].map(named).sort()
   }
 
   /** The names of a plan that Python spells otherwise, for what the engine says of one: a whole Python file. */
@@ -507,6 +555,9 @@ ${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}
   }
 }
 
+/** Why a function of eess-ts's project is judged by none of Python's, and what its author does. */
+const OF_A_PROJECT =
+  "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript"
 /** What an author reads of an element's fields until its class has them (plan 0686, task 83). */
 const UNTYPED_FIELDS =
   'Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them.'
@@ -528,7 +579,7 @@ function namesOf(api, snake) {
     names.push(...d.fields.map((f) => snake(f.name)))
   JSON.stringify(api, (k, v) => {
     if (k === 'oneOf') names.push(...v.map(wordOf))
-    if ((k === 'element' || k === 'value') && v?.name) names.push(v.name)
+    if ((k === 'element' || k === 'value') && v?.name) names.push(named(v.name))
     return v
   })
   return names
@@ -549,4 +600,4 @@ const RUNTIME = [
 /** The plain values of a description, as the runtime holds an argument to one. */
 const PLAIN = { text: '_TEXT', number: '_NUMBER', flag: '_FLAG' }
 const KERNELS = new Set(['ArchViolation', 'Condition', 'Predicate', 'SilentExclusion'])
-const valueName = (t) => (t.is === 'pattern' ? 'Pattern' : t.value.name)
+const valueName = (t) => (t.is === 'pattern' ? 'Pattern' : named(t.value.name))

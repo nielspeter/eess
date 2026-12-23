@@ -3149,7 +3149,7 @@
       "says": [
        "whether the target modulesNamed('orders.modles') names a module is not known",
        "`EditableFinder`",
-       "correct the name: `orders` has `models`, `codec` and `db`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs })."
+       "correct the name: `orders` has `models`, `codec` and `db`, or, if it is right, install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs })."
       ]
      }
     ]
@@ -3842,7 +3842,7 @@
       "line": 1,
       "says": [
        "`EditableFinder`",
-       "name the folder the finder serves in project({ scriptDirs })."
+       "install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs })."
       ]
      }
     ]
@@ -5157,6 +5157,1349 @@
       "says": [
        "`store.commit()`",
        "`store.store.commit`, which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a line of a `.pth` file may serve",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/plugs.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "pth_import_lines": [
+     "import sys; start('it')"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the line runs is not read, and most often it serves nothing",
+    "because": [
+     {
+      "file": "shop/web/plugs.py",
+      "line": 1,
+      "says": [
+       "`import sys; start('it')`",
+       "install the package that provides it in this environment, or, where that line serves it, name the folder it serves in project({ scriptDirs })."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that nothing calls, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "orders.db"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "orders.db"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is there, whatever asks for it, so the declaration is false",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('orders.db') has expired",
+       "`orders.db` is the module `orders.db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a decorator that no function has",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tasks"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "jobs.tasks"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tasks"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the filter's name is a letter off another that the module defines",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "none of the 3 functions in the 1 Python file read is decorated with `jobs.tasks`",
+       "correct the name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of Python's, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "subprocess"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`subprocess` is a module, which nothing calls",
+       "name what the module defines (`subprocess.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of Python's, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "subprocess"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "subprocess"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('subprocess') has expired",
+       "`subprocess` is the module `subprocess`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of another platform's Python, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "winreg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`winreg` is a module, which nothing calls",
+       "name what the module defines (`winreg.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of another platform's Python, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "winreg"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "winreg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('winreg') has expired",
+       "`winreg` is the module `winreg`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the calls of a module of Python's, kept",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "subprocess"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, so no call is kept, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`subprocess` is a module, which nothing calls",
+       "name what the module defines (`subprocess.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the calls of a module of another platform's Python, kept, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "winreg"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "winreg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('winreg') has expired",
+       "`winreg` is the module `winreg`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and nothing holds, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "missinglib"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`missinglib` is a module, which nothing calls",
+       "name what the module defines (`missinglib.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and nothing holds, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "missinglib"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "missinglib"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('missinglib') has expired",
+       "`missinglib` is a module that the project imports"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module under another that the project imports and nothing holds, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "gone.queue"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`gone.queue` is a module, which nothing calls",
+       "name what the module defines (`gone.queue.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module under another that the project imports and nothing holds, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "gone.queue"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "gone.queue"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('gone.queue') has expired",
+       "`gone.queue` is a module that the project imports"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and a namespace package lacks, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "space.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`space.other` is a module, which nothing calls",
+       "name what the module defines (`space.other.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and a namespace package lacks, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "space.other"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "space.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('space.other') has expired",
+       "`space.other` is a module that the project imports"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and its installed package lacks, asked for as a call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "yaml.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`yaml.other` is a module, which nothing calls",
+       "name what the module defines (`yaml.other.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the project imports and its installed package lacks, asked for as a call, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "yaml.other"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "yaml.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('yaml.other') has expired",
+       "`yaml.other` is a module that the project imports"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function that another platform's Python has",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.startfile"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it can match nothing here, and the rule may be judged on Windows too",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`os` binds no `startfile`",
+       "Where another platform's Python has it, declare it with .expectMissing('os.startfile')."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module under one that another platform's Python has",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/page.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "winreg.OpenKey"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no folder here says what `winreg` holds",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target modulesNamed('winreg.OpenKey') names a module is not known",
+       "declare it with .expectMissing('winreg.OpenKey')"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declaration of what no source says is missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.environ.gett"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "os.environ.gett"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "`os.environ` is there, so nothing says that its attribute is not",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "has expired: `os.environ` is there, and whether it has a `gett` is not checked",
+       "remove the declaration."
       ]
      }
     ]
@@ -6884,6 +8227,503 @@
      ]
     }
    ]
+  },
+  {
+   "rule": "what an environment's own finder may serve",
+   "file": "shop/web/plugs.py",
+   "line": 1,
+   "try": "install the package, with that still there",
+   "says": "install the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "meta_path_finders": [
+     "EditableFinder"
+    ],
+    "sys_path": [
+     "site"
+    ]
+   },
+   "write": {
+    "site/plugin.py": ""
+   }
+  },
+  {
+   "rule": "what a line of a `.pth` file may serve",
+   "file": "shop/web/plugs.py",
+   "line": 1,
+   "try": "install the package, with that still there",
+   "says": "install the package that provides it in this environment",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "pth_import_lines": [
+     "import sys; start('it')"
+    ],
+    "sys_path": [
+     "site"
+    ]
+   },
+   "write": {
+    "site/plugin.py": ""
+   }
+  },
+  {
+   "rule": "what a line of a `.pth` file may serve",
+   "file": "shop/web/plugs.py",
+   "line": 1,
+   "try": "name the folder it serves",
+   "says": "where that line serves it, name the folder it serves in project({ scriptDirs })",
+   "edits": [],
+   "clears": 1,
+   "project": {
+    "root": "shop",
+    "scriptDirs": [
+     "served"
+    ]
+   },
+   "roots": [
+    "shop",
+    "shop/served"
+   ],
+   "runs": false
+  },
+  {
+   "rule": "a module that nothing calls, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what the module defines",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "orders.db.connect"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false,
+   "without": "expectMissing"
+  },
+  {
+   "rule": "a decorator that no function has",
+   "file": "",
+   "line": 0,
+   "try": "correct the name, and the rule judges what it was written for",
+   "says": "correct the name",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "haveDecorator",
+     "args": [
+      "jobs.task"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module of Python's, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, and the rule finds what it forbids",
+   "says": "Name what the module defines (`subprocess.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "subprocess.run"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module of Python's, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "subprocess.run"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false,
+   "without": "expectMissing"
+  },
+  {
+   "rule": "a module of another platform's Python, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Name what the module defines (`winreg.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module of another platform's Python, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "the calls of a module of Python's, kept",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, and its calls are kept",
+   "says": "Name what the module defines (`subprocess.…`).",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "call",
+     "args": [
+      "subprocess.run"
+     ]
+    }
+   ],
+   "runs": false
+  },
+  {
+   "rule": "the calls of a module of another platform's Python, kept, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and its calls are kept",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "call",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ],
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and nothing holds, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Name what the module defines (`missinglib.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "missinglib.load"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "missinglib.load"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and nothing holds, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "missinglib.load"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "missinglib.load"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module under another that the project imports and nothing holds, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Name what the module defines (`gone.queue.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "gone.queue.push"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "gone.queue.push"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module under another that the project imports and nothing holds, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "gone.queue.push"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "gone.queue.push"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and a namespace package lacks, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Name what the module defines (`space.other.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "space.other.go"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "space.other.go"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and a namespace package lacks, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "space.other.go"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "space.other.go"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and its installed package lacks, asked for as a call",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Name what the module defines (`yaml.other.…`).",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "yaml.other.go"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "yaml.other.go"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a module that the project imports and its installed package lacks, asked for as a call, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and the rule finds what it forbids",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 0,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "yaml.other.go"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "yaml.other.go"
+     ]
+    }
+   ],
+   "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "a function that another platform's Python has",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('os.startfile')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "os.startfile"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "os.startfile"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a module under one that another platform's Python has",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('winreg.OpenKey')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "winreg.OpenKey"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a declaration of what no source says is missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "without": "expectMissing"
   }
  ]
 }

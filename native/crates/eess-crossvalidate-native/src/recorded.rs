@@ -1157,7 +1157,7 @@ fn links_resolve(
         resolve_directories: false,
         rule: resolve::Rule::GitHub,
     };
-    let (_, found) = corpus.evaluate(&docs, &counts, &items, &options);
+    let (_, found) = corpus.evaluate(&docs, &counts, &items, &options, &TYPESCRIPT);
     let root_text = c.root.trim_end_matches('/');
     let mut out = Vec::new();
     for f in &found {

@@ -437,7 +437,7 @@ fn formatted(
 ) -> Result<Called, String> {
     use eess_kernel::format::{FormatOptions, format_violations, format_violations_plain_with};
     use eess_kernel::format_github::format_violations_github;
-    use eess_kernel::format_json::format_violations_json;
+    use eess_kernel::format_json::{Beside, format_violations_json};
     use eess_kernel::session::Suppression;
 
     let arg = |i: usize| arg_at(args, i);
@@ -474,8 +474,11 @@ fn formatted(
                 given,
                 text(1)?,
                 examined,
-                &untested,
-                &suppressed,
+                Beside {
+                    untested: &untested,
+                    suppressed: &suppressed,
+                    notes: session.notes(),
+                },
                 Some(&writer),
             )
         }
@@ -1600,7 +1603,7 @@ fn terminal(
     let sources = sources_of(request, &receipt.violations, host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
-        disk: DiskWaivers::default(),
+        disk: DiskWaivers::in_folder(&session.cwd),
     };
     let format = format_of(request)?;
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
@@ -1821,7 +1824,12 @@ fn run_state(
                     .and_then(eess_kernel::words::comment_of)
                     .ok_or_else(|| format!("a suppression whose comment is none: {s}"))?,
             };
-            session.record_comment_suppression_in(rule_id, file, comment);
+            let line = s.get("line").map(|line| {
+                let line = line.as_u64().and_then(|line| u32::try_from(line).ok());
+                line.ok_or_else(|| format!("a suppression whose line is none: {s}"))
+            });
+            let line = line.transpose()?.unwrap_or_default();
+            session.record_comment_suppression_in(rule_id, file, (comment, line));
         }
     }
     for c in coverage_of(request.get("coverage"))? {
@@ -2119,7 +2127,7 @@ fn terminal_rows(
     let sources = sources_of_files(request, columns.files(), host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
-        disk: DiskWaivers::default(),
+        disk: DiskWaivers::in_folder(&session.cwd),
     };
     // As over the findings made: the format, then eess's own check options, read in that order.
     let format = format_of(request)?;
@@ -2213,6 +2221,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         docs,
         severity,
         bypass_filters,
+        to_line,
         // The keys a stamp adds are how the object is written, not what the finding says.
         keys: _,
         written,
@@ -2237,6 +2246,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         && stamped(&was.docs, docs)
         && *severity == was.severity
         && *bypass_filters == was.bypass_filters
+        && *to_line == was.to_line
         && *written == was.written
         && *fix == was.fix
 }
@@ -2244,6 +2254,44 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A waiver of a finding whose file is a relative path is read from the request's `cwd`, wherever the
+    /// process stands: from its own folder, a rule would be waived by a file of the same name there. So
+    /// where the findings come as they are, and where they are asked for as columns.
+    #[test]
+    fn a_waiver_is_read_from_the_folder_the_request_names() {
+        let base = std::env::temp_dir().join(format!("eess-seam-waiver-{}", std::process::id()));
+        for (folder, text) in [
+            ("bare", "# A\n"),
+            ("waived", "<!-- eess-exclude r: why -->\n# A\n"),
+        ] {
+            std::fs::create_dir_all(base.join(folder)).unwrap();
+            std::fs::write(base.join(folder).join("a.md"), text).unwrap();
+        }
+        let evidence = json!({ "examined": 1 });
+        let finding =
+            json!({ "rule": "r", "element": "e", "file": "a.md", "line": 2, "message": "m" });
+        let columns = json!({ "n": 1, "rule": ["r"], "element": ["e"], "file": ["a.md"], "line": [2], "message": ["m"] });
+        for receipt in [
+            json!({ "violations": [finding], "evidence": evidence }),
+            json!({ "columns": { "n": 1 }, "ask": true, "evidence": evidence }),
+        ] {
+            for (folder, kept) in [("bare", 1), ("waived", 0)] {
+                let request = json!({
+                    "version": "eess-plan/1", "dialect": "eess", "op": "terminal", "terminal": "violations",
+                    "cwd": base.join(folder), "rule": { "id": "r" }, "receipt": receipt,
+                });
+                let mut host = |_: String| Ok(json!({ "columns": columns }).to_string());
+                let said = crate::Engine::new().judge_with(&request.to_string(), &mut host);
+                let said: Value = serde_json::from_str(&said).unwrap();
+                let said: Value =
+                    serde_json::from_str(said["stdout"].as_str().unwrap_or("null")).unwrap();
+                let left = said["result"]["violations"].as_array().map(Vec::len);
+                assert_eq!(left, Some(kept), "{folder}, {receipt}: {said}");
+            }
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
 
     /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose
     /// findings are plain, is read straight ([`plain_terminal`]); a small one, one whose findings

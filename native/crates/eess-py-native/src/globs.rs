@@ -164,7 +164,7 @@ pub(crate) fn names_nothing(
     diagnosis(reading, glob, project).map(Some)
 }
 
-fn python_files(n: usize) -> String {
+pub(crate) fn python_files(n: usize) -> String {
     format!("{n} Python file{}", if n == 1 { "" } else { "s" })
 }
 

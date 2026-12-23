@@ -17,7 +17,7 @@ use eess_kernel::glob::Glob;
 use eess_kernel::glob_syntax::{
     GlobTextFault, TextBase, glob_text_fault, repo_relative_correction,
 };
-use eess_kernel::violation::UNSUPPRESSABLE;
+use eess_kernel::words::Words;
 
 use crate::builder::{self, Ctx, Found, Receipt, RunError, SelectorFault, Terminal, md_violation};
 use crate::link_rule::{MdCorpus, SectionName};
@@ -381,9 +381,22 @@ pub fn distinct(decls: impl IntoIterator<Item = SectionDecl>) -> Vec<SectionDecl
 
 /// What an `inDocuments` or `inSections` scope tells the diagnosis about itself.
 pub struct Scope {
-    pub label: String,
+    /// What its predicate says it is.
+    pub description: String,
     pub sections: bool,
     pub reads_sections: bool,
+}
+
+impl Scope {
+    /// The scope as its author writes it, with what its predicate says it is.
+    fn label(&self, words: &Words) -> String {
+        let step = if self.sections {
+            "inSections"
+        } else {
+            "inDocuments"
+        };
+        format!("{}({})", words.step(step), self.description)
+    }
 }
 
 /// A builder's own predicate over its element `E`.
@@ -608,7 +621,8 @@ pub fn undecided_findings(undecided: &[Undecided], ctx: &Ctx, already: &[Found])
             message: u.message.clone(),
             because: ctx.because.clone(),
             suggestion: Some(format!(
-                "Fix the cause the message names, so the rule can judge this subject. {UNSUPPRESSABLE}"
+                "Fix the cause the message names, so the rule can judge this subject. {}",
+                ctx.words.unsuppressable()
             )),
             docs: ctx.docs.clone(),
             bypass_filters: true,
@@ -791,6 +805,7 @@ impl<L, C: Cond> Chain<L, C> {
             &self.lifts(),
             || partition(c, elements, &rest).0.len(),
             noun,
+            &self.t.words,
         )
     }
     pub fn attributed<E>(&self, c: &MdCorpus, d: usize, line: usize) -> Option<(String, usize)>
@@ -872,6 +887,7 @@ pub fn scope_diagnosis(
     lifts: &[&crate::lift::Lift],
     before: impl FnOnce() -> usize,
     noun: &str,
+    words: &Words,
 ) -> Option<String> {
     let scopes: Vec<(&crate::lift::Lift, Scope)> = lifts
         .iter()
@@ -885,7 +901,12 @@ pub fn scope_diagnosis(
         .iter()
         .filter(|(l, _)| !(0..n).any(|d| l.doc_membership(c, d).is_yes()))
         .collect();
-    const LAPSE: &str = "declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)";
+    let declare = format!("declare .{}()", words.step("expectEmpty"));
+    let lapse = |none: &str| {
+        format!(
+            "{declare} if no {none} is meant to match yet (the declaration lapses the first time this rule examines an element)"
+        )
+    };
     if !dead.is_empty() {
         let unjudged = (0..n)
             .filter(|&d| {
@@ -898,19 +919,19 @@ pub fn scope_diagnosis(
         } else {
             format!(" ({unjudged} could not be judged)")
         };
-        let docs: Vec<&str> = dead
+        let docs: Vec<String> = dead
             .iter()
             .filter(|(_, s)| !s.sections)
-            .map(|(_, s)| s.label.as_str())
+            .map(|(_, s)| s.label(words))
             .collect();
-        let secs: Vec<&str> = dead
+        let secs: Vec<String> = dead
             .iter()
             .filter(|(_, s)| s.sections)
-            .map(|(_, s)| s.label.as_str())
+            .map(|(_, s)| s.label(words))
             .collect();
         let mut parts = Vec::new();
         if !docs.is_empty() {
-            parts.push(format!("{} matched none of the corpus's {n} documents{note} — the document predicate is dead; fix it, or {LAPSE}", docs.join(", ")));
+            parts.push(format!("{} matched none of the corpus's {n} documents{note} — the document predicate is dead; fix it, or {}", docs.join(", "), lapse("document")));
         }
         if !secs.is_empty() {
             let total: usize = c.models.iter().map(|m| m.sections.len()).sum();
@@ -918,7 +939,7 @@ pub fn scope_diagnosis(
                 "{} selected none of the corpus's {total} sections in {n} documents{} — the section predicate is dead; fix it, or {}",
                 secs.join(", "),
                 if docs.is_empty() { note.as_str() } else { "" },
-                LAPSE.replace("no document", "no section")
+                lapse("section")
             ));
         }
         return Some(parts.join("; "));
@@ -948,7 +969,7 @@ pub fn scope_diagnosis(
         )
     };
     Some(format!(
-        "{matched} — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+        "{matched} — {declare} if that is expected (the declaration lapses the first time this rule examines an element)"
     ))
 }
 
