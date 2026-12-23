@@ -21,15 +21,15 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, internal
-from eess.internal import Chain, Dialect, Element, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of, written
+from eess.internal import Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, given, kept_in_run, one_run, some, steps_of
 
 from eess_py import _environment, _roots
 from eess_py._elements import Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Terminals", "given", "one_run",
-           "some", "steps_of", "written"]
+__all__ = ["Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes", "Terminals", "given",
+           "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 
@@ -101,7 +101,7 @@ class Project(Dialect, InPlan):
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
         return steps_of([("project", (options,))])
 
-    def in_plan(self) -> dict[str, Any]:
+    def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
         return {"chain": self.chain()}
 
     def folder(self) -> Path:
@@ -211,6 +211,16 @@ class Project(Dialect, InPlan):
         """A function of the project's, the one subject whose elements the engine sends (`steps.json`, `elements`)."""
         function = Function._of(dict(sent))
         return Element(function, function.file, function.line, function.qualname)
+
+    def refused(self, plan: Mapping[str, Any]) -> str | None:
+        """A condition over all the elements at once, which the engine refuses when the rule is judged (task 109): said as it is
+        written, with the form to write."""
+        last = plan["chain"][-1]
+        written = last["args"][0] if last["name"] == "satisfy" and last["args"] else {}
+        if written.get("as") != "condition" or "each" in written:
+            return None
+        return ('a condition of your own judges one element at a time here: write `define_condition("…", each(test, "what a finding says"))`, with '
+                "a `test` that answers True or False of one element. One over all the elements at once is not there yet.")
 
     def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
         return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}

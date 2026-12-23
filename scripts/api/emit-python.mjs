@@ -10,22 +10,54 @@
  * (`eess_py._runtime`), which hands both on. A method the description marks `runtime` is there, listed and
  * not written.
  *
+ * The kernel's and the TypeScript dialects' descriptions say what TypeScript's builders are; how each reads in
+ * Python is `python-layout.mjs`'s and `python-words.mjs`'s, and `emit-python-laid.mjs` writes it.
+ *
  *   npm run generate:api        write each description, then each builder from it
  *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
  *
  * **What Python calls each step** is `spellings(api)`: the name in the plan → the name in Python, for
  * every step, function and subject of a description.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Laid, wordOf } from './emit-python-laid.mjs'
+import { layOut, staleIn } from './python-layout.mjs'
+import { NAMED as NAMES_OF_OTHERS, WORDS as OWN_WORDS } from './python-words.mjs'
 import { elementClasses } from './python-elements.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+export { wordOf }
+/** The dialects whose descriptions are TypeScript's, with a builder in Python. */
+const LAID = ['eess-md']
+const BUILDER = '_builder.py'
+/** The files of a dialect laid out for Python: its builder's, one for each entry point, and its spelling's. */
+const laid = (dialect, folder, entryPoints) => [
+  ...Object.entries(entryPoints).map(([file, entryPoint]) => [
+    dialect,
+    `${folder}/${file}`,
+    (api, from, { of }) => of(api).file(from, entryPoint),
+  ]),
+  ...(dialect === 'kernel'
+    ? []
+    : [[dialect, `${folder}/_steps.py`, (api, from, { of }) => of(api).spellingFile(from)]]),
+]
 /** What is generated: `[dialect, the file, its writer]`. */
 export const TARGETS = [
+  ...laid('kernel', 'packages/core/python/src/eess', { [BUILDER]: '.' }),
+  ['kernel', 'packages/core/python/src/eess/_steps.py', (api, from) => emitRuleSteps(api, from)],
+  ...laid('eess-md', 'packages/md/python/src/eess_md', {
+    [BUILDER]: '.',
+    'rules/adr.py': './rules/adr',
+    'rules/ledger.py': './rules/ledger',
+  }),
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
-  ['eess-py', 'packages/py/src/eess_py/_steps.py', (api, from) => emitSteps(api, from)],
+  [
+    'eess-py',
+    'packages/py/src/eess_py/_steps.py',
+    (api, from, { kernel }) => emitSteps(api, from, kernel),
+  ],
   ['eess-py', 'packages/py/src/eess_py/_elements.py', (api, from) => emitElements(api, from)],
 ]
 const KEYWORDS = new Set([
@@ -169,7 +201,7 @@ function shapeOf({ name, params }, subject) {
       sig.push(`${mine}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
       args.push(
         p.type.value
-          ? `_written(${JSON.stringify(snake(name))}, ${p.type.value.name}, ${mine})`
+          ? `_Takes(value=${p.type.value.name})(${JSON.stringify(mine)}, ${mine})`
           : mine,
       )
     }
@@ -191,9 +223,12 @@ function emitMethod(c, m, names) {
 
 function emitClass(c, names) {
   // A class of the description's, or the runtime's (`runtime`), which has the methods marked so: the terminals.
-  const base = c.extends?.length ? c.extends.map((b) => b.name).join(', ') : (c.runtime ?? 'Chain')
+  const base = [
+    ...(c.runtime ? [c.runtime] : []),
+    ...(c.extends ?? []).map((b) => (b.dialect === 'kernel' ? '_KernelRule' : b.name)),
+  ]
   const methods = c.methods.filter((m) => !m.runtime).map((m) => emitMethod(c, m, names))
-  return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
+  return `class ${c.name}(${base.join(', ') || 'Chain'}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 
 /** What the runtime makes, `project(…)`: its parameters are the runtime class's own, each by name. */
@@ -235,22 +270,46 @@ function emitFunction(f) {
   throw new Error(`emit-python: no shape for the function ${f.name} (${f.role})`)
 }
 
+/** The names of what every rule has, whatever its dialect, the kernel's `Rule`: its steps, and what each is given. */
+const everyRules = (kernel) =>
+  layOut(kernel, kernel)
+    .api.classes.find((c) => c.name === 'Rule')
+    .methods.flatMap((m) => [m, ...m.params, ...(m.options?.fields ?? [])])
+
 /**
- * Every name a finding may quote, in Python's spelling: what a plan spells, what is re-exported from the kernel, and each
- * parameter and option. A parameter that holds options is written in Python as each of them, so it has no name there.
+ * Every name a finding of eess-py's may quote: what a plan spells, what every rule has of the kernel's, what is
+ * re-exported from it, and each parameter and option. A parameter that holds options is written in Python as each of
+ * them, so it has no name there.
  */
-function spelling(api) {
+function quoted(api, kernel) {
   const called = [...api.classes.flatMap((c) => c.methods), ...api.functions]
   const given = called.flatMap((c) => c.params).flatMap((p) => p.type.options ?? [p])
-  const names = new Map([...spellings(api), ...given.map(({ name }) => [name, snake(name)])])
-  return [...names].sort(([a], [b]) => (a < b ? -1 : 1))
+  return [...called, ...everyRules(kernel), ...given, ...(api.reExports ?? [])]
 }
+
+/** `SPELLING`: each of these names, and how Python writes it. */
+const spellingOfAll = (named) => `SPELLING: dict[str, str] = {
+${[...new Set(named.map(({ name }) => name))]
+  .sort()
+  .map((name) => `    ${JSON.stringify(name)}: ${JSON.stringify(snake(name))},\n`)
+  .join('')}}
+`
+
+/** `eess._steps`: how Python spells what every rule has, for what the kernel says of a run, which knows no dialect. */
+const emitRuleSteps = (
+  kernel,
+  from,
+) => `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
+"""How Python spells each step every rule has, and what each is given, whatever the dialect: what the kernel says of a run of
+\`eess check\` names no other."""
+
+${spellingOfAll(everyRules(kernel))}`
 
 /**
  * `eess_py._steps`: the steps whose arguments name what a module defines (`names: "definition"`), and
  * how the builder spells what a plan names.
  */
-export function emitSteps(api, from) {
+export function emitSteps(api, from, kernel) {
   const names = new Set()
   for (const c of api.classes)
     for (const m of c.methods)
@@ -266,12 +325,7 @@ DEFINITION_STEPS: frozenset[str] = frozenset({${[...names]
     .map((n) => JSON.stringify(n))
     .join(', ')}})
 
-SPELLING: dict[str, str] = {
-${spelling(api)
-  .map(([name, spelt]) => `    ${JSON.stringify(name)}: ${JSON.stringify(spelt)},`)
-  .join('\n')}
-}
-`
+${spellingOfAll(quoted(api, kernel))}`
 }
 
 /**
@@ -313,7 +367,8 @@ export function emit(api, from) {
   const placed = new Set()
   const place = (c) => {
     if (placed.has(c.name)) return
-    for (const b of c.extends ?? []) place(api.classes.find((x) => x.name === b.name))
+    for (const b of c.extends ?? [])
+      if (!b.dialect) place(api.classes.find((x) => x.name === b.name))
     placed.add(c.name)
     ordered.push(c)
   }
@@ -336,6 +391,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+from eess import Rule as _KernelRule
 ${handedOn
   .map(({ name }) => snake(name))
   .sort()
@@ -343,9 +399,9 @@ ${handedOn
   .join('')}
 from eess_py._elements import ${inScope(elements)}
 from eess_py._runtime import ${inScope(['Chain', 'Made', 'Pattern', 'Project', ...taken.map((v) => v.name), ...api.classes.flatMap((c) => c.runtime ?? [])])}
+from eess_py._runtime import Takes as _Takes
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
-from eess_py._runtime import written as _written
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -366,12 +422,70 @@ ${api.functions
 `
 }
 
+// ─── What the case replay writes a rule with (`replay-python.mjs`) ───────────────────────────────────────────
+
+let layoutsRead
+/** The description of the kernel and of each dialect laid out for Python, by its name: `{ api, leftOut }`. */
+export function layouts() {
+  if (!layoutsRead) {
+    const read = (dialect) =>
+      JSON.parse(readFileSync(join(ROOT, `native/api/${dialect}.json`), 'utf8'))
+    const kernel = read('kernel')
+    layoutsRead = new Map(
+      ['kernel', ...LAID].map((dialect) => [dialect, layOut(read(dialect), kernel)]),
+    )
+  }
+  return layoutsRead
+}
+/** The dict of eess's a name is, of whichever dialect. */
+export const descriptionOf = (name) =>
+  [...layouts().values()].flatMap(({ api }) => api.dicts).find((d) => d.name === name)
+/** The module an entry point of a dialect is in Python: `./rules/adr` → `eess_md.rules.adr`. */
+export const moduleOf = (dialect, entryPoint) =>
+  `${dialect === 'kernel' ? 'eess' : dialect.replaceAll('-', '_')}${entryPoint.slice(1).replaceAll('/', '.')}`
+/** A text of the engine's about a dialect's steps, in the names Python has for them. */
+export const spelled = (text, dialect) =>
+  text.replace(/\b[a-z]+[A-Z][A-Za-z]*\b/g, (name) => spellingOf(dialect).get(name) ?? name)
+const spellingOf = (dialect) => {
+  const read = (of) => JSON.parse(readFileSync(join(ROOT, `native/api/${of}.json`), 'utf8'))
+  return new Laid(read(dialect), read('kernel'), { snake }).spelling()
+}
+
+/** The names a dialect's package and the kernel's export to an author, as their `__init__.py` write them. */
+const exportedBy = ({ dialect }, read) =>
+  [dialect, 'kernel'].flatMap((of) => {
+    const [, target] = TARGETS.find(([d, file]) => d === of && file.endsWith(`/${BUILDER}`))
+    return [...read(target.replace(BUILDER, '__init__.py')).matchAll(/ as (\w+)$/gm)].map(
+      (m) => m[1],
+    )
+  })
+
 /** What each generated file should hold: `[{ target, from, text }]`, from the checked-in descriptions. */
 export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8')) {
-  return TARGETS.map(([dialect, target, write]) => {
+  const kernel = JSON.parse(read('native/api/kernel.json'))
+  const used = new Set()
+  /** One layout for each description, whichever of its files is written. */
+  const held = new Map()
+  const of = (api) => {
+    if (!held.has(api.dialect))
+      held.set(api.dialect, new Laid(api, kernel, { snake, used, exported: exportedBy(api, read) }))
+    return held.get(api.dialect)
+  }
+  const files = TARGETS.map(([dialect, target, write]) => {
     const from = `native/api/${dialect}.json`
-    return { target, from, text: write(JSON.parse(read(from)), from) }
+    return { target, from, text: write(JSON.parse(read(from)), from, { of, kernel }) }
   })
+  const stale = [...OWN_WORDS.keys(), ...NAMES_OF_OTHERS.keys()].filter((at) => !used.has(at))
+  if (stale.length)
+    throw new Error(
+      `emit-python: scripts/api/python-words.mjs has words for what no builder shows: ${stale.join(', ')}`,
+    )
+  const nothing = staleIn([...held.values()].map((laid) => laid.leftOut))
+  if (nothing.length)
+    throw new Error(
+      `emit-python: scripts/api/python-layout.mjs leaves out what no description has: ${nothing.join(', ')}`,
+    )
+  return files
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -379,6 +493,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const { target, from, text } of generated()) {
     const out = join(ROOT, target)
     const changed = !existsSync(out) || readFileSync(out, 'utf8') !== text
+    mkdirSync(dirname(out), { recursive: true })
     if (changed) writeFileSync(out, text)
     console.log(`emit-python: ${target} from ${from}${changed ? ' written' : ''}`)
   }

@@ -28,6 +28,7 @@ from eess import EngineFault as EngineFault
 from eess import Finding as Finding
 from eess import Predicate as Predicate
 from eess import Refused as Refused
+from eess import SilentExclusion as SilentExclusion
 from eess import rules_of as rules_of
 from eess import rules_test as rules_test
 
@@ -57,6 +58,7 @@ __all__ = [
     "Receipt",
     "Refused",
     "RootsNotRead",
+    "SilentExclusion",
     "rules_of",
     "rules_test",
 ]

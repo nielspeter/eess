@@ -14,6 +14,7 @@ REPO = pathlib.Path(__file__).resolve().parents[3]
 #: Each rule of the file: the folder it judges, and a module of it to plant an import in.
 JUDGED = {
     "py/the-kernel-knows-no-dialect": ("packages/core/python/src/eess", "_written.py"),
+    "py/eess-md-stands-on-the-kernel-alone": ("packages/md/python/src/eess_md", "_runtime.py"),
     "py/stdlib-and-the-binding-only": ("packages/py/src/eess_py", "_environment.py"),
 }
 
@@ -21,7 +22,7 @@ JUDGED = {
 @pytest.fixture
 def copy(tmp_path: pathlib.Path) -> pathlib.Path:
     shutil.copy(REPO / "arch_rules.py", tmp_path)
-    for package in ("packages/core/python", "packages/py"):
+    for package in (folder.partition("/src/")[0] for folder, _ in JUDGED.values()):
         shutil.copytree(REPO / package, tmp_path / package, ignore=shutil.ignore_patterns("tests", "__pycache__", ".*_cache"))
     return tmp_path
 
@@ -33,7 +34,7 @@ def eess(folder: pathlib.Path) -> subprocess.CompletedProcess[str]:
 
 def test_the_package_as_it_is_passes_and_each_of_its_modules_is_examined(copy: pathlib.Path) -> None:
     ran = eess(copy)
-    assert ran.returncode == 0 and "2 rules across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
+    assert ran.returncode == 0 and f"{len(JUDGED)} rules across 1 file · 0 failing" in ran.stderr, ran.stdout + ran.stderr
     judged = subprocess.run([sys.executable, "-c", "from arch_rules import RULES; print(*(rule.violations().examined for rule in RULES))"],
                             cwd=copy, capture_output=True, text=True, check=True)
     there = [len(list((REPO / folder).rglob("*.py"))) for folder, _ in JUDGED.values()]
@@ -54,5 +55,5 @@ def test_a_planted_import_fails_it(copy: pathlib.Path, rule: str, planted: str, 
     line = len((copy / where).read_text(encoding="utf-8").splitlines())
     ran = eess(copy)
     said = ran.stdout + ran.stderr
-    assert ran.returncode == 1 and "1 of 2 rules failing · 1 violation" in said, said
+    assert ran.returncode == 1 and f"1 of {len(JUDGED)} rules failing · 1 violation" in said, said
     assert f"Rule: {rule} — " in said and says in said and f"{where}:{line} " in said, said

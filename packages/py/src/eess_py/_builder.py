@@ -8,16 +8,18 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+from eess import Rule as _KernelRule
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
 from eess import each as each
 from eess import pattern as pattern
+from eess import silent as silent
 
 from eess_py._elements import Function
 from eess_py._runtime import Chain, Condition, Made, Pattern, Predicate, Project, Terminals
+from eess_py._runtime import Takes as _Takes
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
-from eess_py._runtime import written as _written
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -67,53 +69,15 @@ __all__ = [
     "pattern",
     "project",
     "references",
+    "silent",
     "stdlib",
     "third_party",
     "variables",
 ]
 
 
-class Rule(Terminals):
-    """What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
-
-    def because(self, reason: str) -> Self:
-        """Why the rule holds, said with each finding."""
-        return self._step("because", reason)
-
-    @overload
-    def rule(self, *, id: str, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str, docs: str | None = None, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str, imperative: str | None = None) -> Self: ...
-
-    @overload
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str) -> Self: ...
-
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
-        """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`)."""
-        return self._step("rule", _some("rule", {"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
-
-    def excluding(self, *elements: str | Pattern) -> Self:
-        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect."""
-        return self._step("excluding", *elements)
-
-    def expect_empty(self) -> Self:
-        """Declares that the rule may select nothing."""
-        return self._step("expectEmpty")
-
-    def expect_non_empty(self) -> Self:
-        """Declares that the rule selects something."""
-        return self._step("expectNonEmpty")
-
-    def expect_all_excluded(self) -> Self:
-        """Declares that every finding is waived."""
-        return self._step("expectAllExcluded")
+class Rule(Terminals, _KernelRule):
+    """What every rule of eess-py writes after its first condition: the kernel's steps (`eess.Rule`); and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
 
 
 class FunctionsFilters(Chain):
@@ -145,7 +109,7 @@ class FunctionsFilters(Chain):
 
     def satisfy(self, predicate: Predicate[Function], /) -> Self:
         """Keeps the ones that a predicate of your own (`define_predicate`) answers `True` for. It is asked of what the other filters keep, those written after it too."""
-        return self._step("satisfy", _written("satisfy", Predicate, predicate))
+        return self._step("satisfy", _Takes(value=Predicate)("predicate", predicate))
 
     def and_(self) -> Self:
         """Another filter."""
@@ -177,7 +141,7 @@ class FunctionsConditions(Chain):
 
     def satisfy(self, condition: Condition[Function], /) -> FunctionsRule:
         """What a condition of your own (`define_condition`) asks of each. One it answers `False` for is a finding."""
-        return self._to(FunctionsRule, "satisfy", _written("satisfy", Condition, condition))
+        return self._to(FunctionsRule, "satisfy", _Takes(value=Condition)("condition", condition))
 
     def expect_empty(self) -> FunctionsRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""

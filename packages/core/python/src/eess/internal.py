@@ -3,41 +3,65 @@ published, versioned contract as that is (ADR-011 clause 4): what breaks it is a
 it breaks. A dialect takes the versions of `eess` its npm package takes, and asks `fits()` as it is imported."""
 
 from eess._functions import Element as Element
-from eess._functions import written as written
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
 from eess._runtime import Chain as Chain
 from eess._runtime import Dialect as Dialect
 from eess._runtime import Format as Format
+from eess._runtime import Function as Function
 from eess._runtime import InPlan as InPlan
 from eess._runtime import Made as Made
+from eess._runtime import Referred as Referred
 from eess._runtime import Step as Step
 from eess._runtime import Terminals as Terminals
+from eess._runtime import Writing as Writing
 from eess._runtime import given as given
 from eess._runtime import host as host
 from eess._runtime import kept_in_run as kept_in_run
 from eess._runtime import one_run as one_run
 from eess._runtime import some as some
 from eess._runtime import steps_of as steps_of
+from eess._values import FLAG as FLAG
+from eess._values import NUMBER as NUMBER
+from eess._values import TEXT as TEXT
+from eess._values import MadeFunction as MadeFunction
+from eess._values import OneOf as OneOf
+from eess._values import Shape as Shape
+from eess._values import Takes as Takes
+from eess._values import Value as Value
+from eess._values import referred as referred
+from eess._values import there as there
 from eess._versions import fits as fits
 
 __all__ = [
+    "FLAG",
+    "NUMBER",
     "OURS",
+    "TEXT",
     "Chain",
     "Dialect",
     "Element",
     "Format",
+    "Function",
     "InPlan",
     "Made",
+    "MadeFunction",
+    "OneOf",
+    "Referred",
+    "Shape",
     "Step",
+    "Takes",
     "Terminals",
+    "Value",
+    "Writing",
     "fits",
     "given",
     "host",
     "kept_in_run",
     "one_run",
+    "referred",
     "refusing",
     "some",
     "steps_of",
-    "written",
+    "there",
 ]

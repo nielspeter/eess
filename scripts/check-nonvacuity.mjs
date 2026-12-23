@@ -103,12 +103,14 @@
  *   api/{builder-method-undescribed,step-without-a-kind,description-edited,
  *                 description-missing,step-class-unrecorded,recorded-and-not-exported,
  *                 builder-in-another-form,type-without-a-word,word-that-says-less,
+ *                 type-without-a-name,exception-stale,doc-no-python-author-reads,
  *                 generated-method-edited,element-differs,elements-the-engine-does-not-say,
  *                 element-not-described,host-without-a-dialect,not-yet-stale,not-yet-without-a-home}
  *                 (plan 0686 tasks 76 and 108, fixture tier) scripts/nonvacuity/bad-api.mjs calls check-api.mjs's
  *                 `apiFindings` with the defect in its overlay, so no file is touched; each row asserts
  *                 its own findings' rule ids and messages, and a row that plants several forms at once
- *                 (builder-in-another-form, word-that-says-less, not-yet-without-a-home) asks for each.
+ *                 (builder-in-another-form, word-that-says-less, exception-stale, doc-no-python-author-reads,
+ *                 not-yet-without-a-home) asks for each.
  *   mermaid-parses/{manifesto-break,stale-exclusion,no-block,dot-directory,unsafe-path,
  *                 untracked,deleted-file}
  *                 (plan 0427, production script) scripts/check-mermaid-parses.mjs, the repo's own
@@ -6315,6 +6317,24 @@ const gates = [
       ]),
   ],
   [
+    'api/type-without-a-name',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/type-without-a-name reported', [
+        'api/type-without-a-name',
+      ]),
+  ],
+  [
+    'api/exception-stale',
+    () => gateNode('bad-api.mjs', 'bad-api: api/exception-stale reported', ['api/exception-stale']),
+  ],
+  [
+    'api/doc-no-python-author-reads',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/doc-no-python-author-reads reported', [
+        'api/doc-no-python-author-reads',
+      ]),
+  ],
+  [
     'api/generated-method-edited',
     () =>
       gateNode('bad-api.mjs', 'bad-api: api/generated-method-edited reported', [
@@ -6961,7 +6981,13 @@ const GATE_FOR = {
     'api/builder-in-another-form',
     'api/type-without-a-word',
     'api/word-that-says-less',
+    'api/type-without-a-name',
+    'api/exception-stale',
+    'api/doc-no-python-author-reads',
     'api/generated-method-edited',
+    'api/element-differs',
+    'api/elements-the-engine-does-not-say',
+    'api/element-not-described',
     'api/host-without-a-dialect',
     'api/not-yet-stale',
     'api/not-yet-without-a-home',

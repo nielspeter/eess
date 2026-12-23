@@ -23,6 +23,7 @@ from eess_py import (
     ArchWarning,
     CannotJudge,
     Condition,
+    Finding,
     Function,
     Predicate,
     define_condition,
@@ -123,20 +124,19 @@ def test_the_engines_filters_come_first_and_a_function_is_asked_once_of_each_ele
         asked.append(function.name)
         return True
 
-    one = define_predicate("are mine", mine)
-    functions(project()).that().satisfy(one).and_().satisfy(one).and_().are_methods().should().have_type_hints().violations()
+    functions(project()).that().satisfy(define_predicate("are mine", mine)).and_().are_methods().should().have_type_hints().violations()
     assert asked == ["load"]
 
 
-def test_a_plan_numbers_a_rules_functions_by_their_place_in_it_and_a_chain_starts_several_rules() -> None:
+def test_a_plan_numbers_a_rules_functions_in_its_order_and_a_chain_starts_several_rules() -> None:
     mine, yours = define_predicate("are mine", bool), define_predicate("are yours", bool)
     base = functions(project()).that().satisfy(mine)
     condition: Condition[Function] = define_condition("be short", each(bool, "is long"))
     plan = base.and_().satisfy(yours).and_().satisfy(mine).should().satisfy(condition).plan()
     assert [step["args"] for step in plan["chain"] if step["name"] == "satisfy"] == [
         [{"host": 0, "as": "predicate", "description": "are mine"}], [{"host": 1, "as": "predicate", "description": "are yours"}],
-        [{"host": 0, "as": "predicate", "description": "are mine"}],
-        [{"host": 2, "as": "condition", "description": "be short", "each": "is long"}]]
+        [{"host": 2, "as": "predicate", "description": "are mine"}],
+        [{"host": 3, "as": "condition", "description": "be short", "each": "is long"}]]
     assert base.should().satisfy(condition).plan()["chain"][-1]["args"][0]["host"] == 1
 
 
@@ -398,30 +398,27 @@ def test_no_runner_passes_or_skips_a_rule_whose_function_left(app: pathlib.Path,
 # ---- what is refused where it is written -----------------------------------------------------------------------------------------
 
 
-def whole(elements: list[Function], context: object) -> list[object]:
+def whole(elements: list[Function], context: object) -> list[Finding]:
     return []
 
 
 @pytest.mark.parametrize(("write", "raised", "says"), [
-    (lambda: define_condition("be mine", whole),  # type: ignore[arg-type]
-     ArchConfigError, r"given `whole`, a function of its own\. A condition judges one element at a time: write `define_condition\(\"be mine\", each\("),
-    (lambda: define_condition("be mine", "is not"),  # type: ignore[arg-type]
-     TypeError, r"takes a description and `each\(test, message\)`, and was given str"),
-    (lambda: define_predicate(takes_no_flag_by_place, "are mine"),  # type: ignore[arg-type]
-     TypeError, "takes its words as a text, and was given function"),
-    (lambda: define_predicate("are mine", True),  # type: ignore[arg-type]
-     TypeError, "takes the function itself, and was given bool"),
-    (lambda: define_predicate(" ", bool), ValueError, "was given no words, and a report repeats them"),
-    (lambda: each(bool, ""), ValueError, r"each\(test, message\) was given no words"),
-    (lambda: CannotJudge(""), ValueError, "was given no words"),
+    (lambda: functions(project()).should().satisfy(define_condition("be mine", whole)),
+     ArchConfigError, r"judges one element at a time here: write `define_condition\(\"…\", each\(test, "),
+    (lambda: define_condition("be mine", "is not"),  # type: ignore[call-overload]
+     TypeError, r"define_condition\(\) takes what it is called in the rule's sentence, a text, and then the function"),
+    (lambda: each("is not", takes_no_flag_by_place),  # type: ignore[arg-type]
+     TypeError, r"each\(\) takes a function of one element, and then what a finding says"),
+    (lambda: each(bool, " "), ValueError, r"each\(\) was given no words for its findings"),
+    (lambda: CannotJudge(""), ValueError, "was given none"),
     (lambda: functions(project()).that().satisfy(takes_no_flag_by_place),  # type: ignore[arg-type]
-     TypeError, r"satisfy\(\) after that\(\) takes a predicate, `define_predicate\(\"…\", test\)`, and was given `takes_no_flag_by_place`"),
+     TypeError, r"`predicate` takes a `Predicate`, and was given a function: write `define_predicate\(\"what it says\", …\)`"),
     (lambda: functions(project()).that().satisfy(define_condition("be", each(bool, "is not"))),  # type: ignore[arg-type]
-     TypeError, "takes a predicate, .* and was given a condition"),
+     TypeError, "`predicate` takes a `Predicate`, and was given Condition"),
     (lambda: functions(project()).should().satisfy(define_predicate("are", bool)),  # type: ignore[arg-type]
-     TypeError, r"satisfy\(\) after should\(\) takes a condition, `define_condition\(\"…\", each\(test, \"…\"\)\)`, and was given a predicate"),
+     TypeError, "`condition` takes a `Condition`, and was given Predicate"),
     (lambda: functions(project()).that().satisfy("are mine"),  # type: ignore[arg-type]
-     TypeError, "and was given str"),
+     TypeError, 'takes a `Predicate`, and was given "are mine"'),
 ])
 def test_what_no_rule_can_ask_is_refused_where_it_is_written(write: Callable[[], object], raised: type[Exception], says: str) -> None:
     with pytest.raises(raised, match=says):
@@ -430,7 +427,7 @@ def test_what_no_rule_can_ask_is_refused_where_it_is_written(write: Callable[[],
 
 def test_a_predicate_and_a_condition_show_what_they_are() -> None:
     mine: Predicate[Function] = define_predicate("are mine", takes_no_flag_by_place)
-    assert repr(mine) == "Predicate('are mine', `takes_no_flag_by_place`)"
+    assert repr(mine) == 'Predicate({"host": 0, "as": "predicate", "description": "are mine"})'
     assert repr(each(takes_no_flag_by_place, "is not")) == "each(`takes_no_flag_by_place`, 'is not')"
     assert "are mine" in repr(functions(project()).that().satisfy(mine))
 
