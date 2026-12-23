@@ -2641,14 +2641,14 @@ class Cycles:
         project, package = self.project, path.endswith("/__init__.py")
         # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it.
         # And where a read of the name each binds starts from: the module, and what of it the name is.
-        loaded, bases = set(), {}
+        loaded, takes, bases = set(), set(), {}
         for index, row in enumerate(facts["imports"]):
             module = absolute_module(project.located(row, path, own), own, package)
             if module is None or row["type_checking"] or row["module"] == "__future__" and not row["level"]:
                 continue
             if not (self.deferred and (row["function"] or row["lazy"] or self.lazy(facts, row, own, path))):
                 loaded |= {".".join(module.split(".")[:n]) for n in range(1, module.count(".") + 2)}
-                loaded |= {f"{module}.{row['name']}"} if row["name"] not in (None, "*") else set()
+                takes |= {f"{module}.{row['name']}"} if row["name"] not in (None, "*") else set()
             if row["name"] != "*":
                 bases[index] = (module, (row["name"],)) if row["name"] else (module if row["asname"] else module.partition(".")[0], ())
         typing, itself = set(facts.get("typing_reads", ())), own or project.by_the_path(path)[0]
@@ -2658,7 +2658,7 @@ class Cycles:
             if index in typing or read["lookup"] is None or self.deferred and function:
                 continue
             of = sorted({bases[each] for each in read["imports"] if each in bases and self.of_the_project(bases[each][0].partition(".")[0])})
-            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], loaded, itself, read, function, path, own)]
+            rows = [row for base, taken in of for row in self.taken(base, [*taken, *read["parts"][1:]], (loaded, takes), itself, read, function, path, own)]
             if not rows:
                 continue
             doubt, written = None, as_called(read)
@@ -2673,7 +2673,7 @@ class Cycles:
                     doubt = why and why.replace(f"what `{as_written(row)}` imports is not known", f"what `{written}` reads is not known", 1)
             yield read, doubt, rows
 
-    def taken(self, at: str, names: list, loaded: set, itself, read: dict, function: bool, path: str, own):
+    def taken(self, at: str, names: list, statements: tuple, itself, read: dict, function: bool, path: str, own):
         """Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a
         module of a package is that module, and the package's too where no statement of the file loads it: it has to be there by then."""
         for name in names:
@@ -2682,11 +2682,13 @@ class Cycles:
                    "type_checking": False, "try_import_error": False, "function": function, "call": as_called(read)}
             others = [named["others"][0] for named in self.project.every_thing(row, path, own) if named["others"]]
             is_module = any("places" in other and other.get("takes") != "bound" for other in others)
-            if not is_module or to not in loaded:
+            # `import a.b` leaves `a` with its `b`; `from a import b` may take what `a` binds by that name, and load no module.
+            is_loaded = to in statements[0] or to in statements[1] and all(other.get("takes", "either") != "either" for other in others)
+            if not is_module or not is_loaded:
                 yield {**row, "kind": "import", "name": None}
             if not is_module:
                 return
-            if to not in loaded or f"{itself}.".startswith(f"{to}."):
+            if not is_loaded or f"{itself}.".startswith(f"{to}."):
                 yield row
             at = to
 

@@ -28,8 +28,10 @@ type Base = (String, Option<String>);
 
 /// What the import statements of a module load, and what the names they bind are.
 struct Statements {
-    /// Each module by its name, each package over it, and what a `from` import takes of it.
+    /// Each module by its name, and each package over it: once it is loaded, the package over it has it.
     loaded: BTreeSet<String>,
+    /// What each `from` import takes of its module: a module of it, or what the package binds by that name.
+    taken: BTreeSet<String>,
     /// By the import's index in the facts.
     bases: BTreeMap<usize, Base>,
 }
@@ -59,20 +61,17 @@ pub(super) fn through_imports<'f>(
         let sure = is_only_an_import(read);
         let by = read.resolved.imports.iter().copied();
         let by = by.filter(|index| statements.bases.contains_key(index));
-        // What the first of those that ask the same leads to, the next leads to as well, so it is looked into once.
-        if of.is_empty() || later(&read.resolved.scope) || !asked.insert((sure, of.clone())) {
+        let by: Vec<usize> = by.collect();
+        if of.is_empty() || later(&read.resolved.scope) {
+            continue;
+        }
+        // What the first of those that ask the same by the same imports leads to, the next leads to as well, so it is looked into once.
+        if !asked.insert((sure, by.clone(), read.parts.get(1..))) {
             continue;
         }
         let counts_as = of.iter();
         let counts_as = counts_as.flat_map(|(at, names)| {
-            taken(
-                file,
-                modules,
-                &statements.loaded,
-                &own,
-                (at, names),
-                read.line,
-            )
+            taken(file, modules, &statements, &own, (at, names), read.line)
         });
         let counts_as: Vec<Import> = counts_as.collect();
         if counts_as.is_empty() {
@@ -82,7 +81,7 @@ pub(super) fn through_imports<'f>(
             line: read.line,
             written: on_one_line(&read.name, &read.parts),
             given: read.parts.first().map(String::as_str).filter(|_| !sure),
-            by: by.collect(),
+            by,
             counts_as,
         });
     }
@@ -98,6 +97,7 @@ impl Statements {
     ) -> Statements {
         let mut statements = Statements {
             loaded: BTreeSet::new(),
+            taken: BTreeSet::new(),
             bases: BTreeMap::new(),
         };
         for (index, import) in facts.imports.iter().enumerate() {
@@ -115,7 +115,7 @@ impl Statements {
                 let over = parts.filter_map(|(end, _)| module.get(..end).map(str::to_owned));
                 statements.loaded.extend(over);
                 statements
-                    .loaded
+                    .taken
                     .extend(taken.map(|name| format!("{module}.{name}")));
                 statements.loaded.insert(module.clone());
             }
@@ -150,16 +150,16 @@ impl Statements {
 /// Whether nothing but its imports gives the first name of `read`: no assignment, and nothing that no name says.
 fn is_only_an_import(read: &Reference) -> bool {
     let resolved = &read.resolved;
-    resolved.aliases.is_empty() && !resolved.opaque && !resolved.value
+    resolved.aliases.is_empty() && !resolved.value
 }
 
 /// Each import that a read of `names`, one after another from the module `at`, counts as. A name of a module is that module's; a module of
-/// a package is that module, and the package's too where no statement of the file loads it (`loaded`): it has to be there by then. `own`:
+/// a package is that module, and the package's too where none of the `statements` loads it: it has to be there by then. `own`:
 /// the module that reads, whose packages are running while it does, whatever loads them.
 fn taken(
     file: &Path,
     modules: &Modules<'_>,
-    loaded: &BTreeSet<String>,
+    statements: &Statements,
     own: &str,
     (at, names): (&str, &[String]),
     line: usize,
@@ -173,10 +173,15 @@ fn taken(
             ..import_of(&at, line)
         };
         let (readings, _) = modules.readings(file, &takes);
-        let mut others = readings.iter().filter_map(|named| named.others.first());
+        let others = readings.iter().filter_map(|named| named.others.first());
+        let others: Vec<_> = others.collect();
         let is_module = others
+            .iter()
             .any(|other| matches!(other.thing, Thing::Module(_)) && other.takes != Takes::Bound);
-        let is_loaded = loaded.contains(&to);
+        // A `from` import that may take what the package binds may load no module.
+        let either = others.iter().any(|other| other.takes == Takes::Either);
+        let is_loaded =
+            statements.loaded.contains(&to) || !either && statements.taken.contains(&to);
         if !is_module || !is_loaded {
             imports.push(import_of(&at, line));
         }

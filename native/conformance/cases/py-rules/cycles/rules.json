@@ -15230,6 +15230,243 @@
    }
   },
   {
+   "name": "a read of a module that a from-import may take, or what its package binds",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_loose.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the module is loaded turns on what `loose` binds: the import says it",
+    "because": [
+     {
+      "file": "reads/src/takes_loose.py",
+      "line": 2,
+      "says": [
+       "what `from loose import c as it` imports is not known"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module that a star import may take",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is read for certain, whatever the other takes",
+    "because": [
+     {
+      "file": "reads/src/takes_starred.py",
+      "line": 4,
+      "says": [
+       "the read of `starred.c.X` is in an import cycle",
+       "`reads/src/takes_starred.py:4` → `reads/src/starred/c.py:1` → `reads/src/takes_starred.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of what may be any module, as its import may",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_gone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the import says it, and the read nothing more",
+    "because": [
+     {
+      "file": "reads/src/takes_gone.py",
+      "line": 1,
+      "says": [
+       "what `import gone.made as made` imports is not known"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a module behind a link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_linked.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the walk does not read it, so it may import any: no statement names it",
+    "because": [
+     {
+      "file": "reads/src/takes_linked.py",
+      "line": 3,
+      "says": [
+       "what `linked.shared.X` reads is not known: `linked.shared` is"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read on a cycle that a statement closes already",
    "plan": {
     "chain": [
@@ -15503,6 +15740,65 @@
       "line": 5,
       "says": [
        "what `given.db.db` reads is not known: this module gives `given` another value too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read of a name that the module gives another module too",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/lent/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an assignment gives it `typing`",
+    "because": [
+     {
+      "file": "reads/src/lent/db/core.py",
+      "line": 7,
+      "says": [
+       "what `lent.db.db` reads is not known: this module gives `lent` another value too"
       ]
      }
     ]
