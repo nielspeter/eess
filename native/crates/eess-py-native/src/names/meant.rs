@@ -133,9 +133,10 @@ impl<'m, 'p> Meant<'m, 'p> {
         self.names.value
     }
 
-    /// The one module that it is, by what an import gives it and never by how it is written: `None` where it may be anything else.
-    pub(crate) fn module(&self) -> Option<&Word> {
-        self.names.module.as_ref()
+    /// The one module that it is under an order of the roots, by what an import gives it and never by how it is written, for each order
+    /// under which it can be nothing else.
+    pub(crate) fn modules(&self) -> &BTreeSet<Word> {
+        &self.names.modules
     }
 
     /// The classes and the functions of the project that it may be, each by its file and its qualname.

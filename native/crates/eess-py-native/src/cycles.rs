@@ -18,6 +18,10 @@ use crate::project::{self, PyFile, Read};
 use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
 
+mod reads;
+
+use reads::Reading;
+
 /// What the condition says of one place: a finding, or a cause.
 #[derive(Debug)]
 pub(crate) struct Said {
@@ -51,15 +55,33 @@ struct Link {
     at: Arc<Spot>,
     line: usize,
     written: String,
+    /// Whether it is a read that counts as an import ([`reads`]), and no import.
+    read: bool,
+    /// Whether it is made only later: in a function, or lazily.
+    later: bool,
     /// The files it depends on, in each way it can be read: one of these sets, and which is not known.
     ways: Vec<BTreeSet<usize>>,
     /// Whether it may depend on a file nobody can name.
     any: bool,
-    /// Why which it is is not known, where it is not.
-    why: Option<String>,
+    /// Why which it is is not known, where it is not, and the line that says it: of a read that starts from an import that is not
+    /// known, the import's.
+    why: Option<(usize, String)>,
 }
 
 impl Link {
+    fn new(at: &Arc<Spot>, line: usize, written: String) -> Link {
+        Link {
+            at: at.clone(),
+            line,
+            written,
+            read: false,
+            later: false,
+            ways: Vec::new(),
+            any: false,
+            why: None,
+        }
+    }
+
     /// The files it depends on whichever way it is read.
     fn certain(&self) -> BTreeSet<usize> {
         let mut ways = self.ways.iter();
@@ -212,6 +234,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// The links of the file `at`, whose facts are `facts`.
     fn link(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts) {
+        let mut known = Known::default();
         for importing in imports::importing(&at.absolute, facts, self.modules) {
             // What is imported for type checking alone never runs: it is how such a cycle is broken.
             let import = importing.import.as_ref();
@@ -222,25 +245,103 @@ impl<'r, 'p> Cycles<'r, 'p> {
             if self.ignoring_deferred && later {
                 continue;
             }
-            let mut link = Link {
-                at: at.clone(),
-                line: importing.line,
-                written: importing.written.clone(),
-                ways: Vec::new(),
-                any: false,
-                why: None,
-            };
+            let mut link = Link::new(at, importing.line, importing.written.clone());
+            link.later = later;
             match &importing.import {
                 Some(import) => self.depend(&mut link, import),
                 None => {
                     link.any = true;
-                    link.why = Some(self.unnamed(&importing.written, later));
+                    link.why = Some((link.line, self.unnamed(&importing.written, later)));
                 }
+            }
+            if let Some(statement) = importing.at {
+                known.statements.insert(statement, link.why.clone());
             }
             if link.any || link.ways.iter().any(|way| !way.is_empty()) {
                 self.nodes[node].links.push(link);
             }
         }
+        self.link_reads(node, at, facts, known);
+    }
+
+    /// The links that the reads of the file `at` make ([`reads`]). What an import statement of the file leads to already, or an earlier
+    /// read, is not said twice.
+    fn link_reads(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts, mut known: Known) {
+        let ignoring = self.ignoring_deferred;
+        let is_later = |scope: &str| is_in_a_function(&facts.scopes, scope);
+        let readings =
+            reads::through_imports(&at.absolute, facts, self.modules, is_later, ignoring);
+        let mut leads = Leads::default();
+        for link in &self.nodes[node].links {
+            leads.add(link);
+        }
+        for reading in readings {
+            let led = leads.by_then(reading.later);
+            let link = self.read_link(at, facts, reading, &mut known, &led.certain);
+            if !led.holds(&link) {
+                leads.add(&link);
+                self.nodes[node].links.push(link);
+            }
+        }
+    }
+
+    /// The link that `reading` makes: it depends on what each import it counts as does, but for the files that the module is `led` to
+    /// for certain. `known`: the links of the imports that the reads of the file asked of.
+    fn read_link(
+        &mut self,
+        at: &Arc<Spot>,
+        facts: &Facts,
+        reading: Reading<'_>,
+        known: &mut Known,
+        led: &BTreeSet<usize>,
+    ) -> Link {
+        let mut link = Link::new(at, reading.line, reading.written);
+        (link.read, link.later) = (true, reading.later);
+        link.ways.push(BTreeSet::new());
+        let not_known = format!("what `{}` reads is not known", link.written);
+        // A name that the module gives another value too may be that one.
+        let mut doubt = reading.given.map(|name| {
+            let why = format!(
+                "{not_known}: this module gives `{name}` another value too; give that a name of its own"
+            );
+            (link.line, why)
+        });
+        // A read starts from what its import gives: where that is not known, nor is what is read, and the cause is the import's.
+        for index in reading.by {
+            let Some(import) = facts.imports.get(index) else {
+                continue;
+            };
+            let statement = known.statements.entry(index).or_insert_with(|| {
+                let mut link = Link::new(at, import.line, imports::statement(import));
+                self.depend(&mut link, import);
+                link.why
+            });
+            doubt = doubt.or_else(|| statement.clone());
+        }
+        for import in reading.counts_as {
+            let key = (import.module.clone(), import.name.clone());
+            let one = known.counted.entry(key).or_insert_with(|| {
+                let mut one = Link::new(at, link.line, String::new());
+                one.read = true;
+                self.depend(&mut one, &import);
+                one
+            });
+            doubt = doubt.or_else(|| {
+                let (_, why) = one.why.as_ref()?;
+                let why = why.replacen("what `` imports is not known", &not_known, 1);
+                Some((link.line, why))
+            });
+            // What the module is led to already is no way of the read's own.
+            let own = one.ways.iter().map(|way| way - led);
+            let mut own: Vec<BTreeSet<usize>> = own.collect();
+            if doubt.is_some() {
+                own.push(BTreeSet::new());
+            }
+            link.ways = both(&link.ways, &own);
+            link.any |= one.any;
+            link.why = link.why.or_else(|| doubt.clone());
+        }
+        link
     }
 
     /// Why what `written` imports is not known, where no name says it, and what helps: a cycle is asked of the whole project,
@@ -272,7 +373,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
         // which root comes first decides, as the import rules say it.
         let mut reasons = BTreeSet::new();
         for named in &readings {
-            let (ways, any, why) = self.ways(named, &link.written, &at.absolute);
+            let (ways, any, why) = self.ways(named, link);
             link.ways.extend(ways);
             link.any |= any;
             reasons.insert(why);
@@ -305,17 +406,14 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 imports::turns_on_the_roots(self.modules, &readings)
             ));
         }
-        link.why = doubt.filter(|_| link.any || link.ways.len() > 1);
+        let doubt = doubt.filter(|_| link.any || link.ways.len() > 1);
+        link.why = doubt.map(|why| (link.line, why));
     }
 
     /// The files that an import which names `named` depends on, in each way it can be read; whether it may depend on
     /// any other; and why which is not known.
-    fn ways(
-        &mut self,
-        named: &Named,
-        written: &str,
-        importing: &Path,
-    ) -> (Vec<BTreeSet<usize>>, bool, Option<String>) {
+    fn ways(&mut self, named: &Named, link: &Link) -> (Vec<BTreeSet<usize>>, bool, Option<String>) {
+        let importing = link.at.absolute.as_path();
         let (mut certain, mut ways) = (BTreeSet::new(), Vec::new());
         let (mut any, mut why) = (false, None);
         for dependency in named.loads() {
@@ -324,8 +422,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let doubtful = dependency.depends == Depends::Perhaps && !files.is_empty();
             if doubtful || may_be_any {
                 why = why.or_else(|| match dependency.runs_only {
-                    true => Some(self.cause(written, dependency.thing, importing)),
-                    false => self.why(named, written, dependency.thing, importing),
+                    true => Some(self.cause(&link.written, dependency.thing, importing)),
+                    false => self.why(named, link, dependency.thing),
                 });
             }
             let one_of_two = !dependency.runs_only
@@ -352,7 +450,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// Why what an import depends on by `thing` is not known; `None` where the rest of what it names says that.
-    fn why(&self, named: &Named, written: &str, thing: &Thing, importing: &Path) -> Option<String> {
+    fn why(&self, named: &Named, link: &Link, thing: &Thing) -> Option<String> {
+        let written = &link.written;
         let either = named
             .takes_either()
             .or_else(|| named.star_takes_either(thing));
@@ -365,12 +464,17 @@ impl<'r, 'p> Cycles<'r, 'p> {
                     || format!("`{package}` may bind that name to something else than its module `{module}`"),
                     |set| format!("{set}, so it may take that and not the module `{module}`"),
                 );
+                // An import of the package would be one more of what a read asks too early.
+                let how = match link.read {
+                    true => format!("write `from {module} import …` for what it takes of that"),
+                    false => format!("import the module as `{module}`"),
+                };
                 Some(format!(
-                    "what `{written}` imports is not known: {instead}; import the module as `{module}`, or give one of them another name"
+                    "what `{written}` imports is not known: {instead}; {how}, or give one of them another name"
                 ))
             }
             (None, Thing::Module(module)) if module.is_known() => None,
-            _ => Some(self.cause(written, thing, importing)),
+            _ => Some(self.cause(written, thing, &link.at.absolute)),
         }
     }
 
@@ -486,9 +590,12 @@ impl<'r, 'p> Cycles<'r, 'p> {
         if let Some(scope) = importing.scope {
             return is_in_a_function(&facts.scopes, scope);
         }
-        let Some(import) = &importing.import else {
-            return false;
-        };
+        let import = importing.import.as_ref();
+        import.is_some_and(|import| self.is_made_later(import, file, facts))
+    }
+
+    /// Whether the import statement `import` is.
+    fn is_made_later(&self, import: &Import, file: &Path, facts: &Facts) -> bool {
         if import.context.function || import.lazy {
             return true;
         }
@@ -627,10 +734,11 @@ impl<'r, 'p> Cycles<'r, 'p> {
         while let Some(at) = queue.pop_front() {
             let file = &self.nodes[at];
             for link in self.open(at, decided).iter().map(|link| &file.links[*link]) {
+                let (line, message) = link.why.clone().unwrap_or_default();
                 said.push(Said {
                     at: link.at.clone(),
-                    line: link.line,
-                    message: link.why.clone().unwrap_or_default(),
+                    line,
+                    message,
                     cause: true,
                 });
             }
@@ -676,11 +784,73 @@ impl<'r, 'p> Cycles<'r, 'p> {
         }
         steps.push(format!("`{}`", link.at.file));
         format!(
-            "`{}` is in an import cycle: {}",
+            "{}`{}` is in an import cycle: {}",
+            if link.read { "the read of " } else { "" },
             link.written,
             steps.join(" → ")
         )
     }
+}
+
+/// What the reads of one file ask of its imports, each worked out once.
+#[derive(Default)]
+struct Known {
+    /// Why what an import statement imports is not known, where it is not, by its index in the facts.
+    statements: BTreeMap<usize, Option<(usize, String)>>,
+    /// The link of an import that a read counts as, by its module and what it takes of it: written as nothing, for each read says it in its own words.
+    counted: BTreeMap<(Option<String>, Option<String>), Link>,
+}
+
+/// What the links of a file lead to so far: for certain, one way or another, and whether to a file nobody can name.
+#[derive(Default)]
+struct Led {
+    certain: BTreeSet<usize>,
+    possible: BTreeSet<usize>,
+    any: bool,
+}
+
+/// What the links of a file lead to so far, for a read made while its module loads and for one made later.
+#[derive(Default)]
+struct Leads {
+    /// By the imports and the reads made while the module loads: one that a function makes has loaded nothing by then.
+    loading: Led,
+    every: Led,
+}
+
+impl Leads {
+    fn add(&mut self, link: &Link) {
+        self.every.add(link);
+        if !link.later {
+            self.loading.add(link);
+        }
+    }
+
+    fn by_then(&self, later: bool) -> &Led {
+        if later { &self.every } else { &self.loading }
+    }
+}
+
+impl Led {
+    fn add(&mut self, link: &Link) {
+        self.certain.extend(link.certain());
+        self.possible.extend(link.possible());
+        self.any |= link.any;
+    }
+
+    /// Whether `link` leads nowhere else.
+    fn holds(&self, link: &Link) -> bool {
+        link.certain().is_subset(&self.certain)
+            && link.possible().is_subset(&self.possible)
+            && (self.any || !link.any)
+    }
+}
+
+/// Each way in which what depends both on what is `one` way and on what is `other` can be read, once.
+fn both(one: &[BTreeSet<usize>], other: &[BTreeSet<usize>]) -> Vec<BTreeSet<usize>> {
+    let ways = one
+        .iter()
+        .flat_map(|way| other.iter().map(move |also| way | also));
+    ways.collect::<BTreeSet<_>>().into_iter().collect()
 }
 
 /// What a walk of the files has not met.

@@ -240,8 +240,9 @@ pub(super) struct Everywhere {
     pub gaps: Vec<Arc<BTreeSet<Gap>>>,
     pub value: bool,
     pub defined: BTreeSet<(PathBuf, Word)>,
-    /// The one module that it is under each ([`Ground::is_the_module`]), or under each that was tried, where there are too many to try.
-    pub module: Option<Word>,
+    /// Each module that it is under some order, and nothing else there ([`Ground::is_the_module`]): of those that were tried, where there
+    /// are too many to try.
+    pub modules: BTreeSet<Word>,
     /// The last parts and the parts of its names, where every order was tried.
     ends: Option<(Few, Few)>,
 }
@@ -276,14 +277,13 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
         });
         defined.extend(each);
     }
-    let first = all.first().and_then(|ground| ground.is_the_module());
-    let module = first.filter(|_| all.iter().all(|each| each.is_the_module() == first));
-    let module = module.cloned();
+    let is_one = all.iter().filter_map(|ground| ground.is_the_module());
+    let is_one = is_one.cloned().collect();
     let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
         value: all.iter().any(|ground| ground.value),
         defined,
-        module,
+        modules: is_one,
         ends: every.then_some(ends),
     });
     let mut known = modules.names.everywhere.borrow_mut();

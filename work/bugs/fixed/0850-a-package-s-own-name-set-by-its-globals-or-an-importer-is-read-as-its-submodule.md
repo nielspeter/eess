@@ -76,6 +76,8 @@ module. What is not certain is not read, and an import then takes what it took b
   the one module that every way of the name and every order of the roots gives, with nothing beside it that is a value, a definition, doubted or not known. So
   `app = FastAPI()` in a package `app` is no module, and `app.config = {}` sets nothing on it. Nor is a module whose package gives its name to
   something else (`from .app import app` beside `app/`, the usual layout of a Flask project).
+  [Bug 0973](./0973-a-name-set-on-what-one-order-of-the-roots-gives-is-read-as-set-on-nothing.md) turned one part of this, on 2026-12-23: the module that one order
+  of the roots gives is enough, and the others need not agree. Python takes what is set wherever that order is the one, so the rule recorded as green here was a false green.
 - **A function's globals** (`f.__globals__["x"] = 1`) are the module's own only where `f` is a function that the module defines, once, with no
   decorator, and gives nothing else. That sets its `__package__` too, which makes its relative imports not known, as
   [bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) decided for `globals()`.
