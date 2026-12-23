@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "4f6834cf6d47134425786a21ba040e5b3ad89d8ea77a99f7bf3b9bd5b3eedc66",
-  "fixture": "bdb0eeed4b05db056d3d7bd05726c6f1459123ed9d0713ab01c9ce9594e55cff"
+  "rules.json": "6d22a8458c7a347151f2b5b5bfaa9b03c39ac9886d5248424da0113c4ee2605f",
+  "fixture": "d738b62979382dc6305671f2ceb58e64e07b0bb6eb92e1756597d32569979387"
  },
  "rules": [
   "a relative import below code that works on its own module's names, hands a frame on or copies names in one function",
@@ -27,9 +27,10 @@
   "a `setattr` where the project spells `__package__` in a text written in two pieces, which Python reads as one",
   "a `setattr` where the project spells `__package__` as an attribute that is set",
   "a `setattr` where the project spells `__package__` as a parameter",
-  "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse",
+  "a `setattr` where the project spells `__package__` in a file that does not parse",
+  "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding",
   "a `setattr` where the project spells `__package__` in a file that the rule leaves out",
-  "a `setattr` where the project only reads `__package__`"
+  "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it"
  ],
  "answers": {
   "3.12": {
@@ -647,11 +648,23 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 38,
+     "examined": 39,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_beside_a_star.py",
+       "element": "app.own_beside_a_star",
+       "line": 8,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
       {
        "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
        "ruleId": null,
@@ -1366,7 +1379,7 @@
      "red": true,
      "leftOut": []
     },
-    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse": {
+    "a `setattr` where the project spells `__package__` in a file that does not parse": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -1376,6 +1389,28 @@
        "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
        "ruleId": null,
        "file": "broken/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "declined/src/app/state.py",
        "element": "app.state",
        "line": 6,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
@@ -1416,7 +1451,7 @@
       }
      ]
     },
-    "a `setattr` where the project only reads `__package__`": {
+    "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2033,11 +2068,23 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 38,
+     "examined": 39,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_beside_a_star.py",
+       "element": "app.own_beside_a_star",
+       "line": 8,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
       {
        "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
        "ruleId": null,
@@ -2752,7 +2799,7 @@
      "red": true,
      "leftOut": []
     },
-    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse": {
+    "a `setattr` where the project spells `__package__` in a file that does not parse": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2762,6 +2809,28 @@
        "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
        "ruleId": null,
        "file": "broken/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "declined/src/app/state.py",
        "element": "app.state",
        "line": 6,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
@@ -2802,7 +2871,7 @@
       }
      ]
     },
-    "a `setattr` where the project only reads `__package__`": {
+    "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -3429,11 +3498,23 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 38,
+     "examined": 39,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_beside_a_star.py",
+       "element": "app.own_beside_a_star",
+       "line": 8,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
       {
        "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
        "ruleId": null,
@@ -4148,7 +4229,7 @@
      "red": true,
      "leftOut": []
     },
-    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse": {
+    "a `setattr` where the project spells `__package__` in a file that does not parse": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -4158,6 +4239,28 @@
        "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
        "ruleId": null,
        "file": "broken/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "declined/src/app/state.py",
        "element": "app.state",
        "line": 6,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
@@ -4198,7 +4301,7 @@
       }
      ]
     },
-    "a `setattr` where the project only reads `__package__`": {
+    "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -4833,11 +4936,23 @@
    },
    "rules": {
     "a relative import below code that works on its own module's names, hands a frame on or copies names in one function": {
-     "examined": 38,
+     "examined": 39,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
+      {
+       "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "quiet/src/app/own_beside_a_star.py",
+       "element": "app.own_beside_a_star",
+       "line": 8,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
       {
        "rule": "modules that reside in 'src/app/own_*.py' should not import modules named 'sqlite3'",
        "ruleId": null,
@@ -5552,7 +5667,7 @@
      "red": true,
      "leftOut": []
     },
-    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files does not parse": {
+    "a `setattr` where the project spells `__package__` in a file that does not parse": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -5562,6 +5677,28 @@
        "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
        "ruleId": null,
        "file": "broken/src/app/state.py",
+       "element": "app.state",
+       "line": 6,
+       "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
+       "because": null,
+       "docs": null,
+       "suggestion": "Import by the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a `setattr` where the project spells `__package__` nowhere that is known, for one of its files is in another encoding": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/state.py' should not import modules named 'sqlite3'",
+       "ruleId": null,
+       "file": "declined/src/app/state.py",
        "element": "app.state",
        "line": 6,
        "message": "what `from .util import WHO` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports",
@@ -5602,7 +5739,7 @@
       }
      ]
     },
-    "a `setattr` where the project only reads `__package__`": {
+    "a `setattr` where the project only reads `__package__`, and a file that does not parse does not hold it": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
