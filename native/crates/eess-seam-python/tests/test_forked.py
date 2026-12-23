@@ -289,8 +289,10 @@ class Forked(unittest.TestCase):
 
     def test_a_refusal_of_the_loaders_is_the_same_after_pickling(self) -> None:
         made = eess_binding.Declined("a-reason", "its words")
+        made.add_note("a note")
         again = pickle.loads(pickle.dumps(made))
-        self.assertEqual((type(again), str(again), again.reason, again.detail), (type(made), str(made), "a-reason", "its words"))
+        self.assertEqual((type(again), str(again), vars(again)), (type(made), str(made), vars(made)))
+        self.assertEqual((again.reason, again.detail), ("a-reason", "its words"))
 
 
 if __name__ == "__main__":
