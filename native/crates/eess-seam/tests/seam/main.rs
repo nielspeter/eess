@@ -19,6 +19,7 @@ mod kernel_cases;
 mod loaded;
 mod mermaid_verdicts;
 mod mutants;
+mod named_corpora;
 mod outside;
 mod plan_schema;
 mod plan_values;

@@ -17,11 +17,12 @@ from eess.internal import Dialect, Terminals
 
 class Answers(Dialect):
     engine = property(lambda self: self)
+    ends = True
     def judge(self, request):
         assert not any(name.partition(".")[0] == "eess_py" for name in sys.modules), "the command asked for eess-py"
         return json.dumps({"stdout": json.dumps(SAID), "stderr": "", "exitCode": 0})
-    def request(self, plan): return {"plan": plan}
-    def describing(self, plan): return {"plan": plan}
+    def request(self, plan, writing): return {"op": "rule", "plan": plan}
+    def sentence(self, plan, writing): return None
 
 RULES = [Terminals(Answers(), (("rules", ()), ("rule", ({"id": "a/rule"},))))]
 '''

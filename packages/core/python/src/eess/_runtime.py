@@ -27,7 +27,8 @@ from typing import Any, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
-from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
+from eess._engine import judged, kernel, reported, spelt
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
 __all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "Function", "InPlan", "Made", "Pattern", "Referred", "Step", "Terminals",
@@ -180,6 +181,8 @@ class Dialect(ABC):
     package: str | None = None
     #: How Python spells the names what the engine refuses of a step is said in, where it says them as a plan does.
     spelling: Mapping[str, str] = {}
+    #: Whether the engine ends a rule itself, in the request that judges it, as eess-py's does until task 99.
+    ends: bool = False
 
     @property
     @abstractmethod
@@ -187,15 +190,20 @@ class Dialect(ABC):
         """The engine handle its rules are judged on."""
 
     @abstractmethod
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        """The request the engine judges `plan` by. It says all the verdict rests on, for `eess_binding.Engine` answers a
-        request on the first of its handles that is free: what an earlier one left on another is not there, or is older."""
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
+        """The request the engine judges `plan` by, as `writing` wrote it. It says all the verdict rests on, for
+        `eess_binding.Engine` answers a request on the first of its handles that is free: what an earlier one left on another is
+        not there, or is older. What it answers is the receipt and the rule the kernel's terminal takes (`reported`)."""
 
     @abstractmethod
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        """The request the engine answers with `plan`'s sentence (`describeRule()`), judging nothing."""
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        """`plan` as the sentence that says it (`describeRule()`), judging nothing; anything but a text where it has none."""
 
-    def refused(self, plan: Mapping[str, Any]) -> str | None:
+    def writing(self) -> Writing:
+        """What writes a plan for the engine: its own, where a plan names what its request holds."""
+        return Writing()
+
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """What the engine refuses of the last step of `plan` as it is written; nothing where it takes it, or says it only of
         the whole rule, when it is judged."""
         return None
@@ -203,20 +211,17 @@ class Dialect(ABC):
     def taken[M: Made](self, made: M) -> M:
         """A value a function of the dialect's made, where its engine takes what the function was given."""
         __tracebackhide__ = True
-        self._ask(made.chain())
+        self._ask(made.chain)
         return made
 
-    def _ask(self, chain: list[dict[str, Any]]) -> None:
-        """Raises what the engine refuses of the last step of `chain`, in the words and the spelling its author reads."""
+    def _ask(self, written: Callable[[Writing], list[dict[str, Any]]]) -> None:
+        """Raises what the engine refuses of the last step of a chain, in the words and the spelling its author reads."""
         __tracebackhide__ = True
-        why = self.refused({"chain": chain})
+        writing = self.writing()
+        chain = written(writing)
+        why = self.refused({"chain": chain}, writing)
         if why is not None:
-            raise ArchConfigError(_spelt(why, self.spelling), reason="step-not-taken", subject=_spelt(chain[-1]["name"], self.spelling))
-
-
-def _spelt(text: str, spelling: Mapping[str, str]) -> str:
-    """What the engine says of a step, each name as Python writes it (`haveSection` → `have_section`)."""
-    return re.sub(r"\b[a-z]+[A-Z][A-Za-z]*\b", lambda name: spelling.get(name[0], name[0]), text)
+            raise ArchConfigError(spelt(why, self.spelling), reason="step-not-taken", subject=spelt(chain[-1]["name"], self.spelling))
 
 
 def _value(value: object) -> Any:
@@ -285,7 +290,7 @@ def _of_python(text: object, flags: int) -> str:
     raw = f'r"{text}"' if '"' not in text and "\n" not in text and not text.endswith("\\") else repr(text)
     write = f'pattern({raw}{f", {json.dumps(letters)}" if letters else ""})'
     verbose = ", without the spaces and comments `re.VERBOSE` leaves out" if flags & re.X else ""
-    fault = _kernel("patternFault", text, letters)
+    fault = kernel("patternFault", text, letters)
     return (f"a pattern of a rule is ECMAScript's, which reads some texts otherwise than Python's `re` does (ADR-027 clause 4): "
             f"write `{write}`{verbose}" + (f", and in it, what this says: {fault}" if fault is not None else ""))
 
@@ -305,7 +310,7 @@ class Pattern(InPlan):
             given = text if not isinstance(text, str) else flags
             raise TypeError(f"pattern() takes a text and its flags as a text, and was given {type(given).__name__}")
         self._written = {"regex": text, "flags": flags or ""}
-        fault = _kernel("patternFault", text, flags or "")
+        fault = kernel("patternFault", text, flags or "")
         if fault is not None:
             raise ArchConfigError(str(fault), reason="pattern-not-read", subject=repr(self))
 
@@ -328,17 +333,6 @@ def pattern(text: str, flags: str | None = None) -> Pattern:
     The same forms waive less the other way round (`\\w` and `\\d` match ASCII alone, `.` matches neither `\\r` nor U+2028), and `$` is the end of the text, never the place before its last line break."""
     __tracebackhide__ = True
     return Pattern(text, flags)
-
-
-def _kernel(function: str, *args: object) -> Any:
-    """What the kernel's `function` answers of `args`. Anything but its answer (a binding without the function, a fault) is
-    raised: a check that could not be made is not one that passed."""
-    request = {"version": "eess-plan/1", "dialect": "eess", "op": "call", "cwd": os.getcwd(), "function": function, "args": list(args)}
-    answer = eess_binding.answered(eess_binding.judge(json.dumps(request)))
-    said = json.loads(answer["stdout"]) if "stdout" in answer else {}
-    if "value" not in said:
-        raise EngineFault(function, str(answer.get("detail", said or answer)))
-    return said["value"]
 
 
 class Chain:
@@ -380,7 +374,7 @@ def _taken[C: Chain](made: C) -> C:
     """The chain a step made, where the dialect's engine takes the step; what it refuses of one is raised as it is written, as
     the TypeScript dialects raise it (ADR-027 clause 4)."""
     __tracebackhide__ = True
-    made._dialect._ask(made._chain())
+    made._dialect._ask(made._chain)
     return made
 
 
@@ -423,7 +417,8 @@ class Terminals(Chain):
 
     def request(self) -> dict[str, Any]:
         """The request the engine judges this rule by, its dialect's (`Dialect.request`)."""
-        return self._dialect.request(self.plan())
+        writing = self._dialect.writing()
+        return self._dialect.request({"chain": self._chain(writing)}, writing)
 
     def check(self, *, format: Format | None = None) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
@@ -464,38 +459,28 @@ class Terminals(Chain):
         return Receipt([Finding.of(v) for v in result["violations"]], result["evidence"])
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
-        """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised. The one path of every
-        terminal of every dialect. The terminal is asked in the rule's own request, which eess-py's engine answers; task 99
-        makes it the kernel's `terminal` op, here."""
+        """What the kernel's terminal says of the rule; a refusal raised. The one path of every terminal of every dialect: the
+        dialect's engine judges the rule, and the kernel's terminal ends it, over the receipt that engine answered."""
+        members: dict[str, Any] = {} if format is None else {"format": format}
         request = self.request()
-        request["terminal"] = terminal
-        request["env"] = eess_binding.environment()
-        if format is not None:
-            request["format"] = format
-        return _verdict(self._judged(request), terminal)
+        if self._dialect.ends:
+            said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members})
+        else:
+            said = reported(terminal, self._judged(request), host=host(self._dialect.spelling), **members)
+        return _verdict(said, terminal)
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
-        """What the engine said of `request`; a refusal and a fault raised by name."""
-        answer = eess_binding.answered(self._dialect.engine.judge(json.dumps(request)))
-        if "declined" in answer:
-            raise Refused(self._subject(), str(answer["declined"]), str(answer.get("detail", "")))
-        if "fault" in answer:
-            at = answer.get("at")
-            raise EngineFault(str(answer["fault"]), str(answer.get("detail", "")), at if isinstance(at, str) else None)
-        said: dict[str, Any] = json.loads(answer["stdout"])
-        if said.get("judged") is not True:
-            detail = said.get("reason", said.get("threw", "the engine judged nothing"))
-            raise Refused(self._subject(), "rule-kind-not-ported", str(detail))
-        return said
+        """What the dialect's engine said of `request`; a refusal and a fault raised by name."""
+        return judged(self._dialect.engine.judge, request, self._subject, self._dialect.spelling)
 
     def _subject(self) -> str:
         """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""
         if self.id is not None:
             return self.id
+        writing = self._dialect.writing()
         try:
-            said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(self._dialect.describing(self.plan()))))["stdout"])
-            described = said["described"]["rule"]
-        except (KeyError, TypeError, ValueError):
+            described = self._dialect.sentence({"chain": self._chain(writing)}, writing)
+        except (ArchConfigError, EngineFault):
             return "(no id)"
         return described if isinstance(described, str) else "(no id)"
 

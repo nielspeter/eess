@@ -31,12 +31,12 @@ class Told(Dialect):
     def engine(self) -> eess_binding.Engine:
         raise AssertionError("nothing is judged here")
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         raise AssertionError("nothing is judged here")
 
-    describing = request
+    sentence = request
 
-    def refused(self, plan: Mapping[str, Any]) -> str | None:
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         self.asked.append(plan)
         step = plan["chain"][-1]
         return f"{step['name']}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None

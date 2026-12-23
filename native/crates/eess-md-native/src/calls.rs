@@ -366,7 +366,7 @@ fn tag_is_language(args: &[Value]) -> Result<Judgement, String> {
 pub(crate) fn held_of<'h>(
     args: &[Value],
     i: usize,
-    corpora: &'h HashMap<String, Held>,
+    corpora: &'h Corpora,
 ) -> Result<&'h Held, String> {
     let id = at(args, i)["corpus"]
         .as_str()
@@ -553,7 +553,7 @@ fn match_table_rows(args: &[Value]) -> Result<Judgement, String> {
 
 /// `vocabulary(corpus, options)`'s terms: each a text (a term `normalize` made into anything else
 /// is declined by name).
-fn vocabulary(args: &[Value], corpora: &HashMap<String, Held>) -> Result<Judgement, String> {
+fn vocabulary(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
     let held = held_of(args, 0, corpora)?;
     let Value::Object(o) = at(args, 1) else {
         return Err("vocabulary options that are not an object".into());
@@ -568,10 +568,7 @@ fn vocabulary(args: &[Value], corpora: &HashMap<String, Held>) -> Result<Judgeme
 }
 
 /// The corpus argument 1 names and the index in it of the document argument 2 names (by its path).
-fn held_document<'h>(
-    args: &[Value],
-    corpora: &'h HashMap<String, Held>,
-) -> Result<(&'h Held, usize), String> {
+fn held_document<'h>(args: &[Value], corpora: &'h Corpora) -> Result<(&'h Held, usize), String> {
     let held = held_of(args, 1, corpora)?;
     let rel = at(args, 2)["relPath"]
         .as_str()
@@ -589,7 +586,7 @@ fn held_document<'h>(
 /// 5252): `token.test(doc)` and `token.undecided(doc)`. The token is read as `docs(corpus).that()
 /// .satisfy(token)` reads it, and judged on that document: `membership` true, false, or `null` with
 /// the causes it cannot judge the document by (ADR-021).
-fn test_document(args: &[Value], corpora: &HashMap<String, Held>) -> Result<Judgement, String> {
+fn test_document(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
     let (held, d) = held_document(args, corpora)?;
     let c = &held.md;
     let chain = [
@@ -690,7 +687,7 @@ fn holds_host(v: &Value) -> bool {
 /// of a corpus the engine loaded (`{ doc, line }`, finding 5940): `p` read as a rule reads
 /// `inSections(p)`'s, and judged on the element's document and line as a rule judges its elements
 /// (strong Kleene `any` over the sections `p` selects that hold the line).
-fn test_in_sections(args: &[Value], corpora: &HashMap<String, Held>) -> Result<Judgement, String> {
+fn test_in_sections(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
     let (held, d) = held_document(args, corpora)?;
     let doc = at(args, 2);
     let c = &held.md;
@@ -758,7 +755,7 @@ fn lines_table(
 }
 
 /// One of eess-md's exported functions, called outside a rule.
-pub fn call(step: &Value, corpora: &HashMap<String, Held>) -> Judgement {
+pub fn call(step: &Value, corpora: &Corpora) -> Judgement {
     let name = step["name"].as_str().unwrap_or_default();
     let args = step["args"].as_array().map_or(&[][..], Vec::as_slice);
     let answer = match name {

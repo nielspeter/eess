@@ -3,7 +3,7 @@
 //! a document's text, model or tree by ticket and index when its code asks (`read`), and gives the
 //! ticket back when its corpus object and every document of it are gone (`release`).
 //!
-//!   {"op":"load","root":"/abs","walk":{"ignoreDirs":[…]},"options":{roots, frozen, ignore,
+//!   {"op":"load","root":"/abs","walk":{"ignoreDirs":[…]}|true,"options":{roots, frozen, ignore,
 //!    expectEmptyRoots, expectEmptyFrozen},"texts":null}                       (`corpus()`)
 //!   {"op":"load","root":"/abs","fileIndex":[…],"options":{…},"texts":null}   (a host's own walk)
 //!   {"op":"load","root":"/abs"|null,"options":{…},"texts":{relPath: text}}  (`corpusFromText()`)
@@ -271,6 +271,11 @@ impl Loaded {
         })
     }
 
+    /// The key of its content, which its `load` answered.
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+
     /// Whether `held` was made of this corpus: they name one index (finding 4312).
     pub fn holds(&self, held: &Held) -> bool {
         Arc::ptr_eq(&self.corpus.file_index, &held.given.corpus.file_index)
@@ -493,6 +498,18 @@ fn parses(read: &[(String, String)], kept: &mut KeptParses) -> Vec<Parsed> {
     parsed
 }
 
+/// The folders a walk does not enter: the engine's own (`true`), or those a host names. A walk that
+/// says neither is refused: what it entered too much would be linked to, and pass.
+fn not_entered(walk: &Value) -> Result<Vec<String>, String> {
+    if walk.as_bool() == Some(true) {
+        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());
+    }
+    match &walk["ignoreDirs"] {
+        Value::Array(_) => strings(&walk["ignoreDirs"]),
+        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),
+    }
+}
+
 /// What a corpus is made of: a text corpus's root, index and roots decided here (its refusals
 /// `corpusFromText`'s); a disk corpus's, its walk (made here when the request asks, `walk`, else the
 /// host's, `fileIndex`) and the caller's roots.
@@ -520,11 +537,18 @@ fn made_of(
     // `corpus()`'s walk (finding 5956, E8): every file under the root, the folders `ignoreDirs`
     // names never entered, as core's `walkFiles(root, root, ignoreDirs)` walked it in the host.
     let index = if let Some(walk) = request.get("walk").filter(|w| !w.is_null()) {
-        let ignore_dirs = strings(&walk["ignoreDirs"]).map_err(|why| refuse(&why))?;
+        let ignore_dirs = not_entered(walk).map_err(|why| refuse(&why))?;
         let ignored = |name: &str| ignore_dirs.iter().any(|d| d == name);
         eess_kernel::file_walk::walk_files(&run.cwd, root, root, &ignored)
     } else {
-        strings(&request["fileIndex"]).map_err(|why| refuse(&why))?
+        // An index nobody walked is no index: every link of the corpus would be judged against it.
+        let index = request
+            .get("fileIndex")
+            .filter(|i| i.is_array())
+            .ok_or_else(|| {
+                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")
+            })?;
+        strings(index).map_err(|why| refuse(&why))?
     };
     let roots = options
         .roots
@@ -997,6 +1021,17 @@ pub fn release(request: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A folder of the disk with a document, and one a build wrote.
+    fn folder_with_built_files() -> String {
+        let root = std::env::temp_dir().join(format!("eess-md-walk-{}", std::process::id()));
+        for (file, text) in [("docs/a.md", "# A\n"), ("dist/b.md", "# B\n")] {
+            let path = root.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        root.to_string_lossy().into_owned()
+    }
 
     /// Bug 0701: a kept parse is never replaced; keeping a text already kept hands back the parse
     /// kept first and makes none, so the kept parses only grow between trims.
@@ -1530,6 +1565,58 @@ mod tests {
             refused,
             json!({ "ok": false, "reason": "corpus()'s cwd is an empty text, which names no folder: give the folder, or leave it out for the working directory" })
         );
+    }
+
+    /// A corpus on disk says what it was walked by, or it is refused: a folder entered that should
+    /// not be is one a link resolves to, and an index that is missing resolves nothing (task 82 of
+    /// plan 0686). `true` is the engine's own list, which no host then copies.
+    #[test]
+    fn a_walk_says_which_folders_it_does_not_enter() {
+        let mut kept = KeptParses::new();
+        let root = folder_with_built_files();
+        let mut ask = |more: Value| {
+            let mut request = json!({ "op": "load", "root": root, "texts": null,
+                "options": { "roots": ["**/*.md"] } });
+            if let (Value::Object(r), Value::Object(m)) = (&mut request, more) {
+                r.extend(m);
+            }
+            load(&request, &invocation(), &mut kept)
+        };
+        let own = ask(json!({ "walk": true }));
+        assert_eq!(own["fileIndex"], json!(["docs/a.md"]), "{own}");
+        assert_eq!(
+            own["fileIndex"],
+            ask(json!({ "walk": { "ignoreDirs": corpus_load::BUILTIN_IGNORE } }))["fileIndex"]
+        );
+        assert_eq!(
+            ask(json!({ "walk": { "ignoreDirs": [] } }))["fileIndex"],
+            json!(["dist/b.md", "docs/a.md"])
+        );
+        for walk in [
+            json!({}),
+            json!(false),
+            json!({ "ignoreDirs": null }),
+            json!("dist"),
+        ] {
+            let refused = ask(json!({ "walk": walk }));
+            assert_eq!(
+                refused["reason"], "a `walk` that is neither true nor names its `ignoreDirs`",
+                "{walk}"
+            );
+        }
+        for none in [
+            json!({}),
+            json!({ "fileIndex": null }),
+            json!({ "walk": null }),
+        ] {
+            let refused = ask(none.clone());
+            assert_eq!(
+                refused["reason"],
+                "a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made",
+                "{none}"
+            );
+        }
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     /// `corpus()` asks the engine to walk (finding 5956): the walk is the kernel's `walkFiles`, the

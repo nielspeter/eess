@@ -234,6 +234,31 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         request("eess-md", "drop", None, json!({ "id": "nothing-held" })),
     ];
     requests.extend(md_requests("c1"));
+    // A corpus loaded, named in the request that judges on it, and given back.
+    let load = |walk: Value| {
+        let body = json!({ "root": dir.to_string_lossy(), "walk": walk, "options": { "roots": ["a.md"] }, "texts": null });
+        request("eess-md", "load", Some(&dir), body)
+    };
+    requests.push(load(json!(true)));
+    requests.push(load(json!({ "ignoreDirs": ["dist"] })));
+    let docs = json!({ "chain": [
+        { "name": "docs", "args": [{ "corpus": "c0" }] },
+        { "name": "should", "args": [] },
+        { "name": "haveTitle", "args": [] },
+    ] });
+    let named = json!({ "c0": { "ticket": 1_000_000, "key": "k" } });
+    requests.push(request(
+        "eess-md",
+        "judge",
+        None,
+        json!({ "kind": "rule", "context": true, "corpora": named, "plan": docs }),
+    ));
+    requests.push(request(
+        "eess-md",
+        "release",
+        None,
+        json!({ "ticket": 1_000_000 }),
+    ));
     // `matchers: null` is no matchers.
     requests.push(request(
         "eess-ts",
@@ -696,6 +721,17 @@ fn the_validator_refuses_what_the_schema_does_not_allow() {
         (
             "request",
             json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        // A corpus named without its key, which another process's ticket would pass for, and a walk
+        // that says nothing of what it does not enter.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "plan": { "chain": [] },
+                "corpora": { "c0": { "ticket": 1 } } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "load", "cwd": "/", "root": "/", "walk": {}, "options": {} }),
         ),
         // eess-ts's call: a node with neither its text nor a held file, or a held file unnamed.
         (

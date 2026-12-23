@@ -1,20 +1,22 @@
 """eess-md's hook into eess's runtime (`eess.internal`, ADR-027 clause 2; plan 0686, task 82), written by hand once: the engine
-its rules are asked of, what that refuses of a step as it is written, and the values of eess-md's that its functions make. How a
-rule is held, written into its plan and judged by its terminals is the runtime's, one for every dialect.
+its rules are asked of, the corpora it holds for them, what it refuses of a step as it is written, and the values of eess-md's that
+its functions make. How a rule is held, written into its plan and judged by its terminals is the runtime's, one for every dialect.
 
-A rule is written here and not judged yet: its terminals, and the presets, are refused by name until the corpus a plan names is
-held for it (plan 0686, task 82). Standard library, `eess` and `eess_binding` only."""
+A corpus is read as it is made, at the author's line, and is what it was then: a rule judges the files as `corpus()` found them. The
+engine holds it by a ticket, which each request says beside the key of what was read, so that a rule is judged on its own corpus or on
+none. The presets are refused by name until the runtime has what ends them. Standard library, `eess` and `eess_binding` only."""
 
 from __future__ import annotations
 
-import json
 import os
+import weakref
+from collections import deque
 from collections.abc import Mapping
 from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt
-from eess.internal import Dialect, Made, Value, refusing
+from eess.internal import Dialect, Made, Value, Writing, asked, refusing, register_source_text, spelt
 
 from eess_md._steps import SPELLING
 
@@ -22,9 +24,28 @@ __all__ = ["HOOK", "AnchorRule", "Corpus", "ParsedCodeBlocks", "Vocabulary"]
 
 __tracebackhide__ = refusing
 
+#: The tickets of the corpora that are gone. A finaliser runs wherever Python collects, inside another request of this thread's
+#: too, so it only leaves the ticket here, and the next request gives it back.
+_LEFT: deque[int] = deque()
+
 
 class Corpus(Value):
     """The Markdown a rule judges: `corpus()` of files, or `corpus_from_text()` of texts."""
+
+    def __init__(self, made: Made) -> None:
+        __tracebackhide__ = True
+        super().__init__(made)
+        self._ticket, self._key = _loaded(made.chain()[0])
+        # Not at the end of the process, which holds nothing after it.
+        weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
+
+    def in_plan(self, writing: Writing) -> dict[str, Any]:
+        """A request names it; a plan that is read says the call that made it, as every host's does."""
+        return writing.corpus(self) if isinstance(writing, _Naming) else super().in_plan(writing)
+
+    def __reduce__(self) -> NoReturn:
+        raise TypeError("a corpus is held by the process that loaded it, so neither it nor a rule about it can be sent to another: "
+                        "make it in the process that judges, as a worker that imports the rule file does")
 
 
 class Vocabulary(Value):
@@ -39,6 +60,25 @@ class AnchorRule(Value):
     """How a renderer makes the anchors of a page (`github_anchors()`); one of your own is an `AnchorRuleDict`."""
 
 
+class _Naming(Writing):
+    """A plan for the engine: each corpus is a name of this plan's, `c0` the first, and the request says what it is."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._corpora: list[Corpus] = []
+
+    def corpus(self, corpus: Corpus) -> dict[str, Any]:
+        at = next((at for at, each in enumerate(self._corpora) if each is corpus), None)
+        if at is None:
+            at = len(self._corpora)
+            self._corpora.append(corpus)
+        return {"corpus": f"c{at}"}
+
+    def corpora(self) -> dict[str, dict[str, Any]]:
+        """What each name is: its ticket, which another process counts too, and the key of what was read."""
+        return {f"c{at}": {"ticket": each._ticket, "key": each._key} for at, each in enumerate(self._corpora)}
+
+
 class Markdown(Dialect):
     """What eess-md gives the runtime of its rules."""
 
@@ -50,37 +90,103 @@ class Markdown(Dialect):
 
     @property
     def engine(self) -> eess_binding.Engine:
+        """The engine handle its rules are asked of, the corpora that nothing holds any more given back first."""
         if self._engine is None:
             self._engine = eess_binding.Engine()
+        while _LEFT:
+            try:
+                ticket = _LEFT.popleft()
+            except IndexError:  # another thread gave the last one back
+                break
+            asked(self._engine.judge, _request("release", ticket=ticket), "a corpus")
         return self._engine
 
-    def refused(self, plan: Mapping[str, Any]) -> str | None:
+    def writing(self) -> Writing:
+        return _Naming()
+
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """What eess-md refuses of the step, asked of its engine at every step: which steps it checks is the engine's to know."""
-        request = {"version": "eess-plan/1", "dialect": "eess-md", "op": "judge", "kind": "validate", "cwd": os.getcwd(), "plan": dict(plan)}
-        answer = eess_binding.answered(eess_binding.judge(json.dumps(request)))
-        said = json.loads(answer["stdout"]) if "stdout" in answer else {}
+        __tracebackhide__ = True
+        said = asked(self.engine.judge, _judging("validate", plan, writing), _written(plan))
         refused = said.get("refused")
         if isinstance(refused, str):
             return refused
         # It takes the step, or declines the chain (`judged` false), which it says of the rule when that is judged.
         if said.get("judged") is not False and said.get("output") != {"ok": True}:
-            raise EngineFault("validate", str(answer.get("detail", said or answer)))
+            raise EngineFault("validate", str(said))
         return None
 
     def preset(self, made: Made) -> Receipt:
         """What a preset finds, judged as it is called."""
-        _not_judged(made.chain()[0]["name"])
+        name = _written({"chain": made.chain()})
+        raise ArchConfigError(f"`{name}`: this version of eess-md for Python judges no preset yet, so nothing was checked",
+                              reason="not-judged-yet", subject=name)
 
-    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        _not_judged(plan["chain"][0]["name"])
+    def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
+        """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
+        return {**_judging("rule", plan, writing), "context": True}
 
-    def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
-        _not_judged(plan["chain"][0]["name"])
+    def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
+        output = asked(self.engine.judge, _judging("describe", {**plan, "as": "rule"}, writing), "(no id)").get("output")
+        return output.get("rule") if isinstance(output, Mapping) else None
 
 
-def _not_judged(name: str) -> NoReturn:
-    raise ArchConfigError(f"`{SPELLING.get(name, name)}`: this version of eess-md for Python writes rules and judges none yet, so nothing was checked",
-                          reason="not-judged-yet", subject=SPELLING.get(name, name))
+def _request(op: str, **members: object) -> dict[str, Any]:
+    return {"version": "eess-plan/1", "dialect": "eess-md", "op": op, "cwd": os.getcwd(), **members}
+
+
+def _judging(kind: str, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
+    corpora = writing.corpora() if isinstance(writing, _Naming) else {}
+    return _request("judge", kind=kind, plan=dict(plan), corpora=corpora)
+
+
+def _written(plan: Mapping[str, Any]) -> str:
+    """The last step of `plan`, as Python writes its name."""
+    name = str(plan["chain"][-1]["name"])
+    return SPELLING.get(name, name)
+
+
+def _loaded(call: Mapping[str, Any]) -> tuple[int, str]:
+    """The corpus a call of `corpus()` or `corpus_from_text()` says, read and held by the engine: its ticket, and the key of what
+    was read. What it refuses of one is raised in its words."""
+    __tracebackhide__ = True
+    name, args = SPELLING.get(call["name"], call["name"]), call["args"]
+    text = call["name"] == "corpusFromText"
+    options: dict[str, Any] = dict(args[1] if text and len(args) > 1 else {} if text else args[0])
+    root, folder = options.pop("root", None), options.pop("cwd", None)
+    if text:
+        load = _request("load", root=root, texts=args[0], options=options)
+    else:
+        # Read from this folder wherever the process stands later; an empty text is the engine's to refuse. `walk`: the folders the
+        # engine does not enter are its own to list, for a copy here would be another verdict where the two part.
+        here = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
+        load = _request("load", root=here, walk=True, options=options)
+    said = asked(HOOK.engine.judge, load, name)
+    if said.get("ok") is not True:
+        why = said.get("refused", said.get("reason", f"{said.get('unreadable')} could not be read"))
+        raise ArchConfigError(spelt(str(why), SPELLING), reason="corpus-not-taken", subject=name)
+    ticket, key, at = said.get("ticket"), said.get("key"), said.get("root")
+    if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str):
+        raise EngineFault("load", str(said))
+    try:
+        if text:
+            _registered(name, at, args[0], root is not None)
+    except BaseException:
+        _LEFT.append(ticket)
+        raise
+    return ticket, key
+
+
+def _registered(name: str, root: str, texts: Mapping[str, str], given: bool) -> None:
+    """The texts registered, for a comment that waives a finding of theirs is read from them. The remedy of a root is added where
+    the author gave one: there is none for a root the texts name themselves."""
+    __tracebackhide__ = True
+    try:
+        register_source_text(root, texts)
+    except ArchConfigError as refused:
+        remedy = (" If the cause is the root you set: leave `root` unset, so the texts name their own root, or name a root that does "
+                  "not exist and is used for one map only.") if given else ""
+        raise ArchConfigError(f"{name}: {refused}{remedy}", reason=refused.reason, subject=name) from None
 
 
 #: The one hook of every rule of eess-md's: what a rule judges is its corpus, which its plan names.

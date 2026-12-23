@@ -17,6 +17,9 @@
 //!   {"op":"judge","kind":"rule"|"preset","plan":{"chain":[…]},"unfiltered":true}
 //!       → `judge::answer_json`, with "ms"
 //!     The rule as the recorder writes it; its corpus argument is `{ "corpus": "<id>" }`.
+//!     With `"corpora": {"<id>": {"ticket", "key"}}` the request says itself what its plan's names
+//!     are, each a corpus the host loaded (`cmd::named`). With `"context": true` the answer is what
+//!     the kernel's `terminal` takes, `{"receipt", "rule"}` (`judge::terminal_json`).
 //!   {"op":"drop","id":"c1"} → {"ok":true}
 //!   {"op":"corpus","id":"c1","ticket":7} → as above: the corpus a host loaded (`load`, below)
 //!   {"op":"load", …}, {"op":"read", …}, {"op":"release", …}: a corpus held for the host by ticket,
@@ -31,8 +34,9 @@ use std::time::Instant;
 use eess_kernel::fail::{Context, Fail};
 use serde_json::{Value, json};
 
+use crate::cmd::named::{Named, Unheld};
 use crate::corpus_load::{Corpus, Document};
-use crate::judge::{self, Given, Held};
+use crate::judge::{self, Corpora, Given, Held};
 use crate::link_rule::Parsed;
 
 /// What the link keeps of each text a `documents` request read: its parse (which holds the text), by
@@ -167,7 +171,8 @@ pub struct Link {
     /// What the link runs in: a `documents` request's relative paths are read from its working
     /// directory, and its environment says whether timings are asked for.
     run: eess_kernel::Invocation,
-    held: HashMap<String, Held>,
+    held: Corpora,
+    named: Named,
     kept: Kept,
     /// The lines for stderr the requests answered so far said, until taken.
     stderr: Vec<String>,
@@ -178,6 +183,7 @@ impl Link {
         Self {
             run,
             held: HashMap::new(),
+            named: Named::default(),
             kept: Kept::new(),
             stderr: Vec::new(),
         }
@@ -225,7 +231,7 @@ impl Link {
         answer(
             request,
             &self.run,
-            &mut self.held,
+            (&mut self.held, &mut self.named),
             &mut self.kept,
             &mut self.stderr,
             host,
@@ -245,9 +251,15 @@ impl Link {
         }
     }
 
+    /// Why a request's own corpora cannot be judged on, where they cannot ([`Named::of`]): a caller
+    /// that refuses by name asks before it asks for the answer.
+    pub fn unheld(&mut self, request: &Value) -> Option<Unheld> {
+        self.named.of(request).err()
+    }
+
     /// A corpus handed over, by its id (for a measurement or a test).
     pub fn held(&self, id: &str) -> Option<&Held> {
-        self.held.get(id)
+        self.held.get(id).map(AsRef::as_ref)
     }
 
     /// The lines for stderr said since they were last taken (`documents`' timings, when asked for).
@@ -259,7 +271,7 @@ impl Link {
 fn answer(
     request: &Value,
     run: &eess_kernel::Invocation,
-    held: &mut HashMap<String, Held>,
+    (held, named): (&mut Corpora, &mut Named),
     kept: &mut Kept,
     stderr: &mut Vec<String>,
     host: Option<&crate::host::Host>,
@@ -290,7 +302,7 @@ fn answer(
             };
             match made {
                 Ok(h) => {
-                    held.insert(id.to_string(), h);
+                    held.insert(id.to_string(), std::sync::Arc::new(h));
                     json!({ "ok": true, "ms": ms() })
                 }
                 Err(reason) => {
@@ -300,8 +312,15 @@ fn answer(
             }
         }
         Some("judge") => {
+            let named = match named.of(request) {
+                Ok(named) => named,
+                Err(why) => return json!({ "judged": false, "reason": why.words() }),
+            };
+            let held = named.as_ref().unwrap_or(held);
             let kind = request["kind"].as_str().unwrap_or("rule");
-            let unfiltered = request["unfiltered"].as_bool().unwrap_or(false);
+            // What the kernel's `terminal` takes is the receipt before its filters.
+            let context = request["context"].as_bool() == Some(true);
+            let unfiltered = context || request["unfiltered"].as_bool().unwrap_or(false);
             // A non-vacuity probe's engine mutants (`mutants.rs`), only in a library built with the
             // `nonvacuity-mutants` feature: loud, and refused by name.
             #[cfg(feature = "nonvacuity-mutants")]
@@ -322,7 +341,11 @@ fn answer(
             let j = judge::judge_with(kind, &request["plan"], held, unfiltered, host, &run);
             #[cfg(feature = "nonvacuity-mutants")]
             crate::mutants::set_mutants(Vec::new());
-            let mut a = judge::answer_json(&j);
+            let mut a = if context {
+                judge::terminal_json(&j)
+            } else {
+                judge::answer_json(&j)
+            };
             if let Value::Object(m) = &mut a {
                 m.insert("ms".into(), json!(ms()));
             }
@@ -340,7 +363,11 @@ fn answer(
         // How many document texts this process has parsed: what eess-md's `parseMemoStats()`
         // counts of its own parser, which the native build never calls (finding 4694).
         Some("parses") => json!({ "ok": true, "value": crate::link_rule::document_parses() }),
-        Some("release") => crate::cmd::loaded::release(request),
+        Some("release") => {
+            let answer = crate::cmd::loaded::release(request);
+            named.let_go();
+            answer
+        }
         Some("drop") => {
             if let Some(id) = request["id"].as_str() {
                 held.remove(id);
@@ -419,7 +446,7 @@ fn note_cpu() {
 mod tests {
     use super::*;
 
-    fn ask(request: Value, held: &mut HashMap<String, Held>, kept: &mut Kept) -> Value {
+    fn ask(request: Value, held: &mut Corpora, kept: &mut Kept) -> Value {
         answer(
             &request,
             &eess_kernel::Invocation::default(),
@@ -431,7 +458,7 @@ mod tests {
     }
 
     /// A corpus `c1` of one document, `a.md`, handed over with its text.
-    fn load_one(root: &str, text: &str, held: &mut HashMap<String, Held>, kept: &mut Kept) {
+    fn load_one(root: &str, text: &str, held: &mut Corpora, kept: &mut Kept) {
         let loaded = ask(
             json!({ "op": "corpus", "id": "c1", "root": root,
                 "documents": [["a.md", false, text]], "fileIndex": ["a.md"], "roots": ["a.md"],
