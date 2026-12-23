@@ -1,3 +1,4 @@
+import path from 'node:path'
 import type { DiagnosableRule } from '../../core/diagnose.js'
 import { diagnose } from '../../core/diagnose.js'
 import { isArchRuleError } from '@nielspeter/eess'
@@ -44,14 +45,16 @@ export async function runDoctor(args: DoctorArgs): Promise<number> {
   const files: Record<string, unknown>[] = []
   const rules: DiagnosableRule[] = []
   await inRunOf(args.ruleFiles, async () => {
+    // Where the run began: every rule file is looked for from here, whatever one of them does (bug 0971).
+    const from = process.cwd()
     for (const file of args.ruleFiles) {
       let count = 0
       try {
-        const loaded = await loadRuleFiles([file])
+        const loaded = await loadRuleFiles([file], { from })
         // One at a time: a rule file may export more rules than a call takes arguments (bug 0667).
         for (const rule of loaded) rules.push(rule)
         count = loaded.length
-        const findings = inRuleFile(file, () => diagnose(loaded))
+        const findings = inRuleFile(path.resolve(from, file), () => diagnose(loaded))
         files.push({ file, rules: count, findings })
       } catch (error: unknown) {
         const atImport = isArchRuleError(error)

@@ -75,7 +75,8 @@ export async function runCheck(args: CheckArgs): Promise<number> {
   const started = Date.now()
   const format: OutputFormat = args.format === 'auto' ? detectFormat() : args.format
 
-  const loadOptions: LoadOptions = { fresh: args.fresh }
+  // Where the run began: every rule file is looked for from here, whatever one of them does (bug 0971).
+  const loadOptions: LoadOptions = { fresh: args.fresh, from: process.cwd() }
 
   // **Per rule file, and through the receipt** — bug 0269: each builder's `violations()`, the
   // receipt every builder carries, handed to the kernel's gate, never a `check()` whose throws are

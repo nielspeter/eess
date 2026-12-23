@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { detectFormat } from '@nielspeter/eess'
 import { withBaseline } from '../../helpers/baseline.js'
 import { diffAware } from '../../helpers/diff-aware.js'
@@ -74,6 +75,8 @@ async function runCheckInner(
   // Each rule file as this command finds it, handed to the kernel, whose end of the run gates,
   // counts, filters, reports and says what was checked (finding 5956, D2).
   const found = nativeRuleFiles()
+  // Where the run began: every rule file is looked for from here, whatever one of them does (bug 0971).
+  const from = process.cwd()
   for (const file of args.ruleFiles) {
     // TWO catches, at the two boundaries that can fail independently. Loading is
     // per file and can only be attributed to the file; evaluating is per builder,
@@ -84,7 +87,7 @@ async function runCheckInner(
     // Read before the module evaluates, so the delta below describes THIS file.
     const writtenBefore = violationsWritten()
     try {
-      builders = await loadRuleFiles([file], { fresh: args.fresh })
+      builders = await loadRuleFiles([file], { fresh: args.fresh, from })
     } catch (error: unknown) {
       // A user rule file that self-executes a throwing `.check()` at import surfaces its
       // violations rather than crashing: what it threw is handed to the kernel, which makes the
@@ -105,7 +108,7 @@ async function runCheckInner(
     found.loaded(file)
     for (const builder of builders) {
       try {
-        found.receipt(inRuleFile(file, () => builder.violations()))
+        found.receipt(inRuleFile(path.resolve(from, file), () => builder.violations()))
       } catch (error: unknown) {
         found.threw(error)
       }

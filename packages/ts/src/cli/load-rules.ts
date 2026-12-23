@@ -12,6 +12,12 @@ export type { RuleBuilderLike } from '@nielspeter/eess'
 interface LoadOptions {
   /** Use cache-busting imports for watch mode. Default: false */
   fresh?: boolean
+  /**
+   * The folder the files are looked for from: the one the run began in. A command that loads its
+   * rule files one call at a time reads it before the first, since a rule file may move the process
+   * (`process.chdir`) as it loads (bug 0971). Default: where the process stands at this call.
+   */
+  from?: string
 }
 
 /**
@@ -26,9 +32,11 @@ export async function loadRuleFiles(
   options?: LoadOptions,
 ): Promise<RuleBuilderLike[]> {
   const builders: RuleBuilderLike[] = []
+  // Read before any file loads: a rule file may move the process, and the next is not looked for there.
+  const from = options?.from ?? process.cwd()
 
   for (const file of files) {
-    const resolved = path.resolve(file)
+    const resolved = path.resolve(from, file)
     // What the file runs while it loads (a bare `.check()`, a factory) is its own (bug 0736).
     const leave = enterRuleFile(resolved)
     let items: unknown[]

@@ -29,6 +29,12 @@ export type { RuleBuilderLike } from '@nielspeter/eess'
 
 export interface LoadOptions {
   fresh?: boolean
+  /**
+   * The folder the files are looked for from: the one the run began in. A command that loads its
+   * rule files one call at a time reads it before the first, since a rule file may move the process
+   * (`process.chdir`) as it loads (bug 0971). Default: where the process stands at this call.
+   */
+  from?: string
 }
 
 let cachedJiti: ReturnType<typeof createJiti> | undefined
@@ -45,9 +51,11 @@ export async function loadRuleFiles(
 ): Promise<RuleBuilderLike[]> {
   const builders: RuleBuilderLike[] = []
   const jiti = getJiti(options?.fresh === true)
+  // Read before any file loads: a rule file may move the process, and the next is not looked for there.
+  const from = options?.from ?? process.cwd()
 
   for (const file of files) {
-    const resolved = path.resolve(file)
+    const resolved = path.resolve(from, file)
     const mod: unknown = await jiti.import(resolved)
 
     const exported = extractDefault(mod)
