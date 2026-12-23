@@ -67,14 +67,16 @@ The evaluator read the first form as an import of a name the package lacks, and 
 - **The evaluator** asks whether the package's path may hold the module (`takes_a_declined`) before it reads the import as one of the
   package from itself. That settles the seed's project and the `__all__` one.
 
-- **A module that is no package** has nothing under it, whatever finder the environment has (`is_of_a_plain_module`; the evaluator's `why_declined`): Python looks for its
-  `__path__` first and asks no finder where there is none. Read otherwise, `import m.x as x` was fixed in a bare environment alone, and still passed beside an editable
-  install's finder. One that gives itself a `__path__` is asked for.
+- **A module that is no package** and imports a module of its own (`import m.x as x`) beside another finder: whether it binds the name is not known (`of_a_plain_module`). In a
+  bare environment the row above settles it. Beside a finder the import was declined, and its taker passed.
 
-No answer moves to a pass that Python contradicts. Most move from a pass to a finding. Two kinds move the other way. Where the package that has the `*` holds a module of
-the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. And beside another finder, an import of a name that a plain module outside
-the project lacks was not known to a rule that names a module (`modulesNamed`), for the finder might serve it; it is read now as it is where no other finder is, and passes. The import raises, and Python asks
-that finder nothing. The verdict of a rule in `workspace` that said otherwise is turned. A package that cannot be loaded at all
+The first form of that last point said more: that such a module has nothing under it, whatever finder there is, since Python asks no finder where there is no `__path__`. That is taken out. A module may put
+another in `sys.modules` as its own, itself or by a helper it calls, and Python takes that one without asking anybody. So `import registers.sub` passed a rule against `json` where it had been not known, while Python
+takes `json` (the second review). Asking what an installed module does unseen, or calling none of those plain, would still have let through the one that a helper registers. Now no module is said to have nothing under it because
+it is no package, and the price is what it was before: beside a finder, an import that raises stays not known. @PRICE@
+
+No answer moves to a pass that Python contradicts. Most move from a pass to a finding. One kind moves the other way: where the package that has the `*` holds a module of
+the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. A package that cannot be loaded at all
 still gives its importers no finding of their own.
 
 ## Verification
@@ -85,12 +87,14 @@ still gives its importers no finding of their own.
       less, and `suppressed` with a `suppress`, both red.
 - [x] "a call through a star of a package whose own module of the name may not be there, or is not": the names walk's answer, a violation as before.
 - [x] "the same where the package that has the star holds a module of the name, that module alone allowed": a finding before, green now, and Python takes the module on 3.12 to 3.15.
-- [x] "a plain module that imports a module of its own, beside another finder": the taker passed before. Python was run with a finder that writes down what it is asked: never for the module of
-      a plain one, and for that of one with a `__path__`.
-- [x] "a name that is not in what is found, under a root beside the project and beside another finder", in `workspace`: turned from red to green, by Python with a finder that writes down what it is asked.
-- [x] Eight sabotage rows, "binds: …" and "absent: …", each red.
+- [x] "a plain module that imports a module of its own, beside another finder", in `cycles`: the taker passed before, and is a finding now.
+- [x] "a module that an installed one puts in `sys.modules` as its own, beside another finder", in `workspace`: red before this branch, green with the first form of the last point, red now. Python 3.12 to 3.15
+      take `json` there, and ask no finder for it. Of 108 answers over such modules (six ways to get a module or a path unseen, three forms of import, three places, with a finder and without), none
+      differs from the engine before this branch.
+- [x] Seven sabotage rows, "binds: …" and "absent: …". @ROWS@
 - [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). Seeds 8541, 8542, 8544 and 5401, 80 projects each: none differs.
 - [x] One import rule over the 327 packages of the wide comparison (27,055 modules), by the engine before and after: 34,899 findings, none new and none gone.
 
-Found beside it, and not of this question: what the `*` itself imports of such a package, and a package's own module imported only under a
+Found beside it: the same import passes in an environment with no other finder, before and after → [bug 0974](../0974-a-module-that-another-puts-in-sys-modules-as-its-own-is-read-as-nothing.md).
+And not of this question: what the `*` itself imports of such a package, and a package's own module imported only under a
 condition → [bug 0882](../0882-a-star-takes-a-package-s-own-modules-as-if-their-imports-always-ran-and-found-them.md)
