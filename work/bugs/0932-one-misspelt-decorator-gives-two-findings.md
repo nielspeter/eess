@@ -21,6 +21,8 @@ Fix: If that is how it should be, add .expect_empty(). If not, correct the name.
 
 `.expect_empty()` settles the second and leaves the first.
 
+The filter `call()`, merged since, does the same: the recorded rule `calls(p).that().call("os.gettenv")` has both findings.
+
 ## Root cause
 
 That a rule examined nothing is said wherever no cause of the rule's own explains it (bug
