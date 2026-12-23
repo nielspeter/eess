@@ -77,6 +77,12 @@ const NAMED_FOR = new Map([
   ['input', 'predicate'],
 ])
 
+/**
+ * The options whose list or dict names what is asked for, so that an empty one asks for less than its author wrote: a list
+ * that was computed and came out empty. `columns`: any table has all of no columns.
+ */
+const FILLED = new Set(['columns'])
+
 /** The functions of a list of arguments that refuse none: Python's signature asks for the first by itself. */
 const AT_LEAST_ONE = new Set(['and', 'or'])
 
@@ -265,7 +271,8 @@ class Layout {
         : p,
     )
     const at = `${owner}.${m.name}${brand && m.name === 'satisfy' ? ` (${brand})` : ''}`
-    return { ...this.#callable(m.name, at, m.doc, params), typeParams: m.typeParams, returns }
+    const { asked, typeParams } = m
+    return { ...this.#callable(m.name, at, m.doc, params), asked, typeParams, returns }
   }
 
   // ─── The functions ────────────────────────────────────────────────────────────────────────────────────────
@@ -280,6 +287,7 @@ class Layout {
     return {
       ...this.#callable(f.name, f.name, f.doc ?? doc, params),
       role: f.role,
+      asked: f.asked,
       entryPoint: f.entryPoints[0],
       plan: f.plan,
       typeParams,
@@ -340,6 +348,7 @@ class Layout {
         at: `${owner.of}.${f.name}`,
         doc: f.doc,
         optional: f.optional ?? false,
+        filled: FILLED.has(f.name),
         type: this.#type(f.type, owner.name + capital(f.name)),
       }))
 

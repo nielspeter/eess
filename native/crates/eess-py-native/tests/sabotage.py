@@ -13,7 +13,8 @@ replacement, and the crate's unit tests, its parse, facts, resolution and rule c
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
-row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`: a row that
+row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
+that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -94,6 +95,7 @@ PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
+MD = "crates/eess-md-native/src"
 HANDLES = f"{SEAM}/src/handles.rs"
 POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
@@ -120,6 +122,21 @@ ROWS = [
     ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
     ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
     ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
+    # On which corpus a rule of eess-md's is judged, and what of its verdict a host carries to the kernel's terminal (task 82):
+    # eess-md's tests of its commands and the seam's `named_corpora`.
+    ("corpora: a ticket believed without the key of its corpus", f"{MD}/cmd/named.rs", "        if loaded.key() != key {", "        if loaded.key() != key && key.is_empty() {"),
+    ("corpora: a name of the plan the request does not say, judged on", f"{MD}/cmd/named.rs", ".find(|name| !corpora.contains_key(name))", ".find(|name| !corpora.contains_key(name) && name.is_empty())"),
+    ("corpora: what a request says of its own not read", f"{MD}/cmd/serve.rs", "            let held = named.as_ref().unwrap_or(held);", "            let held = if named.is_some() { &*held } else { held };"),
+    ("corpora: a corpus kept when its ticket was given back", f"{MD}/cmd/named.rs", ".retain(|ticket, _| loaded::loaded(*ticket).is_some());", ".retain(|ticket, _| loaded::loaded(*ticket).is_some() || *ticket < u64::MAX);"),
+    ("corpora: another process's not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusOfAnotherProcess", "Declined::OperationNotRead"),
+    ("corpora: one given back not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusReleased", "Declined::OperationNotRead"),
+    ("context: the receipt after its filters", f"{MD}/cmd/serve.rs", '            let unfiltered = context || request["unfiltered"]', '            let unfiltered = request["unfiltered"]'),
+    ("context: a rule without its id", f"{MD}/builder.rs", '            ("id", meta.id),\n', ""),
+    ("context: a rule without its reason", f"{MD}/builder.rs", '            ("reason", self.reason.clone()),\n', ""),
+    ("context: a rule without what it excludes", f"{MD}/builder.rs", '        said.insert("exclusions".into(), Value::Array(exclusions));', '        said.insert("exclusions".into(), Value::Array(exclusions.into_iter().take(0).collect()));'),
+    ("folders: the engine's own folders entered", f"{MD}/cmd/loaded.rs", "        return Ok(corpus_load::BUILTIN_IGNORE.map(str::to_string).to_vec());", "        return Ok(corpus_load::BUILTIN_IGNORE[..1].iter().map(|d| (*d).to_string()).collect());"),
+    ("folders: one that names no folder taken for one that names none", f"{MD}/cmd/loaded.rs", """        _ => Err("a `walk` that is neither true nor names its `ignoreDirs`".into()),""", "        _ => Ok(Vec::new()),"),
+    ("folders: an index nobody walked taken for an empty one", f"{MD}/cmd/loaded.rs", """            .filter(|i| i.is_array())\n            .ok_or_else(|| {\n                refuse("a corpus on disk with neither a `walk` nor the `fileIndex` of a walk made")\n            })?;\n        strings(index)""", """            .unwrap_or(&Value::Null);\n        strings(index)"""),
     # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
     # process by the seam's `tests/threads.rs`.
     ("pool: a pool whose threads stay not said", POOL, "at most.\n    STARTED.store(true, Ordering::Release);\n", "at most.\n"),
@@ -1212,6 +1229,9 @@ ROWS = [
     ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
     ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
     ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
+    ("rule file: what a preset found left out", WORDS, 'attribute_to_rule_file(held(&rule["violations"])?, file);', 'attribute_to_rule_file(held(&rule["violations"])?.into_iter().take(0).collect(), file);'),
+    ("rule file: a finding of no place left with none", WORDS, 'eess_kernel::cli::attribute_to_rule_file(held(&rule["violations"])?, file)', 'held(&rule["violations"])?'),
+    ("rule file: that it stopped not said", WORDS, "        found.push(finding(\n", "        let _ = (finding(\n"),
     ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
     ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
     ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),
@@ -1429,11 +1449,28 @@ def of_seam(path: str) -> bool:
     return path.startswith((SEAM, POOL))
 
 
+def of_corpora(path: str) -> bool:
+    """Whether what a row breaks is how eess-md's engine names a corpus, which its own tests and the seam's hold."""
+    return path.startswith(MD) or path == f"{SEAM}/src/md.rs"
+
+
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
-    alone: no other crate's reach it."""
+    alone, and for one that breaks how eess-md names a corpus, that crate's and the seam's of it: no
+    other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    if of_corpora(broken):
+        held = subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "cmd::"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
+        if held.returncode != 0:
+            return held
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "named_corpora"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
     threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]
     if of_seam(broken):
         seam = subprocess.run([*threads, "--lib"], cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
@@ -1477,7 +1514,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1239
+FLOOR = 1255
 
 
 def self_check() -> list[str]:
