@@ -5138,7 +5138,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5160,7 +5160,7 @@
        "message": "this rule's target notRead('os.envrion') names nothing: `os` binds no `envrion`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. Where another platform's Python has it, declare it with .expectMissing('os.envrion'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5641,7 +5641,7 @@
        "message": "this rule's target notCall('datetime.now') names nothing: `datetime` binds no `now`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. Where another platform's Python has it, declare it with .expectMissing('datetime.now'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5663,7 +5663,7 @@
        "message": "this rule's target notCall('logging.warnn') names nothing: `logging` binds no `warnn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. Where another platform's Python has it, declare it with .expectMissing('logging.warnn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5685,7 +5685,7 @@
        "message": "this rule's target notCall('hashlib.md55') names nothing: `hashlib` binds no `md55`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. Where another platform's Python has it, declare it with .expectMissing('hashlib.md55'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5707,7 +5707,7 @@
        "message": "this rule's target notCall('asyncio.runn') names nothing: `asyncio` binds no `runn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. Where another platform's Python has it, declare it with .expectMissing('asyncio.runn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6885,7 +6885,7 @@
        "message": "whether the target notCall('editable.run') names anything is not known: no folder holds `editable.run`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8162,7 +8162,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8182,7 +8182,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8193,7 +8193,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8213,7 +8213,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8224,7 +8224,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8244,7 +8244,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8255,7 +8255,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8275,7 +8275,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -8286,7 +8286,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -8298,7 +8298,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -8310,7 +8310,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8332,7 +8332,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8344,7 +8344,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -8356,7 +8356,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8368,7 +8368,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -8426,7 +8426,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -8450,7 +8450,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -8508,7 +8508,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -8532,7 +8532,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -8590,7 +8590,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -8767,7 +8767,7 @@
        "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -13893,7 +13893,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -13915,7 +13915,7 @@
        "message": "this rule's target notRead('os.envrion') names nothing: `os` binds no `envrion`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. Where another platform's Python has it, declare it with .expectMissing('os.envrion'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14396,7 +14396,7 @@
        "message": "this rule's target notCall('datetime.now') names nothing: `datetime` binds no `now`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. Where another platform's Python has it, declare it with .expectMissing('datetime.now'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14418,7 +14418,7 @@
        "message": "this rule's target notCall('logging.warnn') names nothing: `logging` binds no `warnn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. Where another platform's Python has it, declare it with .expectMissing('logging.warnn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14440,7 +14440,7 @@
        "message": "this rule's target notCall('hashlib.md55') names nothing: `hashlib` binds no `md55`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. Where another platform's Python has it, declare it with .expectMissing('hashlib.md55'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14462,7 +14462,7 @@
        "message": "this rule's target notCall('asyncio.runn') names nothing: `asyncio` binds no `runn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. Where another platform's Python has it, declare it with .expectMissing('asyncio.runn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15640,7 +15640,7 @@
        "message": "whether the target notCall('editable.run') names anything is not known: no folder holds `editable.run`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16917,7 +16917,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -16937,7 +16937,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -16948,7 +16948,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -16968,7 +16968,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -16979,7 +16979,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -16999,7 +16999,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -17010,7 +17010,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -17030,7 +17030,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -17041,7 +17041,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -17053,7 +17053,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -17065,7 +17065,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17087,7 +17087,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17099,7 +17099,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -17111,7 +17111,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -17123,7 +17123,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -17181,7 +17181,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -17205,7 +17205,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -17263,7 +17263,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -17287,7 +17287,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -17345,7 +17345,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -17522,7 +17522,7 @@
        "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22673,7 +22673,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22695,7 +22695,7 @@
        "message": "this rule's target notRead('os.envrion') names nothing: `os` binds no `envrion`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. Where another platform's Python has it, declare it with .expectMissing('os.envrion'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23176,7 +23176,7 @@
        "message": "this rule's target notCall('datetime.now') names nothing: `datetime` binds no `now`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. Where another platform's Python has it, declare it with .expectMissing('datetime.now'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23198,7 +23198,7 @@
        "message": "this rule's target notCall('logging.warnn') names nothing: `logging` binds no `warnn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. Where another platform's Python has it, declare it with .expectMissing('logging.warnn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23220,7 +23220,7 @@
        "message": "this rule's target notCall('hashlib.md55') names nothing: `hashlib` binds no `md55`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. Where another platform's Python has it, declare it with .expectMissing('hashlib.md55'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23242,7 +23242,7 @@
        "message": "this rule's target notCall('asyncio.runn') names nothing: `asyncio` binds no `runn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. Where another platform's Python has it, declare it with .expectMissing('asyncio.runn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24420,7 +24420,7 @@
        "message": "whether the target notCall('editable.run') names anything is not known: no folder holds `editable.run`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25697,7 +25697,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25717,7 +25717,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25728,7 +25728,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25748,7 +25748,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25759,7 +25759,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25779,7 +25779,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25790,7 +25790,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25810,7 +25810,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -25821,7 +25821,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -25833,7 +25833,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -25845,7 +25845,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25867,7 +25867,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25879,7 +25879,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -25891,7 +25891,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25903,7 +25903,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -25961,7 +25961,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -25985,7 +25985,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -26043,7 +26043,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -26067,7 +26067,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -26125,7 +26125,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -26302,7 +26302,7 @@
        "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31465,7 +31465,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31487,7 +31487,7 @@
        "message": "this rule's target notRead('os.envrion') names nothing: `os` binds no `envrion`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `environ`, `environb`, `error`, `chroot` and `nice`, among others. Where another platform's Python has it, declare it with .expectMissing('os.envrion'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31968,7 +31968,7 @@
        "message": "this rule's target notCall('datetime.now') names nothing: `datetime` binds no `now`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `datetime` has `UTC`, `date`, `time`, `tzinfo` and `MAXYEAR`, among others. Where another platform's Python has it, declare it with .expectMissing('datetime.now'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31990,7 +31990,7 @@
        "message": "this rule's target notCall('logging.warnn') names nothing: `logging` binds no `warnn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `logging` has `warn`, `warning`, `warnings`, `error` and `fatal`, among others. Where another platform's Python has it, declare it with .expectMissing('logging.warnn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -32012,7 +32012,7 @@
        "message": "this rule's target notCall('hashlib.md55') names nothing: `hashlib` binds no `md55`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `hashlib` has `md5`, `new`, `sha1`, `sha256` and `sha512`, among others. Where another platform's Python has it, declare it with .expectMissing('hashlib.md55'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -32034,7 +32034,7 @@
        "message": "this rule's target notCall('asyncio.runn') names nothing: `asyncio` binds no `runn`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `asyncio` has `run`, `Runner`, `runners`, `Event` and `Lock`, among others. Where another platform's Python has it, declare it with .expectMissing('asyncio.runn'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -33212,7 +33212,7 @@
        "message": "whether the target notCall('editable.run') names anything is not known: no folder holds `editable.run`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or declare it with .expectMissing('editable.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34489,7 +34489,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34509,7 +34509,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('swapped.py')` is not one that calls `sorted`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34520,7 +34520,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34540,7 +34540,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 10 calls left by `resideIn('limits.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34551,7 +34551,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34571,7 +34571,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('gone.py')` calls `os.getcwd`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34582,7 +34582,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34602,7 +34602,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 calls left by `resideIn('stars.py')` calls `os.getenv`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -34613,7 +34613,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -34625,7 +34625,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -34637,7 +34637,7 @@
        "message": "this rule's target notCall('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34659,7 +34659,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34671,7 +34671,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.gettenv`; correct the name"
      ],
      "findings": [
       {
@@ -34683,7 +34683,7 @@
        "message": "this rule's target call('os.gettenv') names nothing: `os` binds no `gettenv`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `os` has `getenv`, `getenvb`, `putenv`, `execv` and `getcwd`, among others. Where another platform's Python has it, declare it with .expectMissing('os.gettenv'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -34695,7 +34695,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -34753,7 +34753,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `oss.getenv`; correct the name"
      ],
      "findings": [
       {
@@ -34777,7 +34777,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -34835,7 +34835,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `prnt`; correct the name"
      ],
      "findings": [
       {
@@ -34859,7 +34859,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -34917,7 +34917,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only call left by `resideIn('some.py')` is not one that calls `os.path`; correct the name"
      ],
      "findings": [
       {
@@ -35094,7 +35094,7 @@
        "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

@@ -2,11 +2,11 @@
 
 ## Status
 
-- **State:** Draft — recorded 2026-12-22 from the adopter's review of task 43 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (its finding 1); built with task 42
+- **State:** Fixed — 2026-12-22, by task 42 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch `eess-py-report`. From the adopter's review of task 43 (its finding 1).
 - **Severity:** Medium — a declaration that is false is kept, and the rule that holds it is green over the calls it was written
   for. eess says no lie of its own: since task 43 no `Fix:` offers the declaration there, so its author has to write it unasked.
 - **Origin:** self-found · the review of the pull request that built task 43
-- **Reported:** 2026-12-22
+- **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom
 
@@ -40,7 +40,12 @@ declarations a run rests on (task 42).
 
 ## Verification
 
-- [ ] Red first: the rule above is green; after, `.expect_missing("orders.db")` "has expired".
-- [ ] A declared name of a function that the module does not define is green, and the run says that it rests on it.
+- [x] Red first: the rule above was green, on the engine and the evaluator of task 43. Now "this rule's
+      .expect_missing("orders.db") has expired: `orders.db` is the module `orders.db`": the recorded rule "a module that nothing calls, declared missing" of the set `remedies`,
+      whose remedy names a function of the module in its place.
+- [x] A declared name of a function that the module does not define is green, and the run says so beside its verdict: "not checked
+      of the names a rule asks for: whether `app.db.conect` is meant, which the rule declares missing from `app.db`"
+      (`native/crates/eess-py-native/tests/rests.rs`). A name of a package that anyone may add a module to is not said, for nothing
+      shows that it is misspelt.
 
 Deferred: none

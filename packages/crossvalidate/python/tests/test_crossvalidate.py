@@ -3,6 +3,7 @@ called, and what it finds is raised, as an author sees it. How a preset is ended
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import pathlib
 import re
@@ -183,9 +184,30 @@ def test_the_folder_is_the_one_each_was_read_from(folder: pathlib.Path, monkeypa
         here = scenario_citations_resolve(read, feature_files, report="return")
         (folder / "elsewhere/docs").mkdir(parents=True, exist_ok=True)
         monkeypatch.chdir(folder / "elsewhere")
-        assert scenario_citations_resolve(read, feature_files, report="return") == here
+        there = scenario_citations_resolve(read, feature_files, report="return")
+        # Each file as it is named from there, for the name it had is another file's by then. A whole one is the same.
+        assert there == [dataclasses.replace(one, file=one.file if one.file.startswith("/") else f"../{one.file}") for one in here]
         assert (len(here), here.examined) == (len(before), before.examined)
         monkeypatch.chdir(folder)
+
+
+#: What TypeScript names `docs/story.md` by for each way to write the `cwd` of its corpus, where that of the features is another.
+@pytest.mark.parametrize("specs_in", [{}, {"cwd": "."}, {"cwd": "docs/.."}])
+@pytest.mark.parametrize(("cwd", "file"), [
+    ("docs", "docs/story.md"), ("./docs", "docs/story.md"), (".", "docs/story.md"), (None, "{whole}/docs/story.md"), ("{whole}/docs", "{whole}/docs/story.md")])
+def test_a_file_is_named_as_typescript_names_it(cwd: str | None, file: str, specs_in: Any, folder: pathlib.Path) -> None:
+    named: Any = {} if cwd is None else {"cwd": cwd.format(whole=folder)}
+    found = scenario_citations_resolve(corpus(roots=["**/story.md"], **named), features(roots=["specs/**"], **specs_in), report="return")
+    assert found and {one.file for one in found} == {file.format(whole=folder)}
+
+
+def test_two_values_of_two_folders_are_each_read_from_their_own(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (folder / "elsewhere").mkdir()
+    before = scenario_citations_resolve(corpus(roots=["**"], cwd="docs"), features(roots=["**"], cwd="specs"), report="return")
+    cited = corpus(roots=["**"], cwd="docs")
+    monkeypatch.chdir(folder / "elsewhere")
+    after = scenario_citations_resolve(cited, features(roots=["**"], cwd="../specs"), report="return")
+    assert before and [(one.file, one.line) for one in after] == [(f"../{one.file}", one.line) for one in before]
 
 
 def test_texts_are_a_corpus_too(folder: pathlib.Path) -> None:

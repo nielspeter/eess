@@ -144,7 +144,7 @@ def test_a_waiver_that_waives_nothing_is_the_kernels_notice(app: pathlib.Path) -
         X = 1
         import os
     """)
-    notice = rf"Exclusion comment for '{ID}' at .*app/a\.py:1 suppressed nothing"
+    notice = rf"Exclusion comment for '{ID}' at app/a\.py:1 suppressed nothing.*Remove it, or write it above"
     with pytest.warns(ArchWarning, match=notice):
         assert [f.line for f in no_stdlib().violations()] == [3]
     # `check()` raises it with the report, which holds every write of the terminal's.
@@ -226,7 +226,7 @@ def test_a_waiver_answers_no_cause_which_says_so(app: pathlib.Path) -> None:
         no_stdlib().check()
     assert [f.line for f in failed.value.violations] == [1, 6], failed.value.violations
     cause = failed.value.violations[1]
-    assert cause.suggestion is not None and "or a `# eess-exclude` comment" in cause.suggestion, cause.suggestion
+    assert cause.suggestion is not None and cause.suggestion.endswith(" No waiver applies to this."), cause.suggestion
 
 
 def test_a_waiver_in_one_file_waives_nothing_in_another(app: pathlib.Path) -> None:
@@ -260,6 +260,6 @@ def test_eess_check_counts_what_comments_waived(app: pathlib.Path) -> None:
     ran = eess(app, "check", "--format", "json", "arch_rules.py")
     assert ran.returncode == 0, ran.stdout + ran.stderr
     report = json.loads(ran.stdout)
-    assert report["commentSuppressed"] == [{"ruleId": ID, "file": str(app / "app" / "a.py")}], report
+    assert report["commentSuppressed"] == [{"ruleId": ID, "file": str(app / "app" / "a.py"), "line": 2}], report
     ran = eess(app, "check", "--format", "terminal", "arch_rules.py")
-    assert ran.returncode == 0 and "1 finding suppressed by inline" in ran.stderr and f"{ID} in " in ran.stderr, ran.stderr
+    assert ran.returncode == 0 and "1 finding suppressed by inline" in ran.stderr and f"  - {ID} in app/a.py:2\n" in ran.stderr, ran.stderr

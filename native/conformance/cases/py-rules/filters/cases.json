@@ -1216,7 +1216,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `areMethods()` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -1723,7 +1723,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 16 functions left by `resideIn('app/api.py')` is decorated with `functools.wraps`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -1836,7 +1836,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 functions left by `resideIn('app/star.py')` is decorated with `functools.cache`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -2057,7 +2057,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `haveDecorator('functools.cache')` passes `areAsync()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -3406,7 +3406,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 31 functions in the 14 Python files read passes `resideIn('!app/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -3677,7 +3677,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
@@ -5087,7 +5087,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `areMethods()` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -5594,7 +5594,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 16 functions left by `resideIn('app/api.py')` is decorated with `functools.wraps`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -5707,7 +5707,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 functions left by `resideIn('app/star.py')` is decorated with `functools.cache`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -5928,7 +5928,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `haveDecorator('functools.cache')` passes `areAsync()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -7277,7 +7277,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 31 functions in the 14 Python files read passes `resideIn('!app/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -7548,7 +7548,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
@@ -8977,7 +8977,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `areMethods()` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -9484,7 +9484,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 16 functions left by `resideIn('app/api.py')` is decorated with `functools.wraps`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -9597,7 +9597,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 functions left by `resideIn('app/star.py')` is decorated with `functools.cache`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -9818,7 +9818,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `haveDecorator('functools.cache')` passes `areAsync()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -11167,7 +11167,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 31 functions in the 14 Python files read passes `resideIn('!app/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -11438,7 +11438,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,
@@ -12879,7 +12879,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `areMethods()` is not one that passes `arePublic()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -13386,7 +13386,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 16 functions left by `resideIn('app/api.py')` is decorated with `functools.wraps`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -13499,7 +13499,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 3 functions left by `resideIn('app/star.py')` is decorated with `functools.cache`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -13720,7 +13720,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 2 functions left by `haveDecorator('functools.cache')` passes `areAsync()`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -15069,7 +15069,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: none of the 31 functions in the 14 Python files read passes `resideIn('!app/**')`; correct the filter"
      ],
      "findings": [],
      "red": true,
@@ -15340,7 +15340,7 @@
      "sourceEmpty": true,
      "undecided": 0,
      "kernel": [
-      "zero-loaded"
+      "zero-loaded: No Python file lies under the project's root `docs`."
      ],
      "findings": [],
      "red": true,

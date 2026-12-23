@@ -18,7 +18,7 @@ eess-py run.
 
 ## Reproduction
 
-The reproduction of [bug 0776](./0776-eess-py-says-a-glob-matches-no-file-without-the-root-it-read-from.md); print
+The reproduction of [bug 0776](./fixed/0776-eess-py-says-a-glob-matches-no-file-without-the-root-it-read-from.md); print
 `said["findings"][0]["suggestion"]` beside the message: the two are the same text.
 
 ## Root cause

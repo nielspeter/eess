@@ -120,6 +120,13 @@ The plan narrows [proposal 017](../proposals/017-md-blocks-to-check-a-documents-
 counts here, together with consumer-feedback decision 3's count of frozen documents a selection
 excluded, which no plan computes yet.
 
+**Added 2026-12-23: eess-py says it.** Since [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+task 42 a run of eess-py ends with the rule that looked at the smallest part of what it is about, with the count of what it
+examined, how many there are and in how many of the files read ("the rule that looked at least: `one-config`, 10 of the 489
+Python files read"), and `--format json` gives each rule's id, what it examined and of how many (`rules`). The dialect tells the
+kernel in a note of the rule (`looked`, `eess-kernel-native`'s `notes.rs`), and the kernel says it for any dialect that gives
+one. eess-ts and the other dialects give none, so their output is what it was, and this bug stays open for them.
+
 ## Fix
 
 Not built. `CLAUDE.md` has been corrected in the meantime to describe what the

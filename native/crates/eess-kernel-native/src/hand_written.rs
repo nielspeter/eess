@@ -211,6 +211,7 @@ mod tests {
                 not_run: true,
                 dead_glob: Some("src/**".into()),
                 undecided: 4,
+                why_nothing: None,
             }
         );
         let none = read(
