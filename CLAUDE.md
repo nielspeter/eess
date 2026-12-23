@@ -230,6 +230,12 @@ or diagrams, run the relevant gate and fix what it reports:
   Close a plan by disposing every box (done-otherwise / deferred→<home> /
   dropped-on-purpose / validation-owed) and moving it to `completed/`. Dogfoods the
   `eess-md` `honestyAtClose` preset that the portable kit under `kit/` ships.
+- `npm run bugs` — the bug board. It is written from the records (each one's title, and the
+  `State`, `Severity` and `Origin` lines under its `## Status`) into `reports/bugs-board.md`,
+  which git ignores, and CI puts it in the `test` job's summary. `work/bugs/BUGS.md` holds the
+  lane's rules and template and no rows: filing or closing a bug edits the record and nothing
+  else, so no two branches meet in a table. It is a view and no gate; the counts by State are
+  `check:ledger`'s to print.
 - `npm run check:arch` / `check:diagram` / `check:crossval` — architecture,
   the kernel diagram, and their agreement.
 - `npm run check:family` — each sibling dialect (`eess-md`, `-mermaid`,

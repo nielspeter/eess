@@ -87,6 +87,9 @@ jobs:
       - run: npm run check:mermaid-parses
       # Dogfood: honesty at close — a done record carries no undisposed `- [ ]`.
       - run: npm run check:ledger
+      # The bug board, written from the records into this job's summary: its rows are committed nowhere, so no two
+      # branches meet in them (scripts/bugs-board.mjs). A view, not a gate.
+      - run: node scripts/bugs-board.mjs --stdout >> "$GITHUB_STEP_SUMMARY"
       # Dogfood: eess-ts binds README Packages table + CLAUDE ADR-index to the code.
       - run: npm run check:spec
       # Work-item numbers are unique across every lane (plans, bugs, proposals).
