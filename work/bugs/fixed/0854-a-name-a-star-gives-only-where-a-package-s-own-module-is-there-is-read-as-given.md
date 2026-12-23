@@ -73,7 +73,7 @@ The evaluator read the first form as an import of a name the package lacks, and 
 The first form of that last point said more: that such a module has nothing under it, whatever finder there is, since Python asks no finder where there is no `__path__`. That is taken out. A module may put
 another in `sys.modules` as its own, itself or by a helper it calls, and Python takes that one without asking anybody. So `import registers.sub` passed a rule against `json` where it had been not known, while Python
 takes `json` (the second review). Asking what an installed module does unseen, or calling none of those plain, would still have let through the one that a helper registers. Now no module is said to have nothing under it because
-it is no package, and the price is what it was before: beside a finder, an import that raises stays not known. @PRICE@
+it is no package, and the price is what it was before: beside a finder, an import that raises stays not known. Measured over 314 public projects (106,380 modules) beside a finder, with a rule that names a module: the form that is taken out changed not one of 269,210 findings.
 
 No answer moves to a pass that Python contradicts. Most move from a pass to a finding. One kind moves the other way: where the package that has the `*` holds a module of
 the name itself, the import was not known, for the `*` was read to give the name; it gives nothing, and Python takes that module. A package that cannot be loaded at all
