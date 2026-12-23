@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from typing import Literal
 
 from eess import Receipt
-from eess.internal import Made as _Made, FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
+from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes
 
 from eess_md._runtime import Corpus
 from eess_md._runtime import HOOK as _HOOK
@@ -36,7 +36,7 @@ _HonestyAtCloseOptions = _Shape({
 })
 
 
-def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, ...] | None = None, board_files: list[str] | tuple[str, ...] | None = None, close_in_place: bool | None = None, states: list[str] | tuple[str, ...] | None = None, terminal_states: list[str] | tuple[str, ...] | None = None, expect_empty_headers: bool | None = None, marks: Mapping[str, Literal["done", "open", "unjudged"]] | None = None, label: str | None = None, aliases: list[str] | tuple[str, ...] | None = None, report: Literal["return", "raise", "warn"] | None = None, expect_empty: bool | None = None, format: Literal["github", "json", "terminal"] | None = None, reason: str | None = None) -> Receipt:
+def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, ...] = _UNSET, board_files: list[str] | tuple[str, ...] = _UNSET, close_in_place: bool = _UNSET, states: list[str] | tuple[str, ...] = _UNSET, terminal_states: list[str] | tuple[str, ...] = _UNSET, expect_empty_headers: bool = _UNSET, marks: Mapping[str, Literal["done", "open", "unjudged"]] = _UNSET, label: str = _UNSET, aliases: list[str] | tuple[str, ...] = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
     """A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was. Placement is checked of every item; the boxes and what was deferred, of finished items alone. So a corpus in which it finds no finished item passes: where yours holds some, say so with a rule of your own, for a wrong `done_folders` or `states` would find none either.
     - `done_folders`: The parts of a path that mark a document as finished, beside a state that says so. Default: `["/completed/", "/fixed/", "/wont-do/", "/delivered/", "/archived/"]`.
     - `board_files`: The files that are boards or indexes and no items, by name, which are never read. Default: `["ROADMAP.md", "BUGS.md", "REFINEMENT.md", "SUPPORT.md", "README.md"]`.
