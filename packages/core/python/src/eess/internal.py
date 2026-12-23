@@ -2,6 +2,7 @@
 published, versioned contract as that is (ADR-011 clause 4): what breaks it is a major version of `eess`, and names the dialects
 it breaks. A dialect takes the versions of `eess` its npm package takes, and asks `fits()` as it is imported."""
 
+from eess._functions import CannotJudge as CannotJudge
 from eess._functions import Element as Element
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
@@ -29,6 +30,7 @@ from eess._values import OneOf as OneOf
 from eess._values import Shape as Shape
 from eess._values import Takes as Takes
 from eess._values import Value as Value
+from eess._values import each as each
 from eess._values import referred as referred
 from eess._values import there as there
 from eess._versions import fits as fits
@@ -38,6 +40,7 @@ __all__ = [
     "NUMBER",
     "OURS",
     "TEXT",
+    "CannotJudge",
     "Chain",
     "Dialect",
     "Element",
@@ -54,6 +57,7 @@ __all__ = [
     "Terminals",
     "Value",
     "Writing",
+    "each",
     "fits",
     "given",
     "host",

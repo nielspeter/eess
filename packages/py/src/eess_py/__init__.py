@@ -22,7 +22,6 @@ fits("eess-py")  # before anything of `eess` this version needs is asked for
 from eess import ArchConfigError as ArchConfigError
 from eess import ArchRuleError as ArchRuleError
 from eess import ArchWarning as ArchWarning
-from eess import CannotJudge as CannotJudge
 from eess import Condition as Condition
 from eess import EngineFault as EngineFault
 from eess import Finding as Finding
@@ -38,6 +37,7 @@ from eess_py._elements import Function as Function
 from eess_py._elements import Parameter as Parameter
 from eess_py._environment import EnvironmentNotRead as EnvironmentNotRead
 from eess_py._roots import RootsNotRead as RootsNotRead
+from eess_py._runtime import CannotJudge as CannotJudge
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
 from eess_py._runtime import Receipt as Receipt
 

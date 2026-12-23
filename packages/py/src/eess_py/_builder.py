@@ -11,13 +11,13 @@ from typing import Any, Literal, Self, overload
 from eess import Rule as _KernelRule
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
-from eess import each as each
 from eess import pattern as pattern
 from eess import silent as silent
 
 from eess_py._elements import Function
 from eess_py._runtime import Chain, Condition, Made, Pattern, Predicate, Project, Terminals
 from eess_py._runtime import Takes as _Takes
+from eess_py._runtime import each as each
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
 

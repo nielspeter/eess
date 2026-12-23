@@ -354,7 +354,6 @@ ${classes.map((c) => c.text).join('\n\n')}`
 
 export function emit(api, from) {
   NAMED = spellings(api)
-  const handedOn = [...(api.reExports ?? []), ...api.functions.filter(ofTheRuntime)]
   // What the author's own steps take, and the element each is asked about.
   const taken = api.classes
     .flatMap((c) => c.methods.flatMap((m) => m.params))
@@ -392,15 +391,14 @@ from __future__ import annotations
 from typing import Any, Literal, Self, overload
 
 from eess import Rule as _KernelRule
-${handedOn
-  .map(({ name }) => snake(name))
-  .sort()
-  .map((name) => `from eess import ${name} as ${name}\n`)
-  .join('')}
+${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
 from eess_py._elements import ${inScope(elements)}
 from eess_py._runtime import ${inScope(['Chain', 'Made', 'Pattern', 'Project', ...taken.map((v) => v.name), ...api.classes.flatMap((c) => c.runtime ?? [])])}
 from eess_py._runtime import Takes as _Takes
-from eess_py._runtime import given as _given
+${api.functions
+  .filter(ofTheRuntime)
+  .map(({ name }) => `from eess_py._runtime import ${snake(name)} as ${snake(name)}\n`)
+  .join('')}from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's

@@ -109,7 +109,7 @@ functions(p).that().satisfy(define_predicate("are flags", is_flag))  # E: Argume
 functions(p).that().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Condition[Function]"; expected "Predicate[Function]"  [arg-type]
 functions(p).should().satisfy(define_predicate("are short", is_short))  # E: Argument 1 to "satisfy" of "FunctionsConditions" has incompatible type "Predicate[Function]"; expected "Condition[Function]"  [arg-type]
 functions(p).that().satisfy(define_predicate("have no return", says_why))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Function], str | None]"; expected "Callable[[Function], bool]"  [arg-type]
-functions(p).should().satisfy(define_condition("be short", is_short))  # E: Argument 2 to "define_condition" has incompatible type "Callable[[Function], bool]"; expected "Callable[[list[Function], ConditionContext], list[Finding]]"  [arg-type]
+functions(p).should().satisfy(define_condition("be short", is_short))  # E: Argument 2 to "define_condition" has incompatible type "Callable[[Function], bool]"; expected "Each[Function] | Callable[[list[Function], ConditionContext], list[Finding]]"  [arg-type]
 functions(p).should().satisfy(define_condition("be short", each(bool)))  # E: Missing positional argument "message" in call to "each"  [call-arg]
 functions(p).that().satisfy(is_short)  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Callable[[Function], bool]"; expected "Predicate[Function]"  [arg-type]
 modules(p).that().satisfy(define_predicate("are short", is_short))  # E: "ModulesFilters" has no attribute "satisfy"  [attr-defined]

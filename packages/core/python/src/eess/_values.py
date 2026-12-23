@@ -11,7 +11,7 @@ import inspect
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, final, overload
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, final
 
 from eess._functions import called
 from eess._refusals import ArchConfigError, Finding
@@ -59,7 +59,8 @@ class _Written(InPlan):
         self.kind, self.description, self.call, self.message = kind, description, call, message
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
-        number = writing.function(self.call, f'the {self.kind} "{self.description}"')
+        number = writing.function(self.call)
+        writing.roles[number] = f'the {self.kind} "{self.description}"'
         written = {"host": number, "as": self.kind, "description": self.description}
         return written if self.message is None else {**written, "each": self.message}
 
@@ -94,17 +95,13 @@ def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predi
     return Predicate(_Written("predicate", *_described("define_predicate", description, test)))
 
 
-@overload
-def define_condition[T](description: str, evaluate: Each[T], /) -> Condition[T]: ...
-@overload
-def define_condition[T](description: str, evaluate: Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]: ...
 def define_condition[T](description: str, evaluate: Each[T] | Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
     """A condition of your own, for `.should().satisfy(…)`: `evaluate` is given the elements judged and what the rule says of
     itself (`ConditionContext`), and answers a finding for each that fails: `Finding(rule=context["rule"], element=…, file=…,
     line=…, message=…)`. The fields of an element may not be typed yet: annotate the elements as `list[Any]` to read them.
 
-    Of one element at a time it is `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`, the one form
-    that eess-py's rules take yet, and eess-md's do not."""
+    Where the dialect has `each`, one that is asked of one element at a time is
+    `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`."""
     __tracebackhide__ = True
     if isinstance(evaluate, Each):
         described, test = _described("define_condition", description, evaluate.test)

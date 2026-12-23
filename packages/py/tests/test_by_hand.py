@@ -405,7 +405,7 @@ def whole(elements: list[Function], context: object) -> list[Finding]:
 @pytest.mark.parametrize(("write", "raised", "says"), [
     (lambda: functions(project()).should().satisfy(define_condition("be mine", whole)),
      ArchConfigError, r"judges one element at a time here: write `define_condition\(\"…\", each\(test, "),
-    (lambda: define_condition("be mine", "is not"),  # type: ignore[call-overload]
+    (lambda: define_condition("be mine", "is not"),  # type: ignore[arg-type]
      TypeError, r"define_condition\(\) takes what it is called in the rule's sentence, a text, and then the function"),
     (lambda: each("is not", takes_no_flag_by_place),  # type: ignore[arg-type]
      TypeError, r"each\(\) takes a function of one element, and then what a finding says"),

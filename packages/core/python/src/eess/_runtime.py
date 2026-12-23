@@ -114,16 +114,16 @@ class Writing:
     the family does."""
 
     def __init__(self) -> None:
-        #: The author's functions the plan names, each at its number, and what each is, for a report.
+        #: The author's functions the plan names, each at its number.
         self.functions: list[Callable[..., object]] = []
-        self.asked: list[Asked] = []
+        #: What a report says of one of them, by its number, where it is more than a function (`the predicate "are mine"`).
+        self.roles: dict[int, str] = {}
         #: The values of the author's own the plan names by reference, each at its number.
         self.values: list[object] = []
 
-    def function(self, call: Callable[..., object], role: str = "the function") -> int:
-        """The number the plan names a function of the author's by; `role` is what it is in the rule, for a report."""
+    def function(self, call: Callable[..., object]) -> int:
+        """The number the plan names a function of the author's by."""
         self.functions.append(call)
-        self.asked.append(Asked(call, role))
         return len(self.functions) - 1
 
     def referred(self, value: object) -> Any:
@@ -499,8 +499,9 @@ class Terminals(Chain):
         __tracebackhide__ = True
         engine, asked, writing = self._dialect.engine, json.dumps(request), Writing()
         self._chain(writing)  # each function at the number the request's plan names it by
+        mine = [Asked(function, writing.roles.get(number, "the function")) for number, function in enumerate(writing.functions)]
         answer = eess_binding.answered(
-            engine.judge_with(asked, Answering(writing.asked, self._dialect.element, self._subject)) if writing.asked else engine.judge(asked))
+            engine.judge_with(asked, Answering(mine, self._dialect.element, self._subject)) if mine else engine.judge(asked))
         if "declined" in answer:
             raise Refused(self._subject(), str(answer["declined"]), str(answer.get("detail", "")))
         if "fault" in answer:

@@ -21,15 +21,15 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, internal
-from eess.internal import Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, given, kept_in_run, one_run, some, steps_of
+from eess.internal import CannotJudge, Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, one_run, some, steps_of
 
 from eess_py import _environment, _roots
 from eess_py._elements import Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes", "Terminals", "given",
-           "one_run", "some", "steps_of"]
+__all__ = ["CannotJudge", "Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes", "Terminals",
+           "each", "given", "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 

@@ -46,8 +46,9 @@ def test_the_package_is_typed_and_exports_its_generated_builder() -> None:
 
     assert (pathlib.Path(eess_py.__file__).parent / "py.typed").is_file()
     assert eess_py.__all__ == [
-        *_builder.__all__, "ArchConfigError", "ArchRuleError", "ArchWarning", "DeclarationContradicted", "EngineFault",
-        "EnvironmentNotRead", "Finding", "Receipt", "Refused", "RootsNotRead", "SilentExclusion", "rules_of", "rules_test",
+        *_builder.__all__, "ArchConfigError", "ArchRuleError", "ArchWarning", "CannotJudge", "Condition", "DeclarationContradicted",
+        "EngineFault", "EnvironmentNotRead", "Finding", "Function", "Parameter", "Predicate", "Receipt", "Refused", "RootsNotRead",
+        "SilentExclusion", "rules_of", "rules_test",
     ]
     assert {"project", "functions", "modules", "files", "modules_named", "stdlib", "third_party"} <= set(eess_py.__all__)
     assert all(getattr(eess_py, name) is getattr(_builder, name) for name in _builder.__all__)

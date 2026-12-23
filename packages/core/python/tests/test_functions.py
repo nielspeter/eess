@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from eess import Condition, EngineFault, Predicate, define_condition, define_predicate, each
-from eess.internal import Dialect, Element, Terminals
+from eess import Condition, EngineFault, Predicate, define_condition, define_predicate
+from eess.internal import Dialect, Element, Terminals, each
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
 
