@@ -161,6 +161,13 @@ def test_a_corpus_is_read_from_the_folder_it_is_given(docs_folder: pathlib.Path,
     assert refused.value.subject == "corpus"
 
 
+def test_a_check_of_a_step_that_was_not_made_is_no_step_taken(monkeypatch: pytest.MonkeyPatch) -> None:
+    rule = docs(corpus_from_text({"a.md": "# A\n"})).should()
+    monkeypatch.setattr(_runtime, "asked", lambda ask, request, subject: {} if request["op"] == "judge" else asked(ask, request, subject))
+    with pytest.raises(EngineFault, match="validate"):
+        rule.have_title()
+
+
 def test_what_is_no_corpus_is_refused_where_it_is_written(docs_folder: pathlib.Path) -> None:
     with pytest.raises(ArchConfigError, match="'dcos/\\*\\*' matches no file") as refused:
         corpus(roots=["docs/**", "dcos/**"])
@@ -175,6 +182,19 @@ def test_what_is_no_corpus_is_refused_where_it_is_written(docs_folder: pathlib.P
     with pytest.raises(ArchConfigError) as refused:
         pointers(text).should().resolve(external_roots=["../other"])
     assert refused.value.subject == "resolve"
+
+
+def test_a_root_the_texts_name_themselves_has_no_other_to_write(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuses(root: str, texts: object) -> None:
+        raise ArchConfigError(f"{root} is on disk", reason="texts-not-registered", subject=root)
+
+    monkeypatch.setattr(_runtime, "register_source_text", refuses)
+    made: list[tuple[Callable[[], object], bool]] = [
+        (lambda: corpus_from_text({"a.md": "# A\n"}), False), (lambda: corpus_from_text({"a.md": "# A\n"}, root="/mine"), True)]
+    for make, remedy in made:
+        with pytest.raises(ArchConfigError, match="is on disk") as refused:
+            make()
+        assert ("leave `root` unset" in str(refused.value)) is remedy, refused.value
 
 
 def test_a_text_is_waived_by_itself_and_never_by_a_file_at_its_path(tmp_path: pathlib.Path) -> None:
@@ -268,7 +288,7 @@ def test_a_corpus_is_not_pickled_and_says_where_to_load_it() -> None:
                 send(held)
 
 
-def test_a_corpus_that_is_gone_is_given_back() -> None:
+def test_a_corpus_that_is_gone_is_given_back(tmp_path: pathlib.Path) -> None:
     gc.collect()
 
     def held() -> int:
@@ -280,6 +300,8 @@ def test_a_corpus_that_is_gone_is_given_back() -> None:
     before = held()
     for at in range(1000):
         docs(corpus_from_text({"a.md": f"# {at}\n"})).should().have_title().check()
+    with pytest.raises(ArchConfigError, match="on disk"):
+        corpus_from_text({"a.md": "# A\n"}, root=str(tmp_path))
     gc.collect()
     assert held() == before + 1, "but for the one that asked before"
     # What was given back is refused where a request names it still.

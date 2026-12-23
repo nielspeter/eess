@@ -12,7 +12,7 @@ from typing import Any
 import eess_binding
 import pytest
 
-from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, _engine
+from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Refused, _engine
 from eess.internal import Dialect, Terminals, Writing, register_source_text
 
 
@@ -39,6 +39,8 @@ RULE = {"describe": "things should hold", "exclusions": []}
 
 class Judges(Dialect):
     """A dialect whose engine answers a rule with `said`."""
+
+    spelling = {"haveDepth": "have_depth"}
 
     def __init__(self, said: Mapping[str, Any]) -> None:
         self._said = {"judged": True, **said}
@@ -90,9 +92,17 @@ def test_a_receipt_without_its_rule_is_no_verdict(terminal: Callable[[Terminals]
 
 @pytest.mark.parametrize("terminal", TERMINALS)
 def test_a_rule_taken_for_misconfigured_is_refused_in_the_engines_words(terminal: Callable[[Terminals], object]) -> None:
-    with pytest.raises(ArchConfigError, match="^things: no such thing$") as refused:
-        terminal(rule(refused="things: no such thing"))
+    with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
+        terminal(rule(refused="haveDepth: no such thing"))
     assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "things should hold")
+
+
+@pytest.mark.parametrize("terminal", TERMINALS)
+def test_a_rule_the_engine_does_not_judge_is_refused_in_its_words(terminal: Callable[[Terminals], object]) -> None:
+    for said, words in (({"reason": "haveDepth with no depth"}, "have_depth with no depth"), ({}, "the engine judged nothing")):
+        with pytest.raises(Refused, match=words) as refused:
+            terminal(rule(judged=False, **said))
+        assert (refused.value.reason, refused.value.subject) == ("rule-kind-not-ported", "things should hold")
 
 
 # ---- the findings the kernel names by their places --------------------------------------------------------------------------------
@@ -153,8 +163,19 @@ def test_a_text_is_waived_by_itself_and_never_by_a_file_at_its_path(tmp_path: pa
         rule(receipt=receipt(finding(2, file=file)), rule=NAMED).check()
 
 
+def test_a_finding_in_no_text_of_a_claimed_root_is_not_read_from_the_disk(tmp_path: pathlib.Path) -> None:
+    root = tmp_path / "claimed"
+    register_source_text(str(root), {"a.md": "nothing\n"})
+    root.mkdir()
+    (root / "b.md").write_text(WAIVED, encoding="utf-8")
+    with pytest.raises(ArchRuleError, match="b.md"):
+        rule(receipt=receipt(finding(2, file=str(root / "b.md"))), rule=NAMED).check()
+
+
 def test_a_text_that_waives_a_finding_waives_it() -> None:
-    register_source_text("/a-text-corpus", {"a.md": WAIVED, "b.md": "broken\n"})
+    texts = {"a.md": WAIVED, "b.md": "broken\n"}
+    register_source_text("/a-text-corpus", texts)
+    texts["a.md"] = "what the author writes in the dict later is in no corpus"
     rule(receipt=receipt(finding(2, file="/a-text-corpus/a.md")), rule=NAMED).check()
     with pytest.raises(ArchRuleError):
         rule(receipt=receipt(finding(1, file="/a-text-corpus/b.md")), rule=NAMED).check()
