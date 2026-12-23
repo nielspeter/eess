@@ -10,9 +10,9 @@ use crate::model;
 use crate::rules::{Refused, Rule, load_diagram_in};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{
-    Host, Stopped, receipt_answer, selection_answer, stopped_answer, terminal_answer,
+    Host, Stopped, asked_answer, plan_answer, selection_answer, stopped_answer,
 };
-use eess_kernel::words::{TYPESCRIPT, Words};
+use eess_kernel::words::TYPESCRIPT;
 
 /// A value as the seam's plans write it, in the shape the command line's plans have
 /// (`harness/eess-mermaid-native/recorder.mjs`): an array is `{ array }`, an object literal
@@ -176,7 +176,7 @@ pub fn read_answer(what: &str, text: &str) -> Value {
 /// in the working directory `cwd`, its hand-written functions called back on `host`:
 /// `{"judged": true, "findings", "examined", …}`, the evidenced receipt before the filters, each
 /// finding the host's object with `keys`; with `context`, the receipt and the rule as the kernel's
-/// `terminal` takes them ([`terminal_answer`]); with `select`, `{"judged": true, "elements",
+/// `terminal` takes them ([`asked_answer`]); with `select`, `{"judged": true, "elements",
 /// "sourceEmpty"}`, the indices of the classes every predicate admits; `{"judged": false, "reason"}`
 /// for a rule this crate does not read; or `{"judged": false, "threw"}`, what a hand-written function
 /// threw.
@@ -185,12 +185,9 @@ pub fn answer(
     request: &Map<String, Value>,
     select: bool,
     cwd: &str,
-    host: Option<&mut Host<'_>>,
+    mut host: Option<&mut Host<'_>>,
 ) -> Value {
-    let mut host = host;
-    let plan = request.get("plan").unwrap_or(&Value::Null);
-    let mut judged = || -> Result<Value, Stopped> {
-        let words = Words::of_host(request.get("host")).map_err(Stopped::Refused)?;
+    plan_answer(request, |plan, words| {
         let refused = |Refused(why): Refused| Stopped::Refused(why_refused(plan, &words, why));
         let chain: Vec<Value> = plan["chain"]
             .as_array()
@@ -213,13 +210,8 @@ pub fn answer(
             ));
         }
         let receipt = rule.evidenced(&project, &mut host)?;
-        Ok(if request.get("context") == Some(&Value::Bool(true)) {
-            terminal_answer(&receipt, &rule.filtered_by())
-        } else {
-            receipt_answer(&receipt)
-        })
-    };
-    judged().unwrap_or_else(stopped_answer)
+        Ok(asked_answer(request, &receipt, || rule.filtered_by()))
+    })
 }
 
 /// The seam's answer to `{"op":"rule","plan":{"chain"},"describe":true}`: `describeRule()` of the

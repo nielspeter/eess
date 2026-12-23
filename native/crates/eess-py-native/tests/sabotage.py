@@ -140,13 +140,15 @@ ROWS = [
     ("context: a pattern without its flags", FILTERS, 'json!({ "regex": source, "flags": flags })', 'json!({ "regex": source, "flags": &flags[..0] })'),
     ("context: a silent exclusion told as stale", FILTERS, "        if !silent.is_empty() {\n            silent.sort", "        if silent.len() > 9 {\n            silent.sort"),
     ("context: a rule that says all may be excluded, unheard", FILTERS, 'json!(self.expect_all_excluded)', "json!(false)"),
-    ("context: eess-gherkin's receipt without its rule", GHERKIN, "            terminal_answer(&receipt, &rule.filtered_by())", "            terminal_answer(&receipt, &eess_kernel::filters::RuleContext::default())"),
-    ("gherkin words: a rule judged for a host that is not read", GHERKIN, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
-    ("context: eess-mermaid's receipt without its rule", MERMAID, "            terminal_answer(&receipt, &rule.filtered_by())", "            terminal_answer(&receipt, &eess_kernel::filters::RuleContext::default())"),
-    ("mermaid words: a rule judged for a host that is not read", MERMAID, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
+    ("context: a rule's receipt as TypeScript's host takes it", READER, '    if request.get("context") == Some(&Value::Bool(true)) {', '    if request.get("context") == Some(&Value::Bool(false)) {'),
+    ("context: a rule judged for a host that is not read", READER, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
+    ("context: eess-gherkin's receipt without its rule", GHERKIN, "|| rule.filtered_by()", "Default::default"),
+    ("gherkin words: a rule not told of its host's words", GHERKIN, "ScenarioRule { words, ..rule }", "ScenarioRule { words: Default::default(), ..rule }"),
+    ("context: eess-mermaid's receipt without its rule", MERMAID, "|| rule.filtered_by()", "Default::default"),
+    ("mermaid words: a rule not told of its host's words", MERMAID, ".in_words(words.clone())", ".in_words(TYPESCRIPT)"),
     ("context: a binding's receipt as TypeScript's host takes it", CROSSVALIDATE, "    if context {\n        return json!({ \"judged\": true, \"receipt\": r });\n    }", "    let _ = context;"),
     ("context: a binding's refusal as TypeScript's host takes it", CROSSVALIDATE, "        if context {\n            stopped_answer(Stopped::Refused(r.detail))", "        if false {\n            stopped_answer(Stopped::Refused(r.detail))"),
-    ("context: what a binding threw as TypeScript's host takes it", CROSSVALIDATE, "        Ok(Err(message)) if context => stopped_answer(Stopped::Threw(message)),\n", ""),
+    ("context: what a binding threw as TypeScript's host takes it", CROSSVALIDATE, "        Some(threw) if context => stopped_answer(Stopped::Threw(threw.to_owned())),\n", ""),
     ("crossvalidate words: a corpus refused in no host's words", CROSSVALIDATE, "        words: words.clone(),", "        words: Words::default(),"),
     # eess-md's sentences in the words of its request's host (tasks 82 and 114), red in the seam's `md_words`.
     ("md words: a rule judged for a host that is not read", f"{MD}/cmd/serve.rs", 'let words = match Words::of_host(request.get("host")) {', "let words = match Words::of_host(None) {"),
@@ -1534,7 +1536,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1266
+FLOOR = 1268
 
 
 def self_check() -> list[str]:

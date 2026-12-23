@@ -17,7 +17,7 @@ use crate::filters::{Exclusion, RuleContext};
 pub use crate::host_rule::{Host, Stopped};
 use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
-use crate::words::TYPESCRIPT;
+use crate::words::{TYPESCRIPT, Words};
 
 /// One call to `host`: its answer, or what the function threw (`Err`: the host could not answer,
 /// or the function threw).
@@ -142,6 +142,32 @@ pub fn receipt_answer(receipt: &CollectResult) -> Value {
 /// verdict hangs on nothing the host took apart (plan 0686, task 82).
 pub fn terminal_answer(receipt: &CollectResult, rule: &RuleContext) -> Value {
     json!({ "judged": true, "receipt": receipt, "rule": rule.said() })
+}
+
+/// The seam's answer for a judged rule as its `request` takes it: with `"context": true`
+/// [`terminal_answer`], of the rule `filtered_by` says, and [`receipt_answer`] without.
+pub fn asked_answer(
+    request: &Map<String, Value>,
+    receipt: &CollectResult,
+    filtered_by: impl FnOnce() -> RuleContext,
+) -> Value {
+    if request.get("context") == Some(&Value::Bool(true)) {
+        terminal_answer(receipt, &filtered_by())
+    } else {
+        receipt_answer(receipt)
+    }
+}
+
+/// The seam's answer to a `request` that carries a `plan`: what `judge` makes of it, in the words of
+/// the request's `host`, or why not. One for every dialect that reads its rule off the plan alone.
+pub fn plan_answer(
+    request: &Map<String, Value>,
+    judge: impl FnOnce(&Value, Words) -> Result<Value, Stopped>,
+) -> Value {
+    Words::of_host(request.get("host"))
+        .map_err(Stopped::Refused)
+        .and_then(|words| judge(request.get("plan").unwrap_or(&Value::Null), words))
+        .unwrap_or_else(stopped_answer)
 }
 
 /// The seam's answer for `.select()`: the indices of the elements every predicate admits, and
@@ -413,6 +439,40 @@ mod tests {
                 },
             })
         );
+    }
+
+    /// A request says in whose words its plan is judged, and in which form it takes the receipt.
+    #[test]
+    fn a_plan_is_answered_as_its_request_asks() {
+        let answer = |request: Value| {
+            let request = request.as_object().unwrap().clone();
+            plan_answer(&request, |plan, words| {
+                let named = words.step(plan["step"].as_str().unwrap()).to_owned();
+                let rule = RuleContext {
+                    id: Some(named),
+                    ..RuleContext::default()
+                };
+                let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+                Ok(asked_answer(&request, &receipt, || rule))
+            })
+        };
+        let plan = json!({ "step": "expectEmpty" });
+        let taken = |host: Value| answer(json!({ "plan": plan, "context": true, "host": host }));
+        let python = json!({ "language": "python", "spelling": { "expectEmpty": "expect_empty" } });
+        assert_eq!(taken(python)["rule"]["id"], "expect_empty");
+        let node = answer(json!({ "plan": plan, "context": true }));
+        assert_eq!(node["rule"]["id"], "expectEmpty");
+        assert_eq!(taken(json!({ "language": "cobol" }))["judged"], false);
+        for unasked in [
+            json!({ "plan": plan }),
+            json!({ "plan": plan, "context": false }),
+        ] {
+            let answer = answer(unasked);
+            assert_eq!(
+                (&answer["examined"], &answer["rule"]),
+                (&json!(3), &Value::Null)
+            );
+        }
     }
 
     /// The reason and metadata the shared steps leave are `TerminalBuilder`'s, as eess-gherkin reads

@@ -243,6 +243,24 @@ fn a_bindings_receipt_reaches_the_kernels_end_of_a_preset_as_it_came() {
     );
     in_the_schema(&refused);
     assert_eq!(refused["judged"], false, "{refused}");
+    // What a function of the caller's threw is said as a rule says it.
+    let every = |name: &str| json!({ "chain": [{ "name": name, "args": [{ "roots": ["**"] }] }] });
+    let args = json!([every("corpus"), every("features"), { "extract": { "host": 1 } }]);
+    let call = citations(
+        "context-call-threw",
+        &json!({ "context": true, "args": args }),
+    );
+    let answer = engine.judge_with(&call.to_string(), &mut |_| {
+        Ok(json!({ "threw": "their own error" }).to_string())
+    });
+    let answer: Value = serde_json::from_str(&answer).unwrap();
+    let threw: Value = serde_json::from_str(answer["stdout"].as_str().unwrap()).unwrap();
+    in_the_schema(&threw);
+    assert_eq!(
+        (&threw["judged"], &threw["threw"]),
+        (&json!(false), &json!("their own error")),
+        "{threw}"
+    );
     // A corpus of its own is refused in the words of the host that wrote the call.
     let made = |name: &str, roots: Value| json!({ "chain": [{ "name": name, "args": [{ "roots": roots }] }] });
     let args = json!([

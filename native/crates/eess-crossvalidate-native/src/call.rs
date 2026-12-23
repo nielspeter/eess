@@ -529,11 +529,15 @@ pub fn answer(
         });
     }
     let mut io = crate::preset::session(from);
-    match judged(function, args, from, projects, &mut io, host, asked) {
+    let answer = match judged(function, args, from, projects, &mut io, host, asked) {
         Ok(Ok(v)) => v,
-        Ok(Err(message)) if context => stopped_answer(Stopped::Threw(message)),
         Ok(Err(message)) => json!({ "threw": message }),
-        Err(r) => refused(r),
+        Err(r) => return refused(r),
+    };
+    // The binding's own message, or what a function of the caller's threw (`or_threw!`).
+    match answer["threw"].as_str() {
+        Some(threw) if context => stopped_answer(Stopped::Threw(threw.to_owned())),
+        _ => answer,
     }
 }
 

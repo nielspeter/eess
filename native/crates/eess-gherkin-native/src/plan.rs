@@ -9,10 +9,8 @@ use crate::builder::{ScenarioRule, Step};
 use crate::load::{self, FeatureSet};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{
-    Host, Stopped, described_answer, read_exclusion, receipt_answer, selection_answer,
-    stopped_answer, terminal_answer,
+    Host, Stopped, asked_answer, described_answer, plan_answer, read_exclusion, selection_answer,
 };
-use eess_kernel::words::Words;
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
 pub struct FeaturesCall {
@@ -184,7 +182,7 @@ pub fn read(chain: &[Value]) -> Result<(ScenarioRule, FeaturesCall), String> {
 /// "host"?}` in the working directory `from`, its hand-written functions called back on `host`:
 /// `{"judged": true, …}`, the evidenced receipt before the filters (`findings`, each the host's
 /// object with `keys`, and the evidence), or with `context` the receipt and the rule as the
-/// kernel's `terminal` takes them ([`terminal_answer`]), or with `select`, the indices of the
+/// kernel's `terminal` takes them ([`asked_answer`]), or with `select`, the indices of the
 /// scenarios every predicate admits in the set's order and whether the set loaded nothing;
 /// `{"judged": false, "reason"}` for a rule it does not read; or `{"judged": false, "threw"}`, what
 /// a hand-written function threw. What it says is in the words of the request's `host`.
@@ -192,12 +190,9 @@ pub fn answer(
     request: &Map<String, Value>,
     select: bool,
     from: &str,
-    host: Option<&mut Host<'_>>,
+    mut host: Option<&mut Host<'_>>,
 ) -> Value {
-    let mut host = host;
-    let plan = request.get("plan").unwrap_or(&Value::Null);
-    let mut judged = || -> Result<Value, Stopped> {
-        let words = Words::of_host(request.get("host")).map_err(Stopped::Refused)?;
+    plan_answer(request, |plan, words| {
         let chain = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?;
@@ -210,13 +205,8 @@ pub fn answer(
             return Ok(selection_answer(&elements, set.features.is_empty()));
         }
         let receipt = rule.evidenced(&set, &mut host)?;
-        Ok(if request.get("context") == Some(&Value::Bool(true)) {
-            terminal_answer(&receipt, &rule.filtered_by())
-        } else {
-            receipt_answer(&receipt)
-        })
-    };
-    judged().unwrap_or_else(stopped_answer)
+        Ok(asked_answer(request, &receipt, || rule.filtered_by()))
+    })
 }
 
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()` of
