@@ -80,9 +80,9 @@ export const UNDESCRIBED = {
     'eess-md MdPointer',
     'eess-md MdRow',
     'eess-md MdSectionElement',
+    'eess-md MdTaskItem',
     'eess-md MdTerm',
     'eess-md ParsedCodeBlock',
-    'eess-md ReadBox',
     'eess-mermaid ArchClass',
   ],
 }
