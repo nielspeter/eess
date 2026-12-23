@@ -1327,7 +1327,7 @@ pub fn honesty_at_close_receipt(
         stderr,
     );
 
-    kernel::merge(vec![header, silent, deferred]).0
+    kernel::merge(vec![header, silent, deferred], &lane.words).0
 }
 
 #[cfg(test)]
