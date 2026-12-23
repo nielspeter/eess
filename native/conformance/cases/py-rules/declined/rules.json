@@ -527,6 +527,216 @@
     ]
    },
    "select": true
+  },
+  {
+   "name": "comments of what does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "refused"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "refused"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one file its parser refuses and one its compiler does, each with what the rule selects: a file with no facts is a cause, whatever the subject",
+    "because": [
+     {
+      "file": "refused/app/parsed.py",
+      "line": 3,
+      "says": [
+       "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     },
+     {
+      "file": "refused/app/returned.py",
+      "line": 3,
+      "says": [
+       "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "references of what does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "refused"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "app.named.HOME"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "refused"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one file its parser refuses and one its compiler does, each with what the rule selects: a file with no facts is a cause, whatever the subject",
+    "because": [
+     {
+      "file": "refused/app/parsed.py",
+      "line": 3,
+      "says": [
+       "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     },
+     {
+      "file": "refused/app/returned.py",
+      "line": 3,
+      "says": [
+       "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "variables of what does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "refused"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "refused"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one file its parser refuses and one its compiler does, each with what the rule selects: a file with no facts is a cause, whatever the subject",
+    "because": [
+     {
+      "file": "refused/app/parsed.py",
+      "line": 3,
+      "says": [
+       "`refused/app/parsed.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     },
+     {
+      "file": "refused/app/returned.py",
+      "line": 3,
+      "says": [
+       "`refused/app/returned.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

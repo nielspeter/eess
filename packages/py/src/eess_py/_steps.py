@@ -4,7 +4,7 @@ what a module defines, for which the environment reads what the standard library
 (`eess_py._environment`, ADR-026 clause 1); and how this builder spells what a plan names, which each request
 carries, so that a finding names a step as its author wrote it (plan 0686, task 43)."""
 
-DEFINITION_STEPS: frozenset[str] = frozenset({"haveDecorator", "notCall", "notRead"})
+DEFINITION_STEPS: frozenset[str] = frozenset({"call", "haveDecorator", "notCall", "notRead"})
 
 SPELLING: dict[str, str] = {
     "and": "and_",
@@ -16,6 +16,7 @@ SPELLING: dict[str, str] = {
     "areTypeIgnores": "are_type_ignores",
     "beFreeOfCycles": "be_free_of_cycles",
     "because": "because",
+    "call": "call",
     "calls": "calls",
     "catchBroadly": "catch_broadly",
     "check": "check",

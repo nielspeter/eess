@@ -1483,6 +1483,26 @@
    }
   },
   {
+   "file": "raw-fstring-spec-of-a-number.py",
+   "bytes": 23,
+   "sha256": "fc4729e759e428c79055cb6bf5d9674587ecd73183baa622c72ef0be849813aa",
+   "answers": {
+    "3.12": {
+     "error": "UnicodeDecodeError",
+     "message": "'unicodeescape' codec can't decode bytes in position 0-3: truncated \\uXXXX escape"
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
    "file": "raw-fstring-spec.py",
    "bytes": 17,
    "sha256": "58bb99a6557ebf82be898d17ef5cf7578ecbca9efabda00c4a8fd3deb1ebeae1",

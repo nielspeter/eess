@@ -4,10 +4,13 @@ use std::fmt::Debug;
 
 use ruff_python_trivia::tab_offset_u32;
 
+// eess-py-native patch 6.
+use crate::error::LexicalErrorType;
+
 /// The column index of an indentation.
 ///
-/// A space increments the column by one. A tab adds up to 2 (if tab size is 2) indices, but just one
-/// if the column isn't even.
+/// A space increments the column by one. A tab goes to the next multiple of 8 (eess-py-native patch
+/// 6; Ruff's went to the next multiple of 2).
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Default)]
 pub(super) struct Column(u32);
 
@@ -35,7 +38,8 @@ pub(super) struct Indentation {
 }
 
 impl Indentation {
-    const TAB_SIZE: u32 = 2;
+    /// eess-py-native patch 6: CPython's `TABSIZE` (`Parser/tokenizer.h`), where Ruff had 2.
+    const TAB_SIZE: u32 = 8;
 
     pub(super) const fn root() -> Self {
         Self {
@@ -66,6 +70,16 @@ impl Indentation {
             // * Rounds `column` up to the next multiple of `TAB_SIZE` otherwise.
             // https://github.com/python/cpython/blob/2cf99026d6320f38937257da1ab014fc873a11a6/Parser/tokenizer.c#L1818
             column: Column(self.column.0 + tab_offset_u32(self.column.0, Self::TAB_SIZE)),
+        }
+    }
+
+    /// eess-py-native patch 6: this indentation as CPython keeps one that a backslash ends: its
+    /// column stands for both of its measures.
+    #[must_use]
+    pub(super) fn before_a_backslash(self) -> Self {
+        Self {
+            column: self.column,
+            character: Character(self.column.0),
         }
     }
 
@@ -115,6 +129,27 @@ impl Indentations {
             //   pass <- The indentation is greater than the expected indent of 0.
             // ```
             Ordering::Greater => Err(UnexpectedIndentation),
+        }
+    }
+
+    /// eess-py-native patch 6: which of CPython's two errors a line at `indentation` is, where
+    /// `try_compare` or `dedent_one` refused it; `closed` says that a level was closed for it
+    /// already. CPython closes the levels deeper than the line, by their columns. A line that closed
+    /// one must then be as deep as the level left, or it is an unindent that matches none; any other
+    /// disagreement is one of tabs and spaces.
+    pub(super) fn mismatch(&self, indentation: Indentation, closed: bool) -> LexicalErrorType {
+        let level = self
+            .stack
+            .iter()
+            .rev()
+            .find(|level| level.column <= indentation.column)
+            .copied()
+            .unwrap_or_default();
+        let closes = closed || self.current().column > indentation.column;
+        if closes && level.column < indentation.column {
+            LexicalErrorType::IndentationError
+        } else {
+            LexicalErrorType::TabError
         }
     }
 

@@ -14,7 +14,7 @@ import json
 import os
 import posixpath
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePath, PurePosixPath
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -220,6 +220,13 @@ class Project(Dialect, InPlan):
         except FileNotFoundError:
             return {}
         return {} if here == self._from else {"reportFrom": here}
+
+    def of_a_function(self, function: Callable[..., object]) -> str:
+        """A rule names a function of the author's or of a library by a text. One of eess-py's own was given in place of what it
+        makes (`stdlib` for `stdlib()`), and is told nothing of names."""
+        if str(getattr(function, "__module__", "")).split(".")[0] == "eess_py":
+            return ""
+        return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": self._from, "plan": dict(plan), "describe": True}

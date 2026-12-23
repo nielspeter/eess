@@ -1113,13 +1113,19 @@ class Facts:
             "params": self.params(stmt.args),
             "returns": segment(stmt.returns) if stmt.returns is not None else None,
         })
+        # In the order the table is built, by which two lambdas on one line are told apart.
+        args = stmt.args
+        for default in [*args.defaults, *filter(None, args.kw_defaults)]:
+            self.node(default)
         for decorator in stmt.decorator_list:
             self.node(decorator)
             self.called_as_a_decorator(decorator)
         self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)
-        self.node(stmt.args)
+        for arg in [*args.posonlyargs, *args.args, *filter(None, [args.vararg, args.kwarg]), *args.kwonlyargs]:
+            if arg.annotation is not None:
+                self.node(arg.annotation)
         if stmt.returns is not None:
             self.node(stmt.returns)
         self.scope.append(stmt.name)
@@ -1214,7 +1220,8 @@ class Facts:
                         self.node(clause.iter)
                     for condition in clause.ifs:
                         self.node(condition)
-                for element in [getattr(node, "key", None), getattr(node, "value", None), getattr(node, "elt", None)]:
+                # A dict's value before its key, as the table is built (`function_def`).
+                for element in [getattr(node, "value", None), getattr(node, "key", None), getattr(node, "elt", None)]:
                     if element is not None:
                         self.node(element)
             kind = {ast.ListComp: "listcomp", ast.SetComp: "setcomp", ast.DictComp: "dictcomp"}[type(node)]
