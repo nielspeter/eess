@@ -609,6 +609,56 @@ fn the_runs_of_a_workspace_ask_once() {
     assert_eq!(found(&answer).len(), 3, "{answer}");
 }
 
+/// A member nested in another, whose helper is on the outer run's path alone: its function is known to be decorated by `functools.cache`
+/// in that run, which judges the file beside its own, and not in the one that owns it. The condition is asked of it all the same.
+#[test]
+fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
+    let app = project(
+        "beside",
+        &[
+            (
+                "a/tests/marks_x.py",
+                "from functools import cache as mark\n",
+            ),
+            (
+                "a/p/tests/test_p.py",
+                "from marks_x import mark\n\n\n@mark\ndef of_p(): ...\n",
+            ),
+        ],
+    );
+    let steps = [
+        step("haveDecorator", json!(["functools.cache"])),
+        should(),
+        condition(0, "be fine", "is not fine"),
+    ];
+    let mut request = request(&steps);
+    let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+    let (outer, inner) = (root("a/tests"), root("a/p/tests"));
+    request["roots"] = json!([]);
+    request["runs"] = json!([
+        { "folder": ".", "reason": "the test's", "roots": [] },
+        { "folder": "a", "reason": "the test's", "roots": [outer, inner] },
+        { "folder": "a/p", "reason": "the test's", "roots": [inner] },
+    ]);
+    request["declared"] = json!({ "runs": "members" });
+    let mut asked = Vec::new();
+    let mut host = |call: Value| {
+        asked.extend(names(&call));
+        Ok(json!({ "values": values(&call, &|_, _| json!(false)) }))
+    };
+    let answer = said(&app, &request, false, Some(&mut host));
+    assert_eq!(asked, ["of_p"], "{answer}");
+    let found = found(&answer);
+    assert!(
+        found.contains(&("of_p".to_owned(), "is not fine".to_owned())),
+        "{answer}"
+    );
+    let unasked = found
+        .iter()
+        .find(|(_, message)| message.contains("was not asked about"));
+    assert_eq!(unasked, None, "{answer}");
+}
+
 /// What `satisfy()` was given is read or refused by name, before anything is asked.
 #[test]
 fn what_is_no_function_of_an_authors_is_refused() {
