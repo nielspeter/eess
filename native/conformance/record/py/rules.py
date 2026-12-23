@@ -809,6 +809,8 @@ UNSUPPRESSABLE = (
 CONDITIONS = {"haveTypeHints": have_type_hints, "notHaveTypeHints": not_have_type_hints}
 
 YES, NO, UNKNOWN = "yes", "no", "unknown"
+# A name that is there, and that an object has: a rule that asks for it finds it on none (bug 0898).
+OF_AN_OBJECT = "of an object"
 # What a module's `__getattr__` gives where there is no module of the name: one of its names where its `__all__` lists it.
 SERVED = {"listed": YES, "served": UNKNOWN}
 OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
@@ -2280,6 +2282,11 @@ class Project:
                 own = top is not None and any(s["name"] == inside and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
                 if own and not set_elsewhere(top, inside) and not binds_on_every_way(self.source_path(answers[0]), inside):
                     return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it; correct the name, or bind it on every way"
+            over_it, _, last = name.rpartition(".")
+            if there["of_an_object"] == "nothing":
+                return False, (f"the source of `{over_it}` gives it no `{last}`", "Correct the name.")
+            if there["of_an_object"]:
+                return OF_AN_OBJECT, f"{there['of_an_object']} of `{over_it}`'s objects"
             if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
             if says and self.is_open(answers):
@@ -3213,10 +3220,15 @@ def names_faults(rule, project: Project):
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
             is_there, said = project.is_defined(name, step != "notRead", step == "haveDecorator")
-            if is_there is True and name in missing:
+            if is_there in (True, OF_AN_OBJECT) and name in missing:
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
+            elif is_there is OF_AN_OBJECT:
+                yield (f"this rule's target {step}('{name}') passes over every object: `{name}` is {said}, and eess-py does not follow which "
+                       "class an object is of",
+                       f"Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py "
+                       "asks it of every object.")
             elif is_there is UNKNOWN and said and name not in missing:
                 yield f"whether the target {step}('{name}') names anything is not known: {said}", None
 
@@ -3655,7 +3667,7 @@ print(json.dumps(out))
 # Runs in the interpreter being recorded, with the roots and the path of a case before its own: whether the module each
 # dotted name of a list lies in, the longest that is imported, has the first name past it.
 DEFINED_HERE = r"""
-import ast, importlib, sys, warnings
+import abc, ast, contextlib, dataclasses, functools, importlib, sys, typing, warnings
 warnings.simplefilter("ignore")
 asked = ast.literal_eval(sys.stdin.read())
 sys.path[:] = asked["search"] + [path for path in sys.path if "site-packages" not in path]
@@ -3670,6 +3682,193 @@ def holds(held, name):
         return False
 
 
+# What an object of a class has by a name (bug 0898). The classes, and those above each, are Python's own, as it made them; what each
+# one's source says of the name is read of it.
+KEEP = [abc.abstractmethod, contextlib.asynccontextmanager, contextlib.contextmanager, functools.cache, functools.lru_cache,
+        functools.singledispatchmethod, functools.wraps, typing.final, typing.no_type_check, typing.overload, typing.override]
+KEEP += [warnings.deprecated] if hasattr(warnings, "deprecated") else []
+KEEP_CLASS = [dataclasses.dataclass, functools.total_ordering, typing.final, typing.runtime_checkable]
+# What two classes say of a name in two ways is the last of these.
+SAID = ["an attribute", "a method", "a property"]
+# What only reads a class it is given: by its own name, and read off something else.
+ASKS = {"callable", "cast", "getattr", "hasattr", "hash", "id", "isinstance", "issubclass", "print", "repr", "str", "super"}
+ASKS_OF = {"__new__", "cast", "format"}
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def statements(body):
+    # Those of a body, and of each `if`, `try`, `with` and `for` in it.
+    for each in body:
+        yield each
+        if not isinstance(each, (*FUNCTIONS, ast.ClassDef)):
+            inner = [one for field in ("body", "orelse", "finalbody") for one in getattr(each, field, ())]
+            yield from statements(inner + [one for handler in getattr(each, "handlers", ()) for one in handler.body])
+
+
+class Source:
+    '''The source of a class: its module's tree, each node with what is around it.'''
+
+    def __init__(self, kind):
+        self.module = sys.modules.get(kind.__module__)
+        file = getattr(self.module, "__file__", None)
+        self.written = None
+        if not file or not file.endswith(".py") or "<locals>" in kind.__qualname__:
+            return
+        self.tree, self.around = ast.parse(open(file, "rb").read()), {}
+        for node in ast.walk(self.tree):
+            self.around.update({child: node for child in ast.iter_child_nodes(node)})
+        held = [self.tree]
+        for part in kind.__qualname__.split("."):
+            held = [each for one in held for each in statements(one.body) if isinstance(each, ast.ClassDef) and each.name == part]
+        self.written = held or None
+
+    def over(self, node):
+        while node in self.around:
+            node = self.around[node]
+            yield node
+
+    def receiver(self, node):
+        '''The first parameter of the method around a node, and whether it is one of the class.'''
+        method = next((each for each in self.over(node) if isinstance(each, FUNCTIONS) and isinstance(self.around[each], ast.ClassDef)
+                       or isinstance(each, FUNCTIONS) and any(each in statements(one.body) for one in self.written)), None)
+        first = [*method.args.posonlyargs, *method.args.args][:1] if method else []
+        return (first[0].arg if first else None), method is not None and any(method in statements(one.body) for one in self.written)
+
+    def is_object(self, node):
+        return isinstance(node, ast.Name) and self.receiver(node) == (node.id, True)
+
+    def is_class(self, node):
+        if isinstance(node, ast.Name):
+            inside = any(each in self.written for each in self.over(node))
+            return node.id != "self" and (node.id == self.written[0].name or node.id == "__class__" and inside or self.is_object(node))
+        of = self.type_of(node)
+        return of is not None and self.is_object(of)
+
+    def type_of(self, node):
+        if isinstance(node, ast.Attribute) and node.attr == "__class__":
+            return node.value
+        named = isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "type"
+        return node.args[0] if named and len(node.args) == 1 else None
+
+    def is_handed_on(self, node):
+        '''Whether what reads the class may give it names, or hand it to what does.'''
+        up = self.around[node]
+        while isinstance(up, ast.Tuple):
+            node, up = up, self.around[up]
+        if isinstance(up, ast.keyword):
+            node, up = up, self.around[up]
+        if isinstance(up, ast.Call):
+            return node is not up.func and getattr(up.func, "id", None) not in ASKS and getattr(up.func, "attr", None) not in ASKS_OF
+        if isinstance(up, ast.BinOp) and isinstance(up.op, ast.Mod):
+            return False
+        if isinstance(node, ast.Tuple):
+            return True
+        if isinstance(up, (ast.ClassDef, ast.Raise, ast.ExceptHandler, ast.Compare, ast.Attribute)):
+            return False
+        annotated = any(node is each for each in (getattr(up, "annotation", None), getattr(up, "returns", None)))
+        return not (annotated or isinstance(up, ast.Subscript) and node is up.value)
+
+    def says(self, name):
+        '''What the class's own source says of `name`: what it is, `nothing`, `unread`; and whether the class, and an object of it,
+        may have more.'''
+        if not self.written:
+            return "unread", True, True
+        here = [each for one in self.written for each in statements(one.body)]
+        defs = [each for each in here if isinstance(each, (*FUNCTIONS, ast.ClassDef)) and each.name == name]
+        noted = [each for each in here if isinstance(each, ast.AnnAssign) and getattr(each.target, "id", None) == name]
+        bound = [node for each in here if not isinstance(each, (*FUNCTIONS, ast.ClassDef)) for node in ast.walk(each)
+                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == name
+                 or isinstance(node, ast.alias) and (node.asname or node.name.partition(".")[0]) == name]
+        answers = [None if isinstance(each, ast.ClassDef) else self.of_a_function(each) for each in defs]
+        if None in answers or len(bound) > len(noted) or any(each.value or "ClassVar" in ast.unparse(each.annotation) for each in noted):
+            return "unread", True, True
+        if answers:
+            return max(answers, key=SAID.index), False, False
+        nodes = list(ast.walk(self.tree))
+        to_class = any(self.is_class(node) and not isinstance(getattr(node, "ctx", None), ast.Store) and self.is_handed_on(node) for node in nodes)
+        stores = [node.value for node in nodes if isinstance(node, ast.Attribute) and node.attr == name and isinstance(node.ctx, ast.Store)]
+        slots = [each for each in here if isinstance(each, ast.Assign) and any(getattr(to, "id", None) == "__slots__" for to in each.targets)]
+        texts = [node for each in slots for node in ast.walk(each.value) if isinstance(node, ast.expr)]
+        of_self = [on for on in stores if self.is_object(on) and not self.is_class(on)]
+        others = [on for on in stores if on not in of_self and not (isinstance(on, ast.Name) and self.receiver(on)[0] == on.id)]
+        if any(self.is_class(on) or self.type_of(on) for on in stores) or to_class and others:
+            return "unread", True, True
+        to_object = any(not isinstance(node, (ast.Constant, ast.Tuple, ast.List, ast.Set, ast.Dict)) for node in texts)
+        methods = {each.name for each in here if isinstance(each, FUNCTIONS)}
+        to_object = to_object or any(self.gives(node) for node in nodes) or bool(methods & {"__getattr__", "__getattribute__"})
+        to_class = to_class or "__init_subclass__" in methods or not self.is_plain()
+        has = noted or of_self or any(getattr(node, "value", None) == name for node in texts)
+        return "an attribute" if has else "nothing", to_class, to_object
+
+    def gives(self, node):
+        '''Whether a node gives an object of the class, or the class, a name that it does not spell.'''
+        inside = any(each in self.written for each in self.over(node))
+        its = lambda each: self.is_object(each) or self.is_class(each)
+        if isinstance(node, ast.Attribute):
+            return node.attr == "__dict__" and its(node.value) or node.attr == "__setattr__" and inside
+        called = isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None))
+        return called in ("exec", "eval") and inside or called in ("setattr", "vars") and bool(node.args) and its(node.args[0])
+
+    def is_plain(self):
+        made = [self.made(each) for one in self.written for each in one.decorator_list]
+        keywords = [each for one in self.written for each in one.keywords]
+        return all(any(it is keep for keep in KEEP_CLASS) for it in made) and all(
+            each.arg == "metaclass" and self.made(each.value) is abc.ABCMeta for each in keywords)
+
+    def made(self, node):
+        while isinstance(node, ast.Call):
+            node = node.func
+        try:
+            return eval(ast.unparse(node), vars(self.module))
+        except Exception:
+            return None
+
+    def of_a_function(self, node):
+        if [arg.arg for arg in [*node.args.posonlyargs, *node.args.args][:1]] != ["self"]:
+            return None
+        said = "a method"
+        for each in node.decorator_list:
+            if isinstance(each, ast.Attribute) and isinstance(each.value, ast.Name) and each.attr in ("setter", "getter", "deleter"):
+                said = "a property"
+                continue
+            made = self.made(each)
+            if made in (property, functools.cached_property):
+                said = "a property"
+            elif not any(made is keep for keep in KEEP):
+                return None
+        return said
+
+
+def of_an_object(held, parts):
+    if len(parts) < 2 or parts[-1].startswith("__") and parts[-1].endswith("__"):
+        return None
+    name = parts[-1]
+    for part in parts[:-1]:
+        held = getattr(held, part, None)
+    waiting, met, said = [held], [object, typing.Generic, typing.Protocol, abc.ABC], []
+    of_class = of_object = False
+    while waiting:
+        kind = waiting.pop()
+        if kind in met:
+            continue
+        met.append(kind)
+        if not isinstance(kind, type):
+            return None
+        says, *more = Source(kind).says(name)
+        if says == "unread":
+            return None
+        said += [says] if says != "nothing" else []
+        of_class, of_object = of_class or more[0], of_object or more[1]
+        if says in ("nothing", "an attribute"):
+            if "." in kind.__qualname__:
+                return None
+            waiting += kind.__bases__
+    if not said:
+        return None if of_class or of_object or name in ("mro", "register") else "nothing"
+    most = max(said, key=SAID.index)
+    return None if most == "an attribute" and of_class else most
+
+
 for name in asked["names"]:
     parts = name.split(".")
     for n in range(len(parts), 0, -1):
@@ -3678,7 +3877,7 @@ for name in asked["names"]:
             held = importlib.import_module(module)
         except BaseException:
             continue
-        out[name] = {"module": module, "holds": n == len(parts) or holds(held, parts[n])}
+        out[name] = {"module": module, "holds": n == len(parts) or holds(held, parts[n]), "of_an_object": of_an_object(held, parts[n:])}
         break
 print("\n" + repr(out))
 """
@@ -3792,7 +3991,7 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
     stdlib = json.loads(interpreter(python, STDLIB, json.dumps(dotted_names + taken))) | {"python": python}
     if defined:
         ran = interpreter(python, DEFINED_HERE, repr({"search": [*map(str, at_roots), *path], "names": sorted(defined)}))
-        stdlib["defined"] = {name: {"holds": False} for name in defined} | ast.literal_eval(ran.strip().splitlines()[-1])
+        stdlib["defined"] = {name: {"holds": False, "of_an_object": None} for name in defined} | ast.literal_eval(ran.strip().splitlines()[-1])
     return readings, {**environment, "sys_path": path}, stdlib, facts
 
 

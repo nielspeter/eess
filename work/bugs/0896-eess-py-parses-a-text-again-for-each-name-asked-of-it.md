@@ -27,7 +27,9 @@ Each of those files had been parsed for its facts already.
 `bindings::binds_on_every_way` and `bindings::always_binds` read the statements of a module's body, which its facts do not hold,
 so each call parses the whole text. `Modules` keeps each answer by the file, the name and how it was asked, so no question is
 asked twice; but every name of a file is a parse of its own. `Modules::named_from` calls `always_binds` past that memo, for each
-import that takes a name of a package which is a module of it too.
+import that takes a name of a package which is a module of it too. `classes::stored`
+([bug 0898](./fixed/0898-a-rule-that-names-a-method-of-a-class-passes-over-every-object.md)) parses the text of a class, and of each
+above it, for a name under it that its body does not define.
 
 ## Fix
 
