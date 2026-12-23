@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::project::normal;
 
-use super::{Found, Resolver};
+use super::{Found, Resolver, first_name};
 
 /// An order of the roots: these first, each by its index, then the others as they are given.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -22,10 +22,11 @@ impl Order {
         order
     }
 
-    /// The indices of `roots` roots, in this order.
-    pub(super) fn over(self, roots: usize) -> impl Iterator<Item = usize> {
+    /// The first of this order, then `roots`, each by its index.
+    pub(super) fn over(self, roots: &BTreeSet<usize>) -> impl Iterator<Item = usize> {
         let first = self.0.into_iter().flatten();
-        first.chain((0..roots).filter(move |at| !self.0.contains(&Some(*at))))
+        let others = roots.iter().copied();
+        first.chain(others.filter(move |at| !self.0.contains(&Some(*at))))
     }
 }
 
@@ -68,10 +69,9 @@ impl Resolver {
 
     fn deciding(&self, name: &str) -> Option<Question> {
         let mut folders: Vec<(usize, std::path::PathBuf)> = self
-            .roots
-            .iter()
-            .enumerate()
-            .map(|(at, root)| (at, root.path.clone()))
+            .roots_with(&first_name(name))
+            .into_iter()
+            .filter_map(|at| Some((at, self.roots.get(at)?.path.clone())))
             .collect();
         let mut asked = String::new();
         for part in name.split('.') {
@@ -282,6 +282,51 @@ mod tests {
             .collect()
     }
 
+    /// Bug 0934: a top-level name is looked for in the roots that have something of it, and in a root that is no folder, where
+    /// Python looks inside an archive: a search that comes to it first is declined, wherever else the name is.
+    #[test]
+    fn a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other() {
+        let dir = std::env::temp_dir().join(format!("eess-py-roots-with-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let root = |at: &str| dir.join(at);
+        for folder in ["none", "file", "space/one", "package/one", "beside"] {
+            std::fs::create_dir_all(root(folder)).unwrap();
+        }
+        for file in [
+            "none/other.py",
+            "file/one.py",
+            "package/one/__init__.py",
+            "beside/one.txt",
+            "archive",
+        ] {
+            std::fs::write(root(file), "").unwrap();
+        }
+        let given = ["none", "file", "space", "package", "beside", "archive"];
+        let roots = given.map(|at| Root {
+            path: root(at),
+            reason: "given".to_owned(),
+        });
+        let resolver = Resolver::new(
+            std::sync::Arc::new(crate::disk::Reading::new()),
+            Environment::default(),
+            roots.to_vec(),
+            crate::PyVersion::Py312,
+        );
+        let looked_in: Vec<usize> = resolver.roots_with("one").into_iter().collect();
+        let found = |first: &[usize]| match resolver.find_by_finders("one", Order::of(first)) {
+            Found::File { path, .. } => path.strip_prefix(&dir).unwrap().display().to_string(),
+            found => format!("{found:?}"),
+        };
+        let answers = [&[][..], &[2], &[3], &[4], &[5], &[2, 3]].map(found);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(looked_in, [1, 2, 3, 4, 5]);
+        let declined = answers[4].contains("ZipPathEntry");
+        assert!(declined, "{answers:?}");
+        let files = ["file/one.py", "package/one/__init__.py"];
+        assert_eq!(answers[..4], [files[0], files[0], files[1], files[0]]);
+        assert_eq!(answers[5], files[1]);
+    }
+
     #[test]
     fn the_orders_tried_give_every_answer_that_all_orders_give() {
         let files = ["own.py", "one.py", "two/__init__.py", "space/three.py"];
@@ -311,7 +356,10 @@ mod tests {
                         answers.filter(|answer| answer[0] == Some(own)).collect()
                     };
                     let tried = resolver.orders_over(Some(("own", own)), &names);
-                    let orders = tried.orders.iter().map(|order| order.over(5).collect());
+                    let orders = tried
+                        .orders
+                        .iter()
+                        .map(|order| order.over(&(0..5).collect()).collect());
                     let (tried_give, all_give) = (of(orders.collect()), of(every.clone()));
                     if tried.every {
                         complete += 1;
