@@ -560,6 +560,40 @@ mod tests {
         }
     }
 
+    /// The handle that ends the rules of a Python run (`eess._engine`): after a fault it reports the
+    /// next one, and what the run had counted went with the engine that faulted, as eess says.
+    #[test]
+    fn a_run_after_a_fault_is_reported_and_counted_anew() {
+        let kernel = |handles: &Handles, more: Value| {
+            let mut request = json!({ "version": "eess-plan/1", "dialect": "eess", "cwd": "/" });
+            for (key, value) in more.as_object().into_iter().flatten() {
+                request[key] = value.clone();
+            }
+            judged(&handles.judge(&request.to_string(), None, None))
+        };
+        for handles in both() {
+            let waived =
+                json!({ "op": "state", "record": [{ "ruleId": "a/b", "file": "/t/a.md" }] });
+            let counted = kernel(&handles, waived);
+            assert_eq!(
+                counted["suppressions"].as_array().map(Vec::len),
+                Some(1),
+                "{counted}"
+            );
+            let planted = json!({ "version": "eess-plan/1", "dialect": "eess-seam", "op": "panic", "cwd": "/" });
+            let fault = judged(&handles.judge(&planted.to_string(), None, None));
+            assert_eq!(fault["fault"], "panic", "{fault}");
+            let ended = kernel(
+                &handles,
+                json!({ "op": "terminal", "terminal": "violations", "env": {}, "rule": { "id": "a/b" },
+                    "receipt": { "violations": [], "evidence": { "examined": 1 } } }),
+            );
+            assert_eq!(ended["result"]["evidence"]["examined"], 1, "{ended}");
+            let after = kernel(&handles, json!({ "op": "state", "read": true }));
+            assert_eq!(after["suppressions"], json!([]), "{after}");
+        }
+    }
+
     /// What another handle holds stays where one faults.
     #[test]
     fn a_fault_takes_nothing_from_another_handle() {

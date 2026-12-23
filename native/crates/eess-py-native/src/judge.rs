@@ -39,6 +39,9 @@ use eess_kernel::bounded::BoundedMap;
 /// facts, which holds an unknown number of them.
 #[derive(Clone, Copy)]
 struct Element<'p> {
+    /// Which of the subject's elements over the project it is ([`PyRule::elements`]), the same in each
+    /// run that judges its file.
+    nth: usize,
     file: &'p PyFile,
     /// The file's place among the project's files.
     place: usize,
@@ -309,12 +312,18 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     }
 }
 
-/// What a run's filters select: of the files it owns, and of those another run owns that it collects
-/// too, with the subjects of each that they cannot judge.
+/// What a run's filters select of the files it judges, and the subjects they cannot judge. It judges the files it owns, and
+/// those of another run that it collects too.
 struct Picked<'p> {
-    owned: Vec<Element<'p>>,
-    also: Vec<Element<'p>>,
+    selected: Vec<Element<'p>>,
     undecided: Vec<Undecided>,
+}
+
+impl Picked<'_> {
+    /// Whether the run's filters select anything.
+    fn any(&self) -> bool {
+        !self.selected.is_empty()
+    }
 }
 
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
@@ -384,7 +393,15 @@ impl PyRule {
     fn elements<'p>(&self, project: &'p Project) -> Result<Vec<Element<'p>>, String> {
         let mut elements = Vec::new();
         for (place, file) in project.files.iter().enumerate() {
-            let mut add = |what| elements.push(Element { file, place, what });
+            let mut add = |what| {
+                let nth = elements.len();
+                elements.push(Element {
+                    nth,
+                    file,
+                    place,
+                    what,
+                });
+            };
             match (&file.read, self.subject) {
                 (Read::Syntax { .. } | Read::Declined(_), _) => add(What::Unread),
                 (Read::Facts(facts), "functions") => facts
@@ -686,8 +703,8 @@ impl PyRule {
     }
 
     /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
-    /// and not about a file, or a cause.
-    fn faults(&self, modules: &Modules<'_>) -> Result<Judged, String> {
+    /// and not about a file, or a cause. Each is asked of each of `runs` (bug 0915).
+    fn faults(&self, runs: &[&Modules<'_>]) -> Result<Judged, String> {
         let rule = self.terminal();
         let missing = self.missing().collect();
         let mut judged = Judged::default();
@@ -701,14 +718,16 @@ impl PyRule {
             })
         });
         let named: Vec<Fault> = wanted
-            .filter_map(|wanted| defined::fault(wanted, modules, &self.words))
+            .flat_map(|wanted| {
+                imports::of_the_runs(runs, |run| defined::fault(wanted, run, &self.words))
+            })
             .collect();
-        for fault in imports::faults(self.targets(), &missing, modules, &self.words)?
+        for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
             let (message, fix) = match fault {
-                Fault::Dead { message, fix } => (format!("this rule's target {message}"), fix),
+                Fault::Dead { message, fix, .. } => (format!("this rule's target {message}"), fix),
                 Fault::Expired(message) => (
                     format!("this rule's {message}"),
                     "Remove the declaration.".to_owned(),
@@ -761,14 +780,12 @@ impl PyRule {
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let every = self.elements(project)?;
-        let (owned, collected): (Vec<Element<'p>>, Vec<Element<'p>>) = every
+        let judged: Vec<Element<'p>> = every
             .into_iter()
             .filter(|element| run.judges(element.place))
-            .partition(|element| run.owns(element.place));
-        let (also, undecided_also) = partition(&collected, &predicates);
-        let (selected, mut undecided) = partition(&owned, &predicates);
+            .collect();
         // A subject two runs leave undecided for one cause is said, and counted, once (`told`).
-        undecided.extend(undecided_also);
+        let (selected, mut undecided) = partition(&judged, &predicates);
         // A folder that cannot be read is every run's: what it may hold is said once, whichever run says it.
         for folder in &project.unreadable {
             let filters = self.of_kind(Kind::Filter);
@@ -786,8 +803,7 @@ impl PyRule {
             }
         }
         Ok(Picked {
-            owned: selected,
-            also,
+            selected,
             undecided,
         })
     }
@@ -832,8 +848,9 @@ impl PyRule {
     /// undecided, of which the receipt's `undecided` counts the subjects' (spike 0695, point 8).
     ///
     /// Each run of pytest judges the files it holds with its own roots (`modules`, one for each, in the
-    /// request's order; plan 0686, task 97), so each subject is examined once, in its own run. What a
-    /// run says of the rule itself, about no file, is said once however many runs say it.
+    /// request's order; plan 0686, task 97). An element is examined where any of them selects it, and
+    /// counted once however many do (bug 0960). What a run says of the rule itself, about no file, is said
+    /// once however many runs say it.
     fn collect(
         &self,
         project: &Project,
@@ -861,21 +878,31 @@ impl PyRule {
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
+        let picked = runs.iter().enumerate();
+        let picked = picked.map(|(at, modules)| self.select(project, modules, owners.run(at)));
+        let picked: Vec<Picked<'_>> = picked.collect::<Result<_, _>>()?;
+        // The rule's names are asked of the runs it selects something in: another run's say nothing of what it judges. Where it
+        // selects nothing at all, each run is asked.
+        let in_use = runs.iter().zip(&picked).filter(|(_, picked)| picked.any());
+        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(run, _)| run).collect();
+        if in_use.is_empty() {
+            in_use.extend(runs);
+        }
+        // A project with no Python file names none: the kernel's zero-loaded finding says that.
+        if !project.source_empty() {
+            let faults = self.faults(&in_use)?;
+            violations.extend(faults.violations);
+            causes.extend(faults.causes);
+        }
         let mut undecided = Vec::new();
-        let mut examined = 0;
-        for (at, modules) in runs.iter().enumerate() {
-            let run = owners.run(at);
-            let picked = self.select(project, modules, run)?;
-            let selected: Vec<Element<'_>> =
-                picked.owned.iter().chain(&picked.also).copied().collect();
+        let mut examined = Vec::new();
+        for (modules, picked) in runs.iter().zip(picked) {
+            let Picked {
+                selected,
+                undecided: left,
+            } = picked;
             let said_before = violations.len();
             let mut said = Judged::default();
-            // A project with no Python file names none: the kernel's zero-loaded finding says that.
-            if !project.source_empty() {
-                let faults = self.faults(modules)?;
-                said.violations.extend(faults.violations);
-                said.causes.extend(faults.causes);
-            }
             if !selected.is_empty() {
                 if let Some(finding) = self.asserts_nothing() {
                     said.violations.push(finding);
@@ -886,8 +913,7 @@ impl PyRule {
                         said.causes.extend(judged.causes);
                     }
                 }
-                // Each subject is examined in the run that owns it, once.
-                examined += picked.owned.len();
+                examined.extend(selected.iter().map(|element| element.nth));
             }
             // What an earlier run said is said once: of the rule itself, and of a file two runs collect.
             for violation in said.violations {
@@ -897,8 +923,12 @@ impl PyRule {
             }
             // A cause is said once however many runs give it (`told`).
             causes.extend(said.causes);
-            undecided.extend(picked.undecided);
+            undecided.extend(left);
         }
+        // An element is examined where any run selects it, and counted once however many do (bug 0960).
+        examined.sort_unstable();
+        examined.dedup();
+        let examined = examined.len();
         if examined > 0 && violations.is_empty() && causes.is_empty() && undecided.is_empty() {
             violations.extend(self.asks_of_none_kept(runs));
         }
@@ -981,8 +1011,7 @@ impl PyRule {
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
             let picked = self.select(project, modules, owners.run(at))?;
-            let of_the_run = picked.owned.into_iter().chain(picked.also);
-            selected.extend(of_the_run.map(|element| (element, at)));
+            selected.extend(picked.selected.into_iter().map(|element| (element, at)));
             undecided.extend(picked.undecided);
         }
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
@@ -1079,14 +1108,6 @@ pub(crate) struct Ran<'o> {
 }
 
 impl Ran<'_> {
-    /// Whether the run owns the file at `place`: it is examined, and its subjects counted, there.
-    fn owns(&self, place: usize) -> bool {
-        self.owners
-            .places
-            .get(place)
-            .is_some_and(|(owner, _)| *owner == self.at)
-    }
-
     /// Whether the run judges the file at `place`: it owns it or collects it.
     fn judges(&self, place: usize) -> bool {
         self.owners
@@ -1257,6 +1278,7 @@ impl KeptRuns {
             .collect();
         for (at, of_the_run) in modules.iter_mut().enumerate() {
             of_the_run.named_stdlib_modules = named_stdlib_modules;
+            of_the_run.run.clone_from(&self.runs[at].shown);
             // A name only another run's folder holds is said to be that run's (plan 0686, task 97).
             of_the_run.elsewhere = self
                 .runs
@@ -1663,6 +1685,21 @@ fn judged_on(
     Ok((receipt_answer(&receipt), Some(collected)))
 }
 
+/// The folder a report shows its paths from: where its reader stands (`reportFrom`), where that is another folder than
+/// `cwd`, which the request is read from. A project is of the folder it was made in, and its process may have moved (bug 0965).
+pub fn report_from<'r>(
+    request: &'r serde_json::Map<String, Value>,
+    cwd: &'r str,
+) -> Result<&'r str, String> {
+    match request.get("reportFrom") {
+        None => Ok(cwd),
+        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),
+        Some(other) => Err(format!(
+            "a `reportFrom` that is not an absolute path: {other}"
+        )),
+    }
+}
+
 /// What the kernel's terminal `terminal` (`check`, `warn` or `violations`) says of a rule eess-py judged
 /// (plan 0686, task 56): the receipt evidenced and filtered by the rule's own `.excluding()`, each write
 /// the terminal made in order, and either what it returned (`violations`: the findings left, and the
@@ -1672,13 +1709,14 @@ fn judged_on(
 /// thrown and writes nothing of its own: the report is the kernel's. `Err`: a terminal that is none of the three.
 ///
 /// The waivers are the project's, read from the comments its read holds ([`crate::waivers`], task 44): the file a
-/// finding is judged on is the file that waives it, and the disk is not read again.
+/// finding is judged on is the file that waives it, and the disk is not read again. The report shows a path from `from`
+/// ([`report_from`]).
 pub fn terminal_answer(
     rule: &PyRule,
     collected: CollectResult,
     (terminal, project): (&str, &Project),
     format: eess_kernel::report::OutputFormat,
-    cwd: &str,
+    from: &str,
 ) -> Result<Value, String> {
     use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
@@ -1689,7 +1727,7 @@ pub fn terminal_answer(
     // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
     let receipt = terminal::evidenced(&facts, collected);
     let options = terminal::CheckOptions::format(format);
-    let mut session = Session::new(cwd.to_owned());
+    let mut session = Session::new(from.to_owned());
     session.writes_only();
     // What a waiver is written in, as each suppression the run's notice counts names it (plan 0686, task 43).
     session.words = rule.words.clone();
@@ -3057,6 +3095,196 @@ mod tests {
             .said
     }
 
+    /// A name of the rule's is asked of each run the rule selects something in, and answered once (bug 0915): `only_b` is a module
+    /// of `apps/b`'s run alone, `plug` says itself in `apps/a` where its modules lie, so that run cannot say whether `plug.part`
+    /// is there, and `pkg` is each member's own.
+    #[test]
+    fn a_name_that_one_run_alone_has_is_the_rules_name() {
+        let dir = two_members("names");
+        let write = |file: &str, text: &str| {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        };
+        let plug = "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n";
+        let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
+        for (file, text) in [
+            // A call in each run.
+            ("tools/check.py", "len([])\n"),
+            ("apps/a/tests/test_a.py", "len([])\n"),
+            ("apps/b/tests/test_b.py", "import only_b\n\nonly_b.go()\n"),
+            ("apps/b/tests/only_b.py", store),
+            ("apps/a/more/plug/__init__.py", plug),
+            ("apps/a/more/pkg/__init__.py", ""),
+            ("apps/a/more/pkg/first.py", ""),
+            ("apps/b/more/pkg/__init__.py", ""),
+            ("apps/b/more/pkg/second.py", ""),
+        ] {
+            write(file, text);
+        }
+        let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+        let mut runs = members();
+        for (run, more) in [(1, "apps/a/more"), (2, "apps/b/more")] {
+            runs[run]["roots"].as_array_mut().unwrap().push(root(more));
+        }
+        // What a rule over the files `over` says of itself: each finding, and what to do.
+        let of_itself = |over: &str, subject: &str, asks: &[Value], missing: &[&str]| {
+            let mut steps = vec![step("that", json!([])), step("resideIn", json!([over]))];
+            steps.extend_from_slice(asks);
+            let missing = missing.iter();
+            steps.extend(missing.map(|name| step("expectMissing", json!([name]))));
+            let request = json!({
+                "plan": { "chain": chain(subject, json!(steps)) }, "environment": bare_environment(),
+                "roots": [root("apps/a/src"), root("apps/b/src")], "runs": runs,
+                "declared": { "runs": "members", "contradicts": "the test's word" },
+            });
+            let said = said_in(&dir, &request);
+            assert_eq!(said["judged"], true, "{said}");
+            let findings = said["findings"].as_array().unwrap().iter();
+            let of_itself = findings.filter(|f| f["file"].as_str().unwrap().is_empty());
+            let words = |f: &Value, key: &str| f[key].as_str().unwrap_or_default().to_owned();
+            of_itself
+                .map(|f| words(f, "message") + " Fix: " + &words(f, "suggestion"))
+                .collect::<Vec<String>>()
+        };
+        let should = step("should", json!([]));
+        let calls = |over: &str, name: &str, missing: &[&str]| {
+            let asks = [should.clone(), step("notCall", json!([name]))];
+            of_itself(over, "calls", &asks, missing)
+        };
+        let imports = |over: &str, name: &str, missing: &[&str]| {
+            let target = json!({ "chain": [step("modulesNamed", json!([name]))] });
+            let asks = [should.clone(), step("notImport", json!([target]))];
+            of_itself(over, "modules", &asks, missing)
+        };
+        let (every, a, b) = ("{apps,tools}/**", "apps/a/**", "apps/b/**");
+        // A file with no call.
+        let none = "apps/b/more/pkg/second.py";
+        let asked: Vec<(&str, Vec<String>, &[&str])> = vec![
+            (
+                "a run has the function",
+                calls(every, "only_b.go", &[]),
+                &[],
+            ),
+            ("a run has the module", imports(every, "only_b", &[]), &[]),
+            (
+                "declared missing, a run has it",
+                calls(every, "only_b.go", &["only_b.go"]),
+                &["has expired: `only_b.go` is"],
+            ),
+            (
+                "a module declared missing, a run has it",
+                imports(every, "only_b", &["only_b"]),
+                &["has expired: `only_b` is"],
+            ),
+            (
+                "a module declared missing, each run has it",
+                imports(every, "a", &["a"]),
+                &["has expired: `a` is"],
+            ),
+            (
+                "no run has it, and one has its module",
+                calls(every, "only_b.gone", &[]),
+                &["names nothing: ", "`only_b` binds no `gone`"],
+            ),
+            (
+                "no run has the module, and one has the package",
+                imports(every, "only_b.gone", &[]),
+                &["names no module: `only_b` has no module `gone`"],
+            ),
+            (
+                "no run has any of it",
+                calls(every, "nowhere.go", &[]),
+                &[
+                    "names nothing: `nowhere` is neither a module of the project nor",
+                    " Fix: Install the package",
+                ],
+            ),
+            (
+                "a run has it, a method of objects",
+                calls(every, "only_b.Store.commit", &[]),
+                &["passes over every object: ", "a method of `only_b.Store`"],
+            ),
+            (
+                "a run cannot say of a module, and no other has it",
+                imports(every, "plug.part", &[]),
+                &["names a module is not known: ", "`plug`"],
+            ),
+            (
+                "two runs have as much of it, each other names",
+                imports(every, "pkg.part", &[]),
+                &[
+                    "names no module: `pkg` has no module `part` Fix: In the run of pytest from `apps/a`: ",
+                    "`first`",
+                    " In the run of pytest from `apps/b`: ",
+                    "`second`",
+                ],
+            ),
+            (
+                "the rule selects nothing where the function is",
+                calls(a, "only_b.go", &[]),
+                &[
+                    "names nothing: only another run of pytest finds `only_b` (the run from `apps/b`), and this rule selects nothing there Fix: Correct the name, or select what that run judges too.",
+                ],
+            ),
+            (
+                "the rule selects nothing where the module is",
+                imports(a, "only_b", &[]),
+                &["names no module: only another run of pytest finds `only_b`"],
+            ),
+            (
+                "the rule selects nothing where it is, and declares it missing",
+                calls(a, "only_b.go", &["only_b.go"]),
+                &[],
+            ),
+            (
+                "the rule selects something where it is alone",
+                imports(b, "only_b", &[]),
+                &[],
+            ),
+            (
+                "each member has the package, and the one that is asked no such module",
+                imports(a, "pkg.second", &[]),
+                &["names no module: `pkg` has no module `second` Fix: Correct the name: "],
+            ),
+            (
+                "the rule selects nothing anywhere, and a run has it",
+                calls(none, "only_b.go", &[]),
+                &[],
+            ),
+            (
+                "the rule selects nothing anywhere, and no run has it",
+                calls(none, "nowhere.go", &[]),
+                &["names nothing: `nowhere` is neither"],
+            ),
+        ];
+        // What a run cannot say is no matter where another has the name.
+        write("apps/b/more/plug/__init__.py", "");
+        write("apps/b/more/plug/part.py", "def go(): ...\n");
+        let had = imports(every, "plug.part", &[]);
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut wrong = Vec::new();
+        for (what, said, wanted) in
+            asked
+                .into_iter()
+                .chain([("one cannot say, and another has it", had, &[][..])])
+        {
+            // Where nothing is selected the kernel says so, beside the name.
+            let said: Vec<String> = said
+                .into_iter()
+                .filter(|said| !said.contains("this rule examined zero units"))
+                .collect();
+            let right = match &said[..] {
+                [] => wanted.is_empty(),
+                [said] => !wanted.is_empty() && wanted.iter().all(|words| said.contains(words)),
+                _ => false,
+            };
+            if !right {
+                wrong.push(format!("{what}: {said:#?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
     /// An interpreter's environment that holds nothing, as a rule request carries it.
     fn bare_environment() -> Value {
         json!({
@@ -3395,6 +3623,47 @@ mod tests {
         assert!(none.contains("\"select\""), "{none}");
     }
 
+    /// A report's path leads to its file from where the reader stands, and not to another project's file of that place.
+    #[test]
+    fn a_report_shows_a_path_from_where_its_reader_stands() {
+        let dir = two_members("report-from");
+        std::fs::write(dir.join("tools/check.py"), "import b\n").unwrap();
+        let cwd = dir.to_string_lossy().into_owned();
+        let files = json!({ "chain": [step("files", json!(["apps/b/src/**"]))] });
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["tools/**"])),
+            step("should", json!([])),
+            step("notImport", json!([files])),
+        ]);
+        let mut request = json!({
+            "plan": { "chain": chain("modules", steps) }, "environment": bare_environment(),
+            "roots": [{ "path": "apps/b/src", "reason": "r" }],
+        });
+        let mut shown = |from: Option<Value>| {
+            if let Some(from) = from {
+                request["reportFrom"] = from;
+            }
+            let request = request.as_object().unwrap();
+            let from = report_from(request, &cwd)?;
+            let (rule, collected, project) =
+                rule_request(request, false, &cwd).unwrap().judged.unwrap();
+            let format = eess_kernel::report::OutputFormat::Terminal;
+            terminal_answer(&rule, collected, ("check", &project), format, from)
+        };
+        let shows = |said: Value, path: &str| {
+            let wrote = said["writes"].to_string();
+            assert!(wrote.contains(&format!(" {path}:1")), "{path}: {wrote}");
+        };
+        shows(shown(None).unwrap(), "tools/check.py");
+        let away = dir.join("apps").to_string_lossy().into_owned();
+        shows(shown(Some(json!(away))).unwrap(), "../tools/check.py");
+        for none in [json!("apps"), Value::Null] {
+            assert!(shown(Some(none)).unwrap_err().contains("`reportFrom`"));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
     fn no_lib_violations(cwd: &str) -> Value {
         let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
@@ -3597,7 +3866,7 @@ mod tests {
         // A folder that shares the start of another's name is not in it: `apps/ab` is no part of `apps/a`.
         let prefix = asked(json!([run("apps/a", json!([root("apps/a/tests")]))]));
         let _ = std::fs::remove_dir_all(&dir);
-        // Each subject examined once, and one that has no facts undecided once, in the run that owns it.
+        // Each subject examined once, and one that has no facts undecided once, though two runs judge it.
         assert_eq!(nested["examined"], 2, "{nested}");
         assert_eq!(nested["undecided"], 1, "{nested}");
         let at_p: Vec<&str> = nested["findings"]
