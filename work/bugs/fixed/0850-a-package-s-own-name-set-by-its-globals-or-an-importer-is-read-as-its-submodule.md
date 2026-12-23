@@ -131,13 +131,13 @@ So the fix found no such import in these projects: the form it closes is right b
 
 **Proof**
 
-- Ten rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 files that import such a name 33 must be red, and the
-  engine before read 30 of those green; the relative import after a `__package__` set through a function's globals passed too. The 36 that
+- Ten rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 70 files that import such a name 33 must be red, and the
+  engine before read 30 of those green; the relative import after a `__package__` set through a function's globals passed too. The 37 that
   must stay green are the forms above: a variable, a parameter, a class or a function called as the package, a registry, a facade's `*`, a
   `__getattr__`, `monkeypatch.setattr`. No other recorded rule moved in the fifteen sets, and no other recorded fact.
 - The fact by Python's `ast`, in `py-facts` (`stores.py`, `stores_star.py`).
-- @ROWS@ sabotage rows, each red.
+- 76 sabotage rows, each red.
 - The random step makes a package whose name is set from elsewhere, in fifteen ways, of which eight set nothing on it by that name: two of them
-  call an object of their own as the package. @RANDOM@
+  call an object of their own as the package. Seeds 8511 and 8512, 80 projects each: 960 rules, none differs.
 
 Deferred: the ways of setting a name that are not read, and what the names walk says of such a name → [bug 0853](../0853-a-module-handed-on-as-a-value-gains-a-name-unseen.md)
