@@ -260,6 +260,7 @@ mod pool {
                 line: 2,
                 element: "e".into(),
                 message: self.0.into(),
+                advice: None,
             }]
         }
     }
@@ -314,6 +315,7 @@ mod pool {
                     line: u32::try_from(c["line"].as_u64().unwrap()).unwrap(),
                     element: c["element"].as_str().unwrap().into(),
                     message: c["message"].as_str().unwrap().into(),
+                    advice: None,
                 })
                 .collect();
             let door = &case["door"];
@@ -336,6 +338,7 @@ mod pool {
         for case in eess()["vacuities"].as_array().unwrap() {
             let facts = &case["facts"];
             let facts = RuleFacts {
+                words: &eess_kernel::words::TYPESCRIPT,
                 rule: facts["rule"].as_str(),
                 id: facts["id"].as_str(),
                 class_name: "RuleBuilder",

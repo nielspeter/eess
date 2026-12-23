@@ -58,6 +58,7 @@ pub mod undecided;
 pub mod unique_by;
 pub mod vacuity;
 pub mod violation;
+pub mod words;
 
 pub use collect_result::{CollectResult, Evidence};
 pub use invocation::Invocation;

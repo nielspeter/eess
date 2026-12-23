@@ -409,7 +409,7 @@
       "says": [
        "whether `except kinds` catches broadly is not known",
        "holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -419,7 +419,7 @@
       "says": [
        "whether `except tuple(errors.MIXED)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -429,7 +429,7 @@
       "says": [
        "whether `except Exception if flag else ValueError` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -439,7 +439,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -449,7 +449,7 @@
       "says": [
        "whether `except PARTLY` catches broadly is not known",
        "holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -459,7 +459,7 @@
       "says": [
        "whether `except GROWN` catches broadly is not known",
        "holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -469,7 +469,7 @@
       "says": [
        "whether `except EITHER` catches broadly is not known",
        "holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -535,7 +535,7 @@
       "says": [
        "whether `except HERE` catches broadly is not known",
        "what `HERE` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -545,7 +545,7 @@
       "says": [
        "whether `except GROWN` catches broadly is not known",
        "what `GROWN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -555,7 +555,7 @@
       "says": [
        "whether `except MIXED` catches broadly is not known",
        "what `MIXED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -565,7 +565,7 @@
       "says": [
        "whether `except NARROW` catches broadly is not known",
        "what `NARROW` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -575,7 +575,7 @@
       "says": [
        "whether `except TAKEN` catches broadly is not known",
        "what `TAKEN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -585,7 +585,7 @@
       "says": [
        "whether `except errors.MIXED` catches broadly is not known",
        "what `errors.MIXED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -595,7 +595,7 @@
       "says": [
        "whether `except NARROW + (Exception,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -605,7 +605,7 @@
       "says": [
        "whether `except SUMMED` catches broadly is not known",
        "what `SUMMED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -615,7 +615,7 @@
       "says": [
        "whether `except errors.STARRED` catches broadly is not known",
        "what `errors.STARRED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -625,7 +625,7 @@
       "says": [
        "whether `except (OSError, *MIXED)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -635,7 +635,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "what `mine` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -645,7 +645,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "what `mine` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -655,7 +655,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "what `mine` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -665,7 +665,7 @@
       "says": [
        "whether `except AGAIN` catches broadly is not known",
        "what `AGAIN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -731,7 +731,7 @@
       "says": [
        "whether `except SHARED` catches broadly is not known",
        "what `SHARED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -741,7 +741,7 @@
       "says": [
        "whether `except KEPT` catches broadly is not known",
        "what `KEPT` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -751,7 +751,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "what `mine` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -761,7 +761,7 @@
       "says": [
        "whether `except WIDER` catches broadly is not known",
        "what `WIDER` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -771,7 +771,7 @@
       "says": [
        "whether `except MORE` catches broadly is not known",
        "what `MORE` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -914,7 +914,7 @@
       "says": [
        "whether `except ODD` catches broadly is not known",
        "what `ODD` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -924,7 +924,7 @@
       "says": [
        "whether `except PART` catches broadly is not known",
        "what `PART` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -934,7 +934,7 @@
       "says": [
        "whether `except NAMED` catches broadly is not known",
        "what `NAMED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -944,7 +944,7 @@
       "says": [
        "whether `except mine` catches broadly is not known",
        "what `mine` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -954,7 +954,7 @@
       "says": [
        "whether `except MORE` catches broadly is not known",
        "what `MORE` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -964,7 +964,7 @@
       "says": [
        "whether `except GROWN` catches broadly is not known",
        "what `GROWN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -974,7 +974,7 @@
       "says": [
        "whether `except Err` catches broadly is not known",
        "is given more than one value, and one of them catches broadly",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -984,7 +984,7 @@
       "says": [
        "whether `except Clash` catches broadly is not known",
        "`app.second` takes `Clash` from `Exception` and `app.second.Clash`",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1050,7 +1050,7 @@
       "says": [
        "whether `except (*A_LIST,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1060,7 +1060,7 @@
       "says": [
        "whether `except (*A_SET,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1070,7 +1070,7 @@
       "says": [
        "whether `except (*A_DICT,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1080,7 +1080,7 @@
       "says": [
        "whether `except (*MADE,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1090,7 +1090,7 @@
       "says": [
        "whether `except TAKEN` catches broadly is not known",
        "what `TAKEN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1100,7 +1100,7 @@
       "says": [
        "whether `except GROWN` catches broadly is not known",
        "what `GROWN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1110,7 +1110,7 @@
       "says": [
        "whether `except (*errors.LISTED,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1176,7 +1176,7 @@
       "says": [
        "whether `except (*Kinds.broad, KeyError)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1186,7 +1186,7 @@
       "says": [
        "whether `except Kinds.broad + (KeyError,)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1196,7 +1196,7 @@
       "says": [
        "whether `except (*errors.HELD.kinds, KeyError)` catches broadly is not known",
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1206,7 +1206,7 @@
       "says": [
        "whether `except TAKEN` catches broadly is not known",
        "what `TAKEN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1216,7 +1216,7 @@
       "says": [
        "whether `except SUMMED` catches broadly is not known",
        "what `SUMMED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1226,7 +1226,7 @@
       "says": [
        "whether `except ADDED` catches broadly is not known",
        "what `ADDED` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1236,7 +1236,7 @@
       "says": [
        "whether `except HOLDS` catches broadly is not known",
        "what `HOLDS` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1245,7 +1245,7 @@
       "line": 71,
       "says": [
        "what it catches is an expression",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1311,7 +1311,7 @@
       "says": [
        "whether `except ODD` catches broadly is not known",
        "what `ODD` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -1321,7 +1321,7 @@
       "says": [
        "whether `except OWN` catches broadly is not known",
        "what `OWN` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1455,7 +1455,7 @@
       "says": [
        "whether `except RETRYABLE` catches broadly is not known",
        "what `RETRYABLE` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "log the exception or raise it again, for then what it catches does not matter"
       ]
      },
      {
@@ -1464,7 +1464,7 @@
       "says": [
        "whether `except ONE` catches broadly is not known",
        "which module it comes from turns on which root comes first",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1534,7 +1534,7 @@
       "says": [
        "whether `except RETRYABLE` catches broadly is not known",
        "what `RETRYABLE` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "log the exception or raise it again, for then what it catches does not matter"
       ]
      },
      {
@@ -1543,7 +1543,7 @@
       "says": [
        "whether `except ONE` catches broadly is not known",
        "which module it comes from turns on which root comes first",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -1613,7 +1613,7 @@
       "says": [
        "whether `except Err` catches broadly is not known",
        "`Err` is given more than one value",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      }
@@ -2820,7 +2820,7 @@
        "whether `except Exception` catches broadly is not known",
        "a `*` import may bind",
        "import each name",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "log the exception or raise it again, for then what it catches does not matter"
       ]
      }
     ]
@@ -2890,7 +2890,7 @@
       "says": [
        "whether `except Failed` catches broadly is not known",
        "`Failed` is imported where the import may fail, and bound otherwise too",
-       "and it does not matter once the handler logs the exception or raises it again",
+       "log the exception or raise it again, for then what it catches does not matter",
        "name the exceptions in the handler itself"
       ]
      },
@@ -2900,7 +2900,7 @@
       "says": [
        "whether `except Several` catches broadly is not known",
        "what `Several` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "log the exception or raise it again, for then what it catches does not matter"
       ]
      }
     ]
@@ -3037,7 +3037,7 @@
       "file": "open/broken.py",
       "line": 1,
       "says": [
-       "has no facts",
+       "cannot be parsed",
        "syntax error"
       ]
      }

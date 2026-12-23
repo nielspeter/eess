@@ -1,6 +1,6 @@
 # eess-py
 
-Rules about Python code, written in Python and judged by [eess](../../README.md)'s native engine: which module may
+Rules about Python code, written in Python and judged by [eess](https://github.com/NielsPeter/eess)'s native engine: which module may
 import what, what a function must have, what nobody may call. A broken rule fails with the file, the line and what to do.
 
 **In the making, and not on PyPI yet.** It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and
@@ -71,6 +71,8 @@ Architecture Violation [1 of 1]
 
   `import sqlite3` imports `sqlite3`, which the rule forbids: modules named 'sqlite3'
   app/api.py:1 — app.api
+
+  > 1 | import sqlite3
   Why: one module owns the database
   Fix: Remove the import, or move what needs it to a module the rule does not select.
 ```
@@ -80,6 +82,11 @@ program.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
 `project(str(Path(__file__).parents[2]))` in the rule file.
+
+An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
+environment has installed. Where the program runs with another folder on its path, as a script does with its own, name
+that folder: `project(".", script_dirs=["deploy"])`. `project(".", ignore=["app/generated/**"])` leaves files out, and
+then no rule sees them.
 
 ## 4. Or run it in pytest
 
@@ -104,7 +111,8 @@ test, and pytest seldom says so. In a class, write `staticmethod(rules_test(RULE
 Give each folder's rule file, and its helpers, a name of its own: pytest imports a name once, and would judge the first
 folder's rules twice and the second's never.
 
-That is all you need. The rest is what else there is.
+That is all you need. The rest is what else there is, and the
+[Python page](https://github.com/NielsPeter/eess/blob/main/docs/python.md) has a set of rules to start from, with what each finds and does not see.
 
 ## What a rule is made of
 

@@ -1,17 +1,19 @@
 """The sabotage matrix of eess-py's reading, scopes, names, resolution and rules (plan 0686, tasks 6, 8, 17 to 19,
-24 to 27, 30 to 41 and 93; spikes 0693, 0695 and 0759).
+24 to 27, 30 to 41, 43 and 93; spikes 0693, 0695 and 0759).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+`src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
+filters, causes (`undecided.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
-(`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
+(`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
+`tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments` and `derived` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters` and `undecided` tests must go red under it, or, for a
+row that breaks the seam's relay or its handles (task 84), the seam's unit tests: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -76,6 +78,7 @@ COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
 DISK = f"{CRATE}/src/disk.rs"
 WAIVERS = f"{CRATE}/src/waivers.rs"
+WORDS = f"{CRATE}/src/words.rs"
 CHARACTERS = f"{CRATE}/src/characters.rs"
 ESCAPES = f"{CRATE}/src/escapes.rs"
 TEXT = f"{CRATE}/src/text.rs"
@@ -87,9 +90,30 @@ EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
+SEAM = "crates/eess-seam"
+HANDLES = f"{SEAM}/src/handles.rs"
+UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
+    # What a call back to a host's function crosses, and which handle a request made meanwhile is judged on (task 84):
+    # the seam's, held by its own unit tests.
+    ("handles: a request waits for a handle inside a function", HANDLES, "handles.iter().all(|h| h.doing == Doing::Asking)", "handles.iter().all(|_| false)"),
+    ("handles: a handle made for a request that only had to wait", HANDLES, "handles.iter().all(|h| h.doing == Doing::Asking)", "handles.iter().all(|_| true)"),
+    ("handles: a waiting request not told that the handle came to a function", HANDLES, "        self.lock()[at].doing = doing;\n        self.changed.notify_all();", "        self.lock()[at].doing = doing;"),
+    ("handles: a waiting request not told that a handle is free", HANDLES, "        handle.doing = Doing::Nothing;\n        self.changed.notify_all();", "        handle.doing = Doing::Nothing;"),
+    ("handles: a handle whose function answered given to another", HANDLES, "self.0.of.says(self.0.at, Doing::Judging);", "self.0.of.says(self.0.at, Doing::Nothing);"),
+    ("handles: a handle asked to forget while it judges keeps what it read", HANDLES, "                handle.forget = true;", "                handle.forget = handle.doing == Doing::Nothing;"),
+    ("handles: a handle free again before it forgot", HANDLES, "        if std::mem::take(&mut handle.forget) {", "        if std::mem::take(&mut handle.forget) && false {"),
+    ("handles: a free handle asked to forget keeps what it read", HANDLES, "let free = |handle: &Handle| handle.doing == Doing::Nothing;", "let free = |handle: &Handle| handle.doing == Doing::Asking;"),
+    ("relay: a host's panic passed over", f"{SEAM}/src/relay.rs", "Ok(panicked.map_or(judged, Err))", "drop(panicked);\n        Ok(judged)"),
+    ("relay: where a panic on another thread happened is lost", f"{SEAM}/src/quiet.rs", "    WHERE.with(|w| w.set(caught.at));", "    drop(caught.at);"),
+    ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,'),
+    ("relay: a kernel request written as json.dumps writes it handed to the pool", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess-py") => Place::Here,'),
+    ("handles: a request judged on top of one that waits in the pool", HANDLES, ".judged(request, texts, Some(&mut asked), Waits::Apart)", ".judged(request, texts, Some(&mut asked), Waits::InThePool)"),
+    ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
+    ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
+    ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -106,8 +130,9 @@ ROWS = [
     ("door: a host's path asked of itself asked through its link", DOOR, "            Seen::Unfollowed => How::Unfollowed,", "            Seen::Unfollowed => How::Follow,"),
     # The runs a handle keeps with a project's read for the rules after it (spike 0800, and the enforcement review of its build).
     ("keep: no runs kept for the next rule", JUDGE, "            *held.runs.borrow_mut() = Some(runs);", "            let _ = runs;"),
-    ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{shared:?} {runs:?} {version:?}");'),
-    ("keep: the runs kept by no runs", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{environment:?} {shared:?} {version:?}");'),
+    ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?}");', 'let key = format!("{shared:?} {runs:?} {version:?} {words:?}");'),
+    ("keep: the runs kept by no runs", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?}");', 'let key = format!("{environment:?} {shared:?} {version:?} {words:?}");'),
+    ("keep: the runs kept by no host", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?}");', 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");'),
     ("keep: the runs handed over whatever they were made from", JUDGE, "(kept.key == runs).then_some(kept)", "Some(kept)"),
     ("keep: the runs not handed back after a stopped request", JUDGE, "        held.keep_runs(&at, kept);\n        let (mut said, judged) = said?;", "        let (mut said, judged) = said?;\n        held.keep_runs(&at, kept);"),
     ("keep: the runs weigh nothing with their read", JUDGE, "self.reading.weight() + runs", "self.reading.weight()"),
@@ -230,13 +255,13 @@ ROWS = [
     ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python()"),
     ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
-    ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
+    ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args, words)?;", "    let args = read_args(name, Args::Glob, args, words)?;"),
     ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
     ("rule: an ignore glob reads a hidden name", PROJECT, "        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))", "        .map(|g| Glob::new(g, true).map(|glob| (g.clone(), glob)))"),
     ("rule: a passed-through count stays at one", PROJECT, "                Some(LeftOut { files: Some(n), .. }) => *n += 1,\n                _ => passed.push", "                Some(LeftOut { files: Some(_), .. }) => {}\n                _ => passed.push"),
     ("rule: only the nearest folder beside the way", PROJECT, "            at = ancestor;\n        }\n        None", "            at = ancestor;\n            break;\n        }\n        None"),
-    ("rule: a scriptDirs entry outside the root walked", PROJECT, "            if !path.starts_with(&root) {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside", "            if false {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside"),
-    ('rule: a missing scriptDirs entry read as a root', PROJECT, '            if !reading.is_dir(&path) {\n                return Err(format!(\n                    "project({{ scriptDirs }})', '            if false {\n                return Err(format!(\n                    "project({{ scriptDirs }})'),
+    ("rule: a scriptDirs entry outside the root walked", PROJECT, "            if !path.starts_with(&root) {\n", "            if false {\n"),
+    ("rule: a missing scriptDirs entry read as a root", PROJECT, "            if !reading.is_dir(&path) {\n", "            if false {\n"),
     ("rule: a root by another path read as outside", PROJECT, "            if under_by_another_path {", "            if false {"),
     # The kernel's walk and reader, which eess-py is the first to use (their own unit tests hold them).
     ("walk: a folder it cannot read passed over", WALK, ".push((from_root(dir), NotWalked::Unreadable(error)));", ".push((from_root(dir), NotWalked::BrokenLink));"),
@@ -245,7 +270,7 @@ ROWS = [
     ("reader: .should() takes no reason from rule()", READER, "                if let Some(Some(because)) = &metadata_because {", "                if let Some(Some(because)) = &None::<Option<String>> {"),
     ("reader: null read as absent", READER, "        if let Some(Value::Null) = args.iter().find(|a| a.is_null()) {", "        if let Some(Value::Null) = None::<&Value> {"),
     # `functions()` and its type hints (task 33).
-    ("hints: a condition before .should() counted", PLAN, "    conditions_assert(&steps)?;\n", ""),
+    ("hints: a condition before .should() counted", PLAN, "    conditions_assert(&steps, words)?;\n", ""),
     ("hints: a condition after a second .that() counted", PLAN, "            RuleStep::That => asserting = false,\n            RuleStep::Dialect(step) if step.kind == Kind::Condition", "            RuleStep::That => {}\n            RuleStep::Dialect(step) if step.kind == Kind::Condition"),
     ("hints: the receiver asked for a hint", HINTS, "        .skip(usize::from(has_receiver(def, facts)))\n", ""),
     ("hints: a static method has a receiver", HINTS, "\n        && !is_static(def, facts)", ""),
@@ -359,7 +384,7 @@ ROWS = [
     ("imports: an optional import's name never settles that it is not allowed", IMPORTS, '                (Asks::Modules(asked), Some(_)) if !names.iter().any(|name| asked.holds(name)) => {\n                    Answer::No', '                (Asks::Modules(asked), Some(_)) if !names.iter().any(|name| asked.holds(name)) => {\n                    Answer::Unknown'),
     ("imports: an optional import may be the standard library's", IMPORTS, '                (Asks::Owner(ModuleOrigin::Stdlib), Some(_)) => Answer::No,\n', ''),
     ('undecided: an unresolved import allowed by its name', IMPORTS, '            Thing::Unplaced { .. } if !optional => Answer::Unknown,\n', ''),
-    ('imports: what the rule cannot judge passed over', JUDGE, '                judged.causes.push(Undecided {\n                    file: file.named(),', '                drop(Undecided {\n                    file: file.named(),'),
+    ("imports: what the rule cannot judge passed over", JUDGE, "            if said.cause {\n                judged.causes.push(cause(", "            if said.cause {\n                drop(cause("),
     ('undecided: `import_module` no import', IMPORTS, '    "importlib.import_module",\n', ''),
     ('undecided: `importlib.__import__` no import', IMPORTS, '    "importlib.__import__",\n', ''),
     ('undecided: `__import__` no import', IMPORTS, '    "__import__",\n', ''),
@@ -369,7 +394,7 @@ ROWS = [
     ("undecided: such a package another's a file of the project", IMPORTS, '                    owner: None | Some(ModuleOrigin::Project),\n                    ..', '                    ..'),
     # What a package binds (enforcement's B1, and question 2).
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
-    ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
+    ('binds: a package gives any name', MODULES, '                let unbound = self.unbound(written, (module, package), name, set);\n                vec![Other::either(unbound)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
     ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '            Binds::Unknown if !served && self.facts_at(path).is_some() => {', '            Binds::Unknown if !served && self.facts_at(path).is_some() && false => {'),
     ('binds: what a `*` takes of an `__init__` that sets its own package is read as it is named', BINDINGS, '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = true;', '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = false;'),
@@ -409,12 +434,88 @@ ROWS = [
     ('binds: what a star takes of a module that binds the name on some ways is taken for certain', BINDINGS, '        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {', '        if false && as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {'),
     ('binds: what a star takes of a name __all__ lists and the module binds on some ways is taken for certain', BINDINGS, '                        _ if listed && unsure() => Binds::Unknown,\n', ''),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', BINDINGS, '        if taking && said.is_none() && may_add(&facts) {', '        if false && taking && said.is_none() && may_add(&facts) {'),
+    ('stores: a name that a package imports a module of its own by is not asked of what is set', MODULES, 'Binds::No | Binds::Itself | Binds::Served { .. } if set.is_some() => Takes::Either,', 'Binds::No | Binds::Served { .. } if set.is_some() => Takes::Either,'),
+    ('stores: the names walk asks what is set', MODULES, 'let settings = written.stores.then(|| self.settings(name))?;', 'let settings = Some(self.settings(name))?;'),
+    ('stores: what is said first is what sets it last', MODULES, 'first.or_insert_with(|| (path.clone(), line));', 'first.insert_entry((path.clone(), line));'),
+    ('stores: of two modules what is said is what sets it last', MODULES, 'let ((path, line), module) = set.min()?;', 'let ((path, line), module) = set.max()?;'),
+    ('stores: a file that lies under no root sets nothing', MODULES, 'let store = facts.stores.get(*each)?;', 'let store = facts.stores.get(*each).filter(|_| self.resolver.own(&file.absolute).is_some())?;'),
+    ("stores: a name set in a module's __dict__ is not set on it", MODULES, 'parts.iter().position(|part| part == "__dict__")', 'parts.iter().position(|part| part == "__none__")'),
+    ("stores: a module's own function sets nothing on it by its globals", MODULES, 'if bindings::is_its_own(facts, store) {', 'if false && bindings::is_its_own(facts, store) {'),
+    ("stores: any name set by a function's globals is __package__", BINDINGS, 'store.name == "__package__" && is_its_own(facts, store)', 'is_its_own(facts, store)'),
+    ("stores: what sets the __package__ of any thing sets the module's", BINDINGS, 'store.name == "__package__" && is_its_own(facts, store)', 'store.name == "__package__"'),
+    ("stores: any item of a function's is one of its globals", BINDINGS, 'globals == "__globals__"\n', '(globals == "__globals__" || true)\n'),
+    ("stores: a function that is imported too is the module's own", BINDINGS, 'resolved.binder == Binder::Local\n        && !resolved.in_a_function', '!resolved.in_a_function'),
+    ('stores: a function within another is the module\'s of its name', BINDINGS, '\n        && !resolved.in_a_function\n        && !resolved.value', '\n        && !resolved.value'),
+    ("stores: a function that is given what a call gives is the module's own", BINDINGS, '\n        && !resolved.value\n        && resolved.aliases.is_empty()', '\n        && resolved.aliases.is_empty()'),
+    ("stores: a function that is given another is the module's own", BINDINGS, '\n        && resolved.aliases.is_empty();', ';'),
+    ("stores: a decorated function is the module's own", BINDINGS, 'matches!(def.kind, DefKind::Function { .. }) && def.decorators.is_empty();', 'matches!(def.kind, DefKind::Function { .. });'),
+    ('stores: a class is a function', BINDINGS, 'matches!(def.kind, DefKind::Function { .. }) && def.decorators.is_empty();', 'def.decorators.is_empty();'),
+    ('stores: a function that is defined again is the first', BINDINGS, '\n        && defined.all(is_plain)', ''),
+    ('stores: what a doubted way gives is the module', WALK_OF_NAMES, 'self.besides |= stand.doubted || other.besides && stand.counts;', 'self.besides |= other.besides && stand.counts;'),
+    ('stores: what else it is given does not count', WALK_OF_NAMES, 'self.besides |= stand.doubted || other.besides && stand.counts;', 'self.besides |= stand.doubted;'),
+    ('stores: a way that does not count is another', WALK_OF_NAMES, 'self.besides |= stand.doubted || other.besides && stand.counts;', 'self.besides |= stand.doubted || other.besides;'),
+    ('stores: one of two modules is the module', WALK_OF_NAMES, 'let alone = modules.next().is_none() && !self.besides && !self.value;', 'let alone = !self.besides && !self.value;'),
+    ('stores: what may be anything else is the module', WALK_OF_NAMES, 'let alone = modules.next().is_none() && !self.besides && !self.value;', 'let alone = modules.next().is_none() && !self.value;'),
+    ('stores: what may be a value is the module', WALK_OF_NAMES, 'let alone = modules.next().is_none() && !self.besides && !self.value;', 'let alone = modules.next().is_none() && !self.besides;'),
+    ("stores: a function by a module's name is the module", WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.gaps.is_empty())'),
+    ('stores: what is not known is the module', WALK_OF_NAMES, '(alone && self.defined.is_empty() && self.gaps.is_empty())', '(alone && self.defined.is_empty())'),
+    ('stores: what is a module under one order of the roots is it under each', WALK_OF_NAMES, 'first.filter(|_| all.iter().all(|each| each.is_the_module() == first));', 'first;'),
+    ("stores: what is taken of a value is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = !held.defined.is_empty();'),
+    ("stores: what is taken of a class is the module's", WALK_OF_NAMES, 'let otherwise = held.value || !held.defined.is_empty();', 'let otherwise = held.value;'),
+    ("stores: what is taken of what may be anything else is the module's", WALK_OF_NAMES, '(ground.other, ground.besides) = (held.other, held.besides || otherwise);', '(ground.other, ground.besides) = (held.other, otherwise);'),
+    ('stores: what an object no module holds is given is the module', WALK_OF_NAMES, 'Lies::Elsewhere => (ground.other, ground.besides) = (true, true),', 'Lies::Elsewhere => ground.other = true,'),
+    ('stores: a package gives the name of its module nothing', WALK_OF_NAMES, 'hidden: matches!(lies, Lies::Module(_)) && self.is_hidden(name),', 'hidden: false && self.is_hidden(name),'),
+    ('stores: a value a package gives the name of its module is none', WALK_OF_NAMES, 'leads.value || leads.defined\n', 'leads.defined\n'),
+    ('stores: a class a package gives the name of its module is none', WALK_OF_NAMES, 'leads.value || leads.defined\n', 'leads.value\n'),
+    ('stores: setattr sets no name', FACTS, '&& self.is_builtin(call, "setattr")', '&& false && self.is_builtin(call, "setattr")'),
+    ('stores: any setattr of a name sets it', FACTS, 'if let [on, name, value] = given', 'if let [on, name, value, ..] = given'),
+    ('stores: any item set sets a name', FACTS, '"__dict__" | "__globals__"', '"__dict__" | "__globals__" | "items"'),
+    ('stores: what is set in __globals__ is not read', FACTS, '"__dict__" | "__globals__"', '"__dict__"'),
+    ('stores: what is set in __dict__ is not read', FACTS, '"__dict__" | "__globals__"', '"__globals__"'),
+    ("stores: vars of two things gives the first's names", FACTS, '([on], []) => Some(on),', '([on, ..], []) => Some(on),'),
+    ('stores: setdefault sets no name', FACTS, '("setdefault", [name, rest @ ..]) =>', '("set_default", [name, rest @ ..]) =>'),
+    ('stores: update sets no name', FACTS, '("update", given) =>', '("up_date", given) =>'),
+    ('stores: the keys that update is given are not read', FACTS, 'keys.chain(named).collect()', 'keys.take(0).chain(named).collect()'),
+    ('stores: the keywords that update is given are not read', FACTS, 'keys.chain(named).collect()', 'keys.chain(named.take(0)).collect()'),
+    ('stores: a name the project sets on a package is the package\'s module', BINDINGS, '(binds, self.set_on(written, &met.unbound, name, placed))', '(binds, None)'),
+    ('stores: what a `*` import gives is not known where the name is set on the module too', BINDINGS, 'Binds::Yes if on_some_ways() => (Binds::Unknown, None),', 'Binds::Yes if on_some_ways() || self.set_on(written, &[module.to_owned()], name, placed).is_some() => (Binds::Unknown, None),'),
+    ('stores: what a `*` import takes from is not asked', BINDINGS, 'met.unbound.push(top.module.clone());', 'met.unbound.extend((!top.as_star).then(|| top.module.clone()));'),
+    ('stores: a relative import is read from the package whatever sets __package__ by a function\'s globals', BINDINGS, '|| facts.stores.iter().any(sets)', '|| facts.stores.iter().any(sets) && false'),
+    ('stores: a package with no __init__ is not asked', MODULES, 'let set = self.set_on(written, &[module.to_owned()], name, placed.is_some());', 'let set = self.set_on(written, &[], name, placed.is_some());'),
+    ('stores: a __getattr__ is asked before what is set', MODULES, 'Binds::No | Binds::Itself | Binds::Served { .. } if set.is_some() => Takes::Either,', 'Binds::No | Binds::Itself if set.is_some() => Takes::Either,'),
+    ('stores: what other code sets is there', MODULES, 'names: names.clone(),\n            why: format!(\n                "`{module}` {lack}', 'names: Vec::new(),\n            why: format!(\n                "`{module}` {lack}'),
+    ('stores: nobody is told to generate the module of a package', MODULES, 'Found::File { package: false, .. } => format!("bind it', 'Found::File { package: _, .. } => format!("bind it'),
+    ('stores: a module lacks what is set on it', MODULES, 'vec![Other::either(self.unbound(written, found, name, set))]', 'vec![Other::either(self.unbound(written, found, name, None))]'),
+    ('stores: a package lacks what is set on it', MODULES, 'let unbound = self.unbound(written, (module, package), name, set);', 'let unbound = self.unbound(written, (module, package), name, None);'),
+    ('stores: a package with no __init__ lacks what is set on it', MODULES, 'None => Other::either(self.unbound(written, (module, package), name, set)),', 'None => Other::either(self.unbound(written, (module, package), name, None)),'),
+    ('stores: a cycle takes the module of a package with no __init__', MODULES, 'if package.package || other.set.is_some() =>', 'if package.package =>'),
+    ('stores: a cycle does not say what set the name', CYCLES, 'let instead = either.set.map_or_else(', 'let instead = either.set.filter(|_| false).map_or_else('),
+    ('stores: onlyImport does not say what set the name', IMPORTS, 'let set = named.takes_what_is_set();', 'let set = named.takes_what_is_set().filter(|_| false);'),
+    ('stores: what to do about a name that is set is not said', JUDGE, 'let fix = advice.as_deref().unwrap_or(fix);', 'let fix = advice.as_deref().filter(|_| false).unwrap_or(fix);'),
+    ('stores: onlyImport says it of the module too', IMPORTS, 'let set = set.filter(|_| std::ptr::eq(thing, &named.module));', 'let set = set.filter(|_| true);'),
+    ('stores: an annotation alone and an augmented assignment set a name', FACTS, 'self.stored.retain(|stored| stored.by != target);', 'self.stored.retain(|stored| stored.by != target || true);'),
+    ('stores: what may be the submodule itself is taken instead of it', MODULES, 'Some((settings.get(&(module.clone(), placed))?, module))', 'Some((settings.get(&(module.clone(), false && placed))?, module))'),
+    ('stores: only what is written out binds a name nothing else does', MODULES, 'Some((settings.get(&(module.clone(), placed))?, module))', 'Some((settings.get(&(module.clone(), placed || true))?, module))'),
+    ('stores: what an assignment gives is never written out', FACTS, 'stored.written |= targets.iter()', 'stored.written |= false && targets.iter()'),
+    ('stores: a part of what is written out is written out', FACTS, '.any(|target| target.range() == stored.by);', '.any(|target| target.range().contains_range(stored.by));'),
+    ('stores: whatever an assignment gives is written out', FACTS, 'if is_written_out(value) {\n            for stored', 'if is_written_out(value) || true {\n            for stored'),
+    ('stores: whatever setattr gives is written out', FACTS, 'one(name, is_written_out(value));', 'one(name, is_written_out(value) || true);'),
+    ('stores: whatever setdefault gives is written out', FACTS, 'rest.iter().all(is_written_out)', 'rest.iter().all(|given| is_written_out(given) || true)'),
+    ('stores: whatever a key of update gives is written out', FACTS, 'is_written_out(&item.value)', 'is_written_out(&item.value) || true'),
+    ('stores: whatever a keyword of update gives is written out', FACTS, 'is_written_out(&each.value)', 'is_written_out(&each.value) || true'),
+    ('stores: what a sign is put before is written out', FACTS, 'signed.operand.is_literal_expr()', 'signed.operand.is_literal_expr() || true'),
+    ('stores: a number with a sign is not written out', FACTS, 'signed.operand.is_literal_expr()', 'signed.operand.is_literal_expr() && false'),
+    ('stores: a dictionary is not written out', FACTS, '        | Expr::Dict(_)\n        | Expr::ListComp(_)', '        | Expr::ListComp(_)'),
+    ('stores: a lambda is not written out', FACTS, '        | Expr::Generator(_)\n        | Expr::Lambda(_) => true,', '        | Expr::Generator(_) => true,'),
+    ('stores: any method called setattr sets a name', FACTS, 'Some(read) => read.strip_prefix("builtins.").unwrap_or(read) == name,', 'Some(read) => read.rsplit(\'.\').next() == Some(name),'),
+    ('stores: a `*` import binds setattr', FACTS, 'None => parts == [name] && read.declined == Some("star-import"),', 'None => false,'),
+    ('stores: vars gives no module\'s names', FACTS, 'Expr::Call(call) if self.is_builtin(call, "vars") =>', 'Expr::Call(call) if false && self.is_builtin(call, "vars") =>'),
     ('binds: what a found module lacks is taken as certain', BINDINGS, '                        Binds::Yes\n                    } else {\n                        Binds::Unknown\n                    }', '                        Binds::Yes\n                    } else {\n                        Binds::No\n                    }'),
     ('binds: what a found namespace package lacks is taken as certain', BINDINGS, '            Found::Namespace { .. } => Binds::Unknown,', '            Found::Namespace { .. } => Binds::No,'),
     ('defined: a target bound only on some ways is read as there', DEFINED, '    if let Some(why) = bound_on_some_ways(module, found, first, modules) {', '    if let Some(why) = bound_on_some_ways(module, found, first, modules).filter(|_| false) {'),
     ('binds: a module that may give itself names keeps its own __package__', BINDINGS, '    writes_own_package(facts) || may_add(facts)', '    writes_own_package(facts)'),
     ('binds: what an import takes of a found module is taken for certain', BINDINGS, '                let taken = taken.filter(|_| taking);', '                let taken = taken.filter(|_| false);'),
-    ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => Binds::Unknown,', '            Binds::Yes if on_some_ways() && false => Binds::Unknown,'),
+    ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => (Binds::Unknown, None),', '            Binds::Yes if on_some_ways() && false => (Binds::Unknown, None),'),
     ('binds: an import of what a finder may find binds for certain', BINDINGS, '            _ if may => said = Some(Binds::Unknown),\n', ''),
     ('binds: an import of what no finder finds binds', BINDINGS, '                || matches!(resolution.found, Found::NotFound)\n', ''),
     ('binds: an import of nothing binds', BINDINGS, '                by.broken = true;', '                by.said = Some(Binds::Yes);\n                break;'),
@@ -480,14 +581,14 @@ ROWS = [
     ('roots: an import of a file no order loads passed over', MODULES, '                if relative {\n                    return None;\n                }\n', ''),
     ("roots: what a package's own names turn on not asked of", MODULES, '            asked.extend(self.resolver.turned_on());\n', ''),
     ('roots: the first answer taken', IMPORTS, '            [one] => one.clone()?,', '            [one, ..] => one.clone()?,'),
-    ('roots: two violations taken for what is not known', IMPORTS, '                    .all(|answer| matches!(answer, Some((_, other)) if other == cause)) =>', '                    .all(|_| false) =>'),
+    ('roots: two violations taken for what is not known', IMPORTS, 'matches!(answer, Some(Answered { cause: false, .. }))) =>', 'matches!(answer, Some(Answered { cause: false, .. })) && false) =>'),
     # A name nothing holds, settled against what is forbidden: question 1's six conditions.
     ("settled: 1. a name of the project's", MODULES, '                    outside && !matches!(place.owner, None | Some(ModuleOrigin::Project))', '                    outside || place.paths.len() < 99'),
     ('settled: 1. a name nothing holds and nothing declares', MODULES, 'return declared(name) || self.find_named(name) == Found::Stdlib;', 'return true;'),
-    ('settled: 2. one a finder may serve', IMPORTS, '} else if *missing && self.settles(target.target, first) {', '} else if self.settles(target.target, first) {'),
-    ('settled: 3. one the project has a file of', MODULES, '        *whole && !stems.contains(first)', '        *whole'),
-    ('settled: 3. where a folder cannot be read', MODULES, '        *whole && !stems.contains(first)', '        !stems.contains(first)'),
-    ('settled: 3. by its last part', IMPORTS, "        let first = name.split('.').next().unwrap_or_default();\n        let declared", "        let first = name.rsplit('.').next().unwrap_or_default();\n        let declared"),
+    ('settled: 2. one a finder may serve', IMPORTS, '} else if *missing && self.settles(target.target, first) == Settled::Yes {', '} else if self.settles(target.target, first) {'),
+    ('settled: 3. one the project has a file of', MODULES, '            (true, true) => Settled::ButForTheProject,', '            (true, true) => Settled::Yes,'),
+    ('settled: 3. where a folder cannot be read', MODULES, '            (false, _) => Settled::No,', '            (false, true) => Settled::No,\n            (false, false) => Settled::Yes,'),
+    ('settled: 3. by its last part', IMPORTS, "self.modules.settles(names, &first_name(name), &declared)", "self.modules.settles(names, name.rsplit('.').next().unwrap_or_default(), &declared)"),
     ('settled: 3. where a link has the name', PROJECT, 'files.into_iter().filter(is_one).chain(links)', 'files.into_iter().filter(is_one).chain(links.take(0))'),
     # What lies in the project's folder and is none of the project's (the trial on a workspace).
     ('settled: 3. what a venv in the tree holds is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Conda | Marker::VersionControl | Marker::NodeModules\n'),
@@ -502,11 +603,11 @@ ROWS = [
     ('settled: 3. a folder with no Python in it bears its name', PROJECT, 'files.into_iter().filter(is_one).chain(links)', 'files.into_iter().chain(links)'),
     ('settled: 3. a folder over a file does not', PROJECT, "        for part in path.split('/') {", "        for part in path.rsplit('/').take(1) {"),
     ('settled: 3. what `ignore` leaves out is not asked', PROJECT, 'kept.chain(&self.ignored).chain(&self.others)', 'kept.chain(&self.others)'),
-    ('settled: 3. where a folder in one left out cannot be read', PROJECT, '            whole &= read;\n', '            let _ = read;\n'),
-    ('settled: 3. where only a stub has the name', MODULES, 'let suffixes: Vec<&str> = self.resolver.suffixes().chain([".pyi"]).collect();', 'let suffixes: Vec<&str> = self.resolver.suffixes().collect();'),
+    ("settled: 3. where a folder in one left out cannot be read", PROJECT, "            whole &= each_bearer_under(", "            let _ = each_bearer_under("),
+    ('settled: 3. where only a stub has the name', MODULES, 'self.resolver.suffixes().chain([".pyi"]).collect()', 'self.resolver.suffixes().collect()'),
     ('settled: 4. one that is a part of what is forbidden', MODULES, "            if name.split('.').any(|part| part == first) {", '            if false {'),
     ('settled: 4. one that what is forbidden holds', MODULES, '                    && !folders.iter().any(|folder| {', '                    && !folders.iter().take(0).any(|folder| {'),
-    ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) {', '} else if *missing && false {'),
+    ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) == Settled::Yes {', '} else if *missing && false {'),
     # The targets.
     ("targets: a glob that names no file passed over", IMPORTS, "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?\n", "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?.filter(|_| false)\n"),
     ('targets: an expired declaration passed over', IMPORTS, '        (_, false) => None,\n', '        (_, _) => None,\n'),
@@ -587,7 +688,7 @@ ROWS = [
     ('imports: a name an installed package may bind is no file of the project', IMPORTS, '                    .any(|rival| names_rival(asks, rival) == Answer::Yes) =>', '                    .any(|_| false) =>'),
     ('identity: a source beside its build is another file', MODULES, 'if let Some(source) = self.resolver.source_beside(&real) {', 'if let Some(source) = self.resolver.source_beside(&real).filter(|_| false) {'),
     ('binds: a build not read by the source beside it', MODULES, 'let path = source.as_deref().unwrap_or(path);\n        // What', 'let path = source.as_deref().filter(|_| false).unwrap_or(path);\n        // What'),
-    ('imports: a name a plain module does not bind passed over', MODULES, '                vec![Other::either(self.lacks(found, name, order))]', '                Some(self.lacks(found, name, order)).filter(|_| false).map(Other::either).into_iter().collect()'),
+    ('imports: a name a plain module does not bind passed over', MODULES, '                vec![Other::either(self.unbound(written, found, name, set))]', '                Some(self.unbound(written, found, name, set)).filter(|_| false).map(Other::either).into_iter().collect()'),
     # What Python ran before it found nothing (`import tools.db`, where another root's `tools` is a plain module).
     ('orders: a module that is no package does not run before it', MODULES, 'matches!(found, Found::File { package, .. } if package || missing)', 'matches!(found, Found::File { package, .. } if package && (missing || true))'),
     # The words of the trial.
@@ -610,7 +711,7 @@ ROWS = [
     ('identity: what lies beside a file in a folder that is a package is not its own', MODULES, '!bearer.in_a_package || copied(&bearer.root)', '!bearer.in_a_package'),
     ('roots: a name missing under one order is the one not known under another', MODULES, 'format!("{} {why}", names.join(" "))', 'names.join(" ")'),
     ('own path: a module that is no package has one', MODULES, 'package && self.resolver.path_use(module, path, written.order)', 'self.resolver.path_use(module, path, written.order)'),
-    ("binds: what may not run settles a name", MODULES, "if binds().bound() == Binds::Yes\n                && always_binds(self.resolver.reading(), path, module, name, self.version)\n            {", "if binds().bound() == Binds::Yes\n            {"),
+    ("binds: what may not run settles a name", MODULES, "if binds.bound() == Binds::Yes\n                && always_binds(self.resolver.reading(), path, module, name, self.version)\n            {", "if binds.bound() == Binds::Yes\n            {"),
     ("identity: a package of a name the project bears is taken for its copy", MODULES, "entries.iter().any(|entry| reading.is_file(&entry.join(at)))", "entries.iter().any(|entry| reading.is_file(&entry.join(at)) || true)"),
     ('identity: what lies outside the package of that name makes it a copy', MODULES, 'at.filter(|at| at.starts_with(&first))', 'at.filter(|at| at.starts_with(&first) || true)'),
     ('binds: a name deleted again stays bound', BINDINGS, 'names.iter().any(|deleted| deleted.id == self.name)', 'names.iter().any(|_| false)'),
@@ -632,7 +733,7 @@ ROWS = [
     ("facts: an import in a `try` may be lazy", FACTS, "!self.scopes.is_empty() || self.tries > 0", "!self.scopes.is_empty()"),
     ("facts: an import in a function or a class may be lazy", FACTS, "!self.scopes.is_empty() || self.tries > 0", "self.tries > 0"),
     ("facts: a `*` import may be lazy", FACTS, 'eager: self.is_eager() || alias.name.id == "*",', "eager: self.is_eager(),"),
-    ("facts: a call's first text where it is given more", FACTS, "([Expr::StringLiteral(text)], []) =>", "([Expr::StringLiteral(text), ..], _) =>"),
+    ("facts: a call's first text where it is given more", FACTS, "([text], []) => text_of(text),", "([text, ..], _) => text_of(text),"),
     ("facts: a set lists no lazy module", FACTS, "Expr::Set(set) if list == LAZY_MODULES", "Expr::Set(set) if false && list == LAZY_MODULES"),
     ("facts: a set lists an `__all__`", FACTS, "Expr::Set(set) if list == LAZY_MODULES", "Expr::Set(set)"),
     ("imports: a literal name is not read", IMPORTS, ".filter(|name| is_dotted(name) && sure)", ".filter(|name| false && is_dotted(name) && sure)"),
@@ -672,7 +773,7 @@ ROWS = [
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
     ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
-    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "        if known && doubt.is_some() {", "        if false {"),
+    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && !reasons.contains(&None) {'),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),
@@ -688,9 +789,12 @@ ROWS = [
     ("cycles: a module importing itself is on a cycle", CYCLES, "        let back = |to: &&usize| **to != node && far[**to] != UNSEEN;", "        let back = |to: &&usize| far[**to] != UNSEEN;"),
     ("cycles: the longest way is named", CYCLES, ".min_by_key(|to| (far[*to], &self.nodes[*to].path))", ".max_by_key(|to| (far[*to] != UNSEEN, far[*to]))"),
     ("cycles: a file that is no module may be imported", CYCLES, "            importable: !place.names.is_empty(),", "            importable: true,"),
-    ("cycles: several reasons, the first met", CYCLES, "doubt = [doubt, why].into_iter().flatten().min();", "doubt = doubt.or(why);"),
     ("cycles: running out of orders passes", CYCLES, "        if !every {", "        if false {"),
     # Task 39: what an assignment gives a name, what a call or a read names, and a name that names nothing.
+    ('roots: a reason under one order is said of all', IMPORTS, 'Some(Answered { cause: false, .. })', 'Some(Answered { .. })'),
+    ('cycles: a reason under one order is said of all', CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && reasons.contains(&None) {'),
+    ('roots: a file that a package may have moved away from is said to be the one', IMPORTS, 'lying(modules, module) + &elsewhere', 'lying(modules, module)'),
+    ('cycles: one reason under every order is not said', CYCLES, 'if reasons.len() > 1 {', 'if !reasons.is_empty() {'),
     ("targets: a folder with no Python looked for under one order of the roots", MODULES, "let mut orders = self.resolver.orders_deciding(name).into_iter();", "let mut orders = [Order::default()].into_iter();"),
     # Bug 0747: what a package over several folders is shown as.
     ("dead names: what a function binds not seen", DEFINED, "is_symbol(&facts, first) || is_set_elsewhere(&facts, first)", "is_symbol(&facts, first)"),
@@ -709,9 +813,9 @@ ROWS = [
     ("aliases: what functions give the module's name not read by it", NAMES, 'let by_functions = (index == 0)', 'let by_functions = (index == usize::MAX)'),
     ('calls: what is in a name is called by it', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::It, modules))', '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))'),
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
-    ('calls: a name that is not known passes', JUDGE, '            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what', '            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what'),
+    ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
     ('calls: a local of the module read as written', JUDGE, '        let own = OfItsOwn::ByItsModule;', '        let own = OfItsOwn::AsWritten;'),
-    ('dead names: none said', JUDGE, '            .filter_map(|wanted| defined::fault(wanted, modules))', '            .filter_map(|wanted| defined::fault(wanted, modules).filter(|_| false))'),
+    ("dead names: none said", JUDGE, ".filter_map(|wanted| defined::fault(wanted, modules, &self.words))", ".filter_map(|wanted| defined::fault(wanted, modules, &self.words).filter(|_| false))"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -723,12 +827,12 @@ ROWS = [
     ('dead names: a module named as a builtin has any name', DEFINED, '    if known.contains(&first) && !of_a_module {', '    if known.contains(&first) {'),
     ('dead names: what is under a module Python cannot import is there', DEFINED, '    let module_or_over = over.unwrap_or(module);', '    let module_or_over = over.filter(|_| false).unwrap_or(module);'),
     ('dead names: a name no module holds passes', DEFINED, "        None if name.contains('.') => {", "        None if name.contains('.') && false => {"),
-    ('dead names: a name that is no builtin passes', DEFINED, '        None => Is::Nowhere(format!("`{name}` is no builtin, and no module is named so")),', '        None => Is::Unsaid,'),
-    ('dead names: what its module does not bind passes', DEFINED, '        Some(false) => Is::Nowhere(format!("`{module}` binds no `{first}`")),', '        Some(false) => Is::Unsaid,'),
+    ('dead names: a name that is no builtin passes', DEFINED, 'let why = format!("`{name}` is no builtin, and no module is named so");', 'if !name.is_empty() {\n                return Is::Unsaid;\n            }\n            let why = format!("`{name}` is no builtin, and no module is named so");'),
+    ('dead names: what its module does not bind passes', DEFINED, '        Some(false) => Is::Nowhere(\n            format!("`{module}` binds no `{first}`"),', '        Some(false) if !first.is_empty() => Is::Unsaid,\n        Some(false) => Is::Nowhere(\n            format!("`{module}` binds no `{first}`"),'),
     ('dead names: `__name__` is dead', DEFINED, '    if OF_EVERY_MODULE.contains(&first) {', '    if false {'),
     ('dead names: what Python says of its modules not asked', DEFINED, '    if is_of_python(module, found, modules)\n', '    if false\n'),
-    ('dead names: a module Python cannot import is there', DEFINED, '        Some(None) => {\n            return Is::Nowhere(', '        Some(None) if said.is_empty() => {\n            return Is::Nowhere('),
-    ('dead names: a module the environment does not say passes', DEFINED, '        None if of_python && !inside.is_empty() => {', '        None if false => {'),
+    ('dead names: a module Python cannot import is there', DEFINED, '        Some(None) => {\n            let why', '        Some(None) if said.is_empty() => {\n            let why'),
+    ('dead names: a module the environment does not say passes', DEFINED, '        None if of_python && !first.is_empty() => {', '        None if false => {'),
     ("dead names: modules that take all of each other say nothing", DEFINED, "        // Modules that take all of each other: this one is asked of already.\n        return Held::Said(Some(false));", "        return Held::Said(None);"),
     ("dead names: a module of the project's is Python's by its name", DEFINED, '    of_python && names.contains(&first_name(module))', '    (of_python || true) && names.contains(&first_name(module))'),
     ('imports: a `*` import of a file left out hands on nothing', IMPORTS, '        if !all_read && read.resolved.declined == Some("star-import") {', '        if false {'),
@@ -768,8 +872,8 @@ ROWS = [
     # Task 40: which handlers catch broadly.
     ("handlers: one that is not silent is a cause", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "false && !handlers::is_silent(handler)"),
     ("handlers: never a cause where it is not silent", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "!handlers::is_silent(handler)"),
-    ("handlers: to tell settles a rule that selects none", JUDGE, "let settles_it = if self.only_if_silent {", "let settles_it = if true {"),
-    ("comments: which is not asked", PLAN, "    which_comments(subject, &steps)?;\n", ""),
+    ("handlers: to tell settles a rule that selects none", JUDGE, "let why = if self.only_if_silent {", "let why = if true {"),
+    ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
     ("comments: codes are a reason", COMMENTS, ".then(|| past_codes(rest))", ".then_some(rest)"),
@@ -778,7 +882,7 @@ ROWS = [
     ("comments: a list ends at its first comma", COMMENTS, "            Some(more) => rest = more,", "            Some(more) => return more,"),
     ("comments: what a spelling checker passes over is a reason", COMMENTS, "let takes_words = TAKES_WORDS.contains(tool);", "let takes_words = false;"),
     ("comments: a waiver's reason is the ignore's", COMMENTS, "    if text.starts_with(\"eess-exclude\") {\n        return Some(\"\");\n    }\n", ""),
-    ('aliases: a literal read as what no name says', SCOPES, '        | Expr::Lambda(_) => None,\n        _ =>', '        | Expr::Lambda(_) => Some(Assigned::Other),\n        _ =>'),
+    ('aliases: a literal read as what no name says', SCOPES, '        _ if is_a_display(value) => None,\n', '        _ if is_a_display(value) => Some(Assigned::Other),\n'),
     ("aliases: a class's name by the scope around alone", NAMES, '[binder, fallback].into_iter().flatten()', '[fallback.or(binder)].into_iter().flatten()'),
     ("aliases: a class's name by the class alone", NAMES, '[binder, fallback].into_iter().flatten()', '[binder].into_iter().flatten()'),
     ("values: a parameter's is none", NAMES, "            .chain(parameter.then_some(Assigned::Value))\n", ""),
@@ -940,8 +1044,8 @@ ROWS = [
     ("meant: one that may be passes", MEANT, "        if all.iter().any(|(_, said): &(_, Said)| said.may_be()) {", "        if false && all.iter().any(|(_, said): &(_, Said)| said.may_be()) {"),
     ("meant: a name from a module nothing holds passed over", MEANT, "            !held.is_empty()\n", "            false\n"),
     ("meant: a name from a module nothing holds may be anything", MEANT, "            !held.is_empty()\n", "            true\n"),
-    ("meant: a name from a module nothing holds never settled", MEANT, "!(*missing && self.modules.settles(", "!(false && *missing && self.modules.settles("),
-    ("meant: a name from what is served settled by its name", MEANT, "!(*missing && self.modules.settles(", "!(self.modules.settles("),
+    ("meant: a name from a module nothing holds never settled", MEANT, "!(*missing\n                    && self.modules.settles(", "!(false\n                    && *missing\n                    && self.modules.settles("),
+    ("meant: a name from what is served settled by its name", MEANT, "!(*missing\n                    && self.modules.settles(", "!(self.modules.settles("),
     ("meant: any part of a gap is its last", MEANT, "if *last || asked.asks == Asks::WhatItHolds {", "if true {"),
     ("meant: only the last part of a gap is read", MEANT, "if *last || asked.asks == Asks::WhatItHolds {", "if *last {"),
     ("meant: one declared missing settles nothing", MEANT, "let declared = |name: &str| asked.missing.contains(name);", "let declared = |name: &str| asked.missing.contains(name) && false;"),
@@ -995,7 +1099,7 @@ ROWS = [
     ("variables: the backported types asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), of(&ENUMERATIONS)].concat();"),
     ("variables: an enumeration that a call makes asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), backported.collect()].concat();"),
     ("variables: one with a hint not found", VARIABLES, "    let annotated = variable.annotation.is_some();", "    let annotated = false;"),
-    ("variables: an option of functions read", PLAN, "    options_read_on(subject, def, &args)?;\n", ""),
+    ("variables: an option of functions read", PLAN, "    options_read_on(subject, def, &args, words)?;\n", ""),
     ("variables: a name annotated nowhere else", FACTS, "variable.annotated = annotated.contains(&name);", "variable.annotated = variable.annotation.is_some();"),
     ("variables: every binding the first", FACTS, "variable.first = met.insert(name);", "met.insert(name);\n        variable.first = true;"),
     ("variables: one class's names are another's", FACTS, "(variable.class, variable.name.clone());", "(variable.class.map(|_| 0), variable.name.clone());"),
@@ -1048,7 +1152,84 @@ ROWS = [
     ("waivers: a lexed region with no id said with `//`", EXCLUSION, "Fix: write {introducer} eess-exclude-start", "Fix: write // eess-exclude-start"),
     ("waivers: the finding of one with no reason says `//`", FILTERS, "Add a reason: {introducer} eess-exclude", "Add a reason: // eess-exclude"),
     ("waivers: what a literal holds read as a comment", FACTS, "if token.kind() != TokenKind::Comment {", "if !matches!(token.kind(), TokenKind::Comment | TokenKind::String | TokenKind::FStringMiddle) {"),
-    ("waivers: a silent handler's fix says nothing of a waiver", JUDGE, ", or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.", "."),
+    ("waivers: a silent handler's fix says nothing of a waiver", HANDLERS, '    match id {\n', '    match id.filter(|_| false) {\n'),
+    # What a finding says to a Python author (plan 0686, task 43): a cause in two parts, the host's words, the lines shown, and
+    # what of the project bears a name nothing holds.
+    ("frames: the nothing after the last line's break shown as a line", PROJECT, "if last + 1 == source.len() && line as usize <= ends.len()", "if last + 1 > source.len() && line as usize <= ends.len()"),
+    ("frames: none of a finding after the last line's break", PROJECT, " && line as usize <= ends.len() =>", " =>"),
+    ("words: what to do left in a cause's message", WORDS, "    let (message, advice) = parted(said);", "    let (message, advice) = (said, None::<&str>);"),
+    ("words: a cause parted in a name it quotes", WORDS, "said[..*at].matches('`').count().is_multiple_of(2)", "said.len() >= *at"),
+    ("words: another thing to do parted from the first", WORDS, "map_or(PARTS, |_| \", or \")", "map_or(PARTS, |_| PARTS)"),
+    ("words: a name that may be nobody's told only to be declared so", WORDS, ".map_or(\"correct the name, or \", |_| \"\")", ".map_or(\"\", |_| \"\")"),
+    ("words: the host's spelling not read", PLAN, "Words::of_host(host)?", "Words::of_host(None)?"),
+    ("words: a Python comment opened as TypeScript's", PLAN, ".commenting(\"#\")", ".commenting(\"//\")"),
+    ("words: the terminal's session says TypeScript's", JUDGE, "    session.words = rule.words.clone();\n", ""),
+    ("frames: none for what a condition finds", JUDGE, "            code_frame: file.code_frame(line_of(line)),", "            code_frame: None,"),
+    ("frames: none for a cause", JUDGE, "                cause.code_frame = file.and_then(|file| file.code_frame(cause.line));", "                cause.code_frame = file.and(None);"),
+    ("frames: a cause's not among the keys a host reads", JUDGE, "                    add_key(cause, \"codeFrame\");\n", ""),
+    ("frames: the lines cut at `\\n` alone", PROJECT, "            let starts = index.line_starts().iter().skip(1);\n            starts.map(|start| start.to_usize() - 1).collect()", "            let _ = index;\n            source.match_indices('\\n').map(|(at, _)| at).collect()"),
+    ("frames: an empty one shown past the last line", PROJECT, "(!frame.is_empty()).then_some(frame)", "Some(frame)"),
+    ("bearers: none named", MODULES, "self.stems().0.get(&*first).filter(|_| unheld)", "self.stems().0.get(&*first).filter(|_| unheld && first.is_empty())"),
+    ("bearers: named though a root holds the name", MODULES, "self.stems().0.get(&*first).filter(|_| unheld)", "self.stems().0.get(&*first)"),
+    # Named, and a root over it spoken of, only where it is why (the architecture review, its finding 2).
+    ("bearers: named where it is not why", IMPORTS, "bearer.filter(|_| turns_on_it)", "bearer.filter(|_| turns_on_it || true)"),
+    ('bearers: named where another target leaves the import open whatever bears it', IMPORTS, 'let each: Option<Vec<Borne>> = each.collect();', 'let each: Option<Vec<Borne>> = Some(each.flatten().collect());'),
+    ("bearers: the file that the rule forbids not named", IMPORTS, "rivals.find(|rival| names_rival(&target.asks, rival) == Answer::Yes)", "rivals.find(|rival| names_rival(&target.asks, rival) == Answer::Unknown)"),
+    ("bearers: another file than the one the rule forbids", IMPORTS, "rivals.find(|rival| names_rival(&target.asks, rival) == Answer::Yes)", "rivals.next()"),
+    ('bearers: for a cycle, by the first part alone', CYCLES, '            names.iter().find_map(|name| {\n                let whole', '            names.iter().take(0).find_map(|name| {\n                let whole'),
+    ('waivers: a silent handler of a rule with no id is offered one', HANDLERS, '        None => format!("{raise}, or {narrow}."),', '        None => format!("{raise}, {narrow}, or waive it: `{} <rule-id>: <why>`.", words.waiver()),'),
+    ("correct: a module of the project's that is misspelt is declared missing", DEFINED, '        (Some((module, found)), empty) if !is_open(&found, modules) => {', '        (Some((module, found)), empty) if false && !is_open(&found, modules) => {'),
+    ("correct: a function of the project's that is misspelt is declared missing", DEFINED, '        Some(false) if is_open(found, modules) => {', '        Some(false) if true || is_open(found, modules) => {'),
+    ('correct: nobody adds to a namespace package', DEFINED, '    matches!(found, Found::Namespace { .. }) && !is_ours(found, modules)', '    false && matches!(found, Found::Namespace { .. }) && !is_ours(found, modules)'),
+    ("correct: anyone adds to a namespace package of the project's own", DEFINED, '    matches!(found, Found::Namespace { .. }) && !is_ours(found, modules)', '    matches!(found, Found::Namespace { .. })'),
+    ('correct: a name that a finder may serve is only declared', DEFINED, '    let Some((module, found)) = longest(name, modules) else {', '    let Some((module, found)) = longest(name, modules).filter(|_| false) else {'),
+    ('correct: what the module has is not said', DEFINED, '    if near.is_empty() {', '    if !near.is_empty() || near.is_empty() {'),
+    ("correct: the names in the alphabet's order", DEFINED, '(distance(written, name), name.to_owned())', '(0, name.to_owned())'),
+    ('correct: a private name offered for a public one', DEFINED, "!name.starts_with('_') || written.starts_with('_')", '!name.is_empty() || written.is_empty()'),
+    ('correct: every name of a module said', DEFINED, '    near.truncate(NAMED);\n', ''),
+    ('correct: that there are others is not said', DEFINED, '    let others = if near.len() > NAMED {', '    let others = if near.len() > NAMED && false {'),
+    ("correct: a module's functions offered for a module", DEFINED, '    if let (false, Found::File { path, .. }) = (of_modules, found)\n', '    if let (_, Found::File { path, .. }) = (of_modules, found)\n'),
+    ("correct: what a module of Python's binds offered for a module", DEFINED, '            .get(module)\n            .filter(|_| !of_modules);', '            .get(module);'),
+    ('correct: the modules of a package not offered', DEFINED, '    let mut names = modules.resolver.children(found);\n', '    let mut names = modules.resolver.children(found);\n    names.clear();\n'),
+    ('correct: what a module only reads offered', DEFINED, '            symbol.flags.iter().any(bound)\n', '            symbol.flags.iter().any(bound) || symbol.flags.is_empty() || true\n'),
+    ('correct: what an installed package has offered', DEFINED, '    if !is_ours(found, modules) {\n        return BTreeSet::new();\n    }\n', ''),
+    ('correct: what an installed module defines offered', DEFINED, '    if !is_ours(found, modules) {\n        return None;\n    }\n', ''),
+    ('correct: a private class offered to be called', DEFINED, " && !def.name.starts_with('_'))?;", ')?;'),
+    ("correct: a method offered as its module's function", DEFINED, "defs.find(|def| !def.qualname.contains('.') && ", 'defs.find(|def| '),
+    ("correct: a read of what no environment holds is no package's", DEFINED, '            let fix = if wanted.called {', '            let fix = if wanted.called || !wanted.called {'),
+    ('correct: what no Python has is installed', DEFINED, '            let fix = if wanted.called {', '            let fix = if false && wanted.called {'),
+    ("correct: what of the project's bears a target's name not said", DEFINED, '    let borne = modules.bears(absent);', '    let borne = modules.bears(absent).filter(|_| false);'),
+    ("correct: that a name may be another environment's not said", DEFINED, '"{to_do} Where no environment is meant to hold it, declare it with .{declared}."', '"{to_do} (.{declared})"'),
+    ('folder: `__init__` is a part of the name', MODULES, '    parts.pop_if(|last| stem(last) == "__init__");\n', '    parts.pop_if(|last| stem(last) == "__init__" && false);\n'),
+    ("folder: another file than the module's gives its folder", MODULES, '    names.then(|| {\n        if over.is_empty() {', '    (names || true).then(|| {\n        if over.is_empty() {'),
+    ("folder: the project's own has no name", MODULES, '            ".".to_owned()\n        } else {\n            over.join("/")', '            String::new()\n        } else {\n            over.join("/")'),
+    ('folder: not offered where what bears the name is why', IMPORTS, 'or_its_folder(*actions, bearer.folder.as_deref(), modules.words)', 'or_its_folder(*actions, bearer.folder.as_deref().filter(|_| false), modules.words)'),
+    ('folder: not offered for a file of a name that is installed', IMPORTS, "        let folder = modules.root_for(rival, name, name);", "        let folder = modules.root_for(rival, name, name).filter(|_| false);"),
+    # A folder is offered where Python, asked with it given, finds the name there (random rules, seed 243515407).
+    ("folder: offered without asking what Python finds with it given", MODULES, "is_there.then_some(folder)", "(is_there || true).then_some(folder)"),
+    ("folder: asked with it given for the first part of the name alone", MODULES, "self.root_for(path, &first, name)", "self.root_for(path, &first, &first)"),
+    ("folder: offered where Python takes the installed one still", MODULES, "Found::File { path, .. } => path.starts_with(&at),", "Found::File { path, .. } => !path.starts_with(&at) || path.starts_with(&at),"),
+    ("folder: not offered where what it gives has no `__init__`", MODULES, "portions.iter().any(|path| path.starts_with(&at))", "portions.iter().any(|path| path.starts_with(&at) && false)"),
+    ("folder: another root spoken of to a relative import", CYCLES, "                missing: true,\n", "                missing: _,\n"),
+    ('folder: not said where the walk leaves it out', IMPORTS, '            let folder = folder_over(unread, name);', '            let folder = folder_over(unread, name).filter(|_| false);'),
+    ("folder: given in TypeScript's words", WORDS, '    words.with_list("project", "scriptDirs", &[folder])', '    let _ = words;\n    eess_kernel::words::TYPESCRIPT.with_list("project", "scriptDirs", &[folder])'),
+    ('bearers: a folder offered for what only another run holds', MODULES, '(why, Some(WhereBorne::AsSaid))', '(why, Some(WhereBorne::OrItsFolder(INSTALL_OR_CORRECT)))'),
+    ("plan: a rule's sentence has its subject as the plan has it", PLAN, '        let mut parts = vec![words(self.subject)];', '        let mut parts = vec![self.subject.to_owned()];'),
+    ('plan: a text where a target goes is told of the four', PLAN, 'match args.iter().find_map(Value::as_str) {', 'match args.iter().find_map(Value::as_str).filter(|_| false) {'),
+    ("plan: a glob where a target goes is a module's name", TARGETS, '    let made = if is_dotted(text) && !is_file {', '    let made = if is_dotted(text) || !is_file || is_file {'),
+    ('plan: a file where a target goes is a module of its name', TARGETS, 'if is_dotted(text) && !is_file {', 'if is_dotted(text) && (is_file || !is_file) {'),
+    ('no facts: that the comment must go is not said', LIB, '=> "save it as UTF-8 and remove the `coding` comment",', '=> "save it as UTF-8",'),
+    ("no facts: the path to leave out is the working directory's", PROJECT, 'words.with_list("project", "ignore", &[&self.path]);', 'words.with_list("project", "ignore", &[&self.file]);'),
+    ("rule: what to do with a file of Python 2 parted in the parser's words", PROJECT, "message.matches('`').count().is_multiple_of(2)", "message.matches('`').count() < 99"),
+    ("bearers: the last by its path", PROJECT, "Some(first) if path < first.as_str()", "Some(first) if path > first.as_str()"),
+    ("bearers: named by a file far under the folder that bears it", PROJECT, "said(stem, &path[..ends]);", "said(stem, &path[..ends.max(path.len())]);"),
+    ("calls: a dotted name written over lines named so", WORDS, "parts.is_empty() || !written.contains(['\\n', '\\r'])", "true"),
+    ("calls: a name on one line not named as it is written", WORDS, "parts.is_empty() || !written.contains(['\\n', '\\r'])", "parts.is_empty()"),
+    ("cycles: an import by name written over lines named so", IMPORTS, "let written = on_one_line(&read.name, &read.parts);", "let written = read.name.clone();"),
+    ("waivers: one after another instruction dropped in silence", EXCLUSION, "            scan.not_read(body.unwrap_or_default(), line_num);\n", ""),
+    ("waivers: another rule told of one that is not read", FILTERS, " && warning.rule_id != ctx.id {", " && false {"),
+    ("undecided: what to do left out of a cause's fix", UNDECIDED, "u.advice.as_deref().map_or_else(", "None::<&str>.map_or_else("),
+    ("undecided: `.select()` says no more what to do", UNDECIDED, "Some(advice) => format!(\"{}; {advice}\", first.message),", "Some(_) => first.message.clone(),"),
     ("read once: what a module may give itself is worked out for each import and name", DEFINED, "    facts.may_add\n", "    may_add_by(&facts.references)\n"),
     ("read once: what a module may give itself is not read with its facts", FACTS, "    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);\n", ""),
     ("read once: a name that begins as one a module gives itself names by is that one", DEFINED, "rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))", "rest.is_some()"),
@@ -1126,28 +1307,35 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
-def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
+def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
-    either is."""
+    either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
+    other crate's tests reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    if broken.startswith(SEAM):
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
-         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "reads_once"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "reads_once"],
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:
         return crate
     # The laws take longest, so they are asked only of a row the cases pass.
     laws = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--test", "rule_laws", "--test", "rule_runs"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if laws.returncode != 0:
         return laws
+    # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     return subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::"],
-        cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
+         "exclusion_comments", "derived::", "filters::", "undecided::", "--skip", "both_copies_filter_as_eess_does"],
+        cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
 
 
@@ -1159,7 +1347,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 963
+FLOOR = 1132
 
 
 def self_check() -> list[str]:
@@ -1212,17 +1400,20 @@ def main() -> int:
         if dead:
             return 2
         started = time.time()
-        baseline = run(tree, args.target)
-        if baseline.returncode != 0:
-            print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
-            return 2
+        # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
+        # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
+        for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
+            baseline = run(tree, args.target, broken, None)
+            if baseline.returncode != 0:
+                print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
+                return 2
         print(f"baseline green ({time.time() - started:.0f} s)")
         survived = []
         for what, path, old, new in rows:
             (tree / path).write_text(originals[path].replace(old, new))
             started = time.time()
             try:
-                result = run(tree, args.target)
+                result = run(tree, args.target, path)
             except subprocess.TimeoutExpired:
                 print(f"red: ran past {LONGEST} s{'':14} {time.time() - started:4.1f} s  {what}", flush=True)
                 continue

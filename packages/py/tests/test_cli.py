@@ -93,7 +93,7 @@ def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None
     ran = eess(app, "check", file)
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1, out
-    assert 'project({ root: "nothere" }) is no folder' in out and "r/gone" in out and "Traceback" not in out, out
+    assert 'project(root="nothere") is no folder' in out and "r/gone" in out and "Traceback" not in out, out
 
 
 def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app: pathlib.Path) -> None:
@@ -156,9 +156,10 @@ def pytest_run(folder: pathlib.Path, test: str) -> subprocess.CompletedProcess[s
 
 
 def test_a_misspelt_step_or_name_is_told_of_with_pythons_own_suggestion(app: pathlib.Path) -> None:
-    # Python adds it as it prints an error, and not to the error's own words.
+    # Python adds it as it prints an error, and not to the error's own words; 3.15 words the first otherwise.
+    step = "Did you mean '.not_import' instead of '.not_imports'?" if sys.version_info >= (3, 15) else "Did you mean: 'not_import'?"
     for body, says in (
-        ("RULES = [modules(p).should().not_imports(stdlib())]\n", "has no attribute 'not_imports'. Did you mean: 'not_import'? (at "),
+        ("RULES = [modules(p).should().not_imports(stdlib())]\n", f"has no attribute 'not_imports'. {step} (at "),
         ("RULES = [module(p).should().not_import(stdlib())]\n", "NameError: name 'module' is not defined. Did you mean: 'modules'? (at "),
         ("from eess_py import rule_of\nRULES = []\n", "cannot import name 'rule_of' from 'eess_py'"),
         ("raise AttributeError('said: with a colon')\n", "AttributeError: said: with a colon (at "),
@@ -247,7 +248,7 @@ def test_a_finding_names_steps_as_python_does(app: pathlib.Path) -> None:
         RULES = [modules(p).that().reside_in("app/**").should().not_import(modules_named("psycopgg"))]
     ''')
     out = eess(app, "check", file).stderr
-    assert ".expect_missing('psycopgg')" in out and "expectMissing" not in out and "asSeverity" not in out, out
+    assert "declare it with .expect_missing(\"psycopgg\")" in out and "expectMissing" not in out and "asSeverity" not in out, out
 
 
 class Answering:

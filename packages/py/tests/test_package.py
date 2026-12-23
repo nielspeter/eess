@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import pathlib
+import re
 
 import eess_py
 
@@ -25,6 +26,13 @@ def test_the_installed_version_is_the_package_jsons() -> None:
 def test_it_pins_the_binding_of_this_release_exactly() -> None:
     requires = importlib.metadata.requires("eess-py") or []
     assert [r for r in requires if "extra ==" not in r] == [f"eess-binding=={version_of('binding')}"]
+
+
+def test_no_link_of_a_pypi_page_is_the_repositorys_own() -> None:
+    for name in ("eess-py", "eess-binding"):
+        page = str(importlib.metadata.metadata(name).json["description"])
+        links = re.findall(r"\]\(([^)]+)\)", page)
+        assert links and [link for link in links if not link.startswith("https://")] == [], name
 
 
 def test_the_package_is_typed_and_exports_its_generated_builder() -> None:

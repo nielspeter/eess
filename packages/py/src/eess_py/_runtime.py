@@ -30,9 +30,13 @@ from typing import Any, Literal, NoReturn, Self
 import eess_binding
 
 from eess_py import _environment, _roots, _written
-from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
+from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
+from eess_py._steps import SPELLING
 
 __all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "one_run", "rules_of"]
+
+__tracebackhide__ = refusing
+
 
 class _Run:
     """One run of `eess check`: the environments it read, by the names asked, while it is open."""
@@ -61,6 +65,10 @@ def one_run() -> Iterator[None]:
         run.open = False
         run.environments.clear()
         _RUN.reset(token)
+
+#: Who writes the rules, as each request says it, so that what the kernel says of one is said as this builder writes it
+#: (plan 0686, task 43): the spelling is generated with the builder (`eess_py._steps`).
+HOST: dict[str, Any] = {"language": "python", "spelling": SPELLING}
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
 Step = tuple[str, tuple[Any, ...]]
@@ -332,6 +340,7 @@ class Terminals(Chain):
             "plan": plan,
             "environment": dict(environment) if environment is not None else self._project.environment(plan),
             "roots": shared,
+            "host": HOST,
         }
         if roots.runs:
             paths = {root.path for root in roots.shared}

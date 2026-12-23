@@ -20,8 +20,9 @@
 //! roots are the host's, each with its reason (clause 2). A path is read from `cwd`. Each request is
 //! judged on a thread of its own with a stack of [`STACK`], whatever thread the host calls from and
 //! whatever `RUST_MIN_STACK` says, so the parser's depth guard has the budget it was measured with
-//! (spike 0687). A panic on that thread is the seam call's, as one on the calling thread is
-//! ([`crate::quiet::on_its_own_thread`]).
+//! (spike 0687), started from the calling thread, on which a host's functions run
+//! ([`crate::relay::judged_on`]). A panic on that thread is the seam call's, as one on the calling
+//! thread is.
 use std::path::Path;
 
 use eess_kernel::Invocation;
@@ -29,12 +30,12 @@ use eess_py_native::resolve::{Environment, Resolver, Root, dynamic_imports, qual
 use eess_py_native::{Declined, Parse, PyVersion, request};
 use serde_json::{Map, Value, json};
 
-use crate::{Refused, Said, needed};
+use crate::{HostFn, Refused, Said, needed};
 
 /// What a handle keeps of eess-py's: the projects its rules read, until `clear()` (plan 0686, task 56).
 #[derive(Default)]
 pub struct State {
-    held: std::sync::Arc<std::sync::Mutex<eess_py_native::judge::Held>>,
+    held: eess_py_native::judge::Held,
 }
 
 /// The stack each request is judged on: the seam pool's threads' default, above the 291 KiB the
@@ -45,6 +46,7 @@ pub fn answer(
     op: &str,
     request: &Map<String, Value>,
     run: Option<&Invocation>,
+    call_back: Option<&mut HostFn<'_>>,
     state: &mut State,
 ) -> Option<Result<Said, Refused>> {
     #[cfg(feature = "planted-panic")]
@@ -55,28 +57,23 @@ pub fn answer(
         return None;
     }
     let run = match needed(run) {
-        Ok(run) => run.clone(),
+        Ok(run) => run,
         Err(refused) => return Some(Err(refused)),
     };
-    let request = request.clone();
-    let op = op.to_owned();
-    let held = std::sync::Arc::clone(&state.held);
+    let held = &mut state.held;
     let thread = std::thread::Builder::new()
         .name("eess-py".to_owned())
         .stack_size(STACK);
-    let judged = crate::quiet::on_its_own_thread(thread, move || {
+    let judged = crate::relay::judged_on(thread, call_back, |call_back| {
         #[cfg(feature = "planted-panic")]
         if planted {
             crate::planted::on_this_thread("eess-py's thread");
         }
-        // What the author reads is in Python's spelling (plan 0686, task 43's part).
-        judge(&op, &request, &run, &held).map(|mut answer| {
-            eess_py_native::words::answer_in_python(&mut answer);
-            answer
-        })
+        // What the author reads is said in the rule's host's words where it is built (task 43).
+        judge(op, request, run, call_back, held)
     })
     .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
-    .and_then(|judged| judged);
+    .and_then(|judged| judged.unwrap_or_else(|caught| crate::quiet::goes_on(caught)));
     Some(judged.map(|answer| Said::out(format!("{answer}\n"))))
 }
 
@@ -84,18 +81,16 @@ fn judge(
     op: &str,
     request: &Map<String, Value>,
     run: &Invocation,
-    held: &std::sync::Mutex<eess_py_native::judge::Held>,
+    call_back: Option<&mut HostFn<'_>>,
+    held: &mut eess_py_native::judge::Held,
 ) -> Result<Value, Refused> {
     if op == "rule" {
-        // A hand-written function is refused by name until task 58, so no host is asked yet.
-        let mut held = held
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        // A hand-written function is refused by name until task 58, so none is called back yet.
         return crate::recorded_rule_with(
             request,
             Some(run),
-            None,
-            |request, select, cwd, _host| rule(request, select, cwd, run, &mut held),
+            call_back,
+            |request, select, cwd, _call_back| rule(request, select, cwd, run, held),
             eess_py_native::plan::describe_answer,
         );
     }
@@ -153,8 +148,10 @@ fn not_parsed(file: &str, answer: Parse) -> Value {
         Parse::SyntaxError { message, offset } => {
             json!({ "file": file, "syntax": { "message": message, "offset": offset } })
         }
-        Parse::Declined { reason } => declined(file, &reason, &reason.message()),
-        Parse::Module { .. } => declined(file, &Declined::NotRead, &Declined::NotRead.message()),
+        Parse::Declined { reason } => declined(file, &reason, &reason.message(file)),
+        Parse::Module { .. } => {
+            declined(file, &Declined::NotRead, &Declined::NotRead.message(file))
+        }
     }
 }
 

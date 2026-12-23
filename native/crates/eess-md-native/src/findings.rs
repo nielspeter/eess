@@ -132,6 +132,7 @@ pub fn value_of(violation: &Violation) -> Value {
 
 fn facts(ctx: &Ctx) -> RuleFacts<'_> {
     RuleFacts {
+        words: &eess_kernel::words::TYPESCRIPT,
         rule: Some(&ctx.rule),
         id: Some(&ctx.id),
         class_name: "",

@@ -102,18 +102,26 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
     }
 }
 
+/// `said` without what a syntax error says in its parentheses, up to what to do about it, where the text goes on to say that: the
+/// parser's own words, which CPython's are not.
+fn without_the_parsers_words(said: &str) -> String {
+    let error = " cannot be parsed: a syntax error";
+    match said.split_once(&format!("{error} (")) {
+        Some((file, words)) if !words.is_empty() => {
+            let to_do = words
+                .find("); correct it")
+                .map_or("", |at| &words[at + 1..]);
+            format!("{file}{error}{to_do}")
+        }
+        _ => said.to_owned(),
+    }
+}
+
 /// A finding that is not the kernel's, by what identifies it: the rule and its id, the place, the message,
 /// so a finding of the wrong condition at the right place is not taken for the right one, why the rule is
-/// and what to do, which is what an agent acts on; and whether nothing suppresses it. What a syntax error says in its parentheses is the parser's own words, which
-/// CPython's are not.
+/// and what to do, which is what an agent acts on; and whether nothing suppresses it.
 fn identity(finding: &Value) -> Value {
-    let message = finding["message"].as_str().unwrap_or_default();
-    let message = match message.split_once(" has no facts: a syntax error (") {
-        Some((file, words)) if !words.is_empty() => {
-            format!("{file} has no facts: a syntax error")
-        }
-        _ => message.to_owned(),
-    };
+    let message = without_the_parsers_words(finding["message"].as_str().unwrap_or_default());
     let mut out = json!({
         "rule": finding["rule"],
         "ruleId": finding["ruleId"],
@@ -334,8 +342,9 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                 let want = &answer["rules"][name];
                 let at = format!("{set} · {name} · {minor}");
                 let (said, red) = judged(case, &answer["environment"], &fixture);
-                let reason = (said["judged"] == false)
-                    .then(|| said["reason"].as_str().unwrap_or_default().to_owned());
+                let reason = (said["judged"] == false).then(|| {
+                    without_the_parsers_words(said["reason"].as_str().unwrap_or_default())
+                });
                 let mut differs = Vec::new();
                 // What the engine answered, whole, as a listed difference records it.
                 let engine = said.clone();
@@ -476,18 +485,36 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
     assert!(refused > 0, "no rule refused by name");
 }
 
+/// What a finding says, as its author reads it: its message, and of a cause what its fix says to do, the two joined as a verdict
+/// by hand writes them (`why; what to do`), without what does not suppress it.
+fn words_of(finding: &Value) -> String {
+    let [message, fix] =
+        ["message", "suggestion"].map(|key| finding[key].as_str().unwrap_or_default());
+    let to_do = fix.split(" This finding cannot be suppressed").next();
+    let to_do = to_do
+        .filter(|_| finding["bypassFilters"] == true)
+        .unwrap_or_default();
+    let mut letters = to_do.chars();
+    let first = letters.next().map(|c| c.to_lowercase().collect::<String>());
+    format!(
+        "{message}; {}{}",
+        first.unwrap_or_default(),
+        letters.as_str()
+    )
+}
+
 /// Whether each finding is one a verdict's `because` writes, and each it writes is a finding: its file, its
 /// line, and every fragment of what it says.
 fn says_why(because: &[Value], findings: &[Value]) -> bool {
     let is = |why: &Value, finding: &Value| {
-        let message = finding["message"].as_str().unwrap_or_default();
+        let words = words_of(finding);
         why["file"] == finding["file"]
             && why["line"] == finding["line"]
             && why["says"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .all(|part| message.contains(part.as_str().unwrap()))
+                .all(|part| words.contains(part.as_str().unwrap()))
     };
     let mut left: Vec<&Value> = findings.iter().collect();
     for why in because {
@@ -583,6 +610,8 @@ fn copy_folder(from: &Path, to: &Path) {
         let (at, kind) = (to.join(entry.file_name()), entry.file_type().unwrap());
         if kind.is_dir() {
             copy_folder(&entry.path(), &at);
+        } else if kind.is_symlink() {
+            std::os::unix::fs::symlink(std::fs::read_link(entry.path()).unwrap(), at).unwrap();
         } else {
             std::fs::copy(entry.path(), at).unwrap();
         }
@@ -652,7 +681,7 @@ fn what_a_finding_says_to_do_settles_it() {
             };
             let before = findings(case);
             let it = before.iter().find(|finding| {
-                let said = format!("{} {}", finding["message"], finding["suggestion"]);
+                let said = format!("{} {}", words_of(finding), finding["suggestion"]);
                 finding["file"] == remedy["file"]
                     && finding["line"] == remedy["line"]
                     && said.contains(remedy["says"].as_str().unwrap())
@@ -732,7 +761,7 @@ fn a_verdict_holds_for_the_reasons_it_gives() {
 #[test]
 fn a_verdict_is_read_by_the_kind_of_what_reds_the_rule() {
     let kernel = json!({ "message": "this rule examined zero units (…)", "bypassFilters": true });
-    let cause = json!({ "message": "`a.py` has no facts", "bypassFilters": true });
+    let cause = json!({ "message": "`a.py` cannot be read", "bypassFilters": true });
     let violation = json!({ "message": "imports myapp.infrastructure", "bypassFilters": false });
     let target = json!({ "message": "this rule's target files('x') names no file: …", "bypassFilters": true });
     let expired = json!({ "message": "this rule's .expectMissing('x') has expired: …", "bypassFilters": true });

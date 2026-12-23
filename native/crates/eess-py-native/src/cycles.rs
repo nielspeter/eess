@@ -13,7 +13,7 @@ use std::sync::Arc;
 use crate::PyVersion;
 use crate::facts::{AllOp, Facts, Import};
 use crate::imports::{self, Importing};
-use crate::modules::{Depends, Modules, Named, Place, Thing};
+use crate::modules::{Depends, Either, Modules, Named, Place, Thing};
 use crate::project::{self, PyFile, Read};
 use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
@@ -93,6 +93,8 @@ pub(crate) struct Cycles<'r, 'p> {
     modules: &'r Modules<'p>,
     /// Whether what a module imports only later, and not as it is loaded, is left out.
     ignoring_deferred: bool,
+    /// The condition that ignores deferred imports, as the rule's host writes it.
+    ignoring: String,
     nodes: Vec<Node>,
     index: BTreeMap<PathBuf, usize>,
     /// The files not walked that an import reaches, each still to be read.
@@ -108,11 +110,16 @@ pub(crate) struct Cycles<'r, 'p> {
 }
 
 impl<'r, 'p> Cycles<'r, 'p> {
-    pub(crate) fn new(modules: &'r Modules<'p>, ignoring_deferred: bool) -> Self {
+    pub(crate) fn new(
+        modules: &'r Modules<'p>,
+        ignoring_deferred: bool,
+        words: &eess_kernel::words::Words,
+    ) -> Self {
         let project = modules.project;
         let mut graph = Cycles {
             modules,
             ignoring_deferred,
+            ignoring: words.with_option("beFreeOfCycles", "ignoring", "deferred-imports"),
             nodes: Vec::new(),
             index: BTreeMap::new(),
             reached: VecDeque::new(),
@@ -177,8 +184,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
         match &file.read {
             Read::Facts(facts) => self.link(node, &at, facts),
             read => {
-                let why = read.why_no_facts().unwrap_or_default();
-                let message = format!("`{}` has no facts: {why}", file.file);
+                let message = file.not_read(self.modules.words).unwrap_or_default();
                 self.nodes[node].unread = Some((at, read.line(), message));
             }
         }
@@ -199,7 +205,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
         if let Some(facts) = self.modules.facts_at(&absolute) {
             self.link(node, &at, &facts);
         } else if source.extension().is_some_and(|suffix| suffix == "py") {
-            let message = format!("`{path}` has no facts: it cannot be read");
+            let message =
+                format!("`{path}` cannot be read or parsed; correct it, or make it readable");
             self.nodes[node].unread = Some((at, 1, message));
         }
     }
@@ -240,19 +247,21 @@ impl<'r, 'p> Cycles<'r, 'p> {
     /// Why what `written` imports is not known, where no name says it, and what helps: a cycle is asked of the whole project,
     /// so leaving the module out of the rule does not.
     fn unnamed(&self, written: &str, later: bool) -> String {
+        let ignoring = &self.ignoring;
         let else_ = match (later, self.ignoring_deferred) {
-            (true, _) => {
-                ", or ask with ignoring 'deferred-imports', which leaves out every import made in a function"
-            }
+            (true, _) => format!(
+                ", or ask with `{ignoring}`, which leaves out every import made in a function"
+            ),
             (false, true) => {
                 "; where it cannot be one, make it in a function, whose imports this rule leaves out"
+                    .to_owned()
             }
-            (false, false) => {
-                "; where it cannot be one, make it in a function, and ask with ignoring 'deferred-imports', which leaves out every import made in one"
-            }
+            (false, false) => format!(
+                "; where it cannot be one, make it in a function, and ask with `{ignoring}`, which leaves out every import made in one"
+            ),
         };
         format!(
-            "what `{written}` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not: write an import statement{else_}"
+            "what `{written}` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not; write an import statement{else_}"
         )
     }
 
@@ -260,23 +269,24 @@ impl<'r, 'p> Cycles<'r, 'p> {
     fn depend(&mut self, link: &mut Link, import: &Import) {
         let at = link.at.clone();
         let (readings, every) = self.modules.readings(&at.absolute, import);
-        // Of several reasons, under several orders, the first by its words: which order is tried first says nothing. Where one order
-        // reads it as known and another does not, which root comes first decides, as the import rules say it (bug 0790).
-        let (mut doubt, mut known): (Option<String>, bool) = (None, false);
+        // One reason under every order is the reason. Where the orders have reasons of their own (bug 0927), or one has none (bug 0790),
+        // which root comes first decides, as the import rules say it.
+        let mut reasons = BTreeSet::new();
         for named in &readings {
             let (ways, any, why) = self.ways(named, &link.written, &at.absolute);
             link.ways.extend(ways);
             link.any |= any;
-            known |= why.is_none();
-            doubt = [doubt, why].into_iter().flatten().min();
+            reasons.insert(why);
         }
-        if known && doubt.is_some() {
-            doubt = Some(format!(
+        let mut doubt = if reasons.len() > 1 {
+            Some(format!(
                 "what `{}` imports is not known: {}",
                 link.written,
                 imports::turns_on_the_roots(self.modules, &readings)
-            ));
-        }
+            ))
+        } else {
+            reasons.pop_first().flatten()
+        };
         link.ways.sort();
         link.ways.dedup();
         if !every {
@@ -315,8 +325,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let doubtful = dependency.depends == Depends::Perhaps && !files.is_empty();
             if doubtful || may_be_any {
                 why = why.or_else(|| match dependency.runs_only {
-                    true => Some(imports::cause(self.modules, written, dependency.thing)),
-                    false => self.why(named, written, dependency.thing),
+                    true => Some(self.cause(written, dependency.thing, importing)),
+                    false => self.why(named, written, dependency.thing, importing),
                 });
             }
             let one_of_two = !dependency.runs_only
@@ -343,17 +353,50 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// Why what an import depends on by `thing` is not known; `None` where the rest of what it names says that.
-    fn why(&self, named: &Named, written: &str, thing: &Thing) -> Option<String> {
+    fn why(&self, named: &Named, written: &str, thing: &Thing, importing: &Path) -> Option<String> {
         let either = named
             .takes_either()
             .or_else(|| named.star_takes_either(thing));
         match (either, thing) {
-            (Some((package, module)), Thing::Module(_)) => Some(format!(
-                "what `{written}` imports is not known: `{package}` may bind that name to something else than its module `{module}`; import the module as `{module}`, or give one of them another name"
-            )),
+            (Some(either), Thing::Module(_)) => {
+                let Either {
+                    package, module, ..
+                } = either;
+                let instead = either.set.map_or_else(
+                    || format!("`{package}` may bind that name to something else than its module `{module}`"),
+                    |set| format!("{set}, so it may take that and not the module `{module}`"),
+                );
+                Some(format!(
+                    "what `{written}` imports is not known: {instead}; import the module as `{module}`, or give one of them another name"
+                ))
+            }
             (None, Thing::Module(module)) if module.is_known() => None,
-            _ => Some(imports::cause(self.modules, written, thing)),
+            _ => Some(self.cause(written, thing, importing)),
         }
+    }
+
+    /// Why what an import names by `thing` is not known. An import that nothing holds leads to no file of the project unless one
+    /// bears its name ([`Cycles::missing`]), so what bears it is named: what has the name's first part, or, where a folder of
+    /// the path holds that part, the file that has the whole. A relative import is of the package its file is in, whatever other
+    /// root is given.
+    fn cause(&self, written: &str, thing: &Thing, importing: &Path) -> String {
+        let names: &[String] = match thing {
+            Thing::Unplaced {
+                names,
+                missing: true,
+                ..
+            } => names,
+            _ => &[],
+        };
+        let bearer = names.first().and_then(|name| self.modules.bears(name));
+        let bearer = bearer.or_else(|| {
+            names.iter().find_map(|name| {
+                let whole = self.modules.bearing(name, importing, &[]);
+                let path = whole.iter().find_map(|place| place.paths.first())?;
+                Some(self.modules.borne_whole(path, name))
+            })
+        });
+        imports::cause(self.modules, written, thing, bearer.as_ref())
     }
 
     /// The project's files `thing` is, or may be where that is not known; and whether it may be any of them. What is

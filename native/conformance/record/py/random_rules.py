@@ -27,7 +27,6 @@ import json
 import os
 import pathlib
 import random
-import re
 import subprocess
 import sys
 import tempfile
@@ -48,54 +47,6 @@ def load(name: str):
 
 rules, wide_rules, wide_resolve, random_names, random_elements = (load(name) for name in ("rules", "wide_rules", "wide_resolve", "random_names", "random_elements"))
 
-def described_names() -> list[str]:
-    """Each name of eess-py's builder that the plan spells in camelCase, from its description (`native/api/eess-py.json`)."""
-    names: set[str] = set()
-
-    def walk(value) -> None:
-        if isinstance(value, dict):
-            for key, item in value.items():
-                if key in ("name", "step", "plan") and isinstance(item, str):
-                    names.add(item)
-                walk(item)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item)
-
-    walk(json.loads((HERE.parents[2] / "api/eess-py.json").read_text(encoding="utf-8")))
-    return sorted(n for n in names if any(c.isupper() for c in n) and n.isalpha())
-
-
-CALLED = described_names()
-# What a Python author reads where an unsuppressable finding says what does not suppress it.
-UNSUPPRESSABLE_IN_PYTHON = ("This finding cannot be suppressed: not by .warn(), not by .excluding(), and not by a `# eess-exclude` "
-                            "comment. Removing the rule from RULES removes it, which is not a suppression but a decision that never "
-                            "expires.")
-
-
-def in_python(receipt: dict) -> dict:
-    """The evaluator's receipt as eess-py's door answers it (plan 0686, task 43's part): each of the builder's names called
-    (`name(`, starting a word) as the Python builder spells it, and the unsuppressable footer in Python's terms; a finding's
-    file, element and keys as they are. Made from the description, not from the engine's tables, so the two are compared."""
-    def worded(text: str) -> str:
-        text = text.replace(rules.UNSUPPRESSABLE, UNSUPPRESSABLE_IN_PYTHON)
-        for name in CALLED:
-            snake = "".join(f"_{c.lower()}" if c.isupper() else c for c in name)
-            text = re.sub(rf"(?<![A-Za-z0-9_]){name}\(", f"{snake}(", text)
-        return text
-
-    def walk(value):
-        if isinstance(value, str):
-            return worded(value)
-        if isinstance(value, list):
-            return [walk(item) for item in value]
-        if isinstance(value, dict):
-            return {k: v if k in ("file", "path", "element", "keys") else walk(v) for k, v in value.items()}
-        return value
-
-    return walk(receipt)
-
-
 TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
 # or a runner makes a root of.
@@ -111,6 +62,23 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
+# What sets the name `{m}` on the package `{t}` from another module (bug 0850), or another name of it by one that is not written out, which
+# is not read, or gives it back the module it has; the last five set nothing on it: on an object of their own, which a variable or a parameter may call as the package, by a
+# method that is called as the builtin, and by reading a function's globals.
+SETS = ("import {t}\n{t}.{m} = 1\n", "import {t}\nsetattr({t}, '{m}', 1)\n", "import {t}\n{t}.__dict__['{m}'] = 1\n", "import {t} as me\nvars(me)['{m}'] = 1\n",
+        "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}_too']:\n    setattr({t}, name, 1)\n",
+        "import {t}\nfor name in ['{m}_too']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
+        "import {t}.{m}\nkept = {t}.{m}\n{t}.{m} = kept\n",
+        "import types\nheld = types.SimpleNamespace()\nheld.{m} = 1\n",
+        "import types\n{first} = types.SimpleNamespace({last}=types.SimpleNamespace())\n{t}.{m} = 1\n",
+        "import types\ndef late({first}: object) -> None:\n    setattr({t}, '{m}', 1)\nlate(types.SimpleNamespace({last}=types.SimpleNamespace()))\n",
+        "import {t}\nclass Patch:\n    def setattr(self, on: object, name: str, value: object) -> None: ...\nPatch().setattr({t}, '{m}', 1)\n",
+        "from .{m} import X\ndef late() -> None: ...\nlate.__globals__.get('{m}')\n")
+# What the `__init__` of that package says, `{by}` the module that sets the name: it loads it or not, has the name by a `*` import or may
+# have it by its `__getattr__`, sets it itself by a function's globals; or there is none.
+SET_ON = ("from . import {by}\n", "from . import {by}\n", "", None, "from .given import *\nfrom . import {by}\n",
+          "from . import {by}\ndef __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
+          "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "def _own() -> None: ...\nfor name in ['{m}_too']:\n    _own.__globals__[name] = 1\n")
 # Where a module imports a name from itself, `{one}` the import: at its top, in the blocks a name may be bound in only on some ways, and
 # where what it raises is caught, so that the module still loads (bug 0851).
 ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n", "X = Y = 1\ndel X, Y\n", "X = Y = 1\n", "if __name__:\n    X = Y = 1\nelse:\n    X = Y = 2\n")
@@ -161,7 +129,7 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "__package__ = '{t}.inner'\nfrom .. import {m}\n",
          # Names a package gives itself by its globals, which nothing in it writes, as an import of them under a `suppress` above may
          # take (bug 0842); and one it binds only in a `with` whose context manager swallows what raised before it (bug 0840).
-         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
+         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
          # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
          "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
          # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
@@ -273,6 +241,17 @@ class Made:
             self.add(f"{at}/__init__.py", rnd.choice(ABSENT).format(t=full, m=name, path=path))
             self.add(f"{at}/stars.py", f"from {full} import *\n")
             self.add(f"{at}/through.py", f"from {full}.stars import {name}\n")
+        # A package that loads what sets a name on it, or may not have, and what then takes that name: the value, where it was set, and else
+        # the package's module (bug 0850). One in ten: seldom met by chance.
+        if at.startswith("proj/") and rnd.random() < 0.1:
+            by, name = rnd.sample(MODULES, 2)
+            full, says = ".".join(at.split("/")[-(depth + 1):]), rnd.choice(SET_ON)
+            if says is not None:
+                self.add(f"{at}/__init__.py", says.format(by=by, m=name))
+            self.add(f"{at}/{by}.py", rnd.choice(SETS).format(t=full, m=name, first=full.split(".")[0], last=full.split(".")[-1]))
+            self.add(f"{at}/{name}.py", "X = 1\n")
+            self.add(f"{at}/given.py", rnd.choice((f"{name} = 1\n", "Y = 1\n")))
+            self.add(f"{at}/late.py", (f"from {full} import {by}\n" if says is None else "") + f"from {full} import {name}\n")
         for module in modules:
             # One in sixteen imports a name from itself, bound above on every way to it or only on some (bug 0851).
             says = rnd.choice(("X = 1\n",) * 8 + ANY) if rnd.random() > 0.06 else rnd.choice(ABOVE) + rnd.choice(OF_ITSELF).format(
@@ -395,7 +374,7 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
     receipts, judged = [], set()
     for asked in made.rules:
         rule, refused = rules.read_rule(made.plan(*asked))
-        receipts.append(refused or in_python(rules.judge(rule, base, made.roots, reads, facts, resolved)))
+        receipts.append(refused or rules.judge(rule, base, made.roots, reads, facts, resolved))
         if not refused:
             root = base / made.project
             named, refused = rules.named_folders(root, base, rule["project"], made.roots)
@@ -514,14 +493,13 @@ def runs_of(made: Made, plan: dict, environment: dict) -> list:
 
 def as_alone(message: str) -> str:
     """The words a cause has alone, in its run, where another run's roots answer it with the runs."""
-    opening, closing = "only another run of pytest finds `", "or move it to a package every run has"
+    opening, closing = "only another run of pytest finds `", "` here"
     start = message.find(opening)
     if start < 0:
         return message
     name = message[start + len(opening):].split("`", 1)[0]
     end = message.index(closing, start) + len(closing)
-    return (message[:start] + f"no root and no folder of the environment's path holds `{name}`; correct the name, install it where the "
-            "rules run, or give the root that holds it" + message[end:])
+    return message[:start] + f"`{name}` is neither a module of the project nor installed in this environment" + message[end:]
 
 
 def runs_broken(answers: list) -> tuple:
@@ -644,7 +622,7 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(in_python(rules.judge(rule, base, ["runs"], reads, facts, resolved)))
+        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": "runs", "reason": "random"}]})
     return asked, receipts, ran
@@ -668,7 +646,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(in_python(rules.judge(rule, base, runs["roots"], reads, facts, resolved)))
+        receipts.append(rules.judge(rule, base, runs["roots"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": root, "reason": "random"} for root in runs["roots"]]})
     # A comment is made with a reason or without one.
@@ -735,6 +713,50 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
     return failures, counted
 
 
+# What the comparison lets pass beside what it is asked, each as a project Python runs: silent as the evaluator reads it, and red where the
+# evaluator is broken in that very shape. For each, what a break puts in place of which of its methods.
+LETS_PASS = {
+    # `lib` has no `db` yet in what `lib.db` loads: what is half run is `lib.db`, and it is on a cycle (bug 0884). Broken: the cycle not told.
+    "a submodule its package has not got yet": (
+        {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nlib.db.__dict__.update(util=1)\n"},
+        {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
+    # A name that a `*` import gives when all has run, and not while what it takes from runs: only the `__getattr__` may give it then, and
+    # it raises (bug 0935). Broken: said to be so of a module that has no `__getattr__`, where nothing gives it.
+    "what only a `__getattr__` may give, beside a `*`": (
+        {"pkg/__init__.py": "", "pkg/util.py": "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\nfrom .db import *\n",
+         "pkg/db.py": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from .util import X\n"},
+        {"pkg/util.py": "from .db import *\n"}, ("Project", "bound_taken", lambda *_: ("served", None))),
+}
+
+
+def lets_pass(base: pathlib.Path, python: str, environment: dict, oracle: str, driver: str) -> list:
+    """Where the comparison is red on a shape it is to let pass, or silent on it with the evaluator broken there."""
+    def compared(at: pathlib.Path, files: dict) -> str:
+        for path, text in files.items():
+            (at / path).parent.mkdir(parents=True, exist_ok=True)
+            (at / path).write_text(text, encoding="utf-8")
+        facts = rules.facts_of(python, oracle, driver, rules.python_paths(at))
+        try:
+            rules.ran_as_found(python, at, ["."], rules.resolutions(python, at, ["."], {**environment, "sys_path": []}, facts, []), facts)
+        except SystemExit as stopped:
+            return str(stopped)
+        return ""
+
+    failures = []
+    for number, (shape, (files, broken, (owner, method, instead))) in enumerate(LETS_PASS.items()):
+        told = compared(base / f"lets-{number}", files)
+        if told:
+            failures.append(f"{shape}: Python runs it as it is read, and the comparison says {told}")
+        read = getattr(getattr(rules, owner), method)
+        setattr(getattr(rules, owner), method, instead)
+        try:
+            if not compared(base / f"lets-{number}-broken", {**files, **broken}):
+                failures.append(f"{shape}: the comparison is silent with the evaluator broken there")
+        finally:
+            setattr(getattr(rules, owner), method, read)
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("python")
@@ -754,6 +776,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
+        failures += lets_pass(pathlib.Path(tmp).resolve(), args.python, environment, oracle, driver)
         projects = [] if args.only_names or args.only_elements else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
 
         def evaluate(made: Made):
@@ -852,6 +875,7 @@ def main() -> int:
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
+          f"let pass: {counted['served']} names that only a `__getattr__` may give, which gave none; asked for a cycle: {counted['half']} modules half run, {counted['submodule']} of them a submodule its package had not got yet; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
           f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
