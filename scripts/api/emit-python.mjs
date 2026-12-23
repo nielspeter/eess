@@ -159,8 +159,8 @@ const docstring = (doc, indent) => {
   return `${indent}"""${lines.join(`\n${indent}`)}"""\n`
 }
 
-/** A keyword-only parameter, absent where it is not given. */
-const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`
+/** A keyword-only parameter, absent where it is not given; `None` is given, and refused. */
+const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} = _UNSET`
 
 /**
  * A callable's signature, and what it writes into the plan: `sig`, its parameters, and `args`, the
@@ -179,10 +179,12 @@ function shapeOf({ name, params }, subject) {
         throw new Error(`emit-python: no shape for the options ${JSON.stringify(p)}`)
       const mine = fields.filter((o) => !o.subjects || o.subjects.includes(subject))
       if (mine.length === 0) continue
-      const given = mine.map((o) => `${JSON.stringify(o.name)}: ${snake(o.name)}`).join(', ')
-      if (p.optional) args.push(`*_given({${given}})`)
+      const given = mine
+        .map((o) => `${snake(o.name)}=(${JSON.stringify(o.name)}, ${snake(o.name)})`)
+        .join(', ')
+      if (p.optional) args.push(`*_given(${given})`)
       else {
-        args.push(`_some(${JSON.stringify(snake(name))}, {${given}})`)
+        args.push(`_some(${JSON.stringify(snake(name))}, ${given})`)
         const required = (o) => `${snake(o.name)}: ${pyType(o.type)}`
         overloads = mine.map((one) => [
           ...sig,
@@ -393,6 +395,7 @@ from typing import Any, Literal, Self, overload
 from eess import Rule as _KernelRule
 ${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
 from eess_py._elements import ${inScope(elements)}
+from eess_py._runtime import UNSET as _UNSET
 from eess_py._runtime import ${inScope(['Chain', 'Made', 'Pattern', 'Project', ...taken.map((v) => v.name), ...api.classes.flatMap((c) => c.runtime ?? [])])}
 from eess_py._runtime import Takes as _Takes
 ${api.functions

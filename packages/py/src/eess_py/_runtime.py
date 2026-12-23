@@ -21,15 +21,16 @@ from typing import TYPE_CHECKING, Any, Literal
 import eess
 import eess_binding
 from eess import Condition, Pattern, Predicate, internal
-from eess.internal import CannotJudge, Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, one_run, some, steps_of
+from eess.internal import UNSET, CannotJudge, Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
+from eess.internal import one_run, some, steps_of
 
 from eess_py import _environment, _roots
 from eess_py._elements import Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["CannotJudge", "Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes", "Terminals",
-           "each", "given", "one_run", "some", "steps_of"]
+__all__ = ["UNSET", "CannotJudge", "Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes",
+           "Terminals", "each", "given", "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 
@@ -62,11 +63,11 @@ class Receipt(eess.Receipt):
         self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
 
 
-def _listed(option: str, given: list[str] | tuple[str, ...] | None) -> list[str] | None:
-    """The texts an option lists. One text alone is refused, with the form to write: its letters would be the texts."""
+def _listed(option: str, given: list[str] | tuple[str, ...]) -> list[str] | None:
+    """The texts an option lists, or `None` where it is left out. One text alone is refused, with the form to write: its letters would be the texts."""
     if isinstance(given, str):
         raise TypeError(f"`{option}` takes a list of texts, and was given one text: write `{option}=[{json.dumps(given, ensure_ascii=False)}]`")
-    return list(given) if given is not None else None
+    return None if not_given(option, given) else list(given)
 
 
 class Project(Dialect, InPlan):
@@ -79,15 +80,16 @@ class Project(Dialect, InPlan):
 
     def __init__(
         self,
-        root: str | None = None,
-        script_dirs: list[str] | tuple[str, ...] | None = None,
-        ignore: list[str] | tuple[str, ...] | None = None,
-        runs: Literal["members", "together"] | None = None,
+        root: str = UNSET,
+        script_dirs: list[str] | tuple[str, ...] = UNSET,
+        ignore: list[str] | tuple[str, ...] = UNSET,
+        runs: Literal["members", "together"] = UNSET,
     ) -> None:
-        self.root = root
+        __tracebackhide__ = True
+        self.root: str | None = None if not_given("root", root) else root
         self.script_dirs = _listed("script_dirs", script_dirs)
         self.ignore = _listed("ignore", ignore)
-        self.runs = runs
+        self.runs: Literal["members", "together"] | None = None if not_given("runs", runs) else runs
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
         #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
@@ -99,7 +101,7 @@ class Project(Dialect, InPlan):
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
-        return steps_of([("project", (options,))])
+        return steps_of([("project", ({name: value for name, value in options.items() if value is not None},))])
 
     def in_plan(self, writing: Writing | None = None) -> dict[str, Any]:
         return {"chain": self.chain()}
@@ -266,7 +268,7 @@ class Terminals(internal.Terminals):
     def _receipt(self, said: Mapping[str, Any]) -> Receipt:
         return Receipt(super()._receipt(said), said["result"]["evidence"], said.get("leftOut", []), said.get("declared"))
 
-    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+    def _terminal(self, terminal: str, format: Format = UNSET) -> dict[str, Any]:
         said = super()._terminal(terminal, format)
         # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
         if terminal != "violations":
