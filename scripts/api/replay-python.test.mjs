@@ -31,5 +31,6 @@ holds(
         },
       },
     ],
+    ['eess-gherkin', { plans: 14, corpora: 0, refused: 0, left: {} }],
   ]),
 )
