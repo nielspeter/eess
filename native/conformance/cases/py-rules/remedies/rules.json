@@ -5627,6 +5627,144 @@
    }
   },
   {
+   "name": "the calls of a module of Python's, kept",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "subprocess"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module is no function, so no call is kept, whatever holds it",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "`subprocess` is a module, which nothing calls",
+       "name what the module defines (`subprocess.…`)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the calls of a module of another platform's Python, kept, declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shop"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "web/run.py"
+      ]
+     },
+     {
+      "name": "call",
+      "args": [
+       "winreg"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "winreg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shop"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "a module never comes to be called, so the declaration would never expire",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('winreg') has expired",
+       "`winreg` is the module `winreg`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a module that the project imports and nothing holds, asked for as a call",
    "plan": {
     "chain": [
@@ -8278,6 +8416,48 @@
     }
    ],
    "left": "violation",
+   "runs": false
+  },
+  {
+   "rule": "the calls of a module of Python's, kept",
+   "file": "",
+   "line": 0,
+   "try": "name what it defines, and its calls are kept",
+   "says": "Name what the module defines (`subprocess.…`).",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "call",
+     "args": [
+      "subprocess.run"
+     ]
+    }
+   ],
+   "runs": false
+  },
+  {
+   "rule": "the calls of a module of another platform's Python, kept, declared missing",
+   "file": "",
+   "line": 0,
+   "try": "take the declaration away, and name what it defines, which nothing here holds, and its calls are kept",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "call",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "winreg.OpenKey"
+     ]
+    }
+   ],
    "runs": false
   },
   {

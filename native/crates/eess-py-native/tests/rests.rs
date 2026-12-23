@@ -646,6 +646,18 @@ fn a_filter_that_keeps_nothing_is_named() {
         ),
         (
             (
+                "calls",
+                that(
+                    json!([["call", ["app.b.register"]]]),
+                    "notCall",
+                    json!(["print"]),
+                ),
+            ),
+            "none of the 2 calls in the 3 Python files read calls `app.b.register`",
+            "correct the name",
+        ),
+        (
+            (
                 "functions",
                 have(json!([["resideIn", ["app/a.py"]], ["arePublic", []]])),
             ),

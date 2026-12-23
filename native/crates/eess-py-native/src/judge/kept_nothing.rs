@@ -104,10 +104,12 @@ impl PyRule {
                 } else {
                     "correct the names"
                 };
-                (
-                    format!("is decorated with {}", or_listed(&names)),
-                    mend.to_owned(),
-                )
+                let does = if filter.name == "call" {
+                    "calls"
+                } else {
+                    "is decorated with"
+                };
+                (format!("{does} {}", or_listed(&names)), mend.to_owned())
             }
             _ => (
                 format!("passes {}", self.written(filter)),

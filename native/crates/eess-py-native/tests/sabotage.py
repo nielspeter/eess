@@ -1330,6 +1330,7 @@ ROWS = [
     ("nothing kept: a file with no facts counted among those read", NOTHING_KEPT, "matches!(file.read, Read::Facts(_));", "matches!(file.read, Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_));"),
     ("nothing kept: a waiver counted as a comment the rule asks for", NOTHING_KEPT, "comment.kind == CommentKind::TypeIgnore", "comment.kind == CommentKind::TypeIgnore || true"),
     ("nothing kept: the filter after the one that kept nothing", NOTHING_KEPT, "asked.get(at + 1)", "asked.get(at)"),
+    ("nothing kept: of a filter by what is called, that nothing is decorated so", NOTHING_KEPT, 'if filter.name == "call"', 'if filter.name.is_empty()'),
     ("nothing kept: what a filter cannot judge taken as left out", NOTHING_KEPT, "membership(&[&**asks], Op::All, element) != Membership::No", "membership(&[&**asks], Op::All, element) == Membership::Yes"),
     ("nothing kept: how many of all, not of what was left", NOTHING_KEPT, "            among = format!(\"left by {}\", self.written(filter));\n", ""),
     ("nothing kept: one said as several", NOTHING_KEPT, "let none = if before == 1 {", "let none = if before == 0 {"),
@@ -1919,7 +1920,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1632
+FLOOR = 1633
 
 
 def self_check() -> list[str]:

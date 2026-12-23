@@ -3657,10 +3657,10 @@ def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:
         given_ = ', '.join(f"'{arg}'" for arg in args)
         written = f"`{name}({given_})`"
         if not left:
-            decorated = name == "haveDecorator"
-            passes = "is decorated with " + " or ".join(filter(None, [", ".join(f"`{arg}`" for arg in args[:-1]), f"`{args[-1]}`"])) if decorated else f"passes {written}"
+            does = {"haveDecorator": "is decorated with", "call": "calls"}.get(name)
+            passes = f"{does} " + " or ".join(filter(None, [", ".join(f"`{arg}`" for arg in args[:-1]), f"`{args[-1]}`"])) if does else f"passes {written}"
             none = f"the only {subjects(1)} {among} is not one that" if before == 1 else f"none of the {before} {subjects(before)} {among}"
-            return f"{none} {passes}; correct the {('name' if len(args) == 1 else 'names') if decorated else 'filter'}"
+            return f"{none} {passes}; correct the {('name' if len(args) == 1 else 'names') if does else 'filter'}"
         among = f"left by {written}"
     raise SystemExit(f"{rule['id']}: examined nothing, and each of its filters leaves a subject")
 
