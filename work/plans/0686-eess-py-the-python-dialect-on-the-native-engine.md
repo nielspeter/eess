@@ -1769,6 +1769,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1, an amendment proposed there; the host reads them in task 49). `datetime.now`, `logging.warnn` and `hashlib.md55` name nothing, and
         `re.DOTALL` does: every name of 624 modules on 3.12 and 702 on 3.15 is asked by the wide run, 0 said wrongly (`record/py/wide_names.py`). A name of a platform's own module (`winreg.OpenKey`) is dead on the others, where a rule declares it:
         a team on both platforms branches in the rule. What a compiled module of somebody else's holds is not known, and is disclosed by task 42.
+        A name under a class was accepted unasked until [bug 0898](../bugs/fixed/0898-a-rule-that-names-a-method-of-a-class-passes-over-every-object.md): what an object has (`subprocess.Popen.wait`) is a finding now, and what the
+        class does not have is dead, where the class's source says so (`src/classes.rs`); [bug 0899](../bugs/0899-a-method-of-a-class-whose-source-does-not-say-it-is-still-accepted.md) has what it does not say.
         **On real code**, no cause for the environment, `open`, `print`, `eval`, `time.sleep` and `subprocess.run` rules on
         pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses. The wide run judges
         these rules too, on 3.12 and 3.15. Of the installed packages taken as projects, 98 causes fewer: 70 of a module built beside its source, which is
