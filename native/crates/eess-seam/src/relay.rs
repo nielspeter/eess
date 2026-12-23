@@ -6,9 +6,9 @@
 //! handle's pool, where judged on the calling thread they ran in rayon's global pool, whose size is
 //! the host's (the machine's cores), and the project read pool took that size too ([`judged_in`]);
 //! or its thread must take no other request while it waits, or needs a stack of a size its engine
-//! knows ([`judged_on`]: Python's requests, and eess-py's from any host). Each call the request makes to the host is handed to the calling
-//! thread, which answers it and hands the answer back. The calling thread does nothing else
-//! meanwhile, as before.
+//! knows ([`judged_on`]: Python's requests, and eess-py's from any host). Each call the request makes
+//! to the host is handed to the calling thread, which answers it and hands the answer back. The
+//! calling thread does nothing else meanwhile, as before.
 //!
 //! While a thread of the pool waits for an answer it takes the pool's other work: a host function
 //! may judge on another handle meanwhile (eess does, a handle per depth), and that request is
