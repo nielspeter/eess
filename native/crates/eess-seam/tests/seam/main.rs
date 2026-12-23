@@ -25,6 +25,7 @@ mod outside;
 mod plan_schema;
 mod plan_values;
 mod py;
+mod recorded_context;
 mod refused;
 mod routed;
 mod support;

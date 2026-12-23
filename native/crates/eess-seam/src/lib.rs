@@ -1131,11 +1131,11 @@ fn resolved(cwd: &str) -> Option<String> {
 }
 
 /// `{"op":"rule","cwd","plan","select"?}` of a dialect whose engine judges a rule its host's builder
-/// recorded (`answer(plan, select, cwd, host)`, eess-gherkin's and eess-mermaid's): the answer
+/// recorded (`answer(plan, select, cwd, host)`, eess-mermaid's): the answer
 /// line, each function the caller wrote called back on the host (`judge_with`, ADR-025 clause 6).
 /// With `"describe": true` it is the builder's `describeRule()`, read off the plan alone
 /// (`describe(plan)`, finding 6053): no file is read and nothing is called back.
-#[cfg(any(feature = "mermaid", feature = "gherkin"))]
+#[cfg(feature = "mermaid")]
 pub(crate) fn recorded_rule(
     request: &Map<String, Value>,
     run: Option<&eess_kernel::Invocation>,
@@ -1160,8 +1160,8 @@ pub(crate) fn recorded_rule(
     Ok(Said::out(format!("{line}\n")))
 }
 
-/// [`recorded_rule`] for a dialect whose rule reads more of the request than its plan (eess-py: the
-/// environment and the roots beside the plan, spike 0695 point 1): `answer` is handed the whole
+/// A recorded rule for a dialect that reads more of the request than its plan (eess-py: the
+/// environment and the roots beside the plan, spike 0695 point 1; eess-gherkin: the host's words): `answer` is handed the whole
 /// request, and the answer line is given back as a value.
 #[cfg(any(feature = "mermaid", feature = "gherkin", feature = "py"))]
 pub(crate) fn recorded_rule_with(

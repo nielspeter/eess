@@ -874,8 +874,12 @@ pub fn terminal_json(j: &Judgement) -> Value {
         Some(threw) => m.insert("threw".into(), json!(threw)),
         None => m.insert("receipt".into(), builder::terminal_json(receipt)),
     };
-    if let Some(rule) = &receipt.rule {
-        m.insert("rule".into(), rule.clone());
+    match &receipt.rule {
+        Some(Ok(rule)) => {
+            m.insert("rule".into(), rule.clone());
+        }
+        Some(Err(why)) => return json!({ "judged": false, "reason": why }),
+        None => {}
     }
     written(writes, &mut m);
     Value::Object(m)

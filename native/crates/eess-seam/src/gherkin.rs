@@ -3,11 +3,12 @@
 //! - `{"op":"features","cwd","root"?,"roots"}`: what `eess-gherkin-native load <root> <roots>…`
 //!   writes, run in `cwd`. `root` is `features()`' own `cwd` option, kept as given; absent, `cwd`.
 //! - `{"op":"parse","text","file","relPath"}`: `parseFeature(text, file, relPath)`, one feature.
-//! - `{"op":"rule","cwd","plan","select"?}`: a rule the host's builder recorded
-//!   (`scenarios(features(…))…`), judged: its evidenced receipt before the filters, or with
-//!   `select`, what `.select()` admits; a function the caller wrote is called back on the host
-//!   (`judge_with`, ADR-025 clause 6) (`eess_gherkin_native::plan::answer`); with `"describe":
-//!   true`, its `describeRule()` read off the plan (`eess_gherkin_native::plan::describe_answer`).
+//! - `{"op":"rule","cwd","plan","select"?,"context"?,"host"?}`: a rule the host's builder recorded
+//!   (`scenarios(features(…))…`), judged: its evidenced receipt before the filters, with `context`
+//!   in the form the kernel's `terminal` takes it, beside the rule; or with `select`, what
+//!   `.select()` admits; a function the caller wrote is called back on the host (`judge_with`,
+//!   ADR-025 clause 6) (`eess_gherkin_native::plan::answer`); with `"describe": true`, its
+//!   `describeRule()` read off the plan (`eess_gherkin_native::plan::describe_answer`).
 use eess_kernel::Invocation;
 use serde_json::{Map, Value, json};
 
@@ -21,16 +22,30 @@ pub fn answer(
 ) -> Option<Result<Said, Refused>> {
     match op {
         "features" => Some(features(request, run)),
-        "rule" => Some(crate::recorded_rule(
-            request,
-            run,
-            host,
-            eess_gherkin_native::plan::answer,
-            eess_gherkin_native::plan::describe_answer,
-        )),
+        "rule" => Some(rule(request, run, host)),
         "parse" => Some(parse(request)),
         _ => None,
     }
+}
+
+/// `{"op":"rule"}`: the answer line, the whole request read for it.
+fn rule(
+    request: &Map<String, Value>,
+    run: Option<&Invocation>,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Said, Refused> {
+    let line = crate::recorded_rule_with(
+        request,
+        run,
+        host,
+        |request, select, cwd, host| {
+            Ok(eess_gherkin_native::plan::answer(
+                request, select, cwd, host,
+            ))
+        },
+        eess_gherkin_native::plan::describe_answer,
+    )?;
+    Ok(Said::out(format!("{line}\n")))
 }
 
 /// `{"op":"features"}`: what `eess-gherkin-native load` writes, run in `cwd`.

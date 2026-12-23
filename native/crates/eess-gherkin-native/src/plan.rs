@@ -3,16 +3,16 @@
 //! judges, and the answers the seam gives for it: the evidenced receipt before the filters (the
 //! kernel's terminal filters and reports it) and what `.select()` admits. A step, option or value
 //! this crate does not read is refused by name; nothing is guessed.
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::builder::{ScenarioRule, Step};
 use crate::load::{self, FeatureSet};
 use eess_kernel::jsre::why_refused;
 use eess_kernel::recorded_rule::{
     Host, Stopped, described_answer, read_exclusion, receipt_answer, selection_answer,
-    stopped_answer,
+    stopped_answer, terminal_answer,
 };
-use eess_kernel::words::TYPESCRIPT;
+use eess_kernel::words::Words;
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
 pub struct FeaturesCall {
@@ -180,26 +180,41 @@ pub fn read(chain: &[Value]) -> Result<(ScenarioRule, FeaturesCall), String> {
     Ok((read_steps(steps)?, call))
 }
 
-/// The seam's answer to `{"op": "rule", "plan": {"chain"}, "select"?}` in the working directory
-/// `from`, its hand-written functions called back on `host`: `{"judged": true, …}`, the evidenced
-/// receipt before the filters (`findings`, each the host's object with `keys`, and the evidence),
-/// or with `select`, the indices of the scenarios every predicate admits in the set's order and
-/// whether the set loaded nothing; `{"judged": false, "reason"}` for a rule it does not read; or
-/// `{"judged": false, "threw"}`, what a hand-written function threw.
-pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>>) -> Value {
+/// The seam's answer to the `request` `{"op": "rule", "plan": {"chain"}, "select"?, "context"?,
+/// "host"?}` in the working directory `from`, its hand-written functions called back on `host`:
+/// `{"judged": true, …}`, the evidenced receipt before the filters (`findings`, each the host's
+/// object with `keys`, and the evidence), or with `context` the receipt and the rule as the
+/// kernel's `terminal` takes them ([`terminal_answer`]), or with `select`, the indices of the
+/// scenarios every predicate admits in the set's order and whether the set loaded nothing;
+/// `{"judged": false, "reason"}` for a rule it does not read; or `{"judged": false, "threw"}`, what
+/// a hand-written function threw. What it says is in the words of the request's `host`.
+pub fn answer(
+    request: &Map<String, Value>,
+    select: bool,
+    from: &str,
+    host: Option<&mut Host<'_>>,
+) -> Value {
     let mut host = host;
+    let plan = request.get("plan").unwrap_or(&Value::Null);
     let mut judged = || -> Result<Value, Stopped> {
+        let words = Words::of_host(request.get("host")).map_err(Stopped::Refused)?;
         let chain = plan["chain"]
             .as_array()
             .ok_or_else(|| Stopped::Refused("a plan with no chain".to_string()))?;
         let (rule, call) =
-            read(chain).map_err(|why| Stopped::Refused(why_refused(plan, &TYPESCRIPT, why)))?;
+            read(chain).map_err(|why| Stopped::Refused(why_refused(plan, &words, why)))?;
+        let rule = ScenarioRule { words, ..rule };
         let set = load_call(&call, from).map_err(Stopped::Refused)?;
         if select {
             let elements = rule.selected_with(&set, &mut host)?;
             return Ok(selection_answer(&elements, set.features.is_empty()));
         }
-        Ok(receipt_answer(&rule.evidenced(&set, &mut host)?))
+        let receipt = rule.evidenced(&set, &mut host)?;
+        Ok(if request.get("context") == Some(&Value::Bool(true)) {
+            terminal_answer(&receipt, &rule.filtered_by())
+        } else {
+            receipt_answer(&receipt)
+        })
     };
     judged().unwrap_or_else(stopped_answer)
 }
@@ -217,6 +232,12 @@ pub fn describe_answer(plan: &Value) -> Value {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// [`super::answer`] of a request that says no more than its plan.
+    fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>>) -> Value {
+        let request = Map::from_iter([("plan".to_owned(), plan.clone())]);
+        super::answer(&request, select, from, host)
+    }
 
     fn chain(steps: Value) -> Vec<Value> {
         let mut c = vec![

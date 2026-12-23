@@ -13,7 +13,7 @@
 use serde_json::{Map, Value, json};
 
 use crate::collect_result::CollectResult;
-use crate::filters::Exclusion;
+use crate::filters::{Exclusion, RuleContext};
 pub use crate::host_rule::{Host, Stopped};
 use crate::jsre::why_refused;
 use crate::violation::{Violation, from_host, host_answer};
@@ -135,6 +135,13 @@ pub fn receipt_answer(receipt: &CollectResult) -> Value {
         answer["deadGlob"] = dead_glob.into();
     }
     answer
+}
+
+/// The seam's answer for a judged rule as the kernel's `terminal` takes it (`"context": true`): the
+/// receipt before the filters and the rule they filter by, which the host hands on unread, so that a
+/// verdict hangs on nothing the host took apart (plan 0686, task 82).
+pub fn terminal_answer(receipt: &CollectResult, rule: &RuleContext) -> Value {
+    json!({ "judged": true, "receipt": receipt, "rule": rule.said() })
 }
 
 /// The seam's answer for `.select()`: the indices of the elements every predicate admits, and
@@ -370,6 +377,42 @@ mod tests {
 
     fn step(name: &str, args: Value) -> Value {
         json!({ "name": name, "args": args })
+    }
+
+    /// All that the filters read of a rule stands in what its terminal is asked with (`context_of` in
+    /// the seam reads it back): one member lost there is another verdict, or a finding with no name.
+    #[test]
+    fn a_rule_is_handed_to_its_terminal_whole() {
+        let rule = RuleContext {
+            id: Some("a/b".into()),
+            reason: Some("why".into()),
+            suggestion: Some("do".into()),
+            docs: Some("https://d".into()),
+            describe: Some("should hold".into()),
+            exclusions: vec![
+                Exclusion::Text("one".into()),
+                Exclusion::pattern("T.O", "i").unwrap(),
+                Exclusion::Text("three".into()),
+            ],
+            expect_all_excluded: true,
+            silent: [2, 0].into(),
+            ..RuleContext::default()
+        };
+        let receipt = CollectResult::new(Vec::new(), Evidence::examined(3));
+        let answer = terminal_answer(&receipt, &rule);
+        assert_eq!(
+            answer,
+            json!({
+                "judged": true,
+                "receipt": { "violations": [], "evidence": { "examined": 3 } },
+                "rule": {
+                    "id": "a/b", "reason": "why", "suggestion": "do", "docs": "https://d", "describe": "should hold",
+                    "exclusions": [{ "text": "one" }, { "regex": "T.O", "flags": "i" }, { "text": "three" }],
+                    "silent": [0, 2],
+                    "expectAllExcluded": true,
+                },
+            })
+        );
     }
 
     /// The reason and metadata the shared steps leave are `TerminalBuilder`'s, as eess-gherkin reads

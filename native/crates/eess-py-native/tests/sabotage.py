@@ -94,6 +94,7 @@ DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
 MD = "crates/eess-md-native/src"
+GHERKIN = "crates/eess-gherkin-native/src/plan.rs"
 HANDLES = f"{SEAM}/src/handles.rs"
 POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
@@ -127,9 +128,14 @@ ROWS = [
     ("corpora: another process's not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusOfAnotherProcess", "Declined::OperationNotRead"),
     ("corpora: one given back not refused by its own name", f"{SEAM}/src/md.rs", "Declined::CorpusReleased", "Declined::OperationNotRead"),
     ("context: the receipt after its filters", f"{MD}/cmd/serve.rs", '            let unfiltered = context || request["unfiltered"]', '            let unfiltered = request["unfiltered"]'),
-    ("context: a rule without its id", f"{MD}/builder.rs", '            ("id", meta.id),\n', ""),
-    ("context: a rule without its reason", f"{MD}/builder.rs", '            ("reason", self.reason.clone()),\n', ""),
-    ("context: a rule without what it excludes", f"{MD}/builder.rs", '        said.insert("exclusions".into(), Value::Array(exclusions));', '        said.insert("exclusions".into(), Value::Array(exclusions.into_iter().take(0).collect()));'),
+    ("context: a rule without its id", FILTERS, '            ("id", &self.id),\n', ""),
+    ("context: a rule without its reason", FILTERS, '            ("reason", &self.reason),\n', ""),
+    ("context: a rule without what it excludes", FILTERS, "        let exclusions = self.exclusions.iter().map(Exclusion::said).collect();", "        let exclusions = self.exclusions.iter().take(0).map(Exclusion::said).collect();"),
+    ("context: a pattern without its flags", FILTERS, 'json!({ "regex": source, "flags": flags })', 'json!({ "regex": source, "flags": &flags[..0] })'),
+    ("context: a silent exclusion told as stale", FILTERS, "        if !silent.is_empty() {\n            silent.sort", "        if silent.len() > 9 {\n            silent.sort"),
+    ("context: a rule that says all may be excluded, unheard", FILTERS, 'json!(self.expect_all_excluded)', "json!(false)"),
+    ("context: eess-gherkin's receipt without its rule", GHERKIN, "            terminal_answer(&receipt, &rule.filtered_by())", "            terminal_answer(&receipt, &RuleContext::default())"),
+    ("gherkin words: a rule judged for a host that is not read", GHERKIN, 'Words::of_host(request.get("host"))', "Words::of_host(None)"),
     # eess-md's sentences in the words of its request's host (tasks 82 and 114), red in the seam's `md_words`.
     ("md words: a rule judged for a host that is not read", f"{MD}/cmd/serve.rs", 'let words = match Words::of_host(request.get("host")) {', "let words = match Words::of_host(None) {"),
     ("md words: a corpus read for a host that is not", f"{MD}/cmd/loaded.rs", 'Words::of_host(request.get("host")).map_err(refuse)?', "Words::of_host(None).map_err(refuse)?"),
@@ -1368,9 +1374,14 @@ def of_corpora(path: str) -> bool:
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
-    alone, and for one that breaks how eess-md names a corpus, that crate's and the seam's of it: no
-    other crate's reach it."""
+    alone, for one that breaks what eess-gherkin answers a terminal, the seam's of that, and for one that
+    breaks how eess-md names a corpus, that crate's and the seam's of it: no other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    if broken == GHERKIN:
+        return subprocess.run(
+            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "seam", "recorded_context"],
+            cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
+        )
     if of_corpora(broken):
         held = subprocess.run(
             ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-md-native", "--lib", "cmd::"],
@@ -1417,7 +1428,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1171
+FLOOR = 1176
 
 
 def self_check() -> list[str]:
