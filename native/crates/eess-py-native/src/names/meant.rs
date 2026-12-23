@@ -113,6 +113,11 @@ impl<'m, 'p> Meant<'m, 'p> {
         self.names.value
     }
 
+    /// The one module that it is, by what an import gives it and never by how it is written: `None` where it may be anything else.
+    pub(crate) fn module(&self) -> Option<&Word> {
+        self.names.module.as_ref()
+    }
+
     /// The classes and the functions of the project that it may be, each by its file and its qualname.
     pub(crate) fn definitions(&self) -> &BTreeSet<(PathBuf, Word)> {
         &self.names.defined

@@ -1094,7 +1094,7 @@ fn context_of(rule: &Value, words: &Words) -> Result<RuleContext, String> {
             (Some(Value::String(t)), _) => Exclusion::Text(t.clone()),
             (_, Some(Value::String(source))) => {
                 Exclusion::pattern(source, x.get("flags").and_then(Value::as_str).unwrap_or(""))
-                    .map_err(|e| format!("an exclusion pattern the kernel cannot read: {e}"))?
+                    .map_err(|e| format!("excluding(): {e}"))?
             }
             _ => {
                 return Err(format!(
