@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Draft — measured on this repo, on a live PR.
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · devops review of PR #74
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · devops review of PR #74 (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-21, devops review of PR #74.
 

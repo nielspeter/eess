@@ -3,11 +3,15 @@
 ## Status
 
 - **State:** Draft — one live instance; the gap is the finding, not the count.
-- **Severity:** Low — as the board's row carried it, where it was judged.
-- **Origin:** self-found · testing review of PR #73
+- **Severity:** Low — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · testing review of PR #73 (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-21, testing review of PR #73 (noticed on [bug 0186](./fixed/0186-two-security-rules-cannot-fail.md)'s row,
   which this PR fixed by hand).
+- **2026-12-23, the bug board:** the cell this record is about is gone from `work/bugs/BUGS.md`. The bug
+  board is written from the records (`npm run bugs`), so its State is each record's own and cannot
+  differ from it; two rows that said Draft over a closed or parked record went with the table (0692,
+  0694). What this record still holds open is a board kept by hand: `work/plans/ROADMAP.md`.
 
 ## Symptom
 

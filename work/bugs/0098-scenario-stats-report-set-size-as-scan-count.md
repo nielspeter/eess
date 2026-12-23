@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Draft — confirmed against the source; no red test written yet.
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · verifying the plan-0096 review's filings
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · verifying the plan-0096 review's filings (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-12 — self-found while verifying the bug reports filed
   from the [plan 0096](../plans/completed/0096-dogfood-missing-crossvalidate-bindings.md)
   review, when the field's actual expression was read rather than its name.

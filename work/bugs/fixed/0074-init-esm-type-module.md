@@ -3,11 +3,12 @@
 ## Status
 
 - **State:** Fixed — red-first reproduced, fixed to green (config loads via jiti), e2e re-verified, suite + validate green. Deferred: none.
-- **Severity:** High — as the board's row carried it, where it was judged.
-- **Origin:** self-found · [plan 0072](../../plans/completed/0072-adoption-surface.md)'s recipes run against the published npm package
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · [plan 0072](../../plans/completed/0072-adoption-surface.md)'s recipes run against the published npm package (from the board's row, 2026-12-23)
 - **Reported:** 2026-07-19 — self-found while executing [plan 0072](../../plans/completed/0072-adoption-surface.md)'s recipes
   against the published npm package (deferred from that plan's close as
   `0074-init-esm-type-module`).
+- **PR:** #11 (from the board's row, 2026-12-23)
 
 ## Symptom
 

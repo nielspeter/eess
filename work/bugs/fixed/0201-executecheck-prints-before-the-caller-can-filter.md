@@ -7,8 +7,8 @@
   already-accepted violations before, and 0 after. **Rewritten once** before that:
   the first version blamed jiti module registries and was wrong; see "What this
   record used to say".
-- **Severity:** High — as the board's row carried it, where it was judged.
-- **Origin:** self-found while fixing 0199; re-diagnosed by the enforcement + architecture reviews of PR #74 after the first diagnosis (jiti registries) was disproved
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found while fixing 0199; re-diagnosed by the enforcement + architecture reviews of PR #74 after the first diagnosis (jiti registries) was disproved (from the board's row, 2026-12-23)
 - **Deferred:** [0203](./0203-a-preset-at-module-scope-prints-its-findings-twice.md)
   — the kernel half, which no dialect flag can reach
 - **Found:** 2026-08-21, while fixing [bug 0199](./0199-a-bare-preset-call-throws-before-baseline-filtering.md).

@@ -86,9 +86,10 @@ in use alongside `Severity`/`Origin` until a method review of PR #123 measured 1
 records off-template. The **open** records were swept onto the template then.
 Records already in `fixed/` keep the headers they closed with — a closed record
 is history, and rewriting it to look like it always followed a convention is the
-kind of tidying this lane exists not to do. One exception, made once and marked
-in each record: when the board's rows stopped being written by hand, a record that had no `Severity` or
-`Origin` line was given the one its row carried, so that what only the row said was not lost.
+kind of tidying this lane exists not to do. One exception, made once, on 2026-12-23,
+in the pull request that stopped the board's rows being written by hand: what only a record's row said
+was written into the record, each line marked `from the board's row` with that date. The list of what
+was carried over, and what was let go, is under "Board" below.
 
 ## Symptom
 
@@ -109,24 +110,57 @@ Deferred: none | <each deferral re-homed to a named owner>
 ```
 
 > **Why `Severity` and `Origin` are lines of the record:** the board is written from them (below), so a
-> record without them has an empty cell there. The records filed before 2026-08-12 did not have the two
-> lines; they were given them from the board's rows when the rows stopped being written by hand, each
-> marked as taken from its row. Nine of those records had no severity on the board either, and have none. One more,
-> [0198](./fixed/0198-no-migration-path-from-ts-archunit.md), is pinned as a fold-era record that is not
-> edited, so what its row said is kept here: High; self-found · release-readiness assessment.
+> record without them has an empty cell there. The template has had the two lines since 2026-08-12; a
+> record that lacked one was given it from its row on 2026-12-23 (below). Where a line says "as the
+> board's row carried it", the grade is a judgement made on the board (most of them at its rewrite of
+> 2026-08-12), not something the record asserted of itself.
 
 ## Board — every bug, whatever its state
 
 The board is not written here. `npm run bugs` writes it from the records, from each one's title and the
 `State`, `Severity` and `Origin` lines under its `## Status`, into `reports/bugs-board.md` (a folder git
-ignores, outside what the corpus gates read) and onto the terminal; CI puts the same table in the summary of its `test` job. On GitHub, the folder is the
-board: [`work/bugs/`](.) holds the open records, [`fixed/`](./fixed/) and [`rejected/`](./rejected/) the
-closed ones, each named by its number and title.
+ignores, outside what the corpus gates read) and onto the terminal; CI puts the same table in the summary
+of its `test` job. On GitHub, the folder is the board: [`work/bugs/`](.) holds the open records,
+[`fixed/`](./fixed/) and [`rejected/`](./rejected/) the closed ones, each named by its number and title.
 
 - **Filing or closing a bug edits the record and nothing else.** The table had a row for each record,
   written by hand, and every branch that filed or closed a bug edited it: two branches that each added
-  a row at one place conflicted, whatever the rows said. No branch edits a table now.
+  a row at one place conflicted, whatever the rows said. Measured on 2026-12-23 by trial merges between
+  the 11 branch heads then open, 55 pairs: this file conflicted in 44. No branch edits a table now.
 - **The counts** by State are printed by `npm run check:ledger` on every run (its `by State` lines) and
   head the board; none is written down.
-- **What a row said that its record did not** is gone with the rows: the one-line description beside the
-  title. The record's title and its Symptom say it.
+
+### What the rows held, and where it is now (2026-12-23)
+
+The table had 645 rows for 654 records (nine records had no row). Each row was set beside its record
+before the rows went.
+
+**Carried into the records**, each line marked `from the board's row` and dated:
+
+- `Severity`: 35 records that had no such line got their row's grade.
+- `Origin`: 36 records that had no such line got their row's.
+- `PR`: 21 records whose row named a pull request that the record named nowhere got a `PR` line.
+- The grade of [0185](./fixed/0185-a-kernel-break-reaches-adopters-as-a-dialect-patch.md), High: its
+  `Severity` line was a sentence with no grade.
+- Three relations that only a row named, as an `Origin, as the board's row said it` line:
+  [0314](./fixed/0314-the-function-rules-read-no-parameter-default.md) (split by the review of 0306),
+  [0598](./fixed/0598-a-corpus-fixtures-terminal-run-checks-only-its-exit-code.md) (the review of 0597's
+  fix) and [0538](./0538-a-metric-baseline-never-tightens.md) ([plan 0539](../plans/completed/0539-a-mention-of-a-record-is-a-link.md)'s ratchet).
+
+**Kept here, because its record may not be edited:**
+[0198](./fixed/0198-no-migration-path-from-ts-archunit.md) is pinned as a fold-era record. Its row said:
+High; self-found · release-readiness assessment.
+
+**Where row and record disagreed, the record stands**, and the board now says what the record says:
+State of 0692 (the row said Draft, the record Fixed) and 0694 (Draft, Parked); Severity of 0329 (the row
+Medium, the record Low), 0641 (Low, Medium), 0371 (n/a, Unknown) and 0260 (its record struck Low and
+raised it to Medium, as its row said).
+
+**Let go:**
+
+- The one-line description beside each title, 645 sentences written by hand. In a sample of 44 rows read
+  against their records, none held a decision or a ruling its record lacks; the other 601 were compared
+  only by the records they name. They are in git's history (`git show afbd40f2:work/bugs/BUGS.md`).
+- A severity for nine records that had none on the board either (0166 to 0173 and 0176), and an origin for
+  the seventeen whose rows had three columns (0166 to 0182): nothing was there to carry.
+- The marks of a row (a struck number, an emoji for the state): the folder and the `State` line say it.

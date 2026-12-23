@@ -4,8 +4,8 @@
 
 - **State:** Draft — measured end-to-end from packed tarballs by an adopter walking
   the migration guide.
-- **Severity:** High — as the board's row carried it, where it was judged.
-- **Origin:** self-found · adopter review of PR #78, walking the migration guide end-to-end
+- **Severity:** High — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · adopter review of PR #78, walking the migration guide end-to-end (from the board's row, 2026-12-23)
 - **Deferred:** none
 - **Found:** 2026-08-22, customer review of PR #78.
 

@@ -116,13 +116,16 @@ function changed(base, side) {
  * and the counts line, the file is the first side's, and each record whose row is dropped is asked for
  * the lines the board reads. `undefined` where this is not that merge.
  */
+/** A line of the board's table: a row of a record, its header, or its rule. Not a row of the page's other tables. */
+const BOARD_LINE = /^\| (?:~~)?\[\d{4}|^\| ID +\||^\| -+ \| -+ \| -+ \| -+ \| -+ \|/
+
 function rowsDropped(file, base, ours, theirs) {
   const gone = [ours, theirs].map((text) => !file.rows.test(text))
   if (gone[0] === gone[1]) return undefined
   const [kept, other] = gone[0] ? [ours, theirs] : [theirs, ours]
   const edits = changed(base, other)
   const beside = edits.filter(
-    (l) => l !== '' && !/^\| /.test(l) && !file.count.some((c) => c.test(l)),
+    (l) => l !== '' && !BOARD_LINE.test(l) && !file.count.some((c) => c.test(l)),
   )
   if (beside.length > 0)
     return {

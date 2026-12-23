@@ -4,7 +4,7 @@
 
 - **State:** Fixed — documented 2026-08-23, in the same PR that filed it.
   `Deferred:` [bug 0220](../0220-nothing-requires-a-public-symbol-to-be-documented.md).
-- **Severity:** Low — as the board's row carried it, where it was judged.
+- **Severity:** Low — as the board's row carried it on 2026-12-23, where it was judged.
 - **Priority:** Low — not a correctness gap. It is the whole remedy
   [proposal 004](../../proposals/promoted/004-corpus-content-explain.md) was ruled to need,
   and the ruling landed on 2026-08-13 with nothing owning the work since.

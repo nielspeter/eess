@@ -4,8 +4,8 @@
  *
  * The board's rows were written by hand in `work/bugs/BUGS.md`, one for each record, and every
  * branch that filed or closed a bug edited them: two branches that each added a row at one place
- * conflicted, whatever the rows said (bug 0988's measurement: the file conflicted in 44 of 55
- * pairs of open branches). A table that every branch must edit conflicts however it is made, so
+ * conflicted, whatever the rows said (measured 2026-12-23, and kept in `work/bugs/BUGS.md`: the
+ * file conflicted in 44 of 55 pairs of open branches). A table that every branch must edit conflicts however it is made, so
  * the rows are not committed any more. Each record already says what its row said, in its title
  * and under `## Status` (`State`, `Severity`, `Origin`), and this writes the table from them.
  *
@@ -17,14 +17,16 @@
  * The State is read with the ledger preset's own `findState` and the lane's own vocabulary
  * (`scripts/lib/ledger-lanes.mjs`), as `check:ledger` reads it, so the board cannot say another
  * state than the gate judges. A record that lacks a line gets `—` in its cell and is counted in the
- * summary line: nothing is guessed. It is a view and no gate: it exits 0 whatever the records say,
+ * summary line: nothing is guessed. So is a file in the folder that is no record (not named
+ * `NNNN-…md`), a number two records hold, and a record whose State is not read: each is in the
+ * summary line and at the head of the board, for the board must not go quiet about what it left out. It is a view and no gate: it exits 0 whatever the records say,
  * unless asked what they lack.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { corpus } from '@nielspeter/eess-md'
 import { findState } from '@nielspeter/eess-md/rules/ledger'
-import { lacking, statusLine } from './lib/bug-status.mjs'
+import { lacking, leading, statusLine } from './lib/bug-status.mjs'
 import { LANES } from './lib/ledger-lanes.mjs'
 
 const LANE = LANES.find((lane) => lane.name === 'bugs')
@@ -50,20 +52,16 @@ const cell = (text) =>
     .replace(/(?<!\\)\|/g, '\\|')
     .trim()
 
-/** The first words of a Severity or Origin line: the grade, or who found it, without the reasons. */
-const leading = (value) =>
-  value === undefined || value === ''
-    ? '—'
-    : value
-        .split(/ — | · |: |\. |; | \(/)[0]
-        .replace(/\*\*|~~/g, '')
-        .replace(/[:.]$/, '')
-
+/** The records, and the files of the folder that are neither a record nor the lane's own pages. */
 function records() {
   const out = []
+  const strays = []
   for (const doc of corpus({ roots: LANE.roots }).documents()) {
     const number = /(?:^|\/)(\d{4})-[^/]*\.md$/.exec(doc.relPath)?.[1]
-    if (number === undefined) continue
+    if (number === undefined) {
+      if (!LANE.boardFiles.includes(posix.basename(doc.relPath))) strays.push(doc.relPath)
+      continue
+    }
     const folder = posix.dirname(doc.relPath)
     const heading = /^# (.*)$/m.exec(doc.text)?.[1] ?? ''
     // `# Bug 0123: title`, and the two records whose number is a link (`# [Bug 0703](…): title`).
@@ -78,7 +76,24 @@ function records() {
       lacking: lacking(doc.text),
     })
   }
-  return out.sort((a, b) => b.number.localeCompare(a.number))
+  return { all: out.sort((a, b) => b.number.localeCompare(a.number)), strays }
+}
+
+/** The numbers more than one record holds. */
+const twice = (all) => [
+  ...new Set(all.map((r) => r.number).filter((n, i, ns) => ns.indexOf(n) !== i)),
+]
+
+/** What the board leaves out or cannot place, in words: empty where there is nothing. */
+function left(all, strays) {
+  const out = []
+  if (strays.length > 0)
+    out.push(
+      `${strays.length} file(s) that are no record (not named NNNN-…md): ${strays.join(', ')}`,
+    )
+  if (twice(all).length > 0)
+    out.push(`${twice(all).length} number(s) two records hold: ${twice(all).join(', ')}`)
+  return out
 }
 
 function table(rows) {
@@ -92,7 +107,7 @@ function table(rows) {
   return lines.join('\n')
 }
 
-function board(all) {
+function board(all, strays) {
   const open = all.filter((r) => r.state !== undefined && !LANE.terminalStates.includes(r.state))
   const unread = all.filter((r) => r.state === undefined)
   const counts = LANE.states
@@ -104,6 +119,7 @@ function board(all) {
     '<!-- Written by `npm run bugs` from the records under `work/bugs/`. Not committed: edit the record, not this file. -->',
     '',
     `${all.length} records: ${counts}${unread.length === 0 ? '' : ` · ${unread.length} with no State it reads`}.`,
+    ...left(all, strays).map((l) => `\n**Not on the board as a record should be:** ${l}.`),
     '',
     `## Open (${open.length})`,
     '',
@@ -136,21 +152,27 @@ if (args[0] === '--lacking') {
 }
 
 const t0 = Date.now()
-const all = records()
+const { all, strays } = records()
 // On a page of GitHub's (the job summary) a link from this folder leads nowhere: there, each is written whole.
 const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_SHA } = process.env
 const onGitHub =
   args.includes('--stdout') && GITHUB_REPOSITORY !== undefined && GITHUB_SHA !== undefined
 const blob = `${GITHUB_SERVER_URL ?? 'https://github.com'}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/`
-const text = onGitHub ? board(all).replaceAll('](../', `](${blob}`) : board(all)
+const text = onGitHub ? board(all, strays).replaceAll('](../', `](${blob}`) : board(all, strays)
 if (!args.includes('--stdout')) {
   mkdirSync(OUT, { recursive: true })
   writeFileSync(BOARD, text)
 }
 process.stdout.write(text)
 const without = (label) => all.filter((r) => r.lacking.includes(label)).length
+const unread = all.filter((r) => r.state === undefined).length
+const notes = [
+  `${without('Severity')} with no Severity line`,
+  `${without('Origin')} with no Origin line`,
+  ...(unread > 0 ? [`${unread} with no State it reads`] : []),
+  ...left(all, strays),
+]
 console.error(
-  `✓ bugs board — ${all.length} records under ${FOLDER}/ · ${without('Severity')} with no Severity line, ` +
-    `${without('Origin')} with no Origin line` +
+  `${unread + strays.length + twice(all).length > 0 ? '!' : '✓'} bugs board — ${all.length} records under ${FOLDER}/ · ${notes.join(' · ')}` +
     `${args.includes('--stdout') ? '' : ` · written to ${BOARD}`} (${Date.now() - t0}ms)`,
 )

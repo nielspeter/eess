@@ -3,8 +3,8 @@
 ## Status
 
 - **State:** Fixed — both presets finish through `finishPreset` and take `PresetReportOptions` (PR #288).
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · devops review of [plan 0096](../../plans/completed/0096-dogfood-missing-crossvalidate-bindings.md)
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · devops review of [plan 0096](../../plans/completed/0096-dogfood-missing-crossvalidate-bindings.md) (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-12 — self-found during the [plan 0096](../../plans/completed/0096-dogfood-missing-crossvalidate-bindings.md)
   review, when the devops persona checked whether the existing dogfood gates
   actually fail on violations. **Rewritten 2026-08-12** after review: the first

@@ -15,8 +15,8 @@
   "Correct the instances" is measured not to converge, and "re-resolve before committing"
   is measured insufficient. That is what moves the deferred half from nice-to-have to the
   actual fix.
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · review rounds on 0209 and [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md)
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · review rounds on 0209 and [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md) (from the board's row, 2026-12-23)
 - **Deferred:** the anchored-citation half — see Verification
 - **Found:** 2026-08-22, across the review rounds on [bug 0209](./fixed/0209-md-mermaid-crashes-on-a-non-classdiagram-fence.md) and [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md). Named as
   deserving its own record in

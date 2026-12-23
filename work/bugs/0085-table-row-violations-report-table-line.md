@@ -4,8 +4,8 @@
 
 - **State:** Draft — root cause located and read directly from the source; no
   red test written yet.
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · review of [proposal 001](../proposals/001-md-corpus-rule-coverage.md)
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · review of [proposal 001](../proposals/001-md-corpus-rule-coverage.md) (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-08 — self-found during the review of
   [proposal 001](../proposals/001-md-corpus-rule-coverage.md), which carries the
   defect as a constraint on future element types ("new element types must not

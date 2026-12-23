@@ -4,7 +4,7 @@
 
 - **State:** Fixed — documented 2026-09-03, in the same PR that filed it.
   `Deferred: none`.
-- **Severity:** Low — as the board's row carried it, where it was judged.
+- **Severity:** Low — as the board's row carried it on 2026-12-23, where it was judged.
 - **Priority:** Low — not a correctness gap. It is the whole remedy
   [proposal 008](../../proposals/promoted/008-md-adr-citation-form-for-bare-identifiers.md)
   was ruled to need, and the same shape as

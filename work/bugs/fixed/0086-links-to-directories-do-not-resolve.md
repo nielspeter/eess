@@ -8,8 +8,8 @@
   found live is fixed and proven by a permanent nonvacuity fixture, not just
   documented. Moved to `fixed/` in this same PR (#54), so the merge and the
   close are one atomic act.
-- **Severity:** Medium — as the board's row carried it, where it was judged.
-- **Origin:** self-found · extending `check:corpus` to `work/bugs/**`
+- **Severity:** Medium — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · extending `check:corpus` to `work/bugs/**` (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-08 — self-found while extending `check:corpus` to cover
   `work/bugs/**` ([bug 0084](../0084-preserve-relations-right-to-left.md) and
   [0085](../0085-table-row-violations-report-table-line.md) prompted the

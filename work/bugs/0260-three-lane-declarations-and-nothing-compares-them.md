@@ -6,7 +6,7 @@
   filed rather than folded into it: 0108 bound one of the three declarations to
   the filesystem, which is what it was for. Binding them to _each other_ is a
   second mechanism.
-- **Origin:** self-found · architect review of 0108
+- **Origin:** self-found · architect review of 0108 (from the board's row, 2026-12-23)
 - **Severity:** ~~Low — nothing is wrong today. All three are green, and the
   disagreement is currently benign.~~ **Raised to Medium 2026-09-12: the
   disagreement is no longer benign, and it reached an adopter.** Correcting in
