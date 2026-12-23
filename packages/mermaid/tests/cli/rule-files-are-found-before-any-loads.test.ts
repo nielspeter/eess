@@ -64,7 +64,9 @@ afterAll(() => {
 
 /** `eess-mermaid <args>` run in `a`: its exit code and all it wrote. */
 function inA(...args: string[]): { status: number | null; out: string } {
-  const r = spawnSync(process.execPath, [BIN, ...args], {
+  // The terminal's format by name: where the environment says GitHub Actions, `check` picks `github`.
+  const format = args[0] === 'check' ? ['--format', 'terminal'] : []
+  const r = spawnSync(process.execPath, [BIN, ...args, ...format], {
     cwd: path.join(top, 'a'),
     encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1' },
