@@ -20,9 +20,11 @@
  *   the text of a caller's function, which is then compared by its number and by what it is.
  * @property {[why: string, is: (value: unknown, by: Descriptions) => boolean][]} [unwritable] the plans it leaves
  *   out beside those no author writes in any language, by a value that is such.
+ * @property {(threw: string) => string} [refusal] the words a recorded refusal has in it, where the names in them are its own.
  * @property {(chain: object[], by: Descriptions) => string} write a plan's chain as the rule: an expression.
  * @property {(rules: {id: string, corpus?: string, text: string}[], by: Descriptions) => Promise<Map<string, unknown>>} run
- *   each rule run, by its id: the chain its builder made, or `{ threw }`, what it was refused with. A corpus is a
+ *   each rule run, by its id: the chain its builder made, or `{ threw }`, what it was refused with, with `typed` where that is the
+ *   language's own words for an argument of another type or name than the call takes. A corpus is a
  *   rule too, with its `corpus` id, by which the others name it (`{ corpus: id }`), in what is written and in what is
  *   made. A caller's function is `{ host, as, … }`, `host` the number it was written with.
  */
@@ -33,9 +35,10 @@ import { fileURLToPath } from 'node:url'
 import { Descriptions } from './plan-values.mjs'
 import { isChain, named, recordedRules, staged, valuesOf } from './recorded-rules.mjs'
 import { PACKAGES, ROOT, byText } from './recorders.mjs'
+import { python } from './replay-python.mjs'
 import { typescript } from './replay-typescript.mjs'
 
-export const LANGUAGES = new Map([[typescript.name, typescript]])
+export const LANGUAGES = new Map([typescript, python].map((l) => [l.name, l]))
 
 export const descriptions = () =>
   new Descriptions(
@@ -70,9 +73,10 @@ export function canonical(value, { sources: noSources } = {}) {
         })),
       }
     if (v.host === undefined) return v
-    const { source, members, ...rest } = v
+    const { source, members, description = '', ...rest } = v
     return {
-      ...(v.as === 'function' ? {} : { description: '' }),
+      // A plain function has none, which a request writes as an empty one.
+      ...(v.as === 'function' && !description ? {} : { description }),
       ...rest,
       ...(noSources ? {} : { source, members }),
     }
@@ -97,13 +101,15 @@ export function firstDifference(want, got, at = '') {
 }
 
 /** How a rule's plan differs from the recorded one, or nothing: it is the same, or was refused as the case was. */
-export function differenceOf({ chain, threw }, made, { lacks }) {
+export function differenceOf({ chain, threw }, made, { lacks, refusal = (said) => said }) {
   if (Array.isArray(made)) {
     const [want, got] = [{ chain }, { chain: made }].map((plan) => canonical(plan, lacks).chain)
     return firstDifference(want, got)
   }
   const why = made?.threw ?? 'it was not run'
-  return threw && why.startsWith(threw) ? undefined : `it made no plan: ${why}`
+  return threw && (made?.typed || why.startsWith(refusal(threw)))
+    ? undefined
+    : `it made no plan: ${why}`
 }
 
 /** Each rule staged and written in `language`, and `read` of them all, while what they stand on is there. */

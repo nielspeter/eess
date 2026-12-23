@@ -1,0 +1,246 @@
+"""What a rule is given (plan 0686, task 82): each value is kept as it was given and written as every host writes it, and what a
+step does not take is refused at the author's line with the form to write, whether or not a type checker reads the rule. The
+dialect here is a stand-in: a hook that records what it is asked and refuses a step it is told to."""
+
+from __future__ import annotations
+
+import json
+import re
+import traceback
+from collections.abc import Callable, Mapping
+from typing import Any
+
+import eess_binding
+import pytest
+
+import eess
+from eess import ArchConfigError, and_, define_condition, define_predicate, not_, or_, pattern, silent
+from eess.internal import FLAG, NUMBER, TEXT, Chain, Dialect, Made, MadeFunction, OneOf, Shape, Takes, Value, Writing, referred, there
+
+
+class Told(Dialect):
+    """A dialect whose engine refuses the steps of this name."""
+
+    package = "@nielspeter/told"
+    spelling = {"noSuch": "no_such", "haveDepth": "have_depth"}
+
+    def __init__(self, refuses: str = "") -> None:
+        self.refuses, self.asked = refuses, list[Mapping[str, Any]]()
+
+    @property
+    def engine(self) -> eess_binding.Engine:
+        raise AssertionError("nothing is judged here")
+
+    def request(self, plan: Mapping[str, Any]) -> dict[str, Any]:
+        raise AssertionError("nothing is judged here")
+
+    describing = request
+
+    def refused(self, plan: Mapping[str, Any]) -> str | None:
+        self.asked.append(plan)
+        step = plan["chain"][-1]
+        return f"{step['name']}: depth must be from 1 to 6, got {step['args'][0]}" if step["name"] == self.refuses else None
+
+
+class Things(eess.Rule):
+    def have_depth(self, depth: int) -> Things:
+        __tracebackhide__ = True
+        return self._step("haveDepth", NUMBER("depth", depth))
+
+    def given(self, *args: object) -> Things:
+        return self._step("given", *args)
+
+
+def things(hook: Dialect | None = None) -> Things:
+    return Things._start(hook or Told(), "things")
+
+
+def args_of(rule: Things) -> Any:
+    return rule.plan()["chain"][-1]["args"]
+
+
+# ---- what a step takes, and how what it does not take is refused -----------------------------------------------------
+
+FIELD = Shape({"label": ("label", TEXT), "one_of": ("oneOf", Takes(listed=TEXT, value=eess.Pattern))}, needs=["label"])
+OPTIONS = Shape({
+    "depth": ("depth", NUMBER),
+    "on": ("on", FLAG),
+    "try_index": ("tryIndex", TEXT),
+    "marks": ("marks", Takes(mapped=OneOf("open", "done"))),
+    "report": ("report", OneOf("warn", raise_="throw")),
+    "field": ("field", FIELD),
+    "region": ("region", Takes(text=OneOf("header"), shape=Shape({"section": ("section", TEXT)}, needs=["section"]))),
+    "key": ("key", Takes(called=True)),
+    "names": ("names", Takes(listed=TEXT)),
+})
+
+
+def test_options_are_the_plans_names_and_one_left_out_is_absent() -> None:
+    (plan,) = OPTIONS.given(try_index="index.md", depth=None, report="raise", names=("a", "b"), field={"label": "S", "one_of": ["x"]})
+    assert plan == {"tryIndex": "index.md", "report": "throw", "names": ["a", "b"], "field": {"label": "S", "oneOf": ["x"]}}
+    assert OPTIONS.given(depth=None, on=None) == ()
+    assert OPTIONS.some("step", on=False) == {"on": False}
+    assert there(TEXT, "name", None) == () and there(TEXT, "name", "") == ("",)
+    # A dict that is the author's own keeps its keys, whatever they are.
+    assert OPTIONS.given(marks={"one_of": "open"}) == ({"marks": {"one_of": "open"}},)
+
+
+@pytest.mark.parametrize(("options", "says"), [
+    ({"names": "a.md"}, '`names` takes a list, and was given one text: write `names=["a.md"]`'),
+    ({"names": ["a", 1]}, "`names[1]` takes a text, and was given `1`"),
+    ({"names": ["a", None]}, "`names[1]` is `None`, which is no value: leave it out"),
+    ({"depth": "2"}, '`depth` takes a whole number, and was given "2"'),
+    # `True` is an `int` in Python, and `1` is no answer to a question of yes or no.
+    ({"depth": True}, "`depth` takes a whole number, and was given `True`"),
+    ({"depth": 1.5}, "`depth` takes a whole number, and was given `1.5`"),
+    ({"on": 1}, "`on` takes `True` or `False`, and was given `1`"),
+    ({"report": "throw"}, '`report` takes "warn" or "raise", and was given "throw": write "raise"'),
+    ({"report": "wrn"}, '`report` takes "warn" or "raise", and was given "wrn": write "warn"'),
+    ({"marks": {"~": "opn"}}, '`marks[\'~\']` takes "open" or "done", and was given "opn": write "open"'),
+    ({"marks": {"~": None}}, "`marks['~']` is `None`, which is no value: leave it out"),
+    ({"marks": {1: "open"}}, "`marks` takes a dict of texts, and has the key 1"),
+    ({"marks": ["~"]}, "`marks` takes a dict, and was given list"),
+    ({"field": {"lable": "S"}}, "`field` has no key 'lable': write 'label'"),
+    ({"field": {"label": "S", "oneOf": ["x"]}}, "`field` has no key 'oneOf': write 'one_of'"),
+    ({"field": {"label": "S", "zzz": 1}}, "`field` has no key 'zzz': it takes `label` and `one_of`"),
+    ({"field": {"one_of": ["x"]}}, "`field` needs 'label'"),
+    ({"field": {"label": None}}, "`field['label']` is `None`, which is no value: leave the key out"),
+    ({"field": {"label": 5}}, "`field.label` takes a text, and was given `5`"),
+    ({"field": "S"}, '`field` takes a dict of `label` and `one_of`, and was given "S"'),
+    ({"region": "footer"}, '`region` takes "header" or a dict of `section`, and was given "footer"'),
+    ({"key": 3}, "`key` takes a function, and was given `3`"),
+    ({"key": pattern("x")}, "`key` takes a function, and was given Pattern"),
+])
+def test_what_an_option_does_not_take_is_refused_with_what_it_takes(options: dict[str, object], says: str) -> None:
+    with pytest.raises(TypeError) as refused:
+        OPTIONS.given(**options)
+    assert str(refused.value) == says
+
+
+def test_a_step_that_needs_an_option_says_so_of_none() -> None:
+    with pytest.raises(TypeError, match=r"^`label` is `None`, and the step needs it$"):
+        FIELD.given(label=None, one_of=["x"])
+    with pytest.raises(TypeError, match=r"^mark\(\) takes at least one of label, one_of, by name$"):
+        Shape({"label": ("label", TEXT), "one_of": ("oneOf", TEXT)}).some("mark", label=None, one_of=None)
+
+
+def test_a_pattern_of_res_is_refused_with_the_pattern_to_write() -> None:
+    with pytest.raises(TypeError, match=r'write `pattern\(r"a\\\.b", "i"\)`'):
+        Takes(value=eess.Pattern, text=True)("name", re.compile(r"a\.b", re.I))
+    with pytest.raises(TypeError, match=r"^`label` takes a text, and was given Pattern$"):
+        TEXT("label", re.compile("a"))
+
+
+# ---- a rule keeps what it is given ------------------------------------------------------------------------------------
+
+
+def test_a_rule_keeps_each_value_it_was_given_wherever_it_stands() -> None:
+    corpus = Value(Made("corpus", ("a",), "@nielspeter/told"))
+    key = str.lower
+    rule = things().given(corpus, *Shape({"in": ("in", Takes(shape=Shape({"of": ("of", Takes(value=Value))})))}).given(**{"in": {"of": corpus}}),
+                          Takes(called=True)("key", key))
+    held = rule._steps[-1][1]
+    assert held[0] is corpus and held[1]["in"]["of"] is corpus and held[2].call is key
+
+
+def test_what_the_author_changes_afterwards_is_not_in_the_rule() -> None:
+    names = ["a"]
+    field: dict[str, object] = {"label": "S", "one_of": names}
+    rule = things().given(*OPTIONS.given(field=field, names=names))
+    names.append("b")
+    field["label"] = "T"
+    assert args_of(rule) == [{"field": {"label": "S", "oneOf": ["a"]}, "names": ["a"]}]
+
+
+def test_the_functions_and_the_elements_of_a_plan_are_numbered_in_its_order() -> None:
+    mine: list[Callable[[Any], Any]] = [lambda x: 1, lambda x: 2, lambda x: 3]
+    called = Takes(called=True)
+    rule = (things()
+            .given(called("a", mine[0]), [called("b", mine[1])])
+            .given(define_predicate("is mine", mine[2]), Takes(listed=referred)("records", ["r", {"key": 1}])))
+    writing = Writing()
+    first, second = rule._chain(writing)[1:]
+    assert first["args"] == [{"host": 0, "as": "function", "description": ""}, [{"host": 1, "as": "function", "description": ""}]]
+    assert second["args"] == [{"host": 2, "as": "predicate", "description": "is mine"}, [{"$host": 0}, {"$host": 1}]]
+    assert writing.functions == mine and writing.values == ["r", {"key": 1}]
+    # Each writing of the plan numbers them afresh, so a rule judged twice has one plan.
+    assert rule.plan() == rule.plan()
+
+
+def test_the_kernels_values_are_written_as_its_calls() -> None:
+    has, is_ = define_predicate("has", bool), define_predicate("is", bool)
+    kernel = "@nielspeter/eess"
+
+    def host(number: int, description: str) -> dict[str, Any]:
+        return {"host": number, "as": "predicate", "description": description}
+
+    assert args_of(things().given(and_(has, or_(is_, not_(has))))) == [{"chain": [{"name": "and", "from": kernel, "args": [
+        host(0, "has"),
+        {"chain": [{"name": "or", "from": kernel, "args": [
+            host(1, "is"), {"chain": [{"name": "not", "from": kernel, "args": [host(2, "has")]}]}]}]},
+    ]}]}]
+    assert args_of(things().given(define_condition("holds", lambda found, context: []))) == [{"host": 0, "as": "condition", "description": "holds"}]
+    assert args_of(things().excluding("a", pattern("b", "i"), silent("c"))) == [
+        "a", {"regex": "b", "flags": "i"}, {"chain": [{"name": "silent", "from": kernel, "args": ["c"]}]}]
+
+
+def test_what_is_no_predicate_is_refused_where_it_is_given() -> None:
+    wrong: Any
+    # A function by itself is what an author writes first: it has no sentence for the rule, so it is told how to give it one.
+    with pytest.raises(TypeError, match=r'takes a `Predicate`, and was given function: write `define_predicate\("what it says", …\)`$'):
+        not_(lambda each: True)  # type: ignore[arg-type]
+    for wrong in (lambda x: True, "x", define_condition("c", lambda found, context: [])):
+        with pytest.raises(TypeError, match=r"^`input` takes a `Predicate`, and was given "):
+            not_(wrong)
+    with pytest.raises(TypeError, match="missing 1 required positional argument"):
+        and_()  # type: ignore[call-arg]
+    for described, test in ((3, bool), ("x", 3), ("x", pattern("x"))):
+        wrong = (described, test)
+        with pytest.raises(TypeError, match=r"^define_predicate\(\) takes what it is called in the rule's sentence, a text, and then the function$"):
+            define_predicate(*wrong)
+
+
+def test_a_function_the_engine_answers_is_not_called_from_python() -> None:
+    longest = MadeFunction("longestOf", (["a"],), "@nielspeter/told")
+    assert args_of(things().given(Takes(called=True)("value", longest))) == [{"chain": [{"name": "longestOf", "from": "@nielspeter/told", "args": [["a"]]}]}]
+    with pytest.raises(ArchConfigError) as refused:
+        longest("abc")
+    assert refused.value.reason == "not-called-here"
+
+
+# ---- what the engine refuses of a step is refused where it is written --------------------------------------------------
+
+
+def test_what_the_engine_refuses_of_a_step_is_said_at_the_authors_line_in_pythons_names() -> None:
+    hook = Told(refuses="haveDepth")
+    rule = things(hook)
+    with pytest.raises(ArchConfigError) as refused:
+        rule.have_depth(9)  # the author's line
+    assert str(refused.value) == "have_depth: depth must be from 1 to 6, got 9"
+    assert (refused.value.reason, refused.value.subject) == ("step-not-taken", "have_depth")
+    shown = [f for f in traceback.extract_tb(refused.value.__traceback__) if f.filename == __file__]
+    assert shown[0].line == "rule.have_depth(9)  # the author's line"
+    # Every step is asked, the first of them too: which of them it checks is the engine's to know.
+    assert [plan["chain"][-1]["name"] for plan in hook.asked] == ["things", "haveDepth"]
+
+
+def test_a_function_of_a_dialects_is_asked_of_its_engine_as_a_step_is() -> None:
+    hook = Told(refuses="noSuch")
+    made = Made("fine", (1,), hook.package)
+    assert hook.taken(made) is made
+    with pytest.raises(ArchConfigError, match=r"^no_such: depth must be from 1 to 6, got 9$"):
+        hook.taken(Made("noSuch", (9,), hook.package))
+
+
+def test_a_dialect_that_asks_nothing_refuses_nothing() -> None:
+    class Quiet(Told):
+        refused = Dialect.refused
+
+    assert json.loads(json.dumps(things(Quiet()).have_depth(9).plan()))["chain"][-1]["args"] == [9]
+
+
+def test_every_rule_is_one_of_the_kernels() -> None:
+    assert issubclass(Things, eess.Rule) and isinstance(things(), Chain)
+    assert things().rule(id="a").id == "a"
+    with pytest.raises(TypeError, match=r"^`because` takes a text, and was given `5`$"):
+        things().rule(because=5)  # type: ignore[call-overload]

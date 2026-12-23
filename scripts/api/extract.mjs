@@ -103,6 +103,16 @@ export const SETUP = new Set([
 /** What a step is, by the builder's method its body calls to add it (each `RuleBuilder`'s own). */
 const ADDS = { addPredicate: 'filter', addCondition: 'condition', dualUse: 'dual' }
 
+/**
+ * The kinds eess-md's engine gives its steps, by `<dialect> <class>.<step>`, where the TypeScript body only
+ * copies the builder: `native/crates/eess-md-native/tests/step_kinds.rs` writes them from the engine's reading.
+ */
+const ENGINES = new Map(
+  JSON.parse(readFileSync(join(ROOT, 'native/crates/eess-md-native/steps.json'), 'utf8')).steps.map(
+    (s) => [`eess-md ${s.class}.${s.name}`, s.kind],
+  ),
+)
+
 /** The entry points no rule is written from: the family's own plumbing, and a command. */
 export const NOT_AN_API = new Set(['./internal', './cli'])
 
@@ -297,7 +307,13 @@ class Package {
     if (cls) return { ...out, class: this.classOf(cls, type, node) }
     const [made, more] = parts(type)
     const symbol = made && !more && symbolOf(this.checker.getAwaitedType(made) ?? made)
-    if (!symbol || !this.made.has(symbol)) return out
+    if (!symbol || !this.made.has(symbol)) {
+      // A function of eess's, which an author gives where one of theirs would stand (`longestOf()`).
+      const [signature, another] = made && !more ? made.getCallSignatures() : []
+      return signature && !another
+        ? { ...out, ...this.takenBy(undefined, () => this.wordsOf(made, node)) }
+        : out
+    }
     const { value, promise } = this.takenBy(undefined, () => this.wordsOf(made, node))
     return { ...out, ...(promise ? { promise } : { value }) }
   }
@@ -445,12 +461,14 @@ function isHidden(member) {
 }
 
 /**
- * A step's kind: a shared step's, `setup` (`SETUP`), or what its body adds; none where the source says
- * none of these.
+ * A step's kind: a shared step's, `setup` (`SETUP`), the engine's (`ENGINES`), or what its body adds; none
+ * where none of these says it.
  */
 function kindOf(p, cls, name, body) {
   if (Object.hasOwn(SHARED_KINDS, name)) return SHARED_KINDS[name]
-  if (SETUP.has(`${p.dialect} ${cls}.${name}`)) return 'setup'
+  const key = `${p.dialect} ${cls}.${name}`
+  if (SETUP.has(key)) return 'setup'
+  if (ENGINES.has(key)) return ENGINES.get(key)
   const adds = new Set(
     callsUnder(body)
       .map((c) => c.expression)
@@ -941,6 +959,11 @@ export function extractAll(overlay) {
     if (!descriptions.some((d) => hasStep(d, key)))
       refusals.push(
         `scripts/api/extract.mjs: SETUP names ${key}, which is no step now: take it out`,
+      )
+  for (const key of ENGINES.keys())
+    if (!descriptions.some((d) => hasStep(d, key)))
+      refusals.push(
+        `native/crates/eess-md-native/steps.json: ${key} is no step now: take it out of tests/step_kinds.rs, which writes the file`,
       )
   return { descriptions, refusals }
 }

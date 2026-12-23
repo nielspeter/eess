@@ -276,7 +276,7 @@ jobs:
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
           if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
           # What py-tests reads outside native/ and packages/binding/, which `native` covers (plan 0686).
-          if grep -qE '^(packages/py/|packages/[a-z]+/python/|docs/python\.md$|arch_rules\.py$)' <<< "$changed"; then py=true; else py=false; fi
+          if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "py=$py" >> "$GITHUB_OUTPUT"
@@ -398,32 +398,36 @@ jobs:
         run: python -m pip install 'maturin==1.16.0' 'uv==0.13.1'
       - name: The binding's wheel, as wheels.py builds it
         run: python native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --out "$RUNNER_TEMP/wheels"
-      - name: A venv for each Python, with the wheel, eess, eess-py and their test tools
+      - name: A venv for each Python, with the wheel, eess, its dialects and their test tools
         run: |
           for python in 3.12 3.15; do
             venv="$RUNNER_TEMP/venv"; if [ "$python" != 3.12 ]; then venv="$venv-$python"; fi
             "python$python" -m venv "$venv"
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
-            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/py
+            "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/md/python -e packages/py
             "$venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess's tests
         working-directory: packages/core/python
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
+      - name: eess-md's tests in Python
+        working-directory: packages/md/python
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: eess-py's tests
         working-directory: packages/py
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: mypy --strict
-        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/py/src packages/py/tests arch_rules.py'
+        run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/py/src packages/py/tests scripts/api/replay_python.py arch_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).
       - name: eess check arch_rules.py
         run: '"$RUNNER_TEMP/venv/bin/eess" check arch_rules.py'
-      - name: The same four on 3.15
+      - name: The same five on 3.15
         run: |
           (cd packages/core/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
+          (cd packages/md/python && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
           (cd packages/py && "$RUNNER_TEMP/venv-3.15/bin/python" -m pytest -q)
-          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/py/src packages/py/tests arch_rules.py
+          "$RUNNER_TEMP/venv-3.15/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/md/python packages/py/src packages/py/tests arch_rules.py
           "$RUNNER_TEMP/venv-3.15/bin/eess" check arch_rules.py
       # The binding's own tests: the script that builds its wheels, the wheel as installed, and the fallback
       # that a machine without a library gets, alone in a venv, which refuses every request.
@@ -437,6 +441,17 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" "$tests/test_wheel.py"
           "$RUNNER_TEMP/venv-3.15/bin/python" "$tests/test_wheel.py"
           "$RUNNER_TEMP/venv-fallback/bin/python" "$tests/test_fallback.py"
+      # Each plan recorded of TypeScript's eess-md, written as its rule in Python, is the same plan (ADR-027 clause 4).
+      # Its cases are read with the description's extractor, which is TypeScript's own compiler; nothing is built.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: The case replay in Python
+        run: npm run check:api-python
+        env:
+          EESS_PYTHON: ${{ runner.temp }}/venv/bin/python
 
   # The gates eess-md-native and eess-crossvalidate-native port, run on every recorded mutation of
   # eess's own corpus, ledger and cross-validation (the cases under native/conformance/cases/gates).

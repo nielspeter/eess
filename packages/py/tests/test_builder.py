@@ -14,6 +14,7 @@ import eess_binding
 import jsonschema
 import pytest
 
+import eess
 import eess_py
 from eess import internal
 from eess_py import (
@@ -33,6 +34,7 @@ from eess_py._runtime import Chain, Made, Project, Terminals
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 API = json.loads((REPO / "native/api/eess-py.json").read_text(encoding="utf-8"))
+KERNEL = json.loads((REPO / "native/api/kernel.json").read_text(encoding="utf-8"))
 STEPS = json.loads((REPO / "native/crates/eess-py-native/steps.json").read_text(encoding="utf-8"))
 SCHEMA = json.loads((REPO / "native/conformance/eess-plan-1.schema.json").read_text(encoding="utf-8"))
 
@@ -298,14 +300,17 @@ def test_the_steps_every_builder_shares_are_the_kernels() -> None:
     steps, keys = kernel_steps()
     assert steps == {"that", "and", "andShould", "should", "because", "rule", "excluding", "expectEmpty", "expectNonEmpty", "expectAllExcluded"}
     own = {s["name"] for s in STEPS["steps"]}
+    # The phases of eess-py's own stages, and the steps of `eess.Rule`, which each of its rules is.
+    (after,) = [c["methods"] for c in KERNEL["classes"] if c["name"] == "TerminalBuilder"]
     shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if m["name"] not in own and not m.get("runtime")}
+    # A declaration may stand before a condition as well, so eess-py's stages have two of them of their own.
+    assert set(shared) & {m["name"] for m in after} == {"expectEmpty", "expectNonEmpty"}
+    shared |= {m["name"]: m for m in after if m["role"] == "step"}
     assert set(shared) == steps, "a step of the description's own that the kernel does not read, or one it does not offer"
     arity = {name: [(p.get("rest", False), p.get("by")) for p in m["params"]] for name, m in shared.items()}
     assert arity["because"] == [(False, None)] and arity["excluding"] == [(True, None)]
     assert all(arity[n] == [] for n in ("that", "and", "andShould", "should", "expectEmpty", "expectNonEmpty", "expectAllExcluded"))
-    (rule,) = [m for c in API["classes"] for m in c["methods"] if m["name"] == "rule"]
-    (options,) = rule["params"]
-    assert options["by"] == "keyword" and {o["name"] for o in options["type"]["options"]} == keys
+    assert {*inspect.signature(eess.Rule.rule).parameters} - {"self"} == keys and issubclass(eess_py.Rule, eess.Rule)
 
 
 # ---- rules 1 to 9 of the plan's "Done" ----------------------------------------------------------------------------

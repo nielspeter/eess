@@ -6,6 +6,12 @@ from eess._versions import fits as _fits
 
 _fits("eess", on="eess-binding")
 
+from eess._builder import ConditionContext as ConditionContext
+from eess._builder import Rule as Rule
+from eess._builder import and_ as and_
+from eess._builder import not_ as not_
+from eess._builder import or_ as or_
+from eess._builder import silent as silent
 from eess._refusals import ArchConfigError as ArchConfigError
 from eess._refusals import ArchRuleError as ArchRuleError
 from eess._refusals import EngineFault as EngineFault
@@ -14,24 +20,38 @@ from eess._refusals import Receipt as Receipt
 from eess._refusals import Refused as Refused
 from eess._runtime import ArchWarning as ArchWarning
 from eess._runtime import Pattern as Pattern
-from eess._runtime import Terminals as Rule
 from eess._runtime import pattern as pattern
 from eess._runtime import rules_of as rules_of
 from eess._runtime import rules_test as rules_test
+from eess._values import Condition as Condition
+from eess._values import Predicate as Predicate
+from eess._values import SilentExclusion as SilentExclusion
+from eess._values import define_condition as define_condition
+from eess._values import define_predicate as define_predicate
 
 __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "Condition",
+    "ConditionContext",
     "EngineFault",
     "Finding",
     "Pattern",
+    "Predicate",
     "Receipt",
     "Refused",
     "Rule",
+    "SilentExclusion",
+    "and_",
+    "define_condition",
+    "define_predicate",
+    "not_",
+    "or_",
     "pattern",
     "rules_of",
     "rules_test",
+    "silent",
 ]
 
 # Where an author finds them, and so what a traceback and pytest's summary call them: not the file they are written in.

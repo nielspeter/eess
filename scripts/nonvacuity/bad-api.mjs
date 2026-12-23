@@ -168,8 +168,8 @@ const SCENARIOS = {
     gives: [['api/builder-differs', `${BUILDER} is not what its description gives`]],
   }),
   'api/host-without-a-dialect': () => ({
-    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-md')),
-    gives: [['api/host-without-a-dialect', 'Python eess-md: the host has no generated builders']],
+    notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-mermaid')),
+    gives: [['api/host-without-a-dialect', 'Python eess-mermaid: the host has no generated builders']],
   }),
   'api/not-yet-stale': () => ({
     notYet: new Map([...NOT_YET, ['Python eess-py', { plan: PLAN, task: 82 }]]),
@@ -178,15 +178,15 @@ const SCENARIOS = {
   'api/not-yet-without-a-home': () => ({
     notYet: new Map([
       ...NOT_YET,
-      ['Python kernel', { plan: 'work/plans/9999-planted.md', task: 1 }],
-      ['Python eess-md', { plan: CLOSED, task: 1 }],
+      ['Python eess-crossvalidate', { plan: 'work/plans/9999-planted.md', task: 1 }],
+      ['TypeScript eess-py', { plan: CLOSED, task: 1 }],
       ['Python eess-gherkin', { plan: PLAN, task: 9999 }],
       ['Python eess-mermaid', { plan: PLAN, task: 75 }],
       ['Python eess-ts', { plan: PLAN, outOfScope: '**Planted.**' }],
     ]),
     gives: [
-      ['Python kernel', 'work/plans/9999-planted.md is not there'],
-      ['Python eess-md', `${CLOSED} is closed`],
+      ['Python eess-crossvalidate', 'work/plans/9999-planted.md is not there'],
+      ['TypeScript eess-py', `${CLOSED} is closed`],
       ['Python eess-gherkin', `${PLAN} has no task 9999`],
       ['Python eess-mermaid', `${PLAN} has built its task 75`],
       ['Python eess-ts', `${PLAN}, "Out of scope", does not say **Planted.**`],

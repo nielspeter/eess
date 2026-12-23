@@ -1,0 +1,475 @@
+/**
+ * Python's builder of a dialect whose builders are TypeScript's, and of the kernel, written from its description as
+ * `python-layout.mjs` lays it out (ADR-027 clause 2; plan 0686, task 82). `emit-python.mjs` names the files, and writes
+ * eess-py's, whose description is laid out by hand.
+ *
+ * What a method is given goes to the runtime as the author gave it: a table of the options (`_Shape`) says how the plan
+ * names each and what it takes, so that one misspelt, or of another form, is
+ * refused at the author's line whether or not a type checker reads the file.
+ */
+import { layOut } from './python-layout.mjs'
+import { pythonDoc } from './python-words.mjs'
+
+/** The kernel's functions that make no call of a plan, so that they are the runtime's, written by hand. */
+const BY_HAND = ['defineCondition', 'definePredicate']
+/** The words of an option that Python says otherwise, each with TypeScript's: an exception is raised. */
+const OTHERWISE = new Map([['throw', 'raise']])
+/** A word of an option as Python has it. */
+export const wordOf = (word) => OTHERWISE.get(word) ?? word
+/** The kernel's names a description's types have, as Python has them. */
+const RENAMED = new Map([['ArchViolation', 'Finding']])
+
+const quoted = (text) => JSON.stringify(text)
+const listOf = (items) => `[\n${items.map((i) => `    ${quoted(i)},\n`).join('')}]`
+
+export class Laid {
+  #api
+  #snake
+  #names = new Map()
+  #used
+  #isKernel
+  /** The type parameters of the callable being written that stand in what it gives alone: any element, `object`. */
+  #any = new Set()
+
+  /** `snake`: Python's spelling. `used` is told of each doc of Python's own that was shown. */
+  constructor(api, kernel, { snake, used = new Set() }) {
+    const { api: laid, leftOut } = layOut(api, kernel)
+    this.#api = laid
+    this.leftOut = leftOut
+    this.#snake = snake
+    this.#used = used
+    this.#isKernel = api.dialect === kernel.dialect
+    for (const { classes, functions, options } of [api, kernel])
+      for (const { name } of [
+        ...functions,
+        ...classes.flatMap((c) => c.methods),
+        ...options.flatMap((o) => o.fields),
+      ])
+        // `and`, `not` and `is` are English in a doc; what else a keyword takes a `_` for is a call.
+        this.#names.set(name, snake(name))
+  }
+
+  // ─── Its words ────────────────────────────────────────────────────────────────────────────────────────────
+
+  #faults = []
+  #doc = (at, doc) => pythonDoc(at, doc, this.#names, this.#used, this.#faults)
+
+  #docstring(text, indent, more = []) {
+    if (!text && more.length === 0) return ''
+    const lines = [text, ...more]
+      .filter((l) => l !== undefined)
+      .map((l) => l.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"'))
+    // A text that ends in a quote would end the docstring.
+    if (lines.at(-1).endsWith('"')) lines.push('')
+    return `${indent}"""${lines.join(`\n${indent}`)}"""\n`
+  }
+
+  // ─── Its types ────────────────────────────────────────────────────────────────────────────────────────────
+
+  /** A type in Python; `given` by the author, or else handed to a function of theirs, or taken from it. */
+  #type(type, given = true) {
+    if (type.either) return [...new Set(type.either.map((t) => this.#type(t, given)))].join(' | ')
+    if (type.value)
+      return `${RENAMED.get(type.value.name) ?? type.value.name}${this.#args(type.value.typeArgs)}`
+    if (type.dict) return `${type.dict.name}${this.#args(type.dict.typeArgs)}`
+    if (type.element) return type.element.name
+    if (type.typeParam) return this.#any.has(type.typeParam) ? 'object' : type.typeParam
+    if (type.oneOf)
+      return `Literal[${type.oneOf.map((w) => quoted(OTHERWISE.get(w) ?? w)).join(', ')}]`
+    if (type.map) return `Mapping[str, ${this.#type(type.map.values, given)}]`
+    if (type.function) {
+      const { params, returns } = type.function
+      return `Callable[[${params.map((p) => this.#type(p.type, false)).join(', ')}], ${this.#type(returns, false)}]`
+    }
+    if (type.list) {
+      const item = this.#type(type.list, given)
+      // Not `Sequence[str]`: a `str` is one, its letters the texts.
+      if (!given) return `list[${item}]`
+      return /\bstr\b|Literal/.test(item)
+        ? `list[${item}] | tuple[${item}, ...]`
+        : `Sequence[${item}]`
+    }
+    const word = {
+      text: 'str',
+      number: 'int',
+      flag: 'bool',
+      pattern: 'Pattern',
+      nothing: 'None',
+      anything: 'object',
+    }[type.is]
+    if (word === undefined)
+      throw new Error(`emit-python: no Python type for ${JSON.stringify(type)}`)
+    return word
+  }
+
+  #args = (typeArgs) =>
+    typeArgs?.length ? `[${typeArgs.map((t) => this.#type(t)).join(', ')}]` : ''
+
+  /** What the runtime holds an argument of a type to (`_Takes`), as an expression. */
+  #takes(type) {
+    const each = type.either ?? [type]
+    if (type.typeParam) return '_referred'
+    if (each.length === 1 && PLAIN[type.is]) return PLAIN[type.is]
+    if (type.oneOf) return this.#oneOf(type.oneOf)
+    if (type.dict) return `_${type.dict.name}`
+    const values = each.filter((t) => t.value || t.is === 'pattern').map(valueName)
+    const asks = {
+      value: values.length > 1 ? `(${values.join(', ')})` : values[0],
+    }
+    for (const t of each)
+      if (t.value || t.is === 'pattern') continue
+      else if (t.oneOf) asks.text = this.#oneOf(t.oneOf)
+      else if (t.list) asks.listed = this.#takes(t.list)
+      else if (t.map) asks.mapped = this.#takes(t.map.values)
+      else if (t.dict) asks.shape = `_${t.dict.name}`
+      else if (t.function) asks.called = 'True'
+      else if (PLAIN[t.is]) asks[t.is] = 'True'
+      else throw new Error(`emit-python: nothing holds an argument to ${JSON.stringify(t)}`)
+    const said = Object.entries(asks).filter(([, ask]) => ask !== undefined)
+    return `_Takes(${said.map(([how, ask]) => `${how}=${ask}`).join(', ')})`
+  }
+
+  #oneOf = (words) => {
+    const own = words.filter((w) => !OTHERWISE.has(w)).map(quoted)
+    const others = words
+      .filter((w) => OTHERWISE.has(w))
+      .map((w) => `${OTHERWISE.get(w)}_=${quoted(w)}`)
+    return `_OneOf(${[...own, ...others].join(', ')})`
+  }
+
+  // ─── The calls ────────────────────────────────────────────────────────────────────────────────────────────
+
+  #parameter = (name, type) => `${this.#snake(name)}: ${this.#type(type)}`
+  #optional = (name, type) => `${this.#parameter(name, type)} | None = None`
+
+  /** What a callable takes and gives its step: the signatures, one for each option where it needs one of them, and the arguments. */
+  #call({ name, params, options, named }) {
+    const placed = params.map((p) =>
+      p.rest
+        ? `*${this.#parameter(p.name, p.type)}`
+        : p.optional
+          ? this.#optional(p.name, p.type)
+          : this.#parameter(p.name, p.type),
+    )
+    if (params.length && !params.at(-1).rest && !named) placed.push('/')
+    if (params.length > 1 && params.at(-1).rest) placed.splice(-1, 0, '/')
+    const args = params.map((p) => {
+      const own = this.#snake(p.name)
+      const takes = this.#takes(p.type)
+      if (p.rest) return `*[${takes}(${quoted(own)}, each) for each in ${own}]`
+      if (p.optional) return `*_there(${takes}, ${quoted(own)}, ${own})`
+      return `${takes}(${quoted(own)}, ${own})`
+    })
+    if (!options) return { signatures: [placed], args }
+    const [needed, others] = [
+      options.fields.filter((f) => !f.optional),
+      options.fields.filter((f) => f.optional),
+    ]
+    const signature = (one) => [
+      ...placed,
+      ...(params.at(-1)?.rest ? [] : ['*']),
+      ...[...needed, ...others].map((f) =>
+        f === one || !f.optional ? this.#parameter(f.name, f.type) : this.#optional(f.name, f.type),
+      ),
+    ]
+    const given = [...needed, ...others]
+      .map((f) => `${this.#snake(f.name)}=${this.#snake(f.name)}`)
+      .join(', ')
+    const table = `_${this.#tableOf(options)}`
+    const some = !options.optional && needed.length === 0
+    args.push(
+      some ? `${table}.some(${quoted(this.#snake(name))}, ${given})` : `*${table}.given(${given})`,
+    )
+    return { signatures: [signature(), ...(some ? options.fields.map(signature) : [])], args }
+  }
+
+  #tables = new Map()
+  /** The table of a callable's options, by the name of their shape, which several may share. */
+  #tableOf({ of, fields }) {
+    const key = JSON.stringify(of)
+    if (!this.#tables.has(key))
+      this.#tables.set(key, {
+        name: typeof of === 'string' ? of : `Options${this.#tables.size}`,
+        fields,
+      })
+    return this.#tables.get(key).name
+  }
+
+  #callable(m, { indent = '', self = false, returns, body }) {
+    const generics = (m.typeParams ?? []).map((t) => t.name).filter((t) => !this.#any.has(t))
+    const { signatures, args } = this.#call(m)
+    const def = (sig) =>
+      `${indent}def ${this.#snake(m.name)}${generics.length ? `[${generics.join(', ')}]` : ''}(${[...(self ? ['self'] : []), ...sig].join(', ')}) -> ${returns}:`
+    const [whole, ...overloads] = signatures
+    const said = m.options?.fields.flatMap((f) => {
+      const doc = this.#doc(f.at, f.doc)
+      return doc ? [`- \`${this.#snake(f.name)}\`: ${doc}`] : []
+    })
+    const doc = this.#docstring(this.#doc(m.at, m.doc), `${indent}    `, said ?? [])
+    return [
+      ...overloads.map((sig) => `${indent}@overload\n${def(sig)} ...\n`),
+      `${def(whole)}\n${doc}${indent}    return ${body(args)}\n`,
+    ].join('\n')
+  }
+
+  #method(m) {
+    const returns = m.returns.self ? 'Self' : m.returns.class.name
+    const step = (args) => [quoted(m.name), ...args].join(', ')
+    return this.#callable(m, {
+      indent: '    ',
+      self: true,
+      returns,
+      body: (args) =>
+        m.returns.self ? `self._step(${step(args)})` : `self._to(${returns}, ${step(args)})`,
+    })
+  }
+
+  #class(c) {
+    const base = c.extends?.map((b) => b.name).join(', ') ?? c.runtime ?? 'Chain'
+    const doc = this.#docstring(c.doc ?? this.#doc(c.at), '    ')
+    return `class ${c.name}(${base}):\n${doc}${c.methods.map((m) => `\n${this.#method(m)}`).join('')}`
+  }
+
+  #function(f) {
+    if (f.role !== 'entry' && f.plan.name !== f.name)
+      throw new Error(`emit-python: ${f.name}() is ${f.plan.name}() in a plan`)
+    // A type parameter that stands in the answer alone: `in_documents(p)` is a predicate of any element.
+    const free = (f.typeParams ?? [])
+      .map((t) => t.name)
+      .filter((t) => !JSON.stringify([f.params, f.options]).includes(`{"typeParam":"${t}"}`))
+    this.#any = new Set(free)
+    try {
+      // The kernel's functions are the kernel's to judge: no dialect's engine is asked of one alone.
+      const taken = (made) => (this.#isKernel ? made : `_HOOK.taken(${made})`)
+      const call = (args, made = '_Made') =>
+        `${made}(${quoted(f.name)}, (${args
+          .map((a) => `${a}, `)
+          .join('')
+          .trimEnd()}), ${quoted(f.plan.from)})`
+      if (f.role === 'entry') {
+        if (f.plan.from !== this.#api.package)
+          throw new Error(`emit-python: ${f.name}() starts a rule from ${f.plan.from}`)
+        const { name } = f.returns.class
+        return this.#callable(f, {
+          returns: name,
+          body: (args) => `${name}._start(_HOOK, ${[quoted(f.name), ...args].join(', ')})`,
+        })
+      }
+      if (f.role === 'preset')
+        return this.#callable(f, {
+          returns: 'Receipt',
+          body: (args) => `_HOOK.preset(${call(args)})`,
+        })
+      const returns = this.#type(f.returns)
+      if (f.returns.function)
+        return this.#callable(f, { returns, body: (args) => taken(call(args, '_MadeFunction')) })
+      return this.#callable(f, {
+        returns,
+        body: (args) => `${f.returns.value.name}(${taken(call(args))})`,
+      })
+    } finally {
+      this.#any = new Set()
+    }
+  }
+
+  // ─── The dicts and the tables ─────────────────────────────────────────────────────────────────────────────
+
+  #dict(d) {
+    const fields = d.fields.map((f) => {
+      const doc = this.#doc(f.at, f.doc)
+      const type = this.#type(f.type)
+      return `${doc ? `    #: ${doc}\n` : ''}    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
+    })
+    const generics = d.typeParams?.length ? `[${d.typeParams.map((t) => t.name).join(', ')}]` : ''
+    const doc = this.#doc(d.at, d.doc)
+    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc ? `${doc} ` : ''}A dict whose keys are eess's.`, '    ')}\n${fields.join('')}`
+  }
+
+  #key(name) {
+    const key = this.#snake(name)
+    if (key.endsWith('_'))
+      throw new Error(`emit-python: a key of a dict is ${name}, a keyword of Python's`)
+    return key
+  }
+
+  #table(name, fields) {
+    const each = fields.map((f) => {
+      return `    ${quoted(this.#snake(f.name))}: (${quoted(f.name)}, ${this.#takes(f.type)}),\n`
+    })
+    const needs = fields.filter((f) => !f.optional).map((f) => quoted(this.#snake(f.name)))
+    return `_${name} = _Shape({\n${each.join('')}}${needs.length ? `, needs=[${needs.join(', ')}]` : ''})\n`
+  }
+
+  /** The dicts a value of these types holds, each after those within it. */
+  #dictsOf(types) {
+    const found = new Set()
+    const walk = (v) => {
+      if (typeof v !== 'object' || v === null) return
+      if (v.dict) {
+        const d = this.#api.dicts.find((x) => x.name === v.dict.name)
+        if (!found.has(d)) {
+          d.fields.forEach((f) => walk(f.type))
+          found.add(d)
+        }
+      }
+      Object.values(v).forEach(walk)
+    }
+    types.forEach(walk)
+    return [...found]
+  }
+
+  // ─── A file ───────────────────────────────────────────────────────────────────────────────────────────────
+
+  /** The builder of one entry point of the package (`.`, `./rules/adr`): a whole Python file. */
+  file(from, entryPoint = '.') {
+    const root = entryPoint === '.'
+    this.#tables = new Map()
+    const functions = this.#api.functions.filter((f) => f.entryPoint === entryPoint)
+    const classes = root ? this.#api.classes : []
+    const written = functions.filter((f) => !(this.#isKernel && BY_HAND.includes(f.name)))
+    const callables = [...functions, ...classes.flatMap((c) => c.methods)]
+    const types = callables.flatMap((c) =>
+      [...c.params, ...(c.options?.fields ?? [])].map((p) => p.type),
+    )
+    const dicts = this.#dictsOf(types)
+    const elements = root ? this.elements() : []
+    const text = [
+      ...classes.map((c) => this.#class(c)),
+      ...written.map((f) => this.#function(f)),
+    ].join('\n\n')
+    const shapes = [
+      ...dicts.map((d) => this.#table(d.name, d.fields)),
+      ...[...this.#tables.values()].map(({ name, fields }) => this.#table(name, fields)),
+    ].join('\n')
+    const kinds = [
+      ...elements.map(
+        (e) => `class ${e}:\n    """What a function of your own is given of the corpus."""`,
+      ),
+      ...dicts.map((d) => this.#dict(d)),
+    ].join('\n\n')
+    const exported = [
+      ...classes.map((c) => c.name),
+      ...written.map((f) => this.#snake(f.name)),
+      ...dicts.map((d) => d.name),
+      ...elements,
+    ].sort()
+    const body = [kinds, shapes, text].filter(Boolean).join('\n\n')
+    if (this.#faults.length)
+      throw new Error(
+        `emit-python: a doc no Python author reads, each to be given words of its own in scripts/api/python-words.mjs:\n  ${[...new Set(this.#faults)].join('\n  ')}`,
+      )
+    return `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
+"""${this.#about(root)}"""
+
+from __future__ import annotations
+
+${this.#imports(body, exported)}
+
+__tracebackhide__ = True  # pytest shows the author's line, not a step's
+
+__all__ = ${listOf(exported)}
+
+
+${body}`
+  }
+
+  #about(root) {
+    if (this.#isKernel)
+      return `What every rule of every dialect is written with in Python: the steps after its condition, and the predicates of predicates.`
+    if (root)
+      return `${this.#api.dialect} in Python: a rule is written as it reads, and its plan is the one TypeScript's builder writes.`
+    return `${this.#api.dialect}'s presets in Python: each judges when it is called.`
+  }
+
+  /** Each element a rule's functions are given, by its name. */
+  elements() {
+    const found = new Set()
+    JSON.stringify(this.#api, (k, v) => {
+      if (k === 'element' && v?.name) found.add(v.name)
+      return v
+    })
+    return [...found].sort()
+  }
+
+  /** The imports the text uses, and no other. */
+  #imports(text, exported) {
+    const uses = (name) => new RegExp(`(?<![\\w."])${name}(?!\\w)`).test(text)
+    const from = (module, names) => {
+      const used = names.filter(([name, as = name]) => uses(as) && !exported.includes(name))
+      return used.length
+        ? `from ${module} import ${used.map(([name, as]) => (as ? `${name} as ${as}` : name)).join(', ')}`
+        : ''
+    }
+    const own = (names) => names.map((n) => [n])
+    const as = (names) => names.map((n) => [n, `_${n}`])
+    const lines = [
+      [
+        from('collections.abc', own(['Callable', 'Mapping', 'Sequence'])),
+        from('typing', own(['Literal', 'NotRequired', 'Self', 'TypedDict', 'overload'])),
+      ],
+      this.#isKernel
+        ? [
+            from('eess._runtime', own(['Pattern', 'Terminals'])),
+            from('eess._runtime', as(['Made'])),
+            from('eess._values', own(['Predicate', 'SilentExclusion'])),
+            from('eess._values', as(RUNTIME)),
+          ]
+        : [
+            from('eess', own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Rule'])),
+            from('eess.internal', own(['Chain'])),
+            from('eess.internal', as(['Made', ...RUNTIME])),
+          ],
+      this.#isKernel
+        ? []
+        : [
+            from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, own(this.#values())),
+            from(`${this.#api.dialect.replaceAll('-', '_')}._runtime`, [['HOOK', '_HOOK']]),
+          ],
+    ]
+    return lines
+      .map((group) => group.filter(Boolean).join('\n'))
+      .filter(Boolean)
+      .join('\n\n')
+  }
+
+  /** The dialect's own values, which its runtime declares. */
+  #values() {
+    const found = new Set()
+    JSON.stringify(this.#api, (k, v) => {
+      if (k === 'value' && v?.name && !KERNELS.has(v.name)) found.add(v.name)
+      return v
+    })
+    return [...found].sort()
+  }
+
+  /** The names of a plan that Python spells otherwise, for what the engine says of one: a whole Python file. */
+  spelling = () =>
+    new Map([...this.#names].filter(([name, own]) => own !== name && !own.endsWith('_')))
+
+  spellingFile(from) {
+    const names = [...this.spelling()].sort(([a], [b]) => (a < b ? -1 : 1))
+    return `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
+"""How Python spells each name of ${this.#api.dialect}'s that a plan, and what the engine says of one, spells otherwise."""
+
+SPELLING: dict[str, str] = {
+${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}}
+`
+  }
+}
+
+/** What a generated builder takes of the runtime's values. */
+const RUNTIME = [
+  'FLAG',
+  'MadeFunction',
+  'NUMBER',
+  'OneOf',
+  'Shape',
+  'TEXT',
+  'Takes',
+  'referred',
+  'there',
+]
+/** The plain values of a description, as the runtime holds an argument to one. */
+const PLAIN = { text: '_TEXT', number: '_NUMBER', flag: '_FLAG' }
+const KERNELS = new Set(['ArchViolation', 'Condition', 'Predicate', 'SilentExclusion'])
+const valueName = (t) => (t.is === 'pattern' ? 'Pattern' : t.value.name)
