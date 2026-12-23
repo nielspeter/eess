@@ -14188,7 +14188,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "what the cause says to do: Python loads it, and nothing asks `mended` for the name"
+    "note": "what the cause says to do: Python loads it, and nothing asks `mended` for the name",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -14762,7 +14772,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "left out as an import in that function is"
+    "note": "left out as an import in that function is",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -14812,7 +14832,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "Python runs its own package already, and loads the module"
+    "note": "Python runs its own package already, and loads the module",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -14862,7 +14892,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "its own package is only on the way to it, as the one between is, which the statement loads too"
+    "note": "its own package is only on the way to it, as the one between is, which the statement loads too",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -14912,7 +14952,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "the package has it by then"
+    "note": "the package has it by then",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -14962,7 +15012,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "it goes through no package, and its own is only on the way to it"
+    "note": "it goes through no package, and its own is only on the way to it",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -15527,7 +15587,7 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "violation",
+    "kind": "cause",
     "note": "it is read for certain, whatever the other takes",
     "because": [
      {
@@ -15536,6 +15596,14 @@
       "says": [
        "the read of `starred.c.X` is in an import cycle",
        "`reads/src/takes_starred.py:4` → `reads/src/starred/c.py:1` → `reads/src/takes_starred.py`"
+      ]
+     },
+     {
+      "file": "reads/src/takes_starred.py",
+      "line": 1,
+      "says": [
+       "what `from starred import *` imports is not known",
+       "which modules of `starred` a `*` import takes is not read from its `__init__`"
       ]
      }
     ]
@@ -15828,7 +15896,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "it never runs"
+    "note": "it never runs",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -15878,7 +15956,17 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "`from __future__ import annotations`"
+    "note": "`from __future__ import annotations`",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 1
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 1
+     }
+    ]
    }
   },
   {
