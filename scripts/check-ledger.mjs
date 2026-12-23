@@ -71,7 +71,11 @@ function countByState(c, lane) {
     if (state === undefined) unread += 1
     else counts.set(state, (counts.get(state) ?? 0) + 1)
   }
-  return { counts: [...counts], unread }
+  return {
+    counts: [...counts],
+    unread,
+    total: [...counts.values()].reduce((a, b) => a + b, unread),
+  }
 }
 
 // The reverse check (bug 0121): a `work/` subdirectory no LANES entry claims,
@@ -227,6 +231,13 @@ for (const sc of scans) {
   const said = sc.byState.counts.map(([state, n]) => `${n} ${state}`).join(' · ')
   const unread = sc.byState.unread === 0 ? '' : ` · ${sc.byState.unread} with no State it reads`
   line('by State', `${sc.lane.name}: ${said}${unread}`)
+  // The same documents the preset counted, or this line is another opinion of the lane than the gate's.
+  if (sc.byState.total !== sc.stats.scanned) {
+    console.error(
+      `  ✗ by State counted ${sc.byState.total} ${sc.lane.name} and the preset scanned ${sc.stats.scanned}: the two read different documents`,
+    )
+    process.exit(1)
+  }
 }
 line(
   'lanes',

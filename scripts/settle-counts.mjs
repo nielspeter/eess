@@ -23,6 +23,9 @@
  * a merge in which neither side has taken the counts out.
  *
  * Exit 0: every unmerged file was one of the three and is settled. Exit 1: something is left.
+ *
+ * It has no test and is not meant to stay: it is used once by each branch that was open when the
+ * counts went, and is deleted when the last of them has merged.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -141,7 +144,7 @@ function settle(file, stages) {
       return added.code === 0 ? { settled: true } : { left: `git add failed: ${added.err.trim()}` }
     }
     return {
-      left: `the count is settled; ${merged.code} conflict${merged.code === 1 ? '' : 's'} that are not a count are left in the file, not staged`,
+      left: `the count is settled; ${merged.code} conflict${merged.code === 1 ? ' that is' : 's that are'} not a count ${merged.code === 1 ? 'is' : 'are'} left in the file, not staged`,
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })

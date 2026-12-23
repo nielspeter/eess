@@ -33,7 +33,9 @@ Not built. A file of rows for each source file (`tests/sabotage/judge.py` and so
 `--check` and the run read) puts two branches' rows in different files unless they break the same source file, and those branches meet in
 that source file anyway (`judge.rs` conflicted in 18 of the 55 pairs). The move rewrites about 1650 lines that every open branch has added
 to, so it is done at a moment when few branches are open, in a pull request of its own that changes no row: `--check`'s comparison with
-the merge base names every row that the move would lose. Until then: a row goes beside the rows of its topic, not at the end of the list.
+the merge base names every row that the move would lose. That comparison reads the base's rows by running the base's one file
+(`rows_at`): once the rows are in several files it must read each of them from the base's tree, not from the checkout, or it
+compares the tree with itself (the enforcement review of this pull request, its B2). Until then: a row goes beside the rows of its topic, not at the end of the list.
 
 ## Verification
 
