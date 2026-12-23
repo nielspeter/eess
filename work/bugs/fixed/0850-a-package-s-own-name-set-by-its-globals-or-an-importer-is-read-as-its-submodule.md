@@ -100,7 +100,7 @@ one back after itself. One that writes `pkg.util = Fake()` is not, nor what `mon
 it, is not known, as before. Where other code of the project writes `m.x = …`, the finding now says that, in place of "correct the name": the
 name is there if that has run by then. For a while such an import was read as one of `m` and no other module, and passed what asks only that.
 duplicity showed what that loses: `from . import _librsync` lacks a module that is generated, and the line that sets the name is further
-down in the same file, so it is never what the import takes. The cause was right.
+down in the same file, so it is never what the import takes. The cause was right. Of a cycle through an import that may take what is set, that import is told of, as not known, and the cycle's other imports no more.
 
 ### Three forms of it that were taken back
 
@@ -122,7 +122,7 @@ Each counted more, was right by Python's shapes and gave false reds on real code
 
 **Proof**
 
-- Nine rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 files that import such a name 33 must be red, and the
+- Ten rules over `fixture/stored` in the set `identity`, recorded by the evaluator on 3.12 to 3.15. Of 69 files that import such a name 33 must be red, and the
   engine before read 30 of those green; the relative import after a `__package__` set through a function's globals passed too. The 36 that
   must stay green are the forms above: a variable, a parameter, a class or a function called as the package, a registry, a facade's `*`, a
   `__getattr__`, `monkeypatch.setattr`. No other recorded rule moved in the fifteen sets, and no other recorded fact.
