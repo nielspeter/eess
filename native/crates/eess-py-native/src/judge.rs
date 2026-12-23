@@ -39,6 +39,9 @@ use eess_kernel::bounded::BoundedMap;
 /// facts, which holds an unknown number of them.
 #[derive(Clone, Copy)]
 struct Element<'p> {
+    /// Which of the subject's elements over the project it is ([`PyRule::elements`]), the same in each
+    /// run that judges its file.
+    nth: usize,
     file: &'p PyFile,
     /// The file's place among the project's files.
     place: usize,
@@ -281,11 +284,10 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     }
 }
 
-/// What a run's filters select: of the files it owns, and of those another run owns that it collects
-/// too, with the subjects of each that they cannot judge.
+/// What a run's filters select of the files it judges, those another run owns that it collects too
+/// among them, with the subjects they cannot judge.
 struct Picked<'p> {
-    owned: Vec<Element<'p>>,
-    also: Vec<Element<'p>>,
+    selected: Vec<Element<'p>>,
     undecided: Vec<Undecided>,
 }
 
@@ -356,7 +358,15 @@ impl PyRule {
     fn elements<'p>(&self, project: &'p Project) -> Result<Vec<Element<'p>>, String> {
         let mut elements = Vec::new();
         for (place, file) in project.files.iter().enumerate() {
-            let mut add = |what| elements.push(Element { file, place, what });
+            let mut add = |what| {
+                let nth = elements.len();
+                elements.push(Element {
+                    nth,
+                    file,
+                    place,
+                    what,
+                });
+            };
             match (&file.read, self.subject) {
                 (Read::Syntax { .. } | Read::Declined(_), _) => add(What::Unread),
                 (Read::Facts(facts), "functions") => facts
@@ -744,14 +754,12 @@ impl PyRule {
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let every = self.elements(project)?;
-        let (owned, collected): (Vec<Element<'p>>, Vec<Element<'p>>) = every
+        let judged: Vec<Element<'p>> = every
             .into_iter()
             .filter(|element| run.judges(element.place))
-            .partition(|element| run.owns(element.place));
-        let (also, undecided_also) = partition(&collected, &predicates);
-        let (selected, mut undecided) = partition(&owned, &predicates);
+            .collect();
         // A subject two runs leave undecided for one cause is said, and counted, once (`told`).
-        undecided.extend(undecided_also);
+        let (selected, mut undecided) = partition(&judged, &predicates);
         // A folder that cannot be read is every run's: what it may hold is said once, whichever run says it.
         for folder in &project.unreadable {
             let filters = self.of_kind(Kind::Filter);
@@ -769,8 +777,7 @@ impl PyRule {
             }
         }
         Ok(Picked {
-            owned: selected,
-            also,
+            selected,
             undecided,
         })
     }
@@ -815,8 +822,9 @@ impl PyRule {
     /// undecided, of which the receipt's `undecided` counts the subjects' (spike 0695, point 8).
     ///
     /// Each run of pytest judges the files it holds with its own roots (`modules`, one for each, in the
-    /// request's order; plan 0686, task 97), so each subject is examined once, in its own run. What a
-    /// run says of the rule itself, about no file, is said once however many runs say it.
+    /// request's order; plan 0686, task 97). An element is examined where any of them selects it, and
+    /// counted once however many do (bug 0960). What a run says of the rule itself, about no file, is said
+    /// once however many runs say it.
     fn collect(
         &self,
         project: &Project,
@@ -845,12 +853,13 @@ impl PyRule {
             .collect();
         let mut causes = Vec::new();
         let mut undecided = Vec::new();
-        let mut examined = 0;
+        let mut examined = Vec::new();
         for (at, modules) in runs.iter().enumerate() {
             let run = owners.run(at);
-            let picked = self.select(project, modules, run)?;
-            let selected: Vec<Element<'_>> =
-                picked.owned.iter().chain(&picked.also).copied().collect();
+            let Picked {
+                selected,
+                undecided: left,
+            } = self.select(project, modules, run)?;
             let said_before = violations.len();
             let mut said = Judged::default();
             // A project with no Python file names none: the kernel's zero-loaded finding says that.
@@ -869,8 +878,7 @@ impl PyRule {
                         said.causes.extend(judged.causes);
                     }
                 }
-                // Each subject is examined in the run that owns it, once.
-                examined += picked.owned.len();
+                examined.extend(selected.iter().map(|element| element.nth));
             }
             // What an earlier run said is said once: of the rule itself, and of a file two runs collect.
             for violation in said.violations {
@@ -880,14 +888,17 @@ impl PyRule {
             }
             // A cause is said once however many runs give it (`told`).
             causes.extend(said.causes);
-            undecided.extend(picked.undecided);
+            undecided.extend(left);
         }
+        // An element is examined where any run selects it, and counted once however many do (bug 0960).
+        examined.sort_unstable();
+        examined.dedup();
         let subjects = self.told(&undecided, &violations, project);
         let evidence = Evidence {
-            examined: counted(examined)?,
+            examined: counted(examined.len())?,
             source_empty: project.source_empty(),
             undecided: counted(subjects.len())?,
-            dead_glob: (examined == 0 && !selecting.is_empty()).then(|| selecting.join("; ")),
+            dead_glob: (examined.is_empty() && !selecting.is_empty()).then(|| selecting.join("; ")),
             ..Evidence::default()
         };
         violations.extend(subjects);
@@ -909,8 +920,7 @@ impl PyRule {
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
             let picked = self.select(project, modules, owners.run(at))?;
-            let of_the_run = picked.owned.into_iter().chain(picked.also);
-            selected.extend(of_the_run.map(|element| (element, at)));
+            selected.extend(picked.selected.into_iter().map(|element| (element, at)));
             undecided.extend(picked.undecided);
         }
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
@@ -1007,14 +1017,6 @@ pub(crate) struct Ran<'o> {
 }
 
 impl Ran<'_> {
-    /// Whether the run owns the file at `place`: it is examined, and its subjects counted, there.
-    fn owns(&self, place: usize) -> bool {
-        self.owners
-            .places
-            .get(place)
-            .is_some_and(|(owner, _)| *owner == self.at)
-    }
-
     /// Whether the run judges the file at `place`: it owns it or collects it.
     fn judges(&self, place: usize) -> bool {
         self.owners
@@ -3280,7 +3282,7 @@ mod tests {
         // A folder that shares the start of another's name is not in it: `apps/ab` is no part of `apps/a`.
         let prefix = asked(json!([run("apps/a", json!([root("apps/a/tests")]))]));
         let _ = std::fs::remove_dir_all(&dir);
-        // Each subject examined once, and one that has no facts undecided once, in the run that owns it.
+        // Each subject examined once, and one that has no facts undecided once, though two runs judge it.
         assert_eq!(nested["examined"], 2, "{nested}");
         assert_eq!(nested["undecided"], 1, "{nested}");
         let at_p: Vec<&str> = nested["findings"]
