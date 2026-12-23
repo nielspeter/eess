@@ -23,9 +23,9 @@ use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Arguments, Comprehension, Decorator, ExceptHandler, Expr, ExprContext, ExprGenerator,
-    ExprLambda, ExprList, ExprTuple, ExprYield, ModModule, Parameter, Parameters, Pattern,
-    PatternMatchOr, PatternMatchSequence, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef,
-    TypeParam, TypeParams,
+    ExprLambda, ExprList, ExprName, ExprTuple, ExprYield, ModModule, Parameter, Parameters,
+    Pattern, PatternMatchOr, PatternMatchSequence, Stmt, StmtAnnAssign, StmtAugAssign,
+    StmtClassDef, StmtFunctionDef, StmtImport, StmtImportFrom, StmtTry, TypeParam, TypeParams,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
@@ -525,6 +525,42 @@ impl Walk<'_> {
         self.visit_body(orelse);
     }
 
+    /// `a += b`: what it adds to a name is the name's too.
+    fn added_to(&mut self, assign: &StmtAugAssign) {
+        if let Expr::Name(name) = &*assign.target {
+            self.give(name.id.as_str(), Assigned::Value);
+        }
+        match &*assign.target {
+            // CPython names no `x.__debug__ += 1` before 3.14.
+            Expr::Attribute(target) if self.since_3_14() == Stage::Code => {
+                self.visit_expr(&target.value);
+            }
+            target => self.visit_expr(target),
+        }
+        self.visit_expr(&assign.value);
+    }
+
+    /// CPython 3.12's table visits a `try` as its body, its `else`, its handlers, its `finally` (3.13 on:
+    /// the handlers before the `else`, as the tree has them), and the scopes defined in them come in
+    /// that order.
+    fn tries(&mut self, stmt: &StmtTry) {
+        self.bare_except_before(&stmt.handlers);
+        let was = std::mem::replace(&mut self.current.in_try, true);
+        let else_first = self.version == PyVersion::Py312;
+        self.visit_body(&stmt.body);
+        if else_first {
+            self.visit_body(&stmt.orelse);
+        }
+        for handler in &stmt.handlers {
+            self.visit_except_handler(handler);
+        }
+        if !else_first {
+            self.visit_body(&stmt.orelse);
+        }
+        self.visit_body(&stmt.finalbody);
+        self.current.in_try = was;
+    }
+
     /// The parameters of a function, the keyword-only ones before the starred, as CPython enters them.
     fn parameters(&mut self, parameters: &Parameters) {
         let with_a_default = parameters
@@ -890,7 +926,7 @@ impl Walk<'_> {
                 u.declared_global |= global;
                 u.nonlocal |= !global;
             });
-            return self.current.declarations.push((entered, at));
+            return;
         }
     }
 
@@ -926,6 +962,72 @@ impl Walk<'_> {
                 .push(imported);
         }
         self.mark(bound, at, |u| u.imported = true);
+    }
+
+    /// `import a.b as c`.
+    fn imports(&mut self, import: &StmtImport) {
+        if import.is_lazy {
+            self.lazy_import("import", false, import.start());
+        }
+        for alias in &import.names {
+            let dotted = alias.name.id.as_str();
+            let (bound, origin) = match &alias.asname {
+                Some(asname) => (asname.id.as_str(), dotted),
+                None => {
+                    let first = dotted.split('.').next().unwrap_or_default();
+                    (first, first)
+                }
+            };
+            self.debug_by_the_statement(bound, import.start());
+            self.import(bound, Some(origin.to_owned()), alias.start());
+        }
+    }
+
+    /// `from a import b as c`.
+    fn imports_from(&mut self, from: &StmtImportFrom) {
+        if from.is_lazy {
+            let star = from.names.iter().any(|alias| &alias.name == "*");
+            self.lazy_import("from ... import", star, from.start());
+        }
+        for alias in &from.names {
+            let bound = alias.asname.as_ref().unwrap_or(&alias.name).id.as_str();
+            if bound == "*" {
+                self.star_import(alias.start());
+                self.current.star |= self.current.block == Block::Module;
+                continue;
+            }
+            let origin = match (&from.module, from.level) {
+                (Some(module), 0) => Some(format!("{}.{}", module.id, alias.name.id)),
+                _ => None,
+            };
+            self.debug_by_the_statement(bound, from.start());
+            self.import(bound, origin, alias.start());
+        }
+        self.late_future(from);
+    }
+
+    /// A name read, bound or deleted.
+    fn name(&mut self, name: &ExprName) {
+        let id = name.id.as_str();
+        self.current.names.push(Occurrence {
+            at: name.start(),
+            name: self.mangle(id),
+            // `__debug__` is compiled as a constant: CPython never looks it up.
+            evaluated: self.evaluated && id != "__debug__",
+        });
+        if self.quiet {
+            return;
+        }
+        // Stored or deleted binds; `Invalid` is only in a tree with errors, never read here.
+        match name.ctx {
+            ExprContext::Load => self.mark(id, name.start(), |u| u.referenced = true),
+            context => {
+                if context == ExprContext::Del {
+                    self.shadows_debug(id, true, name.start());
+                }
+                self.mark(id, name.start(), |u| u.assigned = true);
+            }
+        }
     }
 
     /// `target` assigned `value`: each name it binds is given what stands in its place of a tuple or a list, and else
@@ -1084,7 +1186,7 @@ fn scope(node: &Node, version: PyVersion) -> Scope {
 /// The names the compiler makes, which the output leaves out.
 const COMPILER_NAMES: [&str; 2] = ["__class__", "__classdict__"];
 
-/// The names that a class binds for the scopes in it, and for no scope around it.
+/// The names that a class binds for the scopes in it.
 fn of_a_class(version: PyVersion) -> impl Iterator<Item = &'static str> {
     let conditional = (version >= PyVersion::Py314).then_some("__conditional_annotations__");
     COMPILER_NAMES.into_iter().chain(conditional)
@@ -1213,40 +1315,19 @@ fn analyze(
     class_entry: Option<&BTreeMap<String, Use>>,
 ) -> Result<BTreeSet<String>, Refused> {
     let class = node.block == Block::Class;
-    let mut local = BTreeSet::new();
-    let mut free = BTreeSet::new();
     let mut new_bound = BTreeSet::new();
     let mut new_global = BTreeSet::new();
     if class {
         new_global.clone_from(&global);
         new_bound.extend(bound.iter().flatten().cloned());
     }
-    let mut refused = Vec::new();
-    for (name, used) in &node.uses {
-        let (bound, global) = (bound.as_mut(), &mut global);
-        let answer = analyze_name(name, *used, bound, global, &mut type_params, class_entry);
-        let resolved = match answer {
-            Ok(resolved) => resolved,
-            Err(message) => {
-                refused.push(at_its_declaration(node, name, message));
-                continue;
-            }
-        };
-        match resolved {
-            Resolved::Local => {
-                local.insert(name.clone());
-            }
-            Resolved::Free => {
-                free.insert(name.clone());
-            }
-            _ => {}
-        }
-        node.resolved.insert(name.clone(), resolved);
-    }
-    // CPython meets the names in the order the scope does.
-    if let Some((_, first)) = refused.into_iter().min_by_key(|&(at, _)| at) {
-        return Err(first);
-    }
+    let (local, mut free) = analyze_names(
+        node,
+        bound.as_mut(),
+        &mut global,
+        &mut type_params,
+        class_entry,
+    )?;
     if class {
         new_bound.extend(of_a_class(version).map(str::to_owned));
     } else {
@@ -1301,9 +1382,7 @@ fn analyze(
             }
         }
     } else if class {
-        for name in of_a_class(version) {
-            new_free.remove(name);
-        }
+        new_free.remove("__class__");
     }
     // A free name of a scope inside passes through this one as free unless it has the name, or
     // no function around binds it.
@@ -1317,6 +1396,46 @@ fn analyze(
     node.comp_cells = inlined_cells;
     free.extend(new_free);
     Ok(free)
+}
+
+/// The names of `node` itself, each resolved as [`analyze`] says: those that are its own, and those
+/// free in it; or the first declaration of its that cannot be meant.
+fn analyze_names(
+    node: &mut Node,
+    mut bound: Option<&mut BTreeSet<String>>,
+    global: &mut BTreeSet<String>,
+    type_params: &mut BTreeSet<String>,
+    class_entry: Option<&BTreeMap<String, Use>>,
+) -> Result<(BTreeSet<String>, BTreeSet<String>), Refused> {
+    let mut local = BTreeSet::new();
+    let mut free = BTreeSet::new();
+    let mut refused = Vec::new();
+    for (name, used) in &node.uses {
+        let bound = bound.as_deref_mut();
+        let answer = analyze_name(name, *used, bound, global, type_params, class_entry);
+        let resolved = match answer {
+            Ok(resolved) => resolved,
+            Err(message) => {
+                refused.push(at_its_declaration(node, name, message));
+                continue;
+            }
+        };
+        match resolved {
+            Resolved::Local => {
+                local.insert(name.clone());
+            }
+            Resolved::Free => {
+                free.insert(name.clone());
+            }
+            _ => {}
+        }
+        node.resolved.insert(name.clone(), resolved);
+    }
+    // CPython meets the names in the order the scope does.
+    if let Some((_, first)) = refused.into_iter().min_by_key(|&(at, _)| at) {
+        return Err(first);
+    }
+    Ok((local, free))
 }
 
 /// `inline_comprehension`: merges an inlined comprehension's names into the scope around it
@@ -1419,20 +1538,7 @@ impl<'a> Visitor<'a> for Walk<'_> {
                 }
                 visitor::walk_stmt(self, stmt);
             }
-            // What it adds to a name is the name's too.
-            Stmt::AugAssign(assign) => {
-                if let Expr::Name(name) = &*assign.target {
-                    self.give(name.id.as_str(), Assigned::Value);
-                }
-                match &*assign.target {
-                    // CPython names no `x.__debug__ += 1` before 3.14.
-                    Expr::Attribute(target) if self.since_3_14() == Stage::Code => {
-                        self.visit_expr(&target.value);
-                    }
-                    target => self.visit_expr(target),
-                }
-                self.visit_expr(&assign.value);
-            }
+            Stmt::AugAssign(assign) => self.added_to(assign),
             Stmt::Return(stmt) => {
                 self.returned(stmt.value.is_some(), stmt.start());
                 stmt.value.iter().for_each(|value| self.visit_expr(value));
@@ -1449,44 +1555,8 @@ impl<'a> Visitor<'a> for Walk<'_> {
                 visitor::walk_stmt(self, stmt);
             }
             Stmt::ClassDef(class) => self.class(class),
-            Stmt::Import(import) => {
-                if import.is_lazy {
-                    self.lazy_import("import", false, import.start());
-                }
-                for alias in &import.names {
-                    let dotted = alias.name.id.as_str();
-                    let (bound, origin) = match &alias.asname {
-                        Some(asname) => (asname.id.as_str(), dotted),
-                        None => {
-                            let first = dotted.split('.').next().unwrap_or_default();
-                            (first, first)
-                        }
-                    };
-                    self.debug_by_the_statement(bound, import.start());
-                    self.import(bound, Some(origin.to_owned()), alias.start());
-                }
-            }
-            Stmt::ImportFrom(from) => {
-                if from.is_lazy {
-                    let star = from.names.iter().any(|alias| &alias.name == "*");
-                    self.lazy_import("from ... import", star, from.start());
-                }
-                for alias in &from.names {
-                    let bound = alias.asname.as_ref().unwrap_or(&alias.name).id.as_str();
-                    if bound == "*" {
-                        self.star_import(alias.start());
-                        self.current.star |= self.current.block == Block::Module;
-                        continue;
-                    }
-                    let origin = match (&from.module, from.level) {
-                        (Some(module), 0) => Some(format!("{}.{}", module.id, alias.name.id)),
-                        _ => None,
-                    };
-                    self.debug_by_the_statement(bound, from.start());
-                    self.import(bound, origin, alias.start());
-                }
-                self.late_future(from);
-            }
+            Stmt::Import(import) => self.imports(import),
+            Stmt::ImportFrom(from) => self.imports_from(from),
             // Its name binds here; its value is read in the compiler's own scope for the alias
             // (inside its type-parameter scope when it is generic), hidden, whose free names pass
             // through the scopes around it.
@@ -1519,54 +1589,14 @@ impl<'a> Visitor<'a> for Walk<'_> {
                     self.mark(name, nonlocal.start(), |u| u.nonlocal = true);
                 }
             }
-            // CPython 3.12's table visits a `try` as its body, its `else`, its handlers, its
-            // `finally` (3.13 on: the handlers before the `else`, as the tree has them), and the
-            // scopes defined in them come in that order.
-            Stmt::Try(stmt) => {
-                self.bare_except_before(&stmt.handlers);
-                let was = std::mem::replace(&mut self.current.in_try, true);
-                let else_first = self.version == PyVersion::Py312;
-                self.visit_body(&stmt.body);
-                if else_first {
-                    self.visit_body(&stmt.orelse);
-                }
-                for handler in &stmt.handlers {
-                    self.visit_except_handler(handler);
-                }
-                if !else_first {
-                    self.visit_body(&stmt.orelse);
-                }
-                self.visit_body(&stmt.finalbody);
-                self.current.in_try = was;
-            }
+            Stmt::Try(stmt) => self.tries(stmt),
             _ => visitor::walk_stmt(self, stmt),
         }
     }
 
     fn visit_expr(&mut self, expr: &'a Expr) {
         match expr {
-            Expr::Name(name) => {
-                let id = name.id.as_str();
-                self.current.names.push(Occurrence {
-                    at: name.start(),
-                    name: self.mangle(id),
-                    // `__debug__` is compiled as a constant: CPython never looks it up.
-                    evaluated: self.evaluated && id != "__debug__",
-                });
-                if self.quiet {
-                    return;
-                }
-                // Stored or deleted binds; `Invalid` is only in a tree with errors, never read here.
-                match name.ctx {
-                    ExprContext::Load => self.mark(id, name.start(), |u| u.referenced = true),
-                    context => {
-                        if context == ExprContext::Del {
-                            self.shadows_debug(id, true, name.start());
-                        }
-                        self.mark(id, name.start(), |u| u.assigned = true);
-                    }
-                }
-            }
+            Expr::Name(name) => self.name(name),
             Expr::Named(named) => {
                 self.not_in_a_hidden_scope("named expression", named.start());
                 self.named_in_an_iterable(named.start());

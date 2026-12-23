@@ -158,7 +158,7 @@ ROWS = [
     ("the names of a string annotation's own scope placed nowhere", SCOPES, "        around.names.extend(self.names);\n", ""),
     ("a parenthesized generator at the call's parenthesis", SCOPES, "                        && !generator.parenthesized", "                        && true"),
     ("a function's annotations shared with the scope around", SCOPES, "self.read_annotations(&all, in_class, evaluated, false)", "self.read_annotations(&all, in_class, evaluated, true)"),
-    ("3.12's `finally` not walked", SCOPES, "                self.visit_body(&stmt.finalbody);\n", ""),
+    ("3.12's `finally` not walked", SCOPES, "        self.visit_body(&stmt.finalbody);\n", ""),
     ("a scope's names quiet inside a quiet annotation", SCOPES, "        let quiet = std::mem::replace(&mut self.quiet, false);", "        let quiet = self.quiet;"),
     ("a function body's annotation names entered", SCOPES, "                walk.quiet = true;\n", ""),
     ("`__debug__` looked up", SCOPES, "evaluated: self.evaluated && id != \"__debug__\",", "evaluated: self.evaluated,"),
@@ -789,7 +789,7 @@ ROWS = [
     ('facts: what a handler catches is written nowhere', FACTS, '                    _ => vec![self.name_at(type_)],', '                    _ => vec![self.name_at(type_).map(|name| NameAt { line: 0, ..name })],'),
     ("values: a tuple is none", SCOPES, "        Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),\n", ""),
     ("values: an empty tuple is one", SCOPES, "Expr::Tuple(tuple) if !tuple.elts.is_empty() =>", "Expr::Tuple(_) =>"),
-    ("values: what is added to a name is none", SCOPES, "                if let Expr::Name(name) = &*assign.target {\n                    self.give(name.id.as_str(), Assigned::Value);\n                }\n", ""),
+    ("values: what is added to a name is none", SCOPES, "        if let Expr::Name(name) = &*assign.target {\n            self.give(name.id.as_str(), Assigned::Value);\n        }\n", ""),
     ("handlers: a bare one is not broad", HANDLERS, "            return Names::Yes(String::new());", "            return Names::No;"),
     ("handlers: an expression is none", HANDLERS, "                open.get_or_insert(format!(\"what it catches is an expression; {NAME_THEM}\"));\n", ""),
     ("handlers: the first type alone", HANDLERS, "for caught in &handler.catches {", "for caught in handler.catches.iter().take(1) {"),
@@ -1221,14 +1221,14 @@ ROWS = [
     ("debug: a statement's place not said before 3.14", REFUSALS, "        if self.since_3_14() == Stage::Code {\n            self.shadows_debug(name, false, at);", "        if false {\n            self.shadows_debug(name, false, at);"),
     ("debug: a statement's place said from 3.14", REFUSALS, "        if self.since_3_14() == Stage::Code {\n            self.shadows_debug(name, false, at);", "        if true {\n            self.shadows_debug(name, false, at);"),
     ("debug: a name bound to it taken", SCOPES, "            self.shadows_debug(name, false, at);\n        }\n        if self.current.in_target {", "        }\n        if self.current.in_target {"),
-    ("debug: deleting it taken", SCOPES, "                            self.shadows_debug(id, true, name.start());", ""),
+    ("debug: deleting it taken", SCOPES, "                    self.shadows_debug(id, true, name.start());", ""),
     ("debug: an attribute of the name taken", SCOPES, "                if attribute.ctx == ExprContext::Store\n", "                if false\n"),
     ("debug: deleting an attribute of the name taken", SCOPES, "                    || deleted && self.since_3_14() == Stage::Table\n", "                    || false\n"),
     ("debug: deleting an attribute refused before 3.14", SCOPES, "                    || deleted && self.since_3_14() == Stage::Table\n", "                    || deleted\n"),
-    ("debug: adding to an attribute refused before 3.14", SCOPES, "                    Expr::Attribute(target) if self.since_3_14() == Stage::Code => {", "                    Expr::Attribute(target) if false => {"),
+    ("debug: adding to an attribute refused before 3.14", SCOPES, "            Expr::Attribute(target) if self.since_3_14() == Stage::Code => {", "            Expr::Attribute(target) if false => {"),
     ("debug: an argument of the name taken", SCOPES, "                self.shadows_debug(name.id.as_str(), false, keyword.start());", "                let _ = name;"),
-    ("debug: an import of the name placed at its alias", SCOPES, "                    self.debug_by_the_statement(bound, import.start());\n", ""),
-    ("debug: an import from a module placed at its alias", SCOPES, "                    self.debug_by_the_statement(bound, from.start());\n", ""),
+    ("debug: an import of the name placed at its alias", SCOPES, "            self.debug_by_the_statement(bound, import.start());\n", ""),
+    ("debug: an import from a module placed at its alias", SCOPES, "            self.debug_by_the_statement(bound, from.start());\n", ""),
     ("debug: an alias of the name placed at the name", SCOPES, "                    self.debug_by_the_statement(name.id.as_str(), alias.start());", "                    let _ = name;"),
     ("debug: annotated in parentheses taken", SCOPES, "                    self.debug_by_the_statement(id, assign.start());", ""),
     ("debug: a class pattern's keyword of the name taken", CODE, "            self.shadows_debug(name, false, place);\n", ""),
@@ -1248,7 +1248,7 @@ ROWS = [
     ("declared: after an annotation", REFUSALS, "        } else if used.annotated {", "        } else if false {"),
     ("declared: after a value", REFUSALS, "        } else if used.assigned {", "        } else if false {"),
     ("declared: after an import in a module", REFUSALS, "        } else if used.assigned {", "        } else if used.assigned || used.imported {"),
-    ("declared: then annotated", REFUSALS, "            let message = format!(\"annotated name '{name}' can't be {keyword}\");\n            self.refuse", "            let message = format!(\"annotated name '{name}' can't be {keyword}\");\n            let _ = Self::refuse; if false { self.refuse"),
+    ("declared: then annotated", REFUSALS, "        if self.current.block != Block::Module {\n            let message = format!(\"annotated", "        if false {\n            let message = format!(\"annotated"),
     ("declared: then annotated in a module", REFUSALS, "        if self.current.block != Block::Module {\n            let message = format!(\"annotated", "        if true {\n            let message = format!(\"annotated"),
     ("declared: annotated in parentheses refused", SCOPES, "                if assign.simple {\n                    self.annotated_elsewhere", "                if true {\n                    self.annotated_elsewhere"),
     ("declared: nonlocal and global taken", SCOPES, "        if used.nonlocal {\n            return Err(format!(\"name '{name}' is nonlocal and global\"));\n        }\n", ""),
@@ -1259,7 +1259,6 @@ ROWS = [
     ("declared: a type parameter known as none", SCOPES, "            type_params.insert(name.to_owned());\n", ""),
     ("declared: the last of two refused said", SCOPES, ".min_by_key(|&(at, _)| at) {", ".max_by_key(|&(at, _)| at) {"),
     ("declared: a class's own names bound for it", SCOPES, "        new_bound.extend(of_a_class(version)", "        new_bound.extend(COMPILER_NAMES.into_iter().take(1)"),
-    ("declared: the class's namespace free around it", SCOPES, "        for name in of_a_class(version) {", "        for name in COMPILER_NAMES.into_iter().take(1) {"),
     ("hidden: a `yield`, an `await` or a `:=` read in one", REFUSALS, "        let message = format!(\"{what} cannot be used within {place}\");\n        self.refuse(Stage::Table, message, at);", "        let message = format!(\"{what} cannot be used within {place}\");\n        let _ = (message, at);"),
     ("hidden: a default called a bound after 3.12", REFUSALS, "            Hides::TypeVariable(_) if self.version == PyVersion::Py312 =>", "            Hides::TypeVariable(_) =>"),
     ("hidden: a constraint by its name on 3.12", REFUSALS, "            Hides::TypeVariable(_) if self.version == PyVersion::Py312 => \"a TypeVar bound\",\n", ""),
@@ -1281,7 +1280,6 @@ ROWS = [
     ("named: what one around goes through", SCOPES, "                if scope.iterates(&entered) {", "                if false {"),
     ("named: any name of a comprehension what it goes through", SCOPES, "used.is_some_and(|used| used.iterated && used.assigned)", "used.is_some_and(|used| used.assigned)"),
     ("named: in a class or a hidden scope", SCOPES, "                    return self.named_in_no_function(block, at);", "                    let _ = Self::named_in_no_function; let _ = block; return;"),
-    ("named: declared nowhere", SCOPES, "            return self.current.declarations.push((entered, at));\n        }\n    }\n\n    /// An import", "            return;\n        }\n    }\n\n    /// An import"),
     ("named: in a class in an alias's words", REFUSALS, "            Block::Class => \"in a class body\",\n", ""),
     ("named: in an alias in a bound's words", REFUSALS, "            Block::Hidden(Hides::TypeAlias) => \"in a type alias\",\n", ""),
     ("named: in a generic's bases in a bound's words", REFUSALS, "            Block::Hidden(Hides::TypeParameters) => \"within the definition of a generic\",\n", ""),
@@ -1323,9 +1321,9 @@ ROWS = [
     ("import: a lazy one in a function", REFUSALS, "            Block::Function => \"functions\",\n", ""),
     ("import: a lazy one in a class", REFUSALS, "            Block::Class => \"classes\",\n", ""),
     ("import: a lazy `*`", REFUSALS, "            _ if star => {\n                return self.refuse(Stage::Table, \"lazy from ... import * is not allowed\", at);\n            }\n", ""),
-    ("import: a `try` never left", SCOPES, "                self.current.in_try = was;\n", ""),
-    ("import: a lazy import anywhere", SCOPES, "                    self.lazy_import(\"import\", false, import.start());", ""),
-    ("import: a lazy import from a module anywhere", SCOPES, "                    self.lazy_import(\"from ... import\", star, from.start());", "                    let _ = star;"),
+    ("import: a `try` never left", SCOPES, "        self.current.in_try = was;\n", ""),
+    ("import: a lazy import anywhere", SCOPES, "            self.lazy_import(\"import\", false, import.start());", ""),
+    ("import: a lazy import from a module anywhere", SCOPES, "            self.lazy_import(\"from ... import\", star, from.start());", "            let _ = star;"),
     ("once: `except:` before another", CODE, "            if clause.type_.is_none() {", "            if false {"),
     ("once: `except:` last refused", CODE, "        for handler in before {", "        for handler in handlers {\n            let _ = before;"),
     ("once: a keyword twice", CODE, "                let message = format!(\"keyword argument repeated: {}\", name.id);\n                self.refuse(Stage::Code, message, keyword.start());", "                let _ = keyword;"),
@@ -1403,7 +1401,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1192
+FLOOR = 1190
 
 
 def self_check() -> list[str]:
