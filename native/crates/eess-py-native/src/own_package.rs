@@ -18,7 +18,7 @@ use ruff_python_ast::{
     StmtNonlocal,
 };
 
-use crate::facts::is_dotted;
+use crate::facts::{is_dotted, visit_head};
 use crate::scopes::Scope;
 
 /// What a module's code says of its own `__package__`, worked out once as its facts are read.
@@ -380,16 +380,7 @@ impl<'a> Walk<'a, '_> {
     }
 
     fn function_def(&mut self, function: &'a StmtFunctionDef) {
-        for decorator in &function.decorator_list {
-            self.visit_decorator(decorator);
-        }
-        if let Some(params) = &function.type_params {
-            self.visit_type_params(params);
-        }
-        self.visit_parameters(&function.parameters);
-        if let Some(returns) = &function.returns {
-            self.visit_annotation(returns);
-        }
+        visit_head(self, function);
         self.functions.push(Function::default());
         let around = (
             std::mem::replace(&mut self.in_a_class, false),
@@ -459,9 +450,9 @@ impl<'a> Visitor<'a> for Walk<'a, '_> {
             // What another function may read under that name.
             Stmt::Global(StmtGlobal { names, .. }) | Stmt::Nonlocal(StmtNonlocal { names, .. }) => {
                 if let Some(function) = self.function() {
-                    function
-                        .handed_on
-                        .extend(names.iter().map(|name| name.as_str()));
+                    for name in names {
+                        function.handed_on.insert(name.as_str());
+                    }
                 }
             }
             _ => visitor::walk_stmt(self, stmt),

@@ -52,7 +52,8 @@ forms do it, read from the sources by a script; a module may have several:
 **By where the name comes from.** A computed name has to come from somewhere. A cause, as today, where a module works on its own namespace by an expression
 that says so (`globals()`, `vars()` or `locals()` at its top, written to by a computed key, updated or handed on; `exec`, `eval`; a frame's globals; `sys.modules` by a computed
 key; `import_module(__name__)`), and where it copies names from another thing in the function that sets them. Every other form is a cause only where the project
-spells `__package__`: as a string, a keyword, or a name or an attribute that is stored. It leaves 314 modules in 85 projects, and no finding in httpx.
+spells `__package__`: as a string, a keyword, or a name or an attribute that is stored. It leaves 314 modules in 85 projects by the script,
+329 with what was settled as it was built, and no finding in httpx.
 
 What the second lets pass is a name that the project's source does not spell where it is set, tried with Python 3.12 to 3.15, which takes the other package in each:
 
@@ -84,9 +85,27 @@ Three things were settled as it was built:
 
 ## What it changes
 
-Counted by the engine over the same 314 projects, the import rule and the cycles rule: @COUNT@
+Counted by the engine over the same 314 projects, the import rule and the cycles rule:
 
-@LOT@
+|                                         | before | after |
+| --------------------------------------- | ------ | ----- |
+| modules in doubt                        | 916    | 345   |
+| projects with one                       | 135    | 87    |
+| findings of the import rule that say so | 11,214 | 5,193 |
+| findings of the cycles rule that say so | 8,617  | 3,635 |
+
+No module is in doubt that was not. In the place of the findings that went, 709 violations of the import rule and 10,372 imports in a cycle can now be seen, and some causes of other
+records, such as a package that sets its own `__path__`.
+
+17 of the 345 are in two projects, sympy and nltk, which hold files that are nested too deeply for eess-py to parse. Such a file runs, and may write the name in a way that its text does
+not show, so it counts as spelling it. It has a finding of its own; left out by `ignore`, it is read by its text, and the 17 are known.
+
+30 of the 571 modules that are no longer in doubt, drawn by lot, were read, and a minimal copy of what each does was run by Python 3.12 to 3.15: none sets its module's `__package__`, and
+every relative import takes the module's own package.
+
+The count found two mistakes of the fix's first form, each now with a case that was red first and a row. Beside a `*` import `globals()` was not recognised as a way to work on the
+module's own names, so a module that has another way on bug 0846's list as well was in doubt before and not after, a false green in netbox's settings; `own_beside_a_star.py` in the set `package` holds it now. And any file that does not parse counted as spelling
+the name, whatever its text, which held 40 modules too many.
 
 ## Verification
 
@@ -97,7 +116,7 @@ Counted by the engine over the same 314 projects, the import rule and the cycles
       the project spells the name as a keyword, in a text, in a text of two pieces, as an attribute or a parameter, in a file that does not parse or that the rule leaves out, and where a file in another encoding may.
 - [x] What passes, green and marked as wrong in its verdict: three rules, for [bug 0947](../0947-a-package-that-a-module-sets-by-a-name-its-project-does-not-spell-is-not-seen.md).
 - [x] It only narrows: every module of a recorded answer that "may set" its own `__package__` has one of the ways bug 0846 asked for (a test of the crate), and no answer of the other
-      recorded sets moves. @NARROW@
+      recorded sets moves. Over the 314 projects, no module is in doubt after that was not before.
 - [x] @ROWS@
 
 Deferred: none

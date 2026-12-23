@@ -17,7 +17,7 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
 use crate::PyVersion;
-use crate::facts::{Facts, dotted_parts, first_name_start, is_loaded_name};
+use crate::facts::{Facts, dotted_parts, first_name_start, is_loaded_name, visit_head};
 
 /// What a package does with its own `__path__`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -398,16 +398,7 @@ impl<'a> Visitor<'a> for Walk<'a> {
                 self.read.stars.push((import.level, module));
             }
             Stmt::FunctionDef(function) => {
-                for decorator in &function.decorator_list {
-                    self.visit_decorator(decorator);
-                }
-                if let Some(params) = &function.type_params {
-                    self.visit_type_params(params);
-                }
-                self.visit_parameters(&function.parameters);
-                if let Some(returns) = &function.returns {
-                    self.visit_annotation(returns);
-                }
+                visit_head(self, function);
                 self.functions.push(Some(function));
                 self.visit_body(&function.body);
                 self.functions.pop();

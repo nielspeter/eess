@@ -1399,6 +1399,21 @@ fn text_of(expr: &Expr) -> Option<String> {
     .filter(|text| !text.contains('\u{fffd}'))
 }
 
+/// Visits what Python runs of a function where it stands, in its order: its decorators, what its parameters take unless
+/// they are given it, and their types.
+pub(crate) fn visit_head<'a>(visitor: &mut impl Visitor<'a>, function: &'a StmtFunctionDef) {
+    for decorator in &function.decorator_list {
+        visitor.visit_decorator(decorator);
+    }
+    if let Some(params) = &function.type_params {
+        visitor.visit_type_params(params);
+    }
+    visitor.visit_parameters(&function.parameters);
+    if let Some(returns) = &function.returns {
+        visitor.visit_annotation(returns);
+    }
+}
+
 /// Where a dotted name's first name is: in `(os).environ`, after the parenthesis.
 pub(crate) fn first_name_start(expr: &Expr) -> TextSize {
     match expr {
