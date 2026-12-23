@@ -79,16 +79,18 @@ of rules, is in them. They go with the resolver.
 
 - The entries over a file are the same, in another order. What a file is named goes into a set, or is taken where it is the only
   one, so no order shows. Whose a file is was and is the longest entry's, and of two at one folder the first given.
-- Which root a file is of was the last of two at one folder and is the first now. A run has no two: its roots are each once, by
-  their path (`each_once`, `judge.rs`). Two resolvers may have: one made to ask where a name is with a folder more (`find_with`),
-  and that of the `resolve` operation, which the recorders ask and eess-py does not, of the roots its request gives. Two roots at
-  one folder give a file one name and hold the same modules, whichever is taken.
+- Which root a file is of was the last of two at one folder and is the first now. A rule cannot show it: a run's roots are each
+  once, by their path (`each_once`, `judge.rs`), and the resolver made to ask where a name is with a folder more (`find_with`) may
+  have two, which hold the same modules.
 - The second leaves out only roots where a search finds nothing: what is held is what `search` reads of a root, its folders
   and its files less each suffix of a loader's, whatever the suffix begins with.
 
-**One answer does change, of the `resolve` operation, and was wrong.** It gave the resolver its roots as the request spells them, and a
-file under `x/../src` alone was a module of none. The resolver takes each root in one spelling now, `..` and a last `/` applied, as
-a rule's always were.
+**Two answers do change, of the `resolve` operation**, which the recorders ask and eess-py does not:
+
+- it gave the resolver its roots as the request spells them, and a file under `x/../src` alone was a module of none. The resolver takes
+  each root in one spelling now, `..` and a last `/` applied, as a rule's always were;
+- where its request gives one folder twice, a file's own relative import is said to be found in the first of the two, by its index,
+  where the last was said. Python looks in the first.
 
 ## After
 
@@ -138,6 +140,9 @@ roots. Of its 13 s, 37% reads the project and 15% parses a text again for one na
       root that is a file left out, a root as it is spelled, no weight, and a name looked for by a file's whole name, by what
       stands before its first dot, or by no folder. The rows that quoted the code before quote the new, and are red.
 - [x] The same answer, by its hash, before and after, on dify, saleor, freqtrade and each synthetic project.
+- [x] A review's maker of projects whose roots lie in, on and beside each other, 200 projects, against the engine of 3be9f099: 2,400 rules, 0
+      differ, and 0 asked again on a kept handle. Of 800 `resolve` requests, 797 answer as the old engine does when it is given the roots by
+      their folders; the other 3 differ by the index of a folder given twice.
 - [x] The crate's recorded cases, laws and runs green, none of them changed; and `random_rules.py` over 80 projects and a new
       seed (93420261), 0 differ.
 
