@@ -5,6 +5,7 @@ use eess_kernel::collect_result::WhyNothing;
 use eess_kernel::undecided::{Membership, Op, membership};
 
 use super::{Element, Owners, What};
+use crate::author::Answers;
 use crate::facts::CommentKind;
 use crate::globs::python_files;
 use crate::modules::Modules;
@@ -23,14 +24,15 @@ pub(super) fn is_subject(element: &Element<'_>) -> bool {
 }
 
 impl PyRule {
-    /// Which of the filters, asked in the order they are written, was the first to leave none of the subjects of `project`:
+    /// Which of the filters, asked in the order they are written, but what the rule's author wrote last, as it is asked of what
+    /// eess-py's own leave (`ask_predicates`), was the first to leave none of the subjects of `project`:
     /// of a rule that examined nothing and left nothing undecided, over files that were read. A file with no facts holds
     /// subjects no one counts, and a rule whose filters may select one of them is undecided.
     pub(super) fn kept_nothing(
         &self,
         project: &Project,
-        runs: &[Modules<'_>],
-        owners: &Owners,
+        (runs, owners): (&[Modules<'_>], &Owners),
+        answers: &Answers,
     ) -> Result<WhyNothing, String> {
         let read = |file: &&crate::project::PyFile| matches!(file.read, Read::Facts(_));
         let files = project.files.iter().filter(read).count();
@@ -59,10 +61,12 @@ impl PyRule {
         }
         let mut asked = Vec::new();
         for modules in runs {
-            asked.push(self.predicates(modules)?);
+            asked.push(self.predicates(modules, Some(answers))?);
         }
         let mut among = format!("in the {} read", python_files(files));
-        for (at, filter) in self.of_kind(Kind::Filter).enumerate() {
+        let mut filters: Vec<(usize, &PyStep)> = self.of_kind(Kind::Filter).enumerate().collect();
+        filters.sort_by_key(|(_, filter)| matches!(filter.args, PyArgs::Written(_)));
+        for (at, filter) in filters {
             let before = left.len();
             left.retain_mut(|(element, runs)| {
                 runs.retain(|run| {
@@ -120,6 +124,10 @@ impl PyRule {
                 };
                 (format!("{does} {}", or_listed(&names)), mend.to_owned())
             }
+            PyArgs::Written(_) => (
+                format!("passes {}", self.written(filter)),
+                "correct the predicate".to_owned(),
+            ),
             _ => (
                 format!("passes {}", self.written(filter)),
                 "correct the filter".to_owned(),
@@ -129,6 +137,9 @@ impl PyRule {
 
     /// `filter` as the rule's file writes it, between backticks: `` `reside_in("app/**")` ``.
     fn written(&self, filter: &PyStep) -> String {
+        if let PyArgs::Written(written) = &filter.args {
+            return format!("the predicate `{}`", written.description);
+        }
         let args: Vec<&str> = match &filter.args {
             PyArgs::Glob(glob) => vec![glob],
             PyArgs::Names(names) => names.iter().map(String::as_str).collect(),

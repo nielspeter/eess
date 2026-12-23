@@ -3,7 +3,7 @@
 //! file is judged in the run whose folder is the longest that holds it, and too in each run one of whose
 //! own roots holds it (a member nested in another, whose run collects it); each subject is examined where
 //! any of them selects it, and counted once (bug 0960); what a run says is said once; a name of the rule's own is
-//! asked of the runs the rule selects something in, and is wrong only where each of them finds it so (bug 0915); no refusal turns on a run's roots (each is
+//! asked of the runs whose files the rule's globs select, and is wrong only where each of them finds it so (bug 0915); no refusal turns on a run's roots (each is
 //! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
 //! Asked of every recorded rule case, with runs made of its roots (each root's folder a run of its own,
@@ -482,6 +482,17 @@ fn restricted(plan: &Value, filters: &[(&'static str, String)]) -> Value {
     plan
 }
 
+/// The rule of the files that the globs of `plan` select: of its modules, by its filters of paths alone.
+fn files_of(plan: &Value) -> Value {
+    let mut plan = plan.clone();
+    let chain = plan["chain"].as_array_mut().unwrap();
+    chain[0]["name"] = json!("modules");
+    chain.retain(|step| {
+        ["modules", "that", "resideIn", "doNotResideIn"].contains(&step["name"].as_str().unwrap())
+    });
+    plan
+}
+
 /// What a cause that another run's roots answer says to do with the runs, and what it says alone.
 const WITH_THE_RUNS: &str =
     "Import it from a module this run finds, or move it to a package every run has.";
@@ -495,8 +506,8 @@ const ITS_FOLDER: (&str, &str) = (", or, if the program runs with `", "'] })");
 /// name: the message the engine gives with the runs, and the one it gives alone.
 fn as_alone(message: &str) -> String {
     let opening = "only another run of pytest finds `";
-    // On a file, and of a name of the rule's that is asked where the rule selects something (bug 0915).
-    let closing = ["` here", "and this rule selects nothing there"];
+    // On a file, and of a name of the rule's that is asked where the rule selects a file (bug 0915).
+    let closing = ["` here", "and this rule selects no file there"];
     let Some(start) = message.find(opening) else {
         return message.to_owned();
     };
@@ -736,10 +747,17 @@ fn differs(
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
     let mut asked: Vec<(bool, Value, i64)> = Vec::new();
     let mut added: Vec<String> = Vec::new();
+    // The runs that judge a file the rule's globs select.
+    let mut reached: Vec<usize> = Vec::new();
     for (at, run) in runs.iter().enumerate() {
         for (filters, owned) in pieces(project, runs, at) {
             added.extend(filters.iter().map(|(_, glob)| format!("('{glob}')")));
             let restricted = restricted(plan, &filters);
+            let of_files = request(&files_of(&restricted), environment, &roots_of(run), None);
+            let (files, _) = said(of_files, true, fixture);
+            if reached.last() != Some(&at) && files["elements"] != json!([]) {
+                reached.push(at);
+            }
             let request = request(&restricted, environment, &roots_of(run), None);
             let (said, collected) = said(request.clone(), select, fixture);
             let examined = collected
@@ -784,15 +802,8 @@ fn differs(
         out.push(format!("no run refuses, and the runs answer {whole}"));
         return out;
     };
-    // The runs the rule selects something in have a say of its names; where it selects nothing at all, each has.
-    let selects_some = |at: usize| {
-        let of_the_run = alone.iter().filter(|(run, ..)| *run == at);
-        let receipts = of_the_run.filter_map(|(_, _, _, receipt, _)| receipt.as_ref());
-        receipts
-            .filter_map(|receipt| receipt["evidence"]["examined"].as_i64())
-            .any(|examined| examined > 0)
-    };
-    let mut has_a_say: Vec<usize> = (0..runs.len()).filter(|at| selects_some(*at)).collect();
+    // The runs whose files the rule's globs select have a say of its names; where they select none at all, each has.
+    let mut has_a_say = reached;
     if has_a_say.is_empty() {
         has_a_say.extend(0..runs.len());
     }
