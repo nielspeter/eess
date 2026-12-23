@@ -28,23 +28,33 @@ run of `a` has no `only_b`, so the name is dead there; the run of `b` has it, so
 
 ## Fix
 
-A name is the rule's and not a run's, so it is asked of every run together (`of_the_runs`, `native/crates/eess-py-native/src/imports.rs`), once for the rule and before any
-run judges:
+A name is the rule's and not a run's, so it is asked once for the rule, of the runs the rule selects something in, before any run judges
+(`of_the_runs`, `native/crates/eess-py-native/src/imports.rs`):
 
 - A run that has nothing to say of the name has it: then it is right, whatever the others say.
-- A name declared missing is wrong where any run has it.
-- Where no run has it and one cannot say, that is not known, in that run's words.
-- Where every run says that it is nothing, the run that finds the most of it says why: `` `only_b` binds no `gone` ``, and not that `only_b` is no module, which holds of another run.
-  A method of a class's objects is found whole.
+- A name declared missing is wrong where any of them has it.
+- Where none has it and one cannot say, that is not known, in that run's words.
+- Where each says that it is nothing, that is said once, by the run that finds the most of it: `` `only_b` binds no `gone` ``, and not that `only_b` is no module, which holds of another run.
+  A method of a class's objects is found whole. Where two find as much and would correct the name differently, the fix says what each run holds, each by its folder.
+
+**A run in which the rule selects nothing has no say** (decided 2026-12-23 by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), after the enforcement review of this fix). Each member may have an `app`,
+and only `b`'s an `app/db.py`. A rule over `a/**` that forbids `app.db` guards nothing in `a`, and says so, as it does over `project("a")` ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)). A rule that `a` may not
+use `b`'s `only_b` is told that only another run finds it, and declares it with `.expect_missing("only_b")`; an import of it in `a` is found all the same. Where the rule selects nothing in any run, each run is asked.
 
 An import that only another run resolves is still told apart where it stands ("only another run of pytest finds `x`", task 97).
 
+Left as it was: whether a `not_call` forbids nothing beside a `call` that keeps other names is asked of every run, the runs without such a call as well
+(`a_not_call_that_one_run_can_find_is_not_said_to_forbid_nothing`).
+
 ## Verification
 
-- [x] Red first: `a_name_that_one_run_alone_has_is_the_rules_name` (`judge.rs`), over three runs. Before the fix a right name was red, and a wrong one was said twice, with two reasons that contradict each other. Each is now said once, or not at all.
-- [x] `test_a_name_that_one_member_alone_has_is_right_and_no_missing_one` (`packages/py/tests/test_terminals.py`), through `violations()` and `check()`.
-- [x] The law of `native/crates/eess-py-native/tests/rule_runs.rs` says what it now holds of a rule's own names: each run is asked alone, and the names combined by hand.
-- [x] Seven sabotage rows, and two whose text moved.
+- [x] Red first: `a_name_that_one_run_alone_has_is_the_rules_name` (`judge.rs`), over three runs, with 19 names. Before the fix a right name was red, and a wrong one was said twice, with two reasons that contradict each other. Each is now said once, or not at all.
+- [x] `test_a_name_is_asked_of_the_runs_a_rule_selects_something_in` (`packages/py/tests/test_terminals.py`), through `violations()` and `check()`.
+- [x] The law of `native/crates/eess-py-native/tests/rule_runs.rs` says what it now holds of a rule's own names: each run is asked alone, and the names combined by hand. So does the law of the runs in
+      `native/conformance/record/py/random_rules.py`, over projects made at random; its first form still held what the fix changes, and the review found that. Seed 915 (80 projects, 3.12) meets
+      17 names that some of the runs have and some have not: no rule breaks the law. With a name that one run has planted as nothing, it says 11 differences; with every run asked, 20.
+      That seed was red for one other reason, in the law of the cycles: [bug 0970](./0970-the-random-comparison-asks-for-a-cycle-through-a-package-that-sets-its-own-path.md).
+- [x] Thirteen sabotage rows, each red under `cargo test -p eess-py-native --lib a_name_that_one_run_alone_has_is_the_rules_name`, and two whose text moved.
 
 ## References
 

@@ -47,8 +47,12 @@ impl Kind {
         sets
     }
 
-    /// The bytes of the input of `case` in the set `dir`, checked against those it was recorded on.
+    /// The bytes of the input of `case` in the set `dir`, checked against those it was recorded on;
+    /// or the source the case itself holds, beside its answers.
     pub fn input(&self, dir: &Path, case: &Value) -> Vec<u8> {
+        if let Some(source) = case["source"].as_str() {
+            return source.into();
+        }
         let file = case["file"].as_str().unwrap();
         let bytes = fs::read(dir.join("inputs").join(file)).unwrap();
         let sha256: String = Sha256::digest(&bytes)
@@ -67,17 +71,23 @@ impl Kind {
         bytes
     }
 
-    /// The set's inputs and its cases name the same files, each once, and there is at least one;
+    /// The set's inputs and its cases name the same files, each once, and there is at least one (a
+    /// set whose cases hold their sources has no inputs beside them);
     /// every case is answered on exactly the CPythons the set was recorded on (`pythons`), which are
     /// the ones eess-py claims. So a case dropped, an input left unrecorded, or a set emptied fails
     /// the replay rather than shrink it.
     pub fn check_the_set_is_whole(&self, name: &str, dir: &Path, doc: &Value) {
         let set = format!("{}/{name}", self.folder);
-        let mut inputs = files_under(&dir.join("inputs"), "");
+        let cases = doc["cases"].as_array().unwrap();
+        let held = cases.iter().filter(|case| case["source"].is_string());
+        let mut inputs: Vec<String> = held
+            .map(|case| case["file"].as_str().unwrap().to_owned())
+            .collect();
+        if inputs.is_empty() {
+            inputs = files_under(&dir.join("inputs"), "");
+        }
         inputs.sort();
-        let mut files: Vec<String> = doc["cases"]
-            .as_array()
-            .unwrap()
+        let mut files: Vec<String> = cases
             .iter()
             .map(|case| case["file"].as_str().unwrap().to_owned())
             .collect();
@@ -103,7 +113,7 @@ impl Kind {
             PyVersion::ALL.map(PyVersion::name),
             "{set}: not recorded on each CPython eess-py claims"
         );
-        for case in doc["cases"].as_array().unwrap() {
+        for case in cases {
             let mut answered: Vec<&str> = case["answers"]
                 .as_object()
                 .unwrap()
@@ -138,6 +148,19 @@ fn files_under(folder: &Path, prefix: &str) -> Vec<String> {
 pub fn json_file(path: &Path) -> Value {
     let text = fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// The line and the 1-based column, in characters, of an error's `offset` in the source's `text`, a
+/// byte-order mark no part of it, and each of Python's line breaks one.
+pub fn place(text: &str, offset: u32) -> (usize, usize) {
+    let before = text[..usize::try_from(offset).unwrap()]
+        .replace("\r\n", "\n")
+        .replace('\r', "\n");
+    let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+    (
+        before.matches('\n').count() + 1,
+        before[line_start..].chars().count() + 1,
+    )
 }
 
 pub fn version(name: &str) -> PyVersion {
