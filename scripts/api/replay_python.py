@@ -1,7 +1,8 @@
 """The rules of the case replay run on Python's builders (`replay-python.mjs`; plan 0686, task 82): each is an expression as an
 author writes it, evaluated, and the plan the rule makes is written as a request has it, but that a corpus, a function and an
 element of the author's own are named as the recorded plan names them. A corpus is loaded by the call its case records, for the
-engine is asked of each step as it is written. No rule is judged.
+engine is asked of each step as it is written. What it refuses is asked for in TypeScript's words, in which the cases hold it; what
+Python's author reads is held by eess-md's own tests (`test_md_words.py`). No rule is judged.
 
 It reads the rules on stdin, `[{id, corpus?, text}]`, and answers each on stdout by its id: the plan's chain, or `{threw}`, what it
 was refused with."""
@@ -98,6 +99,7 @@ def planned(stage: Stage, text: str) -> object:
 
 def main() -> None:
     _runtime.HOOK.preset = called  # type: ignore[method-assign]
+    _runtime.HOOK.host = {"language": "typescript", "spelling": {}}
     rules = json.load(sys.stdin)
     stage = Stage(rules)
     json.dump({rule["id"]: planned(stage, rule["text"]) for rule in rules}, sys.stdout)

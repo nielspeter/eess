@@ -392,13 +392,6 @@ export const descriptionOf = (name) =>
 /** The module an entry point of a dialect is in Python: `./rules/adr` → `eess_md.rules.adr`. */
 export const moduleOf = (dialect, entryPoint) =>
   `${dialect === 'kernel' ? 'eess' : dialect.replaceAll('-', '_')}${entryPoint.slice(1).replaceAll('/', '.')}`
-/** A text of the engine's about a dialect's steps, in the names Python has for them. */
-export const spelled = (text, dialect) =>
-  text.replace(/\b[a-z]+[A-Z][A-Za-z]*\b/g, (name) => spellingOf(dialect).get(name) ?? name)
-const spellingOf = (dialect) => {
-  const read = (of) => JSON.parse(readFileSync(join(ROOT, `native/api/${of}.json`), 'utf8'))
-  return new Laid(read(dialect), read('kernel'), { snake }).spelling()
-}
 
 /** What each generated file should hold: `[{ target, from, text }]`, from the checked-in descriptions. */
 export function generated(read = (file) => readFileSync(join(ROOT, file), 'utf8')) {
