@@ -437,7 +437,7 @@ fn formatted(
 ) -> Result<Called, String> {
     use eess_kernel::format::{FormatOptions, format_violations, format_violations_plain_with};
     use eess_kernel::format_github::format_violations_github;
-    use eess_kernel::format_json::format_violations_json;
+    use eess_kernel::format_json::{Beside, format_violations_json};
     use eess_kernel::session::Suppression;
 
     let arg = |i: usize| arg_at(args, i);
@@ -474,8 +474,11 @@ fn formatted(
                 given,
                 text(1)?,
                 examined,
-                &untested,
-                &suppressed,
+                Beside {
+                    untested: &untested,
+                    suppressed: &suppressed,
+                    notes: session.notes(),
+                },
                 Some(&writer),
             )
         }
@@ -1821,7 +1824,12 @@ fn run_state(
                     .and_then(eess_kernel::words::comment_of)
                     .ok_or_else(|| format!("a suppression whose comment is none: {s}"))?,
             };
-            session.record_comment_suppression_in(rule_id, file, comment);
+            let line = s.get("line").map(|line| {
+                let line = line.as_u64().and_then(|line| u32::try_from(line).ok());
+                line.ok_or_else(|| format!("a suppression whose line is none: {s}"))
+            });
+            let line = line.transpose()?.unwrap_or_default();
+            session.record_comment_suppression_in(rule_id, file, (comment, line));
         }
     }
     for c in coverage_of(request.get("coverage"))? {
@@ -2213,6 +2221,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         docs,
         severity,
         bypass_filters,
+        to_line,
         // The keys a stamp adds are how the object is written, not what the finding says.
         keys: _,
         written,
@@ -2237,6 +2246,7 @@ fn stamped_from(was: &Violation, is: &Violation) -> bool {
         && stamped(&was.docs, docs)
         && *severity == was.severity
         && *bypass_filters == was.bypass_filters
+        && *to_line == was.to_line
         && *written == was.written
         && *fix == was.fix
 }

@@ -3,6 +3,7 @@ use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 use serde_json::{Value, json};
 
 use crate::js;
+use crate::notes::Note;
 use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Suppression};
 use crate::violation::{MemberWriter, Severity, Thrown, Violation};
@@ -85,7 +86,11 @@ pub fn json_violation_with(
 /// value (finding 5887).
 fn suppression_json(c: &Suppression, writer: Option<&dyn MemberWriter>) -> Result<Value, Thrown> {
     let Some(kept) = crate::session::kept_file_place(&c.file) else {
-        return Ok(json!({ "ruleId": c.rule_id, "file": c.file }));
+        let mut said = json!({ "ruleId": c.rule_id, "file": c.file });
+        if c.line > 0 {
+            said["line"] = json!(c.line);
+        }
+        return Ok(said);
     };
     let written = writer
         .ok_or_else(crate::violation::unheld)?
@@ -98,6 +103,15 @@ fn suppression_json(c: &Suppression, writer: Option<&dyn MemberWriter>) -> Resul
     Ok(Value::Object(o))
 }
 
+/// What a report writes beside its findings: the allowlists whose edges nothing tested, the findings a comment waived, and
+/// what the verdict rests on ([`crate::notes`]).
+#[derive(Clone, Copy, Default)]
+pub struct Beside<'a> {
+    pub untested: &'a [EdgeCoverage],
+    pub suppressed: &'a [Suppression],
+    pub notes: &'a [Note],
+}
+
 /// `formatViolationsJson(violations, reason, untested)`. `examined` is the receipt's count when the
 /// violations came with one (`hasEvidence`), else `None`. A member the host holds is written by
 /// `writer`; what writing it threw ends the report (finding 5759).
@@ -105,12 +119,11 @@ pub fn format_violations_json(
     violations: &[Violation],
     reason: Option<&str>,
     examined: Option<i64>,
-    untested: &[EdgeCoverage],
-    suppressed: &[Suppression],
+    beside: Beside<'_>,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<String, Thrown> {
     let shown: Vec<Shown<'_>> = violations.iter().map(Shown::Found).collect();
-    format_shown_json(&shown, reason, examined, untested, suppressed, writer)
+    format_shown_json(&shown, reason, examined, beside, writer)
 }
 
 /// [`format_violations_json`] of findings each read where it lies, the document written as it is
@@ -120,14 +133,13 @@ pub fn format_shown_json(
     shown: &[Shown<'_>],
     reason: Option<&str>,
     examined: Option<i64>,
-    untested: &[EdgeCoverage],
-    suppressed: &[Suppression],
+    beside: Beside<'_>,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<String, Thrown> {
     // `commentSuppressed` comes before `violations` in the report, so `JSON.stringify` writes a
     // kept file (the caller's value, finding 5887) by its `toJSON('file')` before any finding's.
+    let suppressed = beside.suppressed.iter();
     let suppressed = suppressed
-        .iter()
         .map(|c| suppression_json(c, writer))
         .collect::<Result<Vec<_>, _>>()?;
     // A finding whose members the host wrote is its value, those members written there; any other
@@ -154,7 +166,9 @@ pub fn format_shown_json(
             "reason": reason,
             "examined": examined,
         }),
-        untested: untested
+        notes: beside.notes.iter().map(|note| note.text.as_str()).collect(),
+        untested: beside
+            .untested
             .iter()
             .map(|c| json!({ "rule": c.rule, "subjects": c.subjects, "edges": c.edges }))
             .collect(),
@@ -170,6 +184,8 @@ pub fn format_shown_json(
 /// The report's document, written in its keys' order as `JSON.stringify` writes it.
 struct Document<'a, 'v> {
     summary: Value,
+    /// What the verdict rests on, where a run says any ([`crate::notes`]).
+    notes: Vec<&'a str>,
     untested: Vec<Value>,
     suppressed: Vec<Value>,
     violations: Findings<'a, 'v>,
@@ -177,8 +193,11 @@ struct Document<'a, 'v> {
 
 impl Serialize for Document<'_, '_> {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        let mut map = s.serialize_map(Some(4))?;
+        let mut map = s.serialize_map(None)?;
         map.serialize_entry("summary", &self.summary)?;
+        if !self.notes.is_empty() {
+            map.serialize_entry("notes", &self.notes)?;
+        }
         map.serialize_entry("untestedAllowlists", &self.untested)?;
         map.serialize_entry("commentSuppressed", &self.suppressed)?;
         map.serialize_entry("violations", &self.violations)?;

@@ -23,6 +23,25 @@ pub struct Evidence {
     pub dead_glob: Option<String>,
     #[serde(skip_serializing_if = "is_zero")]
     pub undecided: i64,
+    /// Why the rule examined nothing, where its dialect knows: said in the kernel's finding of that.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub why_nothing: Option<Box<WhyNothing>>,
+}
+
+/// Why a rule examined nothing, as its dialect says it (plan 0686, task 42).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WhyNothing {
+    /// Its source loaded nothing: a sentence, which follows what the kernel says of that.
+    Loaded(String),
+    /// Its source holds something and none of it is selected: said in place of the kernel's own list of what that may be (bug
+    /// 0858).
+    Selected {
+        /// What passes nothing, and of how much: `none of the 4 functions in the 2 Python files read passes …`.
+        why: String,
+        /// What to do where something should have passed: `correct the filter`.
+        mend: String,
+    },
 }
 
 fn is_zero(n: &i64) -> bool {
@@ -192,6 +211,7 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
                 not_run: evidence.not_run,
                 dead_glob: None,
                 undecided: evidence.undecided,
+                why_nothing: None,
             },
         );
     }
@@ -487,6 +507,8 @@ impl Columns<'_> {
             docs,
             severity,
             bypass_filters,
+            // How far what it is about goes, for its waivers, which are read before a column holds it.
+            to_line: _,
             // How the object is written, not what the finding says.
             keys: _,
             written,

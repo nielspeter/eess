@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use crate::exclusion_comments::{
     Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
-    WarningKind, comment_covers, is_code_like, is_markdown_like, parse_classified,
+    WarningKind, comment_covers_to, is_code_like, is_markdown_like, parse_classified,
     parse_exclusion_comments,
 };
 use crate::js;
@@ -22,6 +22,7 @@ use crate::violation::{
     MemberWriter, Severity, Thrown, Unreadable, Violation, Writing, Written, WrittenMember,
     add_key, disambiguate_identities,
 };
+use crate::words::Language;
 
 /// One `.excluding()` argument.
 pub enum Exclusion {
@@ -565,7 +566,11 @@ pub(crate) fn excluded_said(
         if refused.contains(&index) {
             session.write_stderr(&format!("[eess] Exclusion '{shown}' in rule '{rule_id}' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead."));
         } else if !matched.contains(&index) && !ctx.silent.contains(&index) {
-            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename."));
+            let mend = match ctx.words.language() {
+                Language::Python => " Remove it, or correct it.",
+                Language::TypeScript => "",
+            };
+            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename.{mend}"));
         } else if let Some((_, edges)) = cycle_edges
             .iter()
             .find(|(i, set)| *i == index && set.len() > 1)
@@ -860,6 +865,7 @@ fn waive_by_comment(
             rule_id: v.rule_id.as_deref(),
             file: std::borrow::Cow::Owned(file_key(&v)),
             line: v.line,
+            to_line: v.to_line,
             held_line: v.held("line"),
             held_file: v.held("file"),
         };
@@ -872,7 +878,43 @@ fn waive_by_comment(
     if !stale_said(session, rule_id, comments, (&spent, &reached), writer) {
         return (Vec::new(), Vec::new());
     }
+    if session.words.language() == Language::Python {
+        others_said(session, rule_id, comments, &kept);
+    }
     (kept, waived_ones)
+}
+
+/// Each waiver over a finding of the rule that is `kept`, where it names other rules alone: a mistyped id waives nothing, and
+/// its author is told which id was meant. Of a Python host's, for stock says none of it.
+fn others_said(
+    session: &mut Session,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    kept: &[Violation],
+) {
+    let mut said: Vec<(&str, u32, Vec<String>)> = Vec::new();
+    for c in comments.iter().filter(|c| c.rule_id != rule_id) {
+        let over = |v: &Violation| {
+            !v.bypass_filters && v.file == c.file && comment_covers_to(c, (v.line, v.to_line))
+        };
+        if !kept.iter().any(over) {
+            continue;
+        }
+        let id = format!("'{}'", c.rule_id);
+        let mut same = said.iter_mut();
+        match same.find(|(file, line, _)| *file == c.file && *line == c.line) {
+            Some((_, _, ids)) => ids.push(id),
+            None => said.push((&c.file, c.line, vec![id])),
+        }
+    }
+    for (file, line, ids) in said {
+        let notice = format!(
+            "[eess] The waiver at {}:{line} waives nothing of '{rule_id}', which has a finding there: it names {}.",
+            session.shown(file),
+            ids.join(" and ")
+        );
+        session.write_stderr(&notice);
+    }
 }
 
 /// Marks each of the rule's waivers that covers `v`, a finding no waiver may suppress (an ADR-021
@@ -892,7 +934,7 @@ pub(crate) fn reached_unsuppressable(
         return;
     }
     for (k, c) in comments.iter().enumerate() {
-        if c.rule_id == rule_id && c.file == v.file && comment_covers(c, v.line) {
+        if c.rule_id == rule_id && c.file == v.file && comment_covers_to(c, (v.line, v.to_line)) {
             reached[k] = true;
         }
     }
@@ -917,6 +959,8 @@ pub(crate) struct Waivable<'a> {
     pub rule_id: Option<&'a str>,
     pub file: std::borrow::Cow<'a, str>,
     pub line: u32,
+    /// The last line of what it is about ([`Violation::to_line`]).
+    pub to_line: u32,
     pub held_line: Option<u64>,
     pub held_file: Option<u64>,
 }
@@ -941,7 +985,7 @@ pub(crate) fn waived(
             && c.file == w.file;
         match (same, w.held_line, c.end_line) {
             (false, _, _) => Ok(false),
-            (true, None, _) => Ok(comment_covers(c, w.line)),
+            (true, None, _) => Ok(comment_covers_to(c, (w.line, w.to_line))),
             // `violationLine === comment.line + 1` never holds of a value the host holds.
             (true, Some(_), _) if !c.is_block => Ok(false),
             (true, Some(_), None) => Ok(false),
@@ -1001,7 +1045,8 @@ pub(crate) fn waived(
         }
         None => w.file.clone(),
     };
-    session.record_comment_suppression(recorded, &recorded_file);
+    let comment = session.words.comment();
+    session.record_comment_suppression_in(recorded, &recorded_file, (comment, w.line));
     Some(true)
 }
 
@@ -1023,7 +1068,16 @@ pub(crate) fn stale_said(
                 stale_comment_notice
             };
             match file_written(session, writer, &c.file) {
-                Ok(file) => session.write_stderr(&said(rule_id, &file, c.line)),
+                Ok(file) => {
+                    let of_python = session.words.language() == Language::Python;
+                    let mend = if of_python && !reached[k] {
+                        " Remove it, or write it above the line it is to waive."
+                    } else {
+                        ""
+                    };
+                    let said = said(rule_id, &session.shown(&file), c.line);
+                    session.write_stderr(&format!("{said}{mend}"));
+                }
                 Err(thrown) => {
                     session.raise(thrown);
                     return false;

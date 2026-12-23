@@ -289,8 +289,8 @@ pub struct Finished {
 /// The end of a run that reports once (`runCheckInner`'s tail and `checkAll`'s, one body for both,
 /// finding 5956): one option one finding (`dedupeConfigFindings`), the baseline, the diff and its
 /// notice on stderr, the report (the notice its JSON document's `summary.reason`), the edge
-/// coverage and the exclusion comments' notices (not under JSON), and a command's summary line on
-/// the terminal. Each member the host holds is written by `writer` where the report reads it; what
+/// coverage and the exclusion comments' notices (not under JSON), a command's summary line on
+/// the terminal, and what the verdict rests on ([`crate::notes`]). Each member the host holds is written by `writer` where the report reads it; what
 /// writing one threw ends the run there ([`Session::has_raised`]).
 pub fn finish_run(
     session: &mut Session,
@@ -376,6 +376,7 @@ pub fn finish_run(
         let warns = finished.left.len() - errors;
         session.write_stderr(&summary.line(errors, warns));
     }
+    session.say_notes(format);
     finished
 }
 

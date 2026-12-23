@@ -360,7 +360,7 @@ pub fn evidenced(
     if examined == 0 {
         // `zeroExaminedFinding`
         let zero = if source_empty {
-            Some(vacuity::zero_loaded_source_violation(&facts))
+            Some(vacuity::zero_loaded_source_violation(&facts, None))
         } else if let Some(f) = &fault {
             Some(vacuity::cardinality_selector_fault_violation(
                 &facts, &f.origin, &f.cause, &f.remedy,
