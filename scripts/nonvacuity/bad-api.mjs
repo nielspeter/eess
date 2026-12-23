@@ -12,7 +12,11 @@
  *   row and each asked for: a builder written in another form than a class of methods, and a type
  *   whose word would say less than it does;
  * - a step whose kind the source does not say, past the number pinned;
+ * - a type of the API no entry point exports, so an author has no name for it, and an exception that is stale: to
+ *   that, or to what a function of the author's is said to answer;
  * - a method of a generated builder edited by hand;
+ * - a doc no Python author reads: one that is missing, that keeps what only TypeScript writes or the number of a
+ *   record, or that names what Python does not have;
  * - a dialect a host has no builders for with no record saying when, a record of one it has, and a record
  *   that is not there, is closed, or does not say it.
  *
@@ -34,6 +38,9 @@ const DESCRIPTION = 'native/api/eess-md.json'
 const BUILDER = 'packages/py/src/eess_py/_builder.py'
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
+const PARSE = 'packages/md/src/model/code-block-parse.ts'
+const TS_INDEX = 'packages/ts/src/index.ts'
+const ORPHANS = 'packages/ts/src/core/orphan-exclusions.ts'
 const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
 const CLOSED = 'work/plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md'
 /** Where a member is planted: before `DocsRuleBuilder.haveTable()`. */
@@ -107,6 +114,31 @@ const SAYS_LESS = [
   ['{ depth, name }: { depth: number; name: string }', 'a parameter is taken apart where it is declared'],
 ]
 
+/** Each doc a description may give that no Python author reads: `DocsRuleBuilder.planted…()`'s, and a word of what is told. */
+const DOCS_REFUSED = [
+  [undefined, 'has no doc'],
+  ['A document has a title. Plan 0503 decided it.', 'says "Plan 0503"'],
+  ['A document has a title. ADR-021 decided it.', 'says "ADR-021"'],
+  ["With `label: 'Status'` a document has a title.", `says "\`label: '"`],
+  ['A document has a title, of `new Map(titles)`.', 'says "`new Map(titles)`"'],
+  ['A document has a title, a `string | number`.', 'says "`string | number`"'],
+  ['A document has a title where `x === y || !z`.', 'says "`x === y || !z`"'],
+  ['A document has a title.\n\nSee `ctx.get(role)`.', 'names `ctx`, which Python does not have'],
+  ['A document has a title, as `plantedRoots` finds it.', 'says "plantedRoots"'],
+  ['A document has a title, as `presentExternalRoots()` finds it.', 'names `present_external_roots`, which'],
+]
+
+/** eess-md's description with a step for each of `docs`, before `DocsRuleBuilder.haveTitle()`. */
+function described(docs) {
+  const path = join(ROOT, DESCRIPTION)
+  const api = JSON.parse(readFileSync(path, 'utf8'))
+  const { methods } = api.classes.find((c) => c.name === 'DocsRuleBuilder')
+  const at = methods.findIndex((m) => m.name === 'haveTitle')
+  const [like] = methods.slice(at)
+  methods.splice(at, 0, ...docs.map((doc, i) => ({ ...like, name: `planted${'ABCDEFGHIJKL'[i]}`, doc })))
+  return new Map([[path, JSON.stringify(api)]])
+}
+
 /**
  * Each scenario: what is planted, and each finding it must give (`[rule id, a word of its message]`);
  * `notYet`, in place of the gate's own.
@@ -162,6 +194,25 @@ const SCENARIOS = {
       [['export enum PlantedEnum {\n  One,\n  Two,\n}']],
     ),
     gives: SAYS_LESS.map(([, says]) => ['api/not-read', says]),
+  }),
+  'api/type-without-a-name': () => ({
+    overlay: planted('  havePlanted(_p: Planted): this {\n    return this.copy()\n  }', [['interface Planted {\n  readonly depth?: number\n}']]),
+    gives: [['api/not-read', 'Planted is a type of the API and no entry point exports it']],
+  }),
+  'api/exception-stale': () => ({
+    overlay: together(
+      edited(TS_INDEX, "export type { OrphanExclusion } from './core/orphan-exclusions.js'", "export type { OrphanExclusion, OrphanExclusionOptions } from './core/orphan-exclusions.js'"),
+      edited(ORPHANS, 'interface OrphanExclusionOptions {', 'export interface OrphanExclusionOptions {'),
+      edited(PARSE, '  ): readonly unknown[] | PromiseLike<readonly unknown[]>', '  ): readonly CodeBlockVerdict[] | PromiseLike<readonly CodeBlockVerdict[]>'),
+    ),
+    gives: [
+      ['api/not-read', 'NOT_EXPORTED names OrphanExclusionOptions, which an entry point exports now'],
+      ['api/not-read', 'MEANT says what CodeBlockParser.parse() answers, and its declaration does'],
+    ],
+  }),
+  'api/doc-no-python-author-reads': () => ({
+    overlay: described(DOCS_REFUSED.map(([doc]) => doc)),
+    gives: DOCS_REFUSED.map(([, says], i) => ['api/builder-differs', `DocsRuleBuilder.planted${'ABCDEFGHIJKL'[i]} ${says}`]),
   }),
   'api/generated-method-edited': () => ({
     overlay: edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),

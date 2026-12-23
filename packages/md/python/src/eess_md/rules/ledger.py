@@ -37,18 +37,18 @@ _HonestyAtCloseOptions = _Shape({
 
 
 def honesty_at_close(corpus: Corpus, /, *, done_folders: list[str] | tuple[str, ...] = _UNSET, board_files: list[str] | tuple[str, ...] = _UNSET, close_in_place: bool = _UNSET, states: list[str] | tuple[str, ...] = _UNSET, terminal_states: list[str] | tuple[str, ...] = _UNSET, expect_empty_headers: bool = _UNSET, marks: Mapping[str, Literal["done", "open", "unjudged"]] = _UNSET, label: str = _UNSET, aliases: list[str] | tuple[str, ...] = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
-    """A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was.
-    - `done_folders`: Path segments that mark a document as *done* (in addition to a terminal `State:` token in its header). Default: the common terminal folders.
-    - `board_files`: Board/index basenames that are not items and are never scanned.
+    """A preset: a finished item of work is where finished items lie, has no box left open in silence, and does not say that nothing was deferred where something was. Placement is checked of every item; the boxes and what was deferred, of finished items alone. So a corpus in which it finds no finished item passes: where yours holds some, say so with a rule of your own, for a wrong `done_folders` or `states` would find none either.
+    - `done_folders`: The parts of a path that mark a document as finished, beside a state that says so. Default: `["/completed/", "/fixed/", "/wont-do/", "/delivered/", "/archived/"]`.
+    - `board_files`: The files that are boards or indexes and no items, by name, which are never read. Default: `["ROADMAP.md", "BUGS.md", "REFINEMENT.md", "SUPPORT.md", "README.md"]`.
     - `close_in_place`: Whether a finished item stays where it is, so that no folder is asked of it.
-    - `states`: Every word a state may be, such as `["Draft", "Ready", "Done"]`; any other is reported. Give it with `terminal_states`, or neither, for the plans' own.
-    - `terminal_states`: Which of the `states` say that an item is finished; bugs pass `["Fixed", "Rejected"]`. Each is a known state, listed in `states` or not.
-    - `expect_empty_headers`: Whether the corpus may hold no item yet. It is reported the day it holds one, so it is taken away then.
+    - `states`: Every word a state may be; any other is reported. Default: `["Draft", "Ready", "Open", "Done", "Won't-do"]`. Give it with `terminal_states`, or neither: one alone is refused.
+    - `terminal_states`: Which of the `states` say that an item is finished; bugs pass `["Fixed", "Rejected"]`. Each is a known state, listed in `states` or not. Default: `["Done", "Won't-do"]`.
+    - `expect_empty_headers`: Whether the corpus may hold no item yet. It is reported the day it holds one, so it is taken away then. A corpus that loaded no document at all is reported all the same.
     - `marks`: Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged: a declared open mark is an open box and needs a disposition like `[ ]`; a declared done mark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An undeclared mark in a done record is a finding. Pass the same object you pass to `task_items()`.
-    - `label`: The label a record's state is written under. Default `State`. A corpus that writes `**Status:** Done` passes `label: 'Status'`.
+    - `label`: The label an item's state is written under. Default: `"State"`. A corpus that writes `**Status:** Done` passes `label="Status"`.
     - `aliases`: Other labels read as the state, beside `label`: `["Status"]`.
     - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone.
-    - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then.
+    - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
     - `reason`: Rationale threaded into the emitted output."""
     return _HOOK.preset(_Made("honestyAtClose", (_Takes(value=Corpus)("corpus", corpus), *_HonestyAtCloseOptions.given(done_folders=done_folders, board_files=board_files, close_in_place=close_in_place, states=states, terminal_states=terminal_states, expect_empty_headers=expect_empty_headers, marks=marks, label=label, aliases=aliases, report=report, expect_empty=expect_empty, format=format, reason=reason),), "@nielspeter/eess-md/rules/ledger"))

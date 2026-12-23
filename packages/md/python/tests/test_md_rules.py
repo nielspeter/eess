@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import textwrap
 import traceback
+import types
 from collections.abc import Callable
 from typing import Any
 
@@ -21,8 +23,10 @@ from eess_md import (
     ArchConfigError,
     ArchRuleError,
     Corpus,
+    EngineFault,
     LinkResolve,
     Predicate,
+    Refused,
     are_frozen,
     are_live,
     code_blocks,
@@ -82,84 +86,104 @@ def regex(text: str, flags: str = "") -> dict[str, str]:
 C = made("corpus", {"roots": ["docs/**/*.md"], "cwd": str(REPO)})
 
 
-def last(chain: eess.internal.Chain) -> Any:
-    """What the last step of a chain was given, as the plan has it."""
-    return chain._chain()[-1]["args"]
-
-
-def value(given: Any) -> Any:
-    """A value of eess-md's as a rule's plan has it."""
-    return given.in_plan(eess.internal.Writing())
-
-
 # ---- what no recorded plan has (`scripts/api/not-replayed.json`), as TypeScript's builder writes it ------------------------------
 
 
-def test_the_functions_that_no_recorded_plan_calls() -> None:
-    row: Callable[[object], list[str]] = lambda cells: []
-    condition = docs(c).should().satisfy
-    assert last(condition(have_section("A", depth=2, satisfying=sections_with_code_pointer()))) == [
-        made("haveSection", "A", {"depth": 2, "satisfying": made("sectionsWithCodePointer")})]
-    assert last(condition(have_table(section=pattern("^A$"), columns=[pattern("x")]))) == [
-        made("haveTable", {"columns": [regex("x")], "section": regex("^A$")})]
-    assert last(condition(have_table_rows_satisfying(section="A", columns={"my_col": pattern("x")}, row=row))) == [
-        made("haveTableRowsSatisfying", {"columns": {"my_col": regex("x")}, "row": hand(0), "section": "A"})]
-    assert last(condition(have_title())) == [made("haveTitle")]
-    assert last(condition(have_title("A"))) == [made("haveTitle", "A")]
-    label = dict[str, Any](label="S", forms=["bold"])
-    assert last(docs(c).should().have_field(**label, value=longest_of(["a b", "a"]))) == [
-        {"label": "S", "forms": ["bold"], "value": made("longestOf", ["a b", "a"])}]
-    assert last(docs(c).should().have_field(**label, value=until_delimiter([";"]))) == [
-        {"label": "S", "forms": ["bold"], "value": made("untilDelimiter", [";"])}]
-    assert last(links(c).should().resolve(anchor_rule=github_anchors())) == [{"anchorRule": made("githubAnchors")}]
+ROW: Callable[[object], list[str]] = lambda cells: []
+FIELD = dict[str, Any](label="S", forms=["bold"])
+RESOLVE: LinkResolve = {"try_index": "index.md", "root_dir": "docs", "resolve_directories": False, "anchor_rule": {
+    "name": "mine", "ids": list, "aliases": lambda anchor: [anchor], "keeps_html_anchor": lambda element, attribute: True,
+    "directory_pages": ["index.md"]}}
+RESOLVED = {"tryIndex": "index.md", "rootDir": "docs", "resolveDirectories": False, "anchorRule": {
+    "name": "mine", "ids": hand(0), "aliases": hand(1), "keepsHtmlAnchor": hand(2), "directoryPages": ["index.md"]}}
 
 
-def test_the_options_that_no_recorded_plan_has() -> None:
-    lower = str.lower
-    resolve: LinkResolve = {"try_index": "index.md", "root_dir": "docs", "resolve_directories": False, "anchor_rule": {
-        "name": "mine", "ids": list, "aliases": lambda anchor: [anchor], "keeps_html_anchor": lambda element, attribute: True,
-        "directory_pages": ["index.md"]}}
-    resolved = {"tryIndex": "index.md", "rootDir": "docs", "resolveDirectories": False, "anchorRule": {
-        "name": "mine", "ids": hand(0), "aliases": hand(1), "keepsHtmlAnchor": hand(2), "directoryPages": ["index.md"]}}
-    assert last(links(c).that().have_live_targets(**resolve)) == [resolved]
-    assert last(links(c).should().be_linked_back(**resolve)) == [resolved]
-    assert last(mentions(c, pattern=pattern("x"), resolve=resolve)) == [C, {"pattern": regex("x"), "resolve": resolved}]
-    assert last(terms(c, label=pattern("x"), value=lower)) == [C, {"label": regex("x"), "value": hand(0)}]
-    assert last(docs(c).should().have_table(columns=[pattern("x")], section="A")) == [{"columns": [regex("x")], "section": "A"}]
-    assert last(docs(c).should().agree_with_folder(
-        field={"label": "S", "aliases": ["T"], "forms": ["bold"], "value": lower, "region": {"section": "A", "depth": 2}},
-        groups=[{"values": ["a"], "folders": "rest"}], direction="both")) == [{
-            "field": {"label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "region": {"section": "A", "depth": 2}},
-            "groups": [{"values": ["a"], "folders": "rest"}], "direction": "both"}]
-    reading = predicate_have_field(label="S", aliases=["T"], forms=["bold"], value=lower, split=str.split, region="header", one_of=pattern("x"))
-    assert value(reading) == made("predicateHaveField", {
-        "label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "split": hand(1), "region": "header", "oneOf": regex("x")})
-    assert value(vocabulary(c, terms=["a"], normalize=lower)) == made("vocabulary", C, {"terms": ["a"], "normalize": hand(0)})
-    assert value(corpus(roots=["README.md"], frozen=["b"], cwd=str(REPO), expect_empty_frozen=["b"])) == made(
-        "corpus", {"roots": ["README.md"], "frozen": ["b"], "cwd": str(REPO), "expectEmptyFrozen": ["b"]})
-    assert value(corpus_from_text({"my_doc.md": "# A"}, root="/r", roots=["*.md", "a"], frozen=["b"], expect_empty_roots=["a"], expect_empty_frozen=["b"])) == made(
-        "corpusFromText", {"my_doc.md": "# A"}, {"roots": ["*.md", "a"], "frozen": ["b"], "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"], "root": "/r"})
+def step(name: str, *args: Any) -> dict[str, Any]:
+    return {"name": name, "args": [*args]}
 
 
-def preset(call: Callable[..., Any], monkeypatch: pytest.MonkeyPatch, **options: object) -> dict[str, Any]:
-    """What a preset is called with, as its plan has it: nothing is judged."""
+# What writes it, and what its plan ends in: a rule's last step, or a value of eess-md's.
+NOT_REPLAYED: list[tuple[Callable[[], Any], dict[str, Any]]] = [
+    (lambda: docs(c).should().satisfy(have_section("A", depth=2, satisfying=sections_with_code_pointer())),
+     step("satisfy", made("haveSection", "A", {"depth": 2, "satisfying": made("sectionsWithCodePointer")}))),
+    (lambda: docs(c).should().satisfy(have_table(section=pattern("^A$"), columns=[pattern("x")])),
+     step("satisfy", made("haveTable", {"columns": [regex("x")], "section": regex("^A$")}))),
+    (lambda: docs(c).should().satisfy(have_table_rows_satisfying(section="A", columns={"my_col": pattern("x")}, row=ROW)),
+     step("satisfy", made("haveTableRowsSatisfying", {"columns": {"my_col": regex("x")}, "row": hand(0), "section": "A"}))),
+    (lambda: docs(c).should().satisfy(have_title()), step("satisfy", made("haveTitle"))),
+    (lambda: docs(c).should().satisfy(have_title("A")), step("satisfy", made("haveTitle", "A"))),
+    (lambda: docs(c).should().have_field(**FIELD, value=longest_of(["a b", "a"])),
+     step("haveField", {"label": "S", "forms": ["bold"], "value": made("longestOf", ["a b", "a"])})),
+    (lambda: docs(c).should().have_field(**FIELD, value=until_delimiter([";"])),
+     step("haveField", {"label": "S", "forms": ["bold"], "value": made("untilDelimiter", [";"])})),
+    (lambda: docs(c).should().have_table(columns=[pattern("x")], section="A"), step("haveTable", {"columns": [regex("x")], "section": "A"})),
+    (lambda: docs(c).should().agree_with_folder(
+        field={"label": "S", "aliases": ["T"], "forms": ["bold"], "value": str.lower, "region": {"section": "A", "depth": 2}},
+        groups=[{"values": ["a"], "folders": "rest"}], direction="both"),
+     step("agreeWithFolder", {
+         "field": {"label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "region": {"section": "A", "depth": 2}},
+         "groups": [{"values": ["a"], "folders": "rest"}], "direction": "both"})),
+    (lambda: links(c).should().resolve(anchor_rule=github_anchors()), step("resolve", {"anchorRule": made("githubAnchors")})),
+    (lambda: links(c).that().have_live_targets(**RESOLVE), step("haveLiveTargets", RESOLVED)),
+    (lambda: links(c).should().be_linked_back(**RESOLVE), step("beLinkedBack", RESOLVED)),
+    (lambda: mentions(c, pattern=pattern("x"), resolve=RESOLVE), {**step("mentions", C, {"pattern": regex("x"), "resolve": RESOLVED}), "from": MD}),
+    (lambda: terms(c, label=pattern("x"), value=str.lower), {**step("terms", C, {"label": regex("x"), "value": hand(0)}), "from": MD}),
+    (lambda: predicate_have_field(
+        label="S", aliases=["T"], forms=["bold"], value=str.lower, split=str.split, region="header", one_of=pattern("x")),
+     made("predicateHaveField", {
+         "label": "S", "aliases": ["T"], "forms": ["bold"], "value": hand(0), "split": hand(1), "region": "header", "oneOf": regex("x")})),
+    (lambda: vocabulary(c, terms=["a"], normalize=str.lower), made("vocabulary", C, {"terms": ["a"], "normalize": hand(0)})),
+    (lambda: corpus(roots=["README.md"], frozen=["b"], cwd=str(REPO), expect_empty_frozen=["b"]),
+     made("corpus", {"roots": ["README.md"], "frozen": ["b"], "cwd": str(REPO), "expectEmptyFrozen": ["b"]})),
+    (lambda: corpus_from_text(
+        {"my_doc.md": "# A"}, root="/r", roots=["*.md", "a"], frozen=["b"], expect_empty_roots=["a"], expect_empty_frozen=["b"]),
+     made("corpusFromText", {"my_doc.md": "# A"}, {
+         "roots": ["*.md", "a"], "frozen": ["b"], "expectEmptyRoots": ["a"], "expectEmptyFrozen": ["b"], "root": "/r"})),
+]
+SHARED: dict[str, Any] = {"expect_empty": True, "format": "json", "reason": "why", "report": "raise"}
+PLANNED = {"expectEmpty": True, "format": "json", "reason": "why", "report": "throw"}
+PRESETS: list[tuple[Callable[[], object], dict[str, Any]]] = [
+    (lambda: adr_enforcement(c, tiers=[1, 2], **SHARED), made("adrEnforcement", C, {"tiers": [1, 2], **PLANNED}, of=f"{MD}/rules/adr")),
+    (lambda: honesty_at_close(c, **SHARED), made("honestyAtClose", C, PLANNED, of=f"{MD}/rules/ledger")),
+]
+
+
+@pytest.mark.parametrize(("write", "plan"), NOT_REPLAYED)
+def test_what_no_recorded_plan_has_is_written_as_typescripts(write: Callable[[], Any], plan: dict[str, Any]) -> None:
+    written = write()
+    assert (written._chain()[-1] if isinstance(written, eess.internal.Chain) else written.in_plan(eess.internal.Writing())) == plan
+
+
+@pytest.mark.parametrize(("call", "plan"), PRESETS)
+def test_so_is_a_preset(monkeypatch: pytest.MonkeyPatch, call: Callable[[], object], plan: dict[str, Any]) -> None:
     called = list[eess.internal.Made]()
-    monkeypatch.setattr(eess_md._runtime.HOOK, "preset", called.append)
-    call(c, **options)
-    return called[0].in_plan(eess.internal.Writing())
+    monkeypatch.setattr(eess_md._runtime.HOOK, "preset", called.append)  # nothing is judged
+    call()
+    assert called[0].in_plan(eess.internal.Writing()) == plan
 
 
-def test_the_presets_options(monkeypatch: pytest.MonkeyPatch) -> None:
-    shared: dict[str, Any] = {"expect_empty": True, "format": "json", "reason": "why", "report": "raise"}
-    planned = {"expectEmpty": True, "format": "json", "reason": "why", "report": "throw"}
-    assert preset(adr_enforcement, monkeypatch, tiers=[1, 2], **shared) == made("adrEnforcement", C, {"tiers": [1, 2], **planned}, of=f"{MD}/rules/adr")
-    assert preset(honesty_at_close, monkeypatch, **shared) == made("honestyAtClose", C, planned, of=f"{MD}/rules/ledger")
+def in_plans(plan: Any) -> set[str]:
+    """Each call of a plan by its name, and each option it was given (`mentions resolve.tryIndex`)."""
+    def options(value: Any, at: str) -> set[str]:
+        if isinstance(value, list):
+            return set().union(*(options(one, at) for one in value))
+        if not isinstance(value, dict) or value.keys() & {"chain", "host", "regex"}:
+            return set()
+        return set().union(*({f"{at}{key}"} | options(one, f"{at}{key}.") for key, one in value.items()))
+
+    if isinstance(plan, list):
+        return set().union(*map(in_plans, plan))
+    if not isinstance(plan, dict):
+        return set()
+    own = {plan["name"]} | {f"{plan['name']} {option}" for option in options(plan["args"], "")} if "args" in plan else set()
+    return own.union(*map(in_plans, plan.values()))
 
 
-def test_that_list_is_the_replays() -> None:
-    # The two tests above write each of these; one that is new is replayed, or written there.
+def test_each_that_no_recorded_plan_has_is_written_here() -> None:
     listed = json.loads((REPO / "scripts/api/not-replayed.json").read_text(encoding="utf-8"))["python"]["eess-md"]
-    assert len(listed["calls"]) == 7 and len(listed["options"]) == 33
+    named = {name.partition(" ")[0].rpartition(".")[2] + "".join(name.partition(" ")[1:]) for name in [*listed["calls"], *listed["options"]]}
+    assert len(named) == len(listed["calls"]) + len(listed["options"])
+    assert named - in_plans([plan for _, plan in [*NOT_REPLAYED, *PRESETS]]) == set()
 
 
 # ---- a plan is what the schema says -----------------------------------------------------------------------------------------------
@@ -212,6 +236,35 @@ def test_what_eess_md_refuses_of_a_step_is_refused_on_its_line(write: Callable[[
     # The author's line is the last of a file that is not eess's: nothing of the rule is written after it.
     mine = [frame for frame in traceback.extract_tb(refused.value.__traceback__) if frame.filename == __file__]
     assert mine[-1].name == "<lambda>"
+
+
+@pytest.mark.parametrize(("answer", "says"), [
+    ({"declined": "no-library", "detail": "no library for this platform"}, "no library for this platform"),
+    ({"fault": "panic", "detail": "index out of bounds", "at": "a.rs:1:1"}, "index out of bounds"),
+    ({}, "{}"),
+    ({"stdout": '{"judged": true, "output": {"rules": []}}\n', "stderr": "", "exit": 0}, "'rules'"),
+], ids=["no library", "a panic", "nothing", "another answer"])
+def test_an_engine_that_does_not_answer_takes_no_step(monkeypatch: pytest.MonkeyPatch, answer: dict[str, object], says: str) -> None:
+    # Read as one that takes the step, a rule it would refuse is written with no word.
+    monkeypatch.setattr(eess_md._runtime.HOOK, "_engine", types.SimpleNamespace(judge=lambda request: json.dumps(answer)))
+    with pytest.raises((EngineFault, Refused), match=re.escape(says)):
+        docs(c).should().have_section("A")
+
+
+def test_the_two_commonest_mistakes_are_told_what_to_write() -> None:
+    wrong: Any
+    predicate = "`predicate` takes a `Predicate`, and was given a function"
+    mistakes: list[tuple[Callable[[], object], str]] = [
+        (lambda: docs(c).that().have_name_matching(wrong), '`pattern` takes a `Pattern`, and was given "^ADR": write `pattern(r"^ADR")`'),
+        (lambda: docs(c).that().satisfy(wrong), f"{predicate}: write `are_live()`"),
+        (lambda: eess_md.not_(wrong), f"{predicate}: write `are_live()`"),
+        (lambda: in_documents(wrong), f"{predicate} that makes a `Condition`"),
+        (lambda: in_documents(wrong), f'{predicate}: write `define_predicate("what it says", …)`'),
+    ]
+    for wrong, (write, told) in zip(("^ADR", are_live, are_live, eess_md.have_title, lambda each: True), mistakes, strict=True):
+        with pytest.raises(TypeError) as refused:
+            write()
+        assert str(refused.value) == told
 
 
 def test_a_corpus_is_what_a_rule_is_about() -> None:

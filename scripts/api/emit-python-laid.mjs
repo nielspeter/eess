@@ -31,9 +31,20 @@ export class Laid {
   /** The type parameters of the callable being written that stand in what it gives alone: any element, `object`. */
   #any = new Set()
 
-  /** `snake`: Python's spelling. `used` is told of each doc of Python's own that was shown. */
-  constructor(api, kernel, { snake, used = new Set() }) {
+  /** Every name an author has: what the package and `eess` export, a step, an option, an argument, a word of one. */
+  #known
+
+  /**
+   * `snake`: Python's spelling. `used` is told of each doc of Python's own that was shown. `exported`: the names the
+   * package's `__init__.py` and the kernel's give an author beside those written here.
+   */
+  constructor(api, kernel, { snake, used = new Set(), exported = [] }) {
     const { api: laid, leftOut } = layOut(api, kernel)
+    this.#known = new Set([
+      ...PYTHON,
+      ...exported,
+      ...[laid, layOut(kernel, kernel).api].flatMap((of) => namesOf(of, snake)),
+    ])
     this.#api = laid
     this.leftOut = leftOut
     this.#snake = snake
@@ -52,23 +63,39 @@ export class Laid {
   // ─── Its words ────────────────────────────────────────────────────────────────────────────────────────────
 
   #faults = []
-  #doc = (at, doc) => pythonDoc(at, doc, this.#names, this.#used, this.#faults)
+  #doc = (at, doc) =>
+    pythonDoc(at, doc, {
+      names: this.#names,
+      known: this.#known,
+      used: this.#used,
+      faults: this.#faults,
+    })
 
   #docstring(text, indent, more = []) {
     if (!text && more.length === 0) return ''
     const lines = [text, ...more]
       .filter((l) => l !== undefined)
+      .flatMap((l) => l.split('\n'))
       .map((l) => l.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"'))
     // A text that ends in a quote would end the docstring.
     if (lines.at(-1).endsWith('"')) lines.push('')
-    return `${indent}"""${lines.join(`\n${indent}`)}"""\n`
+    return `${indent}"""${lines.map((l, i) => (i && l ? `${indent}${l}` : l)).join('\n')}"""\n`.replace(
+      /\n"""\n$/,
+      `\n${indent}"""\n`,
+    )
   }
 
   // ─── Its types ────────────────────────────────────────────────────────────────────────────────────────────
 
   /** A type in Python; `given` by the author, or else handed to a function of theirs, or taken from it. */
   #type(type, given = true) {
-    if (type.either) return [...new Set(type.either.map((t) => this.#type(t, given)))].join(' | ')
+    if (type.union) return type.union.name
+    if (type.either) {
+      // `None` last, as Python writes it.
+      const last = (t) => Number(t.is === 'nothing')
+      const each = type.either.toSorted((a, b) => last(a) - last(b))
+      return [...new Set(each.map((t) => this.#type(t, given)))].join(' | ')
+    }
     if (type.value)
       return `${RENAMED.get(type.value.name) ?? type.value.name}${this.#args(type.value.typeArgs)}`
     if (type.dict) return `${type.dict.name}${this.#args(type.dict.typeArgs)}`
@@ -203,8 +230,7 @@ export class Laid {
       `${indent}def ${this.#snake(m.name)}${generics.length ? `[${generics.join(', ')}]` : ''}(${[...(self ? ['self'] : []), ...sig].join(', ')}) -> ${returns}:`
     const [whole, ...overloads] = signatures
     const said = m.options?.fields.flatMap((f) => {
-      const doc = this.#doc(f.at, f.doc)
-      return doc ? [`- \`${this.#snake(f.name)}\`: ${doc}`] : []
+      return [`- \`${this.#snake(f.name)}\`: ${onOneLine(this.#doc(f.at, f.doc))}`]
     })
     const doc = this.#docstring(this.#doc(m.at, m.doc), `${indent}    `, said ?? [])
     return [
@@ -227,7 +253,7 @@ export class Laid {
 
   #class(c) {
     const base = c.extends?.map((b) => b.name).join(', ') ?? c.runtime ?? 'Chain'
-    const doc = this.#docstring(c.doc ?? this.#doc(c.at), '    ')
+    const doc = this.#docstring(this.#doc(c.at, c.doc), '    ')
     return `class ${c.name}(${base}):\n${doc}${c.methods.map((m) => `\n${this.#method(m)}`).join('')}`
   }
 
@@ -277,14 +303,22 @@ export class Laid {
 
   #dict(d) {
     const fields = d.fields.map((f) => {
-      const doc = this.#doc(f.at, f.doc)
+      const doc = onOneLine(this.#doc(f.at, f.doc))
       const type = this.#type(f.type)
-      return `${doc ? `    #: ${doc}\n` : ''}    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
+      return `    #: ${doc}\n    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
     })
     const generics = d.typeParams?.length ? `[${d.typeParams.map((t) => t.name).join(', ')}]` : ''
     const doc = this.#doc(d.at, d.doc)
-    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc ? `${doc} ` : ''}A dict whose keys are eess's.`, '    ')}\n${fields.join('')}`
+    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc} A dict whose keys are eess's.`, '    ')}\n${fields.join('')}`
   }
+
+  /** A type an author writes a value of by one of its dicts. */
+  #union = ({ name, at, dicts }) =>
+    `#: ${onOneLine(this.#doc(at))}\ntype ${name} = ${dicts.join(' | ')}\n`
+
+  /** What a function of the author's is given: a class, so that a type checker tells one element from another. */
+  #element = (name) =>
+    `class ${name}:\n${this.#docstring(`${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`, '    ')}`
 
   #key(name) {
     const key = this.#snake(name)
@@ -301,11 +335,14 @@ export class Laid {
     return `_${name} = _Shape({\n${each.join('')}}${needs.length ? `, needs=[${needs.join(', ')}]` : ''})\n`
   }
 
-  /** The dicts a value of these types holds, each after those within it. */
-  #dictsOf(types) {
+  /**
+   * The dicts a value of these types holds, each after those within it; `given`: those an author gives a call, less what
+   * a function of theirs is given and answers.
+   */
+  #dictsOf(types, { given = false } = {}) {
     const found = new Set()
     const walk = (v) => {
-      if (typeof v !== 'object' || v === null) return
+      if (typeof v !== 'object' || v === null || (given && v.function)) return
       if (v.dict) {
         const d = this.#api.dicts.find((x) => x.name === v.dict.name)
         if (!found.has(d)) {
@@ -333,25 +370,26 @@ export class Laid {
       [...c.params, ...(c.options?.fields ?? [])].map((p) => p.type),
     )
     const dicts = this.#dictsOf(types)
+    const unions = this.#api.unions.filter((u) => dicts.some((d) => u.dicts.includes(d.name)))
     const elements = root ? this.elements() : []
     const text = [
       ...classes.map((c) => this.#class(c)),
       ...written.map((f) => this.#function(f)),
     ].join('\n\n')
     const shapes = [
-      ...dicts.map((d) => this.#table(d.name, d.fields)),
+      ...this.#dictsOf(types, { given: true }).map((d) => this.#table(d.name, d.fields)),
       ...[...this.#tables.values()].map(({ name, fields }) => this.#table(name, fields)),
     ].join('\n')
     const kinds = [
-      ...elements.map(
-        (e) => `class ${e}:\n    """What a function of your own is given of the corpus."""`,
-      ),
+      ...elements.map(this.#element),
       ...dicts.map((d) => this.#dict(d)),
+      ...unions.map(this.#union),
     ].join('\n\n')
     const exported = [
       ...classes.map((c) => c.name),
       ...written.map((f) => this.#snake(f.name)),
       ...dicts.map((d) => d.name),
+      ...unions.map((u) => u.name),
       ...elements,
     ].sort()
     const body = [kinds, shapes, text].filter(Boolean).join('\n\n')
@@ -458,6 +496,32 @@ ${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}
   }
 }
 
+/** What an author reads of an element's fields until its class has them (plan 0686, task 83). */
+const UNTYPED_FIELDS =
+  'Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them.'
+/** Python's own words, and the names of the terminals, which `eess.internal` writes by hand. */
+const PYTHON = [
+  ...['Any', 'False', 'None', 'True', 'bool', 'dict', 'int', 'list', 'str', 'tuple'],
+  ...['check', 'warn', 'violations'],
+]
+/** Every name a description laid out for Python gives an author. */
+function namesOf(api, snake) {
+  const names = [...api.classes, ...api.dicts, ...api.unions].map((c) => c.name)
+  const callables = [...api.functions, ...api.classes.flatMap((c) => c.methods)]
+  for (const c of callables)
+    names.push(
+      snake(c.name),
+      ...[...c.params, ...(c.options?.fields ?? [])].map((p) => snake(p.name)),
+    )
+  for (const d of api.dicts) names.push(...d.fields.map((f) => snake(f.name)))
+  JSON.stringify(api, (k, v) => {
+    if (k === 'oneOf') names.push(...v.map(wordOf))
+    if ((k === 'element' || k === 'value') && v?.name) names.push(v.name)
+    return v
+  })
+  return names
+}
+const onOneLine = (doc) => doc?.replaceAll('\n\n', ' ')
 /** What a generated builder takes of the runtime's values. */
 const RUNTIME = [
   'FLAG',
