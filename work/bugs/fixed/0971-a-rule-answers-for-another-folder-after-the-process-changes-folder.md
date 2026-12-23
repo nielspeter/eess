@@ -7,7 +7,8 @@
 - **Severity:** High — **false green**: a rule made over a folder that holds the drift passes, because it is
   judged over the files of the folder the process stands in when `.check()` runs.
 - **Origin:** a review, which reported it for eess-gherkin. Measured here for each dialect: eess-ts, eess-mermaid
-  and eess-crossvalidate do the same; eess-md does not.
+  and eess-crossvalidate do the same; eess-md does not in the rows below. It does in two others, found after
+  the fix: [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md).
 - **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
 
 ## Symptom
@@ -119,8 +120,12 @@ path from that folder:
   again in the run's folder (`native/crates/eess-mermaid-native/src/plan.rs:190`).
 - eess-crossvalidate takes the values of those three and judges them by their recorded calls, in the run's folder
   (`native/crates/eess-seam/src/crossvalidate.rs:66`).
-- eess-md is right because a corpus is read once, when `corpus()` is called, and the engine holds what it read
-  (`packages/md/src/corpus.ts:116`): a rule is judged over that, whatever folder the process stands in.
+- eess-md judges the right documents because a corpus is read once, when `corpus()` is called, and the engine
+  holds what it read (`packages/md/src/corpus.ts:116`). **That is not all it reads** (a correction, after the
+  fix): with a relative `cwd`, a finding's waiver and a pointer's target are read by path at judging, from where
+  the process stands, and a rule passes over another folder's files:
+  [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md). The rows of eess-md in the tables above are right for what they
+  ran, a link's resolution, and no more.
 
 ## Why it matters
 
@@ -162,11 +167,20 @@ and writes, so that the call leads to the same files from any folder. No Rust ch
   (`packages/ts/src/cli/load-rules.ts:36`, `packages/mermaid/src/cli/load-rules.ts:55`): `check`,
   `check --fix`, `baseline`, `doctor` and `explain`, and the config's `rules` list, which is the same list. The
   kernel has no loader of rule files. A name in a message is as written, as before.
+- **The command lines stand in the folder the run began in** whenever they hand control to a rule file or to a
+  rule (`standIn`, `packages/core/src/cli-config.ts:295`): before each rule file loads, before each rule is
+  judged, and when the run ends. A rule file may move the process for as long as it runs; the next rule file
+  and the rules judged after it do not inherit it, so a relative `project('tsconfig.json')` in any rule file
+  is the one of the folder the command was run in. The person ran the command there, and no rule file of
+  theirs asked for another folder's project knowingly. A folder that is gone by then is Node's own error:
+  the rule file is reported as not loaded, or the run stops; never a run in another folder. Watch mode is the
+  same: each run ends where it began, so the next begins there.
 
 **Found while fixing, the same defect on one more input, and fixed here:** a binding of eess-crossvalidate
 read a `corpus()` again from its recorded call, as it reads a project. So a corpus made with no `cwd`, or a
-relative one, was the corpus of the folder the process stood in when the binding ran. eess-md's own rules were
-right, as the table says; `scenarioCitationsResolve`'s row was wrong for both of its inputs.
+relative one, was the corpus of the folder the process stood in when the binding ran. eess-md's own rules judged the
+right documents in the table's rows (and are wrong in two other cases, below);
+`scenarioCitationsResolve`'s row was wrong for both of its inputs.
 
 What was to settle, as settled:
 
@@ -187,11 +201,10 @@ What was to settle, as settled:
 
 Left as they are, and said:
 
-- A rule file that loads after another moved the process makes its own values where the process stands by
-  then: `project('tsconfig.json')` in it is the tsconfig of that folder. That is a value made after the change,
-  and the rule file's author moved the process. Watch mode starts each run where the process stands.
-- eess-md's relative `file` after a move still names the other folder's file, the verdict being right:
-  [bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md).
+- **eess-md is not right after a move, and is not fixed here.** A corpus made with a relative `cwd` passes
+  over another folder's waiver and another folder's pointed file, and its relative `file` names the other
+  folder's document: [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md), High. Both
+  reads are in the Rust kernel and engine.
 - Nothing holds the rule for the next making call:
   [bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md).
 
@@ -210,7 +223,8 @@ working directory is deleted cannot ask the engine anything: Node's own error.
       folders, and the corpus alone).
 - [x] The same value judged in the empty folder `c` fails as in `a`: in each of the four files.
 - [x] eess-md's rows stay as they are: `packages/md/tests/a-corpus-keeps-its-folder.test.ts`, green before
-      and after.
+      and after. It covers which documents are judged, and neither a waiver nor a pointer's target
+      ([bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md)).
 - [x] `project(<absolute>)` after `project('tsconfig.json')` in one process: the same answer as before it, and
       in the other order (the first was red, the second green before the fix).
 - [x] A value made after the change of folder answers for the new folder: in each file.
@@ -220,15 +234,18 @@ working directory is deleted cannot ask the engine anything: Node's own error.
       code and summary both: `packages/ts/tests/cli/rule-files-are-found-before-any-loads.test.ts` (4 of 5 red
       before: `check` by arguments and by the config's list, `check --fix`, `doctor` and `explain`) and
       `packages/mermaid/tests/cli/rule-files-are-found-before-any-loads.test.ts` (`check` both ways, exit 0
-      and "0 failing" before).
-- [ ] deferred→[bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md): eess-md's
-      relative `file` after a move.
+      and "0 failing" before). In the same two files, the review's own two rule files, each with a relative
+      `project('tsconfig.json')` or `diagram('d.mmd')`: exit 0 and "0 failing" before the command lines stood
+      in the run's folder (3 of 9 and 1 of 4 red), green after; and a rule that moves the process as it is
+      judged.
+- [ ] deferred→[bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md): eess-md's
+      two false passes after a move, and its relative `file`.
 - [ ] deferred→[bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md): a gate for
       the rule.
 - [ ] deferred→[plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md): the Python
       builders of eess-ts, eess-gherkin, eess-mermaid, eess-md and eess-crossvalidate are on the branch
       `eess-py`, not on `main`, and write the same plans: the rule is theirs to hold there.
 
-Deferred: [bug 0989](../0989-after-a-move-a-corpus-relative-file-names-another-folders-file.md),
+Deferred: [bug 0989](../0989-after-a-move-a-corpus-with-a-relative-cwd-passes-over-another-folders-files.md),
 [bug 0990](../0990-no-gate-holds-that-a-value-keeps-the-folder-it-was-made-in.md),
 [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
