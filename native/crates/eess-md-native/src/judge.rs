@@ -311,7 +311,7 @@ pub fn judge_with(
             let entry = plan["chain"][0]["name"].as_str().unwrap_or("");
             Judgement::Declined(match entry {
                 "codeBlocks" => {
-                    "codeBlocks(): a hand-written code-block parser (stays with Node)".into()
+                    format!("{step}(): a hand-written code-block parser (stays with Node)", step = words.step("codeBlocks"))
                 }
                 "rows" | "correspondence" => format!(
                     "{entry}(): a hand-written function (stays with Node, with the builder)"
@@ -350,7 +350,10 @@ fn judge_plan(
             .map(|h| &h.md);
         return match crate::queries::rule_sentence(chain, corpus, words) {
             Ok(rule) => Judgement::Output(json!({ "rule": rule })),
-            Err(why) => Judgement::Declined(format!("describeRule() of {entry}(): {why}")),
+            Err(why) => Judgement::Declined(format!(
+                "{step}() of {entry}(): {why}",
+                step = words.step("describeRule")
+            )),
         };
     }
     if kind == "describe" {
@@ -381,7 +384,7 @@ fn judge_plan(
             None => Judgement::Output(json!({ "ok": true })),
         };
     }
-    read_one_of_vocabularies(plan, corpora);
+    read_one_of_vocabularies(plan, corpora, words);
     let ids = corpus_refs(&chain[0]);
     let held = match ids.as_slice() {
         [id] => match corpora.get(id) {
@@ -552,17 +555,19 @@ fn read_other_vocabularies(r: &mut TermRule, corpora: &Corpora) -> Result<(), St
 }
 
 /// `VocabularyOptions` as recorded; `Err` names an option this reader does not take.
-pub(crate) fn vocabulary_options(vo: &Map<String, Value>) -> Result<VocabularyOptions, String> {
+pub(crate) fn vocabulary_options(
+    vo: &Map<String, Value>,
+    words: &Words,
+) -> Result<VocabularyOptions, String> {
     let mut o = VocabularyOptions::default();
     for (k, v) in vo {
         match (k.as_str(), v) {
             (_, Value::Null) => {}
             ("fromFolders", Value::String(g)) => o.from_folders = Some(g.clone()),
             ("fromHeadings", Value::Object(h)) => {
-                let files = h
-                    .get("files")
-                    .and_then(Value::as_str)
-                    .ok_or("fromHeadings without files")?;
+                let files = h.get("files").and_then(Value::as_str).ok_or_else(|| {
+                    format!("{step} without files", step = words.step("fromHeadings"))
+                })?;
                 o.from_headings = Some((
                     files.to_string(),
                     crate::terms_rule::HeadingDepth::of(h.get("depth")),
@@ -636,7 +641,7 @@ fn unread_one_of_vocabularies(plan: &Value) {
 
 /// Reads each `oneOf: vocabulary(corpus, options)` of `plan` from the corpus it names (eess-md makes
 /// the vocabulary when the caller calls `vocabulary()`, before the rule runs).
-fn read_one_of_vocabularies(plan: &Value, corpora: &Corpora) {
+fn read_one_of_vocabularies(plan: &Value, corpora: &Corpora, words: &Words) {
     let calls = one_of_calls(plan);
     let read = |call: &Value| -> Result<Rc<terms_rule::Vocabulary>, String> {
         let (_, args) = call_of(call).ok_or("a vocabulary that is not one call")?;
@@ -650,7 +655,7 @@ fn read_one_of_vocabularies(plan: &Value, corpora: &Corpora) {
         };
         Ok(Rc::new(terms_rule::vocabulary(
             &held.md,
-            &vocabulary_options(vo)?,
+            &vocabulary_options(vo, words)?,
         )?))
     };
     let read: HashMap<String, Result<Rc<terms_rule::Vocabulary>, String>> =
@@ -807,13 +812,21 @@ fn judge_adr(
         unfinished,
     ) {
         Ok(o) => o,
-        Err(why) => return Judgement::Declined(format!("adrEnforcement: {why}")),
+        Err(why) => {
+            return Judgement::Declined(format!(
+                "{step}: {why}",
+                step = words.step("adrEnforcement")
+            ));
+        }
     };
     options.unfinished = unfinished;
     options.words = words.clone();
     let (answer, stderr) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
         Err(RunError::Unsupported(why)) => {
-            return Judgement::Declined(format!("adrEnforcement: {why}"));
+            return Judgement::Declined(format!(
+                "{step}: {why}",
+                step = words.step("adrEnforcement")
+            ));
         }
         Err(RunError::Config(m)) => return Judgement::Refused(m),
         Ok(said) => said,
@@ -963,7 +976,7 @@ fn text_or_pattern(v: &Value) -> Option<Result<String, (String, String)>> {
 }
 
 /// `LinkResolveOptions` as recorded; `Err` names what this reader does not take.
-pub(crate) fn resolve_options(args: &[Value]) -> Result<ResolveOptions, String> {
+pub(crate) fn resolve_options(args: &[Value], words: &Words) -> Result<ResolveOptions, String> {
     let mut o = ResolveOptions::default();
     let m = match args {
         [] | [Value::Null] => return Ok(o),
@@ -976,9 +989,12 @@ pub(crate) fn resolve_options(args: &[Value]) -> Result<ResolveOptions, String> 
                 o.try_extensions = a
                     .iter()
                     .map(|e| {
-                        e.as_str()
-                            .map(str::to_string)
-                            .ok_or("a tryExtensions entry that is not text")
+                        e.as_str().map(str::to_string).ok_or_else(|| {
+                            format!(
+                                "a {step} entry that is not text",
+                                step = words.step("tryExtensions")
+                            )
+                        })
                     })
                     .collect::<Result<_, _>>()?
             }
@@ -990,10 +1006,12 @@ pub(crate) fn resolve_options(args: &[Value]) -> Result<ResolveOptions, String> 
                 o.anchor_rule = if call_of(r).is_some_and(|(n, _)| n == "githubAnchors") {
                     None
                 } else {
-                    Some(
-                        crate::link_rule::host_anchor_rule(r)
-                            .ok_or("the resolve option `anchorRule`")?,
-                    )
+                    Some(crate::link_rule::host_anchor_rule(r).ok_or_else(|| {
+                        format!(
+                            "the resolve option `{step}`",
+                            step = words.step("anchorRule")
+                        )
+                    })?)
                 };
             }
             (_, Value::Null) => {}
@@ -1253,9 +1271,15 @@ fn region_section_of(r: &Map<String, Value>) -> Result<SectionDecl, String> {
 }
 
 /// A field's `value`: eess-md's `cleanValue`, `longestOf(words)` or `untilDelimiter(chars)`.
-fn cut_of(x: &Value) -> Result<Cut, String> {
-    cut_named(x)
-        .ok_or_else(|| "a field `value` that is not cleanValue, longestOf or untilDelimiter".into())
+fn cut_of(x: &Value, words: &Words) -> Result<Cut, String> {
+    cut_named(x).ok_or_else(|| {
+        format!(
+            "a field `value` that is not {clean_value}, {longest_of} or {until_delimiter}",
+            clean_value = words.step("cleanValue"),
+            longest_of = words.step("longestOf"),
+            until_delimiter = words.step("untilDelimiter")
+        )
+    })
 }
 
 /// The cut a recorded call names (`cleanValue`, `longestOf(words)`, `untilDelimiter(chars)`), if it
@@ -1321,13 +1345,16 @@ fn field_of(v: &Value, one_of: bool, words: &Words) -> Result<(Field, Option<One
             }
             ("region", Value::String(s)) if s == "header" => region = (None, true),
             ("region", Value::Object(r)) => region = (Some(region_section_of(r)?), false),
-            ("value", x) => cut = cut_of(x)?,
+            ("value", x) => cut = cut_of(x, words)?,
             ("oneOf", x) if one_of => {
                 allowed = Some(match (pat_of(x), one_of_vocabulary(x)) {
                     (Some(p), _) => OneOf::Pattern(p),
                     (None, Some(v)) => OneOf::Vocabulary(v?),
                     (None, None) => {
-                        return Err("a `oneOf` that is neither a pattern nor a vocabulary".into());
+                        return Err(format!(
+                            "a `{step}` that is neither a pattern nor a vocabulary",
+                            step = words.step("oneOf")
+                        ));
                     }
                 })
             }
@@ -1359,7 +1386,10 @@ fn field_of(v: &Value, one_of: bool, words: &Words) -> Result<(Field, Option<One
 
 fn have_field_of(args: &[Value], words: &Words) -> Result<Rc<HaveField>, String> {
     let [v] = args else {
-        return Err("`haveField()` with other than one options object".into());
+        return Err(format!(
+            "`{step}()` with other than one options object",
+            step = words.step("haveField")
+        ));
     };
     Ok(Rc::new(match field_of(v, true, words)? {
         (field, Some(OneOf::Vocabulary(v))) => HaveField::in_vocabulary(field, v),
@@ -1371,14 +1401,20 @@ fn have_field_of(args: &[Value], words: &Words) -> Result<Rc<HaveField>, String>
 /// `agreeWithFolder(options)`, as recorded.
 fn folder_of(args: &[Value], words: &Words) -> Result<FolderAgreement, String> {
     let [Value::Object(o)] = args else {
-        return Err("`agreeWithFolder()` without one options object".into());
+        return Err(format!(
+            "`{step}()` without one options object",
+            step = words.step("agreeWithFolder")
+        ));
     };
     if let Some(k) = o.keys().find(|k| {
         !["field", "groups", "direction", "normalize"].contains(&k.as_str())
             || (k.as_str() == "normalize"
                 && o.get("normalize").and_then(crate::host::function).is_none())
     }) {
-        return Err(format!("the agreeWithFolder option `{k}`"));
+        return Err(format!(
+            "the {step} option `{k}`",
+            step = words.step("agreeWithFolder")
+        ));
     }
     let (field, _) = field_of(o.get("field").unwrap_or(&Value::Null), false, words)?;
     let mut groups = Vec::new();
@@ -1458,19 +1494,24 @@ fn doc_leaf(name: &str, args: &[Value], words: &Words) -> Result<DocLeaf, String
         "resideInFolder" => DocLeaf::located(true, &glob()?)?,
         "resideInFile" => DocLeaf::located(false, &glob()?)?,
         "haveNameMatching" => DocLeaf::NameMatching(caller_tested(
-            args.first()
-                .and_then(pat_of)
-                .ok_or("`haveNameMatching()` without a pattern")?,
+            args.first().and_then(pat_of).ok_or_else(|| {
+                format!(
+                    "`{step}()` without a pattern",
+                    step = words.step("haveNameMatching")
+                )
+            })?,
             STATEFUL,
         )?),
         "haveField" | "predicateHaveField" => DocLeaf::HaveField(have_field_of(args, words)?),
         "areFrozen" => DocLeaf::Frozen,
         "areLive" => DocLeaf::Live,
         "haveSection" | "predicateHaveSection" => {
-            let name = args
-                .first()
-                .and_then(name_of)
-                .ok_or("`haveSection()` with a name that is neither text nor a pattern")?;
+            let name = args.first().and_then(name_of).ok_or_else(|| {
+                format!(
+                    "`{step}()` with a name that is neither text nor a pattern",
+                    step = words.step("haveSection")
+                )
+            })?;
             match section_options(args.get(1), words)? {
                 (depth, None) => DocLeaf::HaveSection { name, depth },
                 (depth, Some(p)) => DocLeaf::Satisfying(Rc::new(Satisfying { name, depth, p })),
@@ -1478,9 +1519,12 @@ fn doc_leaf(name: &str, args: &[Value], words: &Words) -> Result<DocLeaf, String
         }
         "haveTitle" => DocLeaf::Titled(match args.first() {
             None | Some(Value::Null) => None,
-            Some(v) => Some(
-                name_of(v).ok_or("`haveTitle()` with a name that is neither text nor a pattern")?,
-            ),
+            Some(v) => Some(name_of(v).ok_or_else(|| {
+                format!(
+                    "`{step}()` with a name that is neither text nor a pattern",
+                    step = words.step("haveTitle")
+                )
+            })?),
         }),
         other => {
             return Err(format!(
@@ -1512,7 +1556,8 @@ fn table_rows_of(args: &[Value]) -> Result<Rc<docs_rule::TableRows>, String> {
         .ok_or("without columns")?
         .iter()
         .map(|(role, p)| {
-            let p = pat_of(p).ok_or(format!("with a `{role}` column that is not a pattern"))?;
+            let p =
+                pat_of(p).ok_or_else(|| format!("with a `{role}` column that is not a pattern"))?;
             Ok((role.clone(), caller_tested(p, STATEFUL)?))
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -1575,9 +1620,12 @@ fn doc_satisfy(
 
 /// `haveSection(name, { depth, satisfying })` as a condition of `docs()`.
 fn have_section_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
-    let n = args.first().and_then(name_of).ok_or(RunError::Unsupported(
-        "docs(): `haveSection()` with a name that is neither text nor a pattern".into(),
-    ))?;
+    let n = args.first().and_then(name_of).ok_or_else(|| {
+        RunError::Unsupported(format!(
+            "docs(): `{step}()` with a name that is neither text nor a pattern",
+            step = words.step("haveSection")
+        ))
+    })?;
     Ok(
         match section_options(args.get(1), words).map_err(|w| format!("docs(): {w}"))? {
             (depth, None) => DocCond::HaveSection { name: n, depth },
@@ -1587,21 +1635,32 @@ fn have_section_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
 }
 
 /// `haveTable({ columns, section })` as a condition of `docs()`.
-fn have_table_of(args: &[Value]) -> Result<DocCond, RunError> {
+fn have_table_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
     let u = |s: &str| RunError::Unsupported(s.to_string());
     let [Value::Object(o)] = args else {
-        return Err(u("docs(): `haveTable()` without one options object"));
+        return Err(u(&format!(
+            "docs(): `{step}()` without one options object",
+            step = words.step("haveTable")
+        )));
     };
     if let Some(k) = o
         .keys()
         .find(|k| k.as_str() != "columns" && k.as_str() != "section")
     {
-        return Err(u(&format!("docs(): the haveTable option `{k}`")));
+        return Err(u(&format!(
+            "docs(): the {step} option `{k}`",
+            step = words.step("haveTable")
+        )));
     }
     let columns = o
         .get("columns")
         .and_then(Value::as_array)
-        .ok_or(u("docs(): `haveTable()` without columns"))?
+        .ok_or_else(|| {
+            u(&format!(
+                "docs(): `{step}()` without columns",
+                step = words.step("haveTable")
+            ))
+        })?
         .iter()
         .map(|c| {
             let p = pat_of(c).ok_or(u("docs(): a column that is not a pattern"))?;
@@ -1618,12 +1677,13 @@ fn have_table_of(args: &[Value]) -> Result<DocCond, RunError> {
 }
 
 /// `beUniqueBy(key, what)` of `docs()`: a stood-in property read, or the caller's function.
-fn doc_unique_by_of(args: &[Value]) -> Result<DocCond, RunError> {
+fn doc_unique_by_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
     let u = |s: &str| RunError::Unsupported(s.to_string());
     let [f, Value::String(what)] = args else {
-        return Err(u(
-            "docs(): `beUniqueBy()` with arguments this reader does not take",
-        ));
+        return Err(u(&format!(
+            "docs(): `{step}()` with arguments this reader does not take",
+            step = words.step("beUniqueBy")
+        )));
     };
     match stand_in::property_of(f).and_then(DocProp::of) {
         Some(prop) => Ok(DocCond::UniqueBy {
@@ -1637,18 +1697,20 @@ fn doc_unique_by_of(args: &[Value]) -> Result<DocCond, RunError> {
                 what: what.clone(),
             })
         }
-        None => Err(u(
-            "docs(): `beUniqueBy()` with a key that is not a stood-in property read",
-        )),
+        None => Err(u(&format!(
+            "docs(): `{step}()` with a key that is not a stood-in property read",
+            step = words.step("beUniqueBy")
+        ))),
     }
 }
 
 /// `agreeWithPath({ path, title, normalize })`, the caller's `normalize` called back.
 fn agree_with_path_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
     let [Value::Object(o)] = args else {
-        return Err(RunError::Unsupported(
-            "docs(): `agreeWithPath()` without one options object".into(),
-        ));
+        return Err(RunError::Unsupported(format!(
+            "docs(): `{step}()` without one options object",
+            step = words.step("agreeWithPath")
+        )));
     };
     if let Some(k) = o.keys().find(|k| {
         !["path", "title", "normalize"].contains(&k.as_str())
@@ -1656,16 +1718,18 @@ fn agree_with_path_of(args: &[Value], words: &Words) -> Result<DocCond, RunError
                 && o.get("normalize").and_then(crate::host::function).is_none())
     }) {
         return Err(RunError::Unsupported(format!(
-            "docs(): the agreeWithPath option `{k}`"
+            "docs(): the {step} option `{k}`",
+            step = words.step("agreeWithPath")
         )));
     }
     let (Some(path), Some(title)) = (
         o.get("path").and_then(pat_of),
         o.get("title").and_then(pat_of),
     ) else {
-        return Err(RunError::Unsupported(
-            "docs(): agreeWithPath patterns that are not patterns".into(),
-        ));
+        return Err(RunError::Unsupported(format!(
+            "docs(): {step} patterns that are not patterns",
+            step = words.step("agreeWithPath")
+        )));
     };
     let mut agreement = PathAgreement::new(path, title, words)?;
     agreement.normalize = o
@@ -1719,19 +1783,25 @@ pub(crate) fn doc_rule_of(chain: &[Value], words: &Words) -> Result<DocRule, Run
             "haveSection" if condition => r.condition(have_section_of(&args, words)?),
             "haveTitle" if condition => r.condition(DocCond::HaveTitle(match args.first() {
                 None | Some(Value::Null) => None,
-                Some(v) => Some(name_of(v).ok_or(u(
-                    "docs(): `haveTitle()` with a name that is neither text nor a pattern",
-                ))?),
+                Some(v) => Some(name_of(v).ok_or_else(|| {
+                    u(&format!(
+                        "docs(): `{step}()` with a name that is neither text nor a pattern",
+                        step = words.step("haveTitle")
+                    ))
+                })?),
             })),
-            "haveTable" => r.condition(have_table_of(&args)?),
+            "haveTable" => r.condition(have_table_of(&args, words)?),
             // `haveTableRowsSatisfying({ section, columns, row })`, the caller's `row` called back.
             "haveTableRowsSatisfying" if condition => {
                 r.condition(DocCond::TableRows(table_rows_of(&args).map_err(|w| {
-                    RunError::Unsupported(format!("docs(): `haveTableRowsSatisfying()` {w}"))
+                    RunError::Unsupported(format!(
+                        "docs(): `{step}()` {w}",
+                        step = words.step("haveTableRowsSatisfying")
+                    ))
                 })?))
             }
             "notExist" => r.condition(DocCond::NotExist),
-            "beUniqueBy" => r.condition(doc_unique_by_of(&args)?),
+            "beUniqueBy" => r.condition(doc_unique_by_of(&args, words)?),
             "haveField" if condition => r.condition(DocCond::HaveField(
                 have_field_of(&args, words).map_err(|w| format!("docs(): {w}"))?,
             )),
@@ -1751,9 +1821,9 @@ fn section_leaf(name: &str, args: &[Value], words: &Words) -> Result<SectionLeaf
         return Ok(SectionLeaf::Host(h));
     }
     let named = || {
-        args.first().and_then(name_of).ok_or(format!(
-            "`{name}()` with a name that is neither text nor a pattern"
-        ))
+        args.first()
+            .and_then(name_of)
+            .ok_or_else(|| format!("`{name}()` with a name that is neither text nor a pattern"))
     };
     let no_args = || {
         if args.iter().all(Value::is_null) {
@@ -1771,7 +1841,12 @@ fn section_leaf(name: &str, args: &[Value], words: &Words) -> Result<SectionLeaf
             depth_of(Some(
                 &json!({ "depth": args.first().cloned().unwrap_or(Value::Null) }),
             ))?
-            .ok_or("`areAtDepth()` without a depth")?,
+            .ok_or_else(|| {
+                format!(
+                    "`{step}()` without a depth",
+                    step = words.step("areAtDepth")
+                )
+            })?,
         ),
         "haveSubsection" | "sectionsWithSubsection" => SectionLeaf::WithSubsection {
             name: named()?,
@@ -1859,15 +1934,28 @@ pub(crate) fn section_rule_of(chain: &[Value], words: &Words) -> Result<SectionR
             "notExist" => r.condition(SectionCond::NotExist),
             "haveTable" => {
                 let [Value::Object(o)] = args.as_slice() else {
-                    return Err(u("`haveTable()` without one options object".into()));
+                    return Err(u(format!(
+                        "`{step}()` without one options object",
+                        step = words.step("haveTable")
+                    )));
                 };
                 if o.contains_key("section") {
-                    return Err(RunError::Config("sections().haveTable() takes { columns } only: the sections are the selection, so select them with .that().areNamed(…) instead of passing `section`".into()));
+                    return Err(RunError::Config(format!(
+                        "sections().{}() takes {} only: the sections are the selection, so select them with .that().{}(…) instead of passing `section`",
+                        words.step("haveTable"),
+                        words.record(&[("columns", None)]),
+                        words.step("areNamed")
+                    )));
                 }
                 let columns = o
                     .get("columns")
                     .and_then(Value::as_array)
-                    .ok_or(u("`haveTable()` without columns".into()))?
+                    .ok_or_else(|| {
+                        u(format!(
+                            "`{step}()` without columns",
+                            step = words.step("haveTable")
+                        ))
+                    })?
                     .iter()
                     .map(|c| {
                         let p = pat_of(c).ok_or(u("a column that is not a pattern".into()))?;
@@ -1877,9 +1965,12 @@ pub(crate) fn section_rule_of(chain: &[Value], words: &Words) -> Result<SectionR
                 r.condition(SectionCond::Table(columns));
             }
             "haveSubsection" if condition => {
-                let n = args.first().and_then(name_of).ok_or(u(
-                    "`haveSubsection()` with a name that is neither text nor a pattern".into(),
-                ))?;
+                let n = args.first().and_then(name_of).ok_or_else(|| {
+                    u(format!(
+                        "`{step}()` with a name that is neither text nor a pattern",
+                        step = words.step("haveSubsection")
+                    ))
+                })?;
                 r.condition(SectionCond::Subsection {
                     name: n,
                     depth: depth_of(args.get(1)).map_err(u)?,
@@ -1906,10 +1997,15 @@ pub(crate) fn code_block_rule_of(
     RunError,
 > {
     use crate::code_blocks_rule::{BlockCond, BlockLeaf, CodeBlockRule};
-    let u = |s: String| RunError::Unsupported(format!("codeBlocks(): {s}"));
+    let u = |s: String| {
+        RunError::Unsupported(format!("{step}(): {s}", step = words.step("codeBlocks")))
+    };
     let given = &chain[0]["args"][0]["parsed"];
     if !given.is_object() {
-        return Err(u("not the blocks a parseCodeBlocks() call parsed".into()));
+        return Err(u(format!(
+            "not the blocks a {step}() call parsed",
+            step = words.step("parseCodeBlocks")
+        )));
     }
     let parsed = crate::code_blocks_rule::parsed_of(given, c).map_err(u)?;
     let mut r = CodeBlockRule::default();
@@ -2150,11 +2246,14 @@ fn task_leaf(name: &str, args: &[Value], words: &Words) -> Result<TaskLeaf, Stri
     Ok(match name {
         "areOpen" => TaskLeaf::Open,
         "areChecked" => TaskLeaf::Checked,
-        "haveTextMatching" | "predicateHaveTextMatching" => TaskLeaf::TextMatching(
-            args.first()
-                .and_then(pat_of)
-                .ok_or("`haveTextMatching()` without a pattern")?,
-        ),
+        "haveTextMatching" | "predicateHaveTextMatching" => {
+            TaskLeaf::TextMatching(args.first().and_then(pat_of).ok_or_else(|| {
+                format!(
+                    "`{step}()` without a pattern",
+                    step = words.step("haveTextMatching")
+                )
+            })?)
+        }
         other => match lift_of(other, args, words) {
             Some(l) => TaskLeaf::Lift(l?),
             None => return Err(format!("the predicate `{other}()` is not built natively")),
@@ -2172,21 +2271,28 @@ pub(crate) fn task_rule_of(chain: &[Value], words: &Words) -> Result<TaskRule, R
         .and_then(|o| o.keys().find(|k| k.as_str() != "marks"))
     {
         return Err(RunError::Unsupported(format!(
-            "taskItems(): the option `{k}`"
+            "{step}(): the option `{k}`",
+            step = words.step("taskItems")
         )));
     }
     r.marks = ledger_preset::validate_marks(&options, words).map_err(|e| match e {
         Refusal::Config(m) => RunError::Config(m),
-        Refusal::Unsupported(m) => RunError::Unsupported(format!("taskItems(): {m}")),
+        Refusal::Unsupported(m) => {
+            RunError::Unsupported(format!("{step}(): {m}", step = words.step("taskItems")))
+        }
     })?;
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
-        if terminal_word(&mut r.chain.t, name, &args).map_err(|w| format!("taskItems(): {w}"))? {
+        if terminal_word(&mut r.chain.t, name, &args)
+            .map_err(|w| format!("{step}(): {w}", step = words.step("taskItems")))?
+        {
             continue;
         }
         let condition = r.chain.t.in_conditions;
-        let u = |s: String| RunError::Unsupported(format!("taskItems(): {s}"));
+        let u = |s: String| {
+            RunError::Unsupported(format!("{step}(): {s}", step = words.step("taskItems")))
+        };
         match name {
             "satisfy" => {
                 let [a] = args.as_slice() else {
@@ -2220,9 +2326,12 @@ pub(crate) fn task_rule_of(chain: &[Value], words: &Words) -> Result<TaskRule, R
             }
             "notExist" => r.chain.condition(TaskCond::NotExist),
             "haveTextMatching" if condition => r.chain.condition(TaskCond::TextMatching(
-                args.first()
-                    .and_then(pat_of)
-                    .ok_or(u("`haveTextMatching()` without a pattern".into()))?,
+                args.first().and_then(pat_of).ok_or_else(|| {
+                    u(format!(
+                        "`{step}()` without a pattern",
+                        step = words.step("haveTextMatching")
+                    ))
+                })?,
             )),
             _ => r
                 .chain
@@ -2306,7 +2415,10 @@ fn hosted_mention_fix(v: &Value) -> Option<MentionFix> {
 }
 
 /// `areInTitleLinks(options)` as recorded: its two prefixes, each the caller's pattern.
-fn title_links_of(args: &[Value]) -> Result<Rc<crate::mentions_rule::TitleLinks>, String> {
+fn title_links_of(
+    args: &[Value],
+    words: &Words,
+) -> Result<Rc<crate::mentions_rule::TitleLinks>, String> {
     let mut t = crate::mentions_rule::TitleLinks::default();
     match args {
         [] | [Value::Null] => {}
@@ -2315,17 +2427,32 @@ fn title_links_of(args: &[Value]) -> Result<Rc<crate::mentions_rule::TitleLinks>
                 let prefix = || {
                     pat_of(v)
                         .map(|p| crate::mentions_rule::TitleLinks::copy_of(&p))
-                        .ok_or(format!("`areInTitleLinks()` whose `{k}` is not a pattern"))
+                        .ok_or_else(|| {
+                            format!(
+                                "`{step}()` whose `{k}` is not a pattern",
+                                step = words.step("areInTitleLinks")
+                            )
+                        })
                 };
                 match k.as_str() {
                     _ if v.is_null() => {}
                     "linkPrefix" => t.link_prefix = Some(prefix()?),
                     "titlePrefix" => t.title_prefix = Some(prefix()?),
-                    _ => return Err(format!("`areInTitleLinks()` with the option `{k}`")),
+                    _ => {
+                        return Err(format!(
+                            "`{step}()` with the option `{k}`",
+                            step = words.step("areInTitleLinks")
+                        ));
+                    }
                 }
             }
         }
-        _ => return Err("`areInTitleLinks()` with arguments this reader does not take".into()),
+        _ => {
+            return Err(format!(
+                "`{step}()` with arguments this reader does not take",
+                step = words.step("areInTitleLinks")
+            ));
+        }
     }
     Ok(Rc::new(t))
 }
@@ -2335,7 +2462,7 @@ fn title_links_of(args: &[Value]) -> Result<Rc<crate::mentions_rule::TitleLinks>
 fn mention_leaf(name: &str, args: &[Value], words: &Words) -> Result<MentionLeaf, String> {
     match name {
         "areLinked" => Ok(MentionLeaf::Linked),
-        "areInTitleLinks" => title_links_of(args).map(MentionLeaf::InTitleLinks),
+        "areInTitleLinks" => title_links_of(args, words).map(MentionLeaf::InTitleLinks),
         "areSelfMentions" => {
             let keys = args.first().and_then(Value::as_object);
             let key = |k: &str| {
@@ -2347,7 +2474,10 @@ fn mention_leaf(name: &str, args: &[Value], words: &Words) -> Result<MentionLeaf
                 (Some(mention), Some(document)) => Ok(MentionLeaf::SelfMention(Rc::new(
                     crate::mentions_rule::SelfKeys { mention, document },
                 ))),
-                _ => Err("`areSelfMentions()` whose keys are not two functions".into()),
+                _ => Err(format!(
+                    "`{step}()` whose keys are not two functions",
+                    step = words.step("areSelfMentions")
+                )),
             }
         }
         _ if name == HOST_LEAF => host_test(name, args)
@@ -2368,13 +2498,19 @@ fn be_linked_of(args: &[Value], words: &Words) -> Result<MentionCond, RunError> 
         [] | [Value::Null] => Ok(MentionCond::BeLinked(None)),
         [Value::Object(o)] if o.values().all(Value::is_null) => Ok(MentionCond::BeLinked(None)),
         [Value::Object(o)] if o.keys().all(|k| k == "fix") => {
-            let fix = o.get("fix").and_then(mention_fix_of).ok_or(u(
-                "`beLinked({ fix })` whose functions are not the stand-ins",
-            ))?;
+            let fix = o.get("fix").and_then(mention_fix_of).ok_or_else(|| {
+                u(&format!(
+                    "`{step}({{ fix }})` whose functions are not the stand-ins",
+                    step = words.step("beLinked")
+                ))
+            })?;
             let foreign = fix.checked(words)?;
             Ok(MentionCond::BeLinked(Some(Rc::new((fix, foreign)))))
         }
-        _ => Err(u("`beLinked()` with options this reader does not take")),
+        _ => Err(u(&format!(
+            "`{step}()` with options this reader does not take",
+            step = words.step("beLinked")
+        ))),
     }
 }
 
@@ -2459,9 +2595,12 @@ pub(crate) fn mention_rule_of(chain: &[Value], words: &Words) -> Result<MentionR
 /// The recorded chain after `terms(corpus, options)` or `fields(corpus, options)`, built natively.
 /// `beUniqueBy(key, what)` of `terms()`/`fields()`: a stood-in read of `value`, `raw` or
 /// `label`, or the caller's function.
-fn term_unique_by_of(args: &[Value]) -> Result<TermCond, String> {
+fn term_unique_by_of(args: &[Value], words: &Words) -> Result<TermCond, String> {
     let [f, Value::String(what)] = args else {
-        return Err("`beUniqueBy()` with arguments this reader does not take".into());
+        return Err(format!(
+            "`{step}()` with arguments this reader does not take",
+            step = words.step("beUniqueBy")
+        ));
     };
     match (
         stand_in::property_of(f).filter(|p| ["value", "raw", "label"].contains(p)),
@@ -2475,17 +2614,21 @@ fn term_unique_by_of(args: &[Value]) -> Result<TermCond, String> {
             key: crate::terms_rule::Key::Host(crate::host::HostCall::registered(id)),
             what: what.clone(),
         }),
-        (None, None) => {
-            Err("`beUniqueBy()` with a key that is not a stood-in property read".into())
-        }
+        (None, None) => Err(format!(
+            "`{step}()` with a key that is not a stood-in property read",
+            step = words.step("beUniqueBy")
+        )),
     }
 }
 
 /// `resolveAgainst(allowed)`: a pattern, or `vocabulary(corpus, options)` (over another corpus
 /// than the rule's `corpus`, read from that corpus before the run).
-fn resolve_against_of(args: &[Value], corpus: &Value) -> Result<TermCond, String> {
+fn resolve_against_of(args: &[Value], corpus: &Value, words: &Words) -> Result<TermCond, String> {
     let [a] = args else {
-        return Err("`resolveAgainst()` with other than one argument".into());
+        return Err(format!(
+            "`{step}()` with other than one argument",
+            step = words.step("resolveAgainst")
+        ));
     };
     let allowed = match (pat_of(a), call_of(a)) {
         (Some(p), _) => TermAllowed::Pattern(p),
@@ -2502,10 +2645,15 @@ fn resolve_against_of(args: &[Value], corpus: &Value) -> Result<TermCond, String
             }
             TermAllowed::Vocabulary(VocabularyOptions {
                 other,
-                ..vocabulary_options(vo)?
+                ..vocabulary_options(vo, words)?
             })
         }
-        _ => return Err("`resolveAgainst()` with neither a pattern nor a vocabulary".into()),
+        _ => {
+            return Err(format!(
+                "`{step}()` with neither a pattern nor a vocabulary",
+                step = words.step("resolveAgainst")
+            ));
+        }
     };
     Ok(TermCond::ResolveAgainst(allowed))
 }
@@ -2580,17 +2728,24 @@ pub(crate) fn term_rule_of(chain: &[Value], words: &Words) -> Result<TermRule, R
                 r.chain
                     .predicate(pred_of(a, &leaf).map_err(|w| u(format!("satisfy: {w}")))?);
             }
-            "beUniqueBy" => r.chain.condition(term_unique_by_of(&args).map_err(&u)?),
+            "beUniqueBy" => r
+                .chain
+                .condition(term_unique_by_of(&args, words).map_err(&u)?),
             "resideInFile" => match args.as_slice() {
                 [Value::String(g)] => r
                     .chain
                     .predicate(Pred::Leaf(TermLeaf::in_file(g).map_err(&u)?)),
-                _ => return Err(u("`resideInFile()` without one glob".into())),
+                _ => {
+                    return Err(u(format!(
+                        "`{step}()` without one glob",
+                        step = words.step("resideInFile")
+                    )));
+                }
             },
             "notExist" => r.chain.condition(TermCond::NotExist),
             "resolveAgainst" => r
                 .chain
-                .condition(resolve_against_of(&args, &corpus).map_err(&u)?),
+                .condition(resolve_against_of(&args, &corpus, words).map_err(&u)?),
             other => return Err(u(format!("`{other}()` is not built natively"))),
         }
     }
@@ -2599,18 +2754,25 @@ pub(crate) fn term_rule_of(chain: &[Value], words: &Words) -> Result<TermRule, R
 
 /// The recorded chain after `links(corpus)`, built natively; `Err` is why it is declined.
 /// `areInSection(name)`: a section's name as text or as a pattern.
-fn section_name_of(args: &[Value]) -> Result<SectionName, String> {
+fn section_name_of(args: &[Value], words: &Words) -> Result<SectionName, String> {
     let [v] = args else {
-        return Err("links(): `areInSection()` with other than one name".into());
+        return Err(format!(
+            "links(): `{step}()` with other than one name",
+            step = words.step("areInSection")
+        ));
     };
     match text_or_pattern(v) {
         Some(Ok(s)) => Ok(SectionName::Exact(s)),
         Some(Err((source, flags))) => SectionName::pattern(source, flags).map_err(|e| {
-            format!("links(): `areInSection()` with a pattern this reader does not compile: {e}")
+            format!(
+                "links(): `{step}()` with a pattern this reader does not compile: {e}",
+                step = words.step("areInSection")
+            )
         }),
-        None => {
-            Err("links(): `areInSection()` with a name that is neither text nor a pattern".into())
-        }
+        None => Err(format!(
+            "links(): `{step}()` with a name that is neither text nor a pattern",
+            step = words.step("areInSection")
+        )),
     }
 }
 
@@ -2692,15 +2854,15 @@ pub(crate) fn link_rule_of(chain: &[Value], words: &Words) -> Result<LinkRule, S
             "areInternal" => r.predicate(Predicate::Internal),
             "areExternal" => r.predicate(Predicate::External),
             "areLabelled" => r.predicate(Predicate::Labelled(one_text()?)),
-            "areInSection" => r.predicate(Predicate::InSection(section_name_of(&args)?)),
+            "areInSection" => r.predicate(Predicate::InSection(section_name_of(&args, words)?)),
             "haveLiveTargets" => r.predicate(Predicate::LiveTargets(
-                resolve_options(&args).map_err(|w| format!("links(): {w}"))?,
+                resolve_options(&args, words).map_err(|w| format!("links(): {w}"))?,
             )),
             "resolve" => r.condition(Condition::Resolve(
-                resolve_options(&args).map_err(|w| format!("links(): {w}"))?,
+                resolve_options(&args, words).map_err(|w| format!("links(): {w}"))?,
             )),
             "beLinkedBack" => r.condition(Condition::LinkedBack(
-                resolve_options(&args).map_err(|w| format!("links(): {w}"))?,
+                resolve_options(&args, words).map_err(|w| format!("links(): {w}"))?,
             )),
             "notExist" => r.condition(Condition::NotExist),
             "because" => r.t.because(&one_text()?),
@@ -2750,7 +2912,7 @@ fn adr_options(v: &Value, finishing: bool) -> Result<AdrOptions, String> {
                     o.columns[i] = caller_tested(
                         cols.get(*role)
                             .and_then(pat_of)
-                            .ok_or(format!("a `{role}` column that is not a pattern"))?,
+                            .ok_or_else(|| format!("a `{role}` column that is not a pattern"))?,
                         STATEFUL,
                     )?;
                 }

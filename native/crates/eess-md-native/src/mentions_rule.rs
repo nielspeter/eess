@@ -453,8 +453,9 @@ pub fn add_views(
         mentions.len()
     );
     let views = crate::host::kept(key, || -> Result<Vec<Viewed>, RunError> {
-        let options = crate::judge::resolve_options(std::slice::from_ref(&rule.resolve))
-            .map_err(RunError::Unsupported)?;
+        let options =
+            crate::judge::resolve_options(std::slice::from_ref(&rule.resolve), &rule.chain.t.words)
+                .map_err(RunError::Unsupported)?;
         Ok(crate::queries::with_mention_views(
             c,
             &options,

@@ -232,7 +232,7 @@ pub(crate) fn resolve_link_with(args: &[Value], c: &MdCorpus, internals: bool) -
                 .into(),
         );
     };
-    let options = match judge::resolve_options(args.get(2..).unwrap_or(&[])) {
+    let options = match judge::resolve_options(args.get(2..).unwrap_or(&[]), &TYPESCRIPT) {
         Ok(o) => o,
         Err(why) => return Answer::Declined(format!("resolveLink(): {why}")),
     };
@@ -263,7 +263,7 @@ pub(crate) fn resolve_links_of(args: &[Value], c: &MdCorpus) -> Answer {
     let Some(named) = args.first().and_then(Value::as_array) else {
         return Answer::Declined("resolveLinksOf(): no list of documents".into());
     };
-    let native = judge::resolve_options(&[]).map(|o| o.native());
+    let native = judge::resolve_options(&[], &TYPESCRIPT).map(|o| o.native());
     let Ok(native) = native else {
         return Answer::Declined("resolveLinksOf(): the default options".into());
     };
@@ -822,7 +822,7 @@ fn refused_step(step: &Value, words: &Words) -> Option<String> {
     if name == "beLinked"
         && let Some(fix) = args.first().and_then(|o| o.get("fix"))
     {
-        return fix_refusal(fix).map(|w| format!("{}: the fix's {w}", words.step(name)));
+        return fix_refusal(fix, words).map(|w| format!("{}: the fix's {w}", words.step(name)));
     }
     // What an entry or a predicate eess-md exports checks of its options when it is called
     // (finding 5251): `taskItems`' marks, `mentions`' pattern, a field reader's region.
@@ -887,7 +887,7 @@ fn member_value(v: &Value) -> Member<'_> {
 }
 
 /// `checkedFix(fix)`: what it refuses, after "the fix's ".
-fn fix_refusal(fix: &Value) -> Option<String> {
+fn fix_refusal(fix: &Value, words: &Words) -> Option<String> {
     let is_object = |m: &Member| matches!(m, Member::Value(Value::Object(_)));
     let records = member(fix, "records");
     let elements_array = match &records {
@@ -895,7 +895,10 @@ fn fix_refusal(fix: &Value) -> Option<String> {
         _ => false,
     };
     if !is_object(&records) || !elements_array {
-        return Some("records must be a selection, { elements, label, identify }, of the records a mention names".into());
+        return Some(format!(
+            "records must be a selection, {}, of the records a mention names",
+            words.record(&[("elements", None), ("label", None), ("identify", None)])
+        ));
     }
     let key = member(fix, "key");
     let both = match &key {
@@ -1474,7 +1477,7 @@ fn mentions(
 ) -> Result<Vec<Value>, Stop> {
     use crate::corpus_rule::{M, fold};
     let (chain, resolve) = without_resolve(chain);
-    let options = judge::resolve_options(std::slice::from_ref(&resolve))
+    let options = judge::resolve_options(std::slice::from_ref(&resolve), &TYPESCRIPT)
         .map_err(|why| unsupported("mentions", &why))?;
     let chain = chain.as_slice();
     let r = judge::mention_rule_of(chain, &TYPESCRIPT).map_err(|e| match e {

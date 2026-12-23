@@ -208,7 +208,8 @@ pub fn adr_enforcement_writing(
             "error" => parts.push(collected(docs_rule::violations(rule, c)?)),
             other => {
                 return Err(RunError::Unsupported(format!(
-                    "adrEnforcement: the severity `{other}`"
+                    "{}: the severity `{other}`",
+                    o.words.step("adrEnforcement")
                 )));
             }
         }

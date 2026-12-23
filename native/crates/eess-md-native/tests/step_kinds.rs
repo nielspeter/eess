@@ -162,7 +162,7 @@ fn read_as(head: &Value, place: &str, step: &Value, corpus: &MdCorpus) -> &'stat
         json!({ "name": place, "args": [] }),
         step.clone(),
     ];
-    let sentence = rule_sentence(&chain, Some(corpus))
+    let sentence = rule_sentence(&chain, Some(corpus), &eess_kernel::words::TYPESCRIPT)
         .unwrap_or_else(|why| panic!("{step} after {place}(): {why}"));
     match sentence.split(' ').next() {
         Some("that") => "filter",

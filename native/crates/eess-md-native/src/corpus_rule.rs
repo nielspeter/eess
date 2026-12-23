@@ -381,9 +381,22 @@ pub fn distinct(decls: impl IntoIterator<Item = SectionDecl>) -> Vec<SectionDecl
 
 /// What an `inDocuments` or `inSections` scope tells the diagnosis about itself.
 pub struct Scope {
-    pub label: String,
+    /// What its predicate says it is.
+    pub description: String,
     pub sections: bool,
     pub reads_sections: bool,
+}
+
+impl Scope {
+    /// The scope as its author writes it, with what its predicate says it is.
+    fn label(&self, words: &Words) -> String {
+        let step = if self.sections {
+            "inSections"
+        } else {
+            "inDocuments"
+        };
+        format!("{}({})", words.step(step), self.description)
+    }
 }
 
 /// A builder's own predicate over its element `E`.
@@ -906,15 +919,15 @@ pub fn scope_diagnosis(
         } else {
             format!(" ({unjudged} could not be judged)")
         };
-        let docs: Vec<&str> = dead
+        let docs: Vec<String> = dead
             .iter()
             .filter(|(_, s)| !s.sections)
-            .map(|(_, s)| s.label.as_str())
+            .map(|(_, s)| s.label(words))
             .collect();
-        let secs: Vec<&str> = dead
+        let secs: Vec<String> = dead
             .iter()
             .filter(|(_, s)| s.sections)
-            .map(|(_, s)| s.label.as_str())
+            .map(|(_, s)| s.label(words))
             .collect();
         let mut parts = Vec::new();
         if !docs.is_empty() {

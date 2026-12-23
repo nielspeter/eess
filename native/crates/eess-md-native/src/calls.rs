@@ -555,12 +555,12 @@ fn match_table_rows(args: &[Value]) -> Result<Judgement, String> {
 
 /// `vocabulary(corpus, options)`'s terms: each a text (a term `normalize` made into anything else
 /// is declined by name).
-fn vocabulary(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
+fn vocabulary(args: &[Value], corpora: &Corpora, words: &Words) -> Result<Judgement, String> {
     let held = held_of(args, 0, corpora)?;
     let Value::Object(o) = at(args, 1) else {
         return Err("vocabulary options that are not an object".into());
     };
-    let v = crate::terms_rule::vocabulary(&held.md, &crate::judge::vocabulary_options(o)?)?;
+    let v = crate::terms_rule::vocabulary(&held.md, &crate::judge::vocabulary_options(o, words)?)?;
     if v.objects > 0 || v.terms.iter().any(|t| t.starts_with('\u{0}')) {
         return Err("a term `normalize` made into something other than text".into());
     }
@@ -808,7 +808,7 @@ pub fn call(step: &Value, corpora: &Corpora, words: &Words) -> Judgement {
             .and_then(|q| crate::resolve::github_answer(q, args.get(1..).unwrap_or(&[])))
             .map(value)
             .ok_or_else(|| "a question githubAnchors does not answer".to_string()),
-        "vocabulary" => vocabulary(args, corpora),
+        "vocabulary" => vocabulary(args, corpora, words),
         "testDocument" => test_document(args, corpora, words),
         "testInSections" => test_in_sections(args, corpora, words),
         "parseCodeBlocks" => crate::code_blocks_rule::parse_plan(args, corpora, words),
