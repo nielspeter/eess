@@ -94,5 +94,9 @@ panic = "unwind"
 # quantifier, as JavaScript refuses `/\b+/` ("Nothing to repeat"; finding 5626).
 # eess-native patch 3 (vendor/regress/src/parse.rs, `consume_character_escape`): without `u` or `v`,
 # `\u{…}` is `u` and a brace, not a code point escape, as JavaScript reads it (finding 6179).
+# eess-native patch 4 (vendor/regress/src/classicalbacktrack.rs, `run_loop`): a loop in a loop keeps
+# its count when the matcher goes back into an earlier round, as JavaScript's does (bug 0905). It is
+# upstream's own commit 941e2d8312 (2026-10-17), taken whole with its test; 0.12.0 is the newest
+# release and lacks it. Drop the patch when a release that holds it is taken.
 [patch.crates-io]
 regress = { path = "vendor/regress" }
