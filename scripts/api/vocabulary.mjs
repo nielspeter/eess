@@ -106,7 +106,10 @@ export class Vocabulary {
       ...others.map((t) => this.words(t, node)),
       ...(flags.length ? [{ is: 'flag' }] : []),
     ]
-    return words.length === 1 ? words[0] : { either: words }
+    if (words.length === 1) return words[0]
+    // A union of shapes that have no name of their own has one, by which an author writes a value of it.
+    const named = type.aliasSymbol && words.every((w) => Array.isArray(w.options))
+    return { either: words, ...(named ? this.ref(type.aliasSymbol) : {}) }
   }
 
   /** The refusal of a type: `why`, where a word would say less than it does. */
@@ -188,10 +191,18 @@ export class Vocabulary {
     return { map: { values, keys: props.map((p) => p.getName()).sort(byText) } }
   }
 
-  /** A function the caller writes: what it is given, and what it answers. */
+  /** A function the caller writes: what it is given, and what it answers, `nothing` where it may answer none. */
   callback(signature, node) {
     const params = this.handed(() => signature.getParameters().map((p) => this.param(p, node)))
-    return { params, returns: this.words(signature.getReturnType(), node) }
+    const answer = signature.getReturnType()
+    const returns = this.words(answer, node)
+    const mayBeNone = answer.isUnion() && answer.types.some((t) => t.flags & TypeFlags.Undefined)
+    return {
+      params,
+      returns: mayBeNone
+        ? { either: [...(returns.either ?? [returns]), { is: 'nothing' }] }
+        : returns,
+    }
   }
 }
 
