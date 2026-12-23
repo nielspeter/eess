@@ -69,7 +69,7 @@ causes. The reading moves only toward not known.
 - On the recorded sets, every set recorded again on 3.12, no answer moved but this record's case.
 - On an adopter's workspace, checked with a build of this tree, findings are unchanged.
 - A narrower reading, by the key a store writes, needs a fact of the stores a module makes:
-  [bug 0850](../0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s `stores`. It can be narrowed there.
+  [bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md)'s `stores`. It can be narrowed there.
 
 **Case:** in `cycles`, "a relative import under a **package** set through globals, its own package's files allowed": a cause. The
 committed evaluator read it green.

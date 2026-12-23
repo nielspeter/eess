@@ -495,6 +495,7 @@ impl Reading<'_, '_, '_> {
                         file: self.file,
                         import: &star,
                         order: self.order,
+                        stores: false,
                     };
                     let binds = self.modules.star_binds(written, (&module, path, first));
                     always |= !matches!(binds, Binds::No | Binds::Unknown)
@@ -563,6 +564,7 @@ impl Reading<'_, '_, '_> {
                         file: self.file,
                         import: star,
                         order: self.order,
+                        stores: false,
                     };
                     self.modules.star_binds(written, (&from, path, first))
                 }
@@ -622,6 +624,7 @@ impl Reading<'_, '_, '_> {
             file: self.file,
             import: &asking,
             order: self.order,
+            stores: false,
         };
         // What its `__getattr__` serves is from anywhere, whether its `__all__` lists it or not.
         let binds = self.modules.binds(written, module, self.file, first);
@@ -638,7 +641,12 @@ impl Reading<'_, '_, '_> {
     /// What `import` names that nothing holds, or that may be another than the one found: the module it is written from, or
     /// what it takes of it, `part`.
     fn gaps_of(&self, import: &Import, part: Option<&str>) -> Vec<Gap> {
-        let named: Named = self.modules.named(self.file, import, self.order);
+        let named: Named = self.modules.named(Written {
+            file: self.file,
+            import,
+            order: self.order,
+            stores: false,
+        });
         let gap = |module: &str, missing: bool, why: String| Gap {
             module: module.into(),
             missing,
