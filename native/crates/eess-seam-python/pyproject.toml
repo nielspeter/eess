@@ -15,6 +15,13 @@ build-backend = "maturin"
 name = "eess-binding"
 version = "1.0.4"
 description = "eess's native engines for Python: one abi3 wheel per platform the release ships, judge(request) -> answer."
+readme = { content-type = "text/markdown", text = """
+eess's native engine for Python. You do not install it: install [`eess-py`](https://github.com/NielsPeter/eess/tree/main/packages/py),
+which writes the rules and depends on this package at one exact version. Your code never imports it.
+
+It holds a library for CPython 3.12 and later (with the GIL) on Linux (x64 and arm64, glibc 2.28 or later) and macOS (arm64). Anywhere
+else pip and uv install a wheel without a library, which refuses to judge and says why: no rule passes unjudged.
+""" }
 requires-python = ">=3.12"
 license = "MIT"
 # `packages/binding`'s, copied here by `wheels.py` for the build: maturin alone, without them, builds

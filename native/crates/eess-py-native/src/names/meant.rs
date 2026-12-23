@@ -10,7 +10,7 @@ use super::sought::{Goals, MOST_GOALS};
 use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
 use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
-use crate::modules::Modules;
+use crate::modules::{Modules, Settled};
 use crate::resolve::{Found, Order, first_name};
 
 /// The names a rule asks for, and what was answered for it.
@@ -210,7 +210,8 @@ impl<'m, 'p> Meant<'m, 'p> {
             let held: Vec<String> = held.map(|(_, held)| held.clone()).collect();
             let declared = |name: &str| asked.missing.contains(name);
             !held.is_empty()
-                && !(*missing && self.modules.settles(&held, &first_name(module), &declared))
+                && !(*missing
+                    && self.modules.settles(&held, &first_name(module), &declared) == Settled::Yes)
         });
         open.map(|((why, ..), _)| why.clone())
     }

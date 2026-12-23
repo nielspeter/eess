@@ -17,7 +17,7 @@ from typing import Any, get_overloads
 import pytest
 
 import eess_py
-from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, calls, files, modules, project, rules_of, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, calls, files, modules, project, rules_of, rules_test, stdlib
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
@@ -55,7 +55,7 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
     owners = [c for c in [*offered, Terminals] if inspect.isclass(c)]
     public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
               if inspect.isfunction(f) and not f.__name__.startswith("_")]
-    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of]
+    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of, rules_test]
              for each in [f, *get_overloads(f)] for name, kind in each.__annotations__.items()}
     assert {name for name, kind in typed.items() if "Any" in kind or "object" in kind} == {
         # The plan and the request are JSON objects.
@@ -84,7 +84,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
     modules(p).should().not_import(stdlib()).check()
     wrong: list[tuple[Callable[[], object], type[Exception], str]] = [
         (lambda: modules(p).should().not_import("psycopg").check(),  # type: ignore[arg-type]
-         Refused, '"psycopg" is none of files'),
+         Refused, r'not_import\(\) takes modules_named\("psycopg"\), not "psycopg"'),
         (lambda: modules(project(two, runs="member")).should().not_import(files("m/**")).check(),  # type: ignore[arg-type]
          RootsNotRead, "`runs` is 'member', which is neither"),
         (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
@@ -94,11 +94,11 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
         (lambda: calls(p).that().call(os.getenv).should().expect_non_empty().check(),  # type: ignore[arg-type]
          TypeError, "function is no value a plan writes: a rule names a function or a class by its dotted name, a text"),
         (lambda: calls(p).should().not_call("os.getenv()").check(),
-         Refused, r"not_call\(\) takes a name and no call: write 'os.getenv', without the `\(\)`"),
+         Refused, r'not_call\(\) takes a name and no call: write "os.getenv", without the `\(\)`'),
         (lambda: calls(p).that().call("os.getenv").call("os.putenv").should().expect_empty().check(),
-         Refused, r"no call is of two functions.* `call\('os.getenv', 'os.putenv'\)`"),
+         Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
         (lambda: calls(p).that().call("os.getenv").should().call("os.putenv").expect_empty().check(),
-         Refused, r"no call is of two functions.* `call\('os.getenv', 'os.putenv'\)`"),
+         Refused, r'no call is of two functions.* `call\("os.getenv", "os.putenv"\)`'),
         (lambda: modules(project).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
          AttributeError, "'function' object has no attribute"),
         (lambda: modules(p).should().be_free_of_cycles(ignoring="deferred_imports").check(),  # type: ignore[arg-type]

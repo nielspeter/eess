@@ -2,13 +2,13 @@
 
 ## Status
 
-- **State:** Draft. Measured. Expected to be closed by task 43 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), built on the branch
-  `eess-py-words`: see Fix.
+- **State:** Fixed — 2026-12-22, by task 43 of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), on the branch
+  `eess-py-words`.
 - **Severity:** Low: wording, never a verdict. A finding quotes a line that the file does not hold, and a rule's `because`
   says another word than its author wrote.
-- **Origin:** self-found. [Spike 0875](../spikes/0875-what-a-hand-written-python-predicate-receives.md): a function's own
-  message came back in other words.
-- **Reported:** 2026-12-22
+- **Origin:** self-found, by the spike on what a hand-written Python predicate receives (task 58, the branch
+  `eess-py-callbacks`): a function's own message came back in other words.
+- **Reported:** 2026-12-22 · **Fixed:** 2026-12-22
 
 ## Symptom
 
@@ -45,15 +45,19 @@ it is written"; that holds only where the code does not call it.
 ## Fix
 
 Turn the engine's own words where they are made, before the author's and the code's are put into them, and leave the
-finished answer alone. A function's message ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58) is the author's too.
+finished answer alone. A function's message ([plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 58) is the author's too.
 
-**Task 43 does this.** On `eess-py-words` a request carries the host's words, each message is built with them, and
-`answer_in_python`, which rewrote the finished answer, is deleted. No test of that branch asks for the three rows above yet:
-its `packages/py/tests/test_words.py` holds the engine's own words. This record closes with task 43's pull request once that file has
-the test below.
+**Task 43 did this.** A request carries the host's words, each message is built with them, and `answer_in_python`, which
+rewrote the finished answer, is deleted.
 
 ## Verification
 
-- [ ] Red first through `eess check`, on a tree without task 43: a rule with the `because` and the `suggestion` above over
-      the comment above, each of the three texts reported as written.
-- [ ] The engine's own steps still in Python's spelling (`words.rs`'s tests).
+- [x] Red first through `eess check` and `.violations()`, on the engine and the package built from `eess-py` at `0f722e8d`,
+      without task 43: the comment came back as `reside_in(a)`, the `because` as `reside_in(x)`, the `suggestion` as
+      `except_handlers(x)`, and the rule's `id`, `app/our-notImport(x)`, as `app/our-not_import(x)`. Green with task 43:
+      `packages/py/tests/test_words.py`,
+      `test_what_the_author_wrote_and_the_code_says_come_back_letter_for_letter`, through `.violations()`, `.check()` and
+      `eess check` on the terminal and in JSON, with names that are called and names that are not.
+- [x] The engine's own steps still in Python's spelling: the same file's
+      `test_what_a_finding_names_is_written_as_the_rule_is`, and the seam's
+      `what_eess_py_says_names_no_typescript_spelling` over every recorded rule.

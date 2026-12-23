@@ -121,6 +121,8 @@ eess/
 │   ├── mermaid/            # @nielspeter/eess-mermaid — Mermaid class diagrams
 │   ├── md/                 # @nielspeter/eess-md — Markdown corpus (links, pointers, ADR tables)
 │   ├── crossvalidate/      # @nielspeter/eess-crossvalidate — bind two dialects, fail on drift
+│   ├── gherkin/            # @nielspeter/eess-gherkin — Gherkin features (scenarios as citable elements)
+│   ├── py/                 # eess-py — Python source, rules written in Python (uv/pip, not npm; no Node)
 │   └── binding/            # @nielspeter/eess-binding — the native engine's Node library (no TypeScript)
 ├── native/                 # the native engine: the Cargo workspace, its recorded cases (see below)
 ├── scripts/                # check-*.mjs dogfood gates + nonvacuity fixtures
@@ -140,7 +142,8 @@ eess/
 ## The native engine (`native/`)
 
 Every rule is judged by the Rust engine in `native/` ([ADR-025](./adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)),
-called in-process through `@nielspeter/eess-binding` (`packages/binding`). `npm run build` builds
+called in-process through `@nielspeter/eess-binding` (`packages/binding`), and from Python through the
+`eess-binding` wheel (`native/crates/eess-seam-python`, built by its `wheels.py`). `npm run build` builds
 its library first (`build:native`, `packages/binding/scripts/build.mjs`), so Rust is part of the
 toolchain ([ADR-001](./adr/001-toolchain-node-vitest-eslint-prettier.md)): 1.100.0 with rustfmt and
 clippy, pinned in `native/rust-toolchain.toml` (raise it, `rust-version` in `native/Cargo.toml` and

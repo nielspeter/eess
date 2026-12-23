@@ -65,8 +65,9 @@ def test_a_forbidden_call_is_found_with_the_environment_read() -> None:
 def test_a_misspelt_name_is_a_finding_not_a_pass() -> None:
     rule = plan("os.getenvv")
     found = findings(said(rule, _environment.for_rule(rule)))
+    # A request that names no host is one of TypeScript's, whose builder writes the plan's own names (task 43).
     assert [f["message"] for f in found] == [
-        "this rule's target not_call('os.getenvv') names nothing: `os` binds no `getenvv`"
+        "this rule's target notCall('os.getenvv') names nothing: `os` binds no `getenvv`"
     ], found
 
 

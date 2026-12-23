@@ -56,8 +56,8 @@ returned, and then judged by nobody. (A test that returns its rule gets pytest's
 passes.) Nor where the text cannot be read: at a prompt, in a notebook, in a zip or from a `.pyc` alone, made by `exec`, or run by a Python
 told to keep no columns (`-X no_debug_ranges`). Two forms have records of their own:
 
-- `rule.check`, not called, of a rule made elsewhere, as in the README's parametrized test:
-  [bug 0891](../0891-a-terminal-not-called-of-a-rule-made-elsewhere-passes.md).
+- `rule.check`, not called, of a rule made elsewhere, as in a parametrized test:
+  [bug 0891](./0891-a-terminal-not-called-of-a-rule-made-elsewhere-passes.md), which gave the README a form that has none.
 - A result of `violations()` that nothing reads: [bug 0890](../0890-a-result-of-violations-that-nothing-reads-passes.md).
 
 The family's question stays open in [bug 0872](../0872-a-rule-whose-terminal-is-never-called-passes-its-test.md).

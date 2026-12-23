@@ -30,6 +30,7 @@ use crate::facts::{Facts, ImportKind};
 use crate::own_path::{self, PathUse};
 use crate::project::normal;
 use eess_kernel::stamp::Kind;
+use eess_kernel::words::Words;
 
 mod orders;
 mod stars;
@@ -115,10 +116,10 @@ pub enum Decline {
 }
 
 impl Decline {
-    /// Why the module `name` is not known, of what `by` names ([`Found::Declined`]), and what to do.
-    pub fn why(self, name: &str, by: &str) -> String {
+    /// Why the module `name` is not known, of what `by` names ([`Found::Declined`]), and what to do, in `words`.
+    pub fn why(self, name: &str, by: &str, words: &Words) -> String {
         let why = self.cause(name, by);
-        format!("{why}; {}", self.remedy())
+        format!("{why}; {}", self.remedy(words))
     }
 
     fn cause(self, name: &str, by: &str) -> String {
@@ -148,23 +149,30 @@ impl Decline {
         }
     }
 
-    /// What a user can do about it.
-    pub fn remedy(self) -> &'static str {
+    /// What a user can do about it. A folder modules are imported from is given by the option that gives one.
+    pub fn remedy(self, words: &Words) -> String {
+        let named = |folder: &str| {
+            let option = words.option_of("project", "scriptDirs");
+            format!("name the folder {folder} in {option}")
+        };
         match self {
             Decline::ZipPathEntry => {
-                "unpack the archive onto a folder of the path, or leave it off the path"
+                "unpack the archive onto a folder of the path, or leave it off the path".to_owned()
             }
-            Decline::MetaPathFinder => {
-                "install the project as a plain package, or add the folder the finder serves as a root"
-            }
-            Decline::PthImport => {
-                "leave the `.pth` import line out of the environment eess-py reads, or add the folder it serves as a root"
-            }
-            Decline::AssignsPath => {
-                "make the package a namespace package (no `__init__.py`), and give the root that holds the module"
-            }
-            Decline::Main => "import the module by its name, not as `__main__`",
-            Decline::StdlibByName => "send the path of the interpreter the rules run in",
+            Decline::MetaPathFinder => format!(
+                "install the project as a plain package, or {}",
+                named("the finder serves")
+            ),
+            Decline::PthImport => format!(
+                "leave the `.pth` import line out of the environment eess-py reads, or {}",
+                named("it serves")
+            ),
+            Decline::AssignsPath => format!(
+                "make the package a namespace package (no `__init__.py`), and {}",
+                named("the module is imported from")
+            ),
+            Decline::Main => "import the module by its name, not as `__main__`".to_owned(),
+            Decline::StdlibByName => "send the path of the interpreter the rules run in".to_owned(),
         }
     }
 }
@@ -254,7 +262,7 @@ pub struct Resolver {
     /// The Python that reads them.
     version: PyVersion,
     /// The files the walk of the project met, each its real path: none of them is an installed one.
-    walked: BTreeSet<PathBuf>,
+    walked: Arc<BTreeSet<PathBuf>>,
 }
 
 impl Resolver {
@@ -286,13 +294,32 @@ impl Resolver {
             owners: RefCell::new(BTreeMap::new()),
             path_uses: RefCell::new(BTreeMap::new()),
             version,
-            walked: BTreeSet::new(),
+            walked: Arc::default(),
         }
     }
 
     /// With the files the walk of the project met, each its real path.
     pub(crate) fn of_the_project(self, walked: BTreeSet<PathBuf>) -> Self {
-        Resolver { walked, ..self }
+        Resolver {
+            walked: Arc::new(walked),
+            ..self
+        }
+    }
+
+    /// What `name` would be found as with `folder` given too: after the roots there are and before the interpreter's path, where
+    /// a host puts one that its caller names. Asked of a resolver of its own, which reads the disk through the same read.
+    pub(crate) fn find_with(&self, folder: &Path, name: &str) -> Found {
+        let mut roots = self.roots.clone();
+        roots.push(Root {
+            path: folder.to_path_buf(),
+            reason: String::new(),
+        });
+        let reading = Arc::clone(&self.reading);
+        let with = Resolver {
+            walked: Arc::clone(&self.walked),
+            ..Resolver::new(reading, self.environment.clone(), roots, self.version)
+        };
+        with.find_by_finders(name, Order::default())
     }
 
     /// Whether the file at `path` lies in what is installed, and is none the walk of the project met.

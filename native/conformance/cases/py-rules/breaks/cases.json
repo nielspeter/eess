@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3fdb0b2aa9a573e23a322bc4cee2f5d3fac51080b986705e5ddffe2541562965",
+  "rules.json": "efc81ac845cb2c065716af5be841d10c74de87939d22280a4d755d77b8cfdc80",
   "fixture": "f994066d25736f611a09e5d988702402cc1a39ac2edbace1ee1e65cafa787317"
  },
  "rules": [
@@ -1288,10 +1288,10 @@
        "file": "syntax/src/myapp/domain/a.py",
        "element": "syntax/src/myapp/domain/a.py",
        "line": 2,
-       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1310,10 +1310,10 @@
        "file": "syntax-first/src/myapp/domain/a.py",
        "element": "syntax-first/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax-first/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1332,10 +1332,10 @@
        "file": "latin/src/myapp/domain/a.py",
        "element": "latin/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin/src/myapp/domain/a.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1354,10 +1354,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1387,10 +1387,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: `myapp` has no module `infrastucture`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('myapp.infrastucture'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1412,7 +1412,7 @@
        "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1772,10 +1772,10 @@
        "file": "behind-a-link/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Set project(root=…) to a folder that holds both. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1799,10 +1799,10 @@
        "file": "optional/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 2,
-       "message": "what `import speedups` imports is not known: no root and no folder of the environment's path holds `speedups`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `import speedups` imports is not known: `speedups` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1886,7 +1886,7 @@
        "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1923,7 +1923,7 @@
        "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`.",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1942,10 +1942,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1964,10 +1964,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1986,10 +1986,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3228,10 +3228,10 @@
        "file": "syntax/src/myapp/domain/a.py",
        "element": "syntax/src/myapp/domain/a.py",
        "line": 2,
-       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3250,10 +3250,10 @@
        "file": "syntax-first/src/myapp/domain/a.py",
        "element": "syntax-first/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax-first/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3272,10 +3272,10 @@
        "file": "latin/src/myapp/domain/a.py",
        "element": "latin/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin/src/myapp/domain/a.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3294,10 +3294,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3327,10 +3327,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: `myapp` has no module `infrastucture`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('myapp.infrastucture'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3352,7 +3352,7 @@
        "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3712,10 +3712,10 @@
        "file": "behind-a-link/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Set project(root=…) to a folder that holds both. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3739,10 +3739,10 @@
        "file": "optional/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 2,
-       "message": "what `import speedups` imports is not known: no root and no folder of the environment's path holds `speedups`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `import speedups` imports is not known: `speedups` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3826,7 +3826,7 @@
        "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3863,7 +3863,7 @@
        "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`.",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3882,10 +3882,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3904,10 +3904,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3926,10 +3926,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5185,10 +5185,10 @@
        "file": "syntax/src/myapp/domain/a.py",
        "element": "syntax/src/myapp/domain/a.py",
        "line": 2,
-       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5207,10 +5207,10 @@
        "file": "syntax-first/src/myapp/domain/a.py",
        "element": "syntax-first/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax-first/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5229,10 +5229,10 @@
        "file": "latin/src/myapp/domain/a.py",
        "element": "latin/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin/src/myapp/domain/a.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5251,10 +5251,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5284,10 +5284,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: `myapp` has no module `infrastucture`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('myapp.infrastucture'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5309,7 +5309,7 @@
        "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5669,10 +5669,10 @@
        "file": "behind-a-link/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Set project(root=…) to a folder that holds both. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5696,10 +5696,10 @@
        "file": "optional/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 2,
-       "message": "what `import speedups` imports is not known: no root and no folder of the environment's path holds `speedups`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `import speedups` imports is not known: `speedups` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5783,7 +5783,7 @@
        "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5820,7 +5820,7 @@
        "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`.",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5839,10 +5839,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5861,10 +5861,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5883,10 +5883,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7153,10 +7153,10 @@
        "file": "syntax/src/myapp/domain/a.py",
        "element": "syntax/src/myapp/domain/a.py",
        "line": 2,
-       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7175,10 +7175,10 @@
        "file": "syntax-first/src/myapp/domain/a.py",
        "element": "syntax-first/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "message": "`syntax-first/src/myapp/domain/a.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7197,10 +7197,10 @@
        "file": "latin/src/myapp/domain/a.py",
        "element": "latin/src/myapp/domain/a.py",
        "line": 1,
-       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin/src/myapp/domain/a.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['src/myapp/domain/a.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7219,10 +7219,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7252,10 +7252,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: `myapp` has no module `infrastucture`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('myapp.infrastucture'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7277,7 +7277,7 @@
        "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7637,10 +7637,10 @@
        "file": "behind-a-link/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Set project(root=…) to a folder that holds both. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7664,10 +7664,10 @@
        "file": "optional/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 2,
-       "message": "what `import speedups` imports is not known: no root and no folder of the environment's path holds `speedups`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `import speedups` imports is not known: `speedups` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7751,7 +7751,7 @@
        "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the glob. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7788,7 +7788,7 @@
        "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`.",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7807,10 +7807,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7829,10 +7829,10 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name: `myapp` has `infrastructure` and `domain`, or, if it is right, install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7851,10 +7851,10 @@
        "file": "missing/src/myapp/domain/a.py",
        "element": "myapp.domain.a",
        "line": 1,
-       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `from myapp.infrastructur import db` imports is not known: `myapp.infrastructur` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

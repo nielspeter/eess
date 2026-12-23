@@ -86,9 +86,9 @@ def test_a_call_that_may_be_of_the_name_is_a_line_that_cannot_be_judged(at: Writ
 
 def test_a_name_that_names_nothing_is_a_finding_of_the_filter(at: Write) -> None:
     # A misspelt name keeps no call, and a module is none, so "there is none" would hold for ever.
-    with pytest.raises(ArchRuleError, match=r"this rule's target call\('subprocess.runn'\) names nothing"):
+    with pytest.raises(ArchRuleError, match=r'this rule.s target call\("subprocess.runn"\) names nothing'):
         at(FIVE_WAYS).call("subprocess.runn").should().expect_empty().check()
-    with pytest.raises(ArchRuleError, match=r"this rule's target call\('subprocess'\) names nothing: `subprocess` is a module"):
+    with pytest.raises(ArchRuleError, match=r'this rule.s target call\("subprocess"\) names nothing: `subprocess` is a module'):
         at(FIVE_WAYS).call("subprocess").should().expect_empty().check()
 
 
@@ -102,13 +102,13 @@ def test_a_call_that_must_be_there_is_red_where_it_is_not(at: Write) -> None:
 def test_two_call_filters_are_refused_for_no_call_is_of_both(at: Write) -> None:
     both = "import os\nimport subprocess\n\nsubprocess.run(['a'])\nos.system('a')\n"
     # Each filter keeps less, so the two would keep nothing, and pass over both calls.
-    with pytest.raises(Refused, match=r"no call is of two functions.*: name them all in one, `call\('subprocess.run', 'os.system'\)`"):
+    with pytest.raises(Refused, match=r'no call is of two functions.*: name them all in one, `call\("subprocess.run", "os.system"\)`'):
         at(both).call("subprocess.run").and_().call("os.system").should().expect_empty().check()
     with pytest.raises(ArchRuleError, match="expect_empty"):
         at(both).call("subprocess.run", "os.system").should().expect_empty().check()
 
 
-NEVER = r"this rule's not_call\('os.system'\) forbids nothing: call\('subprocess.run'\) leaves only calls of other names"
+NEVER = r'this rule.s not_call\("os.system"\) forbids nothing: call\("subprocess.run"\) leaves only calls of other names'
 
 
 def test_what_is_forbidden_of_other_calls_than_those_kept_is_a_finding(at: Write) -> None:

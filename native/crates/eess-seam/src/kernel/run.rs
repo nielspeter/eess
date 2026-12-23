@@ -11,8 +11,9 @@
 //!   once, and the summary line said: `{"writes", "count", "written"}`, `count` what `runCheck`
 //!   returns (the errors left).
 //! - `"eess"`, the `eess check` command of eess's Python packages (plan 0686, task 57): as
-//!   `"eess-ts"`, its summary said as `eess`, and each declaration a builder carries beside its
-//!   receipt (`"declared"`) that the project's configuration contradicts said beside the summary.
+//!   `"eess-ts"`, its summary said as `eess`, what it finds said in the words of the request's `host`,
+//!   and each declaration a builder carries beside its receipt (`"declared"`) that the project's
+//!   configuration contradicts said beside the summary.
 //! - `"checkAll"`: `{"receipt", "format"?, "baseline"?, "diff"?, "aggregating"}`, the merged receipt
 //!   of `checkAll(rules, options)`: gated, deduped, filtered and reported as `checkAll` reports it:
 //!   `{"writes", "threw": {"violations": [<ref>…]} | null, "written"}`, the errors it throws.
@@ -131,7 +132,8 @@ fn command_of(
 /// The `eess check` command of eess's Python packages (plan 0686, task 57): eess-ts's `check` over the
 /// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`; and
 /// on the terminal, beside it, each declaration a rule's receipt carries (a builder's `declared`) that
-/// the project's configuration contradicts (task 97), so a green says what it rests on.
+/// the project's configuration contradicts (task 97), so a green says what it rests on. What the run
+/// finds of a rule's receipt is said as its host writes rules (task 43), as every request's is.
 #[cfg(feature = "py")]
 fn eess(
     request: &Map<String, Value>,

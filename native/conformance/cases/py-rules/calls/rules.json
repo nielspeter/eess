@@ -7456,7 +7456,7 @@
       "file": "broken/bad.py",
       "line": 1,
       "says": [
-       "`broken/bad.py` has no facts",
+       "`broken/bad.py` cannot be parsed",
        "a syntax error"
       ]
      }
@@ -7658,7 +7658,7 @@
       "line": 0,
       "says": [
        "this rule's target notCall('oss.getenv') names nothing",
-       "no root and no folder of the environment's path holds `oss`"
+       "`oss` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8994,7 +8994,7 @@
       "line": 0,
       "says": [
        "this rule's target notCall('requests.get') names nothing",
-       "holds `requests`"
+       "`requests` is neither a module of the project nor installed in this environment"
       ]
      },
      {
@@ -14205,7 +14205,7 @@
       "line": 0,
       "says": [
        "this rule's target haveDecorator('functols.cache') names nothing",
-       "holds `functols`"
+       "`functols` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -15357,6 +15357,130 @@
       "says": [
        "whether the target notCall('brk_target.util') names anything is not known",
        "`brk_target` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call written over several lines",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "over_lines.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a finding names it on one line, however many it is written over",
+    "because": [
+     {
+      "file": "runs/over_lines.py",
+      "line": 4,
+      "says": [
+       "`os.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read written over several lines",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "over_lines.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a finding names it on one line, however many it is written over",
+    "because": [
+     {
+      "file": "runs/over_lines.py",
+      "line": 10,
+      "says": [
+       "`os.environ` is used here",
+       "the rule forbids"
       ]
      }
     ]
