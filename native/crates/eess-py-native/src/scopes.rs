@@ -34,7 +34,7 @@ use serde::Serialize;
 
 use crate::PyVersion;
 use crate::checks::{Refused, after};
-use crate::facts::{bound_names, is_loaded_name};
+use crate::facts::{bound_names, is_a_display, is_loaded_name};
 
 mod code;
 mod names;
@@ -216,23 +216,8 @@ fn given(value: &Expr) -> Option<Assigned> {
         Expr::Named(named) => given(&named.value),
         Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),
         _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
-        Expr::StringLiteral(_)
-        | Expr::BytesLiteral(_)
-        | Expr::NumberLiteral(_)
-        | Expr::BooleanLiteral(_)
-        | Expr::NoneLiteral(_)
-        | Expr::EllipsisLiteral(_)
-        | Expr::FString(_)
-        | Expr::TString(_)
-        | Expr::List(_)
-        | Expr::Tuple(_)
-        | Expr::Set(_)
-        | Expr::Dict(_)
-        | Expr::ListComp(_)
-        | Expr::SetComp(_)
-        | Expr::DictComp(_)
-        | Expr::Generator(_)
-        | Expr::Lambda(_) => None,
+        Expr::TString(_) => None,
+        _ if is_a_display(value) => None,
         _ => Some(Assigned::Other),
     }
 }
