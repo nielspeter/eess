@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "66c9794024edf0bf9c8f2b6ecbde5259356681706d62c801eceb7890ccf7f1f9",
+  "rules.json": "276e6be363ea137ba2ce1543686bdcb8203790a7774533bc1854147e1cf750f5",
   "fixture": "ab5ce0fe2b9af57eeb33815c7dd704761d3b59729cb004cdc1dc837ee0ed9c34"
  },
  "rules": [
@@ -1164,7 +1164,7 @@
        "message": "what `from co import db` imports is not known: no folder holds `co.db`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5725,7 +5725,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6048,7 +6048,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6641,7 +6641,7 @@
        "message": "whether the target modulesNamed('xml.etree') names a module is not known: `xml` is the standard library's by its name alone, and no folder of the environment's path holds it",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, send the path of the interpreter the rules run in. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or, if it is right, run the rules with a Python that has it, or declare it with .expectMissing('xml.etree'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8324,7 +8324,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -11465,7 +11465,7 @@
        "message": "what `from co import db` imports is not known: no folder holds `co.db`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16026,7 +16026,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16349,7 +16349,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16942,7 +16942,7 @@
        "message": "whether the target modulesNamed('xml.etree') names a module is not known: `xml` is the standard library's by its name alone, and no folder of the environment's path holds it",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, send the path of the interpreter the rules run in. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or, if it is right, run the rules with a Python that has it, or declare it with .expectMissing('xml.etree'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -18637,7 +18637,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -21797,7 +21797,7 @@
        "message": "what `from co import db` imports is not known: no folder holds `co.db`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -26358,7 +26358,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -26681,7 +26681,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -27274,7 +27274,7 @@
        "message": "whether the target modulesNamed('xml.etree') names a module is not known: `xml` is the standard library's by its name alone, and no folder of the environment's path holds it",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, send the path of the interpreter the rules run in. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or, if it is right, run the rules with a Python that has it, or declare it with .expectMissing('xml.etree'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -28969,7 +28969,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,
@@ -32137,7 +32137,7 @@
        "message": "what `from co import db` imports is not known: no folder holds `co.db`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -36698,7 +36698,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -37021,7 +37021,7 @@
        "message": "what `import gone` imports is not known: no folder holds `gone`, and the environment's own import finder (`_EditableFinder`) may",
        "because": null,
        "docs": null,
-       "suggestion": "Install the project as a plain package, or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -37614,7 +37614,7 @@
        "message": "whether the target modulesNamed('xml.etree') names a module is not known: `xml` is the standard library's by its name alone, and no folder of the environment's path holds it",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, send the path of the interpreter the rules run in. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, or, if it is right, run the rules with a Python that has it, or declare it with .expectMissing('xml.etree'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -39297,7 +39297,7 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [
-      "zero-examined"
+      "zero-examined: the only function left by `resideIn('proj/tasks.py')` is not one that is decorated with `proj.celery.shared_task`; correct the name"
      ],
      "findings": [],
      "red": true,

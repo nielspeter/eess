@@ -78,16 +78,27 @@ Over 314 public projects (each pinned to a version or a commit), by the engine b
 |                                           | every import       | `ignoring="deferred-imports"` |
 | ----------------------------------------- | ------------------ | ----------------------------- |
 | causes of the rule before                 | 30,442             | 24,637                        |
-| new causes                                | 664 in 38 projects | 169 in 14 projects            |
-| of them told once for a file and a reason | 578 in 27          | 159 in 13                     |
+| new causes                                | 665 in 38 projects | 169 in 14 projects            |
+| of them told once for a file and a reason | 581 in 27          | 159 in 13                     |
 | findings of a cycle before                | 108,363            | 17,719                        |
-| new findings                              | 284 in 28 projects | 23 in 4 projects              |
+| new findings                              | 273 in 24 projects | 16 in 2 projects              |
 | answers gone                              | 0                  | 0                             |
 | projects green before and red now         | 0                  | 0                             |
 
-602 of the 664 new causes are of one reason, that a package may bind the name to something else than its module: thirty of them by lot are in [bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md).
-255 of the files with a new cause or finding had none before. A third form was counted too, which asks each package on the way for what a statement has loaded already: 1,467 new causes, 1,018 of them in one
-project. It found 316 more, all in the one project that has the shape of [bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md), by its reads and not by the statement at fault.
+605 of the 665 new causes are of one reason, that a package may bind the name to something else than its module: thirty of them by lot are in [bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md).
+251 of the files with a new cause or finding had none before.
+
+What a statement has loaded by then was read in three ways before it was right, and each was counted:
+
+| What counts as loaded                                                                     | new causes | new findings | with `ignoring` |
+| ----------------------------------------------------------------------------------------- | ---------: | -----------: | --------------- |
+| nothing, each package on the way is asked                                                 |      1,467 |          566 | 179 and 23      |
+| what any statement loads, but for one in a function where the read is made at the top     |        664 |          284 | 169 and 23      |
+| what a statement loads that always ran before the read, or that gives it its name (built) |        665 |          273 | 169 and 16      |
+
+The second passes what Python refuses (a read above the statement, or in the other arm of an `if`), and finds a cycle where a name that `from pkg import name` has bound is read, which asks `pkg` nothing. Of 14,489 reads of the kind over the
+corpus, 14,391 stand below a statement that always ran. The first finds 316 more in the one project that has the shape of [bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md),
+by its reads and not by the statement at fault.
 
 ## Verification
 

@@ -60,15 +60,15 @@ Over the 314 projects of the corpus, the causes that give this reason, of all th
 |                                                                                    | every import           | `ignoring="deferred-imports"` |
 | ---------------------------------------------------------------------------------- | ---------------------- | ----------------------------- |
 | before [bug 0979](./fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md) | 2,954 of 30,442, in 61 | 2,717 of 24,637, in 54        |
-| with it                                                                            | 3,556 of 31,106, in 65 | 2,884 of 24,806, in 57        |
+| with it                                                                            | 3,559 of 31,107, in 65 | 2,884 of 24,806, in 57        |
 
-Sqlalchemy alone has 1,421 of the 3,556. How many of them all are not so is not measured: the thirty say what kinds there are, not how many of each.
+Sqlalchemy alone has 1,421 of the 3,559. How many of them all are not so is not measured: the thirty say what kinds there are, not how many of each.
 
 ## Where the read's own import is sure
 
 Seven of the thirty, all of salt, are reads whose own file imports the module: `import salt.utils.args` in a module inside `salt.utils`, which then reads `salt.utils.args.split_input`. The statement loads
-`salt.utils` and there is no doubt in it. The read asks `salt` for `utils`, which `salt` has only once `salt.utils` has run to its end, or if `salt` binds the name itself: the doubt is of that. 202 of the causes that [bug 0979](./fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md) adds are of
-this kind, 190 of them salt's. To take such a read for one of the module would not pass anything, but it would say a cycle where the package does bind the name, and what it says over the corpus is not measured. So they are left as they are,
+`salt.utils` and there is no doubt in it. The read asks `salt` for `utils`, which `salt` has only once `salt.utils` has run to its end, or if `salt` binds the name itself: the doubt is of that. 205 of the causes that [bug 0979](./fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md) adds are of
+this kind, 193 of them salt's. To take such a read for one of the module would not pass anything, but it would say a cycle where the package does bind the name, and what it says over the corpus is not measured. So they are left as they are,
 and go with the doubt itself.
 
 ## Verification
