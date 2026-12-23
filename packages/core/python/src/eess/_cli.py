@@ -31,7 +31,7 @@ from typing import Any
 import eess_binding
 
 from eess._engine import asked, reporter, reset
-from eess._refusals import ArchConfigError, EngineFault
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding
 from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
@@ -143,7 +143,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
-        return {"file": file, "threw": {"error": _said(error, file)}}
+        return {"file": file, "threw": _found(error, file) or {"error": _said(error, file)}}
     builders: list[dict[str, Any]] = []
     for rule in rules:
         subject = rule.id or "(no id)"
@@ -166,6 +166,17 @@ def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
             builder["declared"] = said["declared"]
         builders.append(builder)
     return {"file": file, "builders": builders}
+
+
+def _found(error: BaseException, file: str) -> dict[str, Any] | None:
+    """What a preset or a rule's `.check()` found as the rule file was loaded, as eess-ts's command hands it on: each finding as
+    the kernel wrote it. None where `error` is no such thing, or holds a finding the kernel did not write (an author's own)."""
+    if not isinstance(error, ArchRuleError):
+        return None
+    written = [dict(one.data) for one in error.violations if isinstance(one, Finding) and one.data]
+    if not written or len(written) != len(error.violations):
+        return None
+    return {"rule": {"message": _said(error, file), "violations": written}}
 
 
 def _written(said: dict[str, Any]) -> None:
