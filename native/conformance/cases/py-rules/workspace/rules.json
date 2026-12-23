@@ -6892,7 +6892,7 @@
    }
   },
   {
-   "name": "a module that an installed one puts in `sys.modules` as its own, beside another finder",
+   "name": "a module that a helper puts in `sys.modules` as another's own, beside another finder",
    "plan": {
     "chain": [
      {
@@ -6959,11 +6959,11 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "`registers` is no package, and Python takes `json`, which `registers` puts there itself: that a module is no package does not say that nothing is imported of it (bug 0854)",
+    "note": "`registers` is no package, and Python takes `json`, which a helper that `registers` calls puts there: that a module is no package does not say that nothing is imported of it (bug 0854)",
     "because": [
      {
       "file": "words/src/app/takes_registered.py",
-      "line": 3,
+      "line": 1,
       "says": [
        "`import registers.sub as sub`",
        "no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may"
