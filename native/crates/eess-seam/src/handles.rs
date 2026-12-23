@@ -402,13 +402,14 @@ mod tests {
             inner.unwrap_or(said)
         }
         for handles in both() {
-            let mut asked = 0;
-            // With the room a debug build's frames take.
-            let (said, asked, after) = std::thread::scope(|scope| {
+            let asks = Arc::clone(&handles);
+            let (said, asked, after) = within(move || {
+                // With the room a debug build's frames take.
                 let roomy = std::thread::Builder::new().stack_size(16 << 20);
-                let asking = roomy.spawn_scoped(scope, || {
-                    let said = innermost(&handles, &mut asked);
-                    (said, asked, rule(&handles, &mut || {}))
+                let asking = roomy.spawn(move || {
+                    let mut asked = 0;
+                    let said = innermost(&asks, &mut asked);
+                    (said, asked, rule(&asks, &mut || {}))
                 });
                 asking.unwrap().join().unwrap()
             });
