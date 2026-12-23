@@ -233,13 +233,24 @@ pub trait WaiverSource {
 pub struct DiskWaivers<'m> {
     read: std::collections::HashMap<String, Option<Arc<ParseResult>>>,
     mask: Option<MaskNonComment<'m>>,
+    /// Where a file named by a relative path is read from: the process's own folder, where it is empty.
+    folder: std::path::PathBuf,
 }
 
 impl<'m> DiskWaivers<'m> {
     pub fn with_mask(mask: MaskNonComment<'m>) -> Self {
         Self {
-            read: Default::default(),
             mask: Some(mask),
+            ..Self::default()
+        }
+    }
+
+    /// A finding's file that is a relative path is read from `folder`, a request's `cwd`. The process may
+    /// stand in another one by then, which has a file of that name with a waiver of its own.
+    pub fn in_folder(folder: &str) -> Self {
+        Self {
+            folder: folder.into(),
+            ..Self::default()
         }
     }
 }
@@ -249,9 +260,9 @@ impl WaiverSource for DiskWaivers<'_> {
         if file.is_empty() {
             return Waivers::Absent;
         }
-        let mask = self.mask;
+        let (mask, at) = (self.mask, self.folder.join(file));
         let parsed = self.read.entry(file.to_string()).or_insert_with(|| {
-            let bytes = std::fs::read(file).ok()?;
+            let bytes = std::fs::read(at).ok()?;
             Some(Arc::new(parse_exclusion_comments(
                 &String::from_utf8_lossy(&bytes),
                 file,
@@ -1501,6 +1512,26 @@ mod tests {
             }
         }
         used.check(true);
+    }
+
+    /// A finding's file that is a relative path is the one in the folder the reader was given, wherever the
+    /// process stands; an absolute one is itself.
+    #[test]
+    fn a_relative_file_is_read_in_the_folder_it_is_said_from() {
+        let dir = std::env::temp_dir().join(format!("eess-waivers-in-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("docs")).unwrap();
+        let whole = dir.join("docs/a.md");
+        std::fs::write(&whole, "<!-- eess-exclude r: why -->\n").unwrap();
+        let mut here = DiskWaivers::in_folder(&dir.to_string_lossy());
+        for file in ["docs/a.md", whole.to_str().unwrap()] {
+            let Waivers::Read(read) = here.waivers(file) else {
+                panic!("{file}: not read")
+            };
+            assert_eq!(read.exclusions.len(), 1, "{file}");
+            assert!(matches!(here.waivers("a.md"), Waivers::Absent));
+            here = DiskWaivers::in_folder("/");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A reader given a mask parses the masked text: a directive the mask blanks is not read.

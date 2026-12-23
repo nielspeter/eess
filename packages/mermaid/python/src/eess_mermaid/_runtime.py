@@ -5,12 +5,12 @@ the runtime's, one for every dialect. Standard library, `eess` and `eess_binding
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, host, refusing
+from eess.internal import Dialect, Made, Value, Writing, asked, host, refusing, seen_from
 
 from eess_mermaid._steps import SPELLING
 
@@ -26,11 +26,11 @@ class Diagram(Value):
         __tracebackhide__ = True
         super().__init__(made)
         [call] = made.chain()
-        given = str(call["args"][0])
-        # A path is read from this folder wherever the process stands when a rule is judged.
-        self._from = os.getcwd()
-        said = asked(HOOK.engine.judge, _request("diagram", self._from, input=given), "diagram")
+        given, stood = str(call["args"][0]), os.getcwd()
+        said = asked(HOOK.engine.judge, _request("diagram", stood, input=given), "diagram")
         if said.get("ok") is True:
+            # One read from a file keeps the folder its path was written in; a diagram's own text names none.
+            self._stood = stood if isinstance(said.get("filePath"), str) else None
             return
         errors = said.get("errors")
         if said.get("ok") is not False or not isinstance(errors, list):
@@ -38,22 +38,14 @@ class Diagram(Value):
         why = "; ".join(map(str, errors))
         if "\n" in given.strip():
             why = f"the diagram does not parse: {why}"
-        elif os.path.exists(os.path.join(self._from, given)) and given:
+        elif os.path.exists(os.path.join(stood, given)) and given:
             why = f"the diagram in {given!r} cannot be read: {why}"
         else:  # What names no file is read as the text of a diagram: a path misspelt is told so, before what the parser made of it.
-            why = f"{given!r} is no file from {self._from}, and no text of a class diagram: {why}"
+            why = f"{given!r} is no file from {stood}, and no text of a class diagram: {why}"
         raise ArchConfigError(why, reason="diagram-not-read", subject="diagram")
 
-    def in_plan(self, writing: Writing) -> dict[str, Any]:
-        if isinstance(writing, _Judging):
-            writing.folder = self._from
-        return super().in_plan(writing)
-
-
-class _Judging(Writing):
-    """A plan for the engine, and the folder its diagram was read from."""
-
-    folder: str | None = None
+    def _seen_from(self, here: str, stood: str, args: Sequence[Any]) -> list[Any]:
+        return [seen_from(here, stood, args[0])]
 
 
 class Mermaid(Dialect):
@@ -76,15 +68,14 @@ class Mermaid(Dialect):
         return self._engine
 
     def writing(self) -> Writing:
-        return _Judging()
+        return Writing(placed=True)
 
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""
-        folder = writing.folder if isinstance(writing, _Judging) else None
-        return _request("rule", folder, plan=dict(plan), context=True, host=self.host)
+        return _request("rule", writing.here, plan=dict(plan), context=True, host=self.host)
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
-        described = asked(self.engine.judge, _request("rule", plan=dict(plan), describe=True), "(no id)").get("described")
+        described = asked(self.engine.judge, _request("rule", writing.here, plan=dict(plan), describe=True), "(no id)").get("described")
         return described.get("rule") if isinstance(described, Mapping) else None
 
 
@@ -98,8 +89,8 @@ def mermaid_parser() -> NoReturn:
         'write `classes(diagram("docs/a.mmd"))`, or keep the rule that asks Mermaid itself in a rule file in TypeScript')
 
 
-def _request(op: str, folder: str | None = None, **members: object) -> dict[str, Any]:
-    return {"version": "eess-plan/1", "dialect": "eess-mermaid", "op": op, "cwd": folder or os.getcwd(), **members}
+def _request(op: str, here: str, **members: object) -> dict[str, Any]:
+    return {"version": "eess-plan/1", "dialect": "eess-mermaid", "op": op, "cwd": here, **members}
 
 
 #: The one hook of every rule of eess-mermaid's: what a rule judges is its diagram, which its plan names.

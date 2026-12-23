@@ -5,7 +5,6 @@ dialects only."""
 
 from __future__ import annotations
 
-import os
 from collections.abc import Mapping
 from typing import Any
 
@@ -45,7 +44,7 @@ class Crossvalidate(Dialect):
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a call is judged by. `context` asks for the receipt as the kernel takes it."""
         [call] = plan["chain"]
-        return {"version": "eess-plan/1", "dialect": "eess-crossvalidate", "op": "call", "cwd": os.getcwd(),
+        return {"version": "eess-plan/1", "dialect": "eess-crossvalidate", "op": "call", "cwd": writing.here,
                 "function": call["name"], "args": call["args"], "context": True, "host": self.host}
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
@@ -59,7 +58,7 @@ class Crossvalidate(Dialect):
         plan = {"chain": made.chain(writing)}
         [call] = plan["chain"]
         options: dict[str, Any] = next((each for each in call["args"] if "chain" not in each), {})
-        return preset(self, self.request(plan, writing), SPELLING.get(call["name"], call["name"]), options)
+        return preset(self, self.request(plan, writing), writing, SPELLING.get(call["name"], call["name"]), options)
 
 
 #: The one hook of eess-crossvalidate's functions.
