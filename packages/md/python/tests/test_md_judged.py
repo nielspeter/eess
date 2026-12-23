@@ -87,6 +87,16 @@ def test_a_rule_that_fails_says_what_and_where(docs_folder: pathlib.Path) -> Non
         rule.warn()
 
 
+def test_a_rule_over_nothing_fails_as_a_warning_too(docs_folder: pathlib.Path) -> None:
+    c = corpus(roots=["docs/**"])
+    for rule in (docs(c).that().reside_in_folder("gone/**").should().have_title(), docs(corpus(roots=[])).should().have_title()):
+        for terminal in (rule.warn, rule.check):
+            with pytest.raises(ArchRuleError, match="zero units"):
+                terminal()
+        (one,) = rule.violations()
+        assert "zero units" in one.message
+
+
 def test_a_rule_that_holds_says_nothing_and_what_it_examined(docs_folder: pathlib.Path, capfd: pytest.CaptureFixture[str]) -> None:
     rule = docs(corpus(roots=["docs/**"])).should().have_title()
     assert rule.check() is None  # type: ignore[func-returns-value]
