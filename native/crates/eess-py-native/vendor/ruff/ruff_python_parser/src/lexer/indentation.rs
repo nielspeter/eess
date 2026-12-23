@@ -4,6 +4,7 @@ use std::fmt::Debug;
 
 use ruff_python_trivia::tab_offset_u32;
 
+// eess-py-native patch 6.
 use crate::error::LexicalErrorType;
 
 /// The column index of an indentation.

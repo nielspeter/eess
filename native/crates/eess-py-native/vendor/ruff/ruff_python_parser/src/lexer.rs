@@ -10,6 +10,7 @@ use std::cmp::Ordering;
 
 use unicode_ident::{is_xid_continue, is_xid_start};
 
+// eess-py-native patch 7: and `PythonVersion`.
 use ruff_python_ast::{PythonVersion, StringFlags};
 use ruff_python_ast::str_prefix::{AnyStringPrefix, StringLiteralPrefix};
 use ruff_python_ast::token::{TokenFlags, TokenKind};
@@ -117,6 +118,7 @@ impl<'src> Lexer<'src> {
             mode,
             interpolated_strings: InterpolatedStrings::default(),
             errors: Vec::new(),
+            // eess-py-native patch 7: as every version from 3.13 on, until it is told another.
             line_break_ends_format_spec: false,
         };
 
@@ -195,6 +197,7 @@ impl<'src> Lexer<'src> {
                     self.pending_indentation = Some(indentation);
                     if self.indentations.dedent_one(indentation).is_err() {
                         return self.push_error(LexicalError::new(
+                            // eess-py-native patch 6: which of the two errors it is.
                             self.indentations.mismatch(indentation, true),
                             self.token_range(),
                         ));
@@ -204,6 +207,7 @@ impl<'src> Lexer<'src> {
                 Ok(_) => {}
                 Err(_) => {
                     return self.push_error(LexicalError::new(
+                        // eess-py-native patch 6: which of the two errors it is.
                         self.indentations.mismatch(indentation, true),
                         self.token_range(),
                     ));
@@ -325,6 +329,7 @@ impl<'src> Lexer<'src> {
             self.state = State::NonEmptyLogicalLine;
 
             // Set to false so that we don't handle indentation on the next call.
+            // eess-py-native patch 6.
             return self.handle_indentation(before_a_backslash.unwrap_or(indentation));
         }
 
@@ -339,6 +344,7 @@ impl<'src> Lexer<'src> {
 
                 if self.indentations.dedent_one(indentation).is_err() {
                     return Some(self.push_error(LexicalError::new(
+                        // eess-py-native patch 6: which of the two errors it is.
                         self.indentations.mismatch(indentation, true),
                         self.token_range(),
                     )));
@@ -378,6 +384,7 @@ impl<'src> Lexer<'src> {
                 Some(TokenKind::Indent)
             }
             Err(_) => Some(self.push_error(LexicalError::new(
+                // eess-py-native patch 6: which of the two errors it is.
                 self.indentations.mismatch(indentation, false),
                 self.token_range(),
             ))),

@@ -2737,6 +2737,7 @@ impl<'src> Parser<'src> {
                     // print(* *[])
                     context.disallow_starred_expressions(),
                 ),
+            // eess-py-native patch 11.
             StarredExpressionPrecedence::BitwiseOr => self
                 .parse_expression_with_bitwise_or_precedence_unless_for(
                     context.is_any_starred_before_for(),

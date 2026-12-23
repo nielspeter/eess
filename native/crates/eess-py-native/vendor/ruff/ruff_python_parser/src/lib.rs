@@ -73,6 +73,7 @@ pub use crate::parser::{MAX_RECURSION_DEPTH, ParseOptions};
 use crate::parser::Parser;
 
 use ruff_python_ast::token::{Token, TokenFlags, TokenKind, Tokens};
+// eess-py-native patch 7: and `PythonVersion`.
 use ruff_python_ast::{
     AtomicNodeIndex, Expr, Mod, ModExpression, ModModule, PySourceType, PythonVersion, StringFlags,
     StringLiteral, Suite,
