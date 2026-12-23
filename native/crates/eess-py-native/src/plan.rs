@@ -962,6 +962,7 @@ pub(crate) mod tests {
             // The one a subject takes, then those a condition does.
             "project": { "name": "project", "args": Args::Options(PROJECT_OPTIONS) },
             "values": VALUES,
+            "elements": crate::elements::ELEMENTS,
         });
         let written = format!("{}\n", serde_json::to_string_pretty(&table).unwrap());
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("steps.json");

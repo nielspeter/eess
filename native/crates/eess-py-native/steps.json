@@ -280,5 +280,108 @@
       "name": "thirdParty",
       "args": "none"
     }
+  ],
+  "elements": [
+    {
+      "name": "Function",
+      "subject": "functions",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "qualname",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "isAsync",
+          "type": {
+            "is": "flag"
+          }
+        },
+        {
+          "name": "inClass",
+          "type": {
+            "is": "flag"
+          }
+        },
+        {
+          "name": "params",
+          "type": {
+            "list": {
+              "element": {
+                "name": "Parameter"
+              }
+            }
+          }
+        },
+        {
+          "name": "returns",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "file",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "path",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "line",
+          "type": {
+            "is": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parameter",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "is": "text"
+          }
+        },
+        {
+          "name": "kind",
+          "type": {
+            "oneOf": [
+              "positional-only",
+              "positional-or-keyword",
+              "var-positional",
+              "keyword-only",
+              "var-keyword"
+            ]
+          }
+        },
+        {
+          "name": "annotation",
+          "type": {
+            "is": "text"
+          },
+          "optional": true
+        },
+        {
+          "name": "hasDefault",
+          "type": {
+            "is": "flag"
+          }
+        }
+      ]
+    }
   ]
 }
