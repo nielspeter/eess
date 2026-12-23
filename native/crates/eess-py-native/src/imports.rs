@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
-use crate::defined::{no_module, perhaps_a_module};
+use crate::defined::{found_of, no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
@@ -63,8 +63,13 @@ impl Answered {
 /// What is wrong with a target of the rule, whatever the modules import.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Fault {
-    /// The target names nothing, so the condition can never find what it was written for.
-    Dead { message: String, fix: String },
+    /// The target names nothing, so the condition can never find what it was written for; and how much of the name
+    /// is a module that is there, or the whole of it where it is no name a rule can ask for.
+    Dead {
+        message: String,
+        fix: String,
+        found: usize,
+    },
     /// `.expectMissing()` declares a name that has a module.
     Expired(String),
     /// Whether the target names anything is not known.
@@ -957,14 +962,18 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
 /// What each target of `targets` that names nothing says (spike 0695, point 7): a `files` glob that
 /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
 /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
-/// may be misspelt, and only the caller can say it is meant.
+/// may be misspelt, and only the caller can say it is meant. A name is asked of every run of `runs`
+/// ([`of_the_runs`]); a glob is matched to the project's files, the same in each.
 pub(crate) fn faults<'t>(
     targets: impl Iterator<Item = &'t Target>,
     missing: &BTreeSet<&String>,
-    modules: &Modules<'_>,
+    runs: &[Modules<'_>],
     words: &Words,
 ) -> Result<Vec<Fault>, String> {
     let mut faults = Vec::new();
+    let Some(modules) = runs.first() else {
+        return Ok(faults);
+    };
     for target in targets {
         match target {
             Target::Files(globs) => {
@@ -985,16 +994,15 @@ pub(crate) fn faults<'t>(
                                 words.called("files", &[glob])
                             ),
                             fix: "Correct the glob.".to_owned(),
+                            found: 0,
                         });
                     }
                 }
             }
             Target::ModulesNamed(names) => {
-                faults.extend(
-                    names
-                        .iter()
-                        .filter_map(|name| fault(name, missing, modules, words)),
-                );
+                faults.extend(names.iter().flat_map(|name| {
+                    of_the_runs(runs.iter().map(|run| fault(name, missing, run, words)))
+                }));
             }
             Target::Stdlib | Target::ThirdParty => {}
         }
@@ -1002,7 +1010,30 @@ pub(crate) fn faults<'t>(
     Ok(faults)
 }
 
-/// What is wrong with the `modulesNamed` name `name`, if anything.
+/// What is wrong with one name of the rule, by what each run of pytest says of it: the name is the rule's and no run's (bug
+/// 0915). It is wrong to declare it missing where any run has it. Else it is right where any run has it; where none does, one that
+/// cannot say leaves it open; and where none has it for certain, the run that finds the most of it says why.
+pub(crate) fn of_the_runs(said: impl Iterator<Item = Option<Fault>>) -> Vec<Fault> {
+    let said: Vec<Option<Fault>> = said.collect();
+    let expired = |fault: &Fault| matches!(fault, Fault::Expired(_));
+    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {
+        return Vec::new();
+    }
+    let weight = |fault: &Fault| match fault {
+        Fault::Expired(_) | Fault::Open(_) => usize::MAX,
+        Fault::Dead { found, .. } => *found,
+    };
+    let most = said.iter().flatten().map(weight).max();
+    let mut told: Vec<Fault> = Vec::new();
+    for fault in said.into_iter().flatten() {
+        if Some(weight(&fault)) == most && !told.contains(&fault) {
+            told.push(fault);
+        }
+    }
+    told
+}
+
+/// What is wrong with the `modulesNamed` name `name`, if anything, in one run.
 fn fault(
     name: &String,
     missing: &BTreeSet<&String>,
@@ -1018,6 +1049,7 @@ fn fault(
             Some(Fault::Dead {
                 message: format!("{target} names no module: {why}"),
                 fix,
+                found: found_of(name, modules),
             })
         }
         (Found::Declined { reason, by }, false) => {

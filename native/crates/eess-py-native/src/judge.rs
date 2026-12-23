@@ -686,8 +686,8 @@ impl PyRule {
     }
 
     /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
-    /// and not about a file, or a cause.
-    fn faults(&self, modules: &Modules<'_>) -> Result<Judged, String> {
+    /// and not about a file, or a cause. Each is asked of every run (bug 0915).
+    fn faults(&self, runs: &[Modules<'_>]) -> Result<Judged, String> {
         let rule = self.terminal();
         let missing = self.missing().collect();
         let mut judged = Judged::default();
@@ -701,14 +701,17 @@ impl PyRule {
             })
         });
         let named: Vec<Fault> = wanted
-            .filter_map(|wanted| defined::fault(wanted, modules, &self.words))
+            .flat_map(|wanted| {
+                let in_a_run = |run| defined::fault(wanted, run, &self.words);
+                imports::of_the_runs(runs.iter().map(in_a_run))
+            })
             .collect();
-        for fault in imports::faults(self.targets(), &missing, modules, &self.words)?
+        for fault in imports::faults(self.targets(), &missing, runs, &self.words)?
             .into_iter()
             .chain(named)
         {
             let (message, fix) = match fault {
-                Fault::Dead { message, fix } => (format!("this rule's target {message}"), fix),
+                Fault::Dead { message, fix, .. } => (format!("this rule's target {message}"), fix),
                 Fault::Expired(message) => (
                     format!("this rule's {message}"),
                     "Remove the declaration.".to_owned(),
@@ -861,6 +864,12 @@ impl PyRule {
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
+        // A project with no Python file names none: the kernel's zero-loaded finding says that.
+        if !project.source_empty() {
+            let faults = self.faults(runs)?;
+            violations.extend(faults.violations);
+            causes.extend(faults.causes);
+        }
         let mut undecided = Vec::new();
         let mut examined = 0;
         for (at, modules) in runs.iter().enumerate() {
@@ -870,12 +879,6 @@ impl PyRule {
                 picked.owned.iter().chain(&picked.also).copied().collect();
             let said_before = violations.len();
             let mut said = Judged::default();
-            // A project with no Python file names none: the kernel's zero-loaded finding says that.
-            if !project.source_empty() {
-                let faults = self.faults(modules)?;
-                said.violations.extend(faults.violations);
-                said.causes.extend(faults.causes);
-            }
             if !selected.is_empty() {
                 if let Some(finding) = self.asserts_nothing() {
                     said.violations.push(finding);
@@ -3018,6 +3021,146 @@ mod tests {
         rule_request(request.as_object().unwrap(), select, &cwd)
             .unwrap()
             .said
+    }
+
+    /// A name of the rule's is asked of every run (bug 0915): `only_b` is a module of `apps/b`'s run alone, and `apps/a`'s
+    /// `plug` says itself where its modules lie, so that run cannot say whether `plug.part` is there. The rules are of what `apps/b` calls and imports.
+    #[test]
+    fn a_name_that_one_run_alone_has_is_the_rules_name() {
+        let dir = two_members("names");
+        let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
+        std::fs::write(dir.join("apps/b/tests/only_b.py"), store).unwrap();
+        // A call, so that no rule is red for having examined none.
+        std::fs::write(
+            dir.join("apps/b/tests/test_b.py"),
+            "import only_b\n\nonly_b.go()\n",
+        )
+        .unwrap();
+        let write = |file: &str, text: &str| {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        };
+        write(
+            "apps/a/more/plug/__init__.py",
+            "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n",
+        );
+        let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+        let mut runs = members();
+        runs[1]["roots"]
+            .as_array_mut()
+            .unwrap()
+            .push(root("apps/a/more"));
+        // What the rule says of itself, of each finding what it opens with and what it goes on to say.
+        let of_itself = |subject: &str,
+                         step_: Value,
+                         missing: &[&str],
+                         runs: &Value|
+         -> Vec<String> {
+            let mut steps = vec![
+                step("that", json!([])),
+                step("resideIn", json!(["apps/b/**"])),
+                step("should", json!([])),
+                step_,
+            ];
+            steps.extend(
+                missing
+                    .iter()
+                    .map(|name| step("expectMissing", json!([name]))),
+            );
+            let request = json!({
+                "plan": { "chain": chain(subject, json!(steps)) }, "environment": bare_environment(),
+                "roots": [root("apps/a/src"), root("apps/b/src")], "runs": runs,
+                "declared": { "runs": "members", "contradicts": "the test's word" },
+            });
+            let said = said_in(&dir, &request);
+            assert_eq!(said["judged"], true, "{said}");
+            let findings = said["findings"].as_array().unwrap();
+            findings
+                .iter()
+                .filter(|f| f["file"].as_str().unwrap().is_empty())
+                .map(|f| f["message"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        let calls = |name: &str, missing: &[&str]| {
+            of_itself("calls", step("notCall", json!([name])), missing, &runs)
+        };
+        let imports = |name: &str, missing: &[&str]| {
+            let target = json!({ "chain": [step("modulesNamed", json!([name]))] });
+            of_itself(
+                "modules",
+                step("notImport", json!([target])),
+                missing,
+                &runs,
+            )
+        };
+        let asked = [
+            ("a run has the function", calls("only_b.go", &[]), None),
+            ("a run has the module", imports("only_b", &[]), None),
+            (
+                "declared missing, a run has it",
+                calls("only_b.go", &["only_b.go"]),
+                Some(["has expired: `only_b.go` is", ""]),
+            ),
+            (
+                "a module declared missing, a run has it",
+                imports("only_b", &["only_b"]),
+                Some(["has expired: `only_b` is", ""]),
+            ),
+            (
+                "no run has it, and one has its module",
+                calls("only_b.gone", &[]),
+                Some(["names nothing: ", "`only_b` binds no `gone`"]),
+            ),
+            (
+                "no run has the module, and one has the package",
+                imports("only_b.gone", &[]),
+                Some(["names no module: `only_b` has no module `gone`", ""]),
+            ),
+            (
+                "no run has any of it",
+                calls("nowhere.go", &[]),
+                Some([
+                    "names nothing: `nowhere` is neither a module of the project nor",
+                    "",
+                ]),
+            ),
+            (
+                "a run has it, a method of objects",
+                calls("only_b.Store.commit", &[]),
+                Some(["passes over every object: ", "a method of `only_b.Store`"]),
+            ),
+            (
+                "a run cannot say of a module, and no other has it",
+                imports("plug.part", &[]),
+                Some(["names a module is not known: ", "`plug`"]),
+            ),
+        ];
+        // What a run cannot say is no matter where another has the name.
+        runs[2]["roots"]
+            .as_array_mut()
+            .unwrap()
+            .push(root("apps/b/more"));
+        write("apps/b/more/plug/__init__.py", "");
+        write("apps/b/more/plug/part.py", "def go(): ...\n");
+        let part = json!({ "chain": [step("modulesNamed", json!(["plug.part"]))] });
+        let had = of_itself("modules", step("notImport", json!([part])), &[], &runs);
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut wrong = Vec::new();
+        for (what, said, wanted) in
+            asked
+                .into_iter()
+                .chain([("one cannot say, and another has it", had, None)])
+        {
+            let right = match (&said[..], wanted) {
+                ([], None) => true,
+                ([said], Some(words)) => words.iter().all(|words| said.contains(words)),
+                _ => false,
+            };
+            if !right {
+                wrong.push(format!("{what}: {said:#?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     /// An interpreter's environment that holds nothing, as a rule request carries it.

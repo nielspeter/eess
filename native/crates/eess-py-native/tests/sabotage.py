@@ -353,7 +353,7 @@ ROWS = [
     ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
-    ("targets: said of a project with no Python", JUDGE, "            if !project.source_empty() {\n                let faults", "            if true {\n                let faults"),
+    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
@@ -827,7 +827,14 @@ ROWS = [
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
     ("calls: a name that is not known passes", JUDGE, "            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),", "            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(cause(\n                (file.named(), line_of(line)),"),
     ("calls: a local of the module read as written", JUDGE, "Meant::of(read, &file.absolute, OfItsOwn::ByItsModule, modules)", "Meant::of(read, &file.absolute, OfItsOwn::AsWritten, modules)"),
-    ("dead names: none said", JUDGE, ".filter_map(|wanted| defined::fault(wanted, modules, &self.words))", ".filter_map(|wanted| defined::fault(wanted, modules, &self.words).filter(|_| false))"),
+    ("runs: a name that one run has is nothing where another has it not", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if false {"),
+    ("runs: a name declared missing passed over where one run has it", IMPORTS, "    if said.iter().any(Option::is_none) && !said.iter().flatten().any(expired) {", "    if said.iter().any(Option::is_none) {"),
+    ("runs: a run that finds less of a name says why too", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if !told.contains(&fault) {"),
+    ("runs: a name of no run said by each", IMPORTS, "        if Some(weight(&fault)) == most && !told.contains(&fault) {", "        if Some(weight(&fault)) == most {"),
+    ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
+    ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
+    ("runs: how much of a name is there not weighed", DEFINED, "longest(name, modules).map_or(0, |(module, _)| module.len())", "longest(name, modules).map_or(0, |_| 0)"),
+    ("dead names: none said", JUDGE, "let in_a_run = |run| defined::fault(wanted, run, &self.words);", "let in_a_run = |run| defined::fault(wanted, run, &self.words).filter(|_| false);"),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
     ('dead names: a call may name a module', JUDGE, 'called: step.name != "notRead",', 'called: false,'),
     ('dead names: no decorator is a name as written', JUDGE, 'as_written: step.name == "haveDecorator",', 'as_written: false,'),
@@ -1438,7 +1445,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1220
+FLOOR = 1227
 
 
 def self_check() -> list[str]:
