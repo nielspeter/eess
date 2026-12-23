@@ -92,7 +92,7 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
         (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
          Refused, r"reside_in\(\) takes one glob, a text"),
         (lambda: modules(p).should().not_import(stdlib).check(),  # type: ignore[arg-type]
-         TypeError, "function is no value a plan writes"),
+         TypeError, "function is no value a plan writes$"),
         (lambda: calls(p).that().call(os.getenv).should().expect_non_empty().check(),  # type: ignore[arg-type]
          TypeError, "function is no value a plan writes: a rule names a function or a class by its dotted name, a text"),
         (lambda: calls(p).should().not_call("os.getenv()").check(),

@@ -129,27 +129,29 @@ class Dialect(ABC):
     def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
         """The request the engine answers with `plan`'s sentence (`describeRule()`), judging nothing."""
 
+    def of_a_function(self, function: Callable[..., object]) -> str:
+        """What a step that was given `function` is told to take in its place, said after the refusal; nothing where a dialect has
+        no word for it."""
+        return ""
 
-def _value(value: object) -> Any:
-    """A value as the plan writes it."""
+
+def _value(value: object, dialect: Dialect | None = None) -> Any:
+    """A value as the plan writes it; `dialect` says what to write in place of a function."""
     __tracebackhide__ = True  # pytest shows the author's line, which gave a value no plan writes
     if isinstance(value, InPlan):
         return value.in_plan()
     if isinstance(value, re.Pattern):
         raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
-        return {str(k): _value(v) for k, v in value.items() if v is not None}
+        return {str(k): _value(v, dialect) for k, v in value.items() if v is not None}
     if isinstance(value, (list, tuple)):
-        return [_value(v) for v in value]
+        return [_value(v, dialect) for v in value]
     if value is None:
         raise ValueError("a plan writes an absent value by leaving it out, never as null")
     if isinstance(value, (str, bool, int, float)):
         return value
-    not_one = f"{type(value).__name__} is no value a plan writes"
-    # A function of the author's or of a library, not one of eess's own that is given in place of what it makes (`files`).
-    if callable(value) and not str(getattr(value, "__module__", "")).startswith("eess"):
-        raise TypeError(f'{not_one}: a rule names a function or a class by its dotted name, a text ("subprocess.run")')
-    raise TypeError(not_one)
+    of_it = dialect.of_a_function(value) if dialect is not None and callable(value) else ""
+    raise TypeError(f"{type(value).__name__} is no value a plan writes{of_it}")
 
 
 def steps_of(steps: Sequence[Step]) -> list[dict[str, Any]]:
@@ -265,15 +267,15 @@ class Chain:
     @classmethod
     def _start(cls, dialect: Dialect, name: str, *args: Any) -> Self:
         __tracebackhide__ = True
-        return cls(dialect, ((name, tuple(_value(a) for a in args)),))
+        return cls(dialect, ((name, tuple(_value(a, dialect) for a in args)),))
 
     def _step(self, name: str, *args: Any) -> Self:
         __tracebackhide__ = True
-        return _kept(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args)))))
+        return _kept(type(self)(self._dialect, (*self._steps, (name, tuple(_value(a, self._dialect) for a in args)))))
 
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
         __tracebackhide__ = True
-        return _kept(kind(self._dialect, (*self._steps, (name, tuple(_value(a) for a in args)))))
+        return _kept(kind(self._dialect, (*self._steps, (name, tuple(_value(a, self._dialect) for a in args)))))
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
