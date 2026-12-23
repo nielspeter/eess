@@ -626,13 +626,12 @@ impl PyRule {
             match answers.of(written, def) {
                 Some(Said::Yes) => {}
                 Some(Said::No) => {
-                    let message = written.each.clone();
-                    let message = message.unwrap_or_else(|| written.description.clone());
+                    let message = written.each.as_ref().unwrap_or(&written.description);
                     judged.violations.push(self.found(
                         &def.qualname,
                         element.file,
                         def.first_line,
-                        message,
+                        message.clone(),
                         None,
                     ));
                 }
