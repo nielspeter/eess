@@ -195,6 +195,52 @@ impl Names {
     }
 }
 
+/// What the files import by its name, and which of it is not held.
+#[derive(Default)]
+struct Imported<'p> {
+    modules: usize,
+    /// By the part of the name that is not held.
+    lacked: BTreeMap<&'p str, Lacked>,
+    /// How many files say nothing of what they import.
+    without_facts: usize,
+}
+
+impl<'p> Imported<'p> {
+    fn by(project: &'p Project, runs: &[Modules<'_>]) -> Self {
+        let mut imported = Self::default();
+        let mut asked: BTreeMap<&str, Option<(&str, Held)>> = BTreeMap::new();
+        for (at, file) in project.files.iter().enumerate() {
+            let Read::Facts(facts) = &file.read else {
+                imported.without_facts += 1;
+                continue;
+            };
+            for import in facts.imports.iter().filter(|import| import.level == 0) {
+                let Some(module) = import.module.as_deref() else {
+                    continue;
+                };
+                let answer = asked.entry(module).or_insert_with(|| lacking(module, runs));
+                let Some((part, how)) = answer else {
+                    continue;
+                };
+                let lacked = imported.lacked.entry(part).or_insert_with(|| Lacked {
+                    how: *how,
+                    modules: BTreeSet::new(),
+                    files: BTreeSet::new(),
+                    for_types: true,
+                    may_fail: true,
+                });
+                lacked.modules.insert(module.to_owned());
+                lacked.files.insert(at);
+                let context = import.context;
+                lacked.for_types &= context.type_checking;
+                lacked.may_fail &= context.type_checking || context.try_import_error;
+            }
+        }
+        imported.modules = asked.len();
+        imported
+    }
+}
+
 /// Which environment the rules were judged in, by the folders of installed packages on its path, and which of the modules the
 /// project's files import it holds, each asked by its whole name, as no run's roots do either: on a workspace of many members
 /// the number of lines not judged was the only sign of an environment with four of them installed (plan 0686, the trial on a
@@ -207,37 +253,11 @@ pub(super) fn environment(
     version: PyVersion,
     install: Option<&str>,
 ) -> Option<Note> {
-    let mut asked: BTreeMap<&str, Option<(&str, Held)>> = BTreeMap::new();
-    let mut lacked: BTreeMap<&str, Lacked> = BTreeMap::new();
-    let mut without_facts = 0;
-    for (at, file) in project.files.iter().enumerate() {
-        let Read::Facts(facts) = &file.read else {
-            without_facts += 1;
-            continue;
-        };
-        for import in facts.imports.iter().filter(|import| import.level == 0) {
-            let Some(module) = import.module.as_deref() else {
-                continue;
-            };
-            let answer = asked.entry(module).or_insert_with(|| lacking(module, runs));
-            let Some((part, how)) = answer else {
-                continue;
-            };
-            let lacked = lacked.entry(part).or_insert_with(|| Lacked {
-                how: *how,
-                modules: BTreeSet::new(),
-                files: BTreeSet::new(),
-                for_types: true,
-                may_fail: true,
-            });
-            lacked.modules.insert(module.to_owned());
-            lacked.files.insert(at);
-            let context = import.context;
-            lacked.for_types &= context.type_checking;
-            lacked.may_fail &= context.type_checking || context.try_import_error;
-        }
-    }
-    let imported = asked.len();
+    let Imported {
+        modules: imported,
+        lacked,
+        without_facts,
+    } = Imported::by(project, runs);
     if imported == 0 {
         return None;
     }

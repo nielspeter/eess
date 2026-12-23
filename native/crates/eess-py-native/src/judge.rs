@@ -958,13 +958,7 @@ impl PyRule {
             && selecting.is_empty()
             && subjects.is_empty()
             && self.steps.expect_empty.is_none();
-        let why_nothing = if project.source_empty() {
-            Some(WhyNothing::Loaded(rests::no_python(project)))
-        } else if unexplained {
-            Some(self.kept_nothing(project, runs, owners)?)
-        } else {
-            None
-        };
+        let why_nothing = self.why_nothing(project, runs, owners, unexplained)?;
         let evidence = Evidence {
             examined: counted(examined)?,
             source_empty: project.source_empty(),
@@ -976,7 +970,6 @@ impl PyRule {
         violations.extend(subjects);
         let elements = self.told(&causes, &violations, project);
         violations.extend(elements);
-        let named = self.steps.id.clone().unwrap_or_else(|| self.description());
         // The one name of a filter that selects something is spelt as the code spells it.
         for filter in self.of_kind(Kind::Filter).filter(|_| examined > 0) {
             if let PyArgs::Names(names) = &filter.args
@@ -985,19 +978,54 @@ impl PyRule {
                 used.insert(name.clone());
             }
         }
+        let (looked, no_hint) =
+            self.looked(project, (examined, of, files.len()), none_asked.len())?;
+        let rests = [looked]
+            .into_iter()
+            .chain(rests::not_checked(&not_checked, &used))
+            .chain(no_hint)
+            .collect();
+        Ok((CollectResult::new(violations, evidence), rests))
+    }
+
+    /// Why the rule examined nothing: its source loaded nothing, or, where nothing else says why (`unexplained`), which of its
+    /// filters kept nothing.
+    fn why_nothing(
+        &self,
+        project: &Project,
+        runs: &[Modules<'_>],
+        owners: &Owners,
+        unexplained: bool,
+    ) -> Result<Option<WhyNothing>, String> {
+        Ok(if project.source_empty() {
+            Some(WhyNothing::Loaded(rests::no_python(project)))
+        } else if unexplained {
+            Some(self.kept_nothing(project, runs, owners)?)
+        } else {
+            None
+        })
+    }
+
+    /// How much the rule looked at: `examined` of its subjects, `of` all of them, in so many `files`; and of how many of the
+    /// variables it examined it asks no hint, where there are any.
+    fn looked(
+        &self,
+        project: &Project,
+        (examined, of, files): (usize, usize, usize),
+        none_asked: usize,
+    ) -> Result<(Note, Option<Note>), String> {
+        let id = self.steps.id.clone();
+        let named = id.clone().unwrap_or_else(|| self.description());
         let looked = Looked {
             rule: self.description(),
-            id: self.steps.id.clone(),
+            id,
             examined: u64::try_from(examined).map_err(|error| error.to_string())?,
             of: u64::try_from(of).map_err(|error| error.to_string())?,
         };
-        let subjects = self.subjects(of);
-        let rests = [rests::looked(project, looked, &subjects, files.len())]
-            .into_iter()
-            .chain(rests::not_checked(&not_checked, &used))
-            .chain(rests::asked_no_hint(&named, none_asked.len(), examined))
-            .collect();
-        Ok((CollectResult::new(violations, evidence), rests))
+        Ok((
+            rests::looked(project, looked, &self.subjects(of), files),
+            rests::asked_no_hint(&named, none_asked, examined),
+        ))
     }
 
     /// Each `notCall` of names that are known, in every run, to be none of those whose calls `call` keeps: it passes however many
