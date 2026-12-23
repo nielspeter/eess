@@ -493,8 +493,10 @@ impl Walk<'_> {
         reason = "`enter` pushes the scope around before it walks and pops it after"
     )]
     fn enter(&mut self, mut node: Node, walk: impl FnOnce(&mut Self)) {
-        // A type-parameter or annotation scope's lazy scopes see a class's names when it does.
-        node.can_see_class |= matches!(node.block, Block::Hidden(_)) && self.current.can_see_class;
+        // A type-parameter or annotation scope's lazy scopes see a class's names when it does; an annotation that is a string is
+        // in no scope that sees them.
+        node.can_see_class |=
+            matches!(node.block, Block::Hidden(_)) && self.current.can_see_class && self.evaluated;
         node.in_iterable = self.current.in_iterable;
         let parent = std::mem::replace(&mut self.current, node);
         self.outer.push(parent);

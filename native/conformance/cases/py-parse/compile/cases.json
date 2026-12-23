@@ -3678,6 +3678,52 @@
    }
   },
   {
+   "file": "hidden-comprehension-in-a-generic-methods-annotation-ok.py",
+   "bytes": 102,
+   "sha256": "f52b876f472a48168e1aec1cd5d490b70f46c39f79021a9949d5cbdb903c872c",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-comprehension-in-a-generic-methods-annotation.py",
+   "bytes": 67,
+   "sha256": "1b5d0ab6c41d927064e5b7688483c9a4828ad6926d3068cb8a64c15cd24a443a",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "Cannot use comprehension in annotation scope within class scope",
+      "lineno": 2,
+      "offset": 36,
+      "end_lineno": 2,
+      "end_offset": 50
+     }
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
    "file": "hidden-generator-in-a-class-alias-ok.py",
    "bytes": 33,
    "sha256": "ec548179e041ec13f2b9fbe17669c6ad94c8aa5e11e1c23aeb7b0654a9555078",
@@ -3756,6 +3802,144 @@
       "offset": 14,
       "end_lineno": 2,
       "end_offset": 23
+     }
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-annotation-ok.py",
+   "bytes": 115,
+   "sha256": "e90b952b3d38f3592ea794e3612ff3e06e6172b7602a6eafd20dd563f868d677",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-annotation.py",
+   "bytes": 80,
+   "sha256": "52db99ccaf35533ac28efd7bb974893c2b3b8c60c96de79f75ab2cae8faab564",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "Cannot use lambda in annotation scope within class scope",
+      "lineno": 2,
+      "offset": 42,
+      "end_lineno": 2,
+      "end_offset": 57
+     }
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-bound-in-the-future-ok.py",
+   "bytes": 121,
+   "sha256": "2271675643daf2d38f22ae55ca2619e4281759c49e78e23628cd7d2e39f5ff52",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-bound-in-the-future.py",
+   "bytes": 93,
+   "sha256": "d5d0a92b17bc9ae4adbcfbeb7451eecc87f611151b774cc46d468a9cc9c4e020",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "Cannot use lambda in annotation scope within class scope",
+      "lineno": 3,
+      "offset": 20,
+      "end_lineno": 3,
+      "end_offset": 29
+     }
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-return-ok.py",
+   "bytes": 119,
+   "sha256": "2e97af79d6c909c7ce536260b4348a07a6c521197e83fe0d5bdf85df2506f58d",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "hidden-lambda-in-a-generic-methods-return.py",
+   "bytes": 84,
+   "sha256": "f865b56a809616490a82bde4229e6fb1a05fd87380f3159a266f072ab1a3d118",
+   "answers": {
+    "3.12": {
+     "valid": true,
+     "compiled": {
+      "error": "SyntaxError",
+      "message": "Cannot use lambda in annotation scope within class scope",
+      "lineno": 2,
+      "offset": 58,
+      "end_lineno": 2,
+      "end_offset": 67
      }
     },
     "3.13": {

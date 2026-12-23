@@ -153,6 +153,23 @@ HIDDEN = {
         "class C:\n    class D[T](f(lambda: 1)): pass\n",
         "class C:\n    class D(f(lambda: 1)): pass\n",
     ),
+    # Of a generic method, whose annotations are in the class's sight; as strings they are in no scope that 3.12 minds.
+    "lambda-in-a-generic-methods-annotation": (
+        "class C:\n    def f[T](self, a: Annotated[T, Check(lambda b: b > 0)]) -> T: pass\n",
+        "from __future__ import annotations\nclass C:\n    def f[T](self, a: Annotated[T, Check(lambda b: b > 0)]) -> T: pass\n",
+    ),
+    "lambda-in-a-generic-methods-return": (
+        "class C:\n    def f[T](self) -> Annotated[T, Field(default_factory=lambda: 1)]: pass\n",
+        "from __future__ import annotations\nclass C:\n    def f[T](self) -> Annotated[T, Field(default_factory=lambda: 1)]: pass\n",
+    ),
+    "comprehension-in-a-generic-methods-annotation": (
+        "class C:\n    def f[T](self, a: Literal[tuple(b for b in c)]): pass\n",
+        "from __future__ import annotations\nclass C:\n    def f[T](self, a: Literal[tuple(b for b in c)]): pass\n",
+    ),
+    "lambda-in-a-generic-methods-bound-in-the-future": (
+        "from __future__ import annotations\nclass C:\n    def f[T: Check(lambda: 1)](self, a: T): pass\n",
+        "from __future__ import annotations\nclass C:\n    async def f[T](self, *a: Check(lambda: 1), **b: {c: d for c in e}): pass\n",
+    ),
 }
 
 # `:=` in a comprehension.
