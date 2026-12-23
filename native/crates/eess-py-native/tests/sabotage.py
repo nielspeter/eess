@@ -5,14 +5,14 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/scopes/
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/classes.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, causes (`undecided.rs`), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+filters, causes (`undecided.rs`), a run's fold of what is told again (`dedupe.rs`, bug 0782), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided`, `dedupe` and `jsre` tests must go red under it, or, for a
 row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`, or, for one
 that breaks how eess-md's engine names a corpus (task 82), that crate's tests of its commands and the seam's `named_corpora`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
@@ -117,6 +117,7 @@ HANDLES = f"{SEAM}/src/handles.rs"
 POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 NOTES = "crates/eess-kernel-native/src/notes.rs"
+TOLD_AGAIN = "crates/eess-kernel-native/src/dedupe.rs"
 VACUITY = "crates/eess-kernel-native/src/vacuity.rs"
 RESTS = f"{CRATE}/src/judge/rests.rs"
 NOTHING_KEPT = f"{CRATE}/src/judge/kept_nothing.rs"
@@ -1373,6 +1374,11 @@ ROWS = [
     ("rests: how many variables are asked no hint not counted", VARIABLES, "            self.none_asked.borrow_mut().insert(at);\n", "            let _ = at;\n"),
     # What task 42 adds from the adopter's review of task 43: which filter kept nothing (bug 0858), a declaration that a module is
     # missing (bug 0857), a decorated function's own line (bug 0859), and what is said of a waiver that waives nothing.
+    # What makes two configuration findings of a run one (bug 0782): each part of it that the kernel left out until then.
+    ("told again: two of two lines taken for one", TOLD_AGAIN, "        line: v.line,\n", "        line: 0,\n"),
+    ("told again: two that say two things taken for one", TOLD_AGAIN, "        message: &v.message,\n", "        message: \"\",\n"),
+    ("told again: two with two remedies taken for one", TOLD_AGAIN, "        suggestion: v.suggestion.as_deref(),\n", "        suggestion: None,\n"),
+    ("told again: how often not counted", TOLD_AGAIN, "if times > 1", "if times > 2"),
     ("nothing kept: not said which filter", JUDGE, "            Some(self.kept_nothing(project, runs, owners)?)\n", "            None\n"),
     ("nothing kept: a filter blamed where a subject is undecided", JUDGE, "            && subjects.is_empty()\n", ""),
     ("nothing kept: of a rule with a dead glob a filter asked", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {\n            violations.push(dead_glob_violation(&facts, dead));\n", ""),
@@ -1958,7 +1964,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
     kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "undecided::", "notes::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "undecided::", "notes::", "dedupe::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if kernel.returncode != 0:

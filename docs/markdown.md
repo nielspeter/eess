@@ -1641,10 +1641,8 @@ what was parsed. No rule surface becomes async; an async `check()` would need an
 **The instrument** is one unsuppressable finding per rule. Its rule id is
 `eess-md: code-block parser` (exported as `CODE_BLOCK_PARSER_INSTRUMENT`), and its element
 `name@version`. While it stands, `examined` still counts the blocks of the language, none of which
-has a verdict, so the rule cannot pass. Several rules over one failed parse each carry it. `eess-ts check`
-collapses findings with the same rule id and element to one, so two different failures
-of one parser over two corpora would collapse too and show one cause. A script gate that collects
-findings itself sees one per rule.
+has a verdict, so the rule cannot pass. Several rules over one failed parse each carry it, and
+`eess-ts check` lists them once, for they say the same. A script gate that collects findings itself sees one per rule.
 
 **`summary()`** is the line a gate prints: "N json blocks parsed with JSON.parse v24…". When the
 parser failed it says "0 of N … checked" and gives the cause, never "parsed".

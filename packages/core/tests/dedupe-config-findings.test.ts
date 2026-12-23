@@ -101,6 +101,18 @@ describe('dedupeConfigFindings', () => {
     expect(result[0]!.message).toContain('first seen')
   })
 
+  // Bug 0782: a rule keeps each cause of its own apart, by its line and its words, and the run's
+  // collapse merged them again and said that one was a repeat of the other.
+  it.each([
+    ['line', { line: 4 }],
+    ['message', { message: 'constructs nothing either' }],
+    ['remedy', { suggestion: 'construct something' }],
+    ['remedy, which one of them lacks', { suggestion: undefined }],
+  ])('two findings that differ in their %s are both listed, neither with a note', (_, over) => {
+    const both = [config(), config(over)]
+    expect(dedupeConfigFindings(both)).toEqual(both)
+  })
+
   it('leaves an undefined suggestion undefined rather than appending to nothing', () => {
     const violations = [config({ suggestion: undefined }), config({ suggestion: undefined })]
     const result = dedupeConfigFindings(violations)

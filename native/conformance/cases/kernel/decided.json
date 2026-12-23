@@ -34,6 +34,34 @@
      }
     }
    }
+  },
+  "e924f0cc9b1b": {
+   "record": "bug 0782",
+   "cause": "bug 0782: intended, changed in this repository after the native release: two configuration findings of a run are one where a reader could not tell them apart, so their line, their message and their remedy are compared too; stock (8595143) compared the file, the rule's id and the subject alone, listed the first of these two and said of it that it was reported twice, and the second message was nowhere",
+   "answer": {
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "first seen",
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "suggestion": "construct nothing"
+     },
+     {
+      "bypassFilters": true,
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "second seen",
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "suggestion": "construct nothing"
+     }
+    ]
+   }
   }
  }
 }

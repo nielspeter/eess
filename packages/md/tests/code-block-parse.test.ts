@@ -196,6 +196,30 @@ describe('parseCodeBlocks + codeBlocks().should().parse() (plan 0412)', () => {
       expect(merged?.message).not.toMatch(/option|cannot enforce|one edit/)
     })
 
+    it('two failures of one parser for two reasons are two findings in a run (bug 0420, part 2)', async () => {
+      const failing = (cause: string) =>
+        stub({
+          parse: () => {
+            throw new Error(cause)
+          },
+        })
+      const one = await parseCodeBlocks(at('valid'), {
+        language: 'mermaid',
+        parser: failing('cause one'),
+      })
+      const two = await parseCodeBlocks(at('broken'), {
+        language: 'mermaid',
+        parser: failing('cause two'),
+      })
+      const all = [...rule(one, 'a').violations(), ...rule(two, 'b').violations()]
+      const listed = dedupeConfigFindings(all).filter((v) => v.ruleId === INSTRUMENT)
+      expect(listed.map((v) => /cause (one|two)/.exec(v.message)?.[0])).toEqual([
+        'cause one',
+        'cause two',
+      ])
+      expect(listed.some((v) => v.message.includes('Reported'))).toBe(false)
+    })
+
     it('uses a structured failure remedy as the fix and maps its block index to a file and line', async () => {
       const parser = stub({
         parse: () => {
