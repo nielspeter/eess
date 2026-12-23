@@ -357,17 +357,25 @@ class Terminals(Chain):
             if roots.contradicts is not None:
                 declared["contradicts"] = roots.contradicts
             request["declared"] = declared
+        if roots.install is not None:
+            request["install"] = roots.install
         return request
 
     def check(self, *, format: Format | None = None) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
         __tracebackhide__ = True  # pytest shows the report, not eess's frames
+        self._checked(format)
+
+    def _checked(self, format: Format | None = None) -> dict[str, Any]:
+        """`check()`, and of a rule that passes what the engine said."""
+        __tracebackhide__ = True
         said = self._terminal("check", format)
         threw = said.get("threw")
         if threw is not None:
             raise self._failed(said, threw)
         _write(said)
+        return said
 
     def warn(self, *, format: Format | None = None) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
@@ -387,7 +395,7 @@ class Terminals(Chain):
         _write(said)
         result = said.get("result") or {}
         found = [Finding.of(v) for v in result.get("violations", [])]
-        notes = [note["text"] for note in said.get("notes", [])]
+        notes = [{"text": note["text"], "warns": note["warns"]} for note in said.get("notes", [])]
         return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"), notes)
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
@@ -399,7 +407,8 @@ class Terminals(Chain):
             request["format"] = format
         said = self._judged(request)
         # Of what a verdict rests on, what may be wrong is warned beside a green, and `violations()` hands it
-        # back instead; the rest is said by the report of a rule that fails, and by `eess check`.
+        # back instead; the rest is said by the report that shows a finding, by `rules_test()` in the test's own
+        # output, and by `eess check`.
         if terminal != "violations":
             for note in said.get("notes", []):
                 if note["warns"]:
@@ -517,11 +526,14 @@ def rules_test(held: Sequence[Terminals] | Callable[[], Sequence[Terminals]]) ->
     def reported(rule: Terminals) -> None:
         __tracebackhide__ = True
         try:
-            rule.check()
-            return
+            said = rule._checked()
         except (ArchRuleError, ArchConfigError) as error:
-            said = str(error)
-        pytest.fail(said, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
+            failed = str(error)
+        else:
+            # What a green rests on, which `pytest -rP` shows; what may be wrong is warned already.
+            print(*(note["text"] for note in said.get("notes", []) if not note["warns"]), sep="\n")
+            return
+        pytest.fail(failed, pytrace=False)  # an engine's fault is not caught: its trace says where it broke
 
     def judged(rule: Terminals) -> None: reported(rule)  # noqa: E704 - on one line, for that line is then the author's
 

@@ -5,7 +5,9 @@ the summary of `eess check`, after the report of a rule that fails, and handed b
 from __future__ import annotations
 
 import json
+import os
 import pathlib
+import site
 import subprocess
 import sys
 import textwrap
@@ -14,7 +16,7 @@ import warnings
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, calls, modules, project, stdlib
+from eess_py import ArchRuleError, ArchWarning, calls, modules, modules_named, project, stdlib
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -36,24 +38,53 @@ def test_a_green_run_says_once_what_it_rests_on(app: pathlib.Path) -> None:
     (app / "arch_rules.py").write_text(textwrap.dedent('''
         from eess_py import calls, modules, project
         RULES = [
-            modules(project("app")).should().be_free_of_cycles(),
-            calls(project("app")).should().not_call("os.environ.get").expect_empty(),
+            modules(project("app")).should().be_free_of_cycles().rule(id="app/no-cycles"),
+            calls(project("app")).should().not_call("os.environ.get", "os.environ.pop").expect_empty(),
+            calls(project("app")).should().not_call("os.environ.pop").expect_empty(),
         ]
     '''), encoding="utf-8")
     said = {how: subprocess.run([sys.executable, "-m", "eess_py", "check", "--format", how, "arch_rules.py"], cwd=app,
                                 capture_output=True, text=True) for how in ("terminal", "json", "github")}
     assert all(ran.returncode == 0 for ran in said.values()), said
-    notes = json.loads(said["json"].stdout)["notes"]
+    document = json.loads(said["json"].stdout)
+    assert all(note.keys() == {"text", "warns"} and note["warns"] is False for note in document["notes"]), document["notes"]
+    notes = [note["text"] for note in document["notes"]]
     assert notes[0] == f"read 1 Python file under `{app.resolve() / 'app'}`"
     # The environment is this one: its folder as a path from here, or whole.
     assert notes[1].startswith(f"imports resolved as Python {sys.version_info.major}.{sys.version_info.minor} does, with the packages in `")
-    assert ": nothing holds 1 of the 2 names the files import (`nobodys_package`), and a rule needs an environment" in notes[1]
-    assert notes[2:] == ["not checked of the names a rule asks for: what `os.environ.get` names past `os.environ`"]
+    assert notes[1].endswith(": nothing holds 1 of the 2 modules the files import (`nobodys_package`): run the rules where their packages are installed")
+    assert notes[2:] == [
+        "`app/no-cycles` looked at the only Python file read",
+        "not checked, so that a misspelling would pass: whether `os.environ` has a `get`; whether `os.environ` has a `pop`",
+    ]
+    # Each rule's, the one that looked at nothing too: it declares that it may.
+    assert document["rules"] == [
+        {"rule": "modules should be free of cycles", "ruleId": "app/no-cycles", "examined": 1, "of": 1},
+        {"rule": "calls should not call 'os.environ.get', 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
+        {"rule": "calls should not call 'os.environ.pop'", "ruleId": None, "examined": 0, "of": 0},
+    ]
     # After the summary, each once, however many rules rest on it.
-    [summary, *after] = said["terminal"].stderr.splitlines()[-4:]
-    assert "2 rules across 1 file" in summary, said["terminal"].stderr
+    [summary, *after] = said["terminal"].stderr.splitlines()[-5:]
+    assert "3 rules across 1 file" in summary, said["terminal"].stderr
     assert after == [f"  {note}" for note in notes]
-    assert said["github"].stdout.splitlines() == [f"::notice title=eess::{note}" for note in notes]
+    # An annotation is for what somebody must look at: a step shows no more than ten.
+    assert said["github"].stdout.splitlines() == [f"  {note}" for note in notes]
+
+
+def test_a_missing_package_is_said_with_what_to_do_beside_a_start_up_line(app: pathlib.Path) -> None:
+    """Coverage's `.pth` file is in nearly every environment that develops, and its line may serve any module, as far as eess-py
+    knows (ADR-026 clause 3): the file is named, and what helps is said all the same."""
+    (app / "arch_rules.py").write_text(
+        "from eess_py import modules, project\nRULES = [modules(project(\"app\")).should().be_free_of_cycles()]\n", encoding="utf-8")
+    pth = pathlib.Path(site.getsitepackages()[0]) / f"eessprobe{os.getpid()}.pth"
+    pth.write_text("import sys; sys.dont_write_bytecode\nimport sys\n", encoding="utf-8")
+    try:
+        ran = subprocess.run([sys.executable, "-m", "eess_py", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+    finally:
+        pth.unlink()
+    assert "no folder holds 1 of the 2 modules the files import (`nobodys_package`), and whether " in ran.stderr, ran.stderr
+    assert ran.stderr.count(f"`{pth.name}`") == 1, ran.stderr
+    assert " serves it is not known: run the rules where their packages are installed" in ran.stderr
 
 
 def test_a_rule_that_fails_says_it_after_its_report_and_a_green_warns_of_none(app: pathlib.Path) -> None:
@@ -64,7 +95,11 @@ def test_a_rule_that_fails_says_it_after_its_report_and_a_green_warns_of_none(ap
         rule.check()
     report = str(failed.value)
     assert report.index("import os") < report.index(f"  read 1 Python file under `{app.resolve()}`{left_out}"), report
-    assert rule.violations().notes[0].endswith(left_out)
+    first = rule.violations().notes[0]
+    assert first["text"].endswith(left_out) and first == {"text": first["text"], "warns": False}
+    with pytest.warns(ArchWarning, match=r"(?s)import os.*  read 1 Python file under ") as warned:
+        modules(project()).that().reside_in("app/**").should().not_import(modules_named("os")).warn()
+    assert len(warned) == 1
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         calls(project()).should().not_call("os.system").expect_empty().check()
@@ -89,3 +124,17 @@ def test_run_from_another_folder_than_the_projects_it_names_the_folder_it_read(
     with pytest.raises(ArchRuleError) as failed:
         rule.check()
     assert f"  read 1 Python file under `{app.resolve() / 'tools'}`" in str(failed.value).splitlines()
+
+
+def test_two_projects_are_each_named_and_a_workspace_is_told_how_to_install_its_packages(app: pathlib.Path) -> None:
+    (app / "pyproject.toml").write_text("[tool.uv.workspace]\nmembers = []\n", encoding="utf-8")
+    (app / "arch_rules.py").write_text(textwrap.dedent('''
+        from eess_py import modules, project
+        RULES = [modules(project(at)).should().be_free_of_cycles() for at in (".", "app")]
+    '''), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess_py", "check", "arch_rules.py"], cwd=app, capture_output=True, text=True)
+    of = [line for line in ran.stderr.splitlines() if "imports resolved as" in line]
+    assert ran.returncode == 0 and len(of) == 2, ran.stderr
+    whole, part = of
+    assert whole.startswith(f"  `{app.resolve()}`: imports") and part.startswith(f"  `{app.resolve() / 'app'}`: imports"), of
+    assert whole.endswith("are installed (`uv sync --all-packages --all-extras`)") and part.endswith("are installed"), of

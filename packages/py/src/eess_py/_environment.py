@@ -8,7 +8,7 @@ no user site, so a request never depends on the caller's shell):
 - `builtin_module_names`, the frozen module and frozen package names, `stdlib_module_names`;
 - `extension_suffixes`;
 - `meta_path_finders`: the finders on `sys.meta_path` that are not importlib's own, by class name;
-- `pth_import_lines`: the lines of the site folders' `.pth` files that run code;
+- `pth_import_lines`: the lines of the site folders' `.pth` files that run code, and `pth_import_files` those files' names;
 - `builtin_names`: `dir(builtins)`;
 - `named_stdlib_modules`: for each dotted name a rule asks for of what a module defines (the steps
   `DEFINITION_STEPS` names) whose first part is the standard library's, each module it lies in, by
@@ -55,6 +55,7 @@ class Environment(TypedDict):
     extension_suffixes: list[str]
     meta_path_finders: list[str]
     pth_import_lines: list[str]
+    pth_import_files: list[str]
     builtin_names: list[str]
     named_stdlib_modules: dict[str, list[str] | None]
 
@@ -103,13 +104,15 @@ for finder in sys.meta_path:
     kind = finder if isinstance(finder, type) else type(finder)
     if kind.__module__ not in own:
         finders.append(f"{kind.__module__}.{kind.__qualname__}")
-lines = []
+lines, files = [], []
 for folder in site.getsitepackages():
     if os.path.isdir(folder):
         for name in sorted(os.listdir(folder)):
             if name.endswith(".pth"):
                 with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as pth:
-                    lines += [line.rstrip("\n") for line in pth if line.startswith(("import ", "import\t"))]
+                    run = [line.rstrip("\n") for line in pth if line.startswith(("import ", "import\t"))]
+                lines += run
+                files += [name] if run else []
 print()
 print(json.dumps({
     "version_info": list(sys.version_info[:3]),
@@ -122,6 +125,7 @@ print(json.dumps({
     "extension_suffixes": list(machinery.EXTENSION_SUFFIXES),
     "meta_path_finders": finders,
     "pth_import_lines": lines,
+    "pth_import_files": files,
     "builtin_names": sorted(dir(builtins)),
     "named_stdlib_modules": named,
 }))

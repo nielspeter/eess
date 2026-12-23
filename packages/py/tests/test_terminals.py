@@ -245,7 +245,7 @@ def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_lin
     note = "judged as the caller declared its tests run (runs=\"members\")"
     assert all(ran.returncode == 0 for ran in said.values()), said
     assert note in said["terminal"].stderr
-    assert note in json.loads(said["json"].stdout)["notes"][0]
+    assert note in json.loads(said["json"].stdout)["notes"][0]["text"]
     assert said["github"].stdout.startswith("::warning title=eess::" + note), said["github"].stdout
     rule = modules(project(str(folder), runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
     with warnings.catch_warnings(record=True) as caught:
