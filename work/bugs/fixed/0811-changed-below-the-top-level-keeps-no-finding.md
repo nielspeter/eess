@@ -13,7 +13,7 @@
   released build. **Number:** `npm run next-number` gave 0759; numbers up to 0797 are held on
   unmerged branches, and other agents were told to take numbers above 0800 at the same time, so this
   record takes 0811 and the record it filed beside it takes
-  [0812](../0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md).
+  [0812](./0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md).
 - **Reported:** 2026-12-18 · **Fixed:** 2026-12-18
 
 ## Symptom
@@ -122,7 +122,7 @@ working directory as the top level, and the repository found from it is not GIT_
 
 Not in this fix: a changed file whose name git quotes (any byte outside ASCII, under git's default
 `core.quotePath`) is never one of the run's either, from any folder. Its own record is
-[bug 0812](../0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md). An empty diff is still
+[bug 0812](./0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md). An empty diff is still
 taken as "nothing changed" before the top level is asked, inside `.git` too: whether an empty diff
 can be trusted is [bug 0221](../0221-diffaware-cannot-tell-no-changes-from-wrong-base.md)'s question.
 From a superproject, a changed submodule is one name (its folder), so no file inside it is kept;
@@ -147,5 +147,5 @@ nothing here changes that.
       record covers a `bug NNNN` with a record and one without.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: none — the quoted names are [bug 0812](../0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md)'s,
+Deferred: none — the quoted names are [bug 0812](./0812-a-changed-file-git-quotes-is-never-one-of-the-runs.md)'s,
 a separate root cause found on the same path.
