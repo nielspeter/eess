@@ -522,7 +522,7 @@ class CommentsRule(Rule):
 
 
 def project(root: str = _UNSET, *, script_dirs: list[str] | tuple[str, ...] = _UNSET, ignore: list[str] | tuple[str, ...] = _UNSET, runs: Literal["members", "together"] = _UNSET) -> Project:
-    """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`)."""
+    """The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its folder is read from the one the process stands in as `project()` is called, wherever its rules are judged. Its roots are derived (`eess_py._roots`)."""
     return Project(root=root, script_dirs=script_dirs, ignore=ignore, runs=runs)
 
 

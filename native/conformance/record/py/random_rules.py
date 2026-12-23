@@ -27,6 +27,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -476,30 +477,74 @@ def runs_of(made: Made, plan: dict, environment: dict) -> list:
 
 def as_alone(message: str) -> str:
     """The words a cause has alone, in its run, where another run's roots answer it with the runs."""
-    opening, closing = "only another run of pytest finds `", "` here"
+    # On a file, and of a name of the rule's that is asked where the rule selects something (bug 0915).
+    opening, closings = "only another run of pytest finds `", ("` here", "and this rule selects no file there")
     start = message.find(opening)
     if start < 0:
         return message
     name = message[start + len(opening):].split("`", 1)[0]
-    end = message.index(closing, start) + len(closing)
+    end = min(at + len(closing) for closing in closings if (at := message.find(closing, start)) >= 0)
     return message[:start] + f"`{name}` is neither a module of the project nor installed in this environment" + message[end:]
 
 
+# How a finding opens that no module is known to have a name of the rule's, up to the name.
+OF_A_NAME = re.compile(r"(?:this rule's|whether the) target (modulesNamed\(.*?\)) names ")
+
+
+def of_a_name(finding: dict) -> str | None:
+    """The name of the rule's that a finding is about, which is said of the rule and not of a file: that no module has it, or that one is
+    not known to, or that one has it where the rule declares it missing."""
+    named = OF_A_NAME.match(finding["message"])
+    expired = finding["message"].startswith("this rule's .expectMissing(") and " has expired: " in finding["message"]
+    return None if finding["file"] else named[1] if named else finding["message"].partition(" has expired: ")[0] if expired else None
+
+
+def names_broken(have_a_say: list, whole: list) -> tuple:
+    """Where what the runs say of the rule's own names is not what each that has a say says alone, combined by hand; and how many names
+    those runs do not agree about. The name is the rule's and no run's (bug 0915): declared missing, it has expired where any run
+    has it, in that run's words; else it is right where any run says nothing of it; not known where one cannot say, in that run's words;
+    and nothing for certain where all say so, which is said once."""
+    def said(findings: list) -> dict:
+        by_name = collections.defaultdict(set)
+        for finding in findings:
+            if (name := of_a_name(finding)) is not None:
+                by_name[name].add(as_alone(finding["message"]))
+        return by_name
+    each, now, out, disputed = [said(findings) for findings in have_a_say], said(whole), [], 0
+    for name in sorted({name for of_a_run in [*each, now] for name in of_a_run}):
+        alone = [of_a_run.get(name, set()) for of_a_run in each]
+        every = set().union(*alone)
+        disputed += any(them != alone[0] for them in alone)
+        opens = {message for message in every if " is not known: " in message}
+        if name.startswith("this rule's"):
+            right = now[name] == every
+        elif not all(alone):
+            right = not now[name]
+        elif opens:
+            right = now[name] == opens
+        else:
+            # One that only a run with no say finds is said to be that run's, and not what of the project's bears it.
+            right = len(now[name]) == 1 and any(message.startswith(tuple(now[name])) for message in every)
+        if not right:
+            out.append(f"what the runs say of {name} is {sorted(now[name])}, and each alone {[sorted(them) for them in alone]}")
+    return out, disputed
+
+
 def runs_broken(answers: list) -> tuple:
-    """Where one request of the runs is answered otherwise than its runs asked alone and combined by hand; and how many
-    findings name a module only another run holds."""
+    """Where one request of the runs is answered otherwise than its runs asked alone and combined by hand; how many
+    findings name a module only another run holds; and how many names of the rule's its runs do not agree about."""
     if not answers:
-        return [], 0
+        return [], 0, 0
     count = (len(answers) - 1) // 2
     whole, restricted, alone = answers[0], answers[1:1 + count], answers[1 + count:]
     refused = next((answer for answer in alone if not answer["judged"]), None)
     if refused is not None:
-        return ([] if whole == refused else [f"a run refuses ({json.dumps(refused)[:300]}), the runs answer {json.dumps(whole)[:300]}"]), 0
+        return ([] if whole == refused else [f"a run refuses ({json.dumps(refused)[:300]}), the runs answer {json.dumps(whole)[:300]}"]), 0, 0
     if not whole["judged"] or not all(answer["judged"] for answer in restricted):
-        return [f"no run refuses, and the runs answer {json.dumps(whole)[:300]}"], 0
+        return [f"no run refuses, and the runs answer {json.dumps(whole)[:300]}"], 0, 0
     # A finding about the rule itself names the rule by its sentence, which the restriction changes.
     own = lambda findings: {(f["file"], f["line"], f["element"] if f["file"] else "", as_alone(f["message"]), bool(f.get("bypassFilters")))  # noqa: E731
-                            for f in wide_rules.not_the_kernels(findings)}
+                            for f in wide_rules.not_the_kernels(findings) if of_a_name(f) is None}
     # Combined as the kernel combines causes (`undecided_violations`): one finding per cause by file, line and message, the
     # first run's, whatever module of the file the next run reads it as (a file two roots hold is two modules).
     by_hand, told = set(), set()
@@ -514,8 +559,12 @@ def runs_broken(answers: list) -> tuple:
     examined, undecided = (sum(answer.get(key, 0) for answer in restricted) for key in ("examined", "undecided"))
     if (whole["examined"], whole.get("undecided", 0)) != (examined, undecided):
         out.append(f"examined {whole['examined']}, undecided {whole.get('undecided', 0)}; the runs alone {examined}, {undecided}")
-    elsewhere = sum("only another run of pytest finds" in f["message"] for f in whole["findings"])
-    return out, elsewhere
+    # The names are asked of the runs that judge a file the rule's globs select, the rule whole; of each where they select none. A rule
+    # here is of modules, so a run examines what its files are, or leaves one that cannot be read undecided.
+    have_a_say = [answer["findings"] for answer, of_its_own in zip(alone, restricted) if of_its_own["examined"] or of_its_own.get("undecided")]
+    of_names, disputed = names_broken(have_a_say or [answer["findings"] for answer in alone], whole["findings"])
+    elsewhere = sum("only another run of pytest finds" in f["message"] for f in whole["findings"] if f["file"])
+    return out + of_names, elsewhere, disputed
 
 
 def broken(asked: dict, answers: dict) -> list:
@@ -707,6 +756,11 @@ LETS_PASS = {
     "a submodule its package has not got yet": (
         {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nlib.db.__dict__.update(util=1)\n"},
         {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
+    # `pkg` sets its own path, so `pkg.db` is another file than the one read as it, and that one imports `lib` while `lib` runs: a cycle, and what
+    # `import pkg.db` imports is said to be not known (bug 0970). Broken: what `pkg` does with its path not told.
+    "a cycle through a package that sets its own path": (
+        {"lib.py": "import pkg.db\n", "pkg/__init__.py": "__path__ = [__path__[0] + '/core']\n", "pkg/db.py": "", "pkg/core/db.py": "from lib import missing\n"},
+        {}, ("Project", "path_use", lambda *_: rules.own_path.READS)),
     # A name that a `*` import gives when all has run, and not while what it takes from runs: only the `__getattr__` may give it then, and
     # it raises (bug 0935). Broken: said to be so of a module that has no `__getattr__`, where nothing gives it.
     "what only a `__getattr__` may give, beside a `*`": (
@@ -809,9 +863,10 @@ def main() -> int:
                 mine["wide"] = [next(answers) for _ in rule["wide"]]
                 widened.extend(mine["wide"])
                 mine["cycles"] = [next(answers) for _ in rule["cycles"]]
-                runs, elsewhere = runs_broken([next(answers) for _ in rule["runs"]])
+                runs, elsewhere, disputed = runs_broken([next(answers) for _ in rule["runs"]])
                 counted["runs"] += bool(rule["runs"])
                 counted["elsewhere"] += elsewhere
+                counted["disputed"] += disputed
                 failures += [f"project {number} (roots {made.roots}): runs: {law}" for law in runs]
                 counted["rules"] += 1
                 counted["cycles"] += any(not place[2] for answer in mine["cycles"] if answer["judged"] for place in places(answer["findings"]))
@@ -864,7 +919,7 @@ def main() -> int:
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
           f"let pass: {counted['served']} names that only a `__getattr__` may give, which gave none; asked for a cycle: {counted['half']} modules half run, {counted['submodule']} of them a submodule its package had not got yet; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
-          f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"{counted['elsewhere']} findings of a module only another run holds and {counted['disputed']} names that some of them has and some has not; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:
@@ -874,6 +929,10 @@ def main() -> int:
         return 1
     if counted["runs"] * 10 < counted["rules"]:
         print("  fewer than one rule in ten is asked of its runs: the projects say too little")
+        return 1
+    # Of 14 seeds the one that draws fewest draws 5 of them, so no higher floor would stand.
+    if not counted["disputed"]:
+        print("  no name of a rule is had by some of its runs and not by others: the projects say too little")
         return 1
     if counted["cycles"] * 50 < counted["rules"]:
         print("  fewer than one rule in fifty is over a project with a cycle: the projects say too little")

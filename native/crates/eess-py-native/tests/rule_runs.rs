@@ -2,8 +2,8 @@
 //! answered as its runs asked one by one, each alone with the roots it has, and combined by hand. Each
 //! file is judged in the run whose folder is the longest that holds it, and too in each run one of whose
 //! own roots holds it (a member nested in another, whose run collects it); each subject is examined where
-//! any of them selects it, and counted once (bug 0960); what a run says is said once; a name of the
-//! rule's own is asked of every run, and is wrong only where each finds it so (bug 0915); no refusal turns on a run's roots (each is
+//! any of them selects it, and counted once (bug 0960); what a run says is said once; a name of the rule's own is
+//! asked of the runs whose files the rule's globs select, and is wrong only where each of them finds it so (bug 0915); no refusal turns on a run's roots (each is
 //! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
 //! Asked of every recorded rule case, with runs made of its roots (each root's folder a run of its own,
@@ -308,6 +308,7 @@ fn made_workspaces() -> Vec<Made> {
 fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
     let doc = json_file(&RULES.set("imports").join("cases.json"));
     let environment = &doc["answers"][PYTHON]["environment"];
+    let mut met = Met::default();
     for (name, files, (subject, steps), examines, runs) in made_workspaces() {
         let dir =
             std::env::temp_dir().join(format!("eess-py-law-{}-{}", std::process::id(), name.len()));
@@ -322,15 +323,7 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
         ];
         chain.extend(steps.as_array().unwrap().iter().cloned());
         let case = json!({ "name": name, "plan": { "chain": chain } });
-        let (mut elsewhere, mut collecting) = (0, 0);
-        let differ = differs(
-            &case,
-            environment,
-            &fixture,
-            (".", &[], &runs),
-            &mut elsewhere,
-            &mut collecting,
-        );
+        let differ = differs(&case, environment, &fixture, (".", &[], &runs), &mut met);
         let (_, said) = said(
             request(&case["plan"], environment, &[], Some(&runs)),
             false,
@@ -341,6 +334,10 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
         // Written down, so that the engine and the law are not wrong together.
         assert_eq!(said.unwrap()["evidence"]["examined"], examines, "{name}");
     }
+    assert!(
+        met.only_collected > 0,
+        "no element is selected by a run that collects its file alone, so the law counts by hand what the runs' own files hold"
+    );
 }
 
 /// A member nested in another, made of a case's root two folders or more below the project's: the inner
@@ -485,6 +482,17 @@ fn restricted(plan: &Value, filters: &[(&'static str, String)]) -> Value {
     plan
 }
 
+/// The rule of the files that the globs of `plan` select: of its modules, by its filters of paths alone.
+fn files_of(plan: &Value) -> Value {
+    let mut plan = plan.clone();
+    let chain = plan["chain"].as_array_mut().unwrap();
+    chain[0]["name"] = json!("modules");
+    chain.retain(|step| {
+        ["modules", "that", "resideIn", "doNotResideIn"].contains(&step["name"].as_str().unwrap())
+    });
+    plan
+}
+
 /// What a cause that another run's roots answer says to do with the runs, and what it says alone.
 const WITH_THE_RUNS: &str =
     "Import it from a module this run finds, or move it to a package every run has.";
@@ -498,14 +506,17 @@ const ITS_FOLDER: (&str, &str) = (", or, if the program runs with `", "'] })");
 /// name: the message the engine gives with the runs, and the one it gives alone.
 fn as_alone(message: &str) -> String {
     let opening = "only another run of pytest finds `";
-    let closing = "` here";
+    // On a file, and of a name of the rule's that is asked where the rule selects a file (bug 0915).
+    let closing = ["` here", "and this rule selects no file there"];
     let Some(start) = message.find(opening) else {
         return message.to_owned();
     };
     let name_starts = start + opening.len();
     let name_ends = name_starts + message[name_starts..].find('`').unwrap();
     let name = &message[name_starts..name_ends];
-    let end = message[start..].find(closing).unwrap() + start + closing.len();
+    let ends = closing.iter();
+    let end = ends.filter_map(|closing| Some(message[start..].find(closing)? + closing.len()));
+    let end = start + end.min().unwrap();
     format!(
         "{}`{name}` is neither a module of the project nor installed in this environment{}",
         &message[..start],
@@ -565,17 +576,27 @@ fn of_a_name(message: &str) -> Option<&str> {
     Some(&said[..end])
 }
 
-/// Where what the runs say of the rule's own names (`told`) is not what each says alone (`by_run`), combined by hand: a name that one
-/// run has nothing to say of is right; one that a run cannot say of is open, in that run's words; of any other, one run's words or more.
+/// Whether a finding is that a name the rule declares missing is there.
+fn is_expired(message: &str) -> bool {
+    message.starts_with("this rule's .expectMissing(") && message.contains(" has expired: ")
+}
+
+/// Where what the runs say of the rule's own names (`told`) is not what each that has a say says alone (`by_run`), combined by hand:
+/// a name that one run has nothing to say of is right; one that a run cannot say of is open, in that run's words; and of any other
+/// one thing is said, one run's. What to do about that may be more than one run's, and this law does not read it.
 fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
-    let said = |findings: &[String]| -> BTreeMap<String, BTreeSet<String>> {
-        let mut said: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let said = |findings: &[String]| -> BTreeMap<String, Vec<String>> {
+        let mut said: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for finding in findings {
             let whole: Value = serde_json::from_str(finding).unwrap();
-            let name = of_a_name(whole["message"].as_str().unwrap()).unwrap();
-            said.entry(name.to_owned())
-                .or_default()
-                .insert(finding.clone());
+            let message = whole["message"].as_str().unwrap();
+            assert_eq!(whole["bypassFilters"], true, "{finding}");
+            let of_it = said.entry(of_a_name(message).unwrap().to_owned());
+            let of_it = of_it.or_default();
+            // A name that two targets hold is said of each, and is one name here.
+            if !of_it.contains(&message.to_owned()) {
+                of_it.push(message.to_owned());
+            }
         }
         said
     };
@@ -587,17 +608,18 @@ fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
         .collect();
     let mut out = Vec::new();
     for name in names {
-        let each: Vec<&BTreeSet<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
-        let all: BTreeSet<String> = each.iter().copied().flatten().cloned().collect();
-        let open = |finding: &&String| finding.contains(" is not known: ");
-        let opens: BTreeSet<String> = all.iter().filter(open).cloned().collect();
-        let now = told.get(name).cloned().unwrap_or_default();
+        let each: Vec<&Vec<String>> = by_run.iter().filter_map(|run| run.get(name)).collect();
+        let all: BTreeSet<&String> = each.iter().copied().flatten().collect();
+        let open = |message: &&&String| message.contains(" is not known: ");
+        let opens: BTreeSet<&String> = all.iter().filter(open).copied().collect();
+        let now: Vec<&String> = told.get(name).into_iter().flatten().collect();
         let right = if each.len() < by_run.len() {
             now.is_empty()
         } else if opens.is_empty() {
-            !now.is_empty() && now.is_subset(&all)
+            // A name that only a run with no say finds is said to be that run's, and not what of the project's bears it.
+            matches!(now[..], [now] if all.iter().any(|alone| alone.starts_with(now.as_str())))
         } else {
-            now == opens
+            now.iter().copied().collect::<BTreeSet<_>>() == opens
         };
         if !right {
             out.push(format!(
@@ -610,25 +632,73 @@ fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
     out
 }
 
-/// How many elements only a run that collects their file selects, by the selections of the runs, `asked`
-/// each of its own files (`true`) or of those it collects. `None` where a run refuses to say its own.
-fn only_collected(plan: &Value, asked: &[(bool, Value)], fixture: &Path) -> Option<i64> {
-    let (mut own, mut collects) = (BTreeSet::new(), BTreeSet::new());
-    for (owned, request) in asked {
-        let (selection, _) = said(request.clone(), true, fixture);
-        for element in selection["elements"].as_array()? {
-            // Two runs may name one module otherwise.
-            let of_modules = plan["chain"][0]["name"] == "modules";
-            let named = (!of_modules).then(|| element["element"].to_string());
-            let every = if *owned { &mut own } else { &mut collects };
-            every.insert((
-                element["file"].to_string(),
-                element["line"].to_string(),
-                named,
-            ));
+/// An element by its file, its line and its name: two of one name on one line are one here, as they are to the
+/// kernel (bug 0961), and [`selects`] says that it cannot count them. A module's name is left out, for two runs may
+/// name one module otherwise.
+type Named = (String, String, Option<String>);
+
+/// The elements a run selects, asked alone with `request`, where it examines `examined` of them: by `select()`. That
+/// refuses where the run leaves another element undecided, and there each function is found by one of two opposite
+/// conditions, for it has type hints or lacks one. Or why they cannot be named: a count between two bounds would let
+/// a wrong one pass.
+fn selects(request: &Value, examined: i64, fixture: &Path) -> Result<BTreeSet<Named>, String> {
+    let chain = &request["plan"]["chain"];
+    let subject = &chain[0]["name"];
+    let named = |element: &Value| {
+        let name = (subject != "modules").then(|| element["element"].to_string());
+        // `select()` writes a file from the working directory, and a finding writes it whole.
+        let file = fixture.join(element["file"].as_str().unwrap());
+        (
+            file.display().to_string(),
+            element["line"].to_string(),
+            name,
+        )
+    };
+    let (selection, _) = said(request.clone(), true, fixture);
+    let every: BTreeSet<Named> = if let Some(elements) = selection["elements"].as_array() {
+        elements.iter().map(named).collect()
+    } else if subject == "functions" {
+        let last = chain.as_array().unwrap().len() - 1;
+        let mut found = BTreeSet::new();
+        for condition in ["haveTypeHints", "notHaveTypeHints"] {
+            let mut request = request.clone();
+            request["plan"]["chain"][last] = json!({ "name": condition, "args": [] });
+            let (_, collected) = said(request, false, fixture);
+            let collected = collected.ok_or("a rule of type hints is refused")?;
+            // A cause is told of what is not known to be selected.
+            let findings = collected["violations"].as_array().unwrap().iter();
+            found.extend(findings.filter(|f| f["bypassFilters"] != true).map(&named));
         }
+        found
+    } else {
+        return Err(format!("{}", selection["reason"]));
+    };
+    if usize::try_from(examined) == Ok(every.len()) {
+        Ok(every)
+    } else {
+        Err(format!("it examines {examined}, and names {every:?}"))
     }
-    i64::try_from(collects.difference(&own).count()).ok()
+}
+
+/// How many elements only a run that collects their file selects: what each run selects, `asked` alone of its own
+/// files (`true`) or of those it collects, with how many it examines.
+fn only_collected(asked: &[(bool, Value, i64)], fixture: &Path) -> Result<usize, String> {
+    let (mut own, mut collects) = (BTreeSet::new(), BTreeSet::new());
+    for (owned, request, examined) in asked {
+        let every = if *owned { &mut own } else { &mut collects };
+        every.extend(selects(request, *examined, fixture)?);
+    }
+    Ok(collects.difference(&own).count())
+}
+
+/// What the law met, so that it is seen to have met it: findings of a name only another run holds, rules with a run
+/// that collects another's files, those of them where such a run examines something, and elements that only it selects.
+#[derive(Default)]
+struct Met {
+    elsewhere: usize,
+    collecting: usize,
+    counted: usize,
+    only_collected: usize,
 }
 
 /// Where the answer of the runs differs from the runs asked alone, combined by hand.
@@ -637,8 +707,7 @@ fn differs(
     environment: &Value,
     fixture: &Path,
     (project, shared, runs): (&str, &[String], &[Run]),
-    elsewhere: &mut usize,
-    collecting: &mut usize,
+    met: &mut Met,
 ) -> Vec<String> {
     let plan = &case["plan"];
     let select = case["select"] == true;
@@ -676,19 +745,29 @@ fn differs(
     }
     // Each run's own files, and those it collects of another's, asked alone with its roots.
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
-    let mut asked: Vec<(bool, Value)> = Vec::new();
+    let mut asked: Vec<(bool, Value, i64)> = Vec::new();
     let mut added: Vec<String> = Vec::new();
+    // The runs that judge a file the rule's globs select.
+    let mut reached: Vec<usize> = Vec::new();
     for (at, run) in runs.iter().enumerate() {
         for (filters, owned) in pieces(project, runs, at) {
             added.extend(filters.iter().map(|(_, glob)| format!("('{glob}')")));
             let restricted = restricted(plan, &filters);
+            let of_files = request(&files_of(&restricted), environment, &roots_of(run), None);
+            let (files, _) = said(of_files, true, fixture);
+            if reached.last() != Some(&at) && files["elements"] != json!([]) {
+                reached.push(at);
+            }
             let request = request(&restricted, environment, &roots_of(run), None);
-            asked.push((owned, request.clone()));
-            let (said, collected) = said(request, select, fixture);
+            let (said, collected) = said(request.clone(), select, fixture);
+            let examined = collected
+                .as_ref()
+                .and_then(|receipt| receipt["evidence"]["examined"].as_i64());
+            asked.push((owned, request, examined.unwrap_or_default()));
             alone.push((at, owned, said, collected, sentence(&restricted)));
         }
     }
-    *collecting += usize::from(alone.iter().any(|(_, owned, ..)| !owned));
+    met.collecting += usize::from(alone.iter().any(|(_, owned, ..)| !owned));
     if select {
         // Refused where a run refuses; else each run's own elements, in the walk's order.
         let refused = alone.iter().any(|(_, _, said, ..)| said["judged"] != true);
@@ -723,6 +802,11 @@ fn differs(
         out.push(format!("no run refuses, and the runs answer {whole}"));
         return out;
     };
+    // The runs whose files the rule's globs select have a say of its names; where they select none at all, each has.
+    let mut has_a_say = reached;
+    if has_a_say.is_empty() {
+        has_a_say.extend(0..runs.len());
+    }
     // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
@@ -746,6 +830,9 @@ fn differs(
                 if file.is_empty() && of_a_name(message).is_some() {
                     continue;
                 }
+                if file.is_empty() && is_expired(message) && !has_a_say.contains(&at) {
+                    continue;
+                }
                 let seen = seen(finding, restricted, &original);
                 if file.is_empty() {
                     of_the_rule.insert(seen);
@@ -763,17 +850,20 @@ fn differs(
             }
         }
     }
-    let examined = if examined_too == 0 {
-        examined..=examined
-    } else {
-        match only_collected(plan, &asked, fixture) {
-            Some(more) => examined + more..=examined + more,
-            // A run that cannot say what it selects leaves the count between its bounds.
-            None => examined..=examined + examined_too,
+    if examined_too > 0 {
+        match only_collected(&asked, fixture) {
+            Ok(more) => {
+                met.counted += 1;
+                met.only_collected += more;
+                examined += i64::try_from(more).unwrap();
+            }
+            Err(why) => out.push(format!(
+                "what the runs select is not to be counted by hand: {why}"
+            )),
         }
-    };
+    }
     let findings = collected["violations"].as_array().unwrap();
-    *elsewhere += findings
+    met.elsewhere += findings
         .iter()
         .filter(|f| {
             f["message"]
@@ -793,6 +883,10 @@ fn differs(
             let finding: Value = serde_json::from_str(finding).unwrap();
             of_a_name(finding["message"].as_str().unwrap_or_default()).is_some()
         });
+    let names_of_runs: Vec<Vec<String>> = has_a_say
+        .iter()
+        .map(|&at| names_of_runs[at].clone())
+        .collect();
     out.extend(names_differ(&names_of_runs, &names));
     // One cause two runs give in their own words (alone, "no root holds `x`"; with the runs, "only another
     // run finds `x`") reads as one by hand; a finding said twice in the same words stays two.
@@ -839,13 +933,10 @@ fn differs(
         ));
     }
     let evidence = &collected["evidence"];
-    if !evidence["examined"]
-        .as_i64()
-        .is_some_and(|count| examined.contains(&count))
-        || evidence["undecided"].as_i64().unwrap_or(0) != undecided
+    if evidence["examined"] != examined || evidence["undecided"].as_i64().unwrap_or(0) != undecided
     {
         out.push(format!(
-            "examined {} and undecided {} where the runs asked alone examine {examined:?} and leave {undecided} undecided",
+            "examined {} and undecided {} where the runs asked alone examine {examined} and leave {undecided} undecided",
             evidence["examined"], evidence["undecided"]
         ));
     }
@@ -893,7 +984,8 @@ fn one_request_equals_the_runs_asked_one_by_one() {
         }
     }
     let next = AtomicUsize::new(0);
-    let (asked, several, elsewhere, collecting) = (
+    let (asked, several, elsewhere, collecting, counted) = (
+        AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
@@ -937,17 +1029,17 @@ fn one_request_equals_the_runs_asked_one_by_one() {
                     let made = [runs_of(case, fixture), nested_of(case, fixture)];
                     for (project, shared, runs) in made.into_iter().flatten() {
                         several.fetch_add(1, Ordering::Relaxed);
-                        let (mut named_elsewhere, mut collects) = (0, 0);
+                        let mut met = Met::default();
                         let differ = differs(
                             case,
                             environment,
                             fixture,
                             (&project, &shared, &runs),
-                            &mut named_elsewhere,
-                            &mut collects,
+                            &mut met,
                         );
-                        elsewhere.fetch_add(named_elsewhere, Ordering::Relaxed);
-                        collecting.fetch_add(collects, Ordering::Relaxed);
+                        elsewhere.fetch_add(met.elsewhere, Ordering::Relaxed);
+                        collecting.fetch_add(met.collecting, Ordering::Relaxed);
+                        counted.fetch_add(met.counted, Ordering::Relaxed);
                         found.extend(differ.into_iter().map(|d| {
                             format!("{at} (runs {runs:?}, shared {shared:?}): {d}")
                         }));
@@ -957,15 +1049,16 @@ fn one_request_equals_the_runs_asked_one_by_one() {
             });
         }
     });
-    let (asked, several, elsewhere, collecting) = (
+    let (asked, several, elsewhere, collecting, counted) = (
         asked.into_inner(),
         several.into_inner(),
         elsewhere.into_inner(),
         collecting.into_inner(),
+        counted.into_inner(),
     );
     let failures = failures.into_inner().unwrap();
     eprintln!(
-        "py-rules runs: {asked} rules asked as one run, {several} as several ({collecting} with a run that collects another's files), {elsewhere} findings of a name only another run holds"
+        "py-rules runs: {asked} rules asked as one run, {several} as several ({collecting} with a run that collects another's files, {counted} of them where it examines something, each counted by hand), {elsewhere} findings of a name only another run holds"
     );
     assert!(
         failures.is_empty(),
@@ -981,5 +1074,9 @@ fn one_request_equals_the_runs_asked_one_by_one() {
     assert!(
         collecting > 50,
         "too few cases with a run that collects another's files: {collecting}"
+    );
+    assert!(
+        counted > 40,
+        "too few cases where such a run examines something: {counted}"
     );
 }

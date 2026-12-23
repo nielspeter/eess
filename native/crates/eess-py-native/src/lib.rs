@@ -3,9 +3,10 @@
 //! (their patches are listed in this crate's `Cargo.toml`).
 //!
 //! It reads a source's bytes as CPython decodes them (`text`) and parses it as a module, with
-//! CPython's tokenizer limits, declines a source nested too deeply to judge (patch 3), and refuses
-//! the forms Ruff's parser accepts and CPython does not (`checks`) and the escapes CPython refuses,
-//! by the Unicode of its version (`escapes`). Which grammar comes with plan 0686's task 7.
+//! CPython's tokenizer limits (`tokenizer`), declines a source nested too deeply to judge (patch 3),
+//! and refuses the forms its version does not have (`grammar`), those Ruff's parser accepts and no
+//! CPython does (`checks`) and the escapes CPython refuses, by the Unicode of its version
+//! (`escapes`); and, the source parsed, what CPython's compiler refuses (`scopes`).
 //!
 //! The crate reaches the disk only through a read's door ([`disk::Reading`], plan 0795): it denies
 //! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
@@ -24,6 +25,7 @@ pub mod elements;
 mod escapes;
 pub mod facts;
 mod globs;
+mod grammar;
 mod handlers;
 mod hints;
 mod imports;
@@ -40,20 +42,21 @@ mod settle;
 mod tables;
 pub mod targets;
 mod text;
+mod tokenizer;
 mod variables;
 pub mod waivers;
 pub mod words;
 
 pub use text::text;
 
-use ruff_python_ast::{ModModule, PySourceType};
-use ruff_python_parser::{
-    LexicalErrorType, ParseError, ParseErrorType, Parsed, parse_unchecked_source,
-};
+use crate::checks::Refused;
+use ruff_python_ast::{ModModule, PySourceType, PythonVersion};
+use ruff_python_parser::{LexicalErrorType, ParseErrorType, Parsed, parse_unchecked_source_as};
+use ruff_text_size::TextSize;
 
-/// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
-/// chooses the character names a string reads, the names of a coding cookie's codecs, and the words
-/// of a message that changed between them; the grammar of each comes with task 7.
+/// The CPython a source is read as: the versions eess-py claims (plan 0686). The version chooses the
+/// grammar, the character names a string reads, the names of a coding cookie's codecs, and the words
+/// of a message that changed between them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PyVersion {
     Py312,
@@ -63,6 +66,16 @@ pub enum PyVersion {
 }
 
 impl PyVersion {
+    /// The version as Ruff names it, whose grammar its parser reads.
+    fn grammar(self) -> PythonVersion {
+        match self {
+            PyVersion::Py312 => PythonVersion::PY312,
+            PyVersion::Py313 => PythonVersion::PY313,
+            PyVersion::Py314 => PythonVersion::PY314,
+            PyVersion::Py315 => PythonVersion::PY315,
+        }
+    }
+
     pub const ALL: [PyVersion; 4] = [
         PyVersion::Py312,
         PyVersion::Py313,
@@ -165,9 +178,12 @@ pub enum Parse {
 /// The answer, in CPython's order: a tokenizer limit CPython reports (200 open brackets, 100
 /// levels of indentation, 150 nested f-strings), which ends the source where it is met, as
 /// CPython's tokenizer errors win over its parser's; else the first in the source of the parser's
-/// first error, the first form Ruff's parser accepts and CPython refuses (`checks`) and the first
-/// string with an escape CPython refuses (`escapes`), where the guard's stopping the parser is the
-/// decline; else the module. A source on the disk is read with [`text`] first.
+/// first error, the first form the version does not have (`grammar`), the first Ruff's parser
+/// accepts and CPython refuses (`checks`) and the first string with an escape CPython refuses
+/// (`escapes`) and the first character of a name that only a newer version reads in one
+/// (`characters`), where the guard's stopping the parser is the decline, and the tokenizer's next
+/// error is given in the place of any but its own; else what CPython's compiler refuses (`scopes`);
+/// else the module. A source on the disk is read with [`text`] first.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
     match module(source, version) {
@@ -181,19 +197,27 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
 /// The facts of `source` (`facts`), when it parses as a module as `version` reads it; else the
 /// answer `parse` gives, a syntax error or a decline, and no facts.
 pub fn facts(source: &str, version: PyVersion) -> Result<facts::Facts, Parse> {
-    module(source, version).map(|parsed| facts::read(source, &parsed, version))
+    compiled(source, version).map(|(parsed, scopes)| facts::read(source, &parsed, scopes))
 }
 
-/// `source` parsed as a module, in the order `parse` describes: the tree when it parsed, else the
-/// answer.
+/// `source` parsed as a module that CPython runs: its tree, or the answer `parse` gives.
 fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> {
-    let parsed = parse_unchecked_source(source, PySourceType::Python);
+    compiled(source, version).map(|(parsed, _)| parsed)
+}
+
+/// A module's tree, and its scopes with what their names are bound to.
+type Compiled = (Parsed<ModModule>, (scopes::Scope, scopes::Bindings));
+
+/// `source` parsed as a module, in the order `parse` describes, and what CPython's compiler reads in
+/// it; else the answer.
+fn compiled(source: &str, version: PyVersion) -> Result<Compiled, Parse> {
+    let parsed = parse_unchecked_source_as(source, PySourceType::Python, version.grammar());
     let errors = parsed.errors();
-    if let Some((error, message)) = errors
+    if let Some(limit) = errors
         .iter()
-        .find_map(|error| tokenizer_limit(error, version).map(|message| (error, message)))
+        .find_map(|error| tokenizer::limit(error, version))
     {
-        return Err(syntax_error(message, error));
+        return Err(limit.into());
     }
     // The parser's errors, the guard's among them, and the first refused form: the one earliest in
     // the source is the answer, as CPython reports the first error it meets. By place, not by the
@@ -207,47 +231,64 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
         .iter()
         .filter(|error| escape.is_none() || !escapes::is_escape(error))
         .min_by_key(|error| error.location.start());
-    let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens())
+    let newer = characters::first_refused(source, parsed.tokens(), version);
+    let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens(), version)
         .into_iter()
+        .chain(grammar::first_refused(&parsed))
         .chain(escape)
         .min_by_key(|refused| refused.offset)
         .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
-    let answer = match (refused, first_error) {
-        (Some(refused), _) => Parse::SyntaxError {
+    let first = refused.as_ref().map(|refused| refused.offset);
+    let first = first.or(first_error.map(|error| error.location.start()));
+    // After an error of the tokenizer's own CPython reads no further.
+    let newer = match newer {
+        Some(newer) if first.is_none_or(|first| newer.offset < first) => return Err(newer.into()),
+        later => later,
+    };
+    let refused = match (refused, first_error) {
+        (Some(refused), _) => refused,
+        (None, Some(error)) => match &error.error {
+            ParseErrorType::NestedTooDeeply => {
+                return Err(Parse::Declined {
+                    reason: Declined::NestedTooDeeply,
+                });
+            }
+            // CPython says so at the last character of the indent, and reads no further, whatever its tokenizer would refuse
+            // below.
+            ParseErrorType::UnexpectedIndentation => {
+                let message = "unexpected indent".into();
+                let offset = error.location.end() - TextSize::new(1);
+                return Err(Refused { message, offset }.into());
+            }
+            error_type => {
+                if let Some(own) = tokenizer::own_error(source, parsed.tokens(), error, version) {
+                    return Err(own.into());
+                }
+                let offset = error.location.start();
+                let message = match error_type {
+                    ParseErrorType::Lexical(LexicalErrorType::UnrecognizedToken { .. }) => {
+                        checks::unexpected(parsed.tokens(), offset).into()
+                    }
+                    _ => error_type.to_string().into(),
+                };
+                Refused { message, offset }
+            }
+        },
+        (None, None) => {
+            let scopes = scopes::read(source, &parsed, version)?;
+            return Ok((parsed, scopes));
+        }
+    };
+    let held_back = tokenizer::held_back(source, &parsed, refused.offset, newer, version);
+    Err(held_back.unwrap_or(refused).into())
+}
+
+impl From<Refused> for Parse {
+    fn from(refused: Refused) -> Self {
+        Parse::SyntaxError {
             message: refused.message.into_owned(),
             offset: u32::from(refused.offset),
-        },
-        (None, Some(error)) if error.error == ParseErrorType::NestedTooDeeply => Parse::Declined {
-            reason: Declined::NestedTooDeeply,
-        },
-        (None, Some(error)) => syntax_error(error.error.to_string(), error),
-        (None, None) => return Ok(parsed),
-    };
-    Err(answer)
-}
-
-/// CPython's message for `error` when it is one of the tokenizer limits, as `version` words it.
-fn tokenizer_limit(error: &ParseError, version: PyVersion) -> Option<String> {
-    let ParseErrorType::Lexical(lexical) = &error.error else {
-        return None;
-    };
-    match lexical {
-        LexicalErrorType::TooManyNestedParentheses | LexicalErrorType::TooManyIndentationLevels => {
-            Some(lexical.to_string())
         }
-        // CPython 3.14 added t-strings to the limit's words.
-        LexicalErrorType::TooManyNestedInterpolatedStrings => Some(match version {
-            PyVersion::Py312 | PyVersion::Py313 => "too many nested f-strings".to_owned(),
-            PyVersion::Py314 | PyVersion::Py315 => lexical.to_string(),
-        }),
-        _ => None,
-    }
-}
-
-fn syntax_error(message: String, error: &ParseError) -> Parse {
-    Parse::SyntaxError {
-        message,
-        offset: u32::from(error.location.start()),
     }
 }
 

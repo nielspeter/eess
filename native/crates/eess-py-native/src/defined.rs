@@ -15,7 +15,7 @@ use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::classes::{Under, under_a_class};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
-use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing};
+use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing, only_another_run_finds};
 use crate::names::prefixes;
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
@@ -136,6 +136,19 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
 /// declare that its name is another environment's.
 fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
+    let other = modules.held_elsewhere(absent);
+    if !other.is_empty() {
+        // Only where that run is not asked, for the rule selects no file there ([`crate::imports::of_the_runs`]).
+        return (
+            format!(
+                "{}, and this rule selects no file there",
+                only_another_run_finds(absent, &other)
+            ),
+            format!(
+                "Correct the name, or select files of that run too. Where no module this rule selects is meant to find it, declare it with .{declared}."
+            ),
+        );
+    }
     let borne = modules.bears(absent);
     let why = held_by_nothing(absent);
     let why = borne.as_ref().map_or(why.clone(), |borne| {

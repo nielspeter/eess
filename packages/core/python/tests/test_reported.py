@@ -271,11 +271,23 @@ def test_a_report_is_coloured_as_the_authors_terminal_asks(monkeypatch: pytest.M
         rule(receipt=receipt(finding(1)), rule=RULE).check()
 
 
-def test_a_reporting_engine_that_faulted_says_that_nothing_more_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Broken:
-        def judge(self, _request: str) -> str:
-            return json.dumps({"fault": "panic", "detail": "planted", "at": "x.rs"})
+def test_a_reporting_engine_that_faulted_says_what_is_lost_with_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    class BreaksOnce:
+        """A handle whose engine faults once, and which has a new one then, as the real one's does: `a_run_after_a_fault_is_reported_and_counted_anew` in
+        `native/crates/eess-seam/src/handles.rs` asks that of the handle itself."""
 
-    monkeypatch.setattr(_engine, "_REPORTER", Broken())
-    with pytest.raises(EngineFault, match="planted: no rule of this process can be reported from here on, so start it again"):
-        rule(receipt=receipt(), rule=RULE).check()
+        def __init__(self) -> None:
+            self.engine: eess_binding.Engine | None = None
+
+        def judge(self, request: str) -> str:
+            if self.engine is None:
+                self.engine = eess_binding.Engine()
+                return json.dumps({"fault": "panic", "detail": "planted", "at": "x.rs"})
+            return self.engine.judge(request)
+
+    monkeypatch.setattr(_engine, "_REPORTER", BreaksOnce())
+    with pytest.raises(EngineFault, match="planted: this rule was not reported. The rules after it are, "
+                                          "and the run's counts start again at none: what comments waived, what a diff hid, and the allowlists that nothing tested$"):
+        rule(receipt=receipt(finding(1)), rule=RULE).check()
+    with pytest.raises(ArchRuleError):
+        rule(receipt=receipt(finding(1)), rule=RULE).check()

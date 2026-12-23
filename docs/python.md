@@ -66,6 +66,7 @@ uv run eess check tools/eess/arch_rules.py
 In the environment your code runs in: eess-py looks up each import where that interpreter would. Install every package the project imports, the optional ones too, for a rule cannot tell what an uninstalled package is.
 
 - A package a rule names and nothing installs fails the rule. Where that is meant, say so: `.expect_missing("psycopg")`. It is about the environment, so a rule may need it on one machine and not on another.
+- That Python reads your files too, by its own grammar: `class Box[T = int]` is a syntax error for 3.12 and not for 3.13. The finding names the version, so run the rules by the Python the code is written for.
 - `PYTHONPATH` is not read, nor a path that a `conftest.py` adds. Name such a folder: `project(".", script_dirs=["scripts"])`.
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.

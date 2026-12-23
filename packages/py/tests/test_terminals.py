@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import threading
 import warnings
 from typing import Any
 
@@ -232,27 +233,38 @@ def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_wh
         together.check()
 
 
-def test_a_name_that_one_member_alone_has_is_right_and_no_missing_one(tmp_path: pathlib.Path) -> None:
+def test_a_name_is_asked_of_the_runs_whose_files_a_rule_selects(tmp_path: pathlib.Path) -> None:
     # Bug 0915: the run of `a` has no `only_b`, and said that the name is nothing; declared missing, the run of `b` said that it is there.
+    # Each member has an `app`, and `b`'s alone has a `db`: a rule over `a` that names `app.db` guards nothing there (ADR-018).
+    # `c` holds no call, and a rule over the calls of every file may name what only `c` has (the second look at the fix).
     for name, text in {
-        "pyproject.toml": '[project]\nname = "w"\nversion = "0"\n\n[tool.uv.workspace]\nmembers = ["a", "b"]\n',
-        "a/pyproject.toml": '[project]\nname = "a"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
-        "b/pyproject.toml": '[project]\nname = "b"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n',
+        "pyproject.toml": '[project]\nname = "w"\nversion = "0"\n\n[tool.uv.workspace]\nmembers = ["a", "b", "c"]\n',
+        **{f"{member}/pyproject.toml": f'[project]\nname = "{member}"\nversion = "0"\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n' for member in "abc"},
+        "c/only_c.py": "def go() -> None: ...\n", "c/test_c.py": "from only_c import go\n",
         "a/test_a.py": "len([])\n", "b/only_b.py": "def go() -> None: ...\n", "b/test_b.py": "import only_b\n\nonly_b.go()\n",
+        "a/app/__init__.py": "", "a/app/database.py": "", "b/app/__init__.py": "", "b/app/db.py": "",
     }.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text, encoding="utf-8")
     p = project(str(tmp_path), runs="members")
-    assert [run.folder for run in p.roots().runs] == [".", "a", "b"]
+    assert [run.folder for run in p.roots().runs] == [".", "a", "b", "c"]
+    assert not calls(p).should().not_call("only_c.go").violations()
+    with pytest.raises(ArchRuleError, match=r'expect_missing\("only_c.go"\) has expired'):
+        calls(p).should().not_call("only_c.go").expect_missing("only_c.go").check()
     found = calls(p).should().not_call("only_b.go").violations()
     assert [(pathlib.Path(f.file).name, f.line) for f in found] == [("test_b.py", 3)], found
-    calls(p).that().reside_in("a/**").should().not_call("only_b.go").check()
-    modules(p).that().reside_in("a/**").should().not_import(modules_named("only_b")).check()
     for name, why in {"only_b.gone": "`only_b` binds no `gone`", "nowhere.go": "`nowhere` is neither a module of the project nor"}.items():
-        (said,) = calls(p).that().reside_in("a/**").should().not_call(name).violations()
+        (said,) = calls(p).should().not_call(name).violations()
         assert said.message.startswith(f'this rule\'s target not_call("{name}") names nothing: {why}'), said
     with pytest.raises(ArchRuleError, match=r'expect_missing\("only_b.go"\) has expired'):
-        calls(p).that().reside_in("a/**").should().not_call("only_b.go").expect_missing("only_b.go").check()
+        calls(p).should().not_call("only_b.go").expect_missing("only_b.go").check()
+    in_a = calls(p).that().reside_in("a/**").should()
+    (said,) = in_a.not_call("only_b.go").violations()
+    assert f"names nothing: only another run of pytest finds `only_b` (the run from `{tmp_path}/b`), and this rule selects no file there" in said.message, said
+    in_a.not_call("only_b.go").expect_missing("only_b.go").check()
+    for folder, right in {"a": False, "b": True, "{a,b}": True}.items():
+        found = modules(p).that().reside_in(f"{folder}/**").should().not_import(modules_named("app.db")).violations()
+        assert [f.message for f in found] == ([] if right else ['this rule\'s target modules_named("app.db") names no module: `app` has no module `db`']), folder
 
 
 # ---- after the reviews of tasks 97, 56 and 57 --------------------------------------------------------------------
@@ -300,6 +312,46 @@ def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: path
         rule.check()
     assert f"{found}:1" in str(failed.value) and "examined zero" not in str(failed.value), str(failed.value)
     assert [f.file for f in failed.value.violations] == [here(found)]
+
+
+@pytest.mark.parametrize(("where", "root"), [("one", "."), ("one", None), (".", "one"), ("two", "../one")])
+@pytest.mark.parametrize("by", ["this thread", "another thread"])
+def test_a_rule_is_judged_in_the_folder_its_project_was_written_in(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                   where: str, root: str | None, by: str) -> None:
+    # Bug 0965: the project was looked for where the process stood as the rule was judged, which any thread may change, so
+    # a rule that fails in `one` passed on what each root names from `away/two`, and said that it had examined a module there.
+    clean = {f"{at}/app/{name}.py": "" for at in ("away/two", "away/two/one", "away/one") for name in "ab"}
+    for name, text in {"one/app/a.py": "from app import b\n", "one/app/b.py": "", "two/a.py": "", **clean}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path / where)
+    rule = modules(project() if root is None else project(root)).that().reside_in("app/a.py").should().not_import(files("app/b.py")).rule(id="app/no-b")
+    if by == "another thread":
+        moves = threading.Thread(target=os.chdir, args=(tmp_path / "away/two",))
+        moves.start()
+        moves.join()
+    else:
+        os.chdir(tmp_path / "away/two")
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    found = rule.violations()
+    assert [f.file for f in failed.value.violations] == [f.file for f in found] == [str(tmp_path / "one/app/a.py")]
+    assert found.examined == 1 and found[0].message.startswith("`from app import b` imports `app.b`"), found[0].message
+    # The report leads to that file from where its reader stands: `app/a.py` would name a clean one here.
+    assert "  ../../one/app/a.py:1 " in str(failed.value), str(failed.value)
+
+
+def test_a_project_made_in_a_folder_that_is_gone_is_refused_by_name(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/a.py").should().not_import(stdlib())
+    (app / "gone").mkdir()
+    os.chdir(app / "gone")
+    (app / "gone").rmdir()
+    with pytest.raises(Refused, match="no longer there") as refused:
+        project()
+    assert (refused.value.reason, refused.value.subject) == ("no-working-directory", "project")
+    # One made before is judged as it was, and its paths are shown from its own folder, for there is no other.
+    with pytest.raises(ArchRuleError, match=r"(?m)^  app/a\.py:1 "):
+        rule.check()
 
 
 def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_leads(tmp_path: pathlib.Path,

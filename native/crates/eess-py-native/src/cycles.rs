@@ -205,9 +205,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
         if let Some(facts) = self.modules.facts_at(&absolute) {
             self.link(node, &at, &facts);
         } else if source.extension().is_some_and(|suffix| suffix == "py") {
-            let message =
-                format!("`{path}` cannot be read or parsed; correct it, or make it readable");
-            self.nodes[node].unread = Some((at, 1, message));
+            let (line, message) = self.modules.why_no_facts(&absolute, &path);
+            self.nodes[node].unread = Some((at, line, message));
         }
     }
 
