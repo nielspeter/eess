@@ -13,7 +13,7 @@ use crate::project;
 use crate::resolve::{Environment, Root};
 
 /// What `ask` answers of the facts of `m.py` in a project of `files`, in a folder of its own.
-fn over<T>(
+pub(crate) fn over<T>(
     name: &str,
     files: &[(&str, &str)],
     mut ask: impl FnMut(&Facts, &std::path::Path, &Modules<'_>) -> T,
