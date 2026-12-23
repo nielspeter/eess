@@ -1832,7 +1832,7 @@
       }
     },
     "declined": {
-      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle.",
+      "description": "Not judged, by a reason from a closed list (ADR-025 clause 5). `no-binary-for-this-platform` is the loaders' own: no library loads on this platform, or the one that loads does not read the loader's plan format, or it would abort on a panic. `handle-already-judging`: a host function asked the handle that is judging the request it was called from, on the thread that holds it, where it would wait for itself (finding 5048); it asks another handle. `forked-process` is the Python loader's own: the process was forked from one where the library had started its threads or was judging, and a fork copies neither (bug 0887).",
       "type": "object",
       "required": ["declined", "detail"],
       "additionalProperties": false,
@@ -1845,7 +1845,8 @@
             "operation-not-read",
             "no-working-directory",
             "no-binary-for-this-platform",
-            "handle-already-judging"
+            "handle-already-judging",
+            "forked-process"
           ]
         },
         "detail": { "type": "string" }
