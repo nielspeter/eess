@@ -1,0 +1,100 @@
+# Bug 0979: a circular import by a read of a package passes
+
+## Status
+
+- **State:** Fixed — 2026-12-23, on the branch `eess-py-bug-0979`: a read of a name through an import counts as an import of what it reads, on both sides.
+- **Severity:** High. A false pass: `be_free_of_cycles()` is green over code that Python refuses to import, and Python's own words name a circular import. The random step of CI is red on
+  one arm of it in about one run in eight, whatever a pull request changes; that is the law doing its work.
+- **Origin:** self-found · the random step of CI on #441, seed 657893251, project 50
+- **Reported:** 2026-12-23 · **Fixed:** 2026-12-23
+
+## Symptom
+
+```python
+# lib/__init__.py: empty
+# lib/db/__init__.py
+from . import core
+# lib/db/core.py
+import lib.db.db
+kept = lib.db.db
+# lib/db/db.py
+X = 1
+```
+
+`modules(project()).should().be_free_of_cycles()` is green, with `ignoring="deferred-imports"` too. Python 3.12 to 3.15 refuse `import lib.db`: `AttributeError: cannot access submodule
+'db' of module 'lib' (most likely due to a circular import)`.
+
+It is one arm of several. Each row is a project of a few files, asked of the rule through `.check()` and of Python 3.12 and 3.15, each module imported first in a process of its own:
+
+| what the module that closes the cycle does while it loads                              | Python                    | the rule  |
+| -------------------------------------------------------------------------------------- | ------------------------- | --------- |
+| `import lib.db.db` in `lib/db/core.py`, and no read                                    | loads                     | green     |
+| the same, and reads `lib.db.db`                                                        | raises, whatever is first | **green** |
+| the same, and reads `lib.db.X`, which `lib/db/__init__.py` sets before it loads `core` | raises, whatever is first | **green** |
+| `import lib` there, and reads `lib.db.db`                                              | raises, whatever is first | **green** |
+| `import pkg.sub` in `pkg/core.py`, and reads `pkg.sub`                                 | loads                     | green     |
+| the same, and reads `pkg.X`, which `pkg/__init__.py` sets after it loads `core`        | raises, whatever is first | **green** |
+| the same, and reads `pkg.other`, which `pkg/__init__.py` loads after `core`            | raises, whatever is first | **green** |
+| `import a.b` or `import a` in `m.py`, and reads `a.c`; `a/c.py` imports `m`            | raises, whatever is first | **green** |
+| `from a import b` in `m.py`, and reads `b.c`; `a/b/c.py` imports `m`                   | raises, whatever is first | **green** |
+| the second row's read in a function that nothing calls while the module loads          | loads                     | green     |
+| the same function, called while the module loads                                       | raises, whatever is first | **green** |
+| `import pkg` in `pkg/core.py`, and reads `pkg.X`                                       | by the order in `pkg`     | the cycle |
+
+## Root cause
+
+A cycle goes by what each import statement loads (`Named::loads`, `native/crates/eess-py-native/src/modules.rs`; `run_on_the_way` in the evaluator, `native/conformance/record/py/rules.py`): the
+module it names, and each package Python runs on the way, but for one that is the importing module or over it, which is running already. That is right of the statement.
+
+A statement binds a name, and what the module then reads through that name can depend on more than the statement loads: on its own package, which is not ready before its `__init__` has run to the
+end, or on a module that another statement elsewhere is to load. `from lib import db` and `from pkg import X` say the same by a statement, and are counted. The read is not.
+
+An annotation is such a read where Python evaluates it as the function is defined: on 3.12 and 3.13, without `from __future__ import annotations`.
+
+The law that found it (`fails_as_a_cycle`, `native/conformance/record/py/rules.py`) takes Python's own error for its word that there is a cycle. The projects have the first arm since
+[bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md) (`SETS`, `native/conformance/record/py/random_rules.py`): of 50 runs of the step, 80 projects each, 6 are red on it.
+
+## Fix
+
+A read of a name through an import counts as an import of what it reads, made where the read stands (`native/crates/eess-py-native/src/cycles/reads.rs`; `through_imports` in the evaluator):
+
+- `lib.db.db` asks `lib` for `db`, which is there once `lib.db` has run to its end, and `lib.db` for its `db`. `pkg.X` asks `pkg`.
+- What the module's own statements have loaded by then adds nothing: `import pkg.sub`, and `pkg.sub` read, asks nothing of `pkg`. A package over the module that reads is never loaded by then, for it is running.
+- By then: a statement in a function has loaded nothing for a read made as the module loads. Python refuses such a read whether or not anything calls the function.
+- A read in a function counts as an import there does, and `ignoring="deferred-imports"` leaves out both. Of a function that nothing calls while the module loads that is a finding where Python loads, as it is of an import.
+- A read is no surer than the import it starts from. Where that is not known, the cause is the import's own, at its line, and is said once.
+
+Two forms were measured over the corpus before one was chosen. Reads made while the module loads alone would have been the narrow one: it misses the read in a function that is called while the module loads, which Python refuses.
+
+Left as it was: a package that reads itself through its parent ([bug 0980](../0980-a-package-that-reads-itself-through-its-parent-passes.md)), and the packages said to bind their own modules otherwise when they do not
+([bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md)), which give most of the new causes.
+So is a statement in a function of a package that takes the package's own module before the package binds the name itself ([bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md)).
+
+## Measured
+
+Over 314 public projects (each pinned to a version or a commit), by the engine before and after, in one run side by side:
+
+|                                           | every import       | `ignoring="deferred-imports"` |
+| ----------------------------------------- | ------------------ | ----------------------------- |
+| causes of the rule before                 | 30,442             | 24,637                        |
+| new causes                                | 664 in 38 projects | 169 in 14 projects            |
+| of them told once for a file and a reason | 578 in 27          | 159 in 13                     |
+| findings of a cycle before                | 108,363            | 17,719                        |
+| new findings                              | 284 in 28 projects | 23 in 4 projects              |
+| answers gone                              | 0                  | 0                             |
+| projects green before and red now         | 0                  | 0                             |
+
+602 of the 664 new causes are of one reason, that a package may bind the name to something else than its module: thirty of them by lot are in [bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md).
+255 of the files with a new cause or finding had none before. A third form was counted too, which asks each package on the way for what a statement has loaded already: 1,467 new causes, 1,018 of them in one
+project. It found 316 more, all in the one project that has the shape of [bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md), by its reads and not by the statement at fault.
+
+## Verification
+
+- [x] Red first, through the engine: each row of the table that is green and raises is a recorded rule of `cycles` (`fixture/reads`), and a finding now. Python 3.12 to 3.15 decided each.
+- [x] Green still: `import lib.db.db` with no read, and `pkg.sub` read through `import pkg.sub`.
+- [x] A read in a function is a finding, and none with `ignoring="deferred-imports"`, as an import made there.
+- [x] Seed 657893251, project 50, is silent under the law as it is: red with the evaluator before.
+- [x] The law that a cycle goes by what `notImport` finds (`native/crates/eess-py-native/tests/rule_laws.rs`) follows a read by the rule's sentence, worked out from the facts and not from the engine's reading.
+- [x] @ROWS@
+
+Deferred: none

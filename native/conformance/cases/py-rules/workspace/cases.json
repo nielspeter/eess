@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b887d1822b492ca8c7d95af93afc820da13e06afc0e405c82685aefcd8e6a5bd",
-  "fixture": "2791e62ea460940e214480ba48ff04f7fa783b12ca94cdf0a0f2613b28a64a22"
+  "rules.json": "e2bd89b8809eea1f84e1c9fc034f51b5a3f2dedf95f95768199bdc2407361bc5",
+  "fixture": "da3aa825b84f419ab6a729fbdb9f06446e6a4cfa3074d1a715491ca6aada2e83"
  },
  "rules": [
   "a name nothing imports, in_conda",
@@ -97,6 +97,7 @@
   "a name that is not in what is found, spread",
   "a name that is not in what is found, under a root beside the project",
   "a name that is not in what is found, under a root beside the project and beside another finder",
+  "a module that a helper puts in `sys.modules` as another's own, beside another finder",
   "a violation of a target of four names",
   "a violation of a target of three names",
   "a violation of a target of four globs",
@@ -4003,8 +4004,43 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/lacks_beside.py",
+       "element": "app.lacks_beside",
+       "line": 1,
+       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that a helper puts in `sys.modules` as another's own, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/takes_registered.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/takes_registered.py",
+       "element": "app.takes_registered",
+       "line": 1,
+       "message": "what `import registers.sub as sub` imports is not known: no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -8107,8 +8143,43 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/lacks_beside.py",
+       "element": "app.lacks_beside",
+       "line": 1,
+       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that a helper puts in `sys.modules` as another's own, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/takes_registered.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/takes_registered.py",
+       "element": "app.takes_registered",
+       "line": 1,
+       "message": "what `import registers.sub as sub` imports is not known: no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -12228,8 +12299,43 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/lacks_beside.py",
+       "element": "app.lacks_beside",
+       "line": 1,
+       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that a helper puts in `sys.modules` as another's own, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/takes_registered.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/takes_registered.py",
+       "element": "app.takes_registered",
+       "line": 1,
+       "message": "what `import registers.sub as sub` imports is not known: no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a violation of a target of four names": {
@@ -16360,8 +16466,43 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/lacks_beside.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/lacks_beside.py",
+       "element": "app.lacks_beside",
+       "line": 1,
+       "message": "what `from apart import X` imports is not known: `apart` is `beside/apart.py`, which binds no `X` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that a helper puts in `sys.modules` as another's own, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/takes_registered.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "words/src/app/takes_registered.py",
+       "element": "app.takes_registered",
+       "line": 1,
+       "message": "what `import registers.sub as sub` imports is not known: no folder holds `registers.sub`, and the environment's own import finder (`_EditableFinder`) may",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a violation of a target of four names": {
