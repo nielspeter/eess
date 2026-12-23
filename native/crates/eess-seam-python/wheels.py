@@ -6,11 +6,12 @@ writes them; `check:release` holds them equal), and the library is built with
 loaded from its file and refused, as `build:native` refuses a library, where it reports another
 version, does not unwind or does not load: wherever the wheel was built for the machine building it,
 `--target` given or not, as `build:native` checks wherever the platform is the host's. No wheel may
-carry Python's bytecode cache. `--only py` builds eess-py's wheel (`packages/py`) beside them.
+carry Python's bytecode cache. `--only py` builds the pure-Python packages' wheels beside them, all of them,
+each of which must take the version this build makes of those it stands on (`PACKAGES`: `eess`, `eess-py`).
 
 `--preview` names the build: every wheel's version gains the local segment `+<time>.g<sha>`, the
 commit's time in seconds and its sha (and `.dirty<seconds>` where tracked files have changed), its
-library reports it, and eess-py's pin on eess-binding names it, so a wheel rebuilt from another
+library reports it, and each package asks for exactly that build of the others, so a wheel rebuilt from another
 commit is another version, which an installer neither takes from its cache for the old one nor
 mixes with the other's. The commit's time orders the builds and needs no history, as a shallow
 checkout has none. A release is built without it: PyPI refuses a local version.
@@ -37,6 +38,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shlex
 import shutil
 import subprocess
@@ -53,6 +55,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 MANIFESTS = (HERE / "pyproject.toml", HERE / "fallback" / "pyproject.toml")
 BINDING = REPO / "packages/binding"
+#: The pure-Python packages, each after those it stands on.
+PACKAGES = (REPO / "packages/core/python", REPO / "packages/py")
 #: The licence files each wheel ships, from the binding package: the platform wheel carries others'
 #: compiled code, so their notices; the fallback carries eess's loader alone.
 LICENCES = {"platform": ("LICENSE", "THIRD-PARTY-NOTICES.md"), "fallback": ("LICENSE",)}
@@ -154,8 +158,8 @@ def preview_label() -> str:
 
 def restamped(wheel: pathlib.Path, label: str, pins: dict[str, str]) -> pathlib.Path:
     """`wheel` again, its version `<version>+<label>` in its name, its `.dist-info` and its `METADATA`,
-    each pin of `pins` (`Requires-Dist: <name>==<public version>`) naming the stamped version, and its
-    `RECORD` written again; the old file is removed. A pin the wheel does not hold, or a wheel already
+    what it asks for of each of `pins` (its one `Requires-Dist: <name>…`) exactly the version given there, and its
+    `RECORD` written again; the old file is removed. A package the wheel does not ask for, or a wheel already
     stamped, is refused."""
     name, version, rest = wheel.name.split("-", 2)
     if "+" in version:
@@ -174,10 +178,10 @@ def restamped(wheel: pathlib.Path, label: str, pins: dict[str, str]) -> pathlib.
                 die(f"{wheel.name}'s METADATA does not say version {version}")
             text = text.replace(f"\nVersion: {version}\n", f"\nVersion: {stamped}\n", 1)
             for pinned, to in pins.items():
-                line = f"\nRequires-Dist: {pinned}=={to.partition('+')[0]}\n"
-                if line not in text:
-                    die(f"{wheel.name} does not pin {pinned}=={to.partition('+')[0]}")
-                text = text.replace(line, f"\nRequires-Dist: {pinned}=={to}\n", 1)
+                asked = re.compile(rf"^Requires-Dist: {re.escape(pinned)}(?![\w.-])[^;\n]*$", re.M)
+                if len(asked.findall(text)) != 1:
+                    die(f"{wheel.name} asks for {pinned} {len(asked.findall(text))} times, not once")
+                text = asked.sub(f"Requires-Dist: {pinned}=={to}", text)
             data = text.encode("utf-8")
         copy = zipfile.ZipInfo(renamed, date_time=info.date_time)
         copy.external_attr, copy.compress_type = info.external_attr, zipfile.ZIP_DEFLATED
@@ -276,12 +280,19 @@ def fallback_wheel(version: str, out: pathlib.Path, label: str | None) -> pathli
     return wheel if label is None else restamped(wheel, label, {})
 
 
-def py_wheel(version: str, out: pathlib.Path, label: str | None) -> pathlib.Path:
-    """eess-py's wheel, whose pin on eess-binding must be this build's version."""
-    folder = REPO / "packages/py"
+def py_wheels(version: str, out: pathlib.Path, label: str | None) -> list[pathlib.Path]:
+    """The pure-Python packages' wheels, each of which must take the version this build gives those it stands on."""
+    built = {"eess-binding": version}
+    return [py_wheel(folder, built, out, label) for folder in PACKAGES]
+
+
+def py_wheel(folder: pathlib.Path, built: dict[str, str], out: pathlib.Path, label: str | None) -> pathlib.Path:
+    """One package's wheel; its version is added to `built`, for those that stand on it."""
     project = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    if f"eess-binding=={version}" not in project["dependencies"]:
-        die(f"packages/py/pyproject.toml does not pin eess-binding=={version}: run `node scripts/write-python-versions.mjs`")
+    named = {d: re.split("[=><]", d, maxsplit=1)[0] for d in project["dependencies"]}
+    if not all(name in built and takes(d[len(name):], built[name]) for d, name in named.items()):
+        die(f"{folder.relative_to(REPO)}/pyproject.toml asks for {project['dependencies']}, and this build is of {built}: "
+            "run `node scripts/write-python-versions.mjs`")
     uv = shutil.which("uv")
     if uv:
         command = [uv, "build", "--wheel", "--out-dir", str(out), str(folder)]
@@ -289,12 +300,25 @@ def py_wheel(version: str, out: pathlib.Path, label: str | None) -> pathlib.Path
         command = [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", str(out), str(folder)]
     if subprocess.run(command, cwd=folder).returncode != 0:
         die(f"{' '.join(command)} failed")
-    wheel = out / f"eess_py-{project['version']}-py3-none-any.whl"
+    wheel = out / f"{project['name'].replace('-', '_')}-{project['version']}-py3-none-any.whl"
     if not wheel.exists():
         die(f"no {wheel.name} in {out}")
+    built[project["name"]] = project["version"]
     if label is None:
         return wheel
-    return restamped(wheel, label, {"eess-binding": f"{version}+{label}"})
+    return restamped(wheel, label, {name: f"{built[name]}+{label}" for name in named.values()})
+
+
+def takes(asked: str, version: str) -> bool:
+    """Whether `asked`, `==1.0.4` or `>=1.0.4,<2` as `scripts/lib/python-versions.mjs` writes it, takes `version`; any other
+    form takes none."""
+    def number(text: str) -> tuple[int, ...]:
+        return tuple(int(n) for n in text.split("."))
+
+    ranged = re.fullmatch(r">=(\d+\.\d+\.\d+),<(\d+(?:\.\d+)?)", asked)
+    if ranged is None:
+        return asked == f"=={version}"
+    return number(ranged[1]) <= number(version) < number(ranged[2])
 
 
 def main() -> None:
@@ -315,12 +339,13 @@ def main() -> None:
             continue
         started = time.monotonic()
         if kind == "platform":
-            wheel = platform_wheel(version, args, out, label)
+            made = [platform_wheel(version, args, out, label)]
         elif kind == "fallback":
-            wheel = fallback_wheel(version, out, label)
+            made = [fallback_wheel(version, out, label)]
         else:
-            wheel = py_wheel(version, out, label)
-        print(f"wheels: {wheel} ({kind}, {wheel.name.split('-')[1]}, {wheel.stat().st_size:,} bytes) in {time.monotonic() - started:.1f} s")
+            made = py_wheels(version, out, label)
+        for wheel in made:
+            print(f"wheels: {wheel} ({kind}, {wheel.name.split('-')[1]}, {wheel.stat().st_size:,} bytes) in {time.monotonic() - started:.1f} s")
 
 
 if __name__ == "__main__":

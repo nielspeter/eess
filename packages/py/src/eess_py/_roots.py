@@ -47,7 +47,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, Literal
 
-from eess_py._refusals import ArchConfigError, refusing
+from eess import ArchConfigError
+from eess.internal import refusing
 
 __all__ = ["BACKENDS", "Read", "Root", "Roots", "RootsNotRead", "Run", "recording", "roots"]
 

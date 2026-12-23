@@ -1,13 +1,14 @@
 //! The library judges on at most `eess_seam::THREADS` threads of its own, however many handles a
 //! host makes and whatever it asks (finding 4286): every dialect's work, `documents` and a request
 //! with a host included, and reads eess-ts's projects on as many of its own (finding 4522). It
-//! starts no other thread: none of rayon's global pool, whose size is the host's (ADR-025 clause
-//! 15). A test program of its own, so no other test's threads are counted. It reads the threads
-//! from `/proc`, so it is Linux's only (finding 4252: elsewhere its imports were unused).
+//! starts no other thread that stays (eess-py judges on one that ends with its request): none of
+//! rayon's global pool, whose size is the host's (ADR-025 clause 15). A test program of its own, so
+//! no other test's threads are counted. It reads the threads from `/proc`, so it is Linux's only
+//! (finding 4252: elsewhere its imports were unused).
 #![cfg(target_os = "linux")]
 use std::num::NonZeroUsize;
 
-use eess_seam::{Engine, Handles, THREADS};
+use eess_seam::{Engine, Handles, THREADS, threads_started};
 use serde_json::{Value, json};
 
 #[cfg(target_os = "linux")]
@@ -53,6 +54,7 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
             format!("export const x{i} = {i}\n"),
         )
         .unwrap();
+        std::fs::write(dir.join(format!("f{i}.py")), format!("X{i} = {i}\n")).unwrap();
         std::fs::write(
             dir.join(format!("d{i}.md")),
             format!("# D{i}\n\n[next](d{}.md)\n", i + 1),
@@ -147,6 +149,56 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
             { "name": "rule", "args": [{ "id": "t/hosted-boxes" }] },
         ] } }),
     );
+    // What the library says of its threads is what the process has: a host reads it in a process
+    // forked from this one, where a request for a thread that is not there would wait for ever.
+    let one = Engine::new();
+    let agree = |some: bool, after: &str| {
+        assert_eq!(threads_started(), some, "{after}");
+        // A joined thread, as eess-py's own is, may stay listed a moment after it ended.
+        let mut there = started();
+        for _ in 0..100 {
+            if !there.is_empty() == some {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            there = started();
+        }
+        assert_eq!(!there.is_empty(), some, "{after}: {there:?}");
+    };
+    agree(false, "nothing asked");
+    let small = request(
+        "eess-md",
+        "corpus",
+        json!({ "id": "small", "root": "/t", "documents": [["a.md", false, "# A\n"]],
+        "fileIndex": ["a.md"], "roots": ["a.md"], "ignore": [], "texts": { "a.md": "# A\n" } }),
+    );
+    one.judge(&small);
+    agree(false, "one document");
+    // eess-py's engine names no pool: a part it asked for would run in rayon's global one.
+    let modules = request(
+        "eess-py",
+        "rule",
+        json!({
+            "plan": { "chain": [
+                { "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{}] }] }] },
+                { "name": "should", "args": [] },
+                { "name": "beFreeOfCycles", "args": [] },
+            ] },
+            "environment": {
+                "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": [],
+                "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os"],
+                "extension_suffixes": [], "meta_path_finders": [], "pth_import_lines": [],
+                "builtin_names": [], "named_stdlib_modules": {},
+            },
+            "roots": [{ "path": ".", "reason": "the test's" }],
+        }),
+    );
+    let answer: Value = serde_json::from_str(&one.judge(&modules)).unwrap();
+    let said = answer["stdout"].as_str().unwrap_or_default();
+    assert!(said.contains("\"examined\":64"), "judged: {answer}");
+    agree(false, "an eess-py project of 64 files");
+    one.judge(&built_in);
+    agree(true, "an eess-ts project read");
     // Handles on several threads at once, as a test runner's workers make them.
     std::thread::scope(|s| {
         for _ in 0..4 {

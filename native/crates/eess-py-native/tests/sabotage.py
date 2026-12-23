@@ -5,15 +5,15 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/words.rs`, `src/disk.rs`, `src/text.rs`, `src/escapes.rs`, `src/characters.rs` or `src/lib.rs`, or of the kernel's walk, rule reader, terminal,
-filters, causes (`undecided.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+filters, causes (`undecided.rs`), patterns (`jsre.rs`), exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
 first to use them, by one text
 replacement, and the crate's unit tests, its parse, facts, resolution and rule cases
 (`tests/parse_cases.rs`, `tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, of what a finding says,
 `tests/words.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters` and `undecided` tests must go red under it, or, for a
-row that breaks the seam's relay or its handles (task 84), the seam's unit tests: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
+row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -88,10 +88,12 @@ FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
+PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
 DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 SEAM = "crates/eess-seam"
 HANDLES = f"{SEAM}/src/handles.rs"
+POOL = "crates/eess-kernel-native/src/pool.rs"
 UNDECIDED = "crates/eess-kernel-native/src/undecided.rs"
 
 # (what the row breaks, file, the text, its replacement)
@@ -104,16 +106,29 @@ ROWS = [
     ("handles: a waiting request not told that a handle is free", HANDLES, "        handle.doing = Doing::Nothing;\n        self.changed.notify_all();", "        handle.doing = Doing::Nothing;"),
     ("handles: a handle whose function answered given to another", HANDLES, "self.0.of.says(self.0.at, Doing::Judging);", "self.0.of.says(self.0.at, Doing::Nothing);"),
     ("handles: a handle asked to forget while it judges keeps what it read", HANDLES, "                handle.forget = true;", "                handle.forget = handle.doing == Doing::Nothing;"),
-    ("handles: a handle free again before it forgot", HANDLES, "        if std::mem::take(&mut handle.forget) {", "        if std::mem::take(&mut handle.forget) && false {"),
+    ("handles: a handle free again before it forgot", HANDLES, "        } else if std::mem::take(&mut handle.forget) {", "        } else if std::mem::take(&mut handle.forget) && false {"),
     ("handles: a free handle asked to forget keeps what it read", HANDLES, "let free = |handle: &Handle| handle.doing == Doing::Nothing;", "let free = |handle: &Handle| handle.doing == Doing::Asking;"),
     ("relay: a host's panic passed over", f"{SEAM}/src/relay.rs", "Ok(panicked.map_or(judged, Err))", "drop(panicked);\n        Ok(judged)"),
     ("relay: where a panic on another thread happened is lost", f"{SEAM}/src/quiet.rs", "    WHERE.with(|w| w.set(caught.at));", "    drop(caught.at);"),
     ("relay: eess-py's request handed to the pool first", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,'),
     ("relay: a kernel request written as json.dumps writes it handed to the pool", f"{SEAM}/src/lib.rs", 'Some("eess-py" | "eess" | "eess-gherkin" | "eess-mermaid") => Place::Here,', 'Some("eess-py") => Place::Here,'),
+    ("handles: an engine that faulted kept, first in line", HANDLES, "        if faulted {\n", "        if false {\n"),
+    ("handles: an engine that did not fault let go", HANDLES, "        if faulted {\n", "        if true {\n"),
     ("handles: a request judged on top of one that waits in the pool", HANDLES, ".judged(request, texts, Some(&mut asked), Waits::Apart)", ".judged(request, texts, Some(&mut asked), Waits::InThePool)"),
     ("handles: a recursion without an end not refused", HANDLES, "if Judging::depth() >= DEEPEST {", "if Judging::depth() >= usize::MAX {"),
     ("handles: how deep a thread is counted of every thread's", HANDLES, "if Judging::depth() >= DEEPEST {", "if self.lock().iter().filter(|h| h.doing == Doing::Asking).count() >= DEEPEST {"),
     ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
+    # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
+    # process by the seam's `tests/threads.rs`.
+    ("pool: a pool whose threads stay not said", POOL, "at most.\n    STARTED.store(true, Ordering::Release);\n", "at most.\n"),
+    ("pool: a part where no pool is named not said", POOL, "fn of_rayon() {\n    STARTED.store(true, Ordering::Release);\n", "fn of_rayon() {\n"),
+    ("pool: a part in rayon's global pool not said", POOL, "            of_rayon();\n            Where::Current\n", "            Where::Current\n"),
+    ("pool: how many threads of its own a part may start, not said", POOL, "            of_rayon();\n            rayon::current_num_threads()\n        }\n        Some(_)", "            rayon::current_num_threads()\n        }\n        Some(_)"),
+    ("pool: how many threads there are, not said", POOL, "        Some(asked) => asked.threads(),\n        None => {\n            of_rayon();\n", "        Some(asked) => asked.threads(),\n        None => {\n"),
+    # The slip the review of the forked child built: eess-py names no pool, so a part it asks for is in rayon's global one.
+    ("pool: a project's files read in a pool nobody named", PROJECT, "    for path in walked.files {\n", "    let _ = eess_kernel::pool::map(&walked.files, String::len);\n    for path in walked.files {\n"),
+    ("pool: the library's threads not said to a host", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    false\n"),
+    ("pool: threads said to a host that has none", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    true\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
     # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
@@ -768,7 +783,7 @@ ROWS = [
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
     ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
-    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, 'if reasons.len() > 1 {', 'if reasons.len() > 1 && !reasons.contains(&None) {'),
+    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "reasons.insert(why);", "reasons.extend(why.map(Some));"),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),
@@ -1130,6 +1145,35 @@ ROWS = [
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
+    # A waiver by a pattern (task 112): read, by its flags, and refused where ECMAScript does not read it as Python does.
+    ("pattern: a rule's exclusions not handed to the filters", JUDGE, "terminal::filter_context(&facts, rule.steps.exclusions.clone())", "terminal::filter_context(&facts, Vec::new())"),
+    ("pattern: a refusal that names no step", JUDGE, "said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),", "said: stopped_answer(Stopped::Refused(why)),"),
+    ("pattern: a refusal that names the plan's step", PATTERNS, "format!(\"{}(): {why}\", words.step(step))", "format!(\"{step}(): {why}\")"),
+    ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
+    ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
+    ("pattern: any call read as `silent()`", READER, 'Some([made]) if made["name"] == "silent" =>', "Some([made]) =>"),
+    ("pattern: a flag ECMAScript lacks passed over", PATTERNS, 'if !"dgimsuvy".contains(flag) {', "if false {"),
+    ("pattern: a flag written twice taken", PATTERNS, "if flags[..at].contains(flag) {", "if false {"),
+    ("pattern: `u` and `v` together taken", PATTERNS, "if flags.contains('u') && flags.contains('v') {", "if false {"),
+    ("pattern: what Python reads otherwise taken", PATTERNS, 'let why = read_otherwise(source, flags)', "let why = read_otherwise(source, flags).filter(|_| false)"),
+    ("pattern: a flag of a search that goes on taken", PATTERNS, 'flags.chars().find(|c| !"imsuv".contains(*c))?;', 'flags.chars().find(|c| !"imsuvdgy".contains(*c))?;'),
+    ("pattern: a flag refused with flags no rule takes", PATTERNS, 'Some(if "dgy".contains(flag) {', 'Some(if "dgyx".contains(flag) {'),
+    ("pattern: a backreference by number taken", PATTERNS, "b'1'..=b'9' => after.find(", "b'1'..=b'9' if false => after.find("),
+    ("pattern: a backreference by name taken", PATTERNS, """b'k' if after.starts_with("k<") =>""", "b'k' if false =>"),
+    ("pattern: an octal escape in a class refused", PATTERNS, ".filter(|_| !in_class)", ".filter(|_| true)"),
+    ("pattern: `\\A` advised as `^` beside `m`", PATTERNS, "'A' if by_line =>", "'A' if false =>"),
+    ("pattern: `\\Z` advised as `$` beside `m`", PATTERNS, "'Z' | 'z' if by_line =>", "'Z' | 'z' if false =>"),
+    ("pattern: the outermost step named", PATTERNS, "named.and_then(Value::as_str).or(step);", "step.or(named.and_then(Value::as_str));"),
+    ("pattern: a backslash a text that is not raw ate taken", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{1}'..='\\u{8}').contains(c) && false"),
+    ("pattern: only `\\b` seen of what a text that is not raw ate", PATTERNS, "('\\u{1}'..='\\u{8}').contains(c)", "('\\u{8}'..='\\u{8}').contains(c)"),
+    ("pattern: a class of nothing taken", PATTERNS, "'[' if !in_class && after.starts_with(']') =>", "'[' if false =>"),
+    ("pattern: a class of everything taken", PATTERNS, "'[' if !in_class && after.starts_with(\"^]\") =>", "'[' if false =>"),
+    ("pattern: `{,2}` taken", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' if false => open_repeat(after),"),
+    ("pattern: `{,2}` in a class refused", PATTERNS, "'{' if !in_class => open_repeat(after),", "'{' => open_repeat(after),"),
+    ("pattern: a group in a class refused", PATTERNS, "'(' if !in_class => foreign_group(after),", "'(' => foreign_group(after),"),
+    ("pattern: a class never left", PATTERNS, "']' => in_class = false,", "']' => {}"),
+    ("pattern: an escape read apart from its backslash", PATTERNS, ".filter(|_| c == '\\\\');", ".filter(|_| false);"),
+    ("pattern: `\\Z` taken", PATTERNS, "    if known {\n        return None;", "    if true {\n        return None;"),
     ("runs: a run of no folder read", JUDGE, "        if !reading.is_dir(&run.folder) {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
@@ -1290,7 +1334,7 @@ def copy_tree(into: pathlib.Path) -> None:
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
     for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-names",
-                 "conformance/cases/py-parse", "conformance/cases/py-resolve", "conformance/cases/py-rules"):
+                 "conformance/cases/py-parse", "conformance/cases/py-patterns", "conformance/cases/py-resolve", "conformance/cases/py-rules"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
     # The one recorded file the kernel's unit tests build in (`report.rs`).
@@ -1302,14 +1346,23 @@ def copy_tree(into: pathlib.Path) -> None:
 LONGEST = 600
 
 
+def of_seam(path: str) -> bool:
+    """Whether the seam's tests are the ones that must go red under a row that breaks this file."""
+    return path.startswith((SEAM, POOL))
+
+
 def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None = LONGEST) -> subprocess.CompletedProcess:
     """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
-    either is. For a row that breaks the seam (`broken`, its file), the seam's unit tests alone: no
-    other crate's tests reach it."""
+    either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
+    alone: no other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
-    if broken.startswith(SEAM):
+    threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]
+    if of_seam(broken):
+        seam = subprocess.run([*threads, "--lib"], cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
+        if seam.returncode != 0:
+            return seam
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib"],
+            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--test", "pool_started"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     crate = subprocess.run(
@@ -1327,11 +1380,15 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     if laws.returncode != 0:
         return laws
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
-    return subprocess.run(
+    kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments", "derived::", "filters::", "undecided::", "--skip", "both_copies_filter_as_eess_does"],
+         "exclusion_comments", "derived::", "filters::", "undecided::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
+    if kernel.returncode != 0:
+        return kernel
+    # What only a thread that is not the library's own tells: a part asked for where no pool is named.
+    return subprocess.run(threads, cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
 
 
 def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
@@ -1342,7 +1399,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1128
+FLOOR = 1166
 
 
 def self_check() -> list[str]:
@@ -1397,7 +1454,7 @@ def main() -> int:
         started = time.time()
         # The seam's tests where a row breaks it, and the crate's where one breaks anything else. Not bounded: the first
         # build of the seam, with every dialect, takes more than ten minutes on a busy machine.
-        for broken in sorted({SEAM if path.startswith(SEAM) else "" for _, path, _, _ in rows}):
+        for broken in sorted({SEAM if of_seam(path) else "" for _, path, _, _ in rows}):
             baseline = run(tree, args.target, broken, None)
             if baseline.returncode != 0:
                 print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
