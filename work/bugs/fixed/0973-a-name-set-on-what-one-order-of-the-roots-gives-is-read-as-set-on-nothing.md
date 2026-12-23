@@ -42,7 +42,7 @@ Each module that some order of the roots gives counts as set. The import is then
 take that and not the module". Under one order alone, what the name is must still be that module and nothing else, as [bug 0850](./0850-a-package-s-own-name-set-by-its-globals-or-an-importer-is-read-as-its-submodule.md) decided.
 
 An answer moves only from a pass to a finding: the set of modules that a name is set on can only grow, and what is set only takes certainty away. The price is a false
-alarm where the roots do come in the harmless order.
+alarm where the roots do come in the harmless order, and the finding does not say that an order of the roots decides it.
 
 ## Verification
 
