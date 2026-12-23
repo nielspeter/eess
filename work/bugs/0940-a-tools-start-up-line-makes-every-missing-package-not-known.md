@@ -35,12 +35,12 @@ The finding holds the line whole, 230 characters with its line breaks in it. Wha
 
 ## Root cause
 
-ADR-026 clause 3: while a finder of the environment's own, or a `.pth` line that runs code, is there, what no folder holds is declined by
+[ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3: while a finder of the environment's own, or a `.pth` line that runs code, is there, what no folder holds is declined by
 name. It makes no exception, and an exception would be a claim about somebody else's code.
 
 ## Fix
 
-Not built: a question for ADR-026. The two texts are known word for word, so eess-py could know them by their **exact text**, and take the
+Not built: a question for [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md). The two texts are known word for word, so eess-py could know them by their **exact text**, and take the
 line for one that serves nothing. What to decide:
 
 - whether a text known by heart is data from the interpreter (clause 1) or a guess that clause 3 forbids. The line runs a module of the
@@ -53,5 +53,5 @@ of its text: that changes the evaluator's words, and the sets that hold such a l
 
 ## Verification
 
-- [ ] The question decided in ADR-026.
+- [ ] The question decided in [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md).
 - [ ] If the texts are known: red first, a package that is missing beside coverage's own line is said to be missing; and a line that differs in one character is still declined.

@@ -1,4 +1,5 @@
 ---
+'@nielspeter/eess': none
 '@nielspeter/eess-binding': none
 'eess-py': none
 ---
