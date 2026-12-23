@@ -177,7 +177,7 @@ class LinkResolve(TypedDict):
     try_extensions: NotRequired[list[str] | tuple[str, ...]]
     #: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
     try_index: NotRequired[str]
-    #: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
+    #: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
     root_dir: NotRequired[str]
     #: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
     resolve_directories: NotRequired[bool]
@@ -726,7 +726,7 @@ class LinksFilters(Chain):
         """Filter to links whose target is not a frozen document — a frozen record is history and cannot be edited to answer. Pass the options you pass `be_linked_back()`, so the two resolve a link the same way. Every other target is kept, and examined.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
+        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
         - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._step("haveLiveTargets", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))
@@ -759,7 +759,7 @@ class LinksConditions(Chain):
         """Each internal link resolves to a file that is there. For a static site, whose links have no extension: `resolve(try_extensions=[".md"], try_index="index.md")`.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
+        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
         - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._to(LinksRule, "resolve", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))
@@ -768,7 +768,7 @@ class LinksConditions(Chain):
         """Condition: each link's target links back to the link's document. Any link back answers; several are one answer, and an incidental mention counts. A target that cannot answer — frozen, outside the corpus, missing, a directory, the record itself, an external URL — is one finding naming its cause, with its remedy as the suggestion. Takes the options `resolve()` takes, so a corpus with extensionless links resolves both ends the same way.
         - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
         - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
-        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
+        - `root_dir`: Content root for site-absolute links (leading `/`). Static-site generators resolve `/page` against the site's content root, not the repo root — e.g. `root_dir="docs"` makes `/guide` mean `docs/guide(.md)`. Repo-root resolution is still tried first, so plain repo-absolute links keep working.
         - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there.
         - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
         return self._to(LinksRule, "beLinkedBack", *_LinkResolveOptions.given(try_extensions=try_extensions, try_index=try_index, root_dir=root_dir, resolve_directories=resolve_directories, anchor_rule=anchor_rule))

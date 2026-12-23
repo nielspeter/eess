@@ -4,7 +4,7 @@ its functions make. How a rule is held, written into its plan and judged by its 
 
 A corpus is read as it is made, at the author's line, and is what it was then: a rule judges the files as `corpus()` found them. The
 engine holds it by a ticket, which each request says beside the key of what was read, so that a rule is judged on its own corpus or on
-none. The presets are refused by name until the runtime has what ends them. Standard library, `eess` and `eess_binding` only."""
+none. Standard library, `eess` and `eess_binding` only."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt
-from eess.internal import Dialect, Made, Value, Writing, asked, refusing, register_source_text, spelt
+from eess.internal import Dialect, Made, Value, Writing, asked, preset, refusing, register_source_text, spelt
 
 from eess_md._steps import SPELLING
 
@@ -122,9 +122,11 @@ class Markdown(Dialect):
 
     def preset(self, made: Made) -> Receipt:
         """What a preset finds, judged as it is called."""
-        name = _written({"chain": made.chain()})
-        raise ArchConfigError(f"`{name}`: this version of eess-md for Python judges no preset yet, so nothing was checked",
-                              reason="not-judged-yet", subject=name)
+        __tracebackhide__ = True
+        writing = self.writing()
+        plan = {"chain": made.chain(writing)}
+        options: dict[str, Any] = next(iter(plan["chain"][0]["args"][1:]), {})
+        return preset(self, {**_judging("preset", plan, writing), "context": True}, _written(plan), options)
 
     def request(self, plan: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
         """The request a rule is judged by. `context` asks for the receipt and the rule as the kernel's terminal takes them."""

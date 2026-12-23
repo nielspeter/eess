@@ -19,7 +19,7 @@ export const inPython = (text, names) =>
 
 /** What only TypeScript writes. */
 const TYPESCRIPT =
-  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|\bprocess\.|\\\//
+  /\b[a-z]+[A-Z]\w*|\b\w+RuleBuilder|\bRegExp\b|\{ |=>|\bundefined\b|\bnull\b|`true`|`false`|\{@link|[Cc]allback|`\/[^`]+\/[a-z]*`|\]\(|`throw`|`\w+: ['"[{]|\bprocess\.|\\\//
 
 /** A record of this repository's, which an author does not have. */
 const RECORD = String.raw`\b(?:ADR-|(?:bug|finding|plan|proposal|spike)\s)\d+`
@@ -43,7 +43,10 @@ export function pythonDoc(at, doc, names, used, faults) {
       .replaceAll('*\\/', '*/')
       .replace(new RegExp(`\\s\\(${RECORD}[^()]*\\)`, 'g'), ''),
     names,
-  ).replaceAll('\n', ' ')
+  )
+    .replaceAll('\n', ' ')
+    // An option with its value: `rootDir: 'docs'` is `root_dir="docs"`.
+    .replace(/`(\w+): '([^'`]*)'`/g, '`$1="$2"`')
   const left = TYPESCRIPT.exec(spelt) ?? new RegExp(RECORD).exec(spelt)
   if (left) faults.push(`${at} says ${JSON.stringify(left[0])}: ${spelt}`)
   return spelt

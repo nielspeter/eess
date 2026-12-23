@@ -12,8 +12,8 @@ from typing import Any
 import eess_binding
 import pytest
 
-from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Refused, _engine
-from eess.internal import Dialect, Terminals, Writing, register_source_text
+from eess import ArchConfigError, ArchRuleError, ArchWarning, EngineFault, Receipt, Refused, _engine
+from eess.internal import Dialect, Terminals, Writing, preset, register_source_text
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -128,11 +128,11 @@ def test_the_kernels_own_finding_is_beside_the_receipts() -> None:
 class Says:
     """The reporting engine, answering with these findings."""
 
-    def __init__(self, *said: object) -> None:
-        self.said = [*said]
+    def __init__(self, *said: object, examined: object = 3) -> None:
+        self.said, self.examined = [*said], examined
 
     def judge(self, _request: str) -> str:
-        result = {"violations": self.said, "evidence": {"examined": 3}}
+        result = {"violations": self.said, "evidence": {"examined": self.examined}}
         return json.dumps({"stdout": json.dumps({"writes": [], "result": result, "threw": None}), "stderr": "", "exit": 0})
 
 
@@ -198,6 +198,63 @@ def test_what_the_kernel_takes_for_no_root_is_refused(tmp_path: pathlib.Path) ->
             register_source_text(root, texts)
         assert (refused.value.reason, refused.value.subject) == ("texts-not-registered", root)
     assert _engine._TEXTS == {"/a-text-corpus": {"a.md": "one"}}
+
+
+# ---- a preset -------------------------------------------------------------------------------------------------------------------------
+
+
+def a_preset(options: Mapping[str, object] | None = None, **said: object) -> Receipt:
+    return preset(Judges({"receipt": receipt(finding(1), finding(2)), **said}), {"op": "judge"}, "a_preset", options or {})
+
+
+@pytest.mark.parametrize("report", ["throw", "warn", "return"])
+def test_a_preset_without_its_evidence_is_no_verdict(report: str) -> None:
+    lacking: list[object] = [{"violations": []}, {"violations": [], "evidence": {"examined": None}}, None]
+    for given in lacking:
+        with pytest.raises(EngineFault, match="not both what was found and how many elements were examined"):
+            a_preset({"report": report}, receipt=given)
+
+
+def test_a_preset_the_engine_refuses_is_refused() -> None:
+    with pytest.raises(ArchConfigError, match="^have_depth: no such thing$") as refused:
+        a_preset({"report": "return"}, refused="haveDepth: no such thing")
+    assert (refused.value.reason, refused.value.subject) == ("rule-misconfigured", "a_preset")
+    with pytest.raises(Refused, match="no preset of mine") as declined:
+        a_preset({"report": "return"}, judged=False, reason="no preset of mine")
+    assert declined.value.subject == "a_preset"
+
+
+def test_a_preset_ends_as_it_is_asked_to() -> None:
+    with pytest.raises(ArchRuleError, match=r"(?s)^a notice\n.*\[2 of 2\]") as failed:
+        a_preset({"reason": "a reader needs it"}, stderr=["a notice"])
+    assert [one.line for one in failed.value.violations] == [1, 2] and failed.value.reason == "a reader needs it"
+    with pytest.warns(ArchWarning) as told:
+        found = a_preset({"report": "warn"}, stderr=["a notice\n", "another"])
+    assert [one.line for one in found] == [1, 2] and found.examined == 3
+    assert [str(one.message).partition("\n")[0] for one in told] == ["a notice", "Architecture Violation [1 of 2]"]
+    assert a_preset({"report": "return"}) == found
+    with pytest.raises(ArchRuleError) as failed:
+        a_preset({"format": "json"})
+    assert json.loads(str(failed.value))["summary"]["total"] == 2
+    # Of nothing, and declared so: the option is the kernel's, sent on.
+    nothing = {"receipt": receipt(examined=0)}
+    assert a_preset({"expectEmpty": True}, **nothing) == []
+
+
+def test_a_preset_the_kernel_hands_back_without_what_it_examined_is_no_verdict(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_engine, "_REPORTER", Says({"at": 0}, examined=None))
+    with pytest.raises(EngineFault, match="not how many elements the rule examined"):
+        a_preset({"report": "return"})
+
+
+def test_what_a_preset_waived_is_in_the_runs_count() -> None:
+    _engine.reset()
+    a_preset({"report": "return"}, suppressions=[{"ruleId": "a/b", "file": "/t/a.md"}])
+    run = {"version": "eess-plan/1", "dialect": "eess", "op": "run", "run": "eess", "cwd": "/", "env": {}, "stdoutIsTerminal": False,
+           "format": "terminal", "started": 0, "ruleFiles": [{"file": "rules.py", "builders": [{"receipt": receipt()}]}]}
+    said = _engine.asked(_engine.reporter().judge, run, "the run")
+    assert "1 finding suppressed by inline" in "".join(text for _, text in said["writes"]), said
+    _engine.reset()
 
 
 # ---- the engine that reports ------------------------------------------------------------------------------------------------------
