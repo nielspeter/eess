@@ -146,8 +146,22 @@ export function withBaseline(baselinePath: string, options?: BaselineOptions): B
   })
 }
 
+/** The caller's own findings at the places the engine names. */
+function findingsAt(violations: readonly ArchViolation[], places: unknown): ArchViolation[] {
+  const at: unknown[] = Array.isArray(places) ? places : []
+  return at.flatMap((i) => (typeof i === 'number' && violations[i] ? [violations[i]] : []))
+}
+
 /**
  * Generate a baseline file from a list of violations.
+ *
+ * A configuration finding (`bypassFilters`) is never baselined: it reports that a rule could not
+ * judge, which is nothing to accept. The baseline is written for every other finding, then each
+ * configuration finding is printed to stderr and returned in the delta's `refused` (bug 0638). Over
+ * configuration findings alone it still replaces `outputPath`, with no entry.
+ *
+ * It returns where `@nielspeter/eess`'s own `generateBaseline` throws and `eess-ts baseline` exits 1,
+ * so a script that must fail tests `refused` (bug 0917).
  *
  * Call this to create/update the baseline:
  * ```typescript
@@ -166,6 +180,7 @@ export function generateBaseline(
     const d = record(
       nativeTsCall('generateBaseline', [violations, outputPath, { root: options.root ?? null }]),
     )
+    const refused = findingsAt(violations, d['refused'])
     const count = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined)
     return {
       before: count(d['before']),
@@ -174,6 +189,7 @@ export function generateBaseline(
       removed: Number(d['removed']),
       priorHashVersion: count(numberOf(d['priorHashVersion'])),
       priorUnreadable: d['priorUnreadable'] === true,
+      ...(refused.length > 0 ? { refused } : {}),
     }
   })
 }
@@ -186,6 +202,8 @@ export interface BaselineDelta {
   readonly removed: number
   readonly priorHashVersion?: number
   readonly priorUnreadable: boolean
+  /** The configuration findings no baseline accepts, left out of the file; absent where there is none. */
+  readonly refused?: readonly ArchViolation[]
 }
 
 /**
@@ -250,17 +268,11 @@ export class Baseline {
   filterNew(violations: ArchViolation[]): ArchViolation[] {
     const answer = record(nativeTsCall('Baseline.filterNew', [this.held(), violations]))
     const meta: unknown[] = Array.isArray(answer['meta']) ? answer['meta'] : []
-    const kept: unknown[] = Array.isArray(answer['kept']) ? answer['kept'] : []
     // The baseline's own findings, as eess-ts's constructor wrote them (its keys, in its order).
     const findings: ArchViolation[] = meta.map((m) =>
       nativeViolationOf({ ...record(m), message: textOf(record(m)['message']), keys: META_KEYS }),
     )
-    return [
-      ...findings,
-      ...kept.flatMap((i) =>
-        typeof i === 'number' && violations[i] !== undefined ? [violations[i]] : [],
-      ),
-    ]
+    return [...findings, ...findingsAt(violations, answer['kept'])]
   }
 
   /** Number of known violations in the baseline */

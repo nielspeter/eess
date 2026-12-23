@@ -339,12 +339,27 @@ const violations = collectViolations(rule1, rule2, rule3)
 generateBaseline(violations, 'arch-baseline.json')
 ```
 
+A rule that could not judge (its selector matched nothing, or an instrument of
+its own failed) is nothing a baseline can accept. `generateBaseline` writes the
+file for every other finding, then prints each of these configuration findings
+to stderr and returns them as `refused`. It does not fail the script, where
+`eess-ts baseline` exits 1, so a script that should stop says so:
+
+```typescript
+const { refused } = generateBaseline(violations, 'arch-baseline.json')
+if (refused) process.exitCode = 1
+```
+
+Fix what each one names, and run it again. Until then `eess-ts check --baseline`
+fails on it: no baseline can accept it.
+
 ::: warning This route bypasses the evidence gate
-`collectViolations` is typed to accept a bare array and documented as not
-throwing, so this pair will happily write a baseline from builders that examined
-nothing — the verdict [ADR-014](../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) exists to refuse. `eess-ts baseline` gates per rule
-file and refuses instead. Closing the helper is a public-API decision, not a
-wiring one; it is tracked as [proposal 011](../work/proposals/011-core-name-the-evidence-gate.md) ask C.
+`collectViolations` is typed to accept a bare array and hands on the findings
+without their evidence, so a builder of your own that examined nothing and
+returns an empty list leaves no trace in the baseline — the verdict [ADR-014](../adr/014-the-emitter-refuses-a-verdict-without-evidence.md)
+exists to refuse. `eess-ts baseline` gates per rule file and refuses instead.
+Closing the helper is a public-API decision, not a wiring one; it is tracked as
+[proposal 011](../work/proposals/011-core-name-the-evidence-gate.md) ask C.
 :::
 
 ## Diff-Aware Mode

@@ -800,14 +800,26 @@ pub fn generate_baseline(
     let file = json!({ "generatedAt": iso_now(), "count": entries.len(), "violations": entries });
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::write(&resolved, format!("{}\n", js::json_pretty(&file)));
-    let refused: Vec<Violation> = violations
-        .iter()
-        .filter(|v| v.bypass_filters)
-        .cloned()
-        .collect();
+    let refused = say_refused(session, violations);
     if refused.is_empty() {
         return Ok(());
     }
+    let reason = format!(
+        "{} configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
+        refused.len()
+    );
+    Err(RuleError {
+        violations: refused.into_iter().cloned().collect(),
+        reason: Some(reason),
+        evidence: None,
+    })
+}
+
+/// The configuration findings among `violations`, which no baseline accepts, each printed to stderr:
+/// what a `generateBaseline` left out, once its file is written, the kernel's (bug 0595) and
+/// eess-ts's (bug 0638).
+pub fn say_refused<'v>(session: &mut Session, violations: &'v [Violation]) -> Vec<&'v Violation> {
+    let refused: Vec<&Violation> = violations.iter().filter(|v| v.bypass_filters).collect();
     for v in &refused {
         let at = if v.file.is_empty() {
             "(no file)".to_string()
@@ -824,15 +836,7 @@ pub fn generate_baseline(
             v.message
         ));
     }
-    let reason = format!(
-        "{} configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
-        refused.len()
-    );
-    Err(RuleError {
-        violations: refused,
-        reason: Some(reason),
-        evidence: None,
-    })
+    refused
 }
 
 /// `packages/ts/src/helpers/baseline.ts` and `baseline-diagnostics.ts`. `tool` is the dialect's
@@ -1349,6 +1353,8 @@ pub mod dialect {
 
     /// `generateBaseline(violations, outputPath, { root })`: the identity root is the option,
     /// resolved against the working directory, or else the one discovered above the output file.
+    /// The configuration findings it leaves out are its caller's to say: the exported function
+    /// prints them ([`super::say_refused`]), and the command lists each with its rule file.
     pub fn generate_baseline(
         session: &Session,
         violations: &[Violation],

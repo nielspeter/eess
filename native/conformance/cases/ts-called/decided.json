@@ -8,6 +8,22 @@
     "output": false,
     "stderr": ""
    }
+  },
+  "generateBaseline #72": {
+   "record": "bug 0638",
+   "cause": "bug 0638: intended, fixed in this repository after the native release: stock (8595143) leaves a configuration finding out of the baseline, says nothing on stderr and returns a delta that does not say so. Native writes the same file, prints the finding, and answers in the delta its place in the list it was given (`refused`), which the host returns as the caller's own finding",
+   "answer": {
+    "output": {
+     "after": 2,
+     "added": 2,
+     "removed": 0,
+     "priorUnreadable": false,
+     "refused": [
+      2
+     ]
+    },
+    "stderr": "not baselined, <SCRATCH>/repo/src/a.ts:3 [gate]: x breaks gate\n"
+   }
   }
  }
 }
