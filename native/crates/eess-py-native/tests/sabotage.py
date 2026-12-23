@@ -1218,6 +1218,8 @@ ROWS = [
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
     # An unused `.excluding()` is the kernel's notice, as in every dialect, and no finding of eess-py's own.
+    ("terminal: a path shown from the project's folder wherever its reader stands", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(cwd),"),
+    ("terminal: a path shown from a folder that is none", JUDGE, "        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),", "        Some(Value::String(from)) => Ok(from),"),
     ("terminal: an unused exclusion noted nowhere", FILTERS, "        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {", "        } else if false {"),
     # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
@@ -1856,7 +1858,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1577
+FLOOR = 1579
 
 
 def self_check() -> list[str]:

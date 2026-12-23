@@ -1903,6 +1903,21 @@ fn judged_on(
     Ok((receipt_answer(&receipt), Some(collected)))
 }
 
+/// The folder a report shows its paths from: where its reader stands (`reportFrom`), where that is another folder than
+/// `cwd`, which the request is read from. A project is of the folder it was made in, and its process may have moved (bug 0965).
+pub fn report_from<'r>(
+    request: &'r serde_json::Map<String, Value>,
+    cwd: &'r str,
+) -> Result<&'r str, String> {
+    match request.get("reportFrom") {
+        None => Ok(cwd),
+        Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),
+        Some(other) => Err(format!(
+            "a `reportFrom` that is not an absolute path: {other}"
+        )),
+    }
+}
+
 /// What the kernel's terminal `terminal` (`check`, `warn` or `violations`) says of a rule eess-py judged
 /// (plan 0686, task 56): the receipt evidenced and filtered by the rule's own `.excluding()`, each write
 /// the terminal made in order, and either what it returned (`violations`: the findings left, and the
@@ -1912,13 +1927,14 @@ fn judged_on(
 /// thrown and writes nothing of its own: the report is the kernel's. `Err`: a terminal that is none of the three.
 ///
 /// The waivers are the project's, read from the comments its read holds ([`crate::waivers`], task 44): the file a
-/// finding is judged on is the file that waives it, and the disk is not read again.
+/// finding is judged on is the file that waives it, and the disk is not read again. The report shows a path from `from`
+/// ([`report_from`]).
 pub fn terminal_answer(
     rule: &PyRule,
     collected: CollectResult,
     (terminal, project): (&str, &Project),
     format: eess_kernel::report::OutputFormat,
-    cwd: &str,
+    from: &str,
 ) -> Result<Value, String> {
     use eess_kernel::filters::{Flavor, apply_filters};
     use eess_kernel::session::Session;
@@ -1929,7 +1945,7 @@ pub fn terminal_answer(
     // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
     let receipt = terminal::evidenced(&facts, collected);
     let options = terminal::CheckOptions::format(format);
-    let mut session = Session::new(cwd.to_owned());
+    let mut session = Session::new(from.to_owned());
     session.writes_only();
     // What a waiver is written in, as each suppression the run's notice counts names it (plan 0686, task 43).
     session.words = rule.words.clone();
@@ -3885,6 +3901,47 @@ mod tests {
         assert!(waived["threw"].is_null(), "{waived}");
         assert_eq!(left["result"]["violations"], json!([]), "{left}");
         assert!(none.contains("\"select\""), "{none}");
+    }
+
+    /// A report's path leads to its file from where the reader stands, and not to another project's file of that place.
+    #[test]
+    fn a_report_shows_a_path_from_where_its_reader_stands() {
+        let dir = two_members("report-from");
+        std::fs::write(dir.join("tools/check.py"), "import b\n").unwrap();
+        let cwd = dir.to_string_lossy().into_owned();
+        let files = json!({ "chain": [step("files", json!(["apps/b/src/**"]))] });
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["tools/**"])),
+            step("should", json!([])),
+            step("notImport", json!([files])),
+        ]);
+        let mut request = json!({
+            "plan": { "chain": chain("modules", steps) }, "environment": bare_environment(),
+            "roots": [{ "path": "apps/b/src", "reason": "r" }],
+        });
+        let mut shown = |from: Option<Value>| {
+            if let Some(from) = from {
+                request["reportFrom"] = from;
+            }
+            let request = request.as_object().unwrap();
+            let from = report_from(request, &cwd)?;
+            let (rule, collected, project) =
+                rule_request(request, false, &cwd).unwrap().judged.unwrap();
+            let format = eess_kernel::report::OutputFormat::Terminal;
+            terminal_answer(&rule, collected, ("check", &project), format, from)
+        };
+        let shows = |said: Value, path: &str| {
+            let wrote = said["writes"].to_string();
+            assert!(wrote.contains(&format!(" {path}:1")), "{path}: {wrote}");
+        };
+        shows(shown(None).unwrap(), "tools/check.py");
+        let away = dir.join("apps").to_string_lossy().into_owned();
+        shows(shown(Some(json!(away))).unwrap(), "../tools/check.py");
+        for none in [json!("apps"), Value::Null] {
+            assert!(shown(Some(none)).unwrap_err().contains("`reportFrom`"));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
