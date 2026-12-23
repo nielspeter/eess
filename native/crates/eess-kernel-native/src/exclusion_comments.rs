@@ -33,6 +33,9 @@ pub struct ExclusionComment {
 pub enum WarningKind {
     Undocumented,
     Malformed,
+    /// A comment a dialect's lexer lent that names a directive and is none, for it begins with something else
+    /// (`# noqa: E501  # eess-exclude …`; plan 0686, task 43).
+    Unread,
 }
 
 /// `ExclusionWarning`
@@ -47,8 +50,8 @@ pub struct ExclusionWarning {
     /// a directive. Never serialised: stock's warning has no such member.
     #[serde(skip)]
     pub introducer: &'static str,
-    /// The id an undocumented waiver names (`None` for a malformed directive): its finding belongs
-    /// to the rule of that id, and to no other (bug 0815). Not a field of stock's warning, so not
+    /// The id an undocumented waiver, or one that is not read, names (`None` for a malformed directive): what is
+    /// said of it belongs to the rule of that id, and to no other (bug 0815). Not a field of stock's warning, so not
     /// written.
     #[serde(skip)]
     pub rule_id: Option<String>,
@@ -287,6 +290,8 @@ fn scan_lines<'l>(
             .or_else(|| html.then(|| group(&p.html_single, line)).flatten());
         if let Some(Some(content)) = single {
             scan.single_line(&content, line_num);
+        } else if anchored {
+            scan.not_read(body.unwrap_or_default(), line_num);
         }
     }
     scan.unclosed()
@@ -331,6 +336,29 @@ impl Scan<'_> {
                 end_line: None,
             })
             .collect()
+    }
+
+    /// A lent comment that names a directive and is none, said to the rule of each id it names: one dropped in
+    /// silence leaves its author with a finding they waived and no reason why (ADR-009 rule 1).
+    fn not_read(&mut self, comment: &str, line: u32) {
+        let (_, named) = comment.split_once("eess-exclude").unwrap_or_default();
+        let named = named.strip_prefix("-start").unwrap_or(named);
+        if !named.starts_with([' ', '\t']) {
+            return;
+        }
+        let (file, introducer) = (self.file, self.introducer);
+        for id in ids_and_reason(named).0 {
+            self.result.warnings.push(ExclusionWarning {
+                message: format!(
+                    "The comment at {file}:{line} names eess-exclude for '{id}' and waives nothing: a waiver is a comment that begins with it. Fix: write {introducer} eess-exclude {id}: <why> as a comment of its own, on the line above the one it is to waive."
+                ),
+                file: file.to_string(),
+                line,
+                kind: WarningKind::Unread,
+                introducer,
+                rule_id: Some(id),
+            });
+        }
     }
 
     /// `handleBlockEnd`: the innermost open block ends here.
@@ -499,7 +527,30 @@ mod tests {
             (6, "#! eess-exclude a: a shebang's mark"),
         ]);
         assert_eq!(waived(&parsed), []);
+        // Each is said, to the rule of the id it names, never dropped in silence (plan 0686, task 43).
+        let said = |w: &ExclusionWarning| (w.kind, w.line, w.rule_id.clone());
+        let said: Vec<_> = parsed.warnings.iter().map(said).collect();
+        let unread = |line| (WarningKind::Unread, line, Some("a".to_owned()));
+        assert_eq!(said, [1, 2, 3, 4, 5, 6].map(unread));
+        assert_eq!(
+            parsed.warnings[0].message,
+            "The comment at /p/app.py:1 names eess-exclude for 'a' and waives nothing: a waiver is a comment that begins with it. Fix: write # eess-exclude a: <why> as a comment of its own, on the line above the one it is to waive."
+        );
+        // Another word is no directive, and an end that is not read leaves its region open, which is said of its start.
+        let parsed = lexed(&[
+            (1, "# see eess-exclude"),
+            (2, "# eess-excluded a: another word"),
+            (3, "# fmt: on  # eess-exclude-end"),
+        ]);
         assert!(parsed.warnings.is_empty(), "{:?}", parsed.warnings);
+        // Each rule of a list is told.
+        let parsed = lexed(&[(1, "# noqa  # eess-exclude-start a, b: why")]);
+        let ids: Vec<_> = parsed
+            .warnings
+            .iter()
+            .filter_map(|w| w.rule_id.as_deref())
+            .collect();
+        assert_eq!(ids, ["a", "b"]);
     }
 
     #[test]

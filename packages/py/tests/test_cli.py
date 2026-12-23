@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -92,7 +93,7 @@ def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None
     ran = eess(app, "check", file)
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1, out
-    assert 'project({ root: "nothere" }) is no folder' in out and "r/gone" in out and "Traceback" not in out, out
+    assert 'project(root="nothere") is no folder' in out and "r/gone" in out and "Traceback" not in out, out
 
 
 def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app: pathlib.Path) -> None:
@@ -155,9 +156,10 @@ def pytest_run(folder: pathlib.Path, test: str) -> subprocess.CompletedProcess[s
 
 
 def test_a_misspelt_step_or_name_is_told_of_with_pythons_own_suggestion(app: pathlib.Path) -> None:
-    # Python adds it as it prints an error, and not to the error's own words.
+    # Python adds it as it prints an error, and not to the error's own words; 3.15 words the first otherwise.
+    step = "Did you mean '.not_import' instead of '.not_imports'?" if sys.version_info >= (3, 15) else "Did you mean: 'not_import'?"
     for body, says in (
-        ("RULES = [modules(p).should().not_imports(stdlib())]\n", "has no attribute 'not_imports'. Did you mean: 'not_import'? (at "),
+        ("RULES = [modules(p).should().not_imports(stdlib())]\n", f"has no attribute 'not_imports'. {step} (at "),
         ("RULES = [module(p).should().not_import(stdlib())]\n", "NameError: name 'module' is not defined. Did you mean: 'modules'? (at "),
         ("from eess_py import rule_of\nRULES = []\n", "cannot import name 'rule_of' from 'eess_py'"),
         ("raise AttributeError('said: with a colon')\n", "AttributeError: said: with a colon (at "),
@@ -206,6 +208,19 @@ def test_an_unused_exclusion_is_the_kernels_notice_in_eess_check_and_no_finding(
     assert "[eess] Unused exclusion 'lib/gone.py' in rule 'excl'" in out and "matches no finding" not in out, out
 
 
+def test_an_edited_rule_file_is_read_again_however_soon_and_like_it_is(app: pathlib.Path) -> None:
+    """Python's bytecode cache tells a changed file by its time in whole seconds and its size: both are the same here (bug 0901)."""
+    second = 1_797_966_613_000_000_000
+    for part, forbidden, code in ((1, "re", 0), (2, "os", 1), (3, "re", 0)):
+        file = rules(app, f'''
+            RULES = [modules(p).that().reside_in("app/a.py").should().not_import(modules_named("{forbidden}"))]
+        ''')
+        os.utime(app / file, ns=(second + part, second + part))
+        ran = eess(app, "check", file)
+        assert ran.returncode == code, f"{forbidden}: {ran.stdout}{ran.stderr}"
+    assert [each.name for each in (app / "tools").iterdir()] == ["arch_rules.py"]
+
+
 def test_a_helper_of_another_rule_folders_name_is_never_taken_for_its_own(app: pathlib.Path) -> None:
     # The customer review's F9: `b/common.py` must not be `a/common.py`, which loaded first.
     for folder, glob in (("a", "app/**"), ("b", "lib/**")):
@@ -233,7 +248,7 @@ def test_a_finding_names_steps_as_python_does(app: pathlib.Path) -> None:
         RULES = [modules(p).that().reside_in("app/**").should().not_import(modules_named("psycopgg"))]
     ''')
     out = eess(app, "check", file).stderr
-    assert ".expect_missing('psycopgg')" in out and "expectMissing" not in out and "asSeverity" not in out, out
+    assert "declare it with .expect_missing(\"psycopgg\")" in out and "expectMissing" not in out and "asSeverity" not in out, out
 
 
 class Answering:

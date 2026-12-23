@@ -4,13 +4,14 @@ Every rule eess runs is judged here, by one Rust engine per dialect on one nativ
 ([ADR-025](../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)). The
 packages under `../packages` write the rules and call the engine in-process through
 `@nielspeter/eess-binding` (`../packages/binding`), whose library is built from `crates/eess-seam-node`.
+eess-py (`../packages/py`) calls it through `eess-binding`, a Python wheel built from `crates/eess-seam-python`.
 
 ## What lives where
 
 | folder                                           | what                                                                                                       |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `crates/eess-kernel-native`                      | the kernel: filtering, baselines, waivers, reporting                                                       |
-| `crates/eess-ts-native`, `-md-`, `-mermaid-`, `-gherkin-`, `-crossvalidate-native` | one engine per dialect (the suffix names the language checked, never the implementation's) |
+| `crates/eess-ts-native`, `-md-`, `-mermaid-`, `-gherkin-`, `-py-`, `-crossvalidate-native` | one engine per dialect (the suffix names the language checked, never the implementation's) |
 | `crates/eess-seam`                               | the seam of strings every host calls (`judge(request) -> answer`, the plan format `eess-plan/1`)           |
 | `crates/eess-seam-node`, `crates/eess-seam-python` | the seam as a Node library (napi-rs) and a Python module (PyO3); nothing goes to PyPI yet               |
 | `vendor/regress`, `crates/eess-md-native/vendor/markdown`, `crates/eess-py-native/vendor/ruff` | third-party crates, patched (each patch marked `eess-native patch N` / `eess-md-native patch N` / `eess-py-native patch N`), with their licences; not ours: no lints, no formatting |

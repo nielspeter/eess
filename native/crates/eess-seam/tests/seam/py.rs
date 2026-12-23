@@ -1,6 +1,7 @@
 //! eess-py at the seam (plan 0686, tasks 22 and 23): each answer a file can have and each refusal of
 //! a request, the recorded resolution cases judged through `judge`, and the stack a request is
 //! judged on, whatever the caller's.
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -125,7 +126,7 @@ fn a_rule_over_no_project_eess_py_can_read_is_refused_naming_what_is_wrong() {
         (project(json!([{ "root": 1 }])), "project({ root }) is 1"),
         (
             project(json!([{ "root": "nowhere" }])),
-            "project({ root: \"nowhere\" }) is no folder in",
+            "project({ root: 'nowhere' }) is no folder in",
         ),
         (project(json!([{ "ignore": "x" }])), "not a list of texts"),
         (project(json!([{ "ignore": [1] }])), "holds 1, not a text"),
@@ -643,7 +644,8 @@ fn a_dead_glob_is_a_finding_carried_with_its_diagnosis() {
         ))
     };
     let dead = hinted(json!({}), "app");
-    let why = "reside_in('app') matches no file: it names a folder, and a glob matches files: write 'app/**'";
+    // The request names no host, so a step is said by the plan's own name (task 43).
+    let why = "resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'";
     assert_eq!(dead["deadGlob"], why, "{dead}");
     assert_eq!(
         dead["findings"][0]["message"],
@@ -725,7 +727,7 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     let select = refused(select);
     assert!(
         select.starts_with("select() cannot answer: a predicate cannot judge a subject")
-            && select.contains("`app/latin.py` has no facts: its bytes are not UTF-8"),
+            && select.contains("`app/latin.py` cannot be read: its bytes are not UTF-8"),
         "{select}"
     );
     let mut old = rule_request(&dir, "modules", json!({}), should, 12);
@@ -955,27 +957,38 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
     );
 }
 
-/// What a host's author reads is in their language (plan 0686, task 43's part that this group's reviews ask
-/// for): every finding, refusal and report eess-py answers over the recorded rule cases, through each
-/// terminal, names no step by its TypeScript spelling (`expectMissing(`, `resideIn(`) and offers no remedy
-/// only TypeScript has (`.asSeverity(`, a `// eess-exclude` comment, a preset's `overrides`).
+/// The words the Python host sends with each request: its generated spelling table (`eess_py/_steps.py`), read as
+/// it is, so what is tested is what the package sends.
+fn python_host() -> Value {
+    let steps = conformance().join("../../packages/py/src/eess_py/_steps.py");
+    let steps = std::fs::read_to_string(steps).unwrap();
+    let (_, table) = steps.split_once("SPELLING: dict[str, str] = {\n").unwrap();
+    let table = table.trim_end().trim_end_matches('}').trim_end();
+    let table = table.trim_end_matches(',');
+    let spelling: Value = serde_json::from_str(&format!("{{{table}}}")).unwrap();
+    assert_eq!(spelling["doNotResideIn"], "do_not_reside_in");
+    json!({ "language": "python", "spelling": spelling })
+}
+
+/// What a host's author reads is in their language (plan 0686, task 43): every finding, refusal and report eess-py
+/// answers a Python host over the recorded rule cases, through each terminal, names no step by its TypeScript
+/// spelling (`expectMissing(`, `resideIn(`) and offers no remedy only TypeScript has (`.asSeverity(`, a
+/// `// eess-exclude` comment, a preset's `overrides`); and names many as Python writes them.
 #[test]
 fn what_eess_py_says_names_no_typescript_spelling() {
     let cases = conformance().join("cases/py-rules");
     let camel = |text: &str| -> Option<String> {
-        // A camelCase name called or quoted as a step: `resideIn(`, `.expectMissing(`.
-        text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '('))
+        // A camelCase word, called or not: `.expectMissing(`, and `exceptHandlers` in a rule's sentence.
+        text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
             .find(|word| {
-                let name = word.split('(').next().unwrap_or_default();
-                word.contains('(')
-                    && name.chars().next().is_some_and(|c| c.is_ascii_lowercase())
-                    && name.chars().any(|c| c.is_ascii_uppercase())
+                word.starts_with(|c: char| c.is_ascii_lowercase())
+                    && word.contains(|c: char| c.is_ascii_uppercase())
             })
             .map(str::to_owned)
     };
     let typescript = [
         ".asSeverity(",
-        "eess-exclude",
+        "// eess-exclude",
         "overrides:",
         "export default",
         "crossProject(",
@@ -987,7 +1000,8 @@ fn what_eess_py_says_names_no_typescript_spelling() {
         .map(|entry| entry.path())
         .collect();
     sets.sort();
-    let (mut asked, mut found) = (0, Vec::new());
+    let host = python_host();
+    let (mut asked, mut found, mut spelt) = (0, Vec::new(), BTreeSet::new());
     for set in sets {
         let rules: Value =
             serde_json::from_str(&std::fs::read_to_string(set.join("rules.json")).unwrap())
@@ -1016,7 +1030,7 @@ fn what_eess_py_says_names_no_typescript_spelling() {
                     "eess-py",
                     "rule",
                     Some(&fixture),
-                    json!({ "plan": case["plan"], "environment": environment, "roots": roots }),
+                    json!({ "plan": case["plan"], "environment": environment, "roots": roots, "host": host }),
                 );
                 if let Some(terminal) = terminal {
                     r["terminal"] = json!(terminal);
@@ -1026,8 +1040,26 @@ fn what_eess_py_says_names_no_typescript_spelling() {
                 let said: Value = answer["stdout"]
                     .as_str()
                     .map_or(Value::Null, |out| serde_json::from_str(out).unwrap());
-                let words = what_it_says(&said);
-                let bad = camel(&words).or_else(|| {
+                let (prose, fixes) = what_it_says(&said);
+                let words = format!("{prose} {}", fixes.join(" "));
+                for step in [
+                    ".expect_missing(\"",
+                    "do_not_reside_in(\"",
+                    "modules_named(\"",
+                    "not_call(\"",
+                    ".expect_empty()",
+                    ".expect_non_empty()",
+                    "project(ignore=…)",
+                    "be_free_of_cycles(ignoring=\"deferred-imports\")",
+                    "`# eess-exclude`",
+                ] {
+                    spelt.extend(words.contains(step).then_some(step));
+                }
+                let own = prose.lines().chain(fixes.iter().map(String::as_str));
+                let bad = own
+                    .map(|said| unquoted(said, '"'))
+                    .find_map(|own| camel(&own));
+                let bad = bad.or_else(|| {
                     typescript
                         .iter()
                         .find(|t| words.contains(*t))
@@ -1048,6 +1080,11 @@ fn what_eess_py_says_names_no_typescript_spelling() {
         found.len()
     );
     assert!(asked > 3000, "too few answers read: {asked}");
+    assert_eq!(
+        spelt.len(),
+        9,
+        "not every step is met as Python writes it: {spelt:?}"
+    );
     assert!(
         found.is_empty(),
         "{} answers name a TypeScript spelling:\n{}",
@@ -1061,9 +1098,10 @@ fn what_eess_py_says_names_no_typescript_spelling() {
     );
 }
 
-/// What an answer says to its reader: each finding's message and suggestion, a refusal's reason, and the
-/// report written, less what quotes the project's own code (an element, a span in backticks).
-fn what_it_says(said: &Value) -> String {
+/// What an answer says to its reader: each finding's rule and message, a refusal's reason, and the report written, less what
+/// quotes the project's own code (an element, a code frame, a span in backticks) and the rule's own texts; and each
+/// suggestion whole, for what one puts between backticks is what to write.
+fn what_it_says(said: &Value) -> (String, Vec<String>) {
     let mut findings: Vec<&Value> = Vec::new();
     for list in [
         &said["findings"],
@@ -1073,11 +1111,17 @@ fn what_it_says(said: &Value) -> String {
         findings.extend(list.as_array().into_iter().flatten());
     }
     let mut text: Vec<String> = Vec::new();
-    for finding in &findings {
-        for key in ["message", "suggestion"] {
-            text.extend(finding[key].as_str().map(str::to_owned));
-        }
-    }
+    text.extend(
+        findings
+            .iter()
+            .filter_map(|f| f["message"].as_str())
+            .map(str::to_owned),
+    );
+    let rules = findings.iter().filter_map(|f| f["rule"].as_str());
+    let rules: BTreeSet<&str> = rules.collect();
+    text.extend(rules.iter().map(|rule| unquoted(rule, '\'')));
+    let fixes = findings.iter().filter_map(|f| f["suggestion"].as_str());
+    let fixes: Vec<String> = fixes.map(str::to_owned).collect();
     text.extend(said["reason"].as_str().map(str::to_owned));
     for write in said["writes"].as_array().into_iter().flatten() {
         // A report's place line (`file:line — element`) quotes the code.
@@ -1086,6 +1130,11 @@ fn what_it_says(said: &Value) -> String {
             .unwrap_or_default()
             .lines()
             .filter(|line| !line.contains(" — ") || !line.contains(".py:"))
+            // A code frame's: its number, and the line.
+            .filter(|line| {
+                let numbered = line.trim_start_matches(['>', ' ']);
+                !numbered.starts_with(|c: char| c.is_ascii_digit()) || !numbered.contains(" | ")
+            })
             .collect::<Vec<_>>()
             .join("\n");
         for finding in &findings {
@@ -1093,15 +1142,17 @@ fn what_it_says(said: &Value) -> String {
                 written = written.replace(element, "");
             }
         }
+        for rule in &rules {
+            written = written.replace(rule, "");
+        }
         text.push(written);
     }
-    let joined = text.join(" ");
+    let joined = text.join("\n");
     // A span in backticks quotes the code.
-    joined
-        .split('`')
-        .enumerate()
-        .filter(|(at, _)| at % 2 == 0)
-        .map(|(_, part)| part)
-        .collect::<Vec<_>>()
-        .join(" ")
+    (unquoted(&joined, '`'), fixes)
+}
+
+/// `said` less what stands between two of `quote`: the code, or a text the rule or the project gives.
+fn unquoted(said: &str, quote: char) -> String {
+    said.split(quote).step_by(2).collect::<Vec<_>>().join(" ")
 }

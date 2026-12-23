@@ -46,12 +46,16 @@ class Criterion(NamedTuple):
     says: str
     rule: Rule = not_infra
     mended: str = MENDED
+    #: What its `Fix:` begins with, where it says what to do.
+    fix: str = ""
 
 
 FORBIDS = "which the rule forbids"
-NOWHERE = ("no root and no folder of the environment's path holds `{}`; "
-           "correct the name, install it where the rules run, or give the root that holds it")
-WHEN_IT_RUNS = "it imports a module by name when it runs; write an import statement"
+NOWHERE = "`{}` is neither a module of the project nor installed in this environment"
+FIND_IT = "Install the package that provides it in this environment, or correct the name."
+#: What to do with a file that is not UTF-8, but for what comes first where a comment says so.
+LEAVE_IT_OUT = 'or leave it out: project(ignore=["app/domain/user.py"]).'
+WHEN_IT_RUNS, WRITE_IT = "it imports a module by name when it runs", "Write an import statement, or "
 
 CRITERIA = [
     # The rule: each way of writing the forbidden import, mended in the same form.
@@ -76,25 +80,26 @@ CRITERIA = [
     Criterion("a module under the name", "import app.infra.db\n", 1, "imports `app.infra.db` (`app/infra/db.py`), " + FORBIDS,
               not_infra_by_name, "import app.infrared\n"),
     # Resolution: what is not found is said, with what to do, and never passed.
-    Criterion("an import of the project that no file is", "import app.infrastucture.db\n", 1, NOWHERE.format("app.infrastucture.db")),
-    Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db")),
+    Criterion("an import of the project that no file is", "import app.infrastucture.db\n", 1, NOWHERE.format("app.infrastucture.db"), fix=FIND_IT),
+    Criterion("an import whose first name is misspelt", "import ap.infra.db\n", 1, NOWHERE.format("ap.infra.db"), fix=FIND_IT),
     # That the code handles its absence says nothing of what it is: no exception to the rule above (the reviews of task 37).
     Criterion("an optional import of what no file is", OPTIONAL.format("import gone"), 2, NOWHERE.format("gone"),
-              mended=OPTIONAL.format("import app.core")),
+              mended=OPTIONAL.format("import app.core"), fix=FIND_IT),
     Criterion("a name its module does not hold", "from app.core import gone\n", 1,
               "`app.core` is `app/core.py`, which binds no `gone` that can be read"),
     Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package",
               mended="from ..core import X\n"),
     # What runs decides: said, never skipped.
-    Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS),
-    Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS),
+    Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS, fix=WRITE_IT),
+    Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS, fix=WRITE_IT),
     # A file with no facts; the ones Python rejects are below.
-    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` has no facts: a syntax error (source code string cannot contain null bytes)"),
-    Criterion("a file with another control character", "X = 1\x07\n", 1, "`app/domain/user.py` has no facts: a syntax error (invalid non-printable character U+0007)"),
+    Criterion("a file with a NUL byte", b"X = 1\0\n", 1, "`app/domain/user.py` cannot be parsed: a syntax error (source code string cannot contain null bytes)"),
+    Criterion("a file with another control character", "X = 1\x07\n", 1, "`app/domain/user.py` cannot be parsed: a syntax error (invalid non-printable character U+0007)"),
     Criterion("a file in another encoding", "# -*- coding: latin-1 -*-\nX = '\xe9'\n".encode("latin-1"), 1,
-              "its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)"),
+              "`app/domain/user.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
+              fix="Save it as UTF-8 and remove the `coding` comment, " + LEAVE_IT_OUT),
     Criterion("a file that is not UTF-8 and does not say so", "X = '\xe9'\n".encode("latin-1"), 1,
-              "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"),
+              "`app/domain/user.py` cannot be read: its bytes are not UTF-8", fix="Save it as UTF-8, " + LEAVE_IT_OUT),
 ]
 
 
@@ -128,8 +133,9 @@ Write = Callable[[Mapping[str, str | bytes]], Project]
 def test_a_criterion_is_red_on_its_fixture_and_green_with_its_fault_mended(at: Write, criterion: Criterion) -> None:
     with pytest.raises(ArchRuleError) as failed:
         criterion.rule(at({**APP, USER: criterion.written})).check()
-    found = [(os.path.relpath(f.file), f.line, f.message) for f in failed.value.violations]
-    assert [(file, line) for file, line, _ in found] == [(USER, criterion.line)] and criterion.says in found[0][2], found
+    found = [(os.path.relpath(f.file), f.line, f.message, f.suggestion or "") for f in failed.value.violations]
+    assert [each[:2] for each in found] == [(USER, criterion.line)] and criterion.says in found[0][2], found
+    assert found[0][3].startswith(criterion.fix), found
     mended = criterion.rule(at({**APP, USER: criterion.mended})).violations()
     assert list(mended) == [] and mended.examined == 2
 
@@ -156,20 +162,20 @@ def test_a_file_python_rejects_has_no_facts_and_is_a_finding(at: Write, written:
     with pytest.raises(ArchRuleError) as failed:
         not_infra(p).check()
     (found,) = failed.value.violations
-    assert (os.path.relpath(found.file), found.line) == (USER, line) and "`app/domain/user.py` has no facts: a syntax error" in found.message
+    assert (os.path.relpath(found.file), found.line) == (USER, line) and "`app/domain/user.py` cannot be parsed: a syntax error" in found.message
 
 
 #: A rule that names nothing: what it says, with the rule as it was meant as its twin.
 NAMES_NOTHING: list[tuple[str, Rule, str]] = [
     ("a selector that matches nothing",
      lambda p: modules(p).that().reside_in("app/domian/**").should().not_import(files("app/infra/**")),
-     "this rule examined zero units — reside_in('app/domian/**') matches no file"),
+     "this rule examined zero units — reside_in(\"app/domian/**\") matches no file"),
     ("a target of files that names none",
      lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(files("app/infrastucture/**")),
-     "this rule's target files('app/infrastucture/**') names no file"),
+     "this rule's target files(\"app/infrastucture/**\") names no file"),
     ("a target by name that names no module",
      lambda p: modules(p).that().reside_in("app/domain/**").should().not_import(modules_named("app.infrastucture")),
-     "this rule's target modules_named('app.infrastucture') names no module"),
+     "this rule's target modules_named(\"app.infrastucture\") names no module"),
 ]
 
 
@@ -198,7 +204,7 @@ def test_a_module_under_no_declared_root_is_a_finding_and_an_installed_copy_does
 
     with pytest.raises(ArchRuleError) as undeclared:
         rule(at(layout)).check()
-    assert [f.line for f in undeclared.value.violations] == [1] and "give the root that holds it" in str(undeclared.value)
+    assert [f.line for f in undeclared.value.violations] == [1] and 'add project(script_dirs=["src"])' in str(undeclared.value)
     # An editable install puts it on the interpreter's path: the module is the project's file still, and never "installed".
     installed = at(layout)
     environment = installed.environment(rule(installed).plan())
@@ -231,7 +237,7 @@ def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
 def test_a_file_that_cannot_be_read_is_a_finding(at: Write) -> None:
     p = at({**APP, USER: MENDED})
     os.chmod(USER, 0)
-    with pytest.raises(ArchRuleError, match="`app/domain/user.py` has no facts: it cannot be read"):
+    with pytest.raises(ArchRuleError, match="`app/domain/user.py` cannot be read"):
         not_infra(p).check()
 
 

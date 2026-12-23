@@ -1,12 +1,15 @@
 //! A project as eess-py's rules read it (spike 0695, points 2 to 4): `project()` as the caller wrote
 //! it, the Python files the walk keeps, what it does not walk and why, and each file's facts or why
 //! it has none. The interpreter's data (ADR-026) is not here: the request carries it beside the plan.
-use std::collections::BTreeSet;
+use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use eess_kernel::code_frame::generate_code_frame_in;
 use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
 use eess_kernel::glob::Glob;
 use eess_kernel::stamp::Kind;
+use eess_kernel::words::Words;
 use ruff_source_file::LineIndex;
 use ruff_text_size::TextSize;
 use serde::Serialize;
@@ -27,6 +30,8 @@ pub struct ProjectCall {
     pub script_dirs: Vec<String>,
     /// The caller's globs of files left out, matched against the path from `root`.
     pub ignore: Vec<String>,
+    /// What is said of it is said in the words of the rule's host (plan 0686, task 43).
+    pub words: Words,
 }
 
 /// A list of texts an option takes.
@@ -44,7 +49,7 @@ fn texts(value: &Value, what: &str) -> Result<Vec<String>, String> {
 }
 
 /// The one `project()` call a plan's subject was given, or why it is refused.
-pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
+pub fn project_call(value: &Value, words: &Words) -> Result<ProjectCall, String> {
     let step = match value["chain"].as_array().map(Vec::as_slice) {
         Some([step]) if step["name"] == "project" => step,
         _ => return Err(format!("a subject given {value}, not one project() call")),
@@ -54,27 +59,33 @@ pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
             .as_object()
             .ok_or_else(|| format!("project() given {options}, not an options object"))?,
         _ => {
-            return Err(
-                "project() takes one options object: project({ root, scriptDirs, ignore })"
-                    .to_owned(),
-            );
+            let reads: Vec<&str> = PROJECT_OPTIONS
+                .iter()
+                .map(|def| words.step(def.name))
+                .collect();
+            return Err(format!(
+                "project() takes one options object, which holds {}",
+                reads.join(", ")
+            ));
         }
     };
     let mut call = ProjectCall {
         root: ".".to_owned(),
         script_dirs: Vec::new(),
         ignore: Vec::new(),
+        words: words.clone(),
     };
     let reads = || PROJECT_OPTIONS.iter().map(|def| def.name);
     if let Some(other) = options.keys().find(|key| !reads().any(|name| name == *key)) {
-        let reads: Vec<&str> = reads().collect();
+        let reads: Vec<&str> = reads().map(|name| words.step(name)).collect();
+        let other = words.step(other);
         return Err(format!(
             "the project() option `{other}` is not eess-py's: it reads {}",
             reads.join(", ")
         ));
     }
     for (key, value) in options {
-        let what = format!("project({{ {key} }})");
+        let what = words.option_of("project", key);
         match key.as_str() {
             "root" => {
                 call.root = value
@@ -87,9 +98,10 @@ pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
             _ => return Err(format!("{what} is read by nothing")),
         }
     }
-    if let Some(refusal) =
-        eess_kernel::file_walk::empty_folder_refusal("project({ root })", &call.root)
-    {
+    if let Some(refusal) = eess_kernel::file_walk::empty_folder_refusal(
+        &words.option_of("project", "root"),
+        &call.root,
+    ) {
         return Err(refusal);
     }
     Ok(call)
@@ -109,12 +121,32 @@ pub enum Read {
 }
 
 impl Read {
-    /// Why the file has no facts, with what to do about it; `None` where it has them.
-    pub fn why_no_facts(&self) -> Option<String> {
+    /// Why the file at `file` is not judged, as a sentence that names it; `None` where it is.
+    fn why_not(&self, file: &str) -> Option<String> {
         match self {
             Read::Facts(_) => None,
-            Read::Syntax { message, .. } => Some(format!("a syntax error ({message})")),
-            Read::Declined(reason) => Some(reason.message()),
+            Read::Syntax { message, .. } => {
+                // The parser names a token it cannot take as it is written, and Python 2's `` `x` `` has one that would
+                // quote the rest of this text: what to do among it.
+                let paired = message.matches('`').count().is_multiple_of(2);
+                let message = if paired {
+                    Cow::Borrowed(message.as_str())
+                } else {
+                    Cow::Owned(message.replace('`', "backtick"))
+                };
+                Some(format!(
+                    "`{file}` cannot be parsed: a syntax error ({message})"
+                ))
+            }
+            Read::Declined(reason) => Some(reason.why(file)),
+        }
+    }
+
+    /// What to do about it, but to leave the file out.
+    fn mend(&self) -> &'static str {
+        match self {
+            Read::Facts(_) | Read::Syntax { .. } => "correct it",
+            Read::Declined(reason) => reason.mend(),
         }
     }
 
@@ -137,6 +169,9 @@ pub struct Unreadable {
     pub error: String,
 }
 
+/// How many lines a code frame shows on each side of a finding's: the kernel's `code_frame`'s, as every dialect's.
+const CONTEXT_LINES: usize = 3;
+
 /// One Python file of the project.
 #[derive(Debug)]
 pub struct PyFile {
@@ -147,9 +182,45 @@ pub struct PyFile {
     /// Its path as it is read, and as a finding names it ([`named`]).
     pub absolute: std::path::PathBuf,
     pub read: Read,
+    /// Its bytes as the walk read them, which the read holds: what a finding's code frame is cut from, never read again
+    /// (plan 0795; plan 0686, task 43). `None` of a file that could not be read.
+    bytes: Option<std::sync::Arc<[u8]>>,
+    /// Where each of its lines but the last ends, found at its first frame: as Python counts lines, by `\n`, by `\r\n` and by a
+    /// `\r` alone, for a finding's line is counted so.
+    ends: std::sync::OnceLock<Vec<usize>>,
 }
 
 impl PyFile {
+    /// The source around `line`, as the kernel frames it for a report; `None` of a line it does not have, and of bytes that
+    /// are no text.
+    pub(crate) fn code_frame(&self, line: u32) -> Option<String> {
+        let source = std::str::from_utf8(self.bytes.as_deref()?).ok()?;
+        // A byte-order mark is no part of the text (`text`), and a report would show it as nothing.
+        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
+        let ends = self.ends.get_or_init(|| {
+            let index = LineIndex::from_source_text(source);
+            let starts = index.line_starts().iter().skip(1);
+            starts.map(|start| start.to_usize() - 1).collect()
+        });
+        // What follows the last line's break is no line, for Python and for its author; a finding may stand there, at the text's end.
+        let (source, ends) = match ends.split_last() {
+            Some((last, before)) if last + 1 == source.len() && line as usize <= ends.len() => {
+                (&source[..*last], before)
+            }
+            _ => (source, ends.as_slice()),
+        };
+        let frame = generate_code_frame_in(source, ends, line, CONTEXT_LINES);
+        (!frame.is_empty()).then_some(frame)
+    }
+
+    /// Why the file is not judged, and what to do about it ([`crate::words::parted`]), in `words`; `None` where it is.
+    pub(crate) fn not_read(&self, words: &Words) -> Option<String> {
+        let why = self.read.why_not(&self.file)?;
+        let left_out = words.with_list("project", "ignore", &[&self.path]);
+        let mend = self.read.mend();
+        Some(format!("{why}; {mend}, or leave it out: {left_out}"))
+    }
+
     /// What a finding of this file names as its `file` ([`named`]).
     pub(crate) fn named(&self) -> String {
         named(&self.absolute)
@@ -274,25 +345,30 @@ impl Project {
         self.files.is_empty()
     }
 
-    /// The names something of the project's could be imported by ([`stems_of`]), and whether every folder of it was
+    /// The names something of the project's could be imported by ([`bearers_of`]), and whether every folder of it was
     /// read: of what the walk read, of what `ignore` leaves out, and of each folder it left out but those that hold
-    /// somebody else's ([`Marker::is_not_the_projects`]).
-    pub(crate) fn importable_stems(
+    /// somebody else's ([`Marker::is_not_the_projects`]). Each has what bears it first by its path: the file, the folder that
+    /// holds one, or the link.
+    pub(crate) fn bearers(
         &self,
         reading: &Reading,
         suffixes: &[&str],
-    ) -> (BTreeSet<String>, bool) {
+    ) -> (BTreeMap<String, String>, bool) {
+        let mut bearers: BTreeMap<String, String> = BTreeMap::new();
+        let said = &mut |stem: &str, path: &str| match bearers.get_mut(stem) {
+            Some(first) if path < first.as_str() => path.clone_into(first),
+            Some(_) => {}
+            None => drop(bearers.insert(stem.to_owned(), path.to_owned())),
+        };
         let kept = self.files.iter().map(|file| &file.path);
         let files = kept.chain(&self.ignored).chain(&self.others);
         let links = self.left_out.iter().filter(|left| left.what == Left::Link);
-        let mut stems = stems_of(files, links.map(|left| &left.path), suffixes);
+        bearers_of(files, links.map(|left| &left.path), suffixes, said);
         let mut whole = self.unreadable.is_empty();
         for folder in self.folders_not_walked() {
-            let (inside, read) = importable_stems(reading, &folder, &self.root_path, suffixes);
-            stems.extend(inside);
-            whole &= read;
+            whole &= each_bearer_under(reading, &folder, &self.root_path, suffixes, said);
         }
-        (stems, whole)
+        (bearers, whole)
     }
 
     /// The folders the walk left out that may hold what is the project's.
@@ -472,7 +548,7 @@ pub(crate) fn holds_python(reading: &Reading, folder: &Path, suffixes: &[&str]) 
     false
 }
 
-/// The names that what lies under `folder` could be imported by ([`stems_of`]), by its path from `root`, and whether every
+/// The names that what lies under `folder` could be imported by ([`bearers_of`]), by its path from `root`, and whether every
 /// folder there could be read.
 pub(crate) fn importable_stems(
     reading: &Reading,
@@ -480,37 +556,55 @@ pub(crate) fn importable_stems(
     root: &Path,
     suffixes: &[&str],
 ) -> (BTreeSet<String>, bool) {
+    let mut stems = BTreeSet::new();
+    // A project says each of its folders' names once for every file in it: copied where it is new.
+    let said = &mut |stem: &str, _: &str| {
+        if !stems.contains(stem) {
+            stems.insert(stem.to_owned());
+        }
+    };
+    let whole = each_bearer_under(reading, folder, root, suffixes, said);
+    (stems, whole)
+}
+
+/// Says each name that what lies under `folder` could be imported by, and what bears it, by its path from `root`; whether every
+/// folder there could be read.
+fn each_bearer_under(
+    reading: &Reading,
+    folder: &Path,
+    root: &Path,
+    suffixes: &[&str],
+    said: &mut dyn FnMut(&str, &str),
+) -> bool {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
     let walked = walk_marked(reading, "", &dir, &root, &not_the_projects(reading));
     let is_link = |why: &NotWalked| matches!(why, NotWalked::FolderLink | NotWalked::BrokenLink);
     let not_walked = walked.not_walked.iter();
     let links = not_walked.clone().filter(|(_, why)| is_link(why));
-    let stems = stems_of(&walked.files, links.map(|(path, _)| path), suffixes);
+    bearers_of(&walked.files, links.map(|(path, _)| path), suffixes, said);
     let mut why = not_walked.map(|(_, why)| why);
-    (
-        stems,
-        !why.any(|why| matches!(why, NotWalked::Unreadable(_))),
-    )
+    !why.any(|why| matches!(why, NotWalked::Unreadable(_)))
 }
 
-/// The names a module could be imported by that is one of `files`, by its suffix, or lies behind one of `links`: each part of
-/// its path, up to the first dot. A folder with neither in it holds nothing an import could mean (`docs/redis/`).
-fn stems_of<'p>(
+/// Says the names a module could be imported by that is one of `files`, by its suffix, or lies behind one of `links`: each part of
+/// its path, up to the first dot, with the path to that part. A folder with neither in it holds nothing an import could mean
+/// (`docs/redis/`).
+fn bearers_of<'p>(
     files: impl IntoIterator<Item = &'p String>,
     links: impl Iterator<Item = &'p String>,
     suffixes: &[&str],
-) -> BTreeSet<String> {
+    said: &mut dyn FnMut(&str, &str),
+) {
     let is_one = |path: &&String| suffixes.iter().any(|suffix| path.ends_with(suffix));
-    let mut stems = BTreeSet::new();
     for path in files.into_iter().filter(is_one).chain(links) {
+        let mut begins = 0;
         for part in path.split('/') {
+            let ends = begins + part.len();
             let stem = part.split('.').next().unwrap_or_default();
-            if !stems.contains(stem) {
-                stems.insert(stem.to_owned());
-            }
+            said(stem, &path[..ends]);
+            begins = ends + 1;
         }
     }
-    stems
 }
 
 /// How a symbolic link to a folder is disclosed (spike 0695, point 3: not followed): a link whose
@@ -613,17 +707,18 @@ impl Named {
         let mut named = Vec::new();
         // A `scriptDirs` entry is walked, so it lies under the project's root and is a folder: one
         // outside the root would never be examined, which no `leftOut` could show.
+        let script_dirs = call.words.option_of("project", "scriptDirs");
         for dir in &call.script_dirs {
             let path = normal(&root.join(dir));
             if !path.starts_with(&root) {
                 return Err(format!(
-                    "project({{ scriptDirs }}) names `{dir}`, outside the project's root `{}`: the walk reads only that root, so its scripts would never be examined; set the root to a folder that holds both",
+                    "{script_dirs} names `{dir}`, outside the project's root `{}`: the walk reads only that root, so its scripts would never be examined; set the root to a folder that holds both",
                     root.strip_prefix(&cwd).unwrap_or(&root).display()
                 ));
             }
             if !reading.is_dir(&path) {
                 return Err(format!(
-                    "project({{ scriptDirs }}) names `{dir}`, which is no folder: give a folder the caller runs scripts from"
+                    "{script_dirs} names `{dir}`, which is no folder: give a folder the caller runs scripts from"
                 ));
             }
             named.push(path);
@@ -705,7 +800,7 @@ impl Named {
     }
 
     /// A folder the rule names is walked, or the rule is refused by name: never only disclosed.
-    fn reached(&self, walked: &Walked, project_root: &str) -> Result<(), String> {
+    fn reached(&self, walked: &Walked, call: &ProjectCall) -> Result<(), String> {
         for name in &self.0 {
             // Only a link can stand on the way: a named folder and the folders on the way to one are
             // never left out, a broken link is no folder (`Named::of`), and an unreadable one is a
@@ -716,9 +811,11 @@ impl Named {
             });
             if let Some((path, _)) = blocked {
                 return Err(format!(
-                    "`{}` is a folder the rule names (a root or a scriptDirs entry), and the walk cannot enter it: `{}` is a symbolic link to a folder, and the walk follows no link; set project(root=…) to the folder the link names, or to one that holds it",
-                    from_cwd(project_root, name),
-                    from_cwd(project_root, path),
+                    "`{}` is a folder the rule names (a root or one of {}), and the walk cannot enter it: `{}` is a symbolic link to a folder, and the walk follows no link; set {} to the folder the link names, or to one that holds it",
+                    from_cwd(&call.root, name),
+                    call.words.option_of("project", "scriptDirs"),
+                    from_cwd(&call.root, path),
+                    call.words.option_of("project", "root"),
                 ));
             }
         }
@@ -773,8 +870,8 @@ pub fn load(
     let root_path = Path::new(cwd).join(&call.root);
     if !reading.is_dir(&root_path) {
         return Err(format!(
-            "project({{ root: {:?} }}) is no folder in {cwd}: give the folder the rules read",
-            call.root
+            "{} is no folder in {cwd}: give the folder the rules read",
+            call.words.with_option("project", "root", &call.root)
         ));
     }
     let ignore = call
@@ -782,13 +879,16 @@ pub fn load(
         .iter()
         .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))
         .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| format!("project({{ ignore }}) holds a glob that does not read: {e}"))?;
+        .map_err(|e| {
+            let ignore = call.words.option_of("project", "ignore");
+            format!("{ignore} holds a glob that does not read: {e}")
+        })?;
     let named = Named::of(reading, Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
     let walked = walk_marked(reading, "", &root, &root, &|folder, relative| {
         named.decide(reading, &root_path, folder, relative)
     });
-    named.reached(&walked, &call.root)?;
+    named.reached(&walked, call)?;
     let mut project = Project {
         cwd: normal(Path::new(cwd)),
         root: call.root.clone(),
@@ -833,8 +933,15 @@ pub fn load(
         }
         let absolute = normal(&root_path.join(&path));
         let read = read_file(reading, &absolute, version);
+        // The read keeps them for whoever asks what the module at this path holds, so its text is not parsed again (bug 0876).
+        reading.facts(&absolute, version, || match &read {
+            Read::Facts(facts) => Some(std::sync::Arc::clone(facts)),
+            Read::Syntax { .. } | Read::Declined(_) => None,
+        });
         project.files.push(PyFile {
             file: from_cwd(&call.root, &path),
+            bytes: reading.bytes(&absolute),
+            ends: std::sync::OnceLock::new(),
             absolute,
             path,
             read,
@@ -879,10 +986,89 @@ pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eess_kernel::words::TYPESCRIPT;
     use serde_json::json;
 
     fn call(options: Value) -> Result<ProjectCall, String> {
-        project_call(&json!({ "chain": [{ "name": "project", "args": [options] }] }))
+        let call = json!({ "chain": [{ "name": "project", "args": [options] }] });
+        project_call(&call, &TYPESCRIPT)
+    }
+
+    /// A finding's code frame is cut from the text the walk read, by the lines Python counts: each of `\n`, `\r\n` and `\r` alone
+    /// ends one, as each finding's line is counted; a line past the last has none, and neither have bytes that are no text.
+    #[test]
+    fn a_frame_is_cut_by_the_lines_python_counts() {
+        let of = |bytes: &[u8]| PyFile {
+            file: "a.py".to_owned(),
+            path: "a.py".to_owned(),
+            absolute: "/a.py".into(),
+            read: Read::Declined(Declined::NotRead),
+            bytes: Some(bytes.into()),
+            ends: std::sync::OnceLock::new(),
+        };
+        let file = of(b"one\ntwo\r\nthree\rfour\n");
+        assert_eq!(
+            file.code_frame(3).as_deref(),
+            Some("    1 | one\n    2 | two\r\n  > 3 | three\n    4 | four")
+        );
+        // The last line's break ends the text and begins no line, but for a finding at the text's end.
+        assert!(file.code_frame(4).unwrap().ends_with("  > 4 | four"));
+        assert!(file.code_frame(5).unwrap().ends_with("  > 5 | "));
+        assert_eq!(file.code_frame(0), None);
+        assert_eq!(
+            of(b"\xef\xbb\xbfone\n").code_frame(1).as_deref(),
+            Some("  > 1 | one")
+        );
+        assert_eq!(file.code_frame(9), None);
+        assert_eq!(of(b"caf\xe9 = 1\n").code_frame(1), None);
+        assert_eq!(
+            PyFile {
+                bytes: None,
+                ..of(b"")
+            }
+            .code_frame(1),
+            None
+        );
+    }
+
+    /// What bears a name is the file, the folder or the link of it, the first by its path, whether the walk kept what it holds
+    /// or left it out.
+    #[test]
+    fn what_bears_a_name_is_the_first_by_its_path() {
+        let dir = std::env::temp_dir().join(format!("eess-py-bearers-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in [
+            ".gen/absent.py",
+            "b/absent/c/m.py",
+            "docs/redis/index.md",
+            "app/two.py",
+            "a/two.cpython-312.so",
+            ".venv/pyvenv.cfg",
+            ".venv/lib/held.py",
+        ] {
+            let path = dir.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "").unwrap();
+        }
+        let reading = Reading::new();
+        let project = load(
+            &reading,
+            &dir.to_string_lossy(),
+            &call(json!({})).unwrap(),
+            &[],
+            PyVersion::Py312,
+        )
+        .unwrap();
+        let suffixes = [".cpython-312.so", ".py"];
+        let (bearers, whole) = project.bearers(&reading, &suffixes);
+        let of = |name: &str| bearers.get(name).map(String::as_str);
+        assert_eq!(of("absent"), Some(".gen/absent.py"));
+        assert_eq!(of("c"), Some("b/absent/c"));
+        assert_eq!(of("two"), Some("a/two.cpython-312.so"));
+        // Notes are no package, and what is installed is somebody else's.
+        assert_eq!((of("redis"), of("held")), (None, None));
+        assert!(whole, "{bearers:?}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Git stores no compiled file here, so no recorded case can hold one.
@@ -906,7 +1092,8 @@ mod tests {
             ProjectCall {
                 root: "src".to_owned(),
                 script_dirs: vec!["scripts".to_owned()],
-                ignore: vec!["gen/**".to_owned()]
+                ignore: vec!["gen/**".to_owned()],
+                words: TYPESCRIPT,
             }
         );
         assert_eq!(call(json!({})).unwrap().root, ".");
@@ -934,9 +1121,12 @@ mod tests {
                 .contains("not a list")
         );
         assert!(
-            project_call(&json!({ "chain": [{ "name": "features", "args": [{}] }] }))
-                .unwrap_err()
-                .contains("project()")
+            project_call(
+                &json!({ "chain": [{ "name": "features", "args": [{}] }] }),
+                &TYPESCRIPT
+            )
+            .unwrap_err()
+            .contains("project()")
         );
     }
 
@@ -987,6 +1177,7 @@ mod tests {
             root: ".".to_owned(),
             script_dirs: script_dirs.iter().map(|d| (*d).to_owned()).collect(),
             ignore: Vec::new(),
+            words: TYPESCRIPT,
         };
         let loaded = |script_dirs: &[&str], roots: &[&str]| {
             let roots: Vec<Root> = roots.iter().map(|r| root(r)).collect();
@@ -1020,6 +1211,7 @@ mod tests {
                 root: "elsewhere/pkg".to_owned(),
                 script_dirs: Vec::new(),
                 ignore: Vec::new(),
+                words: TYPESCRIPT,
             },
             &[root("elsewhere/pkg")],
             PyVersion::Py312,
@@ -1034,6 +1226,7 @@ mod tests {
                     root: "app".to_owned(),
                     script_dirs: vec![dir.to_owned()],
                     ignore: Vec::new(),
+                    words: TYPESCRIPT,
                 },
                 &[root("app"), root("tools")],
                 PyVersion::Py312,
@@ -1140,7 +1333,7 @@ mod tests {
         let behind_a_link = behind_a_link.unwrap_err();
         assert!(
             behind_a_link.contains("`app/linked` is a symbolic link to a folder")
-                && behind_a_link.contains("set project(root=…) to the folder the link names"),
+                && behind_a_link.contains("set project({ root }) to the folder the link names"),
             "{behind_a_link}"
         );
         assert_eq!(paths(&remedy), vec!["__init__.py", "m.py"]);
@@ -1201,11 +1394,11 @@ mod tests {
                 PyVersion::Py312,
             )
             .unwrap();
-            let (stems, read) = project.importable_stems(&reading, &[".py"]);
+            let (stems, read) = project.bearers(&reading, &[".py"]);
             mode(0o755);
             let _ = std::fs::remove_dir_all(&dir);
             assert!(!readable_anyway, "run as root? this test cannot see it");
-            assert_eq!((stems.contains("a"), read), (true, whole), "{folder}");
+            assert_eq!((stems.contains_key("a"), read), (true, whole), "{folder}");
         }
     }
 

@@ -1,6 +1,7 @@
 //! What an import condition forbids or allows (plan 0686, task 36; spike 0695 points 7 and 11): the
 //! made values `files(…)`, `modulesNamed(…)`, `stdlib()` and `thirdParty()`, read off the plan.
 use eess_kernel::glob::Glob;
+use eess_kernel::words::Words;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -58,8 +59,11 @@ pub const VALUES: &[ValueDef] = &[
 ];
 
 /// The factories `admitted` names, as a refusal lists them.
-pub(crate) fn factories(admitted: &[&str]) -> String {
-    let calls: Vec<String> = admitted.iter().map(|name| format!("{name}()")).collect();
+pub(crate) fn factories(admitted: &[&str], words: &Words) -> String {
+    let calls: Vec<String> = admitted
+        .iter()
+        .map(|name| format!("{}()", words.step(name)))
+        .collect();
     match calls.split_last() {
         Some((last, [])) => last.clone(),
         Some((last, rest)) => format!("{} or {last}", rest.join(", ")),
@@ -67,19 +71,32 @@ pub(crate) fn factories(admitted: &[&str]) -> String {
     }
 }
 
+/// The target that `text`, given alone, is meant as, and that it is none itself: a module's name, or else the files of a glob.
+pub(crate) fn in_place_of(text: &str, words: &Words) -> String {
+    // `db.py` is a file, though it reads as a module `py` of `db`.
+    let is_file = std::path::Path::new(text).extension() == Some(std::ffi::OsStr::new("py"));
+    let made = if is_dotted(text) && !is_file {
+        "modulesNamed"
+    } else {
+        "files"
+    };
+    format!("{}, not {}", words.called(made, &[text]), words.text(text))
+}
+
 impl Target {
     /// The target one made value writes, where it is one of `admitted`, or why it is refused.
-    pub fn read(value: &Value, admitted: &[&str]) -> Result<Target, String> {
-        let none_of = |what: String| format!("{what} is none of {}", factories(admitted));
+    pub fn read(value: &Value, admitted: &[&str], words: &Words) -> Result<Target, String> {
+        let none_of = |what: String| format!("{what} is none of {}", factories(admitted, words));
         let step = match value["chain"].as_array().map(Vec::as_slice) {
             Some([step]) => step,
             _ => return Err(none_of(value.to_string())),
         };
         let name = step["name"].as_str().unwrap_or_default();
+        let spelt = words.step(name);
         let def = VALUES
             .iter()
             .find(|def| def.name == name && admitted.contains(&name))
-            .ok_or_else(|| none_of(format!("`{name}()`")))?;
+            .ok_or_else(|| none_of(format!("`{spelt}()`")))?;
         let args = step["args"]
             .as_array()
             .map(Vec::as_slice)
@@ -89,7 +106,7 @@ impl Target {
                 ValueArgs::None => "nothing",
                 ValueArgs::Globs | ValueArgs::ModuleNames => "one or more texts",
             };
-            format!("{name}() takes {takes}; it was given {}", step["args"])
+            format!("{spelt}() takes {takes}; it was given {}", step["args"])
         })?;
         match def.args {
             ValueArgs::None => {}
@@ -97,16 +114,16 @@ impl Target {
                 for glob in &texts {
                     if glob.is_empty() || glob.starts_with('!') {
                         return Err(format!(
-                            "{name}() names the files its globs match, and '{glob}' names none: write the globs of the files themselves"
+                            "{spelt}() names the files its globs match, and '{glob}' names none: write the globs of the files themselves"
                         ));
                     }
-                    Glob::new(glob, false).map_err(|e| format!("{name}({glob:?}): {e}"))?;
+                    Glob::new(glob, false).map_err(|e| format!("{spelt}({glob:?}): {e}"))?;
                 }
             }
             ValueArgs::ModuleNames => {
                 if let Some(not) = texts.iter().find(|name| !is_dotted(name)) {
                     return Err(format!(
-                        "{name}() takes module names (`app.db`), each with every module under it; '{not}' is none"
+                        "{spelt}() takes module names (`app.db`), each with every module under it; '{not}' is none"
                     ));
                 }
             }
@@ -116,7 +133,7 @@ impl Target {
             "modulesNamed" => Ok(Target::ModulesNamed(texts)),
             "stdlib" => Ok(Target::Stdlib),
             "thirdParty" => Ok(Target::ThirdParty),
-            _ => Err(none_of(format!("`{name}()`"))),
+            _ => Err(none_of(format!("`{spelt}()`"))),
         }
     }
 
@@ -165,12 +182,17 @@ pub fn described(targets: &[Target]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eess_kernel::words::TYPESCRIPT;
     use serde_json::json;
 
     const EACH: &[&str] = &["files", "modulesNamed", "stdlib", "thirdParty"];
 
     fn read(name: &str, args: Value) -> Result<Target, String> {
-        Target::read(&json!({ "chain": [{ "name": name, "args": args }] }), EACH)
+        Target::read(
+            &json!({ "chain": [{ "name": name, "args": args }] }),
+            EACH,
+            &TYPESCRIPT,
+        )
     }
 
     /// A step takes the factories its table says, and the table's are all read.
@@ -178,13 +200,27 @@ mod tests {
     fn a_step_admits_the_factories_it_names() {
         assert_eq!(EACH, VALUES.iter().map(|def| def.name).collect::<Vec<_>>());
         let files = json!({ "chain": [{ "name": "files", "args": ["a.py"] }] });
-        let refused = |admitted| Target::read(&files, admitted).unwrap_err();
+        let refused = |admitted| Target::read(&files, admitted, &TYPESCRIPT).unwrap_err();
         assert_eq!(refused(&["stdlib"]), "`files()` is none of stdlib()");
         assert_eq!(
             refused(&["stdlib", "thirdParty"]),
             "`files()` is none of stdlib() or thirdParty()"
         );
         assert_eq!(refused(&[]), "`files()` is none of no made value");
+    }
+
+    /// A text where a target goes is told the target it is meant as, and that is one.
+    #[test]
+    fn a_text_is_told_the_target_it_is_meant_as() {
+        for (text, meant) in [
+            ("sqlite3", "modulesNamed('sqlite3'), not 'sqlite3'"),
+            ("app.db", "modulesNamed('app.db'), not 'app.db'"),
+            ("app/db.py", "files('app/db.py'), not 'app/db.py'"),
+            ("db.py", "files('db.py'), not 'db.py'"),
+            ("app/**", "files('app/**'), not 'app/**'"),
+        ] {
+            assert_eq!(in_place_of(text, &TYPESCRIPT), meant);
+        }
     }
 
     /// Each factory is read, and anything else refused by name.
@@ -217,7 +253,7 @@ mod tests {
         }
         for not_one in [json!({}), json!({ "chain": [] }), json!("os")] {
             assert!(
-                Target::read(&not_one, EACH)
+                Target::read(&not_one, EACH, &TYPESCRIPT)
                     .unwrap_err()
                     .contains("is none of files()")
             );

@@ -123,14 +123,36 @@ impl Declined {
         }
     }
 
-    /// What the reason says to the reader.
+    /// Why the file at `file` is not judged, as a sentence that names it.
     #[must_use]
-    pub fn message(&self) -> String {
+    pub fn why(&self, file: &str) -> String {
         match self {
-            Declined::NestedTooDeeply => "nested too deeply (simplify the nesting, or leave the file out of the project's files)".to_owned(),
-            Declined::Encoding(codec) => format!("its cookie names `{codec}`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)"),
-            Declined::NotUtf8 => "its bytes are not UTF-8 (convert it, or leave it out of the project's files)".to_owned(),
-            Declined::NotRead => "it cannot be read".to_owned(),
+            Declined::NestedTooDeeply => {
+                format!("`{file}` cannot be parsed: it is nested too deeply")
+            }
+            Declined::Encoding(codec) => format!(
+                "`{file}` cannot be read: its `coding` comment declares `{codec}`, and eess reads UTF-8 only"
+            ),
+            Declined::NotUtf8 => format!("`{file}` cannot be read: its bytes are not UTF-8"),
+            Declined::NotRead => format!("`{file}` cannot be read"),
+        }
+    }
+
+    /// Why the file at `file` is not judged, and what to do about it.
+    #[must_use]
+    pub fn message(&self, file: &str) -> String {
+        format!("{}; {}", self.why(file), self.mend())
+    }
+
+    /// What to do about it, but to leave the file out.
+    #[must_use]
+    pub fn mend(&self) -> &'static str {
+        match self {
+            Declined::NestedTooDeeply => "simplify the nesting",
+            // The comment is what Python reads the bytes by: a file saved as UTF-8 under it is another program.
+            Declined::Encoding(_) => "save it as UTF-8 and remove the `coding` comment",
+            Declined::NotUtf8 => "save it as UTF-8",
+            Declined::NotRead => "make it readable",
         }
     }
 }
@@ -274,12 +296,24 @@ mod tests {
             Declined::NotRead,
         ];
         assert_eq!(
-            declines.map(|declined| (declined.code(), declined.message())),
+            declines.map(|declined| (declined.code(), declined.message("a.py"))),
             [
-                ("nested-too-deeply", "nested too deeply (simplify the nesting, or leave the file out of the project's files)".to_owned()),
-                ("encoding", "its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)".to_owned()),
-                ("not-utf-8", "its bytes are not UTF-8 (convert it, or leave it out of the project's files)".to_owned()),
-                ("not-read", "it cannot be read".to_owned()),
+                (
+                    "nested-too-deeply",
+                    "`a.py` cannot be parsed: it is nested too deeply; simplify the nesting".to_owned()
+                ),
+                (
+                    "encoding",
+                    "`a.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only; save it as UTF-8 and remove the `coding` comment".to_owned()
+                ),
+                (
+                    "not-utf-8",
+                    "`a.py` cannot be read: its bytes are not UTF-8; save it as UTF-8".to_owned()
+                ),
+                (
+                    "not-read",
+                    "`a.py` cannot be read; make it readable".to_owned()
+                ),
             ]
         );
     }

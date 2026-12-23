@@ -2,7 +2,7 @@
 use crate::collect_result::{CollectResult, Evidence};
 use crate::emitter::{
     Flag, contradictory_evidence_violation, expired_declaration_violation, is_emitter_finding,
-    no_receipt_violation, pass_without_evidence_violation, source_empty_violation,
+    no_receipt_violation, pass_without_evidence_violation, said_in, source_empty_violation,
 };
 use crate::format::{FormatOptions, format_shown, format_violations};
 use crate::format_github::{format_shown_github, format_violations_github};
@@ -156,14 +156,19 @@ pub fn unknown_override_line(key: &str, available: &str) -> String {
 
 /// `withEvidenceGate` (ADR-014): the one place a verdict becomes a pass, and only on evidence.
 pub fn with_evidence_gate(result: CollectResult) -> CollectResult {
+    with_evidence_gate_in(result, &crate::words::TYPESCRIPT)
+}
+
+/// [`with_evidence_gate`], what it finds said in the `words` of the rule's host (plan 0686, task 43).
+pub fn with_evidence_gate_in(result: CollectResult, words: &crate::words::Words) -> CollectResult {
     match evidence_gate(result.evidence.as_ref(), result.len()) {
         Gate::Kept => result,
         Gate::Appended(extra, evidence) => {
             let mut violations = result.violations;
-            violations.push(extra);
+            violations.push(said_in(words, extra));
             CollectResult::new(violations, evidence)
         }
-        Gate::Replaced(only, evidence) => CollectResult::new(vec![only], evidence),
+        Gate::Replaced(only, evidence) => CollectResult::new(vec![said_in(words, only)], evidence),
     }
 }
 
@@ -304,7 +309,7 @@ pub fn report_violations_with(
     reason: Option<&str>,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<CollectResult, RuleError> {
-    let gated = with_evidence_gate(result);
+    let gated = with_evidence_gate_in(result, &session.words);
     if gated.is_empty() {
         return Ok(gated);
     }
@@ -380,7 +385,7 @@ pub fn finish_preset_with(
         ),
         _ => result,
     };
-    let gated = with_evidence_gate(declared);
+    let gated = with_evidence_gate_in(declared, &session.words);
     if options.report == ReportMode::Return {
         return Ok(gated);
     }
@@ -553,6 +558,46 @@ mod tests {
             .map(|(stream, text)| json!([stream, text]))
             .collect();
         json!({ "value": value, "thrown": thrown, "writes": writes, "counted": session.violations_written - written0 })
+    }
+
+    /// The gate's own finding is said as the session's rules are written (plan 0686, task 43): what a Python host reads of an
+    /// expired declaration offers no remedy of TypeScript's, and what a TypeScript host reads is what it read.
+    #[test]
+    fn the_gates_finding_is_said_in_the_sessions_words() {
+        let expired = || {
+            let evidence = Evidence {
+                declared_empty: true,
+                ..Evidence::examined(1)
+            };
+            CollectResult::new(Vec::new(), evidence)
+        };
+        let host =
+            serde_json::json!({ "language": "python", "spelling": { "excluding": "excluding" } });
+        let words = crate::words::Words::of_host(Some(&host))
+            .unwrap()
+            .commenting("#");
+        let fix_of = |words: &crate::words::Words| {
+            let mut session = Session::new("/r");
+            session.words = words.clone();
+            let reported = report_violations(&mut session, expired(), OutputFormat::Terminal, None);
+            let preset = finish_preset(&mut session, expired(), &PresetReportOptions::default());
+            let fixes =
+                [reported, preset].map(|threw| threw.unwrap_err().violations[0].suggestion.clone());
+            assert_eq!(fixes[0], fixes[1]);
+            fixes[0].clone().unwrap_or_default()
+        };
+        let python = fix_of(&words);
+        assert!(python.ends_with(&words.unsuppressable()), "{python}");
+        assert!(
+            !python.contains("//") && !python.contains("asSeverity"),
+            "{python}"
+        );
+        assert_eq!(
+            fix_of(&crate::words::TYPESCRIPT),
+            expired_declaration_violation(1)
+                .suggestion
+                .unwrap_or_default()
+        );
     }
 
     /// eess's answers (`tests/eess_pool/record.mjs`) for `withEvidenceGate` through `finishPreset`

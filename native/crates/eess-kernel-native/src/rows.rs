@@ -374,7 +374,13 @@ pub fn apply_filters_rows(
         return RowsFiltered::ended();
     }
     if let Some(ids) = &ids {
-        let made = undocumented_findings(session, ids, read.undocumented, (flavor, writer));
+        let made = undocumented_findings(
+            session,
+            ids,
+            read.undocumented,
+            (flavor, writer),
+            &ctx.words,
+        );
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {

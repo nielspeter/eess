@@ -10504,7 +10504,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10579,7 +10579,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10716,7 +10716,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -10856,7 +10856,7 @@
       "line": 1,
       "says": [
        "`import gone`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11761,7 +11761,7 @@
       "line": 1,
       "says": [
        "`from mypkg import get`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11839,7 +11839,7 @@
       "line": 2,
       "says": [
        "`from mypkg import get`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -11922,7 +11922,7 @@
       "line": 1,
       "says": [
        "`import legacy`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12061,7 +12061,7 @@
       "line": 1,
       "says": [
        "`import fastyaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12138,7 +12138,7 @@
       "line": 1,
       "says": [
        "`import fastyaml.nodes`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12215,7 +12215,7 @@
       "line": 1,
       "says": [
        "`import yaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -12292,7 +12292,7 @@
       "line": 1,
       "says": [
        "`import yaml`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -23558,7 +23558,7 @@
       "line": 1,
       "says": [
        "`import star_one.gone`",
-       "sets, or may set, its own `__path__`"
+       "is neither a module of the project nor installed in this environment"
       ]
      },
      {
@@ -23644,7 +23644,7 @@
       "line": 1,
       "says": [
        "`import odd.gone`",
-       "sets, or may set, its own `__path__`"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]

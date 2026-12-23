@@ -7,7 +7,7 @@
 #![cfg(target_os = "linux")]
 use std::num::NonZeroUsize;
 
-use eess_seam::{Engine, THREADS};
+use eess_seam::{Engine, Handles, THREADS};
 use serde_json::{Value, json};
 
 #[cfg(target_os = "linux")]
@@ -135,6 +135,18 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
         ),
         fixture["corpus"].to_string(),
     ];
+    // Every document's task boxes, read when the rule asks: a part with work for every thread.
+    let hosted_boxes = request(
+        "eess-md",
+        "judge",
+        json!({ "kind": "rule", "plan": { "chain": [
+            { "name": "taskItems", "args": [{ "corpus": "c" }] }, { "name": "that", "args": [] },
+            { "name": "satisfy", "args": [{ "host": 1, "description": "are looked at" }] },
+            { "name": "should", "args": [] },
+            { "name": "satisfy", "args": [{ "host": 2, "description": "be looked at" }] },
+            { "name": "rule", "args": [{ "id": "t/hosted-boxes" }] },
+        ] } }),
+    );
     // Handles on several threads at once, as a test runner's workers make them.
     std::thread::scope(|s| {
         for _ in 0..4 {
@@ -162,6 +174,20 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
                     engine.judge_with(&c["request"].to_string(), &mut host);
                 }
                 eess_seam::judge(&requests[0]);
+                // As a host whose threads share handles asks (Python), once the pool is built: a
+                // request with a host is judged on a thread of its own, its parts in the pool.
+                let handles = Handles::new(Engine::new());
+                // Other texts than before, whose boxes no request has read yet.
+                let corpus = requests[2].replace("# D", "- [ ] ");
+                handles.judge(&corpus, None, None);
+                let a: Value =
+                    serde_json::from_str(&handles.judge(&hosted_boxes, None, Some(&mut host)))
+                        .unwrap();
+                assert!(
+                    a["stdout"].as_str().unwrap().contains("\"examined\":64"),
+                    "judged by the host: {a}"
+                );
+                assert_eq!(a["exit"], 0, "judged: {a}");
             });
         }
     });

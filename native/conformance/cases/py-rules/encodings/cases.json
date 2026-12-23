@@ -686,10 +686,10 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -719,10 +719,10 @@
        "file": "cookie_ascii_not.py",
        "element": "cookie_ascii_not.py",
        "line": 1,
-       "message": "`cookie_ascii_not.py` has no facts: a syntax error",
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -741,10 +741,10 @@
        "file": "mark_and_cookie.py",
        "element": "mark_and_cookie.py",
        "line": 1,
-       "message": "`mark_and_cookie.py` has no facts: a syntax error",
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -763,10 +763,10 @@
        "file": "latin.py",
        "element": "latin.py",
        "line": 1,
-       "message": "`latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -785,10 +785,10 @@
        "file": "nul.py",
        "element": "nul.py",
        "line": 1,
-       "message": "`nul.py` has no facts: a syntax error",
+       "message": "`nul.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -807,10 +807,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -829,10 +829,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -851,10 +851,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1513,10 +1513,10 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1546,10 +1546,10 @@
        "file": "cookie_ascii_not.py",
        "element": "cookie_ascii_not.py",
        "line": 1,
-       "message": "`cookie_ascii_not.py` has no facts: a syntax error",
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1568,10 +1568,10 @@
        "file": "mark_and_cookie.py",
        "element": "mark_and_cookie.py",
        "line": 1,
-       "message": "`mark_and_cookie.py` has no facts: a syntax error",
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1590,10 +1590,10 @@
        "file": "latin.py",
        "element": "latin.py",
        "line": 1,
-       "message": "`latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1612,10 +1612,10 @@
        "file": "nul.py",
        "element": "nul.py",
        "line": 1,
-       "message": "`nul.py` has no facts: a syntax error",
+       "message": "`nul.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1634,10 +1634,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1656,10 +1656,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1678,10 +1678,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2350,10 +2350,10 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2383,10 +2383,10 @@
        "file": "cookie_ascii_not.py",
        "element": "cookie_ascii_not.py",
        "line": 1,
-       "message": "`cookie_ascii_not.py` has no facts: a syntax error",
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2405,10 +2405,10 @@
        "file": "mark_and_cookie.py",
        "element": "mark_and_cookie.py",
        "line": 1,
-       "message": "`mark_and_cookie.py` has no facts: a syntax error",
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2427,10 +2427,10 @@
        "file": "latin.py",
        "element": "latin.py",
        "line": 1,
-       "message": "`latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2449,10 +2449,10 @@
        "file": "nul.py",
        "element": "nul.py",
        "line": 1,
-       "message": "`nul.py` has no facts: a syntax error",
+       "message": "`nul.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2471,10 +2471,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2493,10 +2493,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2515,10 +2515,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import newer.gone` imports is not known: no folder holds `newer.gone`, and the package `newer` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3195,10 +3195,10 @@
        "file": "cookie_latin.py",
        "element": "cookie_latin.py",
        "line": 1,
-       "message": "`cookie_latin.py` has no facts: its cookie names `latin-1`, a codec other than UTF-8 (save it as UTF-8 and remove the cookie, or leave it out of the project's files)",
+       "message": "`cookie_latin.py` cannot be read: its `coding` comment declares `latin-1`, and eess reads UTF-8 only",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8 and remove the `coding` comment, or leave it out: project({ ignore: ['cookie_latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3228,10 +3228,10 @@
        "file": "cookie_ascii_not.py",
        "element": "cookie_ascii_not.py",
        "line": 1,
-       "message": "`cookie_ascii_not.py` has no facts: a syntax error",
+       "message": "`cookie_ascii_not.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['cookie_ascii_not.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3250,10 +3250,10 @@
        "file": "mark_and_cookie.py",
        "element": "mark_and_cookie.py",
        "line": 1,
-       "message": "`mark_and_cookie.py` has no facts: a syntax error",
+       "message": "`mark_and_cookie.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['mark_and_cookie.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3272,10 +3272,10 @@
        "file": "latin.py",
        "element": "latin.py",
        "line": 1,
-       "message": "`latin.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "message": "`latin.py` cannot be read: its bytes are not UTF-8",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Save it as UTF-8, or leave it out: project({ ignore: ['latin.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3294,10 +3294,10 @@
        "file": "nul.py",
        "element": "nul.py",
        "line": 1,
-       "message": "`nul.py` has no facts: a syntax error",
+       "message": "`nul.py` cannot be parsed: a syntax error",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct it, or leave it out: project({ ignore: ['nul.py'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3316,10 +3316,10 @@
        "file": "packages/imports_starred.py",
        "element": "imports_starred",
        "line": 1,
-       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import starred.gone` imports is not known: no folder holds `starred.gone`, and the package `starred` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3338,10 +3338,10 @@
        "file": "packages/imports_named.py",
        "element": "imports_named",
        "line": 1,
-       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+       "message": "what `import named.gone` imports is not known: no folder holds `named.gone`, and the package `named` sets, or may set, its own `__path__`",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -3360,10 +3360,10 @@
        "file": "packages/imports_newer.py",
        "element": "imports_newer",
        "line": 1,
-       "message": "what `import newer.gone` imports is not known: no root and no folder of the environment's path holds `newer.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "message": "what `import newer.gone` imports is not known: `newer.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

@@ -27,6 +27,12 @@ class ArchConfigError(Exception):
         self.subject = subject
 
 
+def refusing(excinfo: Any) -> bool:
+    """A module's `__tracebackhide__`, which pytest asks of what was raised: its frames are left out of what pytest prints of a
+    refusal, which says itself what to write, and are printed of every other error, for that is eess's own fault."""
+    return bool(excinfo.errisinstance(ArchConfigError))
+
+
 class Refused(ArchConfigError):
     """A rule the engine refused, by the name of its reason (`reason`) and with what it says (`detail`):
     no other engine answers in its place (ADR-025 clause 5)."""

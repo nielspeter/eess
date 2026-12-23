@@ -908,7 +908,7 @@
       "line": 1,
       "says": [
        "`latin/src/myapp/domain/a.py`",
-       "not UTF-8"
+       "cannot be read: its bytes are not UTF-8"
       ]
      }
     ]
@@ -979,7 +979,7 @@
       "line": 1,
       "says": [
        "`from myapp.infrastructur import db`",
-       "no root and no folder of the environment",
+       "is neither a module of the project nor installed in this environment",
        "`myapp.infrastructur`"
       ]
      }
@@ -2555,7 +2555,7 @@
       "line": 2,
       "says": [
        "`import speedups`",
-       "no root and no folder of the environment",
+       "is neither a module of the project nor installed in this environment",
        "`speedups`"
       ]
      }
@@ -3217,7 +3217,7 @@
       "line": 1,
       "says": [
        "`from myapp.infrastructur import db`",
-       "no root and no folder of the environment"
+       "is neither a module of the project nor installed in this environment"
       ]
      }
     ]
