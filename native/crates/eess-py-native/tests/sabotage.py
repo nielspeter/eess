@@ -13,7 +13,7 @@ replacement, and the crate's unit tests, its parse, facts, resolution and rule c
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments`, `derived`, `filters`, `undecided` and `jsre` tests must go red under it, or, for a
-row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests and its `tests/threads.rs`: a row that
+row that breaks the seam's relay or its handles (task 84) or a library's pool (task 82), the seam's unit tests, its `tests/threads.rs` and the kernel's `tests/pool_started.rs`: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -118,7 +118,13 @@ ROWS = [
     ("handles: one more handle judges in the library's pool, not the first's", f"{SEAM}/src/lib.rs", "            own: self.own,\n", "            own: None,\n"),
     # What a forked process is told by (bug 0887): whether the library has threads, held to what the system says of the
     # process by the seam's `tests/threads.rs`.
-    ("pool: a pool whose threads stay not said", POOL, "    STARTED.store(true, Ordering::Release);\n", ""),
+    ("pool: a pool whose threads stay not said", POOL, "at most.\n    STARTED.store(true, Ordering::Release);\n", "at most.\n"),
+    ("pool: a part where no pool is named not said", POOL, "fn of_rayon() {\n    STARTED.store(true, Ordering::Release);\n", "fn of_rayon() {\n"),
+    ("pool: a part in rayon's global pool not said", POOL, "            of_rayon();\n            Where::Current\n", "            Where::Current\n"),
+    ("pool: how many threads of its own a part may start, not said", POOL, "            of_rayon();\n            rayon::current_num_threads()\n        }\n        Some(_)", "            rayon::current_num_threads()\n        }\n        Some(_)"),
+    ("pool: how many threads there are, not said", POOL, "        Some(asked) => asked.threads(),\n        None => {\n            of_rayon();\n", "        Some(asked) => asked.threads(),\n        None => {\n"),
+    # The slip the review of the forked child built: eess-py names no pool, so a part it asks for is in rayon's global one.
+    ("pool: a project's files read in a pool nobody named", PROJECT, "    for path in walked.files {\n", "    let _ = eess_kernel::pool::map(&walked.files, String::len);\n    for path in walked.files {\n"),
     ("pool: the library's threads not said to a host", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    false\n"),
     ("pool: threads said to a host that has none", f"{SEAM}/src/lib.rs", "    eess_kernel::pool::started()\n", "    true\n"),
     # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
@@ -1345,9 +1351,13 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     either is. For a row that breaks the seam or a library's pool (`broken`, its file), the seam's tests
     alone: no other crate's reach it."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    threads = ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--test", "threads"]
     if of_seam(broken):
+        seam = subprocess.run([*threads, "--lib"], cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
+        if seam.returncode != 0:
+            return seam
         return subprocess.run(
-            ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-seam", "--lib", "--test", "threads"],
+            ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--test", "pool_started"],
             cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
         )
     crate = subprocess.run(
@@ -1365,11 +1375,15 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
     if laws.returncode != 0:
         return laws
     # Not the one that reads this repository's records, which the copy has none of: it would be red whatever the row breaks.
-    return subprocess.run(
+    kernel = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
          "exclusion_comments", "derived::", "filters::", "undecided::", "jsre::", "--skip", "both_copies_filter_as_eess_does"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
+    if kernel.returncode != 0:
+        return kernel
+    # What only a thread that is not the library's own tells: a part asked for where no pool is named.
+    return subprocess.run(threads, cwd=tree, env=env, capture_output=True, text=True, timeout=longest)
 
 
 def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
@@ -1380,7 +1394,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1156
+FLOOR = 1161
 
 
 def self_check() -> list[str]:

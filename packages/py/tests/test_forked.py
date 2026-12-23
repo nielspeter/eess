@@ -128,6 +128,35 @@ def test_a_worker_forked_from_eess_s_threads_is_refused_by_name_and_its_parent_c
         assert words.startswith(f'eess-native declined rule "{name}" (forked-process): this process was forked'), words
 
 
+def test_a_suite_that_xdist_runs_is_judged_in_its_workers(tmp_path: pathlib.Path) -> None:
+    # What the refusal says to do where a process is forked by `os.fork()`: xdist starts each worker afresh.
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app/api.py").write_text("import sqlite3\n", encoding="utf-8")
+    suite = {
+        "rules": RULES,
+        "wide": WIDE,
+        "conftest": """
+            import os
+            if "PYTEST_XDIST_WORKER" not in os.environ:
+                import wide  # the first process has the library's threads, as one that judged a large corpus
+        """,
+        "test_rules": """
+            import os, pytest, eess_py, rules
+
+            def test_it():
+                assert "PYTEST_XDIST_WORKER" in os.environ
+                assert rules.judged("holds").examined == 1
+                with pytest.raises(eess_py.ArchRuleError):
+                    rules.judged("fails")
+        """,
+    }
+    for name, text in suite.items():
+        (tmp_path / f"{name}.py").write_text(textwrap.dedent(text), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-n", "1", "-p", "no:cacheprovider"],
+                         cwd=tmp_path, capture_output=True, text=True, timeout=BOUND)
+    assert ran.returncode == 0 and "1 passed" in ran.stdout, ran.stdout + ran.stderr
+
+
 def raised() -> list[type[BaseException]]:
     """Every exception class of eess's own, wherever its packages define one."""
     found: set[type[BaseException]] = set()

@@ -406,7 +406,7 @@ jobs:
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
             "$venv/bin/pip" install --no-deps -e packages/py
-            "$venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
+            "$venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess-py's tests
         working-directory: packages/py
