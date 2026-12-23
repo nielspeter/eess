@@ -284,8 +284,8 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     }
 }
 
-/// What a run's filters select of the files it judges, those another run owns that it collects too
-/// among them, with the subjects they cannot judge.
+/// What a run's filters select of the files it judges, and the subjects they cannot judge. It judges the files it owns, and
+/// those of another run that it collects too.
 struct Picked<'p> {
     selected: Vec<Element<'p>>,
     undecided: Vec<Undecided>,

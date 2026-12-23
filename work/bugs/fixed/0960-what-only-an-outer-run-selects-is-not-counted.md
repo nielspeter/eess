@@ -55,14 +55,18 @@ one run now come in the walk's order, where those of the files it collects came 
 
 - `packages/py/tests/test_roots.py` · `test_what_only_the_outer_run_selects_in_a_nested_member_is_examined`: the three rules above from Python, and a count over
   both members. Red before, all three.
-- The law counts by hand what the runs select, each asked alone, and holds a third made workspace: a function that the outer run alone selects beside one that both do.
-  How many each made workspace examines is written down beside it, so the engine and the law cannot be wrong together there. With the old counting planted, the law is red over that workspace, and over
-  no recorded case.
+- The law names by hand what each run selects, asked alone, and counts each element once. It holds a third made workspace: a function that the outer run alone
+  selects beside one that both do. The inner run leaves the first undecided there, so `select()` refuses, and its functions are named by two opposite conditions instead. A run
+  whose elements cannot be named fails the law; the first version took a count between two bounds there, 1 to 3, which the old counting passed (the review).
+  How many each made workspace examines is written down beside it as well. No recorded case has an element that only a run that collects selects, so the law says that its made workspaces
+  have one.
 - Three rows in `native/crates/eess-py-native/tests/sabotage.py`: the old counting, an element counted in each run that selects it, and the elements of a file
-  counted as one.
+  counted as one. `cargo test -p eess-py-native --test rule_runs the_law_holds` is red with each, by the count by hand.
 
 No recorded answer moves: the recorded cases are judged in one run.
 
 ## Out of scope
 
-`select` in the engine hands back two elements of one name on one line as one: [bug 0961](../0961-select-hands-back-two-elements-of-one-line-as-one.md).
+- `have_decorator` tells no cause of a decorator from a module that no run finds: [bug 0969](../0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md).
+- An element that one run selects and another leaves undecided is counted as both, and the rule is red by the cause.
+- `select` in the engine hands back two elements of one name on one line as one: [bug 0961](../0961-select-hands-back-two-elements-of-one-line-as-one.md).
