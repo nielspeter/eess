@@ -572,9 +572,14 @@ mod tests {
             judged(&handles.judge(&request.to_string(), None, None))
         };
         for handles in both() {
-            let waived = json!({ "op": "state", "record": [{ "ruleId": "a/b", "file": "/t/a.md" }] });
+            let waived =
+                json!({ "op": "state", "record": [{ "ruleId": "a/b", "file": "/t/a.md" }] });
             let counted = kernel(&handles, waived);
-            assert_eq!(counted["suppressions"].as_array().map(Vec::len), Some(1), "{counted}");
+            assert_eq!(
+                counted["suppressions"].as_array().map(Vec::len),
+                Some(1),
+                "{counted}"
+            );
             let planted = json!({ "version": "eess-plan/1", "dialect": "eess-seam", "op": "panic", "cwd": "/" });
             let fault = judged(&handles.judge(&planted.to_string(), None, None));
             assert_eq!(fault["fault"], "panic", "{fault}");
