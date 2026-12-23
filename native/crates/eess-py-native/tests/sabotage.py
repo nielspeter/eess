@@ -24,8 +24,9 @@ half way leaves nothing broken.
 `--check` runs nothing: it says whether each row finds its text exactly once in its file, in the
 checkout. A row that finds it no time, or twice, guards nothing until it names the code again (bugs
 0794 and 0830), and CI runs this on every pull request (in the `test` job, which merges need), where it runs no
-row. It also refuses a row that changes nothing, a matrix under its floor of rows, and a `dead_rows` that cannot
-report one.
+row. It also refuses a row that changes nothing, a row of the merge base that is gone and not named in `RETIRED` (the
+base as `check:release` reads its own; one that cannot be read is a fault), a source file named here that no row
+breaks, a matrix under its coarse floor of rows, and a `dead_rows`, `gone` or `unbroken` that cannot report one.
 
 The copy builds in a target folder of its own (`--target`, `native/target/sabotage` by default),
 never the checkout's: Cargo shares a build between two copies of one workspace, and a sabotaged
@@ -1854,26 +1855,123 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
     return [f"{what} ({path}: {texts[path].count(old)} times)" for what, path, old, _ in rows if texts[path].count(old) != 1]
 
 
-# The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
-# (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1568
+# A coarse floor, for a run with no base to read the rows of (a push, where the merge base is the head itself): a
+# matrix emptied, or cut to a few, guards nothing and must not pass `--check` (the enforcement review of #399, its
+# I3). It is not the number of rows and is not raised with each row: that number was written here by hand, every
+# branch that added a row edited it, and two that raised it to one number merged with no conflict and left it too low.
+# What holds each row is `gone`, against the merge base. Raise this at a release, never lower it to pass.
+FLOOR = 1500
+
+# The rows taken out on purpose, each with why: `(what the row broke, why it is gone)`. A row the merge base holds
+# and the matrix no longer does is a fault unless it is named here, so a row cannot leave unseen. An entry may be
+# deleted once the base no longer holds its row.
+RETIRED: list[tuple[str, str]] = []
+
+SELF = "native/crates/eess-py-native/tests/sabotage.py"
+
+
+class NoBase(Exception):
+    """The base's rows could not be read: a fault of `--check`, never a pass."""
+
+
+def git(*args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=NATIVE, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise NoBase(f"git {' '.join(args)}: {done.stderr.strip() or 'failed'}")
+    return done.stdout
+
+
+def resolves(ref: str) -> bool:
+    asked = ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
+    return subprocess.run(asked, cwd=NATIVE, capture_output=True).returncode == 0
+
+
+def base_rows() -> tuple[str, list[str] | None]:
+    """The base the rows are compared with, and what each row of the matrix broke at the merge base with it; `None`
+    where that commit holds no matrix. The base is read as `check:release` reads its own (`scripts/check-release.mjs`):
+    `EESS_RELEASE_BASE`, which must resolve; else the pull request's target; else `origin/eess-py`, `origin/main`,
+    `main`. A base that cannot be read raises `NoBase`."""
+    override = os.environ.get("EESS_RELEASE_BASE")
+    if override:
+        if not resolves(override):
+            raise NoBase(f"EESS_RELEASE_BASE='{override}' does not resolve")
+        base = override
+    else:
+        target = os.environ.get("GITHUB_BASE_REF")
+        named = [f"origin/{target}"] if target else []
+        base = next((ref for ref in [*named, "origin/eess-py", "origin/main", "main"] if resolves(ref)), "")
+        if not base:
+            raise NoBase("no base ref resolves (a shallow clone? CI needs `fetch-depth: 0`); set EESS_RELEASE_BASE=<ref>")
+    at = git("merge-base", base, "HEAD").strip()
+    said = f"{base} (merge base {at[:8]})"
+    # The path from the repository's root (`<commit>:<path>`), whatever folder git is run in.
+    if SELF not in git("ls-tree", "-r", "--name-only", "--full-tree", at).splitlines():
+        return said, None
+    # This file as the base holds it, run for its `ROWS` alone: its rows are written with its own constants.
+    held: dict = {"__name__": "sabotage_at_base", "__file__": __file__}
+    try:
+        exec(compile(git("show", f"{at}:{SELF}"), f"{at[:8]}:{SELF}", "exec"), held)
+        return said, [row[0] for row in held["ROWS"]]
+    except NoBase:
+        raise
+    except Exception as error:
+        raise NoBase(f"the matrix at {said} does not read: {type(error).__name__}: {error}") from error
+
+
+def gone(before: list[str], rows: list[tuple[str, str, str, str]], retired: list[tuple[str, str]]) -> list[str]:
+    """What is wrong between the base's rows and these: each row the base holds more times than the matrix does and
+    `retired` does not name, and each row `retired` names that the matrix still holds."""
+    now, named = [row[0] for row in rows], [what for what, _ in retired]
+    lost = sorted({what for what in before if before.count(what) > now.count(what) and what not in named})
+    return ([f"a row of the base is gone and not retired (name it in RETIRED, with why): {what}" for what in lost]
+            + [f"a retired row the matrix still holds: {what}" for what in named if what in now])
+
+
+def sources(names: dict) -> dict[str, str]:
+    """Each source file this module names in a constant (`JUDGE = ".../judge.rs"`), by the constant's name."""
+    return {name: value for name, value in names.items() if name.isupper() and isinstance(value, str) and value.endswith(".rs")}
+
+
+def unbroken(rows: list[tuple[str, str, str, str]], named: dict[str, str]) -> list[str]:
+    """Each source file a constant names that no row breaks: a file whose rows were all cut, or a constant left behind."""
+    broken = {path for _, path, _, _ in rows}
+    return [f"a source file no row breaks: {name} ({path})" for name, path in named.items() if path not in broken]
 
 
 def self_check() -> list[str]:
     """What is wrong with `--check` itself: it must report a row whose text its file does not hold and one whose text
-    it holds twice, so an emptied `dead_rows` cannot pass (the enforcement review of #399, its I3)."""
+    it holds twice, so an emptied `dead_rows` cannot pass (the enforcement review of #399, its I3); a row of the base
+    that is gone and not retired, and a retired row still held, so an emptied `gone` cannot; and a source file no row
+    breaks, so an emptied `unbroken` cannot."""
     texts = {"a.rs": "once twice twice"}
     made = [("absent", "a.rs", "nowhere", "x"), ("twice", "a.rs", "twice", "x"), ("once", "a.rs", "once", "x")]
     found = [row.split(" (")[0] for row in dead_rows(made, texts.__getitem__)]
-    return [] if found == ["absent", "twice"] else [f"dead_rows reports {found} of a row absent, one twice and one once"]
+    wrong = [] if found == ["absent", "twice"] else [f"dead_rows reports {found} of a row absent, one twice and one once"]
+    lost = gone(["absent", "kept", "left", "once", "twice", "twice"], made[:2], [("left", "its code is gone"), ("absent", "it is not")])
+    if [fault.split(": ", 1)[1] for fault in lost] != ["kept", "once", "twice", "absent"]:
+        wrong.append(f"gone reports {lost} of three rows gone, one retired and one retired that is held")
+    if gone(["absent", "twice"], made, []) != []:
+        wrong.append("gone reports a row of a matrix that holds every row of its base")
+    bare = unbroken(made, sources({"A": "a.rs", "B": "b.rs", "FOLDER": "crates/b", "lower": "c.rs", "N": 1}))
+    if bare != ["a source file no row breaks: B (b.rs)"]:
+        wrong.append(f"unbroken reports {bare} of one file with rows and one with none")
+    return wrong
 
 
 def check() -> int:
-    """`--check`: every row's text found exactly once in its file in the checkout, each row a change, and at least
-    `FLOOR` rows; nothing run."""
+    """`--check`: every row's text found exactly once in its file in the checkout, each row a change, every row of
+    the merge base held or retired, every source file named here broken by a row, and at least `FLOOR` rows; nothing
+    run."""
     wrong = self_check()
     if len(ROWS) < FLOOR:
         wrong.append(f"the matrix holds {len(ROWS)} rows, fewer than its floor of {FLOOR}")
+    try:
+        base, before = base_rows()
+    except NoBase as error:
+        base, before = "", None
+        wrong.append(f"the base's rows cannot be read, so nothing says the matrix kept them: {error}")
+    wrong += gone(before or [], ROWS, RETIRED if before is not None else [])
+    wrong += unbroken(ROWS, sources(globals()))
     wrong += [f"a row that changes nothing: {what}" for what, _, old, new in ROWS if old == new]
     dead = dead_rows(ROWS, lambda path: (NATIVE / path).read_text())
     wrong += [f"a row that does not apply once guards nothing: {row}" for row in dead]
@@ -1882,7 +1980,9 @@ def check() -> int:
     if wrong:
         print(f"{len(wrong)} faults in the {len(ROWS)} rows of the sabotage matrix ({len(dead)} find their text other than once)", file=sys.stderr)
         return 1
-    print(f"sabotage rows: OK — {len(ROWS)} rows (floor {FLOOR}), each a change that finds its text once in its file")
+    kept = f"every one of the {len(before)} rows at {base} held or retired" if before is not None else f"no matrix at {base} to compare with"
+    print(f"sabotage rows: OK — {len(ROWS)} rows (floor {FLOOR}), each a change that finds its text once in its file; "
+          f"{kept}; {len(sources(globals()))} source files, each broken by a row")
     return 0
 
 
