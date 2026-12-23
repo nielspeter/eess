@@ -111,18 +111,18 @@ mod tests {
     /// What several rules tell in the same words of one place is listed once, where it was told first, and says how often.
     #[test]
     fn a_finding_told_again_is_listed_once_and_counted() {
-        let between = told_of(|v| v.line = 9);
-        let run = vec![
-            told_of(|_| ()),
-            between.clone(),
-            told_of(|_| ()),
-            told_of(|_| ()),
-        ];
-        let note = "Reported 3 times in this run under this rule id and subject; listed once.";
-        let listed = told_of(|v| {
-            v.message = format!("nothing here holds `yaml` {note}");
-            v.suggestion = Some(format!("Install it. {note}"));
-        });
-        assert_eq!(dedupe_config_findings(run), [listed, between]);
+        for times in [2, 3] {
+            let between = told_of(|v| v.line = 9);
+            let mut run = vec![told_of(|_| ()), between.clone()];
+            run.resize(times + 1, told_of(|_| ()));
+            let note = format!(
+                "Reported {times} times in this run under this rule id and subject; listed once."
+            );
+            let listed = told_of(|v| {
+                v.message = format!("nothing here holds `yaml` {note}");
+                v.suggestion = Some(format!("Install it. {note}"));
+            });
+            assert_eq!(dedupe_config_findings(run), [listed, between]);
+        }
     }
 }
