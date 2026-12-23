@@ -13,6 +13,7 @@
   [0309](./0309-a-default-inside-a-destructured-parameter-is-not-read-by-the-class-rules.md), recorded
   there, and split out by #137's second method review.
 - **Reported:** 2026-09-14 · **Fixed:** 2026-09-19 (PR #143)
+- **Origin, as the board's row said it:** self-found · CONTROL of [0309](./0309-a-default-inside-a-destructured-parameter-is-not-read-by-the-class-rules.md), split by review of [0306](./0306-no-silent-catch-and-no-magic-numbers-walk-their-own-member-list.md) (from the board's row, 2026-12-23)
 
 ## Symptom
 
