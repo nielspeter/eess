@@ -9107,10 +9107,73 @@
     "because": [
      {
       "file": "hidden_broken/app/b.py",
-      "line": 1,
+      "line": 2,
       "says": [
-       "`hidden_broken/app/b.py` cannot be read or parsed",
-       "cannot be read"
+       "`hidden_broken/app/b.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module left out whose extension's source does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "compiled_broken",
+            "ignore": [
+             "app/fast.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "compiled_broken"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what an extension imports is read of the source beside it",
+    "because": [
+     {
+      "file": "compiled_broken/app/fast.py",
+      "line": 2,
+      "says": [
+       "`compiled_broken/app/fast.py` cannot be parsed: a syntax error for Python 3.",
+       ", which runs these rules"
       ]
      }
     ]

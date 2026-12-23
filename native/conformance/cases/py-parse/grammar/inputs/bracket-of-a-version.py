@@ -1,0 +1,2 @@
+f(
+lazy import a
