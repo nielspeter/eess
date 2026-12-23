@@ -406,7 +406,7 @@ jobs:
             "$venv/bin/python" -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '$python'"
             "$venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheels/eess_binding-*-abi3-*.whl
             "$venv/bin/pip" install --no-deps -e packages/core/python -e packages/py
-            "$venv/bin/pip" install 'pytest>=9' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
+            "$venv/bin/pip" install 'pytest>=9' 'pytest-xdist>=3' 'mypy==2.5.0' 'jsonschema>=4' types-jsonschema
           done
       - name: eess's tests
         working-directory: packages/core/python
@@ -416,6 +416,8 @@ jobs:
         run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
       - name: The engine's calls back to a caller's functions
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
+      - name: A forked process, refused or judged
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
       - name: mypy --strict
         run: '"$RUNNER_TEMP/venv/bin/python" -m mypy --strict --exclude /fixtures/ packages/core/python packages/py/src packages/py/tests arch_rules.py'
       # Dogfood: eess-py judges its own package by the repository's rule file in Python (plan 0686, task 62).

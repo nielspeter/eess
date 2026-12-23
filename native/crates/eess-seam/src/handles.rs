@@ -30,10 +30,13 @@
 //!    older than what was loaded last. Node's host reads a corpus with the handle that holds it.
 //! 2. Keep the run's reporting state on a handle of its own, as `reporterHandle()` does there: what
 //!    is recorded while a function runs is not in the state read outside it.
-//! 3. Drop a handle that faulted: it stays, first in line (bug 0886).
 //!
-//! Each is owed to the first task that needs it (plan 0686: 82, 99 and 58). With the three, these
-//! handles do all that Node's do, and one of the two ways should go.
+//! Each is owed to the first task that needs it (plan 0686: 82 and 99). With the two, these handles
+//! do all that Node's do, and one of the two ways should go.
+//!
+//! A handle whose engine faulted has a new one before the next request has it, as Node's host drops
+//! its own (`dropFaulted`): what a panic left half-written is read by nobody, and one request's fault
+//! is not the next one's (bug 0886). What the engine held goes with it, the run's reporting state too.
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use crate::{Declined, Engine, HostFn, Judging, Waits};
@@ -179,10 +182,13 @@ impl Handles {
         self.changed.notify_all();
     }
 
-    /// The handle `at` made free; not where it was asked to forget, which is its holder's to do.
-    fn freed(&self, at: usize) -> bool {
+    /// The handle `at` made free, with a new engine where its own faulted; not where it was asked to
+    /// forget, which is its holder's to do.
+    fn freed(&self, at: usize, faulted: bool) -> bool {
         let handle = &mut self.lock()[at];
-        if std::mem::take(&mut handle.forget) {
+        if faulted {
+            *handle = Handle::new(handle.engine.beside());
+        } else if std::mem::take(&mut handle.forget) {
             return false;
         }
         handle.doing = Doing::Nothing;
@@ -208,8 +214,9 @@ impl Held<'_> {
 
 impl Drop for Held<'_> {
     fn drop(&mut self) {
+        let faulted = self.engine.faulted();
         // Free in the same step as nothing is left to forget, so none asked for meanwhile is lost.
-        while !self.of.freed(self.at) {
+        while !self.of.freed(self.at, faulted) {
             // Refused only from inside a request of this handle, and that is judged.
             let _ = self.engine.clear();
             crate::trim::give_back();
@@ -529,18 +536,48 @@ mod tests {
         }
     }
 
-    /// A function that panics leaves its handle free: the next request is answered, by the fault that
-    /// handle now has.
+    /// A panic is its own request's fault: the next is judged as if there had been none, by a new
+    /// engine in the faulted one's place, which has nothing of what that one held.
     #[test]
-    fn a_function_that_panics_frees_its_handle() {
+    fn a_fault_is_its_own_requests() {
         for handles in both() {
-            let (said, kept) = within(move || {
-                rule(&handles, &mut || panic!("the function broke"));
-                let said = judged(&handles.judge(&requests().1, None, None));
-                (said, handles.lock().len())
+            let (alone, fault, without, next, threads) = within(move || {
+                let alone = rule(&handles, &mut || {});
+                let fault = rule(&handles, &mut || panic!("the function broke"));
+                let without = judged(&handles.judge(&requests().1, None, None));
+                let next = rule(&handles, &mut || {});
+                let threads: Vec<usize> =
+                    handles.lock().iter().map(|h| h.engine.threads()).collect();
+                (alone, fault, without, next, threads)
             });
-            assert!(said.to_string().contains("the function broke"), "{said}");
-            assert_eq!(kept, 1);
+            assert_eq!(fault["fault"], "panic", "{fault}");
+            assert_eq!(fault["detail"], "the function broke", "{fault}");
+            // The corpus went with the engine that held it: said, and never judged as an empty one.
+            assert_ne!(without["judged"], true, "{without}");
+            assert!(without.get("fault").is_none(), "{without}");
+            assert_eq!(next, alone);
+            assert_eq!(threads, [2]);
+        }
+    }
+
+    /// What another handle holds stays where one faults.
+    #[test]
+    fn a_fault_takes_nothing_from_another_handle() {
+        for handles in both() {
+            let (outer, held) = within(move || {
+                let outer = rule(&handles, &mut || {
+                    let inner = rule(&handles, &mut || panic!("the inner one broke"));
+                    assert_eq!(inner["fault"], "panic", "{inner}");
+                });
+                let held = judged(&handles.judge(
+                    &requests().1,
+                    None,
+                    Some(&mut |call: String| notes(&call)),
+                ));
+                (outer, held)
+            });
+            assert_eq!(outer["judged"], true, "{outer}");
+            assert_eq!(held, outer);
         }
     }
 }
