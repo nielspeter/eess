@@ -1016,6 +1016,25 @@ impl PyRule {
         Ok(reached.map(|(place, _)| place).collect())
     }
 
+    /// The runs the rule's names are asked of: those that judge a file its globs select, whether or not that file holds what the
+    /// rule is of, for another run's say nothing of what it judges. Where they select no file at all, each run is asked.
+    fn in_use<'r, 'p>(
+        &self,
+        project: &Project,
+        runs: &'r [Modules<'p>],
+        owners: &Owners,
+    ) -> Result<Vec<&'r Modules<'p>>, String> {
+        let reached = self.reached(project)?;
+        let in_use = runs.iter().enumerate();
+        let in_use =
+            in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));
+        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(_, run)| run).collect();
+        if in_use.is_empty() {
+            in_use.extend(runs);
+        }
+        Ok(in_use)
+    }
+
     /// The findings of `causes`, one for each, which nothing suppresses, but for one `already` says: each framed in the file
     /// of `project` it is at, as a condition's are.
     fn told(
@@ -1105,20 +1124,10 @@ impl PyRule {
             .map(DeadGlob::said)
             .collect();
         let mut causes = Vec::new();
-        // The rule's names are asked of the runs that judge a file its globs select, whether or not that file holds what the
-        // rule is of: another run's say nothing of what it judges. Where they select no file at all, each run is asked.
-        let reached = self.reached(project)?;
-        let in_use = runs.iter().enumerate();
-        let in_use =
-            in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));
-        let mut in_use: Vec<&Modules<'_>> = in_use.map(|(_, run)| run).collect();
-        if in_use.is_empty() {
-            in_use.extend(runs);
-        }
         // A project with no Python file names none: the kernel's zero-loaded finding says that.
         let mut not_checked = Vec::new();
         if !project.source_empty() {
-            let faults = self.faults(&in_use)?;
+            let faults = self.faults(&self.in_use(project, runs, owners)?)?;
             violations.extend(faults.violations);
             causes.extend(faults.causes);
             not_checked = faults.not_checked;
