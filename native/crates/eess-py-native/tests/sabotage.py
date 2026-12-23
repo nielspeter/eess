@@ -72,6 +72,7 @@ BINDINGS = f"{CRATE}/src/bindings.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
 CYCLES = f"{CRATE}/src/cycles.rs"
 DEFINED = f"{CRATE}/src/defined.rs"
+ELEMENTS = f"{CRATE}/src/elements.rs"
 HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
@@ -789,6 +790,12 @@ ROWS = [
     ("handlers: one that is not silent is a cause", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "false && !handlers::is_silent(handler)"),
     ("handlers: never a cause where it is not silent", JUDGE, "self.only_if_silent && !handlers::is_silent(handler)", "!handlers::is_silent(handler)"),
     ("handlers: to tell settles a rule that selects none", JUDGE, "let why = if self.only_if_silent {", "let why = if true {"),
+    # What an author's function is handed (task 108): what `elements.rs` makes of a `def`, held to its table.
+    ("elements: a decorated function is on its `def`'s line", ELEMENTS, "            line: def.first_line,\n", "            line: def.line,\n"),
+    ("elements: a parameter by name alone said to be by either", ELEMENTS, "ParamKind::KeywordOnly => \"keyword-only\"", "ParamKind::KeywordOnly => \"positional-or-keyword\""),
+    ("elements: a parameter by place alone said to be by either", ELEMENTS, "ParamKind::PositionalOnly => \"positional-only\"", "ParamKind::PositionalOnly => \"positional-or-keyword\""),
+    ("elements: a field that is none left out", ELEMENTS, "    returns: Option<&'f str>,\n", "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    returns: Option<&'f str>,\n"),
+    ("elements: a field the table does not name", ELEMENTS, "            FieldDef::of(\"inClass\", Gives::Flag),\n", ""),
     ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
@@ -1263,7 +1270,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1049
+FLOOR = 1054
 
 
 def self_check() -> list[str]:

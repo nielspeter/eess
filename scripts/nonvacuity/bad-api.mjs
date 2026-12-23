@@ -13,6 +13,8 @@
  *   whose word would say less than it does;
  * - a step whose kind the source does not say, past the number pinned;
  * - a method of a generated builder edited by hand;
+ * - a record of what the engine hands a caller's function: a field it sends that the description lacks, one it
+ *   does not send, one of another type, one said to be the host's, a whole record; and an engine that says nothing;
  * - a dialect a host has no builders for with no record saying when, a record of one it has, and a record
  *   that is not there, is closed, or does not say it.
  *
@@ -32,6 +34,8 @@ const NAME = 'bad-api'
 const DOCS = 'packages/md/src/builders/docs.ts'
 const DESCRIPTION = 'native/api/eess-md.json'
 const BUILDER = 'packages/py/src/eess_py/_builder.py'
+const PY = 'native/api/eess-py.json'
+const SENT = 'native/crates/eess-py-native/steps.json'
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md'
@@ -49,6 +53,13 @@ function edited(file, ...edits) {
     text = text.replace(from, () => to)
   }
   return new Map([[path, text]])
+}
+
+/** The overlay that holds the JSON of `file` as `change` leaves it. */
+function rewritten(file, change) {
+  const value = JSON.parse(readFileSync(join(ROOT, file), 'utf8'))
+  change(value)
+  return new Map([[join(ROOT, file), JSON.stringify(value)]])
 }
 
 /** The overlay that holds `docs.ts` with members planted in `DocsRuleBuilder`, and declarations after it. */
@@ -167,6 +178,41 @@ const SCENARIOS = {
     overlay: edited(BUILDER, 'return self._step("areMethods")', 'return self._step("areAsync")'),
     gives: [['api/builder-differs', `${BUILDER} is not what its description gives`]],
   }),
+  'api/element-differs': () => ({
+    overlay: rewritten(PY, (api) => {
+      const [made, held] = api.elements
+      const field = (name) => made.fields.find((f) => f.name === name)
+      made.fields = made.fields.filter((f) => f.name !== 'inClass')
+      made.fields.push({ name: 'planted', type: { is: 'text' } }, { name: 'node', type: { untyped: 'planted' }, host: 'python' })
+      field('line').type = { is: 'text' }
+      delete field('returns').optional
+      field('path').host = 'python'
+      made.subject = 'modules'
+      held.name = 'Planted'
+    }),
+    gives: [
+      `the engine sends Function.inClass, and ${PY} lacks it`,
+      `${PY} has Function.planted, which the engine does not send`,
+      'Function.line is {"optional":false,"type":{"is":"number"}} as the engine sends it',
+      'Function.returns is {"optional":true,"type":{"is":"text"}} as the engine sends it',
+      `the engine sends Function.path, which ${PY} says python's runtime makes`,
+      'Function is {"of":"functions"} as the engine sends it',
+      `the engine sends Parameter, and ${PY} lacks it`,
+      `${PY} has Planted, which the engine does not send`,
+    ].map((says) => ['api/element-differs', says]),
+    // A field its host makes is not asked of the engine.
+    not: 'Function.node',
+  }),
+  'api/elements-the-engine-does-not-say': () => ({
+    overlay: together(
+      rewritten(SENT, (table) => delete table.elements),
+      rewritten(DESCRIPTION, (api) => (api.elements = [])),
+    ),
+    gives: [
+      ['api/element-differs', `${SENT} does not say what the engine sends`],
+      ['api/element-differs', "nothing says what eess-md's sends"],
+    ],
+  }),
   'api/host-without-a-dialect': () => ({
     notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-md')),
     gives: [['api/host-without-a-dialect', 'Python eess-md: the host has no generated builders']],
@@ -198,8 +244,12 @@ const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCE
 try {
   for (const id of chosen) {
     if (!Object.hasOwn(SCENARIOS, id)) throw new Error(`no scenario ${id}`)
-    const { overlay, gives, notYet } = SCENARIOS[id]()
+    const { overlay, gives, notYet, not } = SCENARIOS[id]()
     const { findings } = apiFindings(overlay, notYet)
+    if (not && findings.some((f) => f.message.includes(not))) {
+      console.error(`${NAME}: ${id} reported ${not}, which is right as it is: ${JSON.stringify(findings)}`)
+      process.exit(0)
+    }
     for (const [ruleId, says] of gives) {
       const found = findings.find((f) => f.ruleId === ruleId && f.message.includes(says))
       if (!found) {

@@ -11,6 +11,9 @@
  * - **the generated builders**, written again from the checked-in descriptions
  *   (`scripts/api/emit-python.mjs`): a line edited by hand is `api/builder-differs`. eess-py's
  *   description is its API's source, so its builder is all there is to compare;
+ * - **what the engine hands a caller's function** (`elements`, task 108), described for the hosts and said by
+ *   the engine of itself (`SENT_BY`): a field that one has and the other lacks, or gives another type, is
+ *   `api/element-differs`;
  * - **every host has every dialect's builders** (clause 1), or names the record that says when
  *   (`NOT_YET`): `api/host-without-a-dialect`, and a name there no longer needs is `api/not-yet-stale`.
  *   The record is read: a plan that is gone or closed, a task it does not have or has built, is
@@ -55,6 +58,9 @@ export const NOT_YET = new Map([
   ['Python eess-ts', { plan: PLAN, outOfScope: "**eess-ts's Python builders.**" }],
   ['TypeScript eess-py', { plan: PLAN, outOfScope: "**eess-py's TypeScript builders**" }],
 ])
+
+/** Where the engine of a dialect says what it sends a caller's function: its table, as data (`elements`). */
+const SENT_BY = new Map([['eess-py', 'native/crates/eess-py-native/steps.json']])
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
 export const KINDLESS = 85
@@ -166,6 +172,7 @@ export function apiFindings(overlay = new Map(), notYet = NOT_YET) {
       suggestion: 'Remove the file, or generate its builders (scripts/api/emit-python.mjs).',
     })
   }
+  for (const file of known) findings.push(...elementsDiffer(file, read))
   let builders = []
   try {
     builders = generated((file) => read(file) ?? '')
@@ -195,6 +202,83 @@ export function apiFindings(overlay = new Map(), notYet = NOT_YET) {
   if (refusals.length === 0) findings.push(...kindless(descriptions))
   return { findings, descriptions, builders, sources: sourcesOf(descriptions) }
 }
+
+/** Each record of a description or an engine's table, and each of its fields: what it is called → what is said of it. */
+function recordsOf(elements) {
+  const said = new Map()
+  for (const { name, subject, fields } of elements ?? []) {
+    said.set(name, { of: subject ?? 'a part of another' })
+    for (const { name: field, type, optional = false, host } of fields)
+      said.set(`${name}.${field}`, { type, optional, host })
+  }
+  return said
+}
+
+/** What the engine sends a caller's function and what the description says it does, where they differ (`elements`). */
+function elementsDiffer(file, read) {
+  const finding = (message, suggestion) => ({
+    ruleId: 'api/element-differs',
+    file,
+    message,
+    suggestion,
+  })
+  const json = (from) => {
+    try {
+      return JSON.parse(read(from) ?? '')
+    } catch {
+      return undefined
+    }
+  }
+  const { dialect, elements } = json(file) ?? {}
+  const table = SENT_BY.get(dialect)
+  if (table === undefined)
+    return elements === undefined
+      ? []
+      : [
+          finding(
+            `${file} says what the engine sends (\`elements\`), and nothing says what ${dialect}'s sends`,
+            'Have the engine write its records out as data, and name the file in SENT_BY (scripts/check-api.mjs).',
+          ),
+        ]
+  const sent = json(table)?.elements
+  if (sent === undefined)
+    return [
+      finding(
+        `${table} does not say what the engine sends (\`elements\`)`,
+        `Write ${table} again.`,
+      ),
+    ]
+  const [engine, described] = [recordsOf(sent), recordsOf(elements)]
+  const fix = `Correct ${file} and run \`npm run generate:api\`, or the engine's table, which ${table} writes out.`
+  const out = []
+  for (const [name, says] of engine) {
+    const mine = described.get(name)
+    if (mine === undefined) out.push(finding(`the engine sends ${name}, and ${file} lacks it`, fix))
+    else if (mine.host)
+      out.push(
+        finding(`the engine sends ${name}, which ${file} says ${mine.host}'s runtime makes`, fix),
+      )
+    else if (canonical(mine) !== canonical(says))
+      out.push(
+        finding(
+          `${name} is ${canonical(says)} as the engine sends it, and ${canonical(mine)} in ${file}`,
+          fix,
+        ),
+      )
+  }
+  for (const [name, { host }] of described)
+    if (!host && !engine.has(name))
+      out.push(finding(`${file} has ${name}, which the engine does not send`, fix))
+  return out
+}
+
+/** A value as text, its keys in order. */
+const canonical = (value) =>
+  JSON.stringify(value, (_, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  )
 
 /** The number of steps without a kind, where it is not the one pinned: a new one, or a pin to lower. */
 function kindless(descriptions) {

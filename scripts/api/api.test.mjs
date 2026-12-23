@@ -35,7 +35,7 @@ test('the steps every builder shares are the ones the kernel reads', () => {
   assert.deepEqual(read.sort(), Object.keys(SHARED_KINDS).sort())
 })
 
-test('every class and option shape a description refers to is described', () => {
+test('every class, option shape and record a description refers to is described', () => {
   const apis = new Map(
     readdirSync(join(ROOT, 'native/api'))
       .filter((f) => !f.endsWith('.schema.json'))
@@ -58,9 +58,17 @@ test('every class and option shape a description refers to is described', () => 
         references++
         if (!has(api.options, v.options)) missing.push(`${dialect}: the option shape ${v.options}`)
       }
+      if (v.element && api.elements) {
+        references++
+        if (!has(api.elements, v.element.name))
+          missing.push(`${dialect}: the record ${v.element.name}`)
+      }
       for (const inner of Object.values(v)) refer(inner)
     }
-    refer([api.classes, api.functions, api.options])
+    refer([api.classes, api.functions, api.options, api.elements ?? []])
+    for (const { name, subject } of api.elements ?? [])
+      if (subject && !api.subjects?.includes(subject))
+        missing.push(`${dialect}: ${name}'s subject ${subject}`)
   }
   assert.ok(references > 100, `${references} references read`)
   assert.deepEqual(missing, [])
