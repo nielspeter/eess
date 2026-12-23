@@ -47,10 +47,12 @@ ${all.map((f) => `            ${snake(f.name)}=${f.read},`).join('\n')}
 
 /**
  * The class of each element of a description, `{ name, text }`, those it describes first. `how` is the emitter's:
- * `typeOf(type)`, Python's word for a type that holds no element; `docstring(doc, indent)`; and `snake(name)`. The text asks for
- * `dataclass`, `Any` and `Self`, and for `Literal` where a field is one of some texts.
+ * `typeOf(type)`, Python's word for a type that holds no element; `docstring(doc, indent)`; `snake(name)`; and `docOf(name)`,
+ * what is said of an element whose fields are not. The text asks for `dataclass`, `Any` and `Self`, and for `Literal` where a
+ * field is one of some texts.
  */
 export function elementClasses(api, how) {
+  const { docOf = () => 'What a function of your own is given. It has no fields yet.' } = how
   const described = api.elements ?? []
   const said = new Set(described.map((e) => e.name))
   return [
@@ -59,7 +61,7 @@ export function elementClasses(api, how) {
       .filter((name) => !said.has(name))
       .map((name) => ({
         name,
-        text: `class ${name}:\n    """What a function of your own is given. It has no fields yet."""\n`,
+        text: `class ${name}:\n${how.docstring(docOf(name), '    ')}`,
       })),
   ]
 }
