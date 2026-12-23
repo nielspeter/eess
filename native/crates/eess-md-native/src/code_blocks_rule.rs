@@ -9,6 +9,7 @@
 //! order: the document, the fence's line, the block's text and the parser's verdict. A block is
 //! `(document, index among the parsed blocks, fence line)`.
 use crate::num::usize_of;
+use eess_kernel::words::Words;
 use std::rc::Rc;
 
 use serde_json::Value;
@@ -381,7 +382,12 @@ fn stringified(v: Option<&Value>) -> String {
 }
 
 /// `budgetPart(value, fallback, field)`: a whole number of milliseconds within a timer's range.
-fn budget_part(v: Option<&Value>, fallback: f64, field: &str) -> Result<f64, String> {
+fn budget_part(
+    v: Option<&Value>,
+    fallback: f64,
+    field: &str,
+    words: &Words,
+) -> Result<f64, String> {
     let v = match v {
         None | Some(Value::Null) => return Ok(fallback),
         Some(v) if v.get("$undefined").is_some() => return Ok(fallback),
@@ -390,7 +396,9 @@ fn budget_part(v: Option<&Value>, fallback: f64, field: &str) -> Result<f64, Str
     match v.as_f64() {
         Some(n) if n.fract() == 0.0 && (0.0..=MAX_TIMER_MS).contains(&n) => Ok(n),
         _ => Err(format!(
-            "parseCodeBlocks: budget.{field} is {}; it must be a whole number of milliseconds from 0 to 2147483647.",
+            "{}: budget.{} is {}; it must be a whole number of milliseconds from 0 to 2147483647.",
+            words.step("parseCodeBlocks"),
+            words.step(field),
             v.get("$number").and_then(Value::as_str).map_or_else(
                 || v.to_string(),
                 |w| if w == "NaN" || w.contains("Infinity") {
@@ -423,32 +431,36 @@ fn summary(language: &str, name: &str, version: &str, n: usize, failure: Option<
 pub fn parse_plan(
     args: &[Value],
     corpora: &crate::judge::Corpora,
+    words: &Words,
 ) -> Result<crate::judge::Judgement, String> {
     use crate::judge::Judgement;
+    let step = words.step("parseCodeBlocks");
     let refuse = |m: String| Ok(Judgement::Refused(m));
     let o = args.get(1).unwrap_or(&Value::Null);
     let Some(language) = non_empty(&o["language"]) else {
-        return refuse("parseCodeBlocks: `language` is empty. Name the info-string tag to check, e.g. \"mermaid\".".into());
+        return refuse(format!(
+            "{step}: `language` is empty. Name the info-string tag to check, e.g. \"mermaid\"."
+        ));
     };
     let parser = &o["parser"];
     let (name, version) = match (non_empty(&parser["name"]), non_empty(&parser["version"])) {
         (Some(n), Some(v)) => (n, v),
         (n, _) => {
             return refuse(format!(
-                "parseCodeBlocks: the parser has no {}. A parser names itself, so a finding can say what judged the block.",
+                "{step}: the parser has no {}. A parser names itself, so a finding can say what judged the block.",
                 if n.is_some() { "version" } else { "name" }
             ));
         }
     };
     if let Some(why) = parser["canaries"]["$unreadable"].as_str() {
         return refuse(format!(
-            "parseCodeBlocks: the canaries of {name}@{version} could not be read: {why}"
+            "{step}: the canaries of {name}@{version} could not be read: {why}"
         ));
     }
     let declared = parser["canaries"].as_array().cloned().unwrap_or_default();
     if declared.is_empty() {
         return refuse(format!(
-            "parseCodeBlocks: the parser {name}@{version} declares no canaries. A parser declares at least one block it must reject, so a parser that accepts everything is caught."
+            "{step}: the parser {name}@{version} declares no canaries. A parser declares at least one block it must reject, so a parser that accepts everything is caught."
         ));
     }
     let mut canaries = Vec::new();
@@ -460,7 +472,7 @@ pub fn parse_plan(
             }
             _ => {
                 return refuse(format!(
-                    "parseCodeBlocks: canary {} of {name}@{version} is not a block the parser must reject: it needs a non-empty `text` and `expect` of \"invalid\" or \"unrecognised\" (got {}). A canary the parser may accept catches nothing.",
+                    "{step}: canary {} of {name}@{version} is not a block the parser must reject: it needs a non-empty `text` and `expect` of \"invalid\" or \"unrecognised\" (got {}). A canary the parser may accept catches nothing.",
                     i + 1,
                     stringified(expect)
                 ));
@@ -468,12 +480,21 @@ pub fn parse_plan(
         }
     }
     let budget = &o["budget"];
-    let start_up = match budget_part(budget.get("startUpMs"), DEFAULT_START_UP_MS, "startUpMs") {
+    let start_up = match budget_part(
+        budget.get("startUpMs"),
+        DEFAULT_START_UP_MS,
+        "startUpMs",
+        words,
+    ) {
         Ok(n) => n,
         Err(m) => return refuse(m),
     };
-    let per_block = match budget_part(budget.get("perBlockMs"), DEFAULT_PER_BLOCK_MS, "perBlockMs")
-    {
+    let per_block = match budget_part(
+        budget.get("perBlockMs"),
+        DEFAULT_PER_BLOCK_MS,
+        "perBlockMs",
+        words,
+    ) {
         Ok(n) => n,
         Err(m) => return refuse(m),
     };
@@ -564,14 +585,20 @@ fn read_verdict(v: &Value) -> Result<Value, String> {
     }
 }
 
+/// The option that gives the parser more time, as it is written.
+fn larger_budget(words: &Words) -> String {
+    let budget = words.record(&[("startUpMs", None), ("perBlockMs", None)]);
+    words.option("budget", &budget)
+}
+
 /// A parser run that returned: its verdicts past the canaries, or why they cannot be read (the budget,
 /// the count, a verdict's shape, a canary answered wrongly), with its remedy.
 fn read_returned(
-    ran: &Value,
-    canaries: &[Value],
+    (ran, canaries): (&Value, &[Value]),
     text_count: usize,
     budget_ms: f64,
     budget_text: &str,
+    words: &Words,
 ) -> Result<Vec<Value>, (String, String)> {
     let fail = |cause: String, remedy: &str| (cause, remedy.to_string());
     let elapsed = ran["elapsedMs"].as_f64().unwrap_or(0.0);
@@ -581,7 +608,10 @@ fn read_returned(
                 "the parse took {} ms, past its budget of {budget_text}",
                 whole((elapsed + 0.5).floor())
             ),
-            "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+            &format!(
+                "Find the block that slows the parser, or raise the budget with `{}` if the parser is merely slow.",
+                larger_budget(words)
+            ),
         ));
     }
     let values = ran["values"].as_array();
@@ -601,7 +631,21 @@ fn read_returned(
             Err(problem) => {
                 return Err(fail(
                     format!("the parser's answer for text {} {problem}", i + 1),
-                    "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+                    &format!(
+                        "Return {}, {} or {} for every text, with a non-empty message and remedy.",
+                        words.record(&[("outcome", Some("valid"))]),
+                        words.record(&[
+                            ("outcome", Some("invalid")),
+                            ("message", None),
+                            ("line", None),
+                            ("remedy", None)
+                        ]),
+                        words.record(&[
+                            ("outcome", Some("unrecognised")),
+                            ("message", None),
+                            ("remedy", None)
+                        ])
+                    ),
                 ));
             }
         }
@@ -625,7 +669,7 @@ fn read_returned(
 
 /// What the parser's run says, read as eess-md reads it (`readAll` and the run's failures): each
 /// block's verdict, or the instrument's failure, and the summary.
-pub fn read_verdicts(args: &[Value]) -> Result<crate::judge::Judgement, String> {
+pub fn read_verdicts(args: &[Value], words: &Words) -> Result<crate::judge::Judgement, String> {
     let plan = args.first().unwrap_or(&Value::Null);
     let ran = args.get(1).unwrap_or(&Value::Null);
     let canaries = plan["canaries"].as_array().cloned().unwrap_or_default();
@@ -662,9 +706,15 @@ pub fn read_verdicts(args: &[Value]) -> Result<crate::judge::Judgement, String> 
         )),
         Some("timeout") => Err((
             format!("the parse ran past its budget of {budget_text}{}", where_(block_index)),
-            own_remedy.unwrap_or_else(|| "Find the block that hangs the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.".to_string()),
+            own_remedy.unwrap_or_else(|| format!("Find the block that hangs the parser, or raise the budget with `{}` if the parser is merely slow.", larger_budget(words))),
         )),
-        Some("returned") => read_returned(ran, &canaries, text_count, budget_ms, budget_text),
+        Some("returned") => read_returned(
+            (ran, &canaries),
+            text_count,
+            budget_ms,
+            budget_text,
+            words,
+        ),
         _ => return Err("a parser run that is not described".into()),
     };
     let (language, name, version) = (

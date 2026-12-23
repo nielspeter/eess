@@ -498,6 +498,8 @@ fn lane(v: &Value, k: usize) -> Result<Lane, String> {
         // check-ledger.mjs passes no label, closeInPlace or expectEmptyHeaders: the defaults.
         labels: crate::ledger::default_labels(),
         close_in_place: false,
+        // The gate's own lanes: eess's, written in TypeScript.
+        words: eess_kernel::words::TYPESCRIPT,
         expect_empty_headers: false,
     })
 }

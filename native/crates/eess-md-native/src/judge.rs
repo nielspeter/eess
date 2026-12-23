@@ -45,7 +45,7 @@ use crate::terms_rule::{
 };
 use eess_kernel::jsre::why_refused;
 use eess_kernel::report::ReportMode;
-use eess_kernel::words::TYPESCRIPT;
+use eess_kernel::words::{Language, TYPESCRIPT, Words};
 
 /// A corpus as the caller loaded it: its documents and index, the globs it was loaded with, and,
 /// for a text corpus, the texts of its files (`readCorpusFile` reads those, not the disk).
@@ -214,6 +214,7 @@ pub fn judge(kind: &str, plan: &Value, corpora: &Corpora, unfiltered: bool) -> J
         unfiltered,
         None,
         &eess_kernel::Invocation::default(),
+        &TYPESCRIPT,
     )
 }
 
@@ -226,6 +227,7 @@ pub fn judge_with(
     unfiltered: bool,
     host: Option<&crate::host::Host>,
     run: &eess_kernel::Invocation,
+    words: &Words,
 ) -> Judgement {
     // A rule whose readers call the caller's functions on what they read (a field's `value` and
     // `split`, a `normalize`) is read again with each wanted argument answered, until nothing new
@@ -236,7 +238,7 @@ pub fn judge_with(
     let judgement = loop {
         crate::resolve::reread_rules();
         crate::host::start_reading();
-        let judgement = judge_plan(run, kind, plan, corpora, unfiltered, host);
+        let judgement = judge_plan((run, words), kind, plan, corpora, unfiltered, host);
         let outcome = crate::host::take_outcome();
         let wanted = crate::host::take_wanted();
         // A hand-written predicate inside `and`/`or`/`not` or a lift is asked about an element
@@ -318,14 +320,14 @@ pub fn judge_with(
                     .into(),
             })
         }
-        Judgement::Declined(why) => Judgement::Declined(why_refused(plan, &TYPESCRIPT, why)),
-        Judgement::Refused(why) => Judgement::Refused(why_refused(plan, &TYPESCRIPT, why)),
+        Judgement::Declined(why) => Judgement::Declined(why_refused(plan, words, why)),
+        Judgement::Refused(why) => Judgement::Refused(why_refused(plan, words, why)),
         other => other,
     }
 }
 
 fn judge_plan(
-    run: &eess_kernel::Invocation,
+    (run, words): (&eess_kernel::Invocation, &Words),
     kind: &str,
     plan: &Value,
     corpora: &Corpora,
@@ -346,7 +348,7 @@ fn judge_plan(
             .first()
             .and_then(|id| corpora.get(id))
             .map(|h| &h.md);
-        return match crate::queries::rule_sentence(chain, corpus) {
+        return match crate::queries::rule_sentence(chain, corpus, words) {
             Ok(rule) => Judgement::Output(json!({ "rule": rule })),
             Err(why) => Judgement::Declined(format!("describeRule() of {entry}(): {why}")),
         };
@@ -354,7 +356,7 @@ fn judge_plan(
     if kind == "describe" {
         // What a token eess-md exports says it is (finding 5206).
         let condition = plan["as"].as_str() == Some("condition");
-        return match crate::queries::token_description(&chain[0], condition) {
+        return match crate::queries::token_description(&chain[0], condition, words) {
             Some(d) => Judgement::Output(json!({ "description": d })),
             None => Judgement::Declined(format!(
                 "no builder reads `{}()` as one {}",
@@ -365,7 +367,7 @@ fn judge_plan(
     }
     if kind == "call" {
         // One of eess-md's exported functions, called outside a rule (finding 5209).
-        return crate::calls::call(&chain[0], corpora);
+        return crate::calls::call(&chain[0], corpora, words);
     }
     if kind == "validate" {
         // The step just written, checked as eess-md checks it at the call (finding 5205); a
@@ -374,7 +376,7 @@ fn judge_plan(
             [id] => corpora.get(id).map(|h| &h.md),
             _ => None,
         };
-        return match crate::queries::refused_at_call(chain, corpus) {
+        return match crate::queries::refused_at_call(chain, corpus, words) {
             Some(m) => Judgement::Refused(m),
             None => Judgement::Output(json!({ "ok": true })),
         };
@@ -392,8 +394,8 @@ fn judge_plan(
     };
     if kind == "preset" {
         return match entry {
-            "adrEnforcement" => judge_adr(chain, held, unfiltered, run),
-            "honestyAtClose" | "ledgerStats" => judge_ledger(entry, chain, held, unfiltered),
+            "adrEnforcement" => judge_adr(chain, held, unfiltered, (run, words)),
+            "honestyAtClose" | "ledgerStats" => judge_ledger(entry, chain, held, unfiltered, words),
             _ => Judgement::Declined(format!("the preset {entry}() is not native")),
         };
     }
@@ -419,7 +421,7 @@ fn judge_plan(
     if kind != "rule" {
         return Judgement::Declined(format!("a call of kind `{kind}`"));
     }
-    judge_rule(entry, chain, (held, corpora), unfiltered, host)
+    judge_rule((entry, words), chain, (held, corpora), unfiltered, host)
 }
 
 /// A builder rule's receipt as the link answers it: judged, declined by its reason, or refused
@@ -447,7 +449,7 @@ fn unread(r: RunError) -> Judgement {
 /// A builder rule (`kind: "rule"`), by the builder it starts with: read, then judged on the held
 /// corpus (the other held corpora for a vocabulary over another).
 fn judge_rule(
-    entry: &str,
+    (entry, words): (&str, &Words),
     chain: &[Value],
     (held, corpora): (&Held, &Corpora),
     unfiltered: bool,
@@ -455,7 +457,7 @@ fn judge_rule(
 ) -> Judgement {
     let c = &held.md;
     match entry {
-        "links" => match link_rule_of(chain) {
+        "links" => match link_rule_of(chain, words) {
             Ok(mut r) => {
                 r.t.unfiltered = unfiltered;
                 built(
@@ -465,28 +467,28 @@ fn judge_rule(
             }
             Err(why) => Judgement::Declined(why),
         },
-        "docs" => match doc_rule_of(chain) {
+        "docs" => match doc_rule_of(chain, words) {
             Ok(mut r) => {
                 r.t.unfiltered = unfiltered;
                 built(entry, docs_rule::violations_with(&r, c, host))
             }
             Err(e) => unread(e),
         },
-        "sections" => match section_rule_of(chain) {
+        "sections" => match section_rule_of(chain, words) {
             Ok(mut r) => {
                 r.t.unfiltered = unfiltered;
                 built(entry, sections_rule::violations_with(&r, c, host))
             }
             Err(e) => unread(e),
         },
-        "pointers" => match pointer_rule_of(chain) {
+        "pointers" => match pointer_rule_of(chain, words) {
             Ok(mut r) => {
                 r.t.unfiltered = unfiltered;
                 built(entry, pointers_rule::violations_with(&r, c, host))
             }
             Err(e) => unread(e),
         },
-        "taskItems" => match task_rule_of(chain) {
+        "taskItems" => match task_rule_of(chain, words) {
             Ok(mut r) => {
                 r.chain.t.unfiltered = unfiltered;
                 built(
@@ -496,21 +498,21 @@ fn judge_rule(
             }
             Err(e) => unread(e),
         },
-        "codeBlocks" => match code_block_rule_of(chain, c) {
+        "codeBlocks" => match code_block_rule_of(chain, words, c) {
             Ok((mut r, parsed)) => {
                 r.t.unfiltered = unfiltered;
                 built(entry, crate::code_blocks_rule::violations(&r, &parsed, c))
             }
             Err(e) => unread(e),
         },
-        "mentions" => match mention_rule_of(chain) {
+        "mentions" => match mention_rule_of(chain, words) {
             Ok(mut r) => {
                 r.chain.t.unfiltered = unfiltered;
                 built(entry, mentions_rule::violations_with(&r, c, host))
             }
             Err(e) => unread(e),
         },
-        "terms" | "fields" => match term_rule_of(chain) {
+        "terms" | "fields" => match term_rule_of(chain, words) {
             Ok(mut r) => {
                 r.chain.t.unfiltered = unfiltered;
                 if let Err(why) = read_other_vocabularies(&mut r, corpora) {
@@ -520,7 +522,7 @@ fn judge_rule(
             }
             Err(e) => unread(e),
         },
-        "rows" => match row_rule_of(chain) {
+        "rows" => match row_rule_of(chain, words) {
             Ok(mut r) => {
                 r.chain.t.unfiltered = unfiltered;
                 built(entry, crate::rows_rule::violations_with(&r, c, host))
@@ -726,6 +728,7 @@ pub(crate) fn judge_ledger(
     chain: &[Value],
     held: &Held,
     unfinished: bool,
+    words: &Words,
 ) -> Judgement {
     let step = &chain[0];
     let options = step["args"].get(1).cloned().unwrap_or(Value::Null);
@@ -738,7 +741,7 @@ pub(crate) fn judge_ledger(
     };
     let docs = held.ledger_docs();
     if name == "ledgerStats" {
-        return match ledger_preset::ledger_stats(docs, &options) {
+        return match ledger_preset::ledger_stats(docs, &options, words) {
             Err(r) => refusal(r),
             Ok(s) => Judgement::Output(
                 json!({ "scanned": s.scanned, "withReadableState": s.with_readable_state, "unreadableState": s.unreadable_state, "doneItems": s.done_items }),
@@ -747,7 +750,7 @@ pub(crate) fn judge_ledger(
     }
     let texts = |file: &str| docs.iter().find(|d| d.file == file).map(|d| d.text.clone());
     if unfinished {
-        return match ledger_preset::honesty_at_close_unfinished(docs, &options, &texts) {
+        return match ledger_preset::honesty_at_close_unfinished(docs, &options, words, &texts) {
             Err(r) => refusal(r),
             Ok((r, writes)) => Judgement::Judged {
                 receipt: builder::Receipt {
@@ -764,7 +767,7 @@ pub(crate) fn judge_ledger(
             },
         };
     }
-    match ledger_preset::honesty_at_close(docs, &options, &texts) {
+    match ledger_preset::honesty_at_close(docs, &options, words, &texts) {
         Err(r) => refusal(r),
         Ok(Answer::Returned(r)) => Judgement::Judged {
             receipt: builder::Receipt {
@@ -797,7 +800,7 @@ fn judge_adr(
     chain: &[Value],
     held: &Held,
     unfinished: bool,
-    run: &eess_kernel::Invocation,
+    (run, words): (&eess_kernel::Invocation, &Words),
 ) -> Judgement {
     let mut options = match adr_options(
         &chain[0]["args"].get(1).cloned().unwrap_or(Value::Null),
@@ -807,6 +810,7 @@ fn judge_adr(
         Err(why) => return Judgement::Declined(format!("adrEnforcement: {why}")),
     };
     options.unfinished = unfinished;
+    options.words = words.clone();
     let (answer, stderr) = match adr_rule::adr_enforcement_writing(&held.md, &options, run) {
         Err(RunError::Unsupported(why)) => {
             return Judgement::Declined(format!("adrEnforcement: {why}"));
@@ -1094,7 +1098,7 @@ fn call_of(v: &Value) -> Option<(&str, Vec<Value>)> {
 
 /// The kernel's `and`/`or`/`not` over a builder's own predicates, read by `leaf`.
 /// Reads one leaf of a builder's predicate from its recorded call.
-type LeafOf<L> = dyn Fn(&str, &[Value]) -> Result<L, String>;
+type LeafOf<'a, L> = dyn Fn(&str, &[Value]) -> Result<L, String> + 'a;
 
 /// The name a leaf reader is asked under for a hand-written predicate the host evaluates (`host.rs`):
 /// its one argument is the plan's reference.
@@ -1111,7 +1115,7 @@ pub(crate) fn host_test<K: Eq + std::hash::Hash>(
     Some(Rc::new(crate::host::HostTest::of(args.first()?)?))
 }
 
-fn pred_of<L>(v: &Value, leaf: &LeafOf<L>) -> Result<Pred<L>, String> {
+fn pred_of<L>(v: &Value, leaf: &LeafOf<'_, L>) -> Result<Pred<L>, String> {
     if let Some(description) = stand_in::never_predicate(v) {
         return Ok(Pred::Never(description));
     }
@@ -1146,7 +1150,8 @@ fn pred_of<L>(v: &Value, leaf: &LeafOf<L>) -> Result<Pred<L>, String> {
 /// integer from 1 to 6. `None` when it passes, or when the recorded value cannot say (a value the
 /// recorder wrote as not data, a region object whose `JSON.stringify` this reader does not write):
 /// the field reader then takes or declines it.
-pub(crate) fn region_refusal(region: Option<&Value>, call: &str) -> Option<String> {
+pub(crate) fn region_refusal(region: Option<&Value>, call: &str, words: &Words) -> Option<String> {
+    let call = words.step(call);
     let region = match region {
         None | Some(Value::Null) => return None,
         Some(Value::String(s)) if s == "header" => return None,
@@ -1186,8 +1191,13 @@ pub(crate) fn region_refusal(region: Option<&Value>, call: &str) -> Option<Strin
         }
         Value::Array(_) | Value::Null => return None,
     };
+    let section = match words.language() {
+        Language::TypeScript => "{ section, depth? }",
+        Language::Python => r#"{"section": …}, with a "depth" where one is meant"#,
+    };
     Some(format!(
-        "{call}: region must be 'header' or {{ section, depth? }}, got {got}"
+        "{call}: region must be {} or {section}, got {got}",
+        words.text("header")
     ))
 }
 
@@ -1263,7 +1273,7 @@ pub(crate) fn cut_named(x: &Value) -> Option<Cut> {
     }
 }
 
-fn field_of(v: &Value, one_of: bool) -> Result<(Field, Option<OneOf>), String> {
+fn field_of(v: &Value, one_of: bool, words: &Words) -> Result<(Field, Option<OneOf>), String> {
     let Some(o) = v.as_object() else {
         return Err("field options that are not an object".into());
     };
@@ -1335,7 +1345,8 @@ fn field_of(v: &Value, one_of: bool) -> Result<(Field, Option<OneOf>), String> {
         cut,
         agree_rule::region_of(region.0.as_ref(), region.1),
     )
-    .with_split(split);
+    .with_split(split)
+    .with_words(words);
     Ok((
         Field {
             label,
@@ -1346,11 +1357,11 @@ fn field_of(v: &Value, one_of: bool) -> Result<(Field, Option<OneOf>), String> {
     ))
 }
 
-fn have_field_of(args: &[Value]) -> Result<Rc<HaveField>, String> {
+fn have_field_of(args: &[Value], words: &Words) -> Result<Rc<HaveField>, String> {
     let [v] = args else {
         return Err("`haveField()` with other than one options object".into());
     };
-    Ok(Rc::new(match field_of(v, true)? {
+    Ok(Rc::new(match field_of(v, true, words)? {
         (field, Some(OneOf::Vocabulary(v))) => HaveField::in_vocabulary(field, v),
         (field, Some(OneOf::Pattern(p))) => HaveField::new(field, Some(p)),
         (field, None) => HaveField::new(field, None),
@@ -1358,7 +1369,7 @@ fn have_field_of(args: &[Value]) -> Result<Rc<HaveField>, String> {
 }
 
 /// `agreeWithFolder(options)`, as recorded.
-fn folder_of(args: &[Value]) -> Result<FolderAgreement, String> {
+fn folder_of(args: &[Value], words: &Words) -> Result<FolderAgreement, String> {
     let [Value::Object(o)] = args else {
         return Err("`agreeWithFolder()` without one options object".into());
     };
@@ -1369,7 +1380,7 @@ fn folder_of(args: &[Value]) -> Result<FolderAgreement, String> {
     }) {
         return Err(format!("the agreeWithFolder option `{k}`"));
     }
-    let (field, _) = field_of(o.get("field").unwrap_or(&Value::Null), false)?;
+    let (field, _) = field_of(o.get("field").unwrap_or(&Value::Null), false, words)?;
     let mut groups = Vec::new();
     for g in o
         .get("groups")
@@ -1416,7 +1427,7 @@ fn folder_of(args: &[Value]) -> Result<FolderAgreement, String> {
 }
 
 /// `docs()`' own predicates, as `satisfy()` and the chain words give them.
-fn doc_leaf(name: &str, args: &[Value]) -> Result<DocLeaf, String> {
+fn doc_leaf(name: &str, args: &[Value], words: &Words) -> Result<DocLeaf, String> {
     if name == HOST_LEAF {
         let (id, description) = args
             .first()
@@ -1452,7 +1463,7 @@ fn doc_leaf(name: &str, args: &[Value]) -> Result<DocLeaf, String> {
                 .ok_or("`haveNameMatching()` without a pattern")?,
             STATEFUL,
         )?),
-        "haveField" | "predicateHaveField" => DocLeaf::HaveField(have_field_of(args)?),
+        "haveField" | "predicateHaveField" => DocLeaf::HaveField(have_field_of(args, words)?),
         "areFrozen" => DocLeaf::Frozen,
         "areLive" => DocLeaf::Live,
         "haveSection" | "predicateHaveSection" => {
@@ -1460,7 +1471,7 @@ fn doc_leaf(name: &str, args: &[Value]) -> Result<DocLeaf, String> {
                 .first()
                 .and_then(name_of)
                 .ok_or("`haveSection()` with a name that is neither text nor a pattern")?;
-            match section_options(args.get(1))? {
+            match section_options(args.get(1), words)? {
                 (depth, None) => DocLeaf::HaveSection { name, depth },
                 (depth, Some(p)) => DocLeaf::Satisfying(Rc::new(Satisfying { name, depth, p })),
             }
@@ -1519,7 +1530,12 @@ fn table_rows_of(args: &[Value]) -> Result<Rc<docs_rule::TableRows>, String> {
 
 /// `satisfy(x)` in a `docs()` chain: a hand-written condition the host evaluates (or one whose
 /// `evaluate` is `() => []`), a hand-written predicate, or a predicate built of eess-md's own.
-fn doc_satisfy(r: &mut DocRule, args: &[Value], condition: bool) -> Result<(), RunError> {
+fn doc_satisfy(
+    r: &mut DocRule,
+    args: &[Value],
+    condition: bool,
+    words: &Words,
+) -> Result<(), RunError> {
     let [a] = args else {
         return Err(RunError::Unsupported(
             "docs(): `satisfy()` with other than one argument".into(),
@@ -1550,17 +1566,20 @@ fn doc_satisfy(r: &mut DocRule, args: &[Value], condition: bool) -> Result<(), R
         }
         return Ok(());
     }
-    r.predicate(pred_of(a, &doc_leaf).map_err(|w| format!("docs(): satisfy: {w}"))?);
+    r.predicate(
+        pred_of(a, &|name: &str, args: &[Value]| doc_leaf(name, args, words))
+            .map_err(|w| format!("docs(): satisfy: {w}"))?,
+    );
     Ok(())
 }
 
 /// `haveSection(name, { depth, satisfying })` as a condition of `docs()`.
-fn have_section_of(args: &[Value]) -> Result<DocCond, RunError> {
+fn have_section_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
     let n = args.first().and_then(name_of).ok_or(RunError::Unsupported(
         "docs(): `haveSection()` with a name that is neither text nor a pattern".into(),
     ))?;
     Ok(
-        match section_options(args.get(1)).map_err(|w| format!("docs(): {w}"))? {
+        match section_options(args.get(1), words).map_err(|w| format!("docs(): {w}"))? {
             (depth, None) => DocCond::HaveSection { name: n, depth },
             (depth, Some(p)) => DocCond::Satisfying(Rc::new(Satisfying { name: n, depth, p })),
         },
@@ -1625,7 +1644,7 @@ fn doc_unique_by_of(args: &[Value]) -> Result<DocCond, RunError> {
 }
 
 /// `agreeWithPath({ path, title, normalize })`, the caller's `normalize` called back.
-fn agree_with_path_of(args: &[Value]) -> Result<DocCond, RunError> {
+fn agree_with_path_of(args: &[Value], words: &Words) -> Result<DocCond, RunError> {
     let [Value::Object(o)] = args else {
         return Err(RunError::Unsupported(
             "docs(): `agreeWithPath()` without one options object".into(),
@@ -1648,7 +1667,7 @@ fn agree_with_path_of(args: &[Value]) -> Result<DocCond, RunError> {
             "docs(): agreeWithPath patterns that are not patterns".into(),
         ));
     };
-    let mut agreement = PathAgreement::new(path, title)?;
+    let mut agreement = PathAgreement::new(path, title, words)?;
     agreement.normalize = o
         .get("normalize")
         .and_then(crate::host::function)
@@ -1657,8 +1676,9 @@ fn agree_with_path_of(args: &[Value]) -> Result<DocCond, RunError> {
 }
 
 /// The recorded chain after `docs(corpus)`, built natively; `Err` is why it is declined.
-pub(crate) fn doc_rule_of(chain: &[Value]) -> Result<DocRule, RunError> {
+pub(crate) fn doc_rule_of(chain: &[Value], words: &Words) -> Result<DocRule, RunError> {
     let mut r = DocRule::default();
+    r.t.words = words.clone();
     for step in &chain[1..] {
         let mut name = step["name"].as_str().unwrap_or("");
         let mut args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -1695,8 +1715,8 @@ pub(crate) fn doc_rule_of(chain: &[Value]) -> Result<DocRule, RunError> {
         }
         let u = |s: &str| RunError::Unsupported(s.to_string());
         match name {
-            "satisfy" => doc_satisfy(&mut r, &args, condition)?,
-            "haveSection" if condition => r.condition(have_section_of(&args)?),
+            "satisfy" => doc_satisfy(&mut r, &args, condition, words)?,
+            "haveSection" if condition => r.condition(have_section_of(&args, words)?),
             "haveTitle" if condition => r.condition(DocCond::HaveTitle(match args.first() {
                 None | Some(Value::Null) => None,
                 Some(v) => Some(name_of(v).ok_or(u(
@@ -1713,20 +1733,20 @@ pub(crate) fn doc_rule_of(chain: &[Value]) -> Result<DocRule, RunError> {
             "notExist" => r.condition(DocCond::NotExist),
             "beUniqueBy" => r.condition(doc_unique_by_of(&args)?),
             "haveField" if condition => r.condition(DocCond::HaveField(
-                have_field_of(&args).map_err(|w| format!("docs(): {w}"))?,
+                have_field_of(&args, words).map_err(|w| format!("docs(): {w}"))?,
             )),
             "agreeWithFolder" => r.condition(DocCond::Folder(Rc::new(
-                folder_of(&args).map_err(|w| format!("docs(): {w}"))?,
+                folder_of(&args, words).map_err(|w| format!("docs(): {w}"))?,
             ))),
-            "agreeWithPath" => r.condition(agree_with_path_of(&args)?),
-            _ => r.predicate(Pred::Leaf(doc_leaf(name, &args)?)),
+            "agreeWithPath" => r.condition(agree_with_path_of(&args, words)?),
+            _ => r.predicate(Pred::Leaf(doc_leaf(name, &args, words)?)),
         }
     }
     Ok(r)
 }
 
 /// `sections()`' own predicates (and the exported `sectionsNamed()`, … they are).
-fn section_leaf(name: &str, args: &[Value]) -> Result<SectionLeaf, String> {
+fn section_leaf(name: &str, args: &[Value], words: &Words) -> Result<SectionLeaf, String> {
     if let Some(h) = host_test(name, args) {
         return Ok(SectionLeaf::Host(h));
     }
@@ -1758,7 +1778,7 @@ fn section_leaf(name: &str, args: &[Value]) -> Result<SectionLeaf, String> {
             depth: depth_of(args.get(1))?,
         },
         _ => {
-            if let Some(l) = lift_of(name, args) {
+            if let Some(l) = lift_of(name, args, words) {
                 return Ok(SectionLeaf::Lift(l?));
             }
             let h = holding_of(name, args).ok_or_else(|| {
@@ -1791,8 +1811,9 @@ fn holding_of(name: &str, args: &[Value]) -> Option<Holding> {
 }
 
 /// The recorded chain after `sections(corpus)`, built natively.
-pub(crate) fn section_rule_of(chain: &[Value]) -> Result<SectionRule, RunError> {
+pub(crate) fn section_rule_of(chain: &[Value], words: &Words) -> Result<SectionRule, RunError> {
     let mut r = SectionRule::default();
+    r.t.words = words.clone();
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -1828,7 +1849,12 @@ pub(crate) fn section_rule_of(chain: &[Value]) -> Result<SectionRule, RunError> 
                 if r.t.in_conditions {
                     return Err(u("a condition given to `satisfy()` after `.should()` that this reader does not build (only a hand-written one the host evaluates, under `docs()`)".into()));
                 }
-                r.predicate(pred_of(a, &section_leaf).map_err(|w| u(format!("satisfy: {w}")))?);
+                r.predicate(
+                    pred_of(a, &|name: &str, args: &[Value]| {
+                        section_leaf(name, args, words)
+                    })
+                    .map_err(|w| u(format!("satisfy: {w}")))?,
+                );
             }
             "notExist" => r.condition(SectionCond::NotExist),
             "haveTable" => {
@@ -1859,7 +1885,7 @@ pub(crate) fn section_rule_of(chain: &[Value]) -> Result<SectionRule, RunError> 
                     depth: depth_of(args.get(1)).map_err(u)?,
                 });
             }
-            _ => r.predicate(Pred::Leaf(section_leaf(name, &args).map_err(u)?)),
+            _ => r.predicate(Pred::Leaf(section_leaf(name, &args, words).map_err(u)?)),
         }
     }
     Ok(r)
@@ -1870,6 +1896,7 @@ pub(crate) fn section_rule_of(chain: &[Value]) -> Result<SectionRule, RunError> 
 /// (`{ parsed: { corpus, language, parser, failure, blocks } }`, finding 4632), and the rule.
 pub(crate) fn code_block_rule_of(
     chain: &[Value],
+    words: &Words,
     c: &crate::link_rule::MdCorpus,
 ) -> Result<
     (
@@ -1886,6 +1913,7 @@ pub(crate) fn code_block_rule_of(
     }
     let parsed = crate::code_blocks_rule::parsed_of(given, c).map_err(u)?;
     let mut r = CodeBlockRule::default();
+    r.t.words = words.clone();
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -1894,7 +1922,7 @@ pub(crate) fn code_block_rule_of(
         }
         match name {
             "resideInFile" | "resideInFolder" => r.predicate(Pred::Leaf(BlockLeaf::Lift(Rc::new(
-                Lift::Plain(Pred::Leaf(doc_leaf(name, &args).map_err(u)?)),
+                Lift::Plain(Pred::Leaf(doc_leaf(name, &args, words).map_err(u)?)),
             )))),
             // `.that().satisfy(inDocuments(…))`: a scope lifted to the block, as `pointers()` reads one.
             "satisfy" if !r.t.in_conditions => {
@@ -1902,7 +1930,7 @@ pub(crate) fn code_block_rule_of(
                     return Err(u("`satisfy()` with other than one argument".into()));
                 };
                 let leaf = |name: &str, args: &[Value]| -> Result<BlockLeaf, String> {
-                    match lift_of(name, args) {
+                    match lift_of(name, args, words) {
                         Some(l) => Ok(BlockLeaf::Lift(l?)),
                         None => Err(format!("the predicate `{name}()` is not built natively")),
                     }
@@ -1917,8 +1945,9 @@ pub(crate) fn code_block_rule_of(
     Ok((r, parsed))
 }
 
-pub(crate) fn pointer_rule_of(chain: &[Value]) -> Result<PointerRule, RunError> {
+pub(crate) fn pointer_rule_of(chain: &[Value], words: &Words) -> Result<PointerRule, RunError> {
     let mut r = PointerRule::default();
+    r.t.words = words.clone();
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -1943,7 +1972,7 @@ pub(crate) fn pointer_rule_of(chain: &[Value]) -> Result<PointerRule, RunError> 
                     if let Some(h) = host_test(name, args) {
                         return Ok(PointerLeaf::Host(h));
                     }
-                    match lift_of(name, args) {
+                    match lift_of(name, args, words) {
                         Some(l) => Ok(PointerLeaf::Lift(l?)),
                         None => Err(format!("the predicate `{name}()` is not built natively")),
                     }
@@ -1990,7 +2019,7 @@ pub(crate) fn pointer_rule_of(chain: &[Value]) -> Result<PointerRule, RunError> 
 
 /// The recorded chain `rows(corpus, options)…`, built natively: its predicates are the lifted
 /// scopes, its conditions `notExist` and a stood-in empty condition.
-pub fn row_rule_of(chain: &[Value]) -> Result<crate::rows_rule::RowRule, RunError> {
+pub fn row_rule_of(chain: &[Value], words: &Words) -> Result<crate::rows_rule::RowRule, RunError> {
     use crate::rows_rule::{RowCond, RowLeaf, RowRule};
     let u = |s: String| RunError::Unsupported(format!("rows(): {s}"));
     let query =
@@ -1999,6 +2028,7 @@ pub fn row_rule_of(chain: &[Value]) -> Result<crate::rows_rule::RowRule, RunErro
         chain: Default::default(),
         query,
     };
+    r.chain.t.words = words.clone();
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -2030,7 +2060,7 @@ pub fn row_rule_of(chain: &[Value]) -> Result<crate::rows_rule::RowRule, RunErro
                     return Err(u("a condition given to `satisfy()` after `.should()` that this reader does not build".into()));
                 }
                 let leaf = |name: &str, args: &[Value]| -> Result<RowLeaf, String> {
-                    match lift_of(name, args) {
+                    match lift_of(name, args, words) {
                         Some(l) => Ok(RowLeaf::Lift(l?)),
                         None => Err(format!("the predicate `{name}()` is not built natively")),
                     }
@@ -2046,30 +2076,36 @@ pub fn row_rule_of(chain: &[Value]) -> Result<crate::rows_rule::RowRule, RunErro
 }
 
 /// `inDocuments(p)` and `inSections(p)`, the lifts any element on a line of a document takes.
-fn lift_of(name: &str, args: &[Value]) -> Option<Result<Rc<Lift>, String>> {
+fn lift_of(name: &str, args: &[Value], words: &Words) -> Option<Result<Rc<Lift>, String>> {
     let one = || match args {
         [a] => Ok(a),
         _ => Err(format!("`{name}()` with other than one predicate")),
     };
     Some(match name {
-        "inDocuments" => one().and_then(|a| pred_of(a, &doc_leaf)).map(|p| {
-            // Its hand-written predicates are kept per document by the host, as its memo keeps
-            // them (finding 4695); where the lift has no `undecided`, its `test()` refuses a cause
-            // and no document after it is asked (finding 5849).
-            let lift = Lift::Documents(p);
-            let refuses = !lift.can_be_undecided();
-            if let Lift::Documents(p) = &lift {
-                for leaf in p.leaves() {
-                    if let DocLeaf::Host(h) = leaf {
-                        h.memo.set(true);
-                        h.refuses.set(refuses);
+        "inDocuments" => one()
+            .and_then(|a| pred_of(a, &|name: &str, args: &[Value]| doc_leaf(name, args, words)))
+            .map(|p| {
+                // Its hand-written predicates are kept per document by the host, as its memo keeps
+                // them (finding 4695); where the lift has no `undecided`, its `test()` refuses a cause
+                // and no document after it is asked (finding 5849).
+                let lift = Lift::Documents(p);
+                let refuses = !lift.can_be_undecided();
+                if let Lift::Documents(p) = &lift {
+                    for leaf in p.leaves() {
+                        if let DocLeaf::Host(h) = leaf {
+                            h.memo.set(true);
+                            h.refuses.set(refuses);
+                        }
                     }
                 }
-            }
-            Rc::new(lift)
-        }),
+                Rc::new(lift)
+            }),
         "inSections" => one()
-            .and_then(|a| pred_of(a, &section_leaf))
+            .and_then(|a| {
+                pred_of(a, &|name: &str, args: &[Value]| {
+                    section_leaf(name, args, words)
+                })
+            })
             .map(|p| Rc::new(Lift::Sections(p))),
         _ => return None,
     })
@@ -2077,18 +2113,26 @@ fn lift_of(name: &str, args: &[Value]) -> Option<Result<Rc<Lift>, String>> {
 
 /// `inSections(p)` of the section predicate `p` a call names outside a rule, read as a rule reads
 /// it (finding 5940).
-pub(crate) fn in_sections_of(p: &Value) -> Result<Lift, String> {
-    pred_of(p, &section_leaf).map(Lift::Sections)
+pub(crate) fn in_sections_of(p: &Value, words: &Words) -> Result<Lift, String> {
+    pred_of(p, &|name: &str, args: &[Value]| {
+        section_leaf(name, args, words)
+    })
+    .map(Lift::Sections)
 }
 
 /// `{ depth, satisfying }`, the options of `haveSection()`: the depth, and the section predicate.
-fn section_options(v: Option<&Value>) -> Result<(Option<u64>, Option<Pred<SectionLeaf>>), String> {
+fn section_options(
+    v: Option<&Value>,
+    words: &Words,
+) -> Result<(Option<u64>, Option<Pred<SectionLeaf>>), String> {
     let Some(Value::Object(o)) = v else {
         return Ok((depth_of(v)?, None));
     };
     let satisfying = match o.get("satisfying") {
         None | Some(Value::Null) => None,
-        Some(p) => Some(pred_of(p, &section_leaf)?),
+        Some(p) => Some(pred_of(p, &|name: &str, args: &[Value]| {
+            section_leaf(name, args, words)
+        })?),
     };
     let rest: Map<String, Value> = o
         .iter()
@@ -2099,7 +2143,7 @@ fn section_options(v: Option<&Value>) -> Result<(Option<u64>, Option<Pred<Sectio
 }
 
 /// `taskItems()`' own predicates, and the exported `predicateHaveTextMatching()`.
-fn task_leaf(name: &str, args: &[Value]) -> Result<TaskLeaf, String> {
+fn task_leaf(name: &str, args: &[Value], words: &Words) -> Result<TaskLeaf, String> {
     if let Some(h) = host_test(name, args) {
         return Ok(TaskLeaf::Host(h));
     }
@@ -2111,7 +2155,7 @@ fn task_leaf(name: &str, args: &[Value]) -> Result<TaskLeaf, String> {
                 .and_then(pat_of)
                 .ok_or("`haveTextMatching()` without a pattern")?,
         ),
-        other => match lift_of(other, args) {
+        other => match lift_of(other, args, words) {
             Some(l) => TaskLeaf::Lift(l?),
             None => return Err(format!("the predicate `{other}()` is not built natively")),
         },
@@ -2119,8 +2163,9 @@ fn task_leaf(name: &str, args: &[Value]) -> Result<TaskLeaf, String> {
 }
 
 /// The recorded chain after `taskItems(corpus, options)`, built natively.
-pub(crate) fn task_rule_of(chain: &[Value]) -> Result<TaskRule, RunError> {
+pub(crate) fn task_rule_of(chain: &[Value], words: &Words) -> Result<TaskRule, RunError> {
     let mut r = TaskRule::default();
+    r.chain.t.words = words.clone();
     let options = chain[0]["args"].get(1).cloned().unwrap_or(Value::Null);
     if let Some(k) = options
         .as_object()
@@ -2130,7 +2175,7 @@ pub(crate) fn task_rule_of(chain: &[Value]) -> Result<TaskRule, RunError> {
             "taskItems(): the option `{k}`"
         )));
     }
-    r.marks = ledger_preset::validate_marks(&options).map_err(|e| match e {
+    r.marks = ledger_preset::validate_marks(&options, words).map_err(|e| match e {
         Refusal::Config(m) => RunError::Config(m),
         Refusal::Unsupported(m) => RunError::Unsupported(format!("taskItems(): {m}")),
     })?;
@@ -2166,8 +2211,12 @@ pub(crate) fn task_rule_of(chain: &[Value]) -> Result<TaskRule, RunError> {
                 if r.chain.t.in_conditions {
                     return Err(u("a condition given to `satisfy()` after `.should()` that this reader does not build".into()));
                 }
-                r.chain
-                    .predicate(pred_of(a, &task_leaf).map_err(|w| u(format!("satisfy: {w}")))?);
+                r.chain.predicate(
+                    pred_of(a, &|name: &str, args: &[Value]| {
+                        task_leaf(name, args, words)
+                    })
+                    .map_err(|w| u(format!("satisfy: {w}")))?,
+                );
             }
             "notExist" => r.chain.condition(TaskCond::NotExist),
             "haveTextMatching" if condition => r.chain.condition(TaskCond::TextMatching(
@@ -2177,7 +2226,7 @@ pub(crate) fn task_rule_of(chain: &[Value]) -> Result<TaskRule, RunError> {
             )),
             _ => r
                 .chain
-                .predicate(Pred::Leaf(task_leaf(name, &args).map_err(u)?)),
+                .predicate(Pred::Leaf(task_leaf(name, &args, words).map_err(u)?)),
         }
     }
     Ok(r)
@@ -2283,7 +2332,7 @@ fn title_links_of(args: &[Value]) -> Result<Rc<crate::mentions_rule::TitleLinks>
 
 /// The recorded chain after `mentions(corpus, options)`, built natively.
 /// A predicate of `mentions()` by its name: eess-md's own, a hand-written one, or a lift.
-fn mention_leaf(name: &str, args: &[Value]) -> Result<MentionLeaf, String> {
+fn mention_leaf(name: &str, args: &[Value], words: &Words) -> Result<MentionLeaf, String> {
     match name {
         "areLinked" => Ok(MentionLeaf::Linked),
         "areInTitleLinks" => title_links_of(args).map(MentionLeaf::InTitleLinks),
@@ -2304,7 +2353,7 @@ fn mention_leaf(name: &str, args: &[Value]) -> Result<MentionLeaf, String> {
         _ if name == HOST_LEAF => host_test(name, args)
             .map(MentionLeaf::Host)
             .ok_or_else(|| "a hand-written predicate without its reference".to_string()),
-        _ => match lift_of(name, args) {
+        _ => match lift_of(name, args, words) {
             Some(l) => Ok(MentionLeaf::Lift(l?)),
             None => Err(format!("the predicate `{name}()` is not built natively")),
         },
@@ -2313,7 +2362,7 @@ fn mention_leaf(name: &str, args: &[Value]) -> Result<MentionLeaf, String> {
 
 /// `beLinked()`, or `beLinked({ fix })` with the stand-ins' functions and its foreign pattern
 /// checked.
-fn be_linked_of(args: &[Value]) -> Result<MentionCond, RunError> {
+fn be_linked_of(args: &[Value], words: &Words) -> Result<MentionCond, RunError> {
     let u = |s: &str| RunError::Unsupported(format!("mentions(): {s}"));
     match args {
         [] | [Value::Null] => Ok(MentionCond::BeLinked(None)),
@@ -2322,15 +2371,16 @@ fn be_linked_of(args: &[Value]) -> Result<MentionCond, RunError> {
             let fix = o.get("fix").and_then(mention_fix_of).ok_or(u(
                 "`beLinked({ fix })` whose functions are not the stand-ins",
             ))?;
-            let foreign = fix.checked()?;
+            let foreign = fix.checked(words)?;
             Ok(MentionCond::BeLinked(Some(Rc::new((fix, foreign)))))
         }
         _ => Err(u("`beLinked()` with options this reader does not take")),
     }
 }
 
-pub(crate) fn mention_rule_of(chain: &[Value]) -> Result<MentionRule, RunError> {
+pub(crate) fn mention_rule_of(chain: &[Value], words: &Words) -> Result<MentionRule, RunError> {
     let mut r = MentionRule::default();
+    r.chain.t.words = words.clone();
     let u = |s: String| RunError::Unsupported(format!("mentions(): {s}"));
     let options = chain[0]["args"].get(1).cloned().unwrap_or(Value::Null);
     let Some(o) = options.as_object() else {
@@ -2379,7 +2429,7 @@ pub(crate) fn mention_rule_of(chain: &[Value]) -> Result<MentionRule, RunError> 
                 // after `.should()` too, where the kernel records it as misplaced (bug 0155). What
                 // this reader cannot read as a predicate there is a condition it does not build.
                 let in_conditions = r.chain.t.in_conditions;
-                let p = pred_of(a, &mention_leaf).map_err(|w| {
+                let p = pred_of(a, &|name: &str, args: &[Value]| mention_leaf(name, args, words)).map_err(|w| {
                     if in_conditions {
                         u("a condition given to `satisfy()` after `.should()` that this reader does not build".into())
                     } else {
@@ -2391,10 +2441,10 @@ pub(crate) fn mention_rule_of(chain: &[Value]) -> Result<MentionRule, RunError> 
             "resideInFile" | "resideInFolder" => {
                 r.chain
                     .predicate(Pred::Leaf(MentionLeaf::Lift(Rc::new(Lift::Plain(
-                        Pred::Leaf(doc_leaf(name, &args).map_err(u)?),
+                        Pred::Leaf(doc_leaf(name, &args, words).map_err(u)?),
                     )))))
             }
-            "beLinked" => r.chain.condition(be_linked_of(&args)?),
+            "beLinked" => r.chain.condition(be_linked_of(&args, words)?),
             "appearInTheCitedFile" => {
                 r.refuse_code_reference()?;
                 r.chain.condition(MentionCond::AppearInTheCitedFile);
@@ -2460,7 +2510,7 @@ fn resolve_against_of(args: &[Value], corpus: &Value) -> Result<TermCond, String
     Ok(TermCond::ResolveAgainst(allowed))
 }
 
-pub(crate) fn term_rule_of(chain: &[Value]) -> Result<TermRule, RunError> {
+pub(crate) fn term_rule_of(chain: &[Value], words: &Words) -> Result<TermRule, RunError> {
     let u = |s: String| {
         RunError::Unsupported(format!(
             "{}(): {s}",
@@ -2490,10 +2540,10 @@ pub(crate) fn term_rule_of(chain: &[Value]) -> Result<TermRule, RunError> {
             .map_err(u)?,
         )
     } else {
-        if let Some(m) = region_refusal(options.get("region"), "fields") {
+        if let Some(m) = region_refusal(options.get("region"), "fields", words) {
             return Err(RunError::Config(m));
         }
-        TermSource::Fields(Box::new(field_of(&options, false).map_err(u)?.0))
+        TermSource::Fields(Box::new(field_of(&options, false, words).map_err(u)?.0))
     };
     let mut r = TermRule {
         chain: Default::default(),
@@ -2503,7 +2553,7 @@ pub(crate) fn term_rule_of(chain: &[Value]) -> Result<TermRule, RunError> {
         if let Some(h) = host_test(name, args) {
             return Ok(TermLeaf::Host(h));
         }
-        match lift_of(name, args) {
+        match lift_of(name, args, words) {
             Some(l) => Ok(TermLeaf::Lift(l?)),
             None => Err(format!("the predicate `{name}()` is not built natively")),
         }
@@ -2585,7 +2635,7 @@ fn meta_of(args: &[Value]) -> Result<Meta, String> {
 
 /// `satisfy(x)` in a `links()` chain: a condition whose `evaluate` is `() => []`, a hand-written
 /// predicate or condition the host evaluates, or a predicate built of lifts.
-fn link_satisfy(r: &mut LinkRule, args: &[Value]) -> Result<(), String> {
+fn link_satisfy(r: &mut LinkRule, args: &[Value], words: &Words) -> Result<(), String> {
     let [a] = args else {
         return Err("links(): `satisfy()` with other than one argument".into());
     };
@@ -2612,7 +2662,7 @@ fn link_satisfy(r: &mut LinkRule, args: &[Value]) -> Result<(), String> {
         if let Some(h) = host_test(name, args) {
             return Ok(LiftLeaf::Host(h));
         }
-        match lift_of(name, args) {
+        match lift_of(name, args, words) {
             Some(l) => Ok(LiftLeaf::Lift(l?)),
             None => Err(format!("the predicate `{name}()` is not built natively")),
         }
@@ -2623,8 +2673,9 @@ fn link_satisfy(r: &mut LinkRule, args: &[Value]) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn link_rule_of(chain: &[Value]) -> Result<LinkRule, String> {
+pub(crate) fn link_rule_of(chain: &[Value], words: &Words) -> Result<LinkRule, String> {
     let mut r = LinkRule::new();
+    r.t.words = words.clone();
     for step in &chain[1..] {
         let name = step["name"].as_str().unwrap_or("");
         let args: Vec<Value> = step["args"].as_array().cloned().unwrap_or_default();
@@ -2668,7 +2719,7 @@ pub(crate) fn link_rule_of(chain: &[Value]) -> Result<LinkRule, String> {
             "expectEmpty" => r.t.expect_empty = Some(true),
             "expectAllExcluded" => r.t.expect_all_excluded = true,
             "expectNonEmpty" => r.t.expect_empty = Some(false),
-            "satisfy" => link_satisfy(&mut r, &args)?,
+            "satisfy" => link_satisfy(&mut r, &args, words)?,
             other => return Err(format!("links(): `{other}()` is not built natively yet")),
         }
     }

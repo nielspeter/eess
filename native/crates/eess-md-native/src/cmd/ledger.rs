@@ -341,6 +341,7 @@ impl Absence<'_> {
         stderr: &mut crate::ledger_findings::Writes,
     ) -> Receipt {
         let rule = Rule {
+            words: &eess_kernel::words::TYPESCRIPT,
             description: self.description,
             id: Some(self.id),
             expect_empty: false,
@@ -894,6 +895,7 @@ mod tests {
             labels: vec!["State".into()],
             close_in_place: false,
             expect_empty_headers: false,
+            words: eess_kernel::words::Words::default(),
         };
         let text =
             "# Plan 0001: x\n\n**State:** Draft\n\n## Verification\n\n- [x] built\n- [x] tested\n";

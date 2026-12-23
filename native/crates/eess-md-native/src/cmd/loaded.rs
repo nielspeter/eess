@@ -49,6 +49,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use eess_kernel::bounded::BoundedMap;
+use eess_kernel::words::Words;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -365,7 +366,7 @@ pub fn load(request: &Value, run: &eess_kernel::Invocation, kept: &mut KeptParse
 
 /// The caller's corpus options (`options`): `roots`, `frozen`, `ignore`, `expectEmptyRoots` and
 /// `expectEmptyFrozen`, each a list of text or absent.
-fn request_options(v: &Value) -> Result<corpus_load::Options, String> {
+fn request_options(v: &Value, words: Words) -> Result<corpus_load::Options, String> {
     let list = |k: &str| -> Result<Option<Vec<String>>, String> {
         match &v[k] {
             Value::Null => Ok(None),
@@ -384,6 +385,7 @@ fn request_options(v: &Value) -> Result<corpus_load::Options, String> {
         ignore: list("ignore")?.unwrap_or_default(),
         expect_empty_roots: list("expectEmptyRoots")?.unwrap_or_default(),
         expect_empty_frozen: list("expectEmptyFrozen")?.unwrap_or_default(),
+        words,
     })
 }
 
@@ -569,6 +571,7 @@ fn frozen_refused(
         options.frozen.as_deref(),
         &options.expect_empty_frozen,
         &paths,
+        &options.words,
     ) {
         Ok(None) => Ok(()),
         Ok(Some(message)) => {
@@ -585,7 +588,9 @@ fn load_or_why(
 ) -> Result<Value, Value> {
     let refuse = |reason: String| json!({ "ok": false, "reason": reason });
     let texts = request_texts(request).map_err(refuse)?;
-    let options = request_options(&request["options"]).map_err(refuse)?;
+    // What is refused of the options is said in the words of the host that wrote them.
+    let words = Words::of_host(request.get("host")).map_err(refuse)?;
+    let options = request_options(&request["options"], words).map_err(refuse)?;
     let walked = texts.is_none() && request.get("walk").is_some_and(|w| !w.is_null());
     let (root, file_index, roots) = made_of(request, run, texts.as_ref(), &options)?;
     let ignore = options.ignore.clone();

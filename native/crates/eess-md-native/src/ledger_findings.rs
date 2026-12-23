@@ -182,6 +182,8 @@ pub fn finish(
 
 /// What a builder rule is, as far as the terminal cares.
 pub struct Rule<'a> {
+    /// The words its findings are said in: its host's.
+    pub words: &'a eess_kernel::words::Words,
     pub description: &'a str,
     pub id: Option<&'a str>,
     /// `.expectEmpty()` was declared.
@@ -196,6 +198,7 @@ pub struct Rule<'a> {
 /// `TerminalBuilder.evidencedViolations()`: the kernel's, over this gate's shapes.
 pub fn evidenced(rule: &Rule, collected: Receipt) -> Receipt {
     let terminal = TerminalRule {
+        words: rule.words.clone(),
         description: rule.description.to_string(),
         id: rule.id.map(str::to_string),
         expect_empty: rule.expect_empty.then_some(true),
@@ -241,6 +244,7 @@ pub fn apply_filters(
 ) -> Vec<V> {
     let mut session = Session::new(String::new());
     let context = RuleContext {
+        words: rule.words.clone(),
         describe: Some(rule.description.to_string()),
         id: rule.id.map(str::to_string),
         because: rule.because.map(str::to_string),

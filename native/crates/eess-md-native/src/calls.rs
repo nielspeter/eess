@@ -11,6 +11,7 @@
 //! The answer is the function's value (`Judgement::Output({"value"})`), or eess-md's refusal
 //! (`Judgement::Refused`, thrown as its `ArchConfigError`), or a decline by its reason: an argument
 //! the engine cannot read is never guessed at.
+use eess_kernel::words::Words;
 use std::collections::HashMap;
 
 use serde_json::{Value, json};
@@ -163,7 +164,7 @@ fn region_of(v: &Value) -> Result<(RegionOf, Depth<'_>), String> {
 }
 
 /// `resolveFieldValue(doc, options)`: the value `haveField` reads, absent, or why it cannot be read.
-fn resolve_field_value(args: &[Value]) -> Result<Judgement, String> {
+fn resolve_field_value(args: &[Value], words: &Words) -> Result<Judgement, String> {
     let Value::Object(o) = at(args, 1) else {
         return Err("options that are not an object".into());
     };
@@ -191,7 +192,7 @@ fn resolve_field_value(args: &[Value]) -> Result<Judgement, String> {
     {
         return Ok(Judgement::Refused(m));
     }
-    if let Some(m) = crate::judge::region_refusal(o.get("region"), "resolveFieldValue") {
+    if let Some(m) = crate::judge::region_refusal(o.get("region"), "resolveFieldValue", words) {
         return Ok(Judgement::Refused(m));
     }
     let (region, depth) = region_of(o.get("region").unwrap_or(&NULL))?;
@@ -248,7 +249,7 @@ fn reading_value(reading: &Reading) -> Value {
 }
 
 /// `collectTaskItems(root, { marks, source })`: the boxes of `source`, the text `root` is the parse of.
-fn collect_task_items(args: &[Value]) -> Result<Judgement, String> {
+fn collect_task_items(args: &[Value], words: &Words) -> Result<Judgement, String> {
     let Value::Object(o) = at(args, 1) else {
         return Err("options that are not an object".into());
     };
@@ -262,7 +263,7 @@ fn collect_task_items(args: &[Value]) -> Result<Judgement, String> {
     if text_of(at(args, 0))? != source {
         return Err("a tree that is not the parse of `source`".into());
     }
-    let marks = match crate::ledger_preset::validate_marks(&Value::Object(o.clone())) {
+    let marks = match crate::ledger_preset::validate_marks(&Value::Object(o.clone()), words) {
         Ok(m) => m,
         Err(crate::ledger_preset::Refusal::Config(m)) => return Ok(Judgement::Refused(m)),
         Err(crate::ledger_preset::Refusal::Unsupported(why)) => return Err(why),
@@ -587,7 +588,7 @@ fn held_document<'h>(args: &[Value], corpora: &'h Corpora) -> Result<(&'h Held, 
 /// 5252): `token.test(doc)` and `token.undecided(doc)`. The token is read as `docs(corpus).that()
 /// .satisfy(token)` reads it, and judged on that document: `membership` true, false, or `null` with
 /// the causes it cannot judge the document by (ADR-021).
-fn test_document(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
+fn test_document(args: &[Value], corpora: &Corpora, words: &Words) -> Result<Judgement, String> {
     let (held, d) = held_document(args, corpora)?;
     let c = &held.md;
     let chain = [
@@ -595,7 +596,7 @@ fn test_document(args: &[Value], corpora: &Corpora) -> Result<Judgement, String>
         json!({ "name": "that", "args": [] }),
         json!({ "name": "satisfy", "args": [at(args, 0)] }),
     ];
-    let rule = match crate::judge::doc_rule_of(&chain) {
+    let rule = match crate::judge::doc_rule_of(&chain, words) {
         Ok(r) => r,
         Err(crate::builder::RunError::Config(m)) => return Ok(Judgement::Refused(m)),
         Err(crate::builder::RunError::Unsupported(why)) => return Err(why),
@@ -688,11 +689,11 @@ fn holds_host(v: &Value) -> bool {
 /// of a corpus the engine loaded (`{ doc, line }`, finding 5940): `p` read as a rule reads
 /// `inSections(p)`'s, and judged on the element's document and line as a rule judges its elements
 /// (strong Kleene `any` over the sections `p` selects that hold the line).
-fn test_in_sections(args: &[Value], corpora: &Corpora) -> Result<Judgement, String> {
+fn test_in_sections(args: &[Value], corpora: &Corpora, words: &Words) -> Result<Judgement, String> {
     let (held, d) = held_document(args, corpora)?;
     let doc = at(args, 2);
     let c = &held.md;
-    let lift = crate::judge::in_sections_of(at(args, 0))?;
+    let lift = crate::judge::in_sections_of(at(args, 0), words)?;
     let made = doc["file"].as_str();
     // eess-md hands a section predicate the sections of the caller's copy, each `doc` the copy; the
     // engine's sections are of the corpus's document, so a hand-written one is not asked of them.
@@ -756,12 +757,12 @@ fn lines_table(
 }
 
 /// One of eess-md's exported functions, called outside a rule.
-pub fn call(step: &Value, corpora: &Corpora) -> Judgement {
+pub fn call(step: &Value, corpora: &Corpora, words: &Words) -> Judgement {
     let name = step["name"].as_str().unwrap_or_default();
     let args = step["args"].as_array().map_or(&[][..], Vec::as_slice);
     let answer = match name {
-        "resolveFieldValue" => resolve_field_value(args),
-        "collectTaskItems" => collect_task_items(args),
+        "resolveFieldValue" => resolve_field_value(args, words),
+        "collectTaskItems" => collect_task_items(args, words),
         "findState" => find_state(args),
         "proseText" | "unclosedFences" | "unterminatedFence" => prose(name, args),
         "cleanValue" | "cut" => cut(name, args),
@@ -771,7 +772,7 @@ pub fn call(step: &Value, corpora: &Corpora) -> Judgement {
         "ledgerStats" => {
             let chain = [step.clone()];
             return match held_of(args, 0, corpora) {
-                Ok(held) => match crate::judge::judge_ledger(name, &chain, held, false) {
+                Ok(held) => match crate::judge::judge_ledger(name, &chain, held, false, words) {
                     Judgement::Output(v) => value(v),
                     other => other,
                 },
@@ -808,10 +809,10 @@ pub fn call(step: &Value, corpora: &Corpora) -> Judgement {
             .map(value)
             .ok_or_else(|| "a question githubAnchors does not answer".to_string()),
         "vocabulary" => vocabulary(args, corpora),
-        "testDocument" => test_document(args, corpora),
-        "testInSections" => test_in_sections(args, corpora),
-        "parseCodeBlocks" => crate::code_blocks_rule::parse_plan(args, corpora),
-        "readCodeBlockVerdicts" => crate::code_blocks_rule::read_verdicts(args),
+        "testDocument" => test_document(args, corpora, words),
+        "testInSections" => test_in_sections(args, corpora, words),
+        "parseCodeBlocks" => crate::code_blocks_rule::parse_plan(args, corpora, words),
+        "readCodeBlockVerdicts" => crate::code_blocks_rule::read_verdicts(args, words),
         _ => Err(format!(
             "{name}() is not one of eess-md's functions the engine answers"
         )),
