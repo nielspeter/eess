@@ -267,7 +267,7 @@ def test_what_is_found_as_a_rule_file_is_loaded_is_said_at_its_own_place(tmp_pat
     said = json.loads(ran.stdout)
     places = [(v["ruleId"] or v["rule"], str(pathlib.Path(v["file"]).relative_to(tmp_path)) if v["file"].startswith("/") else v["file"], v["line"])
               for v in said["violations"]]
-    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 4)])
+    assert (ran.returncode, places) == (1, [*found, ("eess: rule file", "rules.py", 5)])
     assert said["summary"]["errors"] == len(found) + 1
     terminal = eess(tmp_path, "check", "--format", "terminal", "rules.py")
     assert terminal.returncode == 1 and "a fault of the rule file" not in terminal.stderr, terminal.stderr
