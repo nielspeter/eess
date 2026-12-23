@@ -282,49 +282,68 @@ mod tests {
             .collect()
     }
 
-    /// Bug 0934: a top-level name is looked for in the roots that have something of it, and in a root that is no folder, where
-    /// Python looks inside an archive: a search that comes to it first is declined, wherever else the name is.
+    /// Bug 0934: a top-level name is looked for in the roots where a finder could find it, by a folder of the name or a file of the
+    /// name and a loader's suffix, which need not begin with a dot (`_d.pyd`, of a debug build on Windows); and in a root that
+    /// is no folder, where Python looks inside an archive: a search that comes to it first is declined, wherever else the name
+    /// is. What says so weighs with what the resolver keeps.
     #[test]
     fn a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other() {
         let dir = std::env::temp_dir().join(format!("eess-py-roots-with-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let root = |at: &str| dir.join(at);
-        for folder in ["none", "file", "space/one", "package/one", "beside"] {
+        let folders = [
+            "none",
+            "file",
+            "space/one",
+            "package/one",
+            "beside",
+            "debug",
+        ];
+        for folder in folders {
             std::fs::create_dir_all(root(folder)).unwrap();
         }
-        for file in [
+        let files = [
             "none/other.py",
             "file/one.py",
             "package/one/__init__.py",
             "beside/one.txt",
+            "debug/one_d.pyd",
             "archive",
-        ] {
+        ];
+        for file in files {
             std::fs::write(root(file), "").unwrap();
         }
-        let given = ["none", "file", "space", "package", "beside", "archive"];
+        let given = [
+            "none", "file", "space", "package", "beside", "debug", "archive",
+        ];
         let roots = given.map(|at| Root {
             path: root(at),
             reason: "given".to_owned(),
         });
+        let environment = Environment {
+            extension_suffixes: vec!["_d.pyd".to_owned()],
+            ..Environment::default()
+        };
         let resolver = Resolver::new(
             std::sync::Arc::new(crate::disk::Reading::new()),
-            Environment::default(),
+            environment,
             roots.to_vec(),
             crate::PyVersion::Py312,
         );
+        let weighed = resolver.weight();
         let looked_in: Vec<usize> = resolver.roots_with("one").into_iter().collect();
+        let weighs = resolver.weight() - weighed;
         let found = |first: &[usize]| match resolver.find_by_finders("one", Order::of(first)) {
             Found::File { path, .. } => path.strip_prefix(&dir).unwrap().display().to_string(),
             found => format!("{found:?}"),
         };
-        let answers = [&[][..], &[2], &[3], &[4], &[5], &[2, 3]].map(found);
+        let answers = [&[][..], &[2], &[3], &[4], &[5], &[2, 3], &[6]].map(found);
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(looked_in, [1, 2, 3, 4, 5]);
-        let declined = answers[4].contains("ZipPathEntry");
-        assert!(declined, "{answers:?}");
-        let files = ["file/one.py", "package/one/__init__.py"];
-        assert_eq!(answers[..4], [files[0], files[0], files[1], files[0]]);
-        assert_eq!(answers[5], files[1]);
+        assert_eq!(looked_in, [1, 2, 3, 5, 6]);
+        let [_, file, package, _, debug, _] = files;
+        assert_eq!(answers[..6], [file, file, package, file, debug, package]);
+        assert!(answers[6].contains("ZipPathEntry"), "{answers:?}");
+        assert_eq!(weighs, 2 * crate::resolve::KEPT_ANSWER, "`one` and `other`");
     }
 
     /// Bug 0934: the root a file is of is the longest root over it, whatever entry of the interpreter's path lies between the

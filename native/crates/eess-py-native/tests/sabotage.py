@@ -1276,7 +1276,11 @@ ROWS = [
     ("many roots: an entry of the path is the root a file is of", RESOLVE, "        over.find(|at| *at < self.roots.len())", "        over.next()"),
     ("many roots: a name is looked for in every root", RESOLVE, "        named.chain(files).copied().collect()", "        let every = 0..self.roots.len();\n        named.chain(files).copied().chain(every).collect()"),
     ("many roots: a root that is a file is passed over", RESOLVE, "        named.chain(files).copied().collect()", "        named.chain(files.iter().filter(|_| false)).copied().collect()"),
-    ("many roots: a name is looked for by a file's whole name", RESOLVE, "names.entry(first_name(entry)).or_default().insert(at);", "names.entry(entry.clone()).or_default().insert(at);"),
+    ("many roots: a name is looked for by a file's whole name", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(Some(file.as_str()))"),
+    ("many roots: a file is looked for by what stands before its first dot", RESOLVE, "move |suffix| file.strip_suffix(suffix)", "move |suffix| suffix.get(..0).and(file.split('.').next())"),
+    ("many roots: a folder is not looked for", RESOLVE, "modules.chain(listing.dirs.iter().map(String::as_str))", "modules.chain(listing.dirs.iter().map(String::as_str).take(0))"),
+    ("many roots: a root is taken as it is spelled", RESOLVE, "            root.path = normal(&root.path);\n", "            let _ = normal(&root.path);\n"),
+    ("many roots: what says where a name is weighs nothing", RESOLVE, "KEPT_ANSWER * (found + other + names)", "KEPT_ANSWER * (found + other + names.min(0))"),
     # The character names of each version's Unicode, and the escapes a string may hold (task 6).
     ("characters: a name newer than the version's Unicode read", CHARACTERS, "newer.max().is_none_or(|since| since <= version)", "newer.max().is_none_or(|_| true)"),
     ("characters: a new alias of an old character read by an older version", CHARACTERS, ".find(|&&(alias, _)| alias == name_in_capitals)", ".find(|&&(alias, _)| alias.is_empty())"),

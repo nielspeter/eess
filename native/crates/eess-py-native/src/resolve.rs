@@ -276,9 +276,13 @@ impl Resolver {
     pub fn new(
         reading: Arc<Reading>,
         environment: Environment,
-        roots: Vec<Root>,
+        mut roots: Vec<Root>,
         version: PyVersion,
     ) -> Self {
+        // One spelling of each: a file's folders are looked up among them, and what is in one is asked of the disk once.
+        for root in &mut roots {
+            root.path = normal(&root.path);
+        }
         let mut entries = <[HashMap<PathBuf, Vec<usize>>; 2]>::default();
         let paths = roots.iter().map(|root| &root.path);
         for (at, path) in paths.chain(&environment.sys_path).enumerate() {
@@ -886,9 +890,10 @@ impl Resolver {
         }
     }
 
-    /// The roots, by their indices, in which a search for the top-level `part` could end or find a folder: those with an entry
-    /// that is called so before its first dot, and those that are a file. A name is looked for in these alone, for most of a
-    /// large project's roots are test folders that hold nothing of the name (bug 0934).
+    /// The roots, by their indices, in which a search for the top-level `part` could end or find a folder: those with a folder
+    /// of the name, or a file of the name and a loader's suffix, as [`Resolver::search`] reads them, and those that are a file.
+    /// A name is looked for in these alone, for most of a large project's roots are test folders that hold nothing of the name
+    /// (bug 0934).
     fn roots_with(&self, part: &str) -> BTreeSet<usize> {
         let (names, files) = self.by_name.get_or_init(|| {
             let mut names: HashMap<String, BTreeSet<usize>> = HashMap::new();
@@ -896,8 +901,12 @@ impl Resolver {
             for (at, root) in self.roots.iter().enumerate() {
                 match self.searched(&root.path) {
                     Searched::Folder(listing) => {
-                        for entry in listing.files.iter().chain(&listing.dirs) {
-                            names.entry(first_name(entry)).or_default().insert(at);
+                        let modules = listing.files.iter().flat_map(|file| {
+                            self.suffixes()
+                                .filter_map(move |suffix| file.strip_suffix(suffix))
+                        });
+                        for name in modules.chain(listing.dirs.iter().map(String::as_str)) {
+                            names.entry(name.to_owned()).or_default().insert(at);
                         }
                     }
                     Searched::File => {
@@ -1008,7 +1017,8 @@ impl Resolver {
     pub(crate) fn weight(&self) -> usize {
         let found = self.found.borrow().len() + self.path_uses.borrow().len();
         let other = self.questions.borrow().len() + self.owners.borrow().len();
-        KEPT_ANSWER * (found + other)
+        let names = self.by_name.get().map_or(0, |(names, _)| names.len());
+        KEPT_ANSWER * (found + other + names)
     }
 }
 
