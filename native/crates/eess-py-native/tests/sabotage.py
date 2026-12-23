@@ -853,7 +853,7 @@ ROWS = [
     ("comments: a list ends at its first comma", COMMENTS, "            Some(more) => rest = more,", "            Some(more) => return more,"),
     ("comments: what a spelling checker passes over is a reason", COMMENTS, "let takes_words = TAKES_WORDS.contains(tool);", "let takes_words = false;"),
     ("comments: a waiver's reason is the ignore's", COMMENTS, "    if text.starts_with(\"eess-exclude\") {\n        return Some(\"\");\n    }\n", ""),
-    ('aliases: a literal read as what no name says', SCOPES, '        | Expr::Lambda(_) => None,\n        _ =>', '        | Expr::Lambda(_) => Some(Assigned::Other),\n        _ =>'),
+    ('aliases: a literal read as what no name says', SCOPES, '        _ if is_a_display(value) => None,\n', '        _ if is_a_display(value) => Some(Assigned::Other),\n'),
     ("aliases: a class's name by the scope around alone", NAMES, '[binder, fallback].into_iter().flatten()', '[fallback.or(binder)].into_iter().flatten()'),
     ("aliases: a class's name by the class alone", NAMES, '[binder, fallback].into_iter().flatten()', '[binder].into_iter().flatten()'),
     ("values: a parameter's is none", NAMES, "            .chain(parameter.then_some(Assigned::Value))\n", ""),

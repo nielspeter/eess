@@ -1351,9 +1351,17 @@ impl Collector<'_> {
     }
 }
 
-/// Whether what `expr` gives is written out there, and so is a value for certain and no module: a literal, with a sign or without, an
-/// f-string, a list, a tuple, a set or a dictionary, a comprehension or a lambda. What a call gives, and what a name does, may be a module.
+/// Whether what `expr` gives is written out there, and so is a value for certain and no module: a literal, with a sign or without, or a
+/// display ([`is_a_display`]). What a call gives, and what a name does, may be a module.
 fn is_written_out(expr: &Expr) -> bool {
+    match expr {
+        Expr::UnaryOp(signed) => signed.operand.is_literal_expr(),
+        _ => is_a_display(expr),
+    }
+}
+
+/// Whether `expr` is a literal, an f-string, a list, a tuple, a set or a dictionary, a comprehension or a lambda.
+pub(crate) fn is_a_display(expr: &Expr) -> bool {
     match expr {
         Expr::FString(_)
         | Expr::List(_)
@@ -1365,7 +1373,6 @@ fn is_written_out(expr: &Expr) -> bool {
         | Expr::DictComp(_)
         | Expr::Generator(_)
         | Expr::Lambda(_) => true,
-        Expr::UnaryOp(signed) => signed.operand.is_literal_expr(),
         _ => expr.is_literal_expr(),
     }
 }
