@@ -242,20 +242,21 @@ mod tests {
                     std::fs::write(root.join(file), "").unwrap();
                 }
             }
-            Root {
-                path: root,
-                reason: "given".to_owned(),
-            }
+            root
         });
-        let roots = roots.collect();
-        let reading = std::sync::Arc::new(crate::disk::Reading::new());
-        let resolver = Resolver::new(
-            reading,
-            Environment::default(),
-            roots,
-            crate::PyVersion::Py312,
-        );
+        let resolver = resolver_of(roots, Environment::default());
         (dir, resolver)
+    }
+
+    /// A resolver of a read of its own, with each of `roots` given.
+    fn resolver_of(roots: impl Iterator<Item = PathBuf>, environment: Environment) -> Resolver {
+        let roots = roots.map(|path| Root {
+            path,
+            reason: "given".to_owned(),
+        });
+        let reading = std::sync::Arc::new(crate::disk::Reading::new());
+        let version = crate::PyVersion::Py312;
+        Resolver::new(reading, environment, roots.collect(), version)
     }
 
     fn permutations(of: &[usize]) -> Vec<Vec<usize>> {
@@ -316,20 +317,11 @@ mod tests {
         let given = [
             "none", "file", "space", "package", "beside", "debug", "archive",
         ];
-        let roots = given.map(|at| Root {
-            path: root(at),
-            reason: "given".to_owned(),
-        });
         let environment = Environment {
             extension_suffixes: vec!["_d.pyd".to_owned()],
             ..Environment::default()
         };
-        let resolver = Resolver::new(
-            std::sync::Arc::new(crate::disk::Reading::new()),
-            environment,
-            roots.to_vec(),
-            crate::PyVersion::Py312,
-        );
+        let resolver = resolver_of(given.map(root).into_iter(), environment);
         let weighed = resolver.weight();
         let looked_in: Vec<usize> = resolver.roots_with("one").into_iter().collect();
         let weighs = resolver.weight() - weighed;
@@ -350,20 +342,12 @@ mod tests {
     /// two, as an editable install's does; its module is named from there.
     #[test]
     fn the_root_a_file_is_of_is_the_longest_root_and_no_entry_of_the_path() {
-        let roots = ["/p", "/p/libs"].map(|at| Root {
-            path: at.into(),
-            reason: "given".to_owned(),
-        });
         let environment = Environment {
             sys_path: vec!["/p/libs/inner".into()],
             ..Environment::default()
         };
-        let resolver = Resolver::new(
-            std::sync::Arc::new(crate::disk::Reading::new()),
-            environment,
-            roots.to_vec(),
-            crate::PyVersion::Py312,
-        );
+        let roots = ["/p", "/p/libs"].map(PathBuf::from);
+        let resolver = resolver_of(roots.into_iter(), environment);
         let own = |file: &str| resolver.own(file.as_ref());
         assert_eq!(own("/p/libs/inner/a.py"), Some(("inner.a".to_owned(), 1)));
         assert_eq!(own("/p/a.py"), Some(("a".to_owned(), 0)));
