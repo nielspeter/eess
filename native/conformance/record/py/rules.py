@@ -1969,7 +1969,8 @@ class Project:
         answers = [self.one(only, targets, row, written, named, missing, file) for named in every]
         if all(answer is None for answer in answers):
             return None
-        if None not in answers and len({cause for _, _, cause in answers}) == 1:
+        # Found wrong under each, or not known under each for one reason: one that holds under one order alone is not said as if it held under all (bug 0927).
+        if None not in answers and (not any(cause for _, _, cause in answers) or len(set(answers)) == 1):
             return min(answers)
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
@@ -2498,17 +2499,16 @@ class Cycles:
     def depends(self, row: dict, file: str, own) -> dict:
         """The files an import depends on, in each way it can be read; whether it may be any; and why that is not known."""
         every, written = self.project.every_thing(row, file, own), as_written(row)
-        ways, any_, whys, known = [], False, [], False
+        ways, any_, whys = [], False, []
         for named in every:
             each, may_be_any, doubt = self.one(named, row["name"] == "*", file, written)
             for way in each:
                 # One file by two names is one way.
                 ways += [way] if way not in ways else []
             any_ = any_ or may_be_any
-            whys += [doubt] if doubt else []
-            known = known or not doubt
-        # Where one order reads it as known and another does not, which root comes first decides (bug 0790).
-        why = min(whys) if whys and not known else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
+            whys.append(doubt)
+        # Where one order reads it as known and another does not (bug 0790), or each has a reason of its own (bug 0927), which root comes first decides.
+        why = whys[0] if len(set(whys)) == 1 and whys[0] else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
         return {"ways": ways, "any": any_, "why": why if any_ or len(ways) > 1 else None}
 
     def one(self, named: dict, star: bool, file: str, written: str) -> tuple:

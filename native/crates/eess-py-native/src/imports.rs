@@ -367,14 +367,15 @@ impl<'r, 'p> Condition<'r, 'p> {
         answers.dedup();
         let (message, cause) = match answers.as_slice() {
             [one] => one.clone()?,
-            // Found wrong, or not known, under each of them: whichever it is, it is said once.
-            [Some((message, cause)), ..]
+            // Found wrong under each of them: whichever it is, it is said once.
+            [Some((message, _)), ..]
                 if answers
                     .iter()
-                    .all(|answer| matches!(answer, Some((_, other)) if other == cause)) =>
+                    .all(|answer| matches!(answer, Some((_, false)))) =>
             {
-                (message.clone(), *cause)
+                (message.clone(), false)
             }
+            // Not known under each for a reason of its own, too: the reason of one order is not said as if it held under all (bug 0927).
             _ => {
                 let which = turns_on_the_roots(self.modules, &readings);
                 let message = format!("what `{written}` imports is not known: {which}");
