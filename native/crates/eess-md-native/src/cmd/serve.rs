@@ -450,7 +450,7 @@ mod tests {
         answer(
             &request,
             &eess_kernel::Invocation::default(),
-            held,
+            (held, &mut Named::default()),
             kept,
             &mut Vec::new(),
             None,

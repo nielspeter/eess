@@ -105,3 +105,49 @@ impl Named {
         self.held.len()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    /// A text corpus loaded, as a request names it.
+    fn named(root: &str, text: &str) -> Value {
+        let request =
+            json!({ "op": "load", "root": root, "options": {}, "texts": { "a.md": text } });
+        let run = eess_kernel::Invocation::default();
+        let said = loaded::load(&request, &run, &mut loaded::KeptParses::new());
+        json!({ "ticket": said["ticket"], "key": said["key"] })
+    }
+
+    fn of(corpora: Value) -> Value {
+        let names: Vec<Value> = corpora
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(|name| json!({ "corpus": name }))
+            .collect();
+        json!({ "plan": { "chain": [{ "name": "links", "args": names }] }, "corpora": corpora })
+    }
+
+    /// A link makes what it judges on once for a corpus, and keeps none that its host gave back.
+    #[test]
+    fn a_corpus_is_held_once_and_let_go_with_its_ticket() {
+        let mut held = Named::default();
+        let (one, two) = (named("/held-1", "# 1\n"), named("/held-2", "# 2\n"));
+        let corpora = held
+            .of(&of(json!({ "c0": one, "c1": one, "c2": two })))
+            .unwrap()
+            .unwrap();
+        assert_eq!((corpora.len(), held.count()), (3, 2));
+        assert!(Arc::ptr_eq(&corpora["c0"], &corpora["c1"]));
+        // Given back to another link: this one learns it from the store, at the next request it reads.
+        loaded::release(&one);
+        assert!(held.of(&json!({ "plan": {} })).unwrap().is_none());
+        assert_eq!(held.count(), 1);
+        loaded::release(&two);
+        held.let_go();
+        assert_eq!(held.count(), 0);
+    }
+}

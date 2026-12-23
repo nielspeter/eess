@@ -1271,7 +1271,7 @@ def code_blocks(parsed: ParsedCodeBlocks, /) -> CodeBlocks:
 
 
 def corpus(*, roots: list[str] | tuple[str, ...], frozen: list[str] | tuple[str, ...] | None = None, ignore: list[str] | tuple[str, ...] | None = None, cwd: str | None = None, expect_empty_roots: list[str] | tuple[str, ...] | None = None, expect_empty_frozen: list[str] | tuple[str, ...] | None = None) -> Corpus:
-    """Load a markdown corpus. Walks `roots` from `cwd`, parses each `.md` file with GFM enabled, and records frozen membership per file. The full repo file tree is indexed so later phases can resolve code pointers and cross-links.
+    """The Markdown your rules judge: every document the `roots` match, read as this is called. A rule judges the documents as they were then, so a file changed since is seen by a corpus made after it. The files beside them are known by name, which is what a link or a pointer resolves to.
     - `roots`: Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`.
     - `frozen`: Globs of the folders whose documents are history: `frozen=["**/completed/**"]`. Their links are still checked; their code pointers are none of `are_live()`, and a link into one is none of `have_live_targets()`. A glob that can match no path, or marks no document, is refused as the corpus is loaded; a folder that holds none yet is named in `expect_empty_frozen` too.
     - `ignore`: Globs of the files that are not loaded as documents. A link into one resolves, and its fragment is reported as not judged. The folders never walked are `node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt` and `.vercel`.

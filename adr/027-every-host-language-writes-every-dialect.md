@@ -149,8 +149,11 @@ runtime per host language. What only Node can answer is refused by name in every
      [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 14,
      the host call-back included. Python's gains `judge_with` (finding 6223).
    - A host added under this decision has one command for every dialect, `eess check <rule
-files…>`: it loads rule files of any dialect, judges them on one engine handle, prints the
-     kernel's report and exits with the kernel's code. In the host's test runner, `.check()` fails
+files…>`: it loads rule files of any dialect, ends every rule and the run on one engine handle,
+     prints the kernel's report and exits with the kernel's code. (Amended 2026-12-23, with
+     [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 82: it said
+     "judges them on one engine handle". Each dialect judges on handles of its own; what must be one is
+     the handle that ends a rule, which counts what comments waived.) In the host's test runner, `.check()` fails
      the test with the kernel's report. TypeScript's per-dialect commands (`eess-ts`,
      `eess-mermaid`) stand.
 
