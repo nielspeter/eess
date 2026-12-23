@@ -12,6 +12,7 @@
 //! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 
+mod author;
 mod bindings;
 mod characters;
 mod checks;
