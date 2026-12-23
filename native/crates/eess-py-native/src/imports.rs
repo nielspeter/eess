@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eess_kernel::glob::Glob;
 use eess_kernel::words::Words;
 
-use crate::defined::{declared_module, expired, no_module, perhaps_a_module};
+use crate::defined::{Unchecked, declared_module, expired, no_module, perhaps_a_module};
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{
@@ -19,9 +19,9 @@ use crate::modules::{
 };
 use crate::names::{self, Meant, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin, first_name, is_dotted};
+use crate::resolve::{Decline, Found, ModuleOrigin, first_name, is_dotted};
 use crate::targets::Target;
-use crate::words::{on_its_path, on_one_line, or_its_folder, parted, scripts_in};
+use crate::words::{on_its_path, on_one_line, or_else, or_its_folder, parted, scripts_in};
 
 /// What a condition says of one import, or of one call that imports.
 #[derive(Debug, PartialEq, Eq)]
@@ -42,7 +42,7 @@ pub(crate) enum Fault {
     /// Whether the target names anything is not known.
     Open(String),
     /// What of a name that is there, or may be, no source says: disclosed, and no finding (`judge/rests.rs`).
-    NotChecked(String),
+    NotChecked(Unchecked),
 }
 
 /// Strong Kleene's three values: whether a target names what an import names.
@@ -971,8 +971,9 @@ fn fault(
     let target = words.called("modulesNamed", &[name]);
     let declared = words.called("expectMissing", &[name]);
     match (modules.find_named(name), missing.contains(name)) {
-        (Found::NotFound, true) => declared_module(name, modules).map(Fault::NotChecked),
-        (Found::Declined { .. }, true) => None,
+        (Found::NotFound | Found::Declined { .. }, true) => {
+            declared_module(name, modules).map(Fault::NotChecked)
+        }
         (Found::NotFound, false) => {
             let (why, fix) = no_module(name, modules, &declared);
             Some(Fault::Dead {
@@ -981,7 +982,11 @@ fn fault(
             })
         }
         (Found::Declined { reason, by }, false) => {
-            let why = reason.why(name, &by, words);
+            let mut why = reason.why(name, &by, words);
+            // Another platform's Python may have it.
+            if reason == Decline::StdlibByName {
+                why = or_else(&why, &format!("declare it with .{declared}"));
+            }
             Some(Fault::Open(format!(
                 "whether the target {target} names a module is not known: {}",
                 perhaps_a_module(name, &why, modules, &declared)

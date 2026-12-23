@@ -54,6 +54,8 @@ pub struct Environment {
     pub meta_path_finders: Vec<String>,
     /// The lines of the `.pth` files on the path that run code (`import …`).
     pub pth_import_lines: Vec<String>,
+    /// The names of the `.pth` files those lines are in; empty where the host does not send them.
+    pub pth_import_files: Vec<String>,
     /// `dir(builtins)`; empty where the host does not send it.
     pub builtin_names: BTreeSet<String>,
     /// Each module of the standard library that a name the rule asks for lies in, with the names it holds as that
@@ -172,7 +174,7 @@ impl Decline {
                 named("the module is imported from")
             ),
             Decline::Main => "import the module by its name, not as `__main__`".to_owned(),
-            Decline::StdlibByName => "send the path of the interpreter the rules run in".to_owned(),
+            Decline::StdlibByName => "run the rules with a Python that has it".to_owned(),
         }
     }
 }

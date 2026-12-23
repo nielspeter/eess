@@ -57,6 +57,45 @@ enum Under {
     Itself(String),
 }
 
+/// What of a `name` the rule asks for no source says: disclosed, and no finding (`judge/rests.rs`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Unchecked {
+    pub name: String,
+    pub what: String,
+}
+
+impl Unchecked {
+    fn of(name: &str, what: String) -> Unchecked {
+        Unchecked {
+            name: name.to_owned(),
+            what,
+        }
+    }
+
+    /// Whether `within`, which is there, has the rest of `name`; and why that is not known, where there is more to say.
+    fn past(name: &str, within: &str, why: &str) -> Unchecked {
+        let past = rest_past(name, within);
+        Unchecked::of(name, format!("whether `{within}` has a `{past}`{why}"))
+    }
+
+    /// `name`, which the rule declares missing, from `module` where that is there: a ban may outlive what it bans, and a name
+    /// written wrong passes as well (bug 0857).
+    fn declared(name: &str, module: Option<&str>) -> Unchecked {
+        let from = module.map_or_else(String::new, |module| format!(" from `{module}`"));
+        Unchecked::of(
+            name,
+            format!("`{name}`, which the rule declares missing{from}"),
+        )
+    }
+}
+
+/// The rest of `name` past `within`, which it starts with; a builtin's may be written past `builtins`.
+fn rest_past<'n>(name: &'n str, within: &str) -> &'n str {
+    let of_builtins = || name.strip_prefix("builtins.")?.strip_prefix(within);
+    let past = name.strip_prefix(within).or_else(of_builtins);
+    past.unwrap_or(name).trim_start_matches('.')
+}
+
 /// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
 /// may serve its module is not read, as a `modulesNamed`'s is.
 pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) -> Option<Fault> {
@@ -71,21 +110,31 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
         (Is::Unknown(why), false) => Some(Fault::Open(format!(
             "whether the target {target} names anything is not known: {why}"
         ))),
-        (Is::There(what, _), true) => Some(expired(&declared, name, &what)),
+        (Is::There(what, None), true) => Some(expired(&declared, name, &what)),
+        (Is::There(_, Some(as_far)), true) => {
+            let past = rest_past(name, &as_far);
+            Some(Fault::Expired(format!(
+                ".{declared} has expired: `{as_far}` is there, and whether it has a `{past}` is not checked."
+            )))
+        }
         // A declaration that a module is missing is false where the module is there, whatever asks for its name (bug 0857). One
         // that is not there is no better: a module never comes to be called, so the declaration would never expire (bug 0914).
         (Is::Nowhere(_, _, Under::Itself(what)), true) => Some(expired(&declared, name, &what)),
-        (Is::Nowhere(_, _, Under::Module(module)), true) => {
-            Some(Fault::NotChecked(declared_of(name, &module)))
+        (Is::Nowhere(_, _, Under::Module(module)) | Is::Unsaid(module), true) => {
+            Some(Fault::NotChecked(Unchecked::declared(name, Some(&module))))
         }
-        (Is::There(_, Some(as_far)), false) => Some(Fault::NotChecked(format!(
-            "what `{name}` names past `{as_far}`"
+        (Is::Nowhere(_, _, Under::Nothing) | Is::Unknown(_), true) => {
+            Some(Fault::NotChecked(Unchecked::declared(name, None)))
+        }
+        (Is::There(_, Some(as_far)), false) => {
+            Some(Fault::NotChecked(Unchecked::past(name, &as_far, "")))
+        }
+        (Is::Unsaid(module), false) => Some(Fault::NotChecked(Unchecked::past(
+            name,
+            &module,
+            ", which its source alone does not say",
         ))),
-        (Is::Unsaid(module), _) => Some(Fault::NotChecked(format!(
-            "whether `{name}` is there, for no source says what `{module}` holds"
-        ))),
-        (Is::There(_, None), false)
-        | (Is::Nowhere(_, _, Under::Nothing) | Is::Unknown(_), true) => None,
+        (Is::There(_, None), false) => None,
     }
 }
 
@@ -94,16 +143,12 @@ pub(crate) fn expired(declared: &str, name: &str, what: &str) -> Fault {
     Fault::Expired(format!(".{declared} has expired: `{name}` is {what}."))
 }
 
-/// What a run does not check of a `name` the rule declares missing, whose `module` is there: a ban may outlive what it bans, and
-/// a name written wrong passes as well (bug 0857).
-fn declared_of(name: &str, module: &str) -> String {
-    format!("whether `{name}` is meant, which the rule declares missing from `{module}`")
-}
-
-/// [`declared_of`] the name of a `modulesNamed` that the rule declares missing, where a module over it is there.
-pub(crate) fn declared_module(name: &str, modules: &Modules<'_>) -> Option<String> {
-    let (module, found) = longest(name, modules)?;
-    (!is_open(&found, modules)).then(|| declared_of(name, module))
+/// That a module's `name`, which the rule declares missing and nothing has, is not checked; but one the project imports is spelt
+/// as its files spell it.
+pub(crate) fn declared_module(name: &str, modules: &Modules<'_>) -> Option<Unchecked> {
+    let held = longest(name, modules).filter(|(_, found)| !is_open(found, modules));
+    let module = held.as_ref().map(|(module, _)| *module);
+    (!modules.imports_module(name)).then(|| Unchecked::declared(name, module))
 }
 
 fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
@@ -257,7 +302,7 @@ fn is_open(found: &Found, modules: &Modules<'_>) -> bool {
 }
 
 /// Whether what is found lies in the project, every folder of it.
-fn is_ours(found: &Found, modules: &Modules<'_>) -> bool {
+pub(crate) fn is_ours(found: &Found, modules: &Modules<'_>) -> bool {
     let ours =
         |at: &Path, folder: bool| modules.place(at, folder).owner == Some(ModuleOrigin::Project);
     match found {
@@ -405,11 +450,18 @@ fn of_the_module(
             let (why, fix) = of_nobody(&format!("{module}.{first}"), modules, declared);
             Is::Nowhere(why, fix, Under::Nothing)
         }
-        Some(false) => Is::Nowhere(
-            format!("`{module}` binds no `{first}`"),
-            advised(&correct((module, found), first, false, modules)),
-            Under::Module(module.to_owned()),
-        ),
+        Some(false) => {
+            let fix = advised(&correct((module, found), first, false, modules));
+            // What the interpreter says of the standard library is of this platform's (`os.startfile`).
+            let of_another = of_python.then(|| {
+                format!(" Where another platform's Python has it, declare it with .{declared}.")
+            });
+            Is::Nowhere(
+                format!("`{module}` binds no `{first}`"),
+                fix + &of_another.unwrap_or_default(),
+                Under::Module(module.to_owned()),
+            )
+        }
         None => Is::Unsaid(module.to_owned()),
     }
 }

@@ -7,6 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
+use eess_kernel::notes::Note;
 use eess_kernel::report::OutputFormat;
 use eess_py_native::judge::{RuleAnswer, rule_request, terminal_answer};
 use serde_json::{Value, json};
@@ -48,9 +49,15 @@ fn asked(dir: &Path, subject: &str, options: Value, steps: Value) -> RuleAnswer 
     rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap()
 }
 
+/// What `notes` say, each of its rule.
+fn texts(notes: &[Note]) -> Vec<String> {
+    let said = |note: &Note| note.for_host()["text"].as_str().unwrap().to_owned();
+    notes.iter().map(said).collect()
+}
+
 /// The texts of `answer`'s notes.
-fn notes(answer: &RuleAnswer) -> Vec<&str> {
-    answer.notes.iter().map(|note| note.text.as_str()).collect()
+fn notes(answer: &RuleAnswer) -> Vec<String> {
+    texts(&answer.notes)
 }
 
 /// `.should()` and the step `name` with `args`.
@@ -65,9 +72,9 @@ fn a_green_says_what_was_read_and_in_which_environment() {
         &[
             (
                 "app/a.py",
-                "import os\nimport held\nimport absent.sub\nfrom gone import x\nfrom . import b\n",
+                "import os\nimport held\nimport absent.sub\nfrom gone import x\nfrom . import b\nprint(os)\n",
             ),
-            ("app/b.py", "import app.a\n"),
+            ("app/b.py", "import app.a\nimport gone\n"),
             (".gen/made.py", ""),
             (".git/HEAD", ""),
             (".cache/x.txt", ""),
@@ -94,20 +101,21 @@ fn a_green_says_what_was_read_and_in_which_environment() {
         notes(&answer),
         [
             format!(
-                "read 2 Python files under `{}`; left out `.gen` (a hidden folder, 1 Python file), `site` (a venv: it holds pyvenv.cfg, 1 Python file)",
+                "read 2 Python files under `{}`; left out `.gen` (a hidden folder, 1 Python file)",
                 dir.display()
             ),
             // `app` is the project's, `os` Python's own, and `held` installed.
-            "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: nothing holds 2 of the 5 names the files import (`absent`, `gone`), and a rule needs an environment with every package of the workspace installed to judge what such an import is".to_owned(),
-            "not checked of the names a rule asks for: what `os.environ.get` names past `os.environ`".to_owned(),
+            "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: nothing holds 2 of the 5 modules the files import (`gone`, `absent`): run the rules where their packages are installed".to_owned(),
+            "`calls should not call 'os.environ.get', 'print'` looked at the only call, in 1 of the 2 Python files read".to_owned(),
+            "not checked, so that a misspelling would pass: whether `os.environ` has a `get`".to_owned(),
         ]
     );
-    // Nothing left out and nothing missing is said too, for a note that is not there says nothing.
+    // Nothing left out is said too, for a note that is not there says nothing.
     assert_eq!(
         notes(&none)[0],
         format!("read 2 Python files under `{}`", dir.join("app").display())
     );
-    assert_eq!(notes(&none).len(), 2, "{:?}", notes(&none));
+    assert_eq!(notes(&none).len(), 3, "{:?}", notes(&none));
 }
 
 #[test]
@@ -128,36 +136,271 @@ fn an_environment_that_holds_all_the_files_import_says_so() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         notes(&answer)[1],
-        "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: every name the files import is found (2); the imports of 1 Python file that could not be read as Python are not counted"
+        "imports resolved as Python 3.12 does, with the packages in `site/site-packages`: every module the files import is found (2); the imports of 1 Python file that could not be read as Python are not counted"
     );
 }
 
+/// Each import is asked by its module's whole name, and what an install would not mend is counted apart.
+#[test]
+fn each_import_is_asked_by_its_modules_whole_name() {
+    let dir = project(
+        "names",
+        &[
+            (
+                "app/a.py",
+                "from typing import TYPE_CHECKING\nimport space.held\nimport space.other\nimport single.part\nimport assigns.sub\nimport app.made\nimport winreg\nif TYPE_CHECKING:\n    import types_only\n    import both\ntry:\n    import faster\nexcept ImportError:\n    faster = None\n",
+            ),
+            (
+                "app/b.py",
+                "import tools.run\nimport both\nimport both.sub\nimport generated\n",
+            ),
+            // `app.deep.both`, by its full name: `both` is somebody else's.
+            ("app/deep/__init__.py", ""),
+            ("app/deep/both.py", ""),
+            ("scripts/tools/run.py", ""),
+            // It means another of its own name, as no module imports itself.
+            ("scripts/apart.py", "import apart\n"),
+            (".gen/generated.py", ""),
+            ("site/site-packages/space/held.py", ""),
+            ("site/site-packages/single.py", ""),
+            ("site/site-packages/assigns/__init__.py", "__path__ = []\n"),
+            ("site/pyvenv.cfg", ""),
+            ("lib/json.py", ""),
+            ("lib/typing.py", ""),
+        ],
+    );
+    let request = |install: Option<&str>| {
+        let steps = should("beFreeOfCycles", json!([]));
+        let mut request = the_request(&dir, "modules", json!({ "root": "." }), steps);
+        let path = json!(["lib", "site/site-packages"]);
+        request["environment"]["sys_path"] = path;
+        request["environment"]["stdlib_module_names"] = json!(["json", "typing", "winreg"]);
+        if let Some(install) = install {
+            request["install"] = json!(install);
+        }
+        notes(&rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap())
+    };
+    let (said, of_a_workspace) = (request(None), request(Some("uv sync")));
+    let mut no_text = the_request(&dir, "modules", json!({}), json!([]));
+    no_text["install"] = json!(1);
+    let no_text = rule_request(no_text.as_object().unwrap(), false, "/").err();
+    assert_eq!(no_text.unwrap(), "`install` that is not a text");
+    std::fs::remove_dir_all(&dir).unwrap();
+    let (_, said) = said[1].split_once("site-packages`: ").unwrap();
+    assert_eq!(
+        said,
+        "nothing holds 4 of the 14 modules the files import, under 3 names (`both`, `apart`, `space.other`): run the rules where their packages are installed; \
+         it is not known whether the environment holds 2 of the 14 modules the files import (`assigns.sub`, `single.part`); \
+         counted apart: 3 of the project's own (`app.made`, `generated`, `tools`), 1 for type checkers only (`types_only`), \
+         1 in a `try` that catches `ImportError` (`faster`), 1 that this Python's standard library lacks (`winreg`)"
+    );
+    assert!(
+        of_a_workspace[1].contains(
+            "`space.other`): run the rules where their packages are installed (`uv sync`); it is not known"
+        ),
+        "{of_a_workspace:?}"
+    );
+}
+
+/// "Every" is said where nothing at all is lacking; a file that imports nothing is no evidence of an environment.
+#[test]
+fn every_module_is_said_to_be_found_only_where_each_is() {
+    let of = |name: &str, source: &str| {
+        let dir = project(name, &[("app/a.py", source)]);
+        let steps = should("beFreeOfCycles", json!([]));
+        let answer = asked(&dir, "modules", json!({ "root": "." }), steps);
+        std::fs::remove_dir_all(&dir).unwrap();
+        notes(&answer)
+    };
+    let own = of("own", "import os\nimport app.made\n");
+    assert!(
+        own[1].ends_with(": 1 of the 2 modules the files import are found; counted apart: 1 of the project's own (`app.made`)"),
+        "{own:?}"
+    );
+    let none = of("none", "from . import b\n");
+    assert_eq!(
+        none[1..],
+        ["`modules should be free of cycles` looked at the only Python file read"]
+    );
+}
+
+/// How much a rule looked at is what its filters keep, of all there is, and in how many of the files.
+#[test]
+fn a_rule_says_how_much_of_the_project_it_looked_at() {
+    let files = [
+        ("app/a.py", "print(1)\nprint(2)\n"),
+        ("app/b.py", "print(3)\n"),
+        ("lib/c.py", "print(4)\n"),
+        ("lib/d.py", ""),
+    ];
+    let steps = |glob: &str| {
+        json!([{ "name": "that", "args": [] }, { "name": "resideIn", "args": [glob] },
+            { "name": "should", "args": [] }, { "name": "notCall", "args": ["os.abort"] },
+            { "name": "rule", "args": [{ "id": "app/calls" }] }])
+    };
+    let said = |name: &str, glob: &str| {
+        let (.., notes) = told(name, &files, ("calls", steps(glob)));
+        notes.into_iter().find(|note| note.contains("looked at"))
+    };
+    assert_eq!(
+        said("some", "app/**").unwrap(),
+        "`app/calls` looked at 3 of the 4 calls, in 2 of the 4 Python files read"
+    );
+    assert_eq!(
+        said("each", "**").unwrap(),
+        "`app/calls` looked at all 4 calls, in 3 of the 4 Python files read"
+    );
+}
+
+/// What the code itself spells is no name that may be misspelt: one that the rule found used, that its filter kept by, or that
+/// the project imports.
+#[test]
+fn a_name_the_code_spells_is_not_said_to_be_unchecked() {
+    let files = [(
+        "app/a.py",
+        "import os\nimport absent\n\n\n@os.environ.setdefault\ndef f(): ...\n\n\nos.environ.get('A')\n",
+    )];
+    let unchecked = |name: &str, rule: (&str, Value)| {
+        let (.., notes) = told(name, &files, rule);
+        let said: Vec<String> = notes
+            .into_iter()
+            .filter(|n| n.starts_with("not checked"))
+            .collect();
+        said.join("|")
+    };
+    let calls = (
+        "calls",
+        should("notCall", json!(["os.environ.get", "os.environ.gett"])),
+    );
+    assert_eq!(
+        unchecked("used", calls),
+        "not checked, so that a misspelling would pass: whether `os.environ` has a `gett`"
+    );
+    let hints = |names: Value| {
+        (
+            "functions",
+            that(
+                json!([["haveDecorator", names]]),
+                "haveTypeHints",
+                json!([]),
+            ),
+        )
+    };
+    assert_eq!(
+        unchecked("filtered", hints(json!(["os.environ.setdefault"]))),
+        ""
+    );
+    // A filter that keeps nothing proves nothing of its name.
+    assert_eq!(
+        unchecked("kept-none", hints(json!(["os.environ.b"]))),
+        "not checked, so that a misspelling would pass: whether `os.environ` has a `b`"
+    );
+    // Of two names either may be the one that kept something.
+    assert_eq!(
+        unchecked(
+            "filtered-by-two",
+            hints(json!(["os.environ.setdefault", "os.environ.b"]))
+        ),
+        "not checked, so that a misspelling would pass: whether `os.environ` has a `setdefault`; whether `os.environ` has a `b`"
+    );
+    let mut imports = should(
+        "notImport",
+        json!([{ "chain": [{ "name": "modulesNamed", "args": ["absent"] }] }]),
+    );
+    let missing = json!({ "name": "expectMissing", "args": ["absent"] });
+    imports.as_array_mut().unwrap().push(missing);
+    assert_eq!(unchecked("imported", ("modules", imports)), "");
+}
+
 /// An environment whose own finder may find more than its folders hold answers for no package they lack.
+/// A package that no folder holds is said to be so, with what to do, though something of the environment's own might serve it:
+/// a line of a `.pth` file that starts a tool is in nearly every environment that develops, and serves nothing.
 #[test]
 fn a_package_another_finder_may_find_is_not_said_to_be_missing() {
     let dir = project("finder", &[("app/a.py", "import os\nimport absent\n")]);
-    let request = |finders: Value| {
+    let request = |[finders, lines, files]: [Value; 3]| {
         let mut request = the_request(
             &dir,
             "modules",
             json!({ "root": "." }),
             should("beFreeOfCycles", json!([])),
         );
+        request["install"] = json!("uv sync");
         request["environment"]["meta_path_finders"] = finders;
-        rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy()).unwrap()
+        request["environment"]["pth_import_lines"] = lines;
+        request["environment"]["pth_import_files"] = files;
+        let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy());
+        let said = notes(&answer.unwrap()).swap_remove(1);
+        said.split_once("site-packages`: ").unwrap().1.to_owned()
     };
-    let (own, none) = (request(json!(["AnEditableFinder"])), request(json!([])));
+    let none = || json!([]);
+    let said = [
+        [none(), none(), none()],
+        [
+            none(),
+            json!(["import sys; start()"]),
+            json!(["a1_coverage.pth"]),
+        ],
+        [json!(["AnEditableFinder"]), none(), none()],
+        [
+            json!(["One", "Two"]),
+            json!(["import a", "import b", "import c"]),
+            json!(["a.pth", "b.pth"]),
+        ],
+        // A host that gives the lines alone.
+        [none(), json!(["import a"]), none()],
+    ]
+    .map(request);
     std::fs::remove_dir_all(&dir).unwrap();
-    assert!(
-        notes(&own)[1].ends_with(
-            ": whether it holds 1 of the 2 names the files import is not known (`absent`)"
-        ),
-        "{:?}",
-        notes(&own)
+    let run = "run the rules where their packages are installed (`uv sync`)";
+    let served = |by: &str| {
+        format!(
+            "no folder holds 1 of the 2 modules the files import (`absent`), and whether {by} serves it is not known: {run}"
+        )
+    };
+    assert_eq!(
+        said,
+        [
+            format!("nothing holds 1 of the 2 modules the files import (`absent`): {run}"),
+            served("what `a1_coverage.pth` runs"),
+            served("the import finder `AnEditableFinder`"),
+            served("the import finder `One`, the import finder `Two`, what `a.pth` runs or 1 more"),
+            served("what a `.pth` line runs"),
+        ]
     );
-    assert!(
-        notes(&none)[1]
-            .contains(": nothing holds 1 of the 2 names the files import (`absent`), and")
+}
+
+/// What is counted apart is so where a line of a `.pth` file runs too: that line is no reason to think a name another's.
+#[test]
+fn a_start_up_line_leaves_what_is_counted_apart_so() {
+    let dir = project(
+        "startup",
+        &[
+            (
+                "app/a.py",
+                "from typing import TYPE_CHECKING\nimport app.made\nimport tools\nimport os.path\nif TYPE_CHECKING:\n    import types_only\ntry:\n    import faster\nexcept ImportError:\n    faster = None\n",
+            ),
+            ("scripts/tools.py", ""),
+            ("lib/typing.py", ""),
+        ],
+    );
+    let mut request = the_request(
+        &dir,
+        "modules",
+        json!({ "root": "." }),
+        should("beFreeOfCycles", json!([])),
+    );
+    let environment = &mut request["environment"];
+    environment["sys_path"] = json!(["lib", "site/site-packages"]);
+    environment["pth_import_lines"] = json!(["import sys; start()"]);
+    environment["pth_import_files"] = json!(["a1_coverage.pth"]);
+    let answer = rule_request(request.as_object().unwrap(), false, &dir.to_string_lossy());
+    std::fs::remove_dir_all(&dir).unwrap();
+    let said = notes(&answer.unwrap()).swap_remove(1);
+    assert_eq!(
+        said.split_once("site-packages`: ").unwrap().1,
+        "2 of the 6 modules the files import are found; counted apart: 2 of the project's own (`app.made`, `tools`), \
+         1 for type checkers only (`types_only`), 1 in a `try` that catches `ImportError` (`faster`)"
     );
 }
 
@@ -176,7 +419,7 @@ fn a_name_no_source_tells_of_is_disclosed_and_no_finding() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         notes(&answer)[2],
-        "not checked of the names a rule asks for: whether `fast.dumps` is there, for no source says what `fast` holds"
+        "not checked, so that a misspelling would pass: whether `fast` has a `dumps`, which its source alone does not say"
     );
     // The rule examined no read, which is the kernel's to say; the name is no finding of its own.
     let findings = answer.said["findings"].as_array().unwrap();
@@ -201,7 +444,7 @@ fn what_is_asked_past_a_builtins_name_is_disclosed() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(
         notes(&answer)[2],
-        "not checked of the names a rule asks for: what `print.nothing` names past `print`"
+        "not checked, so that a misspelling would pass: whether `print` has a `nothing`"
     );
 }
 
@@ -213,10 +456,10 @@ fn a_long_list_is_counted_past_its_eighth() {
     let steps = should("beFreeOfCycles", json!([]));
     let answer = asked(&dir, "modules", json!({ "root": "." }), steps);
     std::fs::remove_dir_all(&dir).unwrap();
-    let said = notes(&answer)[1];
+    let said = &notes(&answer)[1];
     assert!(
-        said.contains("nothing holds 10 of the 10 names the files import (`absent0`, ")
-            && said.contains("`absent7`, and 2 more), and"),
+        said.contains("nothing holds 10 of the 10 modules the files import (`absent0`, ")
+            && said.contains("`absent7`, and 2 more): run"),
         "{said}"
     );
 }
@@ -238,8 +481,11 @@ fn a_rule_says_of_how_many_variables_it_asks_no_hint() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(answer.said["findings"], json!([]), "{}", answer.said);
     assert_eq!(
-        notes(&answer)[2],
-        "`app/hints` asks no hint of 3 of the 4 variables it examined: members of an enumeration, types a call declares, `_`, and names like `__all__`"
+        notes(&answer)[2..],
+        [
+            "`app/hints` looked at all 4 variables, in the Python file read",
+            "`app/hints` asks no hint of 3 of the 4 variables it examined: members of an enumeration, types a call declares, `_`, and names like `__all__`",
+        ]
     );
 }
 
@@ -268,20 +514,45 @@ fn a_source_that_loaded_nothing_says_what_the_walk_left_out() {
         "{message}"
     );
     // A rule that fails says what it rests on after its report.
-    let last = said["writes"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .rev()
-        .take(2)
-        .map(|w| w[1].clone());
-    let expected: Vec<Value> = answer
-        .notes
-        .iter()
-        .rev()
-        .map(|n| json!(format!("  {}\n", n.text)))
-        .collect();
-    assert_eq!(last.collect::<Vec<_>>(), expected, "{said}");
+    let last = said["writes"].as_array().unwrap().last().unwrap();
+    // No file, so no import, and nothing a rule looked at.
+    let read = format!("  {}\n", answer.notes[0].text);
+    assert!(last[1].as_str().unwrap().ends_with(&read), "{said}");
+    assert!(read.starts_with("  read 0 Python files under "), "{read}");
+}
+
+/// A rule that only warns says what it rests on after what it found, as one that fails does; where it found nothing it writes
+/// nothing at all.
+#[test]
+fn a_rule_that_warns_of_a_finding_says_what_it_rests_on() {
+    let warned = |name: &str, source: &str| {
+        let dir = project(name, &[("a.py", source)]);
+        let target = json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }]);
+        let answer = asked(
+            &dir,
+            "modules",
+            json!({ "root": "." }),
+            should("notImport", target),
+        );
+        let (rule, collected, held) = answer.judged.unwrap();
+        let (at, cwd) = (("warn", &*held, &*answer.notes), dir.to_string_lossy());
+        let said = terminal_answer(&rule, collected, at, OutputFormat::Terminal, &cwd).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(said["threw"].is_null(), "{said}");
+        let writes = said["writes"].as_array().unwrap().iter();
+        writes
+            .map(|w| w[1].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let [found] = &warned("warned", "import os\n")[..] else {
+        panic!("a host warns of each write, so it is one")
+    };
+    let of = |text: &str| found.find(text).unwrap();
+    assert!(
+        of("`import os` imports `os`") < of("\n  read 1 Python file under "),
+        "{found}"
+    );
+    assert_eq!(warned("warned-of-none", "import enum\n"), [""; 0]);
 }
 
 /// What a Python host's terminal `terminal` hands back of the rule of `subject` and `steps` over `files`: what it said
@@ -311,7 +582,7 @@ fn told(
     (
         said["result"]["violations"].as_array().unwrap().clone(),
         stderr.map(|w| w[1].as_str().unwrap()).collect(),
-        answer.notes.into_iter().map(|note| note.text).collect(),
+        texts(&answer.notes),
     )
 }
 
@@ -488,16 +759,18 @@ fn a_declaration_that_a_module_is_missing_expires_where_it_is_there() {
         };
         let (_, _, notes) = told(&format!("missing-{at}"), &files, rule);
         assert_eq!(
-            notes[2],
+            notes[3],
             format!(
-                "not checked of the names a rule asks for: whether `{}` is meant, which the rule declares missing from `{}`",
+                "not checked, so that a misspelling would pass: `{}`, which the rule declares missing from `{}`",
                 gone.0, gone.1
             )
         );
     }
-    // Of what nothing holds the environment's note says enough.
     let (_, _, notes) = told("missing-none", &files, imports("gone"));
-    assert_eq!(notes.len(), 2, "{notes:?}");
+    assert!(
+        notes[3].ends_with("pass: `gone`, which the rule declares missing"),
+        "{notes:?}"
+    );
 }
 
 /// A module that a finder of the environment may serve is a module all the same: asked for as a call, it is never declared

@@ -12,6 +12,16 @@ use crate::plan::{Kind, PyArgs, PyRule, PyStep, words};
 use crate::project::{Project, Read};
 use crate::words::or_listed;
 
+/// Whether a rule may be about `element`: no file without facts holds one that anyone counts; of comments the one kind a rule
+/// may ask for (`plan::which_comments`), so a waiver is none.
+pub(super) fn is_subject(element: &Element<'_>) -> bool {
+    match element.what {
+        What::Unread => false,
+        What::Comment(comment) => comment.kind == CommentKind::TypeIgnore,
+        _ => true,
+    }
+}
+
 impl PyRule {
     /// Which of the filters, asked in the order they are written, was the first to leave none of the subjects of `project`:
     /// of a rule that examined nothing and left nothing undecided, over files that were read. A file with no facts holds
@@ -26,12 +36,7 @@ impl PyRule {
         let files = project.files.iter().filter(read).count();
         // Each subject in the run that owns it, as it is examined.
         let mut left: Vec<Element<'_>> = self.elements(project)?;
-        left.retain(|element| match element.what {
-            What::Unread => false,
-            // The one kind of comment such a rule may ask for (`plan::which_comments`); a waiver is no subject of it.
-            What::Comment(comment) => comment.kind == CommentKind::TypeIgnore,
-            _ => true,
-        });
+        left.retain(is_subject);
         if left.is_empty() {
             let hold = if files == 1 { "holds" } else { "hold" };
             return Ok(WhyNothing::Selected {
@@ -78,7 +83,7 @@ impl PyRule {
     }
 
     /// The rule's subject, as many as `count`: `except handlers`, `function`.
-    fn subjects(&self, count: usize) -> String {
+    pub(super) fn subjects(&self, count: usize) -> String {
         let every = match self.subject {
             "comments" => "`type: ignore` comments".to_owned(),
             subject => words(subject),

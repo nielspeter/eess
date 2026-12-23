@@ -4,7 +4,7 @@
 //! ADR-021): a file eess-py has no facts for is a subject no filter but a path's can judge.
 use eess_kernel::collect_result::{CollectResult, Evidence, WhyNothing};
 use eess_kernel::glob::Glob;
-use eess_kernel::notes::Note;
+use eess_kernel::notes::{Looked, Note};
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{
@@ -20,7 +20,7 @@ use std::collections::BTreeSet;
 use crate::PyVersion;
 use crate::comments;
 use crate::cycles::Cycles;
-use crate::defined::{self, Wanted};
+use crate::defined::{self, Unchecked, Wanted};
 use crate::disk::Reading;
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
@@ -39,6 +39,8 @@ use eess_kernel::bounded::BoundedMap;
 
 mod kept_nothing;
 mod rests;
+
+use kept_nothing::is_subject;
 
 /// What a rule collected, and what the verdict on it rests on (`rests`).
 type Collected = (CollectResult, Vec<Note>);
@@ -295,6 +297,8 @@ struct Picked<'p> {
     owned: Vec<Element<'p>>,
     also: Vec<Element<'p>>,
     undecided: Vec<Undecided>,
+    /// How many the rule is about were there to select, of the files it owns.
+    of: usize,
 }
 
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
@@ -304,8 +308,10 @@ struct Judged {
     causes: Vec<Undecided>,
     /// What no source says of the names it asks for, and the variables it asked for no hint (`rests`): each once, however
     /// many conditions and runs ask.
-    not_checked: Vec<String>,
+    not_checked: Vec<Unchecked>,
     none_asked: BTreeSet<variables::At>,
+    /// The names it asks for that it found used.
+    used: BTreeSet<String>,
 }
 
 /// A line as a finding holds it.
@@ -594,6 +600,7 @@ impl PyRule {
                     "Remove the use, or move what needs it to a module the rule does not select."
                 };
                 let found = self.found(name, file, line, message, fix);
+                judged.used.insert(what);
                 judged.violations.push(found);
             }
             Names::Open(why) => judged.causes.push(cause(
@@ -798,7 +805,10 @@ impl PyRule {
                 ));
             }
         }
+        let is_module = self.subject == "modules";
+        let subjects = owned.iter().filter(|e| is_module || is_subject(e));
         Ok(Picked {
+            of: subjects.count(),
             owned: selected,
             also,
             undecided,
@@ -872,11 +882,14 @@ impl PyRule {
             .collect();
         let mut causes = Vec::new();
         let mut undecided = Vec::new();
-        let mut examined = 0;
+        let (mut examined, mut of, mut files) = (0, 0, BTreeSet::new());
         let (mut not_checked, mut none_asked) = (Vec::new(), BTreeSet::new());
+        let mut used = BTreeSet::new();
         for (at, modules) in runs.iter().enumerate() {
             let run = owners.run(at);
             let picked = self.select(project, modules, run)?;
+            of += picked.of;
+            files.extend(picked.owned.iter().map(|element| element.place));
             let selected: Vec<Element<'_>> =
                 picked.owned.iter().chain(&picked.also).copied().collect();
             let said_before = violations.len();
@@ -887,8 +900,8 @@ impl PyRule {
                 said.violations.extend(faults.violations);
                 said.causes.extend(faults.causes);
                 // What one run says of a name, another does.
-                let new = |what: &String| !not_checked.contains(what);
-                let new: Vec<String> = faults.not_checked.into_iter().filter(new).collect();
+                let new = |what: &Unchecked| !not_checked.contains(what);
+                let new: Vec<Unchecked> = faults.not_checked.into_iter().filter(new).collect();
                 not_checked.extend(new);
             }
             if !selected.is_empty() {
@@ -900,6 +913,7 @@ impl PyRule {
                         said.violations.extend(judged.violations);
                         said.causes.extend(judged.causes);
                         none_asked.extend(judged.none_asked);
+                        used.extend(judged.used);
                     }
                 }
                 // Each subject is examined in the run that owns it, once.
@@ -940,8 +954,24 @@ impl PyRule {
         let elements = self.told(&causes, &violations, project);
         violations.extend(elements);
         let named = self.steps.id.clone().unwrap_or_else(|| self.description());
-        let rests = rests::not_checked(&not_checked)
+        // The one name of a filter that selects something is spelt as the code spells it.
+        for filter in self.of_kind(Kind::Filter).filter(|_| examined > 0) {
+            if let PyArgs::Names(names) = &filter.args
+                && let [name] = &names[..]
+            {
+                used.insert(name.clone());
+            }
+        }
+        let looked = Looked {
+            rule: self.description(),
+            id: self.steps.id.clone(),
+            examined: u64::try_from(examined).map_err(|error| error.to_string())?,
+            of: u64::try_from(of).map_err(|error| error.to_string())?,
+        };
+        let subjects = self.subjects(of);
+        let rests = [rests::looked(project, looked, &subjects, files.len())]
             .into_iter()
+            .chain(rests::not_checked(&not_checked, &used))
             .chain(rests::asked_no_hint(&named, none_asked.len(), examined))
             .collect();
         Ok((CollectResult::new(violations, evidence), rests))
@@ -1216,15 +1246,24 @@ pub(crate) struct KeptRuns {
     owners: Owners,
     memos: Vec<Memo>,
     /// What the environment holds nothing for, said beside every rule's verdict and found once.
-    environment: OnceCell<Note>,
+    environment: OnceCell<Option<Note>>,
 }
 
 impl KeptRuns {
-    /// What a verdict judged in these runs over `project` rests on, whatever its rule asks.
-    fn rests(&self, project: &Project, environment: &Environment, version: PyVersion) -> [Note; 2] {
-        let environment = || rests::environment(project, &self.runs, environment, version);
+    /// What a verdict judged in these runs, whose `modules` these are, over `project` rests on, whatever its rule asks.
+    fn rests(
+        &self,
+        project: &Project,
+        modules: &[Modules<'_>],
+        environment: &Environment,
+        (version, install): (PyVersion, Option<&str>),
+    ) -> Vec<Note> {
+        let environment = || rests::environment(project, modules, environment, version, install);
         let environment = self.environment.get_or_init(environment);
-        [rests::walked(project), environment.clone()]
+        [rests::walked(project)]
+            .into_iter()
+            .chain(environment.clone())
+            .collect()
     }
 
     /// The modules of each run, as a request asks them: `named_stdlib_modules` is the request's own.
@@ -1422,14 +1461,20 @@ fn each_once<'r>(roots: impl Iterator<Item = &'r Root>) -> Vec<Root> {
 /// resolver for each run (plan 0686, task 97), kept with the read for the rules after it (spike 0800),
 /// and the read's key to put them back under; or why the rule is refused.
 pub(crate) fn loaded(
-    (plan, words): (&Value, &Words),
+    plan: &Value,
     cwd: &str,
     version: PyVersion,
     environment: &Environment,
-    shared: &[Root],
-    runs: Option<&[Run]>,
+    given: &Given<'_>,
     held: &mut Held,
 ) -> Result<(PyRule, std::sync::Arc<Project>, KeptRuns, String), String> {
+    let &Given {
+        words,
+        shared,
+        runs,
+        install,
+        ..
+    } = given;
     let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
     let rule = read(chain, words)?;
     script_dirs_in_roots(&rule.project, shared, cwd)?;
@@ -1469,7 +1514,7 @@ pub(crate) fn loaded(
         named_stdlib_modules: std::collections::BTreeMap::new(),
         ..environment.clone()
     };
-    let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?}");
+    let key = format!("{environment:?} {shared:?} {runs:?} {version:?} {words:?} {install:?}");
     if let Some(kept) = held.take_runs(&at, &key) {
         return Ok((rule, project, kept, at));
     }
@@ -1544,6 +1589,8 @@ pub(crate) struct Given<'r> {
     pub(crate) shared: &'r [Root],
     pub(crate) runs: Option<&'r [Run]>,
     pub(crate) declared: Option<&'r Value>,
+    /// The command that installs every package of the project, where its host knows one.
+    pub(crate) install: Option<&'r str>,
 }
 
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "environment", "roots", "runs"?}` in the working
@@ -1576,6 +1623,7 @@ pub fn rule_request_held(
         shared: &roots,
         runs: runs.as_deref(),
         declared: declared.as_ref(),
+        install: crate::request::install(request.get("install"))?,
     };
     let answer = match crate::request::version(request.get("environment"))? {
         Ok(version) => answered(plan, select, cwd, version, &environment, &given, held),
@@ -1605,22 +1653,18 @@ fn answered(
     held: &mut Held,
 ) -> RuleAnswer {
     let mut answer = || -> Result<RuleAnswer, String> {
-        let (rule, project, kept, at) = loaded(
-            (plan, given.words),
-            cwd,
-            version,
-            environment,
-            given.shared,
-            given.runs,
-            held,
-        )?;
-        let said = judged_on(&rule, &project, &kept, select, version, environment);
+        let (rule, project, kept, at) = loaded(plan, cwd, version, environment, given, held)?;
+        let of = (version, given.install);
+        let said = judged_on(&rule, &project, &kept, select, of, environment);
         held.keep_runs(&at, kept);
         let (mut said, judged) = said?;
         let mut notes = Vec::new();
         let judged = judged.map(|(collected, rests)| {
             let contradicted = given.declared.and_then(crate::request::contradicted);
-            notes.extend(contradicted.map(|text| Note { text, warns: true }));
+            notes.extend(contradicted.map(|text| Note {
+                warns: true,
+                ..Note::says(text)
+            }));
             notes.extend(rests);
             (rule, collected, std::sync::Arc::clone(&project))
         });
@@ -1650,7 +1694,7 @@ fn judged_on(
     project: &Project,
     kept: &KeptRuns,
     select: bool,
-    version: PyVersion,
+    (version, install): (PyVersion, Option<&str>),
     environment: &Environment,
 ) -> Result<(Value, Option<Collected>), String> {
     let modules = kept.modules(
@@ -1663,7 +1707,7 @@ fn judged_on(
     }
     let (collected, of_the_rule) = rule.collect(project, &modules, &kept.owners)?;
     let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
-    let mut rests = kept.rests(project, environment, version).to_vec();
+    let mut rests = kept.rests(project, &modules, environment, (version, install));
     rests.extend(of_the_rule);
     Ok((receipt_answer(&receipt), Some((collected, rests))))
 }
@@ -1703,7 +1747,7 @@ pub fn terminal_answer(
     session.writes_only();
     // What a waiver is written in, as each suppression the run's notice counts names it (plan 0686, task 43).
     session.words = rule.words.clone();
-    // What the verdict rests on: in a JSON report, and beside any other that fails the rule (task 42).
+    // What the verdict rests on: in a JSON report, and beside any other that shows a finding (task 42).
     notes.iter().for_each(|note| session.note(note.clone()));
     let mut waivers = crate::waivers::HeldWaivers::of(project);
     let (returned, threw) = match terminal {
@@ -1733,11 +1777,18 @@ pub fn terminal_answer(
             ));
         }
     };
-    if threw.is_some() {
+    let mut writes = session.take_writes();
+    if threw.is_some() || terminal == "warn" && !writes.is_empty() {
         session.say_notes(format);
+        // With what was found, for a host warns each write by itself.
+        for (stream, text) in session.take_writes() {
+            match writes.last_mut() {
+                Some((of, report)) if *of == stream => report.push_str(&text),
+                _ => writes.push((stream, text)),
+            }
+        }
     }
-    let writes: Vec<Value> = session
-        .take_writes()
+    let writes: Vec<Value> = writes
         .into_iter()
         .map(|(stream, text)| json!([stream, text]))
         .collect();
@@ -1965,6 +2016,7 @@ mod tests {
             shared: roots,
             runs: None,
             declared: None,
+            install: None,
         }
     }
 
@@ -2394,6 +2446,30 @@ mod tests {
             assert_eq!(kept, ask(&mut Held::default()), "on the kept handle");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The command that installs a project's packages is of the request that gives it, on a kept handle too.
+    #[test]
+    fn a_kept_handle_names_the_command_that_the_request_gives() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-install-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.py"), "import gone\n").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(2200));
+        let steps = json!([step("should", json!([])), step("beFreeOfCycles", json!([]))]);
+        let plan = json!({ "chain": chain("modules", steps) });
+        let (roots, cwd) = (root_at(&dir), dir.to_string_lossy());
+        let mut held = Held::default();
+        let said = [None, Some("uv sync"), None].map(|install| {
+            let given = Given {
+                install,
+                ..given(&roots)
+            };
+            let version = PyVersion::Py312;
+            let answer = answered(&plan, false, &cwd, version, &with_os(), &given, &mut held);
+            answer.notes[1].text.contains("(`uv sync`)")
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(said, [false, true, false]);
     }
 
     /// What a rule asks for itself is never kept for the rules after it (the enforcement review of spike 0800's build,
