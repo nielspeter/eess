@@ -1805,6 +1805,9 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         a team on both platforms branches in the rule. What a compiled module of somebody else's holds is not known, and is disclosed by task 42.
         A name under a class was accepted unasked until [bug 0898](../bugs/fixed/0898-a-rule-that-names-a-method-of-a-class-passes-over-every-object.md): what an object has (`subprocess.Popen.wait`) is a finding now, and what the
         class does not have is dead, where the class's source says so (`src/classes.rs`); [bug 0899](../bugs/0899-a-method-of-a-class-whose-source-does-not-say-it-is-still-accepted.md) has what it does not say.
+        A name taken from a module of the project's own that nothing finds passed under any name but the one asked for until [bug 0969](../bugs/fixed/0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md):
+        it is a cause now, at each use, with the import rule's words and remedy. **A third party's stays a limit, installed or not**, for what a library hands on is followed nowhere: "imported from what is not there" (`calls`) is the recorded verdict, and `docs/python.md` says so.
+        Left: a name from past the top-level package ([bug 0977](../bugs/0977-a-name-imported-past-the-top-level-package-is-said-to-be-none-of-those-asked-for.md)) and a caught class ([bug 0978](../bugs/0978-a-caught-class-of-a-module-nobody-finds-is-said-to-be-no-broad-one.md)).
         **On real code**, no cause for the environment, `open`, `print`, `eval`, `time.sleep` and `subprocess.run` rules on
         pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses. The wide run judges
         these rules too, on 3.12 and 3.15. Of the installed packages taken as projects, 98 causes fewer: 70 of a module built beside its source, which is

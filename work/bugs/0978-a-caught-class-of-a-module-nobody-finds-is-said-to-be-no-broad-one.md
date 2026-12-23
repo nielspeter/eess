@@ -35,7 +35,7 @@ one is not said.
 ## Root cause
 
 What a handler catches is asked of a name as `not_call` asks (`native/crates/eess-py-native/src/handlers.rs`), and the answer for a module nobody finds is a cause only
-where the last part of the name is `Exception` or `BaseException`. Bug 0969 gave four doors a second question, whether the module is the project's own
+where the last part of the name is `Exception` or `BaseException`. [Bug 0969](./fixed/0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md) gave four doors a second question, whether the module is the project's own
 (`Asked::of_the_lacked_too`, `src/names/meant.rs`), and not this one.
 
 ## What a fix has to settle

@@ -33,11 +33,11 @@ Where the rule asks for a name that ends in `mark`, it is a cause already ("`mar
 
 ## Root cause
 
-`Ways::add_past` (`native/crates/eess-py-native/src/names/ways.rs`) says a gap that is asked of the last part of a name alone, as every gap was before bug 0969. There is
+`Ways::add_past` (`native/crates/eess-py-native/src/names/ways.rs`) says a gap that is asked of the last part of a name alone, as every gap was before [bug 0969](./fixed/0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md). There is
 no name of a module to say whose it is.
 
 ## What a fix has to settle
 
-Counted with a build that said a cause of each, over the projects of bug 0969's table, with the twelve names it has: 829 more calls and 1,167 more reads in the five projects of the
+Counted with a build that said a cause of each, over the projects of [bug 0969](./fixed/0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md)'s table, with the twelve names it has: 829 more calls and 1,167 more reads in the five projects of the
 wide comparison, nearly all of them `from ..x import y` in tests of pydantic's that no root of the comparison holds; 2 and 4 in the 285 packages; 2,043 calls in the
 corpus. So it is loud where a root is missing, and one remedy, the root, would answer most. Whether the cause can name that root is to be found out first.
