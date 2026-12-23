@@ -89,7 +89,10 @@ def names(glob: str) -> dict:
             "no environment read": forbids("references", "notRead", "os.environ"),
             "no print, open or eval": forbids("calls", "notCall", "print", "open", "builtins.eval", "exec"),
             "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn"),
-            "no name of seven parts": forbids("references", "notRead", LONG)}
+            "no name of seven parts": forbids("references", "notRead", LONG),
+            # And by the filter that keeps the calls of what is named (task 105).
+            "of the calls that read a variable or print, none prints": chain(
+                "calls", ("that",), ("resideIn", glob), ("call", "os.getenv", "os.environ.get", "print"), ("should",), ("notCall", "print"))}
 
 
 def elements(glob: str) -> dict:
