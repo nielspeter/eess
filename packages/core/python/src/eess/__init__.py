@@ -6,6 +6,12 @@ from eess._versions import fits as _fits
 
 _fits("eess", on="eess-binding")
 
+from eess._functions import CannotJudge as CannotJudge
+from eess._functions import Condition as Condition
+from eess._functions import Predicate as Predicate
+from eess._functions import define_condition as define_condition
+from eess._functions import define_predicate as define_predicate
+from eess._functions import each as each
 from eess._refusals import ArchConfigError as ArchConfigError
 from eess._refusals import ArchRuleError as ArchRuleError
 from eess._refusals import EngineFault as EngineFault
@@ -23,17 +29,23 @@ __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "CannotJudge",
+    "Condition",
     "EngineFault",
     "Finding",
     "Pattern",
+    "Predicate",
     "Receipt",
     "Refused",
     "Rule",
+    "define_condition",
+    "define_predicate",
+    "each",
     "pattern",
     "rules_of",
     "rules_test",
 ]
 
 # Where an author finds them, and so what a traceback and pytest's summary call them: not the file they are written in.
-for _public in (ArchConfigError, ArchRuleError, EngineFault, Refused, ArchWarning):
+for _public in (ArchConfigError, ArchRuleError, CannotJudge, EngineFault, Refused, ArchWarning):
     _public.__module__ = __name__

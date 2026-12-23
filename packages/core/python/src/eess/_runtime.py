@@ -26,6 +26,7 @@ from typing import Any, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
+from eess._functions import Answering, Element, Written
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused, refusing
 
 __all__ = ["HOST", "OURS", "ArchWarning", "Chain", "Dialect", "Format", "InPlan", "Made", "Pattern", "Step", "Terminals", "given",
@@ -134,12 +135,19 @@ class Dialect(ABC):
         no word for it."""
         return ""
 
+    def element(self, sent: Mapping[str, Any]) -> Element:
+        """An element the engine asks an author's function about, as `sent` over the seam: the record the function is handed, and
+        where it is. A dialect whose steps take no such function has none."""
+        raise NotImplementedError(f"{type(self).__name__} reads no element that its engine sends")
+
 
 def _value(value: object, dialect: Dialect | None = None) -> Any:
     """A value as the plan writes it; `dialect` says what to write in place of a function."""
     __tracebackhide__ = True  # pytest shows the author's line, which gave a value no plan writes
     if isinstance(value, InPlan):
         return value.in_plan()
+    if isinstance(value, Written):
+        return value  # held by the chain, and numbered where the whole rule is written (`steps_of`)
     if isinstance(value, re.Pattern):
         raise TypeError(_of_python(value.pattern, value.flags))
     if isinstance(value, Mapping):
@@ -154,9 +162,16 @@ def _value(value: object, dialect: Dialect | None = None) -> Any:
     raise TypeError(f"{type(value).__name__} is no value a plan writes{of_it}")
 
 
+def _functions(steps: Sequence[Step]) -> list[Written]:
+    """The functions of the author's that `steps` hold, each once: a plan names one by its place here."""
+    return list(dict.fromkeys(arg for _, args in steps for arg in args if isinstance(arg, Written)))
+
+
 def steps_of(steps: Sequence[Step]) -> list[dict[str, Any]]:
     """The steps as the plan writes them."""
-    return [{"name": name, "args": [_value(a) for a in args]} for name, args in steps]
+    functions = _functions(steps)
+    return [{"name": name, "args": [a.in_plan_as(functions.index(a)) if isinstance(a, Written) else _value(a) for a in args]}
+            for name, args in steps]
 
 
 def given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
@@ -378,7 +393,11 @@ class Terminals(Chain):
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
         """What the engine said of `request`; a refusal and a fault raised by name."""
-        answer = eess_binding.answered(self._dialect.engine.judge(json.dumps(request)))
+        __tracebackhide__ = True
+        engine, functions = self._dialect.engine, _functions(self._steps)
+        asked = json.dumps(request)
+        answer = eess_binding.answered(
+            engine.judge_with(asked, Answering(functions, self._dialect.element, self._subject)) if functions else engine.judge(asked))
         if "declined" in answer:
             raise Refused(self._subject(), str(answer["declined"]), str(answer.get("detail", "")))
         if "fault" in answer:

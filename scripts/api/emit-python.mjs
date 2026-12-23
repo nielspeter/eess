@@ -81,6 +81,7 @@ export function spellings(api) {
     ...(api.subjects ?? []),
     ...api.classes.flatMap((c) => c.methods.map((m) => m.name)),
     ...api.functions.map((f) => f.name),
+    ...(api.reExports ?? []).map((r) => r.name),
   ]
   return new Map(names.map((name) => [name, snake(name)]))
 }
@@ -107,6 +108,8 @@ function pyType(type) {
   if (type.oneOf) return `Literal[${type.oneOf.map((v) => JSON.stringify(v)).join(', ')}]`
   if (type.names) return 'str'
   if (type.made) return 'Made'
+  if (type.element) return type.element.name
+  if (type.value) return `${type.value.name}[${type.value.typeArgs.map(pyType).join(', ')}]`
   if (type.either) return type.either.map(pyType).join(' | ')
   if (type.is && WORDS[type.is]) return WORDS[type.is]
   throw new Error(`emit-python: no Python type for ${JSON.stringify(type)}`)
@@ -130,7 +133,8 @@ const keyword = (p) => `${snake(p.name)}: ${pyType(p.type)} | None = None`
 /**
  * A callable's signature, and what it writes into the plan: `sig`, its parameters, and `args`, the
  * plan's arguments. An `options` parameter is its fields, each a keyword, given as one object; one that
- * is not optional takes at least one of them, so it has an overload for each field, which requires it.
+ * is not optional takes at least one of them, so it has an overload for each field, which requires it. A
+ * predicate or a condition of the author's own is asked what it is, for a plan writes any that is given.
  */
 function shapeOf({ name, params }, subject) {
   const sig = []
@@ -161,8 +165,13 @@ function shapeOf({ name, params }, subject) {
     } else if (p.optional || p.by === 'keyword') {
       throw new Error(`emit-python: no shape for the parameter ${JSON.stringify(p)}`)
     } else {
-      sig.push(`${snake(p.name)}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
-      args.push(snake(p.name))
+      const mine = snake(p.name)
+      sig.push(`${mine}: ${pyType(p.type)}`, ...(p.by === 'position' ? ['/'] : []))
+      args.push(
+        p.type.value
+          ? `_written(${JSON.stringify(snake(name))}, ${p.type.value.name}, ${mine})`
+          : mine,
+      )
     }
   }
   return { sig, args, overloads }
@@ -216,6 +225,9 @@ function emitMade(f) {
   return `def ${snake(f.name)}(${sig.join(', ')}) -> Made:\n${docstring(f.doc, '    ')}    return Made(${JSON.stringify(f.name)}, (${given}))\n`
 }
 
+/** Whether a function makes what no plan writes as its call (`each`): eess's runtime has it, and the builder hands it on. */
+const ofTheRuntime = (f) => f.role === 'value' && f.returns?.value !== undefined
+
 function emitFunction(f) {
   if (f.role === 'entry' && f.returns?.class) return emitEntry(f)
   if (f.role === 'value' && f.returns?.runtime === 'Made') return emitMade(f)
@@ -230,10 +242,7 @@ function emitFunction(f) {
 function spelling(api) {
   const called = [...api.classes.flatMap((c) => c.methods), ...api.functions]
   const given = called.flatMap((c) => c.params).flatMap((p) => p.type.options ?? [p])
-  const names = new Map([
-    ...spellings(api),
-    ...[...given, ...(api.reExports ?? [])].map(({ name }) => [name, snake(name)]),
-  ])
+  const names = new Map([...spellings(api), ...given.map(({ name }) => [name, snake(name)])])
   return [...names].sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
@@ -291,6 +300,13 @@ ${classes.map((c) => c.text).join('\n\n')}`
 
 export function emit(api, from) {
   NAMED = spellings(api)
+  const handedOn = [...(api.reExports ?? []), ...api.functions.filter(ofTheRuntime)]
+  // What the author's own steps take, and the element each is asked about.
+  const taken = api.classes
+    .flatMap((c) => c.methods.flatMap((m) => m.params))
+    .flatMap((p) => p.type.value ?? [])
+  const elements = taken.flatMap((v) => v.typeArgs.flatMap((t) => t.element?.name ?? []))
+  const inScope = (names) => [...new Set(names)].sort().join(', ')
   const names = new Set(api.classes.map((c) => c.name))
   // A class's bases first, then the classes each returns from its methods: Python reads the annotations late.
   const ordered = []
@@ -320,10 +336,16 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
-${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
-from eess_py._runtime import ${['Chain', 'Made', 'Pattern', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
+${handedOn
+  .map(({ name }) => snake(name))
+  .sort()
+  .map((name) => `from eess import ${name} as ${name}\n`)
+  .join('')}
+from eess_py._elements import ${inScope(elements)}
+from eess_py._runtime import ${inScope(['Chain', 'Made', 'Pattern', 'Project', ...taken.map((v) => v.name), ...api.classes.flatMap((c) => c.runtime ?? [])])}
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
+from eess_py._runtime import written as _written
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -337,7 +359,10 @@ ${[...exported]
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}
 
-${api.functions.map((f) => emitFunction(f)).join('\n\n')}
+${api.functions
+  .filter((f) => !ofTheRuntime(f))
+  .map((f) => emitFunction(f))
+  .join('\n\n')}
 `
 }
 

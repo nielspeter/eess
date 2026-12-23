@@ -6,8 +6,10 @@ kernel's report; a rule eess cannot judge as written, or a project it cannot rea
 
 from __future__ import annotations
 
+import traceback
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 __all__ = ["ArchConfigError", "ArchRuleError", "EngineFault", "Finding", "Receipt", "Refused"]
@@ -49,6 +51,22 @@ def refusing(excinfo: Any) -> bool:
     """A module's `__tracebackhide__`, which pytest asks of what was raised: its frames are left out of what pytest prints of a
     refusal, which says itself what to write, and are printed of every other error, for that is eess's own fault."""
     return bool(excinfo.errisinstance(ArchConfigError))
+
+
+def said_of(error: BaseException, file: str, called: str) -> str:
+    """What an author's code raised, as one line: its kind, its words, and where in `file` it was raised, a report's name for which is
+    `called`."""
+    where = ""
+    resolved = Path(file).resolve()
+    for frame in reversed(traceback.extract_tb(error.__traceback__)):
+        if Path(frame.filename).resolve() == resolved:
+            where = f" (at {called}:{frame.lineno})"
+            break
+    words = str(error)
+    if isinstance(error, (AttributeError, NameError, ImportError)):
+        # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.
+        words = "".join(traceback.TracebackException.from_exception(error).format_exception_only()).strip().partition(": ")[2] or words
+    return f"{type(error).__name__}: {words}{where}"
 
 
 class Refused(ArchConfigError):

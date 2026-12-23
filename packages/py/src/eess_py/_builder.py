@@ -8,11 +8,16 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
+from eess import define_condition as define_condition
+from eess import define_predicate as define_predicate
+from eess import each as each
 from eess import pattern as pattern
 
-from eess_py._runtime import Chain, Made, Pattern, Project, Terminals
+from eess_py._elements import Function
+from eess_py._runtime import Chain, Condition, Made, Pattern, Predicate, Project, Terminals
 from eess_py._runtime import given as _given
 from eess_py._runtime import some as _some
+from eess_py._runtime import written as _written
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -51,6 +56,9 @@ __all__ = [
     "VariablesRule",
     "calls",
     "comments",
+    "define_condition",
+    "define_predicate",
+    "each",
     "except_handlers",
     "files",
     "functions",
@@ -135,6 +143,10 @@ class FunctionsFilters(Chain):
         """Keeps the functions decorated by one of these dotted names, each resolved to what it defines. A decorator that an object has is named by that object, where a module binds it (`app.web.app.route`), and not by its class (`flask.Flask.route`)."""
         return self._step("haveDecorator", name, *names)
 
+    def satisfy(self, predicate: Predicate[Function], /) -> Self:
+        """Keeps the ones that a predicate of your own (`define_predicate`) answers `True` for. It is asked of what the other filters keep, those written after it too."""
+        return self._step("satisfy", _written("satisfy", Predicate, predicate))
+
     def and_(self) -> Self:
         """Another filter."""
         return self._step("and")
@@ -162,6 +174,10 @@ class FunctionsConditions(Chain):
     def not_have_type_hints(self) -> FunctionsRule:
         """Nothing is annotated."""
         return self._to(FunctionsRule, "notHaveTypeHints")
+
+    def satisfy(self, condition: Condition[Function], /) -> FunctionsRule:
+        """What a condition of your own (`define_condition`) asks of each. One it answers `False` for is a finding."""
+        return self._to(FunctionsRule, "satisfy", _written("satisfy", Condition, condition))
 
     def expect_empty(self) -> FunctionsRule:
         """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""

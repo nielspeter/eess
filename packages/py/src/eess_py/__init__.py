@@ -22,14 +22,19 @@ fits("eess-py")  # before anything of `eess` this version needs is asked for
 from eess import ArchConfigError as ArchConfigError
 from eess import ArchRuleError as ArchRuleError
 from eess import ArchWarning as ArchWarning
+from eess import CannotJudge as CannotJudge
+from eess import Condition as Condition
 from eess import EngineFault as EngineFault
 from eess import Finding as Finding
+from eess import Predicate as Predicate
 from eess import Refused as Refused
 from eess import rules_of as rules_of
 from eess import rules_test as rules_test
 
 from eess_py._builder import *  # noqa: F403
 from eess_py._builder import __all__ as _built
+from eess_py._elements import Function as Function
+from eess_py._elements import Parameter as Parameter
 from eess_py._environment import EnvironmentNotRead as EnvironmentNotRead
 from eess_py._roots import RootsNotRead as RootsNotRead
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
@@ -40,10 +45,15 @@ __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "CannotJudge",
+    "Condition",
     "DeclarationContradicted",
     "EngineFault",
     "EnvironmentNotRead",
     "Finding",
+    "Function",
+    "Parameter",
+    "Predicate",
     "Receipt",
     "Refused",
     "RootsNotRead",

@@ -12,6 +12,7 @@ from eess_py import (
     CallsConditions,
     CallsFilters,
     CallsRule,
+    CannotJudge,
     Comments,
     CommentsConditions,
     CommentsFilters,
@@ -21,6 +22,7 @@ from eess_py import (
     ExceptHandlersFilters,
     ExceptHandlersRule,
     Finding,
+    Function,
     Functions,
     FunctionsConditions,
     FunctionsFilters,
@@ -30,6 +32,7 @@ from eess_py import (
     ModulesConditions,
     ModulesFilters,
     ModulesRule,
+    Predicate,
     Project,
     Receipt,
     References,
@@ -43,6 +46,9 @@ from eess_py import (
     VariablesRule,
     calls,
     comments,
+    define_condition,
+    define_predicate,
+    each,
     except_handlers,
     files,
     functions,
@@ -56,6 +62,13 @@ from eess_py import (
     third_party,
     variables,
 )
+
+
+def is_mine(function: Function) -> bool:
+    if function.returns is None:
+        raise CannotJudge("it says nothing of what it returns")
+    return function.returns == "int"
+
 
 p = project(".", script_dirs=["scripts"], ignore=("build/**",), runs="members")
 assert_type(p, Project)
@@ -106,7 +119,12 @@ assert_type(functions(p), Functions)
 assert_type(functions(p).that(), FunctionsFilters)
 assert_type(functions(p).that().are_public().and_().are_methods().are_async(), FunctionsFilters)
 assert_type(functions(p).that().have_decorator("a.b", "c.d"), FunctionsFilters)
+mine = define_predicate("are mine", is_mine)
+assert_type(mine, Predicate[Function])
+assert_type(functions(p).that().satisfy(mine).and_(), FunctionsFilters)
+assert_type(functions(p).that().satisfy(define_predicate("are short", lambda function: len(function.params) < 3)), FunctionsFilters)
 assert_type(functions(p).should(), FunctionsConditions)
+assert_type(functions(p).should().satisfy(define_condition("be short", each(lambda function: len(function.params) < 3, "is long"))), FunctionsRule)
 assert_type(functions(p).should().not_have_type_hints(), FunctionsRule)
 assert_type(
     functions(p).should().have_type_hints(ignore_star_args=True, ignore_init_return=True, refuse_any=True), FunctionsRule

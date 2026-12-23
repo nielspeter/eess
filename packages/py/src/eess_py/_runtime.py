@@ -20,14 +20,16 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import eess
 import eess_binding
-from eess import Pattern, internal
-from eess.internal import Chain, Dialect, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of
+from eess import Condition, Pattern, Predicate, internal
+from eess.internal import Chain, Dialect, Element, Format, InPlan, Made, given, kept_in_run, one_run, some, steps_of, written
 
 from eess_py import _environment, _roots
+from eess_py._elements import Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
+__all__ = ["Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Terminals", "given", "one_run",
+           "some", "steps_of", "written"]
 
 __tracebackhide__ = internal.refusing
 
@@ -204,6 +206,11 @@ class Project(Dialect, InPlan):
         if str(getattr(function, "__module__", "")).split(".")[0] == "eess_py":
             return ""
         return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
+
+    def element(self, sent: Mapping[str, Any]) -> Element:
+        """A function of the project's, the one subject whose elements the engine sends (`steps.json`, `elements`)."""
+        function = Function._of(dict(sent))
+        return Element(function, function.file, function.line, function.qualname)
 
     def describing(self, plan: Mapping[str, Any]) -> dict[str, Any]:
         return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(), "plan": dict(plan), "describe": True}

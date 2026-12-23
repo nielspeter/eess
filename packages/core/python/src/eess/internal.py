@@ -2,6 +2,8 @@
 published, versioned contract as that is (ADR-011 clause 4): what breaks it is a major version of `eess`, and names the dialects
 it breaks. A dialect takes the versions of `eess` its npm package takes, and asks `fits()` as it is imported."""
 
+from eess._functions import Element as Element
+from eess._functions import written as written
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
 from eess._runtime import Chain as Chain
@@ -23,6 +25,7 @@ __all__ = [
     "OURS",
     "Chain",
     "Dialect",
+    "Element",
     "Format",
     "InPlan",
     "Made",
@@ -36,4 +39,5 @@ __all__ = [
     "refusing",
     "some",
     "steps_of",
+    "written",
 ]
