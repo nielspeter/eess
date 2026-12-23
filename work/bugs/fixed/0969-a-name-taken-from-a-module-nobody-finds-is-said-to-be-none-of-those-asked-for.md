@@ -115,7 +115,7 @@ The reference evaluator does it from the rule's sentence (`native/conformance/re
 
 - `packages/py/tests/test_not_found.py`: the example with `runs="members"` and `runs="together"`; a folder that is no root, before and after `script_dirs`; `app.gone` and `.gone`; and a third party's, silent.
   Each through `have_decorator` and `call` with `.expect_empty()`, `not_call` and `not_read`. Red before: 16 of its 24.
-- 21 rules in `native/conformance/cases/py-rules/calls`, over `fixture/lacked`, each with its verdict written by hand, on four Pythons.
+- 22 rules in `native/conformance/cases/py-rules/calls`, over `fixture/lacked`, each with its verdict written by hand, on four Pythons.
 - `a_name_that_another_run_has_the_module_of_is_not_known` (`src/judge.rs`): kind 1, which no recorded case can hold, for a case has one run.
 - `test_what_only_the_outer_run_selects_in_a_nested_member_is_examined`, of [bug 0960](./0960-what-only-an-outer-run-selects-is-not-counted.md), has a cause more in three of its rules: the plugin's own run does not find `marks_x`. What
   it counts is as it was.

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "35e58db03ebf2b4e96b108f90fb92fc07378b31219ef15984852da432b81beea",
-  "fixture": "761755419ad531bcd54d90ef28721be4e493bb0dce286c7681b473380b7ca23b"
+  "rules.json": "bb01bcda3fa396e551e5dadcac3c831767023989d6bf556941247c21e98de4fa",
+  "fixture": "665cc35e72ed1da89fc2b12c82df5ec56442756f61ea4cd3bc6a7a3562243046"
  },
  "rules": [
   "calls by each import",
@@ -316,7 +316,8 @@
   "a star import of a module whose own is of one that the project's package lacks",
   "handed on by a `*` import of another's module that is not installed",
   "of a module that another's package lacks, under a name the project has a part of",
-  "of a module that no part of a namespace package has, one of them the project's"
+  "of a module that no part of a namespace package has, one of them the project's",
+  "of either of two modules that the project's package lacks"
  ],
  "answers": {
   "3.12": {
@@ -9032,6 +9033,28 @@
        "element": "mark",
        "line": 3,
        "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
        "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -17765,6 +17788,28 @@
        "element": "mark",
        "line": 3,
        "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
        "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -26523,6 +26568,28 @@
        "element": "mark",
        "line": 3,
        "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
        "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -35293,6 +35360,28 @@
        "element": "mark",
        "line": 3,
        "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
        "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

@@ -19562,6 +19562,73 @@
      }
     ]
    }
+  },
+  {
+   "name": "of either of two modules that the project's package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/of_two.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacked"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one cause, of the two the first by its words",
+    "because": [
+     {
+      "file": "lacked/app/of_two.py",
+      "line": 6,
+      "says": [
+       "what `mark()` calls is not known",
+       "it comes from `app._slow`"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {

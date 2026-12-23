@@ -3095,7 +3095,8 @@ mod tests {
     }
 
     /// What is taken of a module that another run of pytest alone finds is not known, by whatever name (bug 0969): `mark` may be
-    /// `functools.cache`. The filter says so too, so what is expected empty is not. In its own run it is what the module gives.
+    /// `functools.cache`. The filter says so too, so what is expected empty is not. In its own run it is what the module gives. So it
+    /// is where a library has the first part of the module's name, whose the module would be but for the other run.
     #[test]
     fn a_name_that_another_run_has_the_module_of_is_not_known() {
         let dir = two_members("taken");
@@ -3104,14 +3105,31 @@ mod tests {
         std::fs::write(dir.join("apps/b/tests/test_b.py"), uses).unwrap();
         let marks = "from functools import cache as mark\n";
         std::fs::write(dir.join("apps/b/tests/marks_x.py"), marks).unwrap();
+        // The library lies outside the project, as an installed one is another's.
+        let site = dir.with_extension("site");
+        std::fs::create_dir_all(site.join("extra")).unwrap();
+        std::fs::write(site.join("extra/__init__.py"), "").unwrap();
+        for (file, text) in [
+            ("apps/b/tests/extra/__init__.py", ""),
+            ("apps/b/tests/extra/marks.py", marks),
+            (
+                "apps/a/tests/test_d.py",
+                &uses.replace("marks_x", "extra.marks"),
+            ),
+        ] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let mut environment = bare_environment();
+        environment["sys_path"] = json!([site]);
         let root = |path: &str| json!({ "path": path, "reason": "the test's" });
-        let expect = |member: &str, subject: &str, asks: &[Value]| {
-            let mut steps = vec![step("that", json!([])), step("resideIn", json!([member]))];
+        let expect = |file: &str, subject: &str, asks: &[Value]| {
+            let mut steps = vec![step("that", json!([])), step("resideIn", json!([file]))];
             steps.extend_from_slice(asks);
             let said = said_in(
                 &dir,
                 &json!({
-                    "plan": { "chain": chain(subject, json!(steps)) }, "environment": bare_environment(),
+                    "plan": { "chain": chain(subject, json!(steps)) }, "environment": environment,
                     "roots": [root("apps/a/src"), root("apps/b/src")], "runs": members(),
                     "declared": { "runs": "members" },
                 }),
@@ -3133,13 +3151,17 @@ mod tests {
             ("calls", vec![should.clone(), step("notCall", name.clone())]),
             ("references", vec![should, step("notRead", name)]),
         ] {
-            let there = expect("apps/a/**", subject, &asks);
-            let why = "is not known: it comes from `marks_x`, and only another run of pytest finds `marks_x` (the run from `apps/b`)";
-            assert!(
-                there.len() == 1 && there[0].contains(why),
-                "{subject}: {there:?}"
-            );
-            let here = expect("apps/b/**", subject, &asks);
+            for (file, module) in [("test_a", "marks_x"), ("test_d", "extra.marks")] {
+                let there = expect(&format!("apps/a/tests/{file}.py"), subject, &asks);
+                let why = format!(
+                    "is not known: it comes from `{module}`, and only another run of pytest finds `{module}` (the run from `apps/b`)"
+                );
+                assert!(
+                    there.len() == 1 && there[0].contains(&why),
+                    "{subject}: {there:?}"
+                );
+            }
+            let here = expect("apps/b/tests/test_b.py", subject, &asks);
             assert!(
                 here.iter().all(|said| !said.contains("not known")),
                 "{subject}: {here:?}"
@@ -3154,6 +3176,7 @@ mod tests {
             );
         }
         let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&site);
     }
 
     /// A name of the rule's is asked of each run the rule selects something in, and answered once (bug 0915): `only_b` is a module
