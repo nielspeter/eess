@@ -17,9 +17,11 @@ from typing import Any
 import eess
 import eess.internal
 import eess_binding
+import eess_gherkin
 import eess_md
 import eess_md.rules.adr
 import eess_md.rules.ledger
+import eess_mermaid
 from eess_md import _runtime
 
 
@@ -47,7 +49,7 @@ class Stage:
 
     def made(self, text: str) -> Any:
         """What an author's expression makes."""
-        return eval(text, {"eess": eess, "eess_md": eess_md, "hand": Hand, "held": self.held})
+        return eval(text, {"eess": eess, "eess_gherkin": eess_gherkin, "eess_md": eess_md, "eess_mermaid": eess_mermaid, "hand": Hand, "held": self.held})
 
 
 class Recorded(_runtime._Naming):

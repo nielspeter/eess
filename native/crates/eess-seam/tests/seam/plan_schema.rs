@@ -287,6 +287,43 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         None,
         json!({ "ticket": 1_000_000 }),
     ));
+    // The rules of two more dialects and a call of a binding, asked for as the kernel takes them.
+    let python = json!({ "language": "python", "spelling": {} });
+    let made = |name: &str, args: Value| json!({ "chain": [{ "name": name, "args": args }] });
+    let features = made("features", json!([{ "roots": ["features/**"] }]));
+    let diagram = json!({ "chain": [{ "name": "diagram", "from": "@nielspeter/eess-mermaid", "args": ["classDiagram\nclass A"] }] });
+    let should = json!({ "name": "should", "args": [] });
+    requests.extend([
+        request(
+            "eess-gherkin",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "scenarios", "args": [features] },
+                should,
+                { "name": "haveUniqueTitles", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-mermaid",
+            "rule",
+            Some(&dir),
+            json!({ "context": true, "host": python, "plan": { "chain": [
+                { "name": "classes", "from": "@nielspeter/eess-mermaid", "args": [diagram] },
+                should,
+                { "name": "notExist", "args": [] },
+            ] } }),
+        ),
+        request(
+            "eess-crossvalidate",
+            "call",
+            Some(&dir),
+            json!({ "context": true, "function": "scenarioCitationsResolve", "args": [
+                made("corpus", json!([{ "roots": ["a.md"] }])),
+                features,
+            ] }),
+        ),
+    ]);
     // `matchers: null` is no matchers.
     requests.push(request(
         "eess-ts",
@@ -664,7 +701,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (40, 23, 4),
+        (43, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

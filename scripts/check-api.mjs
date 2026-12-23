@@ -54,9 +54,6 @@ const PLAN = 'work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md
  * `task` that builds them or, where it builds none, the words of its "Out of scope" that say what will.
  */
 export const NOT_YET = new Map([
-  ['Python eess-gherkin', { plan: PLAN, task: 82 }],
-  ['Python eess-mermaid', { plan: PLAN, task: 82 }],
-  ['Python eess-crossvalidate', { plan: PLAN, task: 82 }],
   ['Python eess-ts', { plan: PLAN, outOfScope: "**eess-ts's Python builders.**" }],
   ['TypeScript eess-py', { plan: PLAN, outOfScope: "**eess-py's TypeScript builders**" }],
 ])
@@ -88,7 +85,7 @@ export const UNDESCRIBED = {
 }
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
-export const KINDLESS = 40
+export const KINDLESS = 20
 
 /** A description as its items: what each is called → `{ text, file }`. */
 function itemsOf(api) {
@@ -367,7 +364,7 @@ function kindless(descriptions) {
       file: 'scripts/check-api.mjs',
       message: `${String(now)} steps have no kind, and ${String(KINDLESS)} is the number pinned: ${more ? 'a step is new whose kind the source does not say' : 'fewer than there were'}`,
       suggestion: more
-        ? "Add the step's predicate or condition with addPredicate(), addCondition() or dualUse(), or name it in SETUP (scripts/api/extract.mjs) where it sets the rule up; one of eess-md's goes in native/crates/eess-md-native/tests/step_kinds.rs."
+        ? "Add the step's predicate or condition with addPredicate(), addCondition() or dualUse(), or name it in SETUP (scripts/api/extract.mjs) where it sets the rule up; one of eess-md's or eess-gherkin's goes in its engine's tests/step_kinds.rs."
         : `Write KINDLESS = ${String(now)}: the number may only fall.`,
     },
   ]

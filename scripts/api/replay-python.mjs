@@ -18,7 +18,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 
 export const python = {
   name: 'python',
-  dialects: ['eess-md'],
+  dialects: ['eess-md', 'eess-gherkin', 'eess-mermaid'],
   // No Python author gives an argument as nothing, or writes `d`, `g` or `y`; a function's text stays in Python.
   lacks: { undefined: true, flags: 'dgy', sources: true },
   unwritable: [

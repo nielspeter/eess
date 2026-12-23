@@ -28,11 +28,18 @@ T_contra = TypeVar("T_contra", contravariant=True)
 class Value(InPlan):
     """A value with a type of its own, which a function of eess's makes: the plan writes the call that made it."""
 
+    #: The folder it was read from, where its call names one, `cwd`.
+    _folder: str | None = None
+
     def __init__(self, made: InPlan) -> None:
         self._made = made
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
-        return self._made.in_plan(writing)
+        plan = self._made.in_plan(writing)
+        if not writing.placed or self._folder is None:
+            return plan
+        [call] = plan["chain"]
+        return {"chain": [{**call, "args": [{**call["args"][0], "cwd": self._folder}]}]}
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({json.dumps(self.in_plan(Writing()))})"

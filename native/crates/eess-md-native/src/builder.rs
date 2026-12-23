@@ -115,35 +115,27 @@ pub struct Terminal {
 }
 
 impl Terminal {
-    /// The rule as the kernel's `terminal` reads one (`context_of` in the seam): its names, its
-    /// sentence and its exclusions. Every member a rule can say, so that none is lost between two
-    /// engines: what this reader refuses (`silent()`, `imperative`) never gets here.
-    fn said(&self, sentence: &str) -> Value {
-        let meta = self.metadata.clone().unwrap_or_default();
-        let exclusions: Vec<Value> = self
-            .exclusions
-            .iter()
-            .map(|x| match x {
-                Excluded::Text(text) => json!({ "text": text }),
-                Excluded::Pattern { source, flags } => json!({ "regex": source, "flags": flags }),
-            })
-            .collect();
-        let mut said = serde_json::Map::new();
-        for (name, text) in [
-            ("id", meta.id),
-            ("reason", self.reason.clone()),
-            ("suggestion", meta.suggestion),
-            ("docs", meta.docs),
-            ("describe", Some(sentence.to_string())),
-        ] {
-            said.extend(text.map(|text| (name.to_string(), Value::String(text))));
-        }
-        said.insert("exclusions".into(), Value::Array(exclusions));
-        said.insert(
-            "expectAllExcluded".into(),
-            Value::Bool(self.expect_all_excluded),
-        );
-        Value::Object(said)
+    /// The rule as the kernel's filters read it, its sentence among it: what they are run with here,
+    /// and what the kernel's `terminal` is asked with (`RuleContext::said`). Every member a rule can
+    /// say; what this reader refuses (`silent()`, `imperative`) never gets here.
+    fn filtered_by(&self, sentence: &str) -> Result<RuleContext, String> {
+        let exclusions = self.exclusions.iter().map(|x| match x {
+            Excluded::Text(text) => Ok(Exclusion::Text(text.clone())),
+            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags),
+        });
+        let m = self.metadata.clone().unwrap_or_default();
+        Ok(RuleContext {
+            words: self.words.clone(),
+            reason: self.reason.clone(),
+            describe: Some(sentence.to_string()),
+            id: m.id,
+            because: m.because,
+            suggestion: m.suggestion,
+            docs: m.docs,
+            exclusions: exclusions.collect::<Result<_, _>>()?,
+            expect_all_excluded: self.expect_all_excluded,
+            silent: HashSet::new(),
+        })
     }
     /// `.that()`
     pub fn that(&mut self) {
@@ -358,9 +350,10 @@ pub struct Receipt {
     /// `undecided`, zero where the receipt has none.
     pub undecided: usize,
     /// What the rule says to the kernel's `terminal`, which filters and reports this receipt:
-    /// written by the reader that judged it ([`Terminal::said`]), where the receipt is handed over
-    /// before its filters. `None` where they ran here, and for a preset, which has no one rule.
-    pub rule: Option<Value>,
+    /// written by the reader that judged it ([`Terminal::filtered_by`]), or why it has no such form,
+    /// where the receipt is handed over before its filters. `None` where they ran here, and for a
+    /// preset, which has no one rule.
+    pub rule: Option<Result<Value, String>>,
 }
 
 /// `SelectorFault`: why an absence rule's selector cannot select anything.
@@ -463,30 +456,11 @@ pub fn violations(
 ) -> Result<Receipt, String> {
     if t.unfiltered {
         return Ok(Receipt {
-            rule: Some(t.said(sentence)),
+            rule: Some(t.filtered_by(sentence).map(|rule| rule.said())),
             ..evidenced
         });
     }
-    let mut exclusions = Vec::new();
-    for x in &t.exclusions {
-        exclusions.push(match x {
-            Excluded::Text(s) => Exclusion::Text(s.clone()),
-            Excluded::Pattern { source, flags } => Exclusion::pattern(source, flags)?,
-        });
-    }
-    let m = t.metadata.clone().unwrap_or_default();
-    let ctx = RuleContext {
-        words: t.words.clone(),
-        reason: t.reason.clone(),
-        describe: Some(sentence.to_string()),
-        id: m.id,
-        because: m.because,
-        suggestion: m.suggestion,
-        docs: m.docs,
-        exclusions,
-        expect_all_excluded: t.expect_all_excluded,
-        silent: HashSet::new(),
-    };
+    let ctx = t.filtered_by(sentence)?;
     // Each finding's place in the list is its identity through the filters, so the fix it carries
     // is found again.
     let mut given: Vec<Option<Found>> = Vec::new();

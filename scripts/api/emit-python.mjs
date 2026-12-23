@@ -30,7 +30,7 @@ import { elementClasses } from './python-elements.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export { wordOf }
 /** The dialects whose descriptions are TypeScript's, with a builder in Python. */
-const LAID = ['eess-md']
+const LAID = ['eess-md', 'eess-gherkin', 'eess-mermaid', 'eess-crossvalidate']
 const BUILDER = '_builder.py'
 /** The files of a dialect laid out for Python: its builder's, one for each entry point, and its spelling's. */
 const laid = (dialect, folder, entryPoints) => [
@@ -51,6 +51,12 @@ export const TARGETS = [
     [BUILDER]: '.',
     'rules/adr.py': './rules/adr',
     'rules/ledger.py': './rules/ledger',
+  }),
+  ...laid('eess-gherkin', 'packages/gherkin/python/src/eess_gherkin', { [BUILDER]: '.' }),
+  ...laid('eess-mermaid', 'packages/mermaid/python/src/eess_mermaid', { [BUILDER]: '.' }),
+  // npm's package has an entry point for each two dialects it binds, and none that has them all.
+  ...laid('eess-crossvalidate', 'packages/crossvalidate/python/src/eess_crossvalidate', {
+    [BUILDER]: '*',
   }),
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
   [

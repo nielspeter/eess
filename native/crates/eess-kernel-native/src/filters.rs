@@ -9,6 +9,8 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
+use serde_json::{Value, json};
+
 use crate::exclusion_comments::{
     Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
     WarningKind, comment_covers, is_code_like, is_markdown_like, parse_classified,
@@ -28,17 +30,31 @@ use crate::violation::{
 pub enum Exclusion {
     /// Excludes a finding whose element, file or message IS this text.
     Text(String),
-    /// Excludes a finding whose element, file or message the pattern matches. `display` is
-    /// `String(pattern)`.
-    Pattern { regex: JsRegex, display: String },
+    /// Excludes a finding whose element, file or message the pattern matches: its `source` and
+    /// `flags` as written, and `display`, which is `String(pattern)`.
+    Pattern {
+        regex: JsRegex,
+        source: String,
+        flags: String,
+        display: String,
+    },
 }
 
 impl Exclusion {
     pub fn pattern(source: &str, flags: &str) -> Result<Self, String> {
         Ok(Self::Pattern {
             regex: JsRegex::new(source, flags)?,
+            source: source.to_owned(),
+            flags: flags.to_owned(),
             display: JsRegex::display(source, flags),
         })
+    }
+    /// As a request of the kernel's `terminal` names it (`context_of` in the seam).
+    fn said(&self) -> Value {
+        match self {
+            Exclusion::Text(text) => json!({ "text": text }),
+            Exclusion::Pattern { source, flags, .. } => json!({ "regex": source, "flags": flags }),
+        }
     }
     /// Whether `[v.element, v.file, v.message]` holds this text (`===`), or one the pattern matches
     /// (`test`, which writes it). A member the host holds is never the text, and is written by
@@ -101,6 +117,32 @@ pub struct RuleContext {
     pub expect_all_excluded: bool,
     /// The words what the filters say of the rule is said in (plan 0686, task 43).
     pub words: crate::words::Words,
+}
+
+impl RuleContext {
+    /// The rule as a request of the kernel's `terminal` names it (`context_of` in the seam reads it
+    /// back): every member that is read there, so that none is lost between two engines.
+    pub fn said(&self) -> Value {
+        let mut said = serde_json::Map::new();
+        for (name, text) in [
+            ("id", &self.id),
+            ("reason", &self.reason),
+            ("suggestion", &self.suggestion),
+            ("docs", &self.docs),
+            ("describe", &self.describe),
+        ] {
+            said.extend(text.as_ref().map(|text| (name.to_owned(), json!(text))));
+        }
+        let exclusions = self.exclusions.iter().map(Exclusion::said).collect();
+        said.insert("exclusions".into(), Value::Array(exclusions));
+        let mut silent: Vec<usize> = self.silent.iter().copied().collect();
+        if !silent.is_empty() {
+            silent.sort_unstable();
+            said.insert("silent".into(), json!(silent));
+        }
+        said.insert("expectAllExcluded".into(), json!(self.expect_all_excluded));
+        Value::Object(said)
+    }
 }
 
 /// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describe`], finding 6202),

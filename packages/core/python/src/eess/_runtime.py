@@ -112,9 +112,13 @@ class ArchWarning(UserWarning):
 class Writing:
     """One plan being written (`steps_of`): it writes each value a rule was given, and numbers what a plan names and does not
     hold, a function of the author's and an element of a selection of theirs, in the order the plan names them, as every host of
-    the family does."""
+    the family does.
 
-    def __init__(self) -> None:
+    `placed`: an engine judges the plan, wherever the process stands then, so a value that was read from a folder says that
+    folder; a plan that is read says each call as its author wrote it."""
+
+    def __init__(self, *, placed: bool = False) -> None:
+        self.placed = placed
         #: The author's functions the plan names, each at its number.
         self.functions: list[Callable[..., object]] = []
         #: The values of the author's own the plan names by reference, each at its number.

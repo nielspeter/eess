@@ -257,8 +257,6 @@ NOT_REPLAYED: dict[str, tuple[Callable[[Things], Things], dict[str, Any]]] = {
     "TerminalBuilder.because": (lambda rule: rule.because("why"), {"name": "because", "args": ["why"]}),
     "TerminalBuilder.expectNonEmpty": (lambda rule: rule.expect_non_empty(), {"name": "expectNonEmpty", "args": []}),
     "TerminalBuilder.expectAllExcluded": (lambda rule: rule.expect_all_excluded(), {"name": "expectAllExcluded", "args": []}),
-    "TerminalBuilder.rule because": (lambda rule: rule.rule(because="why"), {"name": "rule", "args": [{"because": "why"}]}),
-    "TerminalBuilder.rule suggestion": (lambda rule: rule.rule(suggestion="so"), {"name": "rule", "args": [{"suggestion": "so"}]}),
     "TerminalBuilder.rule docs": (lambda rule: rule.rule(docs="there"), {"name": "rule", "args": [{"docs": "there"}]}),
     "TerminalBuilder.rule imperative": (lambda rule: rule.rule(imperative="Do so."), {"name": "rule", "args": [{"imperative": "Do so."}]}),
     "silent": (lambda rule: rule.excluding(silent("c")), {"name": "excluding", "args": [

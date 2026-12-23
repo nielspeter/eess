@@ -1,0 +1,258 @@
+"""eess-gherkin in Python (plan 0686, task 82): a rule about feature files, written and judged from Python. Each verdict is asked
+through `rule.check()` or `rule.violations()`, as an author asks it. How every dialect's rules are held, written into their plan and
+ended is the runtime's, whose tests are eess's own; that each step makes the plan TypeScript's makes is the case replay's."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import pickle
+import re
+import textwrap
+from typing import Any
+
+import eess
+import eess.internal
+import eess_binding
+import jsonschema
+import pytest
+
+import eess_gherkin
+from eess_gherkin import (
+    ArchConfigError,
+    ArchRuleError,
+    ArchWarning,
+    EngineFault,
+    FeatureSet,
+    Refused,
+    _runtime,
+    define_condition,
+    define_predicate,
+    features,
+    pattern,
+    scenarios,
+    silent,
+)
+from eess_gherkin._steps import SPELLING
+
+REPO = pathlib.Path(__file__).resolve().parents[4]
+API: dict[str, Any] = json.loads((REPO / "native/api/eess-gherkin.json").read_text(encoding="utf-8"))
+SCHEMA: dict[str, Any] = json.loads((REPO / "native/conformance/eess-plan-1.schema.json").read_text(encoding="utf-8"))
+
+#: Two scenarios of one title in one feature, and the title once more in another.
+FEATURES = {
+    "specs/jobs.feature": """\
+        @jobs
+        Feature: Jobs
+
+          @slow @nightly
+          Scenario: Retry
+            Given a job
+
+          Scenario Outline: Retry
+            Given a job
+
+          @slow
+          Scenario: Cancel
+            Given a job
+        """,
+    "specs/more/mail.feature": """\
+        Feature: Mail
+
+          Scenario: Retry
+            Given a letter
+        """,
+}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def library() -> None:
+    assert eess_binding.available, eess_binding.why
+
+
+def write(folder: pathlib.Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(textwrap.dedent(text), encoding="utf-8")
+
+
+@pytest.fixture
+def folder(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path:
+    """A folder of feature files, run from."""
+    write(tmp_path, FEATURES)
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+# ---- a verdict ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_titles_that_are_not_unique_are_found_where_they_stand(folder: pathlib.Path) -> None:
+    rule = scenarios(features(roots=["specs/**"])).should().have_unique_titles().rule(id="specs/titles", because="a story cites them")
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    jobs = str(folder / "specs/jobs.feature")
+    assert [(one.file, one.line, one.rule_id, one.because) for one in failed.value.violations] == [
+        (jobs, 5, "specs/titles", "a story cites them"), (jobs, 8, "specs/titles", "a story cites them")]
+    assert "specs/jobs.feature › Retry has the same title as 1 other: specs/jobs.feature:8" in str(failed.value)
+    found = rule.violations()
+    assert found == failed.value.violations and found.examined == 4
+    with pytest.warns(ArchWarning, match="Retry"):
+        rule.warn()
+
+
+def test_a_rule_that_holds_says_what_it_examined(folder: pathlib.Path) -> None:
+    held = scenarios(features(roots=["specs/more/**"])).should().have_unique_titles()
+    held.check()
+    assert held.violations() == [] and held.violations().examined == 1
+
+
+def test_a_filter_selects_what_is_judged(folder: pathlib.Path) -> None:
+    every = scenarios(features(roots=["specs/**"]))
+    for rule, examined, found in (
+        (every.that().have_tag("slow").should().have_unique_titles(), 2, 0),
+        (every.that().have_tag("slow").and_().have_tag("nightly").should().have_unique_titles(), 1, 0),
+        (every.that().reside_in_feature_file("**/jobs.feature").should().have_unique_titles(), 3, 2),
+        (every.that().reside_in_feature_file("**/mail.feature").should().have_unique_titles(), 1, 0),
+    ):
+        judged = rule.violations()
+        assert (judged.examined, len(judged)) == (examined, found), rule.plan()
+
+
+def test_a_rule_about_nothing_fails(folder: pathlib.Path) -> None:
+    for tag in ("wip", "jobs"):  # `@jobs` is the feature's own
+        rule = scenarios(features(roots=["specs/**"])).that().have_tag(tag).should().have_unique_titles()
+        with pytest.raises(ArchRuleError, match="examined"):
+            rule.check()
+        rule.expect_empty().check()
+    # A set with no feature file in it is a fault of the roots, which no declaration covers.
+    none = scenarios(features(roots=["specs/*.md"])).should().have_unique_titles()
+    for rule in (none, none.expect_empty()):
+        with pytest.raises(ArchRuleError, match="loaded zero units"):
+            rule.check()
+
+
+def test_an_exclusion_leaves_the_others(folder: pathlib.Path) -> None:
+    rule = scenarios(features(roots=["specs/**"])).should().have_unique_titles().rule(id="specs/titles")
+    for one in ("specs/jobs.feature:5 › Retry", pattern(r"^SPECS/JOBS\.FEATURE:5", "i"), silent("specs/jobs.feature:5 › Retry")):
+        (left,) = rule.excluding(one).violations()
+        assert left.line == 8
+    with pytest.raises(ArchRuleError, match="suppressed every one of them"):
+        rule.excluding(pattern(".")).check()
+    with pytest.raises(ArchRuleError, match=r"(?s)Unused exclusion 'gone' in rule 'specs/titles'.*\[2 of 2\]"):
+        rule.excluding("gone").check()
+
+
+# ---- the feature files --------------------------------------------------------------------------------------------------------------
+
+
+def test_a_folder_that_is_not_there_is_refused_where_it_is_named(folder: pathlib.Path) -> None:
+    with pytest.raises(ArchConfigError, match="could not be read: ENOENT.*gone") as refused:
+        features(roots=["**"], cwd="gone")
+    assert refused.value.subject == "features"
+    write(folder, {"here/a.feature": "Feature: A\n\n  Scenario: B\n"})
+    rule = scenarios(features(roots=["**"], cwd="here")).should().have_unique_titles()
+    rule.check()
+    (folder / "here/a.feature").unlink()
+    (folder / "here").rmdir()
+    with pytest.raises(Refused, match="the feature set does not load: ENOENT"):
+        rule.check()
+
+
+def test_an_answer_that_names_no_features_is_a_fault(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_runtime, "asked", lambda *a: {"root": "/"})
+    with pytest.raises(EngineFault, match="features"):
+        features(roots=["**"])
+
+
+def test_a_rule_is_judged_on_the_files_as_they_are_then(folder: pathlib.Path) -> None:
+    rule = scenarios(features(roots=["specs/more/**"])).should().have_unique_titles()
+    rule.check()
+    write(folder, {"specs/more/mail.feature": "Feature: Mail\n\n  Scenario: Retry\n  Scenario: Retry\n"})
+    with pytest.raises(ArchRuleError, match=r"\[2 of 2\]"):
+        rule.check()
+
+
+def test_the_folder_is_the_one_a_set_was_read_from(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    rules = [scenarios(features(roots=["**"], **more)).should().have_unique_titles() for more in ({}, {"cwd": "specs"}, {"cwd": str(folder)}, {"cwd": ""})]
+    (folder / "elsewhere").mkdir()
+    monkeypatch.chdir(folder / "elsewhere")
+    for rule in rules:
+        assert (len(rule.violations()), rule.violations().examined) == (2, 4)
+        # Any process judges it alike: what it stands on is its folder's name.
+        assert pickle.loads(pickle.dumps(rule)).violations() == rule.violations()
+
+
+def test_a_set_is_what_a_rule_is_about() -> None:
+    wrong: Any
+    for wrong in ("specs", ["**"], None):
+        with pytest.raises((TypeError, ValueError)):
+            scenarios(wrong)
+    options: Any
+    for options in ({}, {"roots": "**"}, {"roots": [1]}, {"roots": ["**"], "cwd": None}, {"roots": ["**"], "root": "specs"}):
+        with pytest.raises((TypeError, ValueError)):
+            features(**options)
+
+
+# ---- what is not judged ------------------------------------------------------------------------------------------------------------
+
+
+def test_a_function_of_the_authors_is_refused_by_name_and_never_passed_over(folder: pathlib.Path) -> None:
+    every = scenarios(features(roots=["specs/**"]))
+    for rule in (every.that().satisfy(define_predicate("mine", lambda each: True)).should().have_unique_titles(),
+                 every.should().satisfy(define_condition("fine", lambda found, context: []))):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(Refused) as refused:
+                judge()
+            assert str(refused.value.subject).startswith(("that mine", "should fine")), refused.value
+
+
+# ---- its words ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_what_it_says_is_in_pythons_words(folder: pathlib.Path) -> None:
+    every = scenarios(features(roots=["specs/**"]))
+    titles = every.should().have_unique_titles()
+    said = []
+    for rule in (titles, titles.excluding("gone"), titles.excluding(pattern(".")), titles.expect_empty(), titles.expect_all_excluded(),
+                 every.that().have_tag("wip").should().have_unique_titles(), every.that().have_tag("wip").should().have_unique_titles().expect_non_empty()):
+        with pytest.raises(ArchRuleError) as failed:
+            rule.check()
+        said.append(str(failed.value))
+    text = "\n".join(said)
+    assert ".expect_empty()" in text and ".excluding(" in text, text
+    assert [name for name in SPELLING if re.search(rf"\b{name}\b", text)] == [], text
+
+
+def test_a_plan_is_as_every_host_writes_it(folder: pathlib.Path) -> None:
+    schema = jsonschema.Draft202012Validator({"$ref": "#/$defs/plan-with-no-null", "$defs": SCHEMA["$defs"]})
+    here = features(roots=["**/*.feature"], cwd=str(REPO / "packages/gherkin/tests/fixtures"))
+    rule = scenarios(here).that().have_tag("slow").should().have_unique_titles().rule(id="a").excluding("x", silent("y"))
+    schema.validate(rule.plan())
+    [head, *steps] = rule.plan()["chain"]
+    assert head["from"] == "@nielspeter/eess-gherkin" and all("from" not in step for step in steps)
+    # A rule that is read says the call as it was written; one that is judged says the folder that was read.
+    assert "cwd" not in scenarios(features(roots=["*.feature"])).should().have_unique_titles().plan()["chain"][0]["args"][0]["chain"][0]["args"][0]
+    assert isinstance(here, FeatureSet)
+
+
+# ---- the package -------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_example_the_package_opens_with_is_a_rule(folder: pathlib.Path) -> None:
+    example = textwrap.dedent("\n".join(line for line in (eess_gherkin.__doc__ or "").splitlines() if line.startswith("    ")))
+    with pytest.raises(ArchRuleError, match="Retry"):
+        exec(example, {})
+    (folder / "specs/jobs.feature").unlink()
+    exec(example, {})
+
+
+def test_one_dialect_is_enough_to_install() -> None:
+    # Plan 0089: what a rule file needs of the kernel, its dialect hands on.
+    assert {*eess.__all__} <= {*eess_gherkin.__all__} and len({*eess_gherkin.__all__}) == len(eess_gherkin.__all__)
+    assert all(getattr(eess_gherkin, name) is getattr(eess, name) for name in eess.__all__)
+
+
+def test_every_call_a_rule_is_written_with_is_offered() -> None:
+    offered = {f["name"] for f in API["functions"] if f["role"] in ("entry", "value")}
+    assert offered == {"features", "scenarios"} and all(hasattr(eess_gherkin, name) for name in offered)

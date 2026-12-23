@@ -1,0 +1,89 @@
+{
+  "steps": [
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveStereotype",
+      "kind": "dual"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveNameMatching",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveNameStartingWith",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveNameEndingWith",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveMemberNamed",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveMethodNamed",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "areAbstract",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveAtLeastOneMethod",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "haveNoMembers",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "extendName",
+      "kind": "filter"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "notExtendStereotype",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "extend",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "notExist",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "notHaveStereotype",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "dependOn",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "notDependOn",
+      "kind": "condition"
+    },
+    {
+      "class": "ClassRuleBuilder",
+      "name": "notDependOnStereotype",
+      "kind": "condition"
+    }
+  ]
+}

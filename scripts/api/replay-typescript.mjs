@@ -12,7 +12,7 @@ import { ROOT } from './recorders.mjs'
 
 export const typescript = {
   name: 'typescript',
-  dialects: ['eess-md', 'eess-ts'],
+  dialects: ['eess-md', 'eess-gherkin', 'eess-mermaid', 'eess-ts'],
   lacks: {},
   write: chain,
   run: (rules, by) => onStage(rules, (stage) => planReader(stage, by)),
