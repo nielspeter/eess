@@ -71,6 +71,8 @@ Architecture Violation [1 of 1]
 
   `import sqlite3` imports `sqlite3`, which the rule forbids: modules named 'sqlite3'
   app/api.py:1 — app.api
+
+  > 1 | import sqlite3
   Why: one module owns the database
   Fix: Remove the import, or move what needs it to a module the rule does not select.
 ```
@@ -80,6 +82,11 @@ program.
 
 `project(".")` is the folder you run from, so run from the root. To run from anywhere, as an editor may, write
 `project(str(Path(__file__).parents[2]))` in the rule file.
+
+An import is looked up as Python looks it up: in the folders the project's own configuration gives, and in what the
+environment has installed. Where the program runs with another folder on its path, as a script does with its own, name
+that folder: `project(".", script_dirs=["deploy"])`. `project(".", ignore=["app/generated/**"])` leaves files out, and
+then no rule sees them.
 
 ## 4. Or run it in pytest
 

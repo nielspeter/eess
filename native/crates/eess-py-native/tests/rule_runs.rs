@@ -444,11 +444,20 @@ fn restricted(plan: &Value, filters: &[(&'static str, String)]) -> Value {
     plan
 }
 
+/// What a cause that another run's roots answer says to do with the runs, and what it says alone.
+const WITH_THE_RUNS: &str =
+    "Import it from a module this run finds, or move it to a package every run has.";
+const ALONE: &str =
+    "Install the package that provides it in this environment, or correct the name.";
+/// And where the project bears the name: the folder that holds it is one more, which the finding says and this law does not
+/// compare ([`seen`]).
+const ITS_FOLDER: (&str, &str) = (", or, if the program runs with `", "'] })");
+
 /// The words a cause that another run's roots answer has alone, in its run, where no root holds the
 /// name: the message the engine gives with the runs, and the one it gives alone.
 fn as_alone(message: &str) -> String {
     let opening = "only another run of pytest finds `";
-    let closing = "or move it to a package every run has";
+    let closing = "` here";
     let Some(start) = message.find(opening) else {
         return message.to_owned();
     };
@@ -457,7 +466,7 @@ fn as_alone(message: &str) -> String {
     let name = &message[name_starts..name_ends];
     let end = message[start..].find(closing).unwrap() + start + closing.len();
     format!(
-        "{}no root and no folder of the environment's path holds `{name}`; correct the name, install it where the rules run, or give the root that holds it{}",
+        "{}`{name}` is neither a module of the project nor installed in this environment{}",
         &message[..start],
         &message[end..]
     )
@@ -480,6 +489,17 @@ fn seen(finding: &Value, restricted: &str, plan: &str) -> String {
         if let Some(Value::String(message)) = object.get("message") {
             let alone = as_alone(message);
             object.insert("message".to_owned(), json!(alone));
+        }
+        if let Some(Value::String(fix)) = object.get("suggestion") {
+            let mut alone = fix.replacen(WITH_THE_RUNS, ALONE, 1);
+            let (from, to) = ITS_FOLDER;
+            if let Some(start) = alone.find(from)
+                && let Some(end) = alone[start..].find(to)
+            {
+                alone.replace_range(start..start + end + to.len(), "");
+                alone = alone.replacen("environment, correct", "environment, or correct", 1);
+            }
+            object.insert("suggestion".to_owned(), json!(alone));
         }
     }
     let text = finding.to_string();
