@@ -1,9 +1,10 @@
+import path from 'node:path'
 import { detectFormat } from '@nielspeter/eess'
 import { withBaseline } from '../../helpers/baseline.js'
 import { diffAware } from '../../helpers/diff-aware.js'
 import type { OutputFormat } from '@nielspeter/eess'
 import { withCallerAggregating, violationsWritten, noteWritten } from '../../core/execute-rule.js'
-import { nativeRuleFiles } from '@nielspeter/eess/internal'
+import { nativeRuleFiles, standIn } from '@nielspeter/eess/internal'
 import { resetEdgeCoverage } from '@nielspeter/eess/internal'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
@@ -74,6 +75,8 @@ async function runCheckInner(
   // Each rule file as this command finds it, handed to the kernel, whose end of the run gates,
   // counts, filters, reports and says what was checked (finding 5956, D2).
   const found = nativeRuleFiles()
+  // Where the run began: every rule file is looked for from here, whatever one of them does (bug 0971).
+  const from = process.cwd()
   for (const file of args.ruleFiles) {
     // TWO catches, at the two boundaries that can fail independently. Loading is
     // per file and can only be attributed to the file; evaluating is per builder,
@@ -84,7 +87,7 @@ async function runCheckInner(
     // Read before the module evaluates, so the delta below describes THIS file.
     const writtenBefore = violationsWritten()
     try {
-      builders = await loadRuleFiles([file], { fresh: args.fresh })
+      builders = await loadRuleFiles([file], { fresh: args.fresh, from })
     } catch (error: unknown) {
       // A user rule file that self-executes a throwing `.check()` at import surfaces its
       // violations rather than crashing: what it threw is handed to the kernel, which makes the
@@ -105,7 +108,9 @@ async function runCheckInner(
     found.loaded(file)
     for (const builder of builders) {
       try {
-        found.receipt(inRuleFile(file, () => builder.violations()))
+        // Each rule is judged standing where the run began: the file's load, or the rule before, may have moved.
+        standIn(from)
+        found.receipt(inRuleFile(path.resolve(from, file), () => builder.violations()))
       } catch (error: unknown) {
         found.threw(error)
       }
@@ -118,6 +123,8 @@ async function runCheckInner(
   // comments' notices as footnotes (bug 0015), and on the terminal the summary line, whose mark,
   // count and exit code are three renderings of one fact, the error-severity findings left (bug
   // 0174's denominator). Its value is that count: warns are reported but never fail.
+  // The run ends where it began: its report, and in watch mode the next run.
+  standIn(from)
   const finished = found.finish(
     format,
     started,

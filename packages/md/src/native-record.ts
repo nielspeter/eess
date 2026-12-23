@@ -9,12 +9,21 @@
  * imports the builders.
  */
 import { nativeRecipes, nativeRecorded, nativeNamed } from '@nielspeter/eess/internal'
+import type { NativeMadeIn } from '@nielspeter/eess/internal'
 
 const FROM = '@nielspeter/eess-md'
 
 /** `made` was made by `name(...args)`, an entry of the package (a value already recorded keeps its own). */
-export function recordMade(made: object, name: string, args: readonly unknown[]): void {
-  if (!nativeRecipes.has(made)) nativeRecipes.set(made, [{ name, from: FROM, args: [...args] }])
+export function recordMade(
+  made: object,
+  name: string,
+  args: readonly unknown[],
+  madeIn?: NativeMadeIn,
+): void {
+  if (!nativeRecipes.has(made))
+    nativeRecipes.set(made, [
+      { name, from: FROM, args: [...args], ...(madeIn !== undefined ? { made: madeIn } : {}) },
+    ])
 }
 
 /** A builder records the entry call that makes it; its methods record each step after it (`nativeSteps(Class)`). */

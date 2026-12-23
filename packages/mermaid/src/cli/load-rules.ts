@@ -2,6 +2,7 @@ import path from 'node:path'
 import { createJiti } from 'jiti'
 import { ArchConfigError } from '@nielspeter/eess'
 import type { RuleBuilderLike } from '@nielspeter/eess'
+import { standIn } from '@nielspeter/eess/internal'
 
 /**
  * **The kernel's shape, re-exported rather than re-declared** — bug 0269's
@@ -29,6 +30,12 @@ export type { RuleBuilderLike } from '@nielspeter/eess'
 
 export interface LoadOptions {
   fresh?: boolean
+  /**
+   * The folder the files are looked for from: the one the run began in. A command that loads its
+   * rule files one call at a time reads it before the first, since a rule file may move the process
+   * (`process.chdir`) as it loads (bug 0971). Default: where the process stands at this call.
+   */
+  from?: string
 }
 
 let cachedJiti: ReturnType<typeof createJiti> | undefined
@@ -45,9 +52,13 @@ export async function loadRuleFiles(
 ): Promise<RuleBuilderLike[]> {
   const builders: RuleBuilderLike[] = []
   const jiti = getJiti(options?.fresh === true)
+  // Read before any file loads: a rule file may move the process, and the next is not looked for there.
+  const from = options?.from ?? process.cwd()
 
   for (const file of files) {
-    const resolved = path.resolve(file)
+    const resolved = path.resolve(from, file)
+    // Each file loads standing where the run began, whatever the one before it did.
+    standIn(from)
     const mod: unknown = await jiti.import(resolved)
 
     const exported = extractDefault(mod)
