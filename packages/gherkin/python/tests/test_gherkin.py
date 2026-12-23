@@ -22,8 +22,10 @@ from eess_gherkin import (
     ArchConfigError,
     ArchRuleError,
     ArchWarning,
+    EngineFault,
     FeatureSet,
     Refused,
+    _runtime,
     define_condition,
     define_predicate,
     features,
@@ -157,6 +159,12 @@ def test_a_folder_that_is_not_there_is_refused_where_it_is_named(folder: pathlib
         rule.check()
 
 
+def test_an_answer_that_names_no_features_is_a_fault(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_runtime, "asked", lambda *a: {"root": "/"})
+    with pytest.raises(EngineFault, match="features"):
+        features(roots=["**"])
+
+
 def test_a_rule_is_judged_on_the_files_as_they_are_then(folder: pathlib.Path) -> None:
     rule = scenarios(features(roots=["specs/more/**"])).should().have_unique_titles()
     rule.check()
@@ -166,7 +174,7 @@ def test_a_rule_is_judged_on_the_files_as_they_are_then(folder: pathlib.Path) ->
 
 
 def test_the_folder_is_the_one_a_set_was_read_from(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    rules = [scenarios(features(roots=["**"], **more)).should().have_unique_titles() for more in ({}, {"cwd": "specs"}, {"cwd": str(folder)})]
+    rules = [scenarios(features(roots=["**"], **more)).should().have_unique_titles() for more in ({}, {"cwd": "specs"}, {"cwd": str(folder)}, {"cwd": ""})]
     (folder / "elsewhere").mkdir()
     monkeypatch.chdir(folder / "elsewhere")
     for rule in rules:

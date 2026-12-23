@@ -40,9 +40,9 @@ fn ended(name: &str, more: &[Value]) -> Value {
     )
 }
 
-/// The lines of the findings a terminal handed back: 3 and 5 where nothing is excluded.
+/// How many findings a terminal handed back: two where nothing is excluded.
 fn kept(answer: &Value) -> usize {
-    answer["value"]["violations"].as_array().unwrap().len()
+    answer["result"]["violations"].as_array().unwrap().len()
 }
 
 fn step(name: &str, args: Value) -> Value {
@@ -55,13 +55,13 @@ const FIRST: &str = "a.feature:3 › Retry";
 fn a_rule_reaches_its_terminal_with_all_that_its_verdict_hangs_on() {
     let meta = json!({ "id": "a/titles", "because": "cited", "suggestion": "rename one", "docs": "https://d" });
     let answer = ended("context-meta", &[step("rule", json!([meta]))]);
-    let found = &answer["value"]["violations"];
+    let found = &answer["result"]["violations"];
     assert_eq!(found.as_array().unwrap().len(), 2, "{answer}");
     let told = answer.to_string();
     for part in ["a/titles", "cited", "rename one", "https://d"] {
         assert!(told.contains(part), "`{part}` is not in {told}");
     }
-    assert_eq!(answer["value"]["evidence"]["examined"], 2, "{answer}");
+    assert_eq!(answer["result"]["evidence"]["examined"], 2, "{answer}");
     for excluded in [json!(FIRST), json!({ "regex": "FEATURE:3", "flags": "i" })] {
         let answer = ended("context-excluded", &[step("excluding", json!([excluded]))]);
         assert_eq!(kept(&answer), 1, "{answer}");

@@ -28,9 +28,10 @@ class FeatureSet(Value):
         [call] = made.chain()
         options: Mapping[str, Any] = call["args"][0]
         folder = options.get("cwd")
-        # Read from this folder wherever the process stands when a rule is judged; an empty text is the engine's to refuse.
-        self._root = os.getcwd() if folder is None else folder and os.path.join(os.getcwd(), folder)
-        said = asked(HOOK.engine.judge, _request("features", root=self._root, roots=options["roots"]), "features")
+        # Read from this folder wherever the process stands when a rule is judged. An empty text is the engine's to refuse, and is
+        # handed on as it is: it takes one for the folder the process runs in (bug 0922).
+        self._root = os.path.join(os.getcwd(), folder or "")
+        said = asked(HOOK.engine.judge, _request("features", root=folder and self._root, roots=options["roots"]), "features")
         if "error" in said:
             raise ArchConfigError(f"the feature files could not be read: {said['error']}", reason="features-not-read", subject="features")
         if not isinstance(said.get("features"), list):
