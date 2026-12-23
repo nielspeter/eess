@@ -890,7 +890,8 @@ ROWS = [
     ("elements: a parameter by name alone said to be by either", ELEMENTS, "ParamKind::KeywordOnly => \"keyword-only\"", "ParamKind::KeywordOnly => \"positional-or-keyword\""),
     ("elements: a parameter by place alone said to be by either", ELEMENTS, "ParamKind::PositionalOnly => \"positional-only\"", "ParamKind::PositionalOnly => \"positional-or-keyword\""),
     ("elements: a field that is none left out", ELEMENTS, "    returns: Option<&'f str>,\n", "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    returns: Option<&'f str>,\n"),
-    ("elements: a field the table does not name", ELEMENTS, "            FieldDef::of(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field the table does not name", ELEMENTS, "            FieldDef(\"inClass\", Gives::Flag),\n", ""),
+    ("elements: a field that may be null not said to be", ELEMENTS, "        if matches!(gives, Gives::OrNull(_)) {", "        if false {"),
     ("comments: which is not asked", PLAN, "    which_comments(subject, &steps, words)?;\n", ""),
     ("comments: `ignored` is `ignore`", COMMENTS, "!c.is_ascii() || c.is_ascii_alphanumeric() || c == '-'", "!c.is_ascii() || c == '-'"),
     ("comments: `ignore-errors` is `ignore`", COMMENTS, " || c == '-' && *checker != \"type\"", ""),
@@ -1462,7 +1463,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1226
+FLOOR = 1227
 
 
 def self_check() -> list[str]:
