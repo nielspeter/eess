@@ -176,9 +176,10 @@ pub fn read_answer(what: &str, text: &str) -> Value {
 /// in the working directory `cwd`, its hand-written functions called back on `host`:
 /// `{"judged": true, "findings", "examined", …}`, the evidenced receipt before the filters, each
 /// finding the host's object with `keys`; with `context`, the receipt and the rule as the kernel's
-/// `terminal` takes them ([`terminal_answer`]); with `select`, `{"judged": true, "elements", "sourceEmpty"}`, the indices of the classes every
-/// predicate admits; `{"judged": false, "reason"}` for a rule this crate does not read; or
-/// `{"judged": false, "threw"}`, what a hand-written function threw.
+/// `terminal` takes them ([`terminal_answer`]); with `select`, `{"judged": true, "elements",
+/// "sourceEmpty"}`, the indices of the classes every predicate admits; `{"judged": false, "reason"}`
+/// for a rule this crate does not read; or `{"judged": false, "threw"}`, what a hand-written function
+/// threw.
 /// What it says is in the words of the request's `host`.
 pub fn answer(
     request: &Map<String, Value>,
@@ -199,10 +200,9 @@ pub fn answer(
             .collect();
         let input = diagram_input(&plan["chain"][0]["args"][0]).map_err(refused)?;
         // The one project is the diagram `diagram_input` read of the same argument.
-        let rule = Rule {
-            words: words.clone(),
-            ..Rule::from_chain(&chain, &|_| Ok(0)).map_err(refused)?
-        };
+        let rule = Rule::from_chain(&chain, &|_| Ok(0))
+            .map_err(refused)?
+            .in_words(words.clone());
         let project = load_diagram_in(&input, cwd).map_err(|errors| {
             Stopped::Refused(format!("the diagram does not parse: {}", errors.join("; ")))
         })?;
