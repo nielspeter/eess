@@ -241,14 +241,14 @@ fn called_itself(module: &str, such: Option<String>, what: String) -> Is {
 fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
     let other = modules.held_elsewhere(absent);
     if !other.is_empty() {
-        // Only where that run is not asked, for the rule selects nothing there ([`crate::imports::of_the_runs`]).
+        // Only where that run is not asked, for the rule selects no file there ([`crate::imports::of_the_runs`]).
         return (
             format!(
-                "{}, and this rule selects nothing there",
+                "{}, and this rule selects no file there",
                 only_another_run_finds(absent, &other)
             ),
             format!(
-                "Correct the name, or select what that run judges too. Where no module this rule selects is meant to find it, declare it with .{declared}."
+                "Correct the name, or select files of that run too. Where no module this rule selects is meant to find it, declare it with .{declared}."
             ),
         );
     }
