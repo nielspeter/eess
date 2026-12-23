@@ -422,6 +422,8 @@ pub enum LexicalErrorType {
     MissingUnicodeRbrace,
     /// The indentation is not consistent.
     IndentationError,
+    /// eess-py-native patch 6: tabs and spaces that CPython finds inconsistent (its `TabError`).
+    TabError,
     /// An unrecognized token was encountered.
     UnrecognizedToken { tok: char },
     /// An f-string error containing the [`InterpolatedStringErrorType`].
@@ -472,6 +474,10 @@ impl std::fmt::Display for LexicalErrorType {
             Self::UnicodeError => write!(f, "Got unexpected unicode"),
             Self::IndentationError => {
                 write!(f, "unindent does not match any outer indentation level")
+            }
+            // eess-py-native patch 6.
+            Self::TabError => {
+                write!(f, "inconsistent use of tabs and spaces in indentation")
             }
             Self::UnrecognizedToken { tok } => {
                 write!(f, "Got unexpected token {tok}")

@@ -14,7 +14,7 @@ The answers are written to its `cases.json`, keyed by each interpreter's `major.
 the request carries, and for each rule what the engine must answer (`eess-py-rules/1`,
 `native/conformance/SCHEMA.md`).
 
-What is CPython's answer: whether each file reads (`ast.parse` of its bytes by each interpreter, so its
+What is CPython's answer: whether each file reads (`compile` of its bytes by each interpreter, so its
 byte-order mark and coding cookie are CPython's to read; not UTF-8, and a cookie of another codec, are
 eess-py's declines, decision 3), and each file's facts (`facts.py`'s oracle, run by each interpreter: its
 definitions, their annotations and decorators, and what each decorator's name resolves to), and which
@@ -81,14 +81,14 @@ FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "
            "areClassFields", "catchBroadly", "areTypeIgnores"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
-# it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`ast.parse` of the
+# it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`compile` of the
 # bytes: its byte-order mark and its coding cookie), and eess-py's decision 3 is applied on top: a
 # file whose bytes are not UTF-8, with no cookie, is declined `not-utf-8`; a cookie naming a codec
 # other than UTF-8 and ASCII declines the file, with the name (`{"encoding": <name>}`). CPython
 # refuses a file with a NUL byte, and one whose cookie contradicts its byte-order mark, whatever the
 # codec, so there its answer stands.
 READER = load("parse").COOKIE + r"""
-import ast, json, sys
+import json, sys
 out = {}
 for path in json.load(sys.stdin):
     try:
@@ -108,10 +108,10 @@ for path in json.load(sys.stdin):
             out[path] = {"encoding": written}
             continue
     try:
-        ast.parse(data)
+        compile(data, "<source>", "exec", dont_inherit=True)
         out[path] = "facts"
     except SyntaxError as error:
-        out[path] = {"syntax": error.lineno or 1}
+        out[path] = {"syntax": error.lineno or 1, "python": "%d.%d" % sys.version_info[:2]}
     except (RecursionError, MemoryError):
         out[path] = "nested-too-deeply"
 print(json.dumps(out))
@@ -1144,7 +1144,11 @@ class Project:
         path = package["path"]
         if path not in self.path_uses:
             source = beside(pathlib.Path(path), self.environment["extension_suffixes"]) or path
-            self.path_uses[path] = own_path.Reading(str(source), self.facts_by_file.get(os.path.realpath(source)))
+            real = os.path.realpath(source)
+            facts = self.facts_by_file.get(real)
+            # A file of the project with no facts is one the interpreter asked refuses, or eess-py declines.
+            unread = facts is None and real in self.kept
+            self.path_uses[path] = own_path.Reading(None if unread else str(source), facts)
         read = self.path_uses[path]
         if read.use == own_path.REPLACES or self.is_installed(path):
             return read.use
@@ -2586,10 +2590,8 @@ class Cycles:
         at = project.from_cwd(kept) if kept else shown
         facts = project.facts_by_file.get(real)
         if facts is None:
-            read = self.reads.get(path)
-            # A file only CPython's compiler refuses, which the engine reads (bug 0694): what it imports is in no fact here.
-            if real.endswith(".py") and read != "compiler":
-                said = no_facts(at, kept, read) if kept else {"line": 1, "message": f"`{at}` cannot be read or parsed; correct it, or make it readable"}
+            if real.endswith(".py"):
+                said = no_facts(at, kept, self.reads[path])
                 node["unread"] = {"file": at, "element": own or at, "line": said["line"], "message": said["message"]}
             return
         rows = [(None, row) for row in facts["imports"] if row["level"] or row["module"] != "__future__"]
@@ -3431,7 +3433,7 @@ def admitted_path(rule, path: str) -> bool:
 # Why a file has no facts, as its cause says it, and what to do but to leave it out; of a syntax error only that it is one: its
 # words are the parser's, which the runner does not compare.
 NO_FACTS = {
-    "syntax": ("cannot be parsed: a syntax error", "correct it"),
+    "syntax": ("cannot be parsed: a syntax error for Python {}, which runs these rules", "correct it"),
     "not-utf-8": ("cannot be read: its bytes are not UTF-8", "save it as UTF-8"),
     "encoding": ("cannot be read: its `coding` comment declares `{}`, and eess reads UTF-8 only", "save it as UTF-8 and remove the `coding` comment"),
     "nested-too-deeply": ("cannot be parsed: it is nested too deeply", "simplify the nesting"),
@@ -3439,14 +3441,14 @@ NO_FACTS = {
 }
 
 
-def no_facts(file: str, path: str, read) -> dict:
+def no_facts(file: str, path: str | None, read) -> dict:
     """The cause a file with no facts is, by its path from the working directory and from the project's root: every subject in it is
-    undecided (ADR-021)."""
+    undecided (ADR-021). `path`: none of a file the project leaves out already, which only what imports it reaches."""
     kind = next(iter(read)) if isinstance(read, dict) else read
     why, mend = NO_FACTS[kind]
-    why = why.format(read["encoding"]) if kind == "encoding" else why
-    return {"file": file, "element": file, "line": read["syntax"] if kind == "syntax" else 1,
-            "message": f"`{file}` {why}; {mend}, or leave it out: project({{ ignore: ['{path}'] }})"}
+    why = why.format(read[{"syntax": "python"}.get(kind, kind)]) if isinstance(read, dict) else why
+    out = "" if path is None else f", or leave it out: project({{ ignore: ['{path}'] }})"
+    return {"file": file, "element": file, "line": read["syntax"] if kind == "syntax" else 1, "message": f"`{file}` {why}; {mend}{out}"}
 
 
 def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, resolved=None):
@@ -3533,7 +3535,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             cycles = deferred = None
             if name == "beFreeOfCycles" and selected:
                 deferred = bool(given(name, args))
-                cycles = Cycles(imports).built({str(root / path): reads[str(root / path)] for path in files}, deferred, tuple(resolved[1]["version_info"][:2]))
+                cycles = Cycles(imports).built(reads, deferred, tuple(resolved[1]["version_info"][:2]))
             for path, read, element in selected:
                 file = from_cwd(project, path)
                 own, _ = module_name(root / path, at_roots)
@@ -4857,7 +4859,7 @@ def main() -> None:
             sys.exit(f"{folder.name} · {minor}: no import bound a module, so Python said nothing of what the evaluator reads")
     doc = {
         "schema": "eess-py-rules/1",
-        "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+        "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
         "recorder": "native/conformance/record/py/rules.py",
         "pythons": full,
         "inputs": {"rules.json": sha256((folder / "rules.json").read_bytes()), "fixture": tree_digest(fixture)},

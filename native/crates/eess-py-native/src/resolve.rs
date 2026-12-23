@@ -647,9 +647,8 @@ impl Resolver {
     fn path_use_of(&self, name: &str, path: &Path, order: Order) -> PathUse {
         let read = self.reading.own_path(path, self.version, || {
             let at = self.source_beside(path);
-            let source = self.reading.bytes(at.as_deref().unwrap_or(path));
-            // A byte that is not UTF-8 stands in a text or a comment, or the parse fails.
-            let source = source.map(|source| String::from_utf8_lossy(&source).into_owned());
+            let at = at.as_deref().unwrap_or(path);
+            let source = self.reading.text(at, self.version);
             let read = source.map(|source| own_path::read(&source, self.version));
             read.unwrap_or_else(own_path::OwnPath::not_read)
         });

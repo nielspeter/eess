@@ -1,12 +1,29 @@
 //! A source's text from its bytes, as CPython reads a module's (plan 0686, task 8, decision 3;
 //! ADR-026 clause 5): UTF-8, with a byte-order mark or a coding cookie that agrees, and ASCII under
 //! an ASCII cookie. A cookie naming any other codec, and bytes that are not UTF-8, are declined by
-//! name. This is the one place a source's bytes become text: whatever reads a module reads it here.
+//! name. This is the one place a source's bytes become text: whatever reads a module reads it here,
+//! which the lint configuration holds (`disallowed-methods` in `native/clippy.toml`).
 
 use crate::tables::{ASCII, UTF_8};
 use crate::{Declined, Parse, PyVersion};
 
 const MARK: &[u8] = "\u{feff}".as_bytes();
+
+/// `bytes` as UTF-8.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the door itself: `text` reads the cookie before, and `shown` judges nothing"
+)]
+fn utf_8(bytes: &[u8]) -> Option<&str> {
+    std::str::from_utf8(bytes).ok()
+}
+
+/// The text of a source of these `bytes` as a report shows it, its byte-order mark taken off as [`text`] takes it, so a line of
+/// one is a line of the other; `None` of bytes that are not UTF-8. A source that Python refuses is shown too, so nothing is
+/// judged by this text.
+pub(crate) fn shown(bytes: &[u8]) -> Option<&str> {
+    utf_8(bytes.strip_prefix(MARK).unwrap_or(bytes))
+}
 
 /// The text of a source of these `bytes` as `version` reads them, its byte-order mark taken off as
 /// CPython's tokenizer takes it, so a place in the text is a place CPython counts; else the answer
@@ -37,7 +54,7 @@ pub fn text(bytes: &[u8], version: PyVersion) -> Result<&str, Parse> {
             }
         }
     }
-    let text = std::str::from_utf8(bytes).map_err(|_| Parse::Declined {
+    let text = utf_8(bytes).ok_or(Parse::Declined {
         reason: Declined::NotUtf8,
     })?;
     // Ruff's lexer takes a mark at the start of what it reads off again, where CPython refuses a
@@ -92,9 +109,7 @@ fn named(comment: &[u8]) -> Option<&str> {
         let length = name
             .iter()
             .take_while(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'));
-        std::str::from_utf8(name.get(..length.count())?)
-            .ok()
-            .filter(|name| !name.is_empty())
+        utf_8(name.get(..length.count())?).filter(|name| !name.is_empty())
     })
 }
 

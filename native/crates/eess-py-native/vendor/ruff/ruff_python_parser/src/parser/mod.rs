@@ -132,7 +132,9 @@ impl<'src> Parser<'src> {
         start_offset: TextSize,
         options: ParseOptions,
     ) -> Self {
-        let tokens = TokenSource::from_source(source, options.mode, start_offset);
+        let mut tokens = TokenSource::from_source(source, options.mode, start_offset);
+        // eess-py-native patch 7.
+        tokens.set_target_version(options.target_version);
 
         Parser {
             options,
