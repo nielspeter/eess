@@ -865,10 +865,17 @@ fn a_decorated_function_is_shown_and_waived_at_its_def() {
         let (found, stderr, _) = ask(name, &text);
         assert_eq!((found, stderr.as_str()), (vec![], ""), "{name}");
     }
-    // Inside the function it waives nothing of it.
-    let (found, stderr, _) = ask("inside", &format!("def f(x):\n    {waiver}    ...\n"));
-    assert_eq!(found.len(), 1);
-    assert!(stderr.contains("suppressed nothing"), "{stderr}");
+    // Inside the function, or behind its `def`, it waives nothing of it.
+    let inside = format!("    {waiver}    ...\n");
+    for (name, text) in [
+        ("inside", format!("def f(x):\n{inside}")),
+        ("inside-decorated", format!("@print\ndef f(x):\n{inside}")),
+        ("behind", format!("@print\ndef f(x):  {waiver}    ...\n")),
+    ] {
+        let (found, stderr, _) = ask(name, &text);
+        assert_eq!(found.len(), 1, "{name}");
+        assert!(stderr.contains("suppressed nothing"), "{name}: {stderr}");
+    }
 }
 
 /// A waiver that waives nothing says why: it names no rule, another rule, or a reason nobody wrote; each by the path a report
@@ -930,6 +937,16 @@ fn a_waiver_that_waives_nothing_says_why() {
             .ends_with("Remove it, or write it above the line it is to waive."),
         "{stderr}"
     );
+    // One of another rule is that rule's own, but over a finding that it could waive if it named this one.
+    let bearer = (".gen/absentlib.py", "");
+    for (name, below) in [
+        ("elsewhere", "Y = 2\nimport os\n"),
+        ("no-waiver-reaches", "import absentlib\n"),
+    ] {
+        let text = format!("# eess-exclude app/oss: once\n{below}");
+        let (found, stderr, _) = told(name, &[("app/a.py", &text), bearer], rule());
+        assert_eq!((found.len(), stderr.as_str()), (1, ""), "{name}: {found:?}");
+    }
     // What eess prints where the reason goes is no reason.
     let (found, ..) = ask("unwritten", "# eess-exclude app/os: <why>");
     let [message, _] = one(&found);
