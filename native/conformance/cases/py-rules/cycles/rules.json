@@ -14134,7 +14134,8 @@
       "file": "reads/src/seeded/db/core.py",
       "line": 2,
       "says": [
-       "what `seeded.db.db` reads is not known: `seeded` may bind that name to something else than its module `seeded.db`"
+       "what `seeded.db.db` reads is not known",
+       "`seeded` may bind that name to something else than its module `seeded.db`"
       ]
      }
     ]
@@ -15203,27 +15204,22 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a read is no surer than what its import gives: of `c.X` the statement says it, and `b` alone leads nowhere",
+    "note": "a read is no surer than what its import gives, and the import says it, once for all its reads: `b` alone leads nowhere",
     "because": [
+     {
+      "file": "reads/src/takes_unsure.py",
+      "line": 1,
+      "says": [
+       "what `from unsure import b` imports is not known",
+       "`unsure` may bind that name to something else than its module `unsure.b`"
+      ]
+     },
      {
       "file": "reads/src/takes_unsure.py",
       "line": 2,
       "says": [
-       "what `from unsure import c` imports` is not known: `unsure` may bind that name to something else than its module `unsure.c`"
-      ]
-     },
-     {
-      "file": "reads/src/takes_unsure.py",
-      "line": 5,
-      "says": [
-       "what `b.one.X` reads` is not known: `unsure` may bind that name to something else than its module `unsure.b`"
-      ]
-     },
-     {
-      "file": "reads/src/takes_unsure.py",
-      "line": 6,
-      "says": [
-       "what `b.two.X` reads` is not known: `unsure` may bind that name to something else than its module `unsure.b`"
+       "what `from unsure import c` imports is not known",
+       "`unsure` may bind that name to something else than its module `unsure.c`"
       ]
      }
     ]
@@ -15276,13 +15272,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the module is loaded turns on what `loose` binds: the import says it",
+    "note": "whether the module is loaded turns on what `loose` binds, and the import says it; Python refuses `loose.c`, for the read alone",
     "because": [
      {
       "file": "reads/src/takes_loose.py",
       "line": 2,
       "says": [
-       "what `from loose import c as it` imports is not known"
+       "what `from loose import c as it` imports is not known",
+       "`loose` may bind that name to something else than its module `loose.c`"
       ]
      }
     ]
@@ -15401,7 +15398,8 @@
       "file": "reads/src/takes_gone.py",
       "line": 1,
       "says": [
-       "what `import gone.made as made` imports is not known"
+       "what `import gone.made as made` imports is not known",
+       "`gone.made` is neither a module of the project nor installed"
       ]
      }
     ]
@@ -15460,7 +15458,8 @@
       "file": "reads/src/takes_linked.py",
       "line": 3,
       "says": [
-       "what `linked.shared.X` reads is not known: `linked.shared` is"
+       "what `linked.shared.X` reads is not known",
+       "`linked.shared` is"
       ]
      }
     ]
@@ -15513,7 +15512,7 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "the statement alone is said: the read leads to `once` too, and to a module that imports nothing",
+    "note": "the statement alone is said: Python loads each with the read and without it, and `once.c`, which the read adds, imports nothing",
     "because": [
      {
       "file": "reads/src/takes_once.py",
@@ -15739,7 +15738,8 @@
       "file": "reads/src/given/db/core.py",
       "line": 5,
       "says": [
-       "what `given.db.db` reads is not known: this module gives `given` another value too"
+       "what `given.db.db` reads is not known",
+       "this module gives `given` another value too"
       ]
      }
     ]
@@ -15798,7 +15798,8 @@
       "file": "reads/src/lent/db/core.py",
       "line": 7,
       "says": [
-       "what `lent.db.db` reads is not known: this module gives `lent` another value too"
+       "what `lent.db.db` reads is not known",
+       "this module gives `lent` another value too"
       ]
      }
     ]

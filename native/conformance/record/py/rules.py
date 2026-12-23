@@ -2624,20 +2624,25 @@ class Cycles:
             written, ways, any_, why = as_called(read), [set()], False, None
             for row in rows:
                 found = self.depends(row, path, own)
-                doubt = doubt or self.of_the_read(found["why"], written)
-                if not found["any"] and set().union(*found["ways"]) <= led:
+                doubt = doubt or found["why"] and (read["line"], self.of_the_read(found["why"], written))
+                # What the file is led to already is no way of the read's own.
+                each = [way - led for way in found["ways"]]
+                if not found["any"] and not any(each):
                     continue
-                each = found["ways"] + ([set()] if doubt and set() not in found["ways"] else [])
+                each += [set()] if doubt else []
                 ways, any_, why = [way | other for way in ways for other in each], any_ or found["any"], why or doubt
             ways = [way for nth, way in enumerate(ways) if way not in ways[:nth]]
             sure, may = set.intersection(*ways), set().union(*ways)
             if sure <= led and may <= perhaps and (anywhere or not any_):
                 continue
-            node["links"].append({"file": at, "element": own or at, "line": read["line"], "written": written, "read": True, "ways": ways, "any": any_, "why": why})
+            line, why = why or (read["line"], None)
+            node["links"].append({"file": at, "element": own or at, "line": read["line"], "written": written, "read": True, "ways": ways, "any": any_,
+                                  "why": why, "why_at": line})
             led, perhaps, anywhere = led | sure, perhaps | may, anywhere or any_
 
     def through_imports(self, facts: dict, path: str, own):
-        """Each read of a name through an import: the read, why what the name is is not known, and the imports the read counts as."""
+        """Each read of a name through an import: the read, why what the name is is not known, with the line that says it, and the imports the
+        read counts as."""
         project, package = self.project, path.endswith("/__init__.py")
         # What the file's own statements load, each by its name: the module, each package over it, and what a `from` import takes of it.
         # And where a read of the name each binds starts from: the module, and what of it the name is.
@@ -2664,13 +2669,14 @@ class Cycles:
             doubt, written = None, as_called(read)
             # A name that the module gives another value too may be that one.
             if read.get("aliases") or read.get("opaque") or read.get("value"):
-                doubt = f"what `{written}` reads is not known: this module gives `{read['parts'][0]}` another value too; give that a name of its own"
-            # A read starts from what its import gives: where that is not known, nor is what is read.
+                doubt = (read["line"], f"what `{written}` reads is not known: this module gives `{read['parts'][0]}` another value too; "
+                                       "give that a name of its own")
+            # A read starts from what its import gives: where that is not known, nor is what is read, and the cause is the import's.
             for each in read["imports"]:
                 if doubt is None and each in bases:
                     row = facts["imports"][each]
                     why = self.depends(row, path, own)["why"]
-                    doubt = why and why.replace(f"what `{as_written(row)}` imports is not known", f"what `{written}` reads is not known", 1)
+                    doubt = why and (row["line"], why)
             yield read, doubt, rows
 
     def taken(self, at: str, names: list, statements: tuple, itself, read: dict, function: bool, path: str, own):
@@ -2696,8 +2702,6 @@ class Cycles:
     def of_the_read(why, written: str):
         """Why what an import names is not known, said of the read that counts as it. An import of the package would be one more of what
         is asked too early, so the read's own way out is a `from` import of what it reads, which asks the module and no package over it."""
-        if why is None:
-            return None
         opening, _, rest = why.partition(f"what `{written}` imports is not known: ")
         rest = re.sub(r"; import the module as `([^`]*)`, or give", r"; write `from \1 import …` for what it takes of that, or give", rest)
         return f"{opening}what `{written}` reads is not known: {rest}"
@@ -2884,7 +2888,8 @@ class Cycles:
         unread = [self.nodes[each]["unread"] for each in sorted(near & around) if self.nodes[each]["unread"]]
         # Where each leads back to its own module whichever way it is read, that is not to say it leads back to this one.
         for link in open_ or ([] if unread else [link for _, link in doubts]):
-            yield link, link["why"], True
+            # Of a read that starts from an import that is not known, it is the import that is not.
+            yield {**link, "line": link.get("why_at", link["line"])}, link["why"], True
         for at in unread:
             yield at, at["message"], True
 
