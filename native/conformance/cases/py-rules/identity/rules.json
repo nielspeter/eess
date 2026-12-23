@@ -23558,7 +23558,7 @@
       "line": 1,
       "says": [
        "`import star_one.gone`",
-       "is neither a module of the project nor installed in this environment"
+       "what `many/tests/a/star_one/__init__.py` (which holds no `gone`) gives by that name turns on which root comes first"
       ]
      },
      {
@@ -23644,7 +23644,7 @@
       "line": 1,
       "says": [
        "`import odd.gone`",
-       "is neither a module of the project nor installed in this environment"
+       "`many/tests/a/odd/__init__.py` (which holds no `gone`) or `many/tests/b/odd/__init__.py` (which holds no `gone`), by which root comes first"
       ]
      }
     ]
