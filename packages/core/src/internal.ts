@@ -119,6 +119,7 @@ export {
   called as nativeCalled,
   passed as nativePassed,
   step as nativeStep,
+  madeHere as nativeMadeHere,
   steps as nativeSteps,
   unrecorded as nativeUnrecorded,
   recipes as nativeRecipes,
@@ -188,6 +189,7 @@ export type { HostCall as NativeHostCall } from './native-seam.js'
 export type { AskedPredicate as NativeAskedPredicate } from './native-seam.js'
 export type {
   Step as NativeStep,
+  MadeIn as NativeMadeIn,
   PlanContext as NativePlanContext,
   PresetRules as NativePresetRules,
   HeadCall as NativeHeadCall,

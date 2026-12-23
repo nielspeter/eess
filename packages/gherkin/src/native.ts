@@ -21,6 +21,7 @@ import {
   nativeRecordHead,
   nativeElementRules,
   nativeLacking,
+  nativeMadeHere,
 } from '@nielspeter/eess/internal'
 import type { GherkinFeature, GherkinScenario } from './model.js'
 import type { FeatureSet, FeaturesOptions } from './load.js'
@@ -83,8 +84,14 @@ function isFeatureSet(v: unknown): v is FeatureSet {
   )
 }
 
-/** `features(options)`, loaded by the engine; the set records the call that made it. */
+/**
+ * `features(options)`, loaded by the engine; the set records the call that made it, and the folder
+ * it was made in (bug 0971): its root is that folder, or the `cwd` given, read from it.
+ */
 export function nativeFeatures(options: FeaturesOptions): FeatureSet {
+  const made = nativeMadeHere((shown, cwd) => [
+    { ...options, cwd: options.cwd === undefined ? cwd : shown(options.cwd) },
+  ])
   const said = nativeAskRead(DIALECT, 'features()', {
     op: 'features',
     roots: [...options.roots],
@@ -113,7 +120,7 @@ export function nativeFeatures(options: FeaturesOptions): FeatureSet {
     features: () => [...parsed],
     scenarios: () => parsed.flatMap((f) => [...f.scenarios]),
   }
-  nativeRecipes.set(set, [{ name: 'features', from: FROM, args: [options] }])
+  nativeRecipes.set(set, [{ name: 'features', from: FROM, args: [options], made }])
   return set
 }
 
