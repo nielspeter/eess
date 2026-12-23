@@ -1593,7 +1593,10 @@ fn judged_on(
 
 /// The folder a report shows its paths from: where its reader stands (`reportFrom`), where that is another folder than
 /// `cwd`, which the request is read from. A project is of the folder it was made in, and its process may have moved (bug 0965).
-pub fn report_from<'r>(request: &'r Map<String, Value>, cwd: &'r str) -> Result<&'r str, String> {
+pub fn report_from<'r>(
+    request: &'r serde_json::Map<String, Value>,
+    cwd: &'r str,
+) -> Result<&'r str, String> {
     match request.get("reportFrom") {
         None => Ok(cwd),
         Some(Value::String(from)) if std::path::Path::new(from).is_absolute() => Ok(from),
