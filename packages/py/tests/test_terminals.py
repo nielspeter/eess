@@ -301,9 +301,21 @@ def test_a_rule_is_judged_in_the_folder_its_project_was_written_in(tmp_path: pat
     found = rule.violations()
     assert [f.file for f in failed.value.violations] == [f.file for f in found] == [str(tmp_path / "one/app/a.py")]
     assert found.examined == 1 and found[0].message.startswith("`from app import b` imports `app.b`"), found[0].message
-    # The report writes a path from the folder the project was written in.
-    shown = {"one": "app/a.py:1", ".": "one/app/a.py:1", "two": "../one/app/a.py:1"}[where]
-    assert f"  {shown}" in str(failed.value), str(failed.value)
+    # The report leads to that file from where its reader stands: `app/a.py` would name a clean one here.
+    assert "  ../../one/app/a.py:1 " in str(failed.value), str(failed.value)
+
+
+def test_a_project_made_in_a_folder_that_is_gone_is_refused_by_name(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/a.py").should().not_import(stdlib())
+    (app / "gone").mkdir()
+    os.chdir(app / "gone")
+    (app / "gone").rmdir()
+    with pytest.raises(Refused, match="no longer there") as refused:
+        project()
+    assert (refused.value.reason, refused.value.subject) == ("no-working-directory", "project")
+    # One made before is judged as it was, and its paths are shown from its own folder, for there is no other.
+    with pytest.raises(ArchRuleError, match=r"(?m)^  app/a\.py:1 "):
+        rule.check()
 
 
 def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_leads(tmp_path: pathlib.Path,
