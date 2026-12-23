@@ -97,13 +97,14 @@ So the time follows the imports now: twice the project, twice the time. dify's "
 the quick profile's, which took the same as the release build on the synthetic projects before (16.6 and 16.7 s).
 
 **saleor and freqtrade gain nothing**, for theirs is another cost: saleor's files are asked for their root 527,577 times too, of two
-roots. Of its 13 s, 37% reads the project and 19% parses a text again for one name
+roots. Of its 13 s, 37% reads the project and 15% parses a text again for one name
 ([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)).
 
 ## What is left of dify's time and memory
 
-- **Time.** Reading the project is about 14 s. A text parsed again for each name asked of it is
-  [bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md), 18% of what was left.
+- **Time.** Of the rule's 58.6 s, about 14 read the project. A text parsed again for each name asked of it is 15%
+  ([bug 0896](../0896-eess-py-parses-a-text-again-for-each-name-asked-of-it.md)), and a resolver made anew for each name that
+  nothing holds, to say which root would, is 6%. Which root a file is of is under 1.5%.
 - **Answers kept by the order of the roots.** 95 file names of dify are in several roots (`conftest` in 20). A file with such a name
   is asked with its own root first, so all it reaches is worked out and kept again for each: 77,660 answers for 23,118 names, in
   640 orders, and 288,736 for 151,295 names in the code. A trial that asks the given order first, and the others only where
@@ -112,13 +113,13 @@ roots. Of its 13 s, 37% reads the project and 19% parses a text again for one na
   not record, that the order of a namespace package's folders is the roots' order, and a law over orders to hold it. Recorded
   in [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s progress.
 - **Memory is the facts, and in proportion to the source.** A rule that resolves nothing peaks at 2.2 GB over dify, 612 MB over
-  saleor and 142 MB over freqtrade: 21 to 31 bytes for each byte of source. Of dify's 1.6 GB held once it is read, 1,547,068 references
+  saleor and 142 MB over freqtrade: 22 to 31 bytes for each byte of source. Of dify's 1.6 GB held once it is read, 1,547,068 references
   hold 937 MB, 534,085 calls 363 MB and 1,048,697 symbols 200 MB: a reference is 264 bytes, 200 of them what it resolves to, and
   its texts another 225. It does not grow with the roots.
 
 ## Verification
 
-- [x] Red first: `a_root_that_holds_nothing_of_what_a_rule_asks_for_costs_it_nothing` (`judge.rs`) judges one project with 1 and with
+- [x] `a_root_that_holds_nothing_of_what_a_rule_asks_for_costs_it_nothing` (`judge.rs`) judges one project with 1 and with
       60 empty test folders as roots, and counts the folders asked: the same number. A count, never a time.
 - [x] `a_name_is_looked_for_in_each_root_that_could_answer_and_in_no_other` (`resolve/orders.rs`): a module, a package, a namespace
       package, a root that is a file and a name that only begins alike, under six orders.
