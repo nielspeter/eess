@@ -86,12 +86,11 @@ fn judge(
     held: &mut eess_py_native::judge::Held,
 ) -> Result<Value, Refused> {
     if op == "rule" {
-        // A hand-written function is refused by name until task 58, so none is called back yet.
         return crate::recorded_rule_with(
             request,
             Some(run),
             call_back,
-            |request, select, cwd, _call_back| rule(request, select, cwd, run, held),
+            |request, select, cwd, mut host| rule(request, select, cwd, run, held, &mut host),
             eess_py_native::plan::describe_answer,
         );
     }
@@ -211,6 +210,7 @@ fn rule(
     cwd: &str,
     run: &Invocation,
     held: &mut eess_py_native::judge::Held,
+    host: &mut Option<&mut eess_kernel::host_rule::Host<'_>>,
 ) -> Result<Value, Refused> {
     let terminal = match request.get("terminal") {
         None => None,
@@ -238,7 +238,7 @@ fn rule(
                 ))
             })?,
     };
-    let answered = eess_py_native::judge::rule_request_held(request, select, cwd, held)
+    let answered = eess_py_native::judge::rule_request_with(request, select, cwd, held, host)
         .map_err(Refused::from)?;
     let (Some(terminal), Some((rule, collected, project))) = (terminal, answered.judged) else {
         return Ok(answered.said);
