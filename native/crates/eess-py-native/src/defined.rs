@@ -15,7 +15,7 @@ use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::classes::{Under, under_a_class};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
-use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing};
+use crate::modules::{INSTALL_OR_CORRECT, Modules, held_by_nothing, only_another_run_finds};
 use crate::names::prefixes;
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
@@ -52,7 +52,12 @@ enum Is {
     Unsaid,
 }
 
-/// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
+/// How much of `name` is a module that is there: the length of the longest one's name.
+pub(crate) fn found_of(name: &str, modules: &Modules<'_>) -> usize {
+    longest(name, modules).map_or(0, |(module, _)| module.len())
+}
+
+/// What is wrong with the name `wanted`, if anything, in one run: a name that is not known to be there is a cause only where what
 /// may serve its module is not read, as a `modulesNamed`'s is.
 pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) -> Option<Fault> {
     let Wanted { step, name, .. } = wanted;
@@ -62,6 +67,7 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
         (Is::Nowhere(why, fix), false) => Some(Fault::Dead {
             message: format!("{target} names nothing: {why}"),
             fix,
+            found: found_of(name, modules),
         }),
         (Is::OfAnObject(what), false) => Some(Fault::Dead {
             message: format!(
@@ -70,6 +76,7 @@ pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>, words: &Words) ->
             fix: format!(
                 "Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py asks it of every object."
             ),
+            found: name.len(),
         }),
         (Is::OfAnObject(what), true) => Some(Fault::Expired(format!(
             ".{declared} has expired: `{name}` is {what}."
@@ -129,6 +136,19 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>, declared: &str) -> Is {
 /// That nothing holds the module `absent`, with what of the project's bears the name, and what to do: only here may the rule
 /// declare that its name is another environment's.
 fn of_nobody(absent: &str, modules: &Modules<'_>, declared: &str) -> (String, String) {
+    let other = modules.held_elsewhere(absent);
+    if !other.is_empty() {
+        // Only where that run is not asked, for the rule selects nothing there ([`crate::imports::of_the_runs`]).
+        return (
+            format!(
+                "{}, and this rule selects nothing there",
+                only_another_run_finds(absent, &other)
+            ),
+            format!(
+                "Correct the name, or select what that run judges too. Where no module this rule selects is meant to find it, declare it with .{declared}."
+            ),
+        );
+    }
     let borne = modules.bears(absent);
     let why = held_by_nothing(absent);
     let why = borne.as_ref().map_or(why.clone(), |borne| {
