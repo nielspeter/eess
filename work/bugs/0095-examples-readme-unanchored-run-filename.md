@@ -5,6 +5,8 @@
 - **State:** Draft — confirmed against the folder and the README's own framing;
   no red test written yet (a doc-clarity bug; verification is that the
   instruction names something real).
+- **Severity:** Low — as the board's row carried it on 2026-12-23, where it was judged.
+- **Origin:** self-found · product review of [plan 0091](../plans/completed/0091-cross-dialect-examples-checked.md) (from the board's row, 2026-12-23)
 - **Reported:** 2026-08-12 — self-found during the [plan 0091](../plans/completed/0091-cross-dialect-examples-checked.md)
   review, when the product persona checked the examples folder's discovery
   surface. **Reframed 2026-08-12** after review: the first filing called this a

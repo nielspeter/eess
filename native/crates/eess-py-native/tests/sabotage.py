@@ -1868,8 +1868,10 @@ FLOOR = 1500
 
 # The rows taken out on purpose, each with why: `(what the row broke, why it is gone)`. A row the merge base holds
 # and the matrix no longer does is a fault unless it is named here, so a row cannot leave unseen. A row given another
-# name is retired as `"renamed: <its new name>"`, and that name must be a row. A reason is never blank, and one
-# reason retires at most `SHARED` rows. An entry may be deleted once the base no longer holds its row; one left
+# name is retired as `"renamed: <its new name>"`, and that name must be a row the base did not hold, claimed by this
+# retirement alone. A reason is never blank, and one reason retires at most `SHARED` rows: that limit is against a
+# pasted reason, no more, for nothing here can judge what a reason says. What a reader has against a cut is the
+# number the OK line prints (`N held, M retired`) and the names in the diff. An entry may be deleted once the base no longer holds its row; one left
 # behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
 # pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = []
@@ -1885,7 +1887,8 @@ RULES_RETIRED: list[tuple[str, str]] = []
 
 # The bases declared to hold neither the matrix nor the recorded rules: eess-py is not merged into `main` yet
 # (plan 0686). Against one of them nothing is compared and the floors alone hold, and `--check` says so. Anywhere
-# else a base that holds none is a fault. Delete this, both names, in the pull request after eess-py merges.
+# else a base that holds none is a fault; so is a declared base on a pull request whose target it is not, and one
+# that holds some after all, which is how this says it is stale: delete both names when eess-py has merged.
 HOLDS_NONE = ("origin/main", "main")
 
 SELF = "native/crates/eess-py-native/tests/sabotage.py"
@@ -1957,14 +1960,22 @@ def rules_in(read, files: list[str]) -> list[str] | None:
         raise NoBase(f"a recorded set does not read: {type(error).__name__}: {error}") from error
 
 
-def read_of(ref: str, what: str, held: list[str] | None, floor: int) -> list[str] | None:
+def read_of(ref: str, what: str, held: list[str] | None, floor: int, target: str | None = None) -> list[str] | None:
     """What was read at the base, judged before anything is compared with it: `None` (nothing to compare) only for a
     base declared to hold none, and a reading under the floor is no base at all. Either raises `NoBase`: "every one of
     the 0 rows is held" would be a pass built from nothing (ADR-010; the enforcement review of #441, its B2)."""
+    # On a pull request (`target`: its `GITHUB_BASE_REF`), a declared base is honoured only where it is the pull
+    # request's own target: `EESS_RELEASE_BASE`, which `check:release` reads too in the same job, cannot turn a pull
+    # request into `eess-py` into a run on the floors alone (the second review of #441, its S2).
+    if ref in HOLDS_NONE and target and ref != f"origin/{target}":
+        raise NoBase(f"{ref} is declared to hold no {what} (HOLDS_NONE), and the pull request's target is origin/{target}: "
+                     "a base that holds none is taken only where it is the target")
     if held is None:
         if ref in HOLDS_NONE:
             return None
         raise NoBase(f"{ref} holds no {what} where its merge base with HEAD is, and is not a base declared to hold none (HOLDS_NONE)")
+    if ref in HOLDS_NONE:
+        raise NoBase(f"{ref} is declared to hold no {what} (HOLDS_NONE) and holds {len(held)}: the declaration is stale, delete it")
     if len(held) < floor:
         raise NoBase(f"the base read {len(held)} {what}, fewer than the floor of {floor}: that is not a reading to compare with "
                      "(a branch far behind its base merges the base first)")
@@ -1974,7 +1985,8 @@ def read_of(ref: str, what: str, held: list[str] | None, floor: int) -> list[str
 def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], where: str = "RETIRED", a: str = "a row") -> list[str]:
     """What is wrong between the base's names and these: each one the base holds more times than `now` does and
     `retired` does not name; each one `retired` names that `now` still holds; and each retirement with no reason,
-    with a reason that more than `SHARED` of them share, or `renamed:` to a name `now` does not hold."""
+    with a reason that more than `SHARED` of them share, or `renamed:` to a name that is not new or that another
+    retirement claims."""
     named = [what for what, _ in retired]
     lost = sorted({what for what in before if before.count(what) > now.count(what) and what not in named})
     reasons = [why.strip() for _, why in retired]
@@ -1984,8 +1996,13 @@ def gone(before: list[str], now: list[str], retired: list[tuple[str, str]], wher
     wrong += [f"{a} retired with no reason ({where}): {what}" for what, why in retired if not why.strip()]
     wrong += [f"one reason retires {reasons.count(why)} rows, more than {SHARED} ({where}): say of each why it is gone: {why}"
               for why in sorted(set(reasons)) if why and reasons.count(why) > SHARED]
-    wrong += [f"{a} retired as renamed to a name that is not held ({where}): {what} -> {why.strip()[8:].strip()}"
-              for what, why in retired if why.strip().startswith("renamed:") and why.strip()[8:].strip() not in now]
+    # A rename is to a name that is new: one the base does not hold as often as these do, and one that a single
+    # retirement claims. `renamed:` to a row that was always there is a deletion (the second review of #441, its S1).
+    renames = [(what, why.strip()[8:].strip()) for what, why in retired if why.strip().startswith("renamed:")]
+    wrong += [f"{a} retired as renamed to a name that is not new, held {now.count(new)} times here and {before.count(new)} at the base ({where}): {what} -> {new}"
+              for what, new in renames if now.count(new) <= before.count(new)]
+    wrong += [f"{a} retired as renamed to a name another retirement claims ({where}): {what} -> {new}"
+              for at, (what, new) in enumerate(renames) if new in [other for _, other in renames[:at]]]
     return wrong
 
 
@@ -2012,9 +2029,10 @@ def self_check() -> list[str]:
     """What is wrong with `--check` itself, each of its judgements asked of a made-up case it must report, so that one
     emptied cannot pass: `dead_rows`, a row whose text its file does not hold and one whose text it holds twice (the
     enforcement review of #399, its I3); `gone`, a row of the base gone and not retired, a retired row still held, a
-    retirement with no reason, a reason too many share and a rename to no row; `unbroken`, a source file no row
-    breaks; `read_of`, a base that holds nothing and is not declared to, and one read as too little (the review of
-    #441, its B2); `rules_in`, the names of two sets."""
+    retirement with no reason, a reason too many share, a rename to no row, to a row that was always there and to
+    one that two claim; `unbroken`, a source file no row breaks; `read_of`, a base that holds nothing and is not
+    declared to, one read as too little, one declared to hold none that is not the pull request's target and one
+    declared so that holds some (the reviews of #441, B2 and S2); `rules_in`, the names of two sets."""
     texts = {"a.rs": "once twice twice"}
     made = [("absent", "a.rs", "nowhere", "x"), ("twice", "a.rs", "twice", "x"), ("once", "a.rs", "once", "x")]
     found = [row.split(" (")[0] for row in dead_rows(made, texts.__getitem__)]
@@ -2024,8 +2042,12 @@ def self_check() -> list[str]:
         wrong.append(f"gone reports {lost} of three rows gone, one retired and one retired that is held")
     if gone(["absent", "twice"], ["absent", "twice", "once"], []) != []:
         wrong.append("gone reports a row of a matrix that holds every row of its base")
-    if gone(["a", "b"], ["b"], [("a", "renamed: b")]) != [] or len(gone(["a"], [], [("a", "renamed: b")])) != 1:
+    if gone(["a"], ["b"], [("a", "renamed: b")]) != [] or len(gone(["a"], [], [("a", "renamed: b")])) != 1:
         wrong.append("gone does not tell a row renamed to one that is held from one renamed to none")
+    if len(gone(["a", "b"], ["b"], [("a", "renamed: b")])) != 1:
+        wrong.append("gone takes a row deleted and called renamed to a row that was always there")
+    if len(gone(["a", "c"], ["b"], [("a", "renamed: b"), ("c", "renamed: b")])) != 1:
+        wrong.append("gone takes two rows renamed to one new name")
     if len(gone(["a"], [], [("a", " ")])) != 1:
         wrong.append("gone takes a retirement with no reason")
     many = [(str(n), "tidied") for n in range(SHARED + 1)]
@@ -2036,10 +2058,17 @@ def self_check() -> list[str]:
         wrong.append(f"unbroken reports {bare} of one file with rows and one with none")
     three = ["a", "b", "c"]
     if not (raised(lambda: read_of("origin/eess-py", "rows", None, 3)) and raised(lambda: read_of("origin/eess-py", "rows", [], 3))
-            and raised(lambda: read_of("origin/main", "rows", three[:2], 3))):
+            and raised(lambda: read_of("origin/eess-py", "rows", three[:2], 3))):
         wrong.append("read_of takes a base that holds nothing, or one read as fewer than the floor, as a base to compare with")
-    if read_of(HOLDS_NONE[0], "rows", None, 3) is not None or read_of("origin/eess-py", "rows", three, 3) != three:
-        wrong.append("read_of refuses a base declared to hold none, or one read whole")
+    try:
+        if read_of(HOLDS_NONE[0], "rows", None, 3) is not None or read_of("origin/eess-py", "rows", three, 3, "eess-py") != three:
+            wrong.append("read_of refuses a base declared to hold none, or one read whole")
+        if read_of("origin/main", "rows", None, 3, "main") is not None or not raised(lambda: read_of("origin/main", "rows", None, 3, "eess-py")):
+            wrong.append("read_of does not take a base declared to hold none where it is the pull request's target, and only there")
+        if not raised(lambda: read_of(HOLDS_NONE[0], "rows", three, 3)):
+            wrong.append("read_of takes a base declared to hold none that holds some")
+    except NoBase as error:
+        wrong.append(f"read_of refuses a base it is to take: {error}")
     sets = {f"{RULES}/b/rules.json": '{"rules": [{"name": "y"}]}', f"{RULES}/a/rules.json": '{"rules": [{"name": "x"}, {"name": "z"}]}'}
     if rules_in(sets.__getitem__, [*sets, f"{RULES}/a/cases.json", f"{RULES}/a/fixture/rules.json"]) != ["a: x", "a: z", "b: y"] or rules_in(sets.__getitem__, ["x"]) is not None:
         wrong.append("rules_in does not name each rule of each set, or names one where there is no set")
@@ -2079,7 +2108,7 @@ def check() -> int:
             ("rows", lambda: rows_at(at, tree), rows, RETIRED, FLOOR, "RETIRED", "a row"),
             ("recorded rules", lambda: rules_in(lambda path: git("show", f"{at}:{path}"), tree), rules, RULES_RETIRED, RULES_FLOOR, "RULES_RETIRED", "a recorded rule"),
         ]:
-            before = read_of(ref, what, read(), floor)
+            before = read_of(ref, what, read(), floor, os.environ.get("GITHUB_BASE_REF"))
             wrong += gone(before or [], now, retired if before is not None else [], where, a)
             said.append(held(what, ref, at, head, before, now, retired))
     except NoBase as error:
