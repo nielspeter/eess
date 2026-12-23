@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "69df5dc6d79670baf0698aaa5000d7c69875655f6dbbfa00dfac8454c90141db",
-  "fixture": "fd905a0e64f950d69f2a473102707042a410ad0e10218a4b7ae4782b2611c180"
+  "rules.json": "ea6fa9ef62968d886089ccee348b11be3172c82cc869c20e134088e5ccad85dd",
+  "fixture": "a5659b7e8dd65d132fc253a215067a067bac5aceee9fc088202e8f9c9c9f4c31"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -10004,7 +10004,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -10377,7 +10377,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -20284,7 +20284,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -20657,7 +20657,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -30583,7 +30583,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -30956,7 +30956,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -40878,7 +40878,7 @@
      "leftOut": []
     },
     "a name of a package's that the project's code sets on it, the submodules alone allowed": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -41251,7 +41251,7 @@
      "leftOut": []
     },
     "the same, each package's own names allowed too": {
-     "examined": 70,
+     "examined": 71,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
