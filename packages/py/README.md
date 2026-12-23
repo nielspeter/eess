@@ -219,7 +219,7 @@ Install every member (`uv sync --all-packages --all-extras`), and say how their 
 run of pytest of its own, or `runs="together"`. Each file is then judged with the import paths of each run that collects it.
 Where the project's configuration says otherwise, the run says so beside its verdict.
 
-A module a rule names is looked for in the runs of the members the rule selects. So a rule over `a/**` that `a` may not use
+A module a rule names is looked for in the runs of the members whose files the rule's globs select. So a rule over `a/**` that `a` may not use
 `b`'s `only_b` says that only the run of `b` finds it. Declare it: `.expect_missing("only_b")`. An import of it in `a` is found
 all the same.
 

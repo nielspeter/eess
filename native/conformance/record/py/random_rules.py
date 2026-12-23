@@ -495,7 +495,7 @@ def runs_of(made: Made, plan: dict, environment: dict) -> list:
 def as_alone(message: str) -> str:
     """The words a cause has alone, in its run, where another run's roots answer it with the runs."""
     # On a file, and of a name of the rule's that is asked where the rule selects something (bug 0915).
-    opening, closings = "only another run of pytest finds `", ("` here", "and this rule selects nothing there")
+    opening, closings = "only another run of pytest finds `", ("` here", "and this rule selects no file there")
     start = message.find(opening)
     if start < 0:
         return message
@@ -576,8 +576,9 @@ def runs_broken(answers: list) -> tuple:
     examined, undecided = (sum(answer.get(key, 0) for answer in restricted) for key in ("examined", "undecided"))
     if (whole["examined"], whole.get("undecided", 0)) != (examined, undecided):
         out.append(f"examined {whole['examined']}, undecided {whole.get('undecided', 0)}; the runs alone {examined}, {undecided}")
-    # The names are asked of the runs the rule selects something in, the rule whole; of each where it selects nothing.
-    have_a_say = [answer["findings"] for answer, of_its_own in zip(alone, restricted) if of_its_own["examined"]]
+    # The names are asked of the runs that judge a file the rule's globs select, the rule whole; of each where they select none. A rule
+    # here is of modules, so a run examines what its files are, or leaves one that cannot be read undecided.
+    have_a_say = [answer["findings"] for answer, of_its_own in zip(alone, restricted) if of_its_own["examined"] or of_its_own.get("undecided")]
     of_names, disputed = names_broken(have_a_say or [answer["findings"] for answer in alone], whole["findings"])
     elsewhere = sum("only another run of pytest finds" in f["message"] for f in whole["findings"] if f["file"])
     return out + of_names, elsewhere, disputed
@@ -945,6 +946,10 @@ def main() -> int:
         return 1
     if counted["runs"] * 10 < counted["rules"]:
         print("  fewer than one rule in ten is asked of its runs: the projects say too little")
+        return 1
+    # Of 14 seeds the one that draws fewest draws 5 of them, so no higher floor would stand.
+    if not counted["disputed"]:
+        print("  no name of a rule is had by some of its runs and not by others: the projects say too little")
         return 1
     if counted["cycles"] * 50 < counted["rules"]:
         print("  fewer than one rule in fifty is over a project with a cycle: the projects say too little")
