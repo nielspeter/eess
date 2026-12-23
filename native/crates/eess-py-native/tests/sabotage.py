@@ -1170,7 +1170,10 @@ ROWS = [
     ("runs: the declaration not carried", JUDGE, "            said[\"declared\"] = declared.clone();", "            let _ = declared;"),
     ("runs: a request's runs not read", REQUEST, "    Ok(Some(read))\n}", "    let _ = read;\n    Ok(None)\n}"),
     ("runs: a file judged in its own run alone", JUDGE, '.is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))', '.is_some_and(|(owner, _)| *owner == self.at)'),
-    ("runs: a collected subject examined twice", JUDGE, "examined += picked.owned.len();", "examined += selected.len();"),
+    ("runs: an element examined in each run that selects it", JUDGE, "        examined.dedup();\n", ""),
+    # As it was until bug 0960: what only a run that collects the file selects was judged, and not counted.
+    ("runs: an element examined in the run that owns its file alone", JUDGE, "        self.told_of(project, runs, picked, &answers)\n", "        let own = picked.iter().enumerate().map(|(at, run)| run.selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).count()).sum::<usize>();\n        self.told_of(project, runs, picked, &answers).and_then(|mut told| { if let Some(evidence) = &mut told.evidence { evidence.examined = counted(own)?; } Ok(told) })\n"),
+    ("runs: the elements of a file examined as one", JUDGE, "let nth = elements.len();", "let nth = place;"),
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
@@ -1448,7 +1451,7 @@ ROWS = [
     ("author: what the engine's filters leave out is asked about", JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        ;'),
     ('author: what an earlier predicate leaves out is asked about', JUDGE, '            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));\n', ''),
     ('author: a condition of a rule that asserts nothing is asked', JUDGE, '        if self.asserts_nothing().is_none() {\n            self.ask_conditions', '        if true {\n            self.ask_conditions'),
-    ('author: a condition is not asked of what a run judges beside its own', JUDGE, '            .flat_map(|run| run.owned.iter().chain(&run.also));', '            .flat_map(|run| run.owned.iter());'),
+    ('author: a condition is asked of what the first run selects alone', JUDGE, 'picked.iter().flat_map(|run| &run.selected)', 'picked.iter().take(1).flat_map(|run| &run.selected)'),
     ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
     ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
 ]
@@ -1525,7 +1528,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 1286
+FLOOR = 1288
 
 
 def self_check() -> list[str]:

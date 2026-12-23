@@ -1,8 +1,8 @@
 //! A project's runs of pytest in one request (plan 0686, task 97): a request that names `runs` is
 //! answered as its runs asked one by one, each alone with the roots it has, and combined by hand. Each
-//! file is judged in the run whose folder is the longest that holds it; each subject is examined once,
-//! in its own run, and judged too in each run one of whose own roots holds it (a member nested in another,
-//! whose run collects it); what a run says is said once; a name of the
+//! file is judged in the run whose folder is the longest that holds it, and too in each run one of whose
+//! own roots holds it (a member nested in another, whose run collects it); each subject is examined where
+//! any of them selects it, and counted once (bug 0960); what a run says is said once; a name of the
 //! rule's own is asked of every run, and is wrong only where each finds it so (bug 0915); no refusal turns on a run's roots (each is
 //! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
@@ -213,24 +213,41 @@ fn runs_of(case: &Value, fixture: &Path) -> Option<(String, Vec<String>, Vec<Run
     (runs.len() > 1).then_some((project, shared, runs))
 }
 
-/// A workspace made for the law: its name, its files, the glob of what the rule judges, and its runs.
+/// A workspace made for the law: its name, its files, the steps of its rule after `project()`, how many
+/// it examines, and its runs.
 type Made = (
     &'static str,
     Vec<(&'static str, &'static str)>,
-    &'static str,
+    (&'static str, Value),
+    i64,
     Vec<Run>,
 );
 
-/// Two workspaces made for the law, where a run that collects another's files answers otherwise than the
+/// Three workspaces made for the law, where a run that collects another's files answers otherwise than the
 /// run that owns them, so that judging a file in its own run alone is red here (the enforcement re-check
 /// of tasks 97, 56 and 57): a member nested in another, whose test helper the outer run's path finds
-/// first (B1), and a project whose root `tests/` is a package, so its run has the project's folder on its
-/// path, and collects no member's file (N1).
+/// first (B1); the same, where the outer run alone selects a function of it, so that counting what a run
+/// selects of its own files alone is red (bug 0960); and a project whose root `tests/` is a package, so its
+/// run has the project's folder on its path, and collects no member's file (N1).
 fn made_workspaces() -> Vec<Made> {
     let run = |folder: &str, roots: &[&str]| Run {
         folder: folder.to_owned(),
         roots: roots.iter().map(|r| (*r).to_owned()).collect(),
     };
+    // What the outer run's path finds first, the host's helpers: a finding where that run judges the file.
+    let target = json!({ "chain": [{ "name": "files", "args": ["apps/a/tests/**"] }] });
+    let imports = |judged: &str| {
+        let steps = json!([
+            { "name": "that", "args": [] }, { "name": "resideIn", "args": [judged] },
+            { "name": "should", "args": [] }, { "name": "notImport", "args": [target] },
+        ]);
+        ("modules", steps)
+    };
+    let nested = [
+        run(".", &[]),
+        run("apps/a", &["apps/a/tests", "apps/a/zplugins/p/tests"]),
+        run("apps/a/zplugins/p", &["apps/a/zplugins/p/tests"]),
+    ];
     vec![
         (
             "a member nested in another",
@@ -243,12 +260,29 @@ fn made_workspaces() -> Vec<Made> {
                     "from helpers_x import Y\n",
                 ),
             ],
-            "apps/a/zplugins/**",
+            imports("apps/a/zplugins/**"),
+            2,
+            nested.to_vec(),
+        ),
+        (
+            "a function the outer run alone selects",
             vec![
-                run(".", &[]),
-                run("apps/a", &["apps/a/tests", "apps/a/zplugins/p/tests"]),
-                run("apps/a/zplugins/p", &["apps/a/zplugins/p/tests"]),
+                ("apps/a/tests/marks_x.py", "from functools import cache\n"),
+                (
+                    "apps/a/zplugins/p/tests/test_p.py",
+                    "import functools\nfrom marks_x import cache\n\n\n@cache\ndef outer(): ...\n\n\n@functools.cache\ndef both(): ...\n",
+                ),
             ],
+            (
+                "functions",
+                json!([
+                    { "name": "that", "args": [] },
+                    { "name": "haveDecorator", "args": ["functools.cache"] },
+                    { "name": "should", "args": [] }, { "name": "haveTypeHints", "args": [] },
+                ]),
+            ),
+            2,
+            nested.to_vec(),
         ),
         (
             "the project's folder on its run's path",
@@ -259,7 +293,8 @@ fn made_workspaces() -> Vec<Made> {
                 ("apps/b/tests/conftest.py", "B = 1\n"),
                 ("apps/b/tests/test_b.py", "from conftest import *\n"),
             ],
-            "apps/b/**",
+            imports("apps/b/**"),
+            2,
             vec![
                 run(".", &["."]),
                 run("apps/a", &["apps/a/tests"]),
@@ -273,7 +308,7 @@ fn made_workspaces() -> Vec<Made> {
 fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
     let doc = json_file(&RULES.set("imports").join("cases.json"));
     let environment = &doc["answers"][PYTHON]["environment"];
-    for (name, files, judged, runs) in made_workspaces() {
+    for (name, files, (subject, steps), examines, runs) in made_workspaces() {
         let dir =
             std::env::temp_dir().join(format!("eess-py-law-{}-{}", std::process::id(), name.len()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -282,13 +317,11 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
             std::fs::write(dir.join(file), text).unwrap();
         }
         let fixture = dir.canonicalize().unwrap();
-        // What the outer run's path finds first, the host's helpers: a finding where that run judges the file.
-        let target = json!({ "chain": [{ "name": "files", "args": ["apps/a/tests/**"] }] });
-        let case = json!({ "name": name, "plan": { "chain": [
-            { "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] },
-            { "name": "that", "args": [] }, { "name": "resideIn", "args": [judged] },
-            { "name": "should", "args": [] }, { "name": "notImport", "args": [target] },
-        ] } });
+        let mut chain = vec![
+            json!({ "name": subject, "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] }),
+        ];
+        chain.extend(steps.as_array().unwrap().iter().cloned());
+        let case = json!({ "name": name, "plan": { "chain": chain } });
         let (mut elsewhere, mut collecting) = (0, 0);
         let differ = differs(
             &case,
@@ -298,8 +331,15 @@ fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
             &mut elsewhere,
             &mut collecting,
         );
+        let (_, said) = said(
+            request(&case["plan"], environment, &[], Some(&runs)),
+            false,
+            &fixture,
+        );
         let _ = std::fs::remove_dir_all(&dir);
         assert!(differ.is_empty(), "{name}: {}", differ.join("\n"));
+        // Written down, so that the engine and the law are not wrong together.
+        assert_eq!(said.unwrap()["evidence"]["examined"], examines, "{name}");
     }
 }
 
@@ -570,6 +610,27 @@ fn names_differ(by_run: &[Vec<String>], told: &[String]) -> Vec<String> {
     out
 }
 
+/// How many elements only a run that collects their file selects, by the selections of the runs, `asked`
+/// each of its own files (`true`) or of those it collects. `None` where a run refuses to say its own.
+fn only_collected(plan: &Value, asked: &[(bool, Value)], fixture: &Path) -> Option<i64> {
+    let (mut own, mut collects) = (BTreeSet::new(), BTreeSet::new());
+    for (owned, request) in asked {
+        let (selection, _) = said(request.clone(), true, fixture);
+        for element in selection["elements"].as_array()? {
+            // Two runs may name one module otherwise.
+            let of_modules = plan["chain"][0]["name"] == "modules";
+            let named = (!of_modules).then(|| element["element"].to_string());
+            let every = if *owned { &mut own } else { &mut collects };
+            every.insert((
+                element["file"].to_string(),
+                element["line"].to_string(),
+                named,
+            ));
+        }
+    }
+    i64::try_from(collects.difference(&own).count()).ok()
+}
+
 /// Where the answer of the runs differs from the runs asked alone, combined by hand.
 fn differs(
     case: &Value,
@@ -615,16 +676,15 @@ fn differs(
     }
     // Each run's own files, and those it collects of another's, asked alone with its roots.
     let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
+    let mut asked: Vec<(bool, Value)> = Vec::new();
     let mut added: Vec<String> = Vec::new();
     for (at, run) in runs.iter().enumerate() {
         for (filters, owned) in pieces(project, runs, at) {
             added.extend(filters.iter().map(|(_, glob)| format!("('{glob}')")));
             let restricted = restricted(plan, &filters);
-            let (said, collected) = said(
-                request(&restricted, environment, &roots_of(run), None),
-                select,
-                fixture,
-            );
+            let request = request(&restricted, environment, &roots_of(run), None);
+            asked.push((owned, request.clone()));
+            let (said, collected) = said(request, select, fixture);
             alone.push((at, owned, said, collected, sentence(&restricted)));
         }
     }
@@ -667,6 +727,7 @@ fn differs(
     let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
     let (mut examined, mut undecided) = (0, 0);
+    let mut examined_too = 0;
     for at in 0..runs.len() {
         let before = by_hand.len();
         for (_, owned, said, receipt, restricted) in alone.iter().filter(|(run, ..)| *run == at) {
@@ -692,13 +753,25 @@ fn differs(
                     by_hand.push(seen);
                 }
             }
-            // Each subject examined, and counted undecided, in the run that owns it.
+            // Each subject counted undecided in the run that owns it, and examined there or in one that collects it.
+            let examines = receipt["evidence"]["examined"].as_i64().unwrap();
             if *owned {
-                examined += receipt["evidence"]["examined"].as_i64().unwrap();
+                examined += examines;
                 undecided += receipt["evidence"]["undecided"].as_i64().unwrap_or(0);
+            } else {
+                examined_too += examines;
             }
         }
     }
+    let examined = if examined_too == 0 {
+        examined..=examined
+    } else {
+        match only_collected(plan, &asked, fixture) {
+            Some(more) => examined + more..=examined + more,
+            // A run that cannot say what it selects leaves the count between its bounds.
+            None => examined..=examined + examined_too,
+        }
+    };
     let findings = collected["violations"].as_array().unwrap();
     *elsewhere += findings
         .iter()
@@ -766,11 +839,13 @@ fn differs(
         ));
     }
     let evidence = &collected["evidence"];
-    if evidence["examined"].as_i64() != Some(examined)
+    if !evidence["examined"]
+        .as_i64()
+        .is_some_and(|count| examined.contains(&count))
         || evidence["undecided"].as_i64().unwrap_or(0) != undecided
     {
         out.push(format!(
-            "examined {} and undecided {} where the runs asked alone examine {examined} and leave {undecided} undecided",
+            "examined {} and undecided {} where the runs asked alone examine {examined:?} and leave {undecided} undecided",
             evidence["examined"], evidence["undecided"]
         ));
     }
@@ -781,7 +856,7 @@ fn differs(
         fixture,
     );
     let dead = whole_alone.map(|receipt| receipt["evidence"]["deadGlob"].clone());
-    let wanted = if examined == 0 {
+    let wanted = if evidence["examined"] == 0 {
         dead.unwrap_or(Value::Null)
     } else {
         Value::Null
