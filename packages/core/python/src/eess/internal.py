@@ -34,6 +34,7 @@ from eess._values import Shape as Shape
 from eess._values import Takes as Takes
 from eess._values import Value as Value
 from eess._values import referred as referred
+from eess._values import seen_from as seen_from
 from eess._values import there as there
 from eess._versions import fits as fits
 
@@ -69,6 +70,7 @@ __all__ = [
     "referred",
     "refusing",
     "register_source_text",
+    "seen_from",
     "some",
     "steps_of",
     "there",

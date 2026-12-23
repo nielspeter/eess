@@ -215,6 +215,10 @@ def test_the_folder_is_the_one_a_diagram_was_read_from(folder: pathlib.Path, mon
         assert (len(rule.violations()), rule.violations().examined) == (1, 2)
         # Any process judges it alike: what it stands on is its text, or its path and the folder that was read from.
         assert pickle.loads(pickle.dumps(rule)).violations() == rule.violations()
+    # Its path names no file from here, or another: it is written from here, as in TypeScript.
+    assert [one.file for one in rules[0].violations()] == ["../docs/architecture.mmd"]
+    with pytest.raises(ArchRuleError, match=r"\n  \.\./docs/architecture\.mmd:"):
+        rules[0].check()
 
 
 def test_a_diagram_is_what_a_rule_is_about() -> None:

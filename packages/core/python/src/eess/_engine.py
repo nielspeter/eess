@@ -8,11 +8,14 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import eess_binding
 
 from eess._refusals import ArchConfigError, EngineFault, Refused, refusing
+
+if TYPE_CHECKING:
+    from eess._runtime import Writing
 
 __all__ = ["asked", "finished", "judged", "kernel", "register_source_text", "reported", "reporter", "reset"]
 
@@ -78,7 +81,7 @@ def kernel(function: str, *args: object) -> Any:
 
 
 def _kernels(op: str, **members: object) -> dict[str, Any]:
-    """A request of the kernel's own."""
+    """A request of the kernel's own, from the folder the process stands in where it names no other (`cwd`)."""
     return {"version": "eess-plan/1", "dialect": "eess", "op": op, "cwd": os.getcwd(), **members}
 
 
@@ -97,44 +100,48 @@ def reset() -> None:
         asked(_REPORTER.judge, _kernels("state", reset=part), "eess check")
 
 
-def reported(terminal: str, said: Mapping[str, Any], **members: object) -> dict[str, Any]:
+def reported(terminal: str, said: Mapping[str, Any], writing: Writing, **members: object) -> dict[str, Any]:
     """What the kernel's `terminal` says of a rule a dialect's engine judged: its exclusions and its comments applied, its report
     written, its verdict. `said` is that engine's answer, whose receipt and whose rule go on as they came: read by one reader,
     the rule cannot lose an exclusion between two, nor the receipt what the rule examined, without which nothing found is a pass.
-    `members` are the request's others (the report's format, who writes the rules)."""
+    `writing` wrote the rule's plan, and says its files as their author does; `members` are the request's others (the report's
+    format, who writes the rules)."""
     __tracebackhide__ = True
-    found, rule = _found(said), said.get("rule")
+    found, rule = _found(said, writing), said.get("rule")
     if not isinstance(rule, Mapping):
         raise EngineFault("no-verdict", "the rule was judged, and the answer says neither its id nor what it excludes")
     subject = str(rule.get("id") or rule.get("describe") or "(no id)")
-    return _ended("terminal", said, found, subject, terminal=terminal, rule=rule, **_registry(found), **members)
+    return _ended("terminal", said, found, writing, subject, terminal=terminal, rule=rule, **_registry(found), **members)
 
 
-def finished(said: Mapping[str, Any], subject: str, **members: object) -> dict[str, Any]:
+def finished(said: Mapping[str, Any], writing: Writing, subject: str, **members: object) -> dict[str, Any]:
     """What the kernel says of a preset a dialect's engine judged, its rules' findings one receipt (`finish-preset`). What comments
-    waived of them was taken away where they were judged, and is counted here with every rule's. `members` are the preset's options
-    of its report, and who writes the rules."""
+    waived of them was taken away where they were judged, and is counted here with every rule's. `writing` wrote its plan, and
+    `members` are the preset's options of its report, and who writes the rules."""
     __tracebackhide__ = True
-    found = _found(said)
+    found = _found(said, writing)
     if said.get("suppressions"):
         asked(_REPORTER.judge, _kernels("state", record=said["suppressions"]), subject)
-    return _ended("finish-preset", said, found, subject, **members)
+    return _ended("finish-preset", said, found, writing, subject, **members)
 
 
-def _found(said: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """The findings of the receipt a dialect's engine answered, where it says as well how many elements were examined."""
+def _found(said: Mapping[str, Any], writing: Writing) -> list[dict[str, Any]]:
+    """The findings of the receipt a dialect's engine answered, where it says as well how many elements were examined, each file as
+    the rule's author names it."""
     receipt = said.get("receipt")
     found, evidence = (receipt.get("violations"), receipt.get("evidence")) if isinstance(receipt, Mapping) else (None, None)
     if not isinstance(found, list) or not isinstance(evidence, Mapping) or type(evidence.get("examined")) is not int:
         raise EngineFault("no-verdict", "the rule was judged, and the answer says not both what was found and how many elements were examined")
-    return found
+    return [{**one, "file": writing.file(one["file"])} if isinstance(one.get("file"), str) else one for one in found]
 
 
-def _ended(op: str, said: Mapping[str, Any], found: Sequence[Mapping[str, Any]], subject: str, **members: object) -> dict[str, Any]:
-    """What the kernel's `op` says over the receipt of `said`, on the engine that reports, each finding it names by its place put back."""
+def _ended(op: str, said: Mapping[str, Any], found: Sequence[Mapping[str, Any]], writing: Writing, subject: str, **members: object) -> dict[str, Any]:
+    """What the kernel's `op` says over the receipt of `said`, its findings `found`, on the engine that reports, each finding it names
+    by its place put back. It reads a file for its waivers, and shows it, from the folder its name was said from."""
     __tracebackhide__ = True
     try:
-        answer = asked(_REPORTER.judge, _kernels(op, receipt=said["receipt"], env=eess_binding.environment(), **members), subject)
+        answer = asked(_REPORTER.judge, _kernels(op, cwd=writing.here, receipt={**said["receipt"], "violations": found},
+                                                 env=eess_binding.environment(), **members), subject)
     except EngineFault as fault:
         # The handle has a new engine for its next request (bug 0886), and what the run counted was the old one's (`reset()` names it).
         raise EngineFault(fault.fault, f"{fault.detail}: this rule was not reported. The rules after it are, "
