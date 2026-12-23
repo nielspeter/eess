@@ -24,6 +24,7 @@ use crate::violation::{
 };
 
 /// One `.excluding()` argument.
+#[derive(Clone, Debug)]
 pub enum Exclusion {
     /// Excludes a finding whose element, file or message IS this text.
     Text(String),
@@ -1249,19 +1250,6 @@ pub fn undocumented_violation_in(
             vec!["rule", "ruleId", "element", "file", "line", "message", "suggestion", "bypassFilters"]
         }),
         ..Violation::default()
-    }
-}
-
-impl Exclusion {
-    /// The same exclusion again, for a context built from a rule that keeps its own.
-    pub fn share(&self) -> Exclusion {
-        match self {
-            Exclusion::Text(text) => Exclusion::Text(text.clone()),
-            Exclusion::Pattern { regex, display } => Exclusion::Pattern {
-                regex: regex.clone(),
-                display: display.clone(),
-            },
-        }
     }
 }
 

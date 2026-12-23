@@ -1,4 +1,4 @@
-"""What eess-py raises (plan 0686, task 56), as eess-ts throws it: a rule that failed raises an
+"""What eess raises in Python (plan 0686, task 56), as the TypeScript dialects throw it: a rule that failed raises an
 `AssertionError` (`ArchRuleError`), so a failing rule reads as a failed pytest test, its message the
 kernel's report; a rule eess cannot judge as written, or a project it cannot read, is refused by name
 (`ArchConfigError`, its `reason` the name), never a verdict; the engine's own fault is neither
@@ -13,10 +13,28 @@ from typing import Any
 __all__ = ["ArchConfigError", "ArchRuleError", "EngineFault", "Finding", "Receipt", "Refused"]
 
 
-class ArchConfigError(Exception):
+def _again(kind: type[BaseException], args: tuple[Any, ...], held: Mapping[str, Any]) -> BaseException:
+    made = kind.__new__(kind, *args)
+    made.__dict__.update(held)
+    return made
+
+
+class _Sent:
+    """An exception that comes out of a worker process as it was raised there. Python makes one again by calling its class
+    with its message alone, which is an error of its own where the class takes more: `multiprocessing.Pool` then never
+    answers its caller, and `concurrent.futures` says the pool broke. So it is made without its `__init__`, from its
+    message and what it holds."""
+
+    args: tuple[Any, ...]
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return _again, (type(self), self.args, dict(self.__dict__))
+
+
+class ArchConfigError(_Sent, Exception):
     """A rule eess cannot judge as written, or a project it cannot read: refused by name, never a
-    verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, `roots-not-read`
-    and `environment-not-read` for what eess-py reads before it asks), `subject` what is refused."""
+    verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, and a
+    dialect's own for what it reads before it asks, `roots-not-read` for one), `subject` what is refused."""
 
     reason: str = "config"
 
@@ -46,7 +64,7 @@ class Refused(ArchConfigError):
         self.detail = detail
 
 
-class EngineFault(RuntimeError):
+class EngineFault(_Sent, RuntimeError):
     """The engine faulted while it judged a rule (a panic it caught): a fault of the engine's, never a
     refusal and never a verdict (ADR-025 clause 15)."""
 
@@ -101,24 +119,15 @@ class Finding:
 class Receipt(list[Finding]):
     """What `.violations()` returns, as eess-ts's does: the findings the filters left, and the evidence
     beside them (ADR-010, ADR-014): how many subjects the rule examined (`examined`), and the rest of
-    what the kernel says of them (`evidence`); what the walk did not walk (`left_out`) and what the
-    caller declared of its tests' runs (`declared`)."""
+    what the kernel says of them (`evidence`). There is none without its evidence."""
 
-    def __init__(
-        self,
-        findings: Sequence[Finding],
-        evidence: Mapping[str, Any] | None,
-        left_out: Sequence[Mapping[str, Any]] = (),
-        declared: Mapping[str, Any] | None = None,
-    ) -> None:
+    def __init__(self, findings: Sequence[Finding], evidence: Mapping[str, Any]) -> None:
         super().__init__(findings)
-        self.evidence: dict[str, Any] = dict(evidence or {})
-        self.examined: int = int(self.evidence.get("examined", 0))
-        self.left_out: list[dict[str, Any]] = [dict(entry) for entry in left_out]
-        self.declared: dict[str, Any] | None = dict(declared) if declared is not None else None
+        self.evidence: dict[str, Any] = dict(evidence)
+        self.examined: int = self.evidence["examined"]
 
 
-class ArchRuleError(AssertionError):
+class ArchRuleError(_Sent, AssertionError):
     """A rule failed: its message is the kernel's report, so a failing rule reads as a failed pytest
     test. `violations` are the findings that failed it, `reason` the reason the kernel gave."""
 

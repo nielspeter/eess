@@ -18,7 +18,7 @@ fn conformance() -> PathBuf {
 }
 
 /// An environment as eess-py's host reads it, naming Python 3.`minor`.
-fn environment(minor: u64) -> Value {
+pub fn environment(minor: u64) -> Value {
     json!({
         "version_info": [3, minor, 0, "final", 0],
         "sys_path": [],

@@ -23,7 +23,7 @@ from eess_py import (
     ArchRuleError,
     ArchWarning,
     Refused,
-    Terminals,
+    Rule,
     calls,
     except_handlers,
     files,
@@ -63,12 +63,12 @@ def module(app: pathlib.Path, text: str, name: str = "app/a.py") -> None:
     path.write_text(textwrap.dedent(text).lstrip("\n"), encoding="utf-8")
 
 
-def in_the_app(rule_id: str | None = None) -> Terminals:
+def in_the_app(rule_id: str | None = None) -> Rule:
     rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
     return rule if rule_id is None else rule.rule(id=rule_id)
 
 
-def report(rule: Terminals) -> str:
+def report(rule: Rule) -> str:
     """The report `rule.check()` raises, what the kernel said beside it among it."""
     with pytest.raises(ArchRuleError) as failed:
         rule.check()
@@ -76,7 +76,7 @@ def report(rule: Terminals) -> str:
 
 
 def eess(folder: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "eess_py", *args], cwd=folder, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "eess", *args], cwd=folder, capture_output=True, text=True,
                           env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "NO_COLOR": "1"})
 
 
@@ -309,7 +309,7 @@ def test_a_rule_written_wrong_shows_its_author_no_line_of_eess(app: pathlib.Path
     ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c", "rules/pytest.ini", "--rootdir", ".", "rules/test_rule.py"],
                          cwd=app, capture_output=True, text=True)
     assert ran.returncode == 1 and says in ran.stdout and f">       {line}" in ran.stdout, ran.stdout + ran.stderr
-    assert "eess_py/" not in ran.stdout and "def " not in ran.stdout.replace("def test_rule() -> None:", ""), ran.stdout
+    assert "eess_py/" not in ran.stdout and "/eess/" not in ran.stdout and "def " not in ran.stdout.replace("def test_rule() -> None:", ""), ran.stdout
 
 
 @pytest.mark.parametrize(("broken", "says", "shown"), [
@@ -329,7 +329,7 @@ def test_only_what_is_eesss_own_fault_shows_where_in_eess_it_was(app: pathlib.Pa
     """, "rules/test_rule.py")
     ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "rules/test_rule.py"], cwd=app, capture_output=True, text=True)
     assert ran.returncode == 1 and says in ran.stdout, ran.stdout + ran.stderr
-    assert ("eess_py/_runtime.py" in ran.stdout) is shown, ran.stdout
+    assert ("/eess/_runtime.py" in ran.stdout) is shown, ran.stdout
 
 
 # --- What is not the engine's to spell (bug 0877).

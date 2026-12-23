@@ -5,8 +5,10 @@
  * Its first output is eess-py's (`packages/py/src/eess_py/_builder.py`), whose description is its
  * source; no builder method is written by hand. The emitter owns Python's spelling (`snake`):
  * `snake_case`, a trailing `_` on a keyword (`and_`), keyword-only options, typed for mypy `--strict`;
- * the plan keeps the description's names. What it stands on is the runtime, written by hand once
- * (`eess_py._runtime`): a method the description marks `runtime` is there, listed and not written.
+ * the plan keeps the description's names. What it stands on is written by hand once: eess's runtime for
+ * Python, which knows no dialect (`eess.internal`, `packages/core/python`), and the dialect's hook into it
+ * (`eess_py._runtime`), which hands both on. A method the description marks `runtime` is there, listed and
+ * not written.
  *
  *   npm run generate:api        write each description, then each builder from it
  *   npm run check:api           the gate (`scripts/check-api.mjs`): write each again, fail on a difference
@@ -17,12 +19,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { elementClasses } from './python-elements.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 /** What is generated: `[dialect, the file, its writer]`. */
 export const TARGETS = [
   ['eess-py', 'packages/py/src/eess_py/_builder.py', (api, from) => emit(api, from)],
   ['eess-py', 'packages/py/src/eess_py/_steps.py', (api, from) => emitSteps(api, from)],
+  ['eess-py', 'packages/py/src/eess_py/_elements.py', (api, from) => emitElements(api, from)],
 ]
 const KEYWORDS = new Set([
   'and',
@@ -91,6 +95,8 @@ const WORDS = {
   globs: 'list[str] | tuple[str, ...]',
   folders: 'list[str] | tuple[str, ...]',
   flag: 'bool',
+  // The runtime's, which asks the kernel of each as it is written: a pattern is ECMAScript's in every host.
+  pattern: 'Pattern',
 }
 
 /** A type of the description's vocabulary in Python. */
@@ -101,6 +107,7 @@ function pyType(type) {
   if (type.oneOf) return `Literal[${type.oneOf.map((v) => JSON.stringify(v)).join(', ')}]`
   if (type.names) return 'str'
   if (type.made) return 'Made'
+  if (type.either) return type.either.map(pyType).join(' | ')
   if (type.is && WORDS[type.is]) return WORDS[type.is]
   throw new Error(`emit-python: no Python type for ${JSON.stringify(type)}`)
 }
@@ -180,21 +187,26 @@ function emitClass(c, names) {
   return `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}${methods.join('')}`
 }
 
-/** The runtime's hook, `project(…)`: its parameters are the hook's own, each given to it by name. */
+/** What the runtime makes, `project(…)`: its parameters are the runtime class's own, each by name. */
 function emitHook(f) {
-  const of = (by) => f.params.filter((p) => (p.by === 'keyword') === by).map(keyword)
+  const one = (p) => (p.optional ? keyword(p) : `${snake(p.name)}: ${pyType(p.type)}`)
+  const of = (by) => f.params.filter((p) => (p.by === 'keyword') === by).map(one)
   const keywords = of(true)
   const sig = [...of(false), ...(keywords.length ? ['*', ...keywords] : [])]
   const call = f.params.map((p) => `${snake(p.name)}=${snake(p.name)}`).join(', ')
-  const { runtime } = f.returns
+  const runtime = pyType(f.returns)
   return `def ${snake(f.name)}(${sig.join(', ')}) -> ${runtime}:\n${docstring(f.doc, '    ')}    return ${runtime}(${call})\n`
 }
 
-/** A function that starts a rule: the first step of its class, on the project. */
+/**
+ * A function that starts a rule: the first step of its class, judged by the hook, which eess-py's project is. It is
+ * asked for its own part of the plan here, so that what is no project (`modules(project)`) fails as Python says it.
+ */
 function emitEntry(f) {
-  const { sig, args } = shapeOf(f)
+  const { sig, args: given } = shapeOf(f)
+  const args = given.map((a) => (a === 'project' ? 'project.in_plan()' : a))
   const returns = pyType(f.returns)
-  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(${[JSON.stringify(f.name), ...args].join(', ')})\n`
+  return `def ${snake(f.name)}(${sig.join(', ')}) -> ${returns}:\n${docstring(f.doc, '    ')}    return ${returns}._start(project, ${[JSON.stringify(f.name), ...args].join(', ')})\n`
 }
 
 /** A function whose call is a value of a plan, `{ name, args }`. */
@@ -212,13 +224,16 @@ function emitFunction(f) {
 }
 
 /**
- * Every name a finding may quote, in Python's spelling: what a plan spells, and each parameter and option. A parameter
- * that holds options is written in Python as each of them, so it has no name there.
+ * Every name a finding may quote, in Python's spelling: what a plan spells, what is re-exported from the kernel, and each
+ * parameter and option. A parameter that holds options is written in Python as each of them, so it has no name there.
  */
 function spelling(api) {
   const called = [...api.classes.flatMap((c) => c.methods), ...api.functions]
   const given = called.flatMap((c) => c.params).flatMap((p) => p.type.options ?? [p])
-  const names = new Map([...spellings(api), ...given.map((p) => [p.name, snake(p.name)])])
+  const names = new Map([
+    ...spellings(api),
+    ...[...given, ...(api.reExports ?? [])].map(({ name }) => [name, snake(name)]),
+  ])
   return [...names].sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
@@ -250,6 +265,30 @@ ${spelling(api)
 `
 }
 
+/**
+ * `eess_py._elements`: the records the engine hands an author's function (`elements`, `python-elements.mjs`).
+ */
+export function emitElements(api, from) {
+  NAMED = spellings(api)
+  const typeOf = (type) => (type.is === 'number' ? 'int' : pyType(type))
+  const classes = elementClasses(api, { typeOf, docstring, snake })
+  return `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
+"""What the engine hands a function a rule's author wrote: a record of each element, as its file writes it."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Literal, Self
+
+__all__ = [${classes
+    .map((c) => JSON.stringify(c.name))
+    .sort()
+    .join(', ')}]
+
+
+${classes.map((c) => c.text).join('\n\n')}`
+}
+
 export function emit(api, from) {
   NAMED = spellings(api)
   const names = new Set(api.classes.map((c) => c.name))
@@ -266,7 +305,9 @@ export function emit(api, from) {
   const exported = [
     ...api.functions.map((f) => snake(f.name)),
     ...ordered.map((c) => c.name),
+    ...(api.reExports ?? []).map((r) => snake(r.name)),
     'Made',
+    'Pattern',
     'Project',
   ]
   return `# Generated by scripts/api/emit-python.mjs from ${from}: do not edit (ADR-027 clause 2).
@@ -279,7 +320,10 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self, overload
 
-from eess_py._runtime import ${['Chain', 'Made', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
+${(api.reExports ?? []).map(({ name }) => `from eess import ${snake(name)} as ${snake(name)}\n`).join('')}
+from eess_py._runtime import ${['Chain', 'Made', 'Pattern', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
+from eess_py._runtime import given as _given
+from eess_py._runtime import some as _some
 
 __tracebackhide__ = True  # pytest shows the author's line, not a step's
 
@@ -289,20 +333,6 @@ ${[...exported]
   .map((n) => `    ${JSON.stringify(n)},`)
   .join('\n')}
 ]
-
-
-def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
-    """The options given, as one argument, or none where none is: an option left out is absent."""
-    given = {k: v for k, v in options.items() if v is not None}
-    return (given,) if given else ()
-
-
-def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
-    """The options given, of which the step takes at least one."""
-    given = _given(options)
-    if not given:
-        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
-    return given[0]
 
 
 ${ordered.map((c) => emitClass(c, names)).join('\n\n')}

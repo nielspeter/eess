@@ -809,6 +809,8 @@ UNSUPPRESSABLE = (
 CONDITIONS = {"haveTypeHints": have_type_hints, "notHaveTypeHints": not_have_type_hints}
 
 YES, NO, UNKNOWN = "yes", "no", "unknown"
+# A name that is there, and that an object has: a rule that asks for it finds it on none (bug 0898).
+OF_AN_OBJECT = "of an object"
 # What a module's `__getattr__` gives where there is no module of the name: one of its names where its `__all__` lists it.
 SERVED = {"listed": YES, "served": UNKNOWN}
 OWNERS = {"stdlib": "stdlib", "thirdParty": "third-party"}
@@ -2042,7 +2044,8 @@ class Project:
         answers = [self.one(only, targets, row, written, named, missing, file) for named in every]
         if all(answer is None for answer in answers):
             return None
-        if None not in answers and len({cause for _, _, cause, *_ in answers}) == 1:
+        # Found wrong under each, or not known under each for one reason: one that holds under one order alone is not said as if it held under all (bug 0927).
+        if None not in answers and (not any(cause for _, _, cause, *_ in answers) or len({text for _, text, *_ in answers}) == 1):
             return min(answers)
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
@@ -2058,7 +2061,8 @@ class Project:
         """Which file an import is under one order of the roots; where Python finds nothing, the one it ran last, and what that lacks."""
         thing, module = named["others"][0] if named["others"] else named["module"], named["module"]
         if "places" in thing:
-            return self.lying(thing)
+            # It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
+            return self.lying(thing) + (f" (or another file, or none: `{thing['replaced']}` sets, or may set, its own `__path__`)" if thing["replaced"] else "")
         if "places" in module:
             name = (thing.get("perhaps") or thing.get("unplaced", [""])[0]).rpartition(".")[2]
             what = f"may give `{name}`" if "perhaps" in thing else f"{'holds' if module['namespace'] else 'binds'} no `{name}`"
@@ -2282,6 +2286,11 @@ class Project:
                 own = top is not None and any(s["name"] == inside and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
                 if own and not set_elsewhere(top, inside) and not binds_on_every_way(self.source_path(answers[0]), inside):
                     return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it; correct the name, or bind it on every way"
+            over_it, _, last = name.rpartition(".")
+            if there["of_an_object"] == "nothing":
+                return False, (f"the source of `{over_it}` gives it no `{last}`", "Correct the name.")
+            if there["of_an_object"]:
+                return OF_AN_OBJECT, f"{there['of_an_object']} of `{over_it}`'s objects"
             if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
             if says and self.is_open(answers):
@@ -2584,17 +2593,16 @@ class Cycles:
     def depends(self, row: dict, file: str, own) -> dict:
         """The files an import depends on, in each way it can be read; whether it may be any; and why that is not known."""
         every, written = self.project.every_thing(row, file, own), as_written(row)
-        ways, any_, whys, known = [], False, [], False
+        ways, any_, whys = [], False, []
         for named in every:
             each, may_be_any, doubt = self.one(named, row["name"] == "*", file, written)
             for way in each:
                 # One file by two names is one way.
                 ways += [way] if way not in ways else []
             any_ = any_ or may_be_any
-            whys += [doubt] if doubt else []
-            known = known or not doubt
-        # Where one order reads it as known and another does not, which root comes first decides (bug 0790).
-        why = min(whys) if whys and not known else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
+            whys.append(doubt)
+        # Where one order reads it as known and another does not (bug 0790), or each has a reason of its own (bug 0927), which root comes first decides.
+        why = whys[0] if len(set(whys)) == 1 and whys[0] else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
         return {"ways": ways, "any": any_, "why": why if any_ or len(ways) > 1 else None}
 
     def one(self, named: dict, star: bool, file: str, written: str) -> tuple:
@@ -3214,10 +3222,15 @@ def names_faults(rule, project: Project):
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
             is_there, said = project.is_defined(name, step != "notRead", step == "haveDecorator")
-            if is_there is True and name in missing:
+            if is_there in (True, OF_AN_OBJECT) and name in missing:
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:
                 yield f"this rule's target {step}('{name}') names nothing: {said[0]}", said[1]
+            elif is_there is OF_AN_OBJECT:
+                yield (f"this rule's target {step}('{name}') passes over every object: `{name}` is {said}, and eess-py does not follow which "
+                       "class an object is of",
+                       f"Name an object that a module binds, by that module (`app.db.session.commit`), or take `{name}` out: no rule of eess-py "
+                       "asks it of every object.")
             elif is_there is UNKNOWN and said and name not in missing:
                 yield f"whether the target {step}('{name}') names anything is not known: {said}", None
 
@@ -3656,7 +3669,7 @@ print(json.dumps(out))
 # Runs in the interpreter being recorded, with the roots and the path of a case before its own: whether the module each
 # dotted name of a list lies in, the longest that is imported, has the first name past it.
 DEFINED_HERE = r"""
-import ast, importlib, sys, warnings
+import abc, ast, contextlib, dataclasses, functools, importlib, sys, typing, warnings
 warnings.simplefilter("ignore")
 asked = ast.literal_eval(sys.stdin.read())
 sys.path[:] = asked["search"] + [path for path in sys.path if "site-packages" not in path]
@@ -3671,6 +3684,193 @@ def holds(held, name):
         return False
 
 
+# What an object of a class has by a name (bug 0898). The classes, and those above each, are Python's own, as it made them; what each
+# one's source says of the name is read of it.
+KEEP = [abc.abstractmethod, contextlib.asynccontextmanager, contextlib.contextmanager, functools.cache, functools.lru_cache,
+        functools.singledispatchmethod, functools.wraps, typing.final, typing.no_type_check, typing.overload, typing.override]
+KEEP += [warnings.deprecated] if hasattr(warnings, "deprecated") else []
+KEEP_CLASS = [dataclasses.dataclass, functools.total_ordering, typing.final, typing.runtime_checkable]
+# What two classes say of a name in two ways is the last of these.
+SAID = ["an attribute", "a method", "a property"]
+# What only reads a class it is given: by its own name, and read off something else.
+ASKS = {"callable", "cast", "getattr", "hasattr", "hash", "id", "isinstance", "issubclass", "print", "repr", "str", "super"}
+ASKS_OF = {"__new__", "cast", "format"}
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def statements(body):
+    # Those of a body, and of each `if`, `try`, `with` and `for` in it.
+    for each in body:
+        yield each
+        if not isinstance(each, (*FUNCTIONS, ast.ClassDef)):
+            inner = [one for field in ("body", "orelse", "finalbody") for one in getattr(each, field, ())]
+            yield from statements(inner + [one for handler in getattr(each, "handlers", ()) for one in handler.body])
+
+
+class Source:
+    '''The source of a class: its module's tree, each node with what is around it.'''
+
+    def __init__(self, kind):
+        self.module = sys.modules.get(kind.__module__)
+        file = getattr(self.module, "__file__", None)
+        self.written = None
+        if not file or not file.endswith(".py") or "<locals>" in kind.__qualname__:
+            return
+        self.tree, self.around = ast.parse(open(file, "rb").read()), {}
+        for node in ast.walk(self.tree):
+            self.around.update({child: node for child in ast.iter_child_nodes(node)})
+        held = [self.tree]
+        for part in kind.__qualname__.split("."):
+            held = [each for one in held for each in statements(one.body) if isinstance(each, ast.ClassDef) and each.name == part]
+        self.written = held or None
+
+    def over(self, node):
+        while node in self.around:
+            node = self.around[node]
+            yield node
+
+    def receiver(self, node):
+        '''The first parameter of the method around a node, and whether it is one of the class.'''
+        method = next((each for each in self.over(node) if isinstance(each, FUNCTIONS) and isinstance(self.around[each], ast.ClassDef)
+                       or isinstance(each, FUNCTIONS) and any(each in statements(one.body) for one in self.written)), None)
+        first = [*method.args.posonlyargs, *method.args.args][:1] if method else []
+        return (first[0].arg if first else None), method is not None and any(method in statements(one.body) for one in self.written)
+
+    def is_object(self, node):
+        return isinstance(node, ast.Name) and self.receiver(node) == (node.id, True)
+
+    def is_class(self, node):
+        if isinstance(node, ast.Name):
+            inside = any(each in self.written for each in self.over(node))
+            return node.id != "self" and (node.id == self.written[0].name or node.id == "__class__" and inside or self.is_object(node))
+        of = self.type_of(node)
+        return of is not None and self.is_object(of)
+
+    def type_of(self, node):
+        if isinstance(node, ast.Attribute) and node.attr == "__class__":
+            return node.value
+        named = isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "type"
+        return node.args[0] if named and len(node.args) == 1 else None
+
+    def is_handed_on(self, node):
+        '''Whether what reads the class may give it names, or hand it to what does.'''
+        up = self.around[node]
+        while isinstance(up, ast.Tuple):
+            node, up = up, self.around[up]
+        if isinstance(up, ast.keyword):
+            node, up = up, self.around[up]
+        if isinstance(up, ast.Call):
+            return node is not up.func and getattr(up.func, "id", None) not in ASKS and getattr(up.func, "attr", None) not in ASKS_OF
+        if isinstance(up, ast.BinOp) and isinstance(up.op, ast.Mod):
+            return False
+        if isinstance(node, ast.Tuple):
+            return True
+        if isinstance(up, (ast.ClassDef, ast.Raise, ast.ExceptHandler, ast.Compare, ast.Attribute)):
+            return False
+        annotated = any(node is each for each in (getattr(up, "annotation", None), getattr(up, "returns", None)))
+        return not (annotated or isinstance(up, ast.Subscript) and node is up.value)
+
+    def says(self, name):
+        '''What the class's own source says of `name`: what it is, `nothing`, `unread`; and whether the class, and an object of it,
+        may have more.'''
+        if not self.written:
+            return "unread", True, True
+        here = [each for one in self.written for each in statements(one.body)]
+        defs = [each for each in here if isinstance(each, (*FUNCTIONS, ast.ClassDef)) and each.name == name]
+        noted = [each for each in here if isinstance(each, ast.AnnAssign) and getattr(each.target, "id", None) == name]
+        bound = [node for each in here if not isinstance(each, (*FUNCTIONS, ast.ClassDef)) for node in ast.walk(each)
+                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == name
+                 or isinstance(node, ast.alias) and (node.asname or node.name.partition(".")[0]) == name]
+        answers = [None if isinstance(each, ast.ClassDef) else self.of_a_function(each) for each in defs]
+        if None in answers or len(bound) > len(noted) or any(each.value or "ClassVar" in ast.unparse(each.annotation) for each in noted):
+            return "unread", True, True
+        if answers:
+            return max(answers, key=SAID.index), False, False
+        nodes = list(ast.walk(self.tree))
+        to_class = any(self.is_class(node) and not isinstance(getattr(node, "ctx", None), ast.Store) and self.is_handed_on(node) for node in nodes)
+        stores = [node.value for node in nodes if isinstance(node, ast.Attribute) and node.attr == name and isinstance(node.ctx, ast.Store)]
+        slots = [each for each in here if isinstance(each, ast.Assign) and any(getattr(to, "id", None) == "__slots__" for to in each.targets)]
+        texts = [node for each in slots for node in ast.walk(each.value) if isinstance(node, ast.expr)]
+        of_self = [on for on in stores if self.is_object(on) and not self.is_class(on)]
+        others = [on for on in stores if on not in of_self and not (isinstance(on, ast.Name) and self.receiver(on)[0] == on.id)]
+        if any(self.is_class(on) or self.type_of(on) for on in stores) or to_class and others:
+            return "unread", True, True
+        to_object = any(not isinstance(node, (ast.Constant, ast.Tuple, ast.List, ast.Set, ast.Dict)) for node in texts)
+        methods = {each.name for each in here if isinstance(each, FUNCTIONS)}
+        to_object = to_object or any(self.gives(node) for node in nodes) or bool(methods & {"__getattr__", "__getattribute__"})
+        to_class = to_class or "__init_subclass__" in methods or not self.is_plain()
+        has = noted or of_self or any(getattr(node, "value", None) == name for node in texts)
+        return "an attribute" if has else "nothing", to_class, to_object
+
+    def gives(self, node):
+        '''Whether a node gives an object of the class, or the class, a name that it does not spell.'''
+        inside = any(each in self.written for each in self.over(node))
+        its = lambda each: self.is_object(each) or self.is_class(each)
+        if isinstance(node, ast.Attribute):
+            return node.attr == "__dict__" and its(node.value) or node.attr == "__setattr__" and inside
+        called = isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None))
+        return called in ("exec", "eval") and inside or called in ("setattr", "vars") and bool(node.args) and its(node.args[0])
+
+    def is_plain(self):
+        made = [self.made(each) for one in self.written for each in one.decorator_list]
+        keywords = [each for one in self.written for each in one.keywords]
+        return all(any(it is keep for keep in KEEP_CLASS) for it in made) and all(
+            each.arg == "metaclass" and self.made(each.value) is abc.ABCMeta for each in keywords)
+
+    def made(self, node):
+        while isinstance(node, ast.Call):
+            node = node.func
+        try:
+            return eval(ast.unparse(node), vars(self.module))
+        except Exception:
+            return None
+
+    def of_a_function(self, node):
+        if [arg.arg for arg in [*node.args.posonlyargs, *node.args.args][:1]] != ["self"]:
+            return None
+        said = "a method"
+        for each in node.decorator_list:
+            if isinstance(each, ast.Attribute) and isinstance(each.value, ast.Name) and each.attr in ("setter", "getter", "deleter"):
+                said = "a property"
+                continue
+            made = self.made(each)
+            if made in (property, functools.cached_property):
+                said = "a property"
+            elif not any(made is keep for keep in KEEP):
+                return None
+        return said
+
+
+def of_an_object(held, parts):
+    if len(parts) < 2 or parts[-1].startswith("__") and parts[-1].endswith("__"):
+        return None
+    name = parts[-1]
+    for part in parts[:-1]:
+        held = getattr(held, part, None)
+    waiting, met, said = [held], [object, typing.Generic, typing.Protocol, abc.ABC], []
+    of_class = of_object = False
+    while waiting:
+        kind = waiting.pop()
+        if kind in met:
+            continue
+        met.append(kind)
+        if not isinstance(kind, type):
+            return None
+        says, *more = Source(kind).says(name)
+        if says == "unread":
+            return None
+        said += [says] if says != "nothing" else []
+        of_class, of_object = of_class or more[0], of_object or more[1]
+        if says in ("nothing", "an attribute"):
+            if "." in kind.__qualname__:
+                return None
+            waiting += kind.__bases__
+    if not said:
+        return None if of_class or of_object or name in ("mro", "register") else "nothing"
+    most = max(said, key=SAID.index)
+    return None if most == "an attribute" and of_class else most
+
+
 for name in asked["names"]:
     parts = name.split(".")
     for n in range(len(parts), 0, -1):
@@ -3679,7 +3879,7 @@ for name in asked["names"]:
             held = importlib.import_module(module)
         except BaseException:
             continue
-        out[name] = {"module": module, "holds": n == len(parts) or holds(held, parts[n])}
+        out[name] = {"module": module, "holds": n == len(parts) or holds(held, parts[n]), "of_an_object": of_an_object(held, parts[n:])}
         break
 print("\n" + repr(out))
 """
@@ -3793,7 +3993,7 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
     stdlib = json.loads(interpreter(python, STDLIB, json.dumps(dotted_names + taken))) | {"python": python}
     if defined:
         ran = interpreter(python, DEFINED_HERE, repr({"search": [*map(str, at_roots), *path], "names": sorted(defined)}))
-        stdlib["defined"] = {name: {"holds": False} for name in defined} | ast.literal_eval(ran.strip().splitlines()[-1])
+        stdlib["defined"] = {name: {"holds": False, "of_an_object": None} for name in defined} | ast.literal_eval(ran.strip().splitlines()[-1])
     return readings, {**environment, "sys_path": path}, stdlib, facts
 
 
@@ -3842,7 +4042,9 @@ def run(own, package, statement, module, name, asname):
         while at:
             mine = mine and at.tb_frame.f_code.co_filename.startswith("<")
             at = at.tb_next
-        return {"raised" if mine else "other": type(error).__name__}
+        # Whether the module has no such name and a `__getattr__` of its own, which Python then asked, and which gave none (bug 0935).
+        holds = vars(sys.modules[module]) if module in sys.modules else {}
+        return {"raised" if mine else "other": type(error).__name__, "asked": name not in holds and callable(holds.get("__getattr__"))}
     except BaseException as error:
         return {"other": type(error).__name__}
     # What the statement took: the module itself, or the one it took a name of. And each package over it, which ran for
@@ -3872,9 +4074,11 @@ print("\n" + repr([run(*job) for job in asked["jobs"]]))
 
 
 # Runs in the interpreter being recorded, with the roots and the path of a case: each module of a list imported, with
-# nothing of the project loaded before it; and for each that raises for a module only partly run, that module's file.
+# nothing of the project loaded before it; and for each that raises for a module only partly run, that module's file. Which that is, Python's
+# own error and frames say, never the words of the error: the module the name was asked of, or, where the name is a submodule that was
+# running, that one (bug 0884). `lib` is said to have no `db`, in what `lib.db` loads, and what is on a cycle is `lib.db`.
 CIRCULAR = r"""
-import ast, importlib, importlib.util, re, sys, warnings
+import ast, importlib, sys, types, warnings
 
 asked = ast.literal_eval(sys.stdin.read())
 warnings.simplefilter("ignore")
@@ -3884,31 +4088,31 @@ keep, out = set(sys.modules), []
 for name in asked["names"]:
     for loaded in set(sys.modules) - keep:
         del sys.modules[loaded]
-    files, find = {}, importlib.util.find_spec
     try:
         importlib.import_module(name)
     except BaseException as error:
-        half = re.search(r"partially initialized module '([^']+)'", str(error))
-        if half:
-            for loaded in set(sys.modules) - keep:
-                del sys.modules[loaded]
-            at = error.__traceback__
-            while at.tb_next:
-                at = at.tb_next
-            try:
-                origin = getattr(find(half[1]), "origin", None)
-                # A module that takes a name of itself, and has none, is said to be partly run too: no cycle.
-                if at.tb_frame.f_code.co_filename != origin:
-                    out.append((name, half[1], origin))
-            except BaseException:
-                pass
+        # Each module that was running, by the frame that ran it, with its file: asked for by its name, its package would run again.
+        at, running, last = error.__traceback__, {}, None
+        while at:
+            last = at.tb_frame.f_code
+            if last.co_name == "<module>":
+                running[at.tb_frame.f_globals.get("__name__")] = last.co_filename
+            at = at.tb_next
+        asked_of = error.obj.__name__ if isinstance(error, AttributeError) and isinstance(error.obj, types.ModuleType) else \
+            error.name if isinstance(error, ImportError) and not isinstance(error, ModuleNotFoundError) else None
+        under = f"{asked_of}.{error.name}" if isinstance(error, AttributeError) else None
+        half = next((each for each in (under, asked_of) if each in running), None)
+        # A module that takes a name of itself, and has none, is said to be partly run too: no cycle.
+        if half and last.co_filename != running[half]:
+            out.append((name, half, running[half], half == under))
 print("\n" + repr(out))
 """
 
 
-def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list) -> list:
+def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list) -> tuple:
     """Each module that Python does not load for a module only partly run, where this evaluator reads that module to be on
-    no cycle, whenever its imports are made. Python's own error says there is one."""
+    no cycle, whenever its imports are made. Python's own error says there is one. And how many were asked about: each `half` run, and
+    of them each `submodule` that its package has not got yet."""
     cycles, to, any_to = Cycles(project), {}, set()
     for file, read in facts.items():
         own, _ = module_name(pathlib.Path(file), project.roots)
@@ -3923,8 +4127,8 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
     owns = {module_name(pathlib.Path(file), project.roots)[0] for file in facts} - {None, "__main__"}
     search = [*map(str, order), *path]
     out = interpreter(python, CIRCULAR, repr({"search": search, "names": sorted(owns)}))
-    wrong = []
-    for name, half, at in ast.literal_eval(out.strip().splitlines()[-1]):
+    wrong, counted = [], collections.Counter()
+    for name, half, at, under in ast.literal_eval(out.strip().splitlines()[-1]):
         real = at and os.path.realpath(at)
         # What is installed is on no cycle of the project's, for it imports none of it.
         if at and project.place(at, False)["owner"] != "project":
@@ -3937,10 +4141,12 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         # A module a zip archive on the path may hold is declined, a cause, whatever Python finds (bug 0844).
         if reading.find(half)["found"] == "not-found" and "on the path is a file" in (project.why_declined(half, reading.finds) or ""):
             continue
+        counted["half"] += 1
+        counted["submodule"] += under
         met = closure(to, real) if real in to else {real}
         if real not in met and not (met | {real}) & any_to:
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
-    return wrong
+    return wrong, counted
 
 
 def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, facts: dict) -> collections.Counter:
@@ -3979,7 +4185,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(run, zip(orders_of(at_roots), readings)))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        wrong += [each for found in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"]), runs) for each in found]
+        for found, how_many in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"]), runs):
+            wrong += found
+            counted += how_many
     for order, reading, rows, jobs, every_ran in runs:
         for (file, row, answer), (own, _, written, *_), ran in zip(rows, jobs, every_ran, strict=True):
             if "parent" in ran or "other" in ran:
@@ -4005,17 +4213,21 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 plain = answer["found"] == "file" and not answer["package"] and row["name"] is not None
                 held = project.bound(answer, row["name"], reading, (None, row["line"])) if plain and row["name"] != "*" else None
                 read = project.source_of(answer) if plain else None
+                # What only the module's `__getattr__` may give, as the reading itself was told of it, and as Python then asked it (bug 0935).
+                running = (None if row["function"] else os.path.realpath(file), row["line"])
+                served = plain and ran["asked"] and row["name"] != "*" and project.bound_taken(answer, row["name"], reading, running)[0] in SERVED
                 own = read is not None and any(s["name"] == row["name"] and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
                 holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
                     # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
                     # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
                     # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
                     # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
-                    plain and (row["name"] == "*" or held in SERVED or held == UNKNOWN and read is None or held == YES and not own
+                    plain and (row["name"] == "*" or served or held == UNKNOWN and read is None or held == YES and not own
                                # Only where the `*` source binds it on every way: else it is read as not known (bug 0840).
                                and project.bound_taken(answer, row["name"], reading, (None, row["line"]))[0] == YES))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
+                counted["served"] += served
                 if not open_ and not holds_none and not itself:
                     wrong.append(f"{at}: Python raises {ran['raised']}, and it is read as {things}")
                 continue

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "e751417080e477c643413d6c3204e155030106f5ca32087333318a634c58f843",
-  "fixture": "5ba2ef15181c7bc6ee0d509a944c692b9a7a9e1b22b180ff7e11cdf4ed31b359"
+  "rules.json": "daa343e0055f52a4177b1f087762e352ec5afea39ad5d0ff5aac39076f64ac45",
+  "fixture": "73ebf560fb1e88a89087c055652ffc25761702846d72c86e84f9dd5587a550b1"
  },
  "rules": [
   "a silent broad handler",
@@ -80,7 +80,16 @@
   "a relative import, and a file of its name in another root",
   "a module of a package that Python takes first, and a file of its name that is forbidden",
   "a module of an installed package, and a file of its name",
-  "a module that is installed, and a file of its name in a folder that Python takes after it"
+  "a module that is installed, and a file of its name in a folder that Python takes after it",
+  "a method of an object",
+  "a method that a base gives",
+  "a property of an object",
+  "what a method sets on an object",
+  "a decorator by a method's name",
+  "a name that a class does not have",
+  "a method declared missing",
+  "a class method",
+  "an object's method, by the object"
  ],
  "answers": {
   "3.12": {
@@ -2841,6 +2850,202 @@
        "docs": null,
        "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method of an object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method that a base gives": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.close'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.close'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.close') passes over every object: `store.Store.close` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.close` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a property of an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.size'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.size'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.size') passes over every object: `store.Store.size` is a property of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.size` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a method sets on an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.open'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.open'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.open') passes over every object: `store.Store.open` is an attribute of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.open` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator by a method's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that have decorator 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that have decorator 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target haveDecorator('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a class does not have": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.comit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.comit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.comit') names nothing: the source of `store.Store` gives it no `comit`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method declared missing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's .expectMissing('store.Store.commit') has expired: `store.Store.commit` is a method of `store.Store`'s objects.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a class method": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.connect'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "Store.connect",
+       "line": 4,
+       "message": "`Store.connect()` calls `store.Store.connect`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an object's method, by the object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.store.commit'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "store.commit",
+       "line": 3,
+       "message": "`store.commit()` calls `store.store.commit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -5610,6 +5815,202 @@
        "docs": null,
        "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method of an object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method that a base gives": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.close'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.close'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.close') passes over every object: `store.Store.close` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.close` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a property of an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.size'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.size'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.size') passes over every object: `store.Store.size` is a property of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.size` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a method sets on an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.open'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.open'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.open') passes over every object: `store.Store.open` is an attribute of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.open` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator by a method's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that have decorator 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that have decorator 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target haveDecorator('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a class does not have": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.comit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.comit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.comit') names nothing: the source of `store.Store` gives it no `comit`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method declared missing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's .expectMissing('store.Store.commit') has expired: `store.Store.commit` is a method of `store.Store`'s objects.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a class method": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.connect'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "Store.connect",
+       "line": 4,
+       "message": "`Store.connect()` calls `store.Store.connect`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an object's method, by the object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.store.commit'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "store.commit",
+       "line": 3,
+       "message": "`store.commit()` calls `store.store.commit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -8396,6 +8797,202 @@
        "docs": null,
        "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method of an object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method that a base gives": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.close'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.close'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.close') passes over every object: `store.Store.close` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.close` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a property of an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.size'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.size'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.size') passes over every object: `store.Store.size` is a property of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.size` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a method sets on an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.open'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.open'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.open') passes over every object: `store.Store.open` is an attribute of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.open` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator by a method's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that have decorator 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that have decorator 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target haveDecorator('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a class does not have": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.comit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.comit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.comit') names nothing: the source of `store.Store` gives it no `comit`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method declared missing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's .expectMissing('store.Store.commit') has expired: `store.Store.commit` is a method of `store.Store`'s objects.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a class method": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.connect'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "Store.connect",
+       "line": 4,
+       "message": "`Store.connect()` calls `store.Store.connect`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an object's method, by the object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.store.commit'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "store.commit",
+       "line": 3,
+       "message": "`store.commit()` calls `store.store.commit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -11193,6 +11790,202 @@
        "docs": null,
        "suggestion": "Give the project's another name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method of an object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method that a base gives": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.close'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.close'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.close') passes over every object: `store.Store.close` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.close` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a property of an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.size'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.size'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.size') passes over every object: `store.Store.size` is a property of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.size` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a method sets on an object": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references should not read 'store.Store.open'",
+       "ruleId": null,
+       "file": "",
+       "element": "references should not read 'store.Store.open'",
+       "line": 0,
+       "message": "this rule's target notRead('store.Store.open') passes over every object: `store.Store.open` is an attribute of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.open` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator by a method's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that have decorator 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that have decorator 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's target haveDecorator('store.Store.commit') passes over every object: `store.Store.commit` is a method of `store.Store`'s objects, and eess-py does not follow which class an object is of",
+       "because": null,
+       "docs": null,
+       "suggestion": "Name an object that a module binds, by that module (`app.db.session.commit`), or take `store.Store.commit` out: no rule of eess-py asks it of every object. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a class does not have": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.comit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.comit'",
+       "line": 0,
+       "message": "this rule's target notCall('store.Store.comit') names nothing: the source of `store.Store` gives it no `comit`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method declared missing": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.commit'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls should not call 'store.Store.commit'",
+       "line": 0,
+       "message": "this rule's .expectMissing('store.Store.commit') has expired: `store.Store.commit` is a method of `store.Store`'s objects.",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a class method": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.Store.connect'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "Store.connect",
+       "line": 4,
+       "message": "`Store.connect()` calls `store.Store.connect`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an object's method, by the object": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls should not call 'store.store.commit'",
+       "ruleId": null,
+       "file": "objects/uses.py",
+       "element": "store.commit",
+       "line": 3,
+       "message": "`store.commit()` calls `store.store.commit`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
