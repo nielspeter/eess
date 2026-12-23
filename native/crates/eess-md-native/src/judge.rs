@@ -2945,6 +2945,33 @@ fn adr_options(v: &Value, finishing: bool) -> Result<AdrOptions, String> {
 }
 
 #[cfg(test)]
+mod written_tests {
+    use super::*;
+
+    /// What a judgement wrote, and what its waivers removed, go to the host beside the receipt; nothing is said of what is not there.
+    #[test]
+    fn what_a_judgement_wrote_and_waived_is_beside_its_receipt() {
+        let mut writes = crate::ledger_findings::Writes::default();
+        let said = |writes: &crate::ledger_findings::Writes| {
+            let mut m = Map::new();
+            written(writes, &mut m);
+            Value::Object(m)
+        };
+        assert_eq!(said(&writes), json!({}));
+        writes.stderr.push("a notice".into());
+        writes.suppressed.push(eess_kernel::session::Suppression {
+            rule_id: "adr/valid-tiers".into(),
+            file: "/adr/1.md".into(),
+            comment: eess_kernel::exclusion_comments::SLASHES,
+        });
+        assert_eq!(
+            said(&writes),
+            json!({ "stderr": ["a notice"], "suppressions": [{ "ruleId": "adr/valid-tiers", "file": "/adr/1.md" }] })
+        );
+    }
+}
+
+#[cfg(test)]
 mod send_probe {
     fn shared<T: Send + Sync>() {}
     #[test]
