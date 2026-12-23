@@ -255,7 +255,7 @@ def test_a_name_is_asked_of_the_runs_a_rule_selects_something_in(tmp_path: pathl
         calls(p).should().not_call("only_b.go").expect_missing("only_b.go").check()
     in_a = calls(p).that().reside_in("a/**").should()
     (said,) = in_a.not_call("only_b.go").violations()
-    assert "names nothing: only another run of pytest finds `only_b` (the run from `b`), and this rule selects nothing there" in said.message, said
+    assert f"names nothing: only another run of pytest finds `only_b` (the run from `{tmp_path}/b`), and this rule selects nothing there" in said.message, said
     in_a.not_call("only_b.go").expect_missing("only_b.go").check()
     for folder, right in {"a": False, "b": True, "{a,b}": True}.items():
         found = modules(p).that().reside_in(f"{folder}/**").should().not_import(modules_named("app.db")).violations()
