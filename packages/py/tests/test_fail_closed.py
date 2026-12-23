@@ -10,12 +10,12 @@ import pathlib
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, modules, modules_named, project, third_party
+from eess_py import ArchRuleError, ArchWarning, ModulesRule, Refused, calls, files, functions, modules, modules_named, project, third_party
 from eess_py._runtime import Project
 
 Rule = Callable[[Project], ModulesRule]
@@ -263,3 +263,26 @@ def test_judging_a_project_runs_none_of_it(at: Write) -> None:
     # Run as the project is, from its folder, it does write.
     subprocess.run([sys.executable, "-B", "-c", "import json"], check=True)
     assert list(pathlib.Path().rglob("*.ran")) == [pathlib.Path("json.ran")]
+
+
+UNTYPED = "from typing import Any\n\n\ndef spend(amount: Any) -> Any:\n    return amount\n"
+
+
+def test_an_option_that_was_lost_is_no_option_left_out(at: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An option a rule computes, and gets `None` for: read as one left out, the rule judges something else than its author
+    wrote, and is green. It is refused where it is written, with what to write."""
+    limits = {"refuse_any": True}
+    project_of_two = at({"app/a.py": UNTYPED, "one/app/a.py": "X = 1\n"})
+    with pytest.raises(ArchRuleError):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits["refuse_any"]).check()
+    with pytest.raises(TypeError, match=r"^`refuse_any` is `None`, which is no value: leave it out, or give it one$"):
+        functions(project_of_two).that().reside_in("app/**").should().have_type_hints(refuse_any=limits.get("refuse-any")).check()  # type: ignore[arg-type]
+    # The folder a project is in, from a variable that is not set: another project was judged, whichever the rules run in.
+    monkeypatch.chdir("one")
+    monkeypatch.delenv("APP_ROOT", raising=False)
+    with pytest.raises(TypeError, match=r"^`root` is `None`, which is no value: leave it out, or give it one$"):
+        modules(project(os.environ.get("APP_ROOT"))).that().reside_in("app/**").should().not_import(third_party()).check()  # type: ignore[arg-type]
+    lost: Any = None
+    for option in ("script_dirs", "ignore", "runs"):
+        with pytest.raises(TypeError, match=f"^`{option}` is `None`, which is no value: leave it out, or give it one$"):
+            project(**{option: lost})

@@ -4,6 +4,7 @@ dialect here is a stand-in: a hook that records what it is asked and refuses a s
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 import traceback
@@ -15,7 +16,7 @@ import pytest
 
 import eess
 from eess import ArchConfigError, and_, define_condition, define_predicate, not_, or_, pattern, silent
-from eess.internal import FLAG, NUMBER, TEXT, Chain, Dialect, Made, MadeFunction, OneOf, Shape, Takes, Value, Writing, referred, there
+from eess.internal import FLAG, NUMBER, TEXT, UNSET, Chain, Dialect, Made, MadeFunction, OneOf, Shape, Takes, Value, Writing, given, referred, some, there
 
 
 class Told(Dialect):
@@ -76,11 +77,12 @@ OPTIONS = Shape({
 
 
 def test_options_are_the_plans_names_and_one_left_out_is_absent() -> None:
-    (plan,) = OPTIONS.given(try_index="index.md", depth=None, report="raise", names=("a", "b"), field={"label": "S", "one_of": ["x"]})
+    (plan,) = OPTIONS.given(try_index="index.md", depth=UNSET, report="raise", names=("a", "b"), field={"label": "S", "one_of": ["x"]})
     assert plan == {"tryIndex": "index.md", "report": "throw", "names": ["a", "b"], "field": {"label": "S", "oneOf": ["x"]}}
-    assert OPTIONS.given(depth=None, on=None) == ()
+    assert OPTIONS.given(depth=UNSET, on=UNSET) == () and given(depth=("depth", UNSET)) == ()
+    assert given(try_index=("tryIndex", "index.md"), depth=("depth", UNSET)) == ({"tryIndex": "index.md"},)
     assert OPTIONS.some("step", on=False) == {"on": False}
-    assert there(TEXT, "name", None) == () and there(TEXT, "name", "") == ("",)
+    assert there(TEXT, "name", UNSET) == () and there(TEXT, "name", "") == ("",)
     # A dict that is the author's own keeps its keys, whatever they are.
     assert OPTIONS.given(marks={"one_of": "open"}) == ({"marks": {"one_of": "open"}},)
 
@@ -121,7 +123,35 @@ def test_a_step_that_needs_an_option_says_so_of_none() -> None:
     with pytest.raises(TypeError, match=r"^`label` is `None`, and the step needs it$"):
         FIELD.given(label=None, one_of=["x"])
     with pytest.raises(TypeError, match=r"^mark\(\) takes at least one of label, one_of, by name$"):
-        Shape({"label": ("label", TEXT), "one_of": ("oneOf", TEXT)}).some("mark", label=None, one_of=None)
+        Shape({"label": ("label", TEXT), "one_of": ("oneOf", TEXT)}).some("mark", label=UNSET, one_of=UNSET)
+
+
+def test_none_is_given_and_is_no_value() -> None:
+    """Whatever a rule's options are read by: a computed one that was lost is never one left out (ADR-009, ADR-027 clause 4)."""
+    read: list[Callable[[], object]] = [
+        lambda: OPTIONS.given(depth=None, on=True), lambda: OPTIONS.some("mark", depth=None), lambda: there(NUMBER, "depth", None),
+        lambda: given(depth=("haveDepth", None)), lambda: some("mark", depth=("haveDepth", None), on=("on", True))]
+    for each in read:
+        with pytest.raises(TypeError, match=r"^`depth` is `None`, which is no value: leave it out, or give it one$"):
+            each()
+
+
+def test_an_option_of_the_kernels_own_is_read_as_a_dialects() -> None:
+    lost: Any = None
+    rule = things().have_depth(2)
+    written: list[tuple[str, Callable[[], object]]] = [
+        ("flags", lambda: pattern("a", lost)), ("flags", lambda: eess.Pattern("a", lost)), ("id", lambda: rule.rule(because="why", id=lost)),
+        ("because", lambda: rule.rule(id="a/b", because=lost)), ("format", lambda: rule.check(format=lost)), ("format", lambda: rule.warn(format=lost))]
+    for name, write in written:
+        with pytest.raises(TypeError, match=f"^`{name}` is `None`, which is no value: leave it out, or give it one$"):
+            write()
+    with pytest.raises(ValueError, match="never as null"):  # what a dialect's own code puts in a plan, where it is no option
+        Made("project", ({"root": None},)).chain()
+    assert pattern("a").in_plan() == pattern("a", "").in_plan() == {"regex": "a", "flags": ""}
+
+
+def test_a_signature_says_that_an_option_can_be_left_out() -> None:
+    assert str(inspect.signature(pattern)) == "(text: 'str', flags: 'str' = <not given>) -> 'Pattern'"
 
 
 def test_a_pattern_of_res_is_refused_with_the_pattern_to_write() -> None:
