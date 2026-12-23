@@ -264,9 +264,9 @@ fn a_bindings_receipt_reaches_the_kernels_end_of_a_preset_as_it_came() {
             &citations(&format!("context-call-{spelt}"), &members),
         );
         in_the_schema(&said);
-        let threw = said["threw"].as_str().unwrap_or_default();
+        let reason = said["reason"].as_str().unwrap_or_default();
         assert!(
-            threw.contains("'gone/**' matches no file") && threw.contains(spelt),
+            reason.contains("'gone/**' matches no file") && reason.contains(spelt),
             "{said}"
         );
     }
