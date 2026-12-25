@@ -760,7 +760,7 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
             .as_ref()
             .map_or_else(String::new, |package| {
                 format!(
-                    " (or another file, or none: `{package}` sets, or may set, its own `__path__`)"
+                    " (or another file, or none: `{package}` extends its own `__path__`)"
                 )
             });
         return lying(modules, module) + &elsewhere;
@@ -894,7 +894,7 @@ fn why_open(modules: &Modules<'_>, module: &Module) -> String {
     let name = &module.name;
     if let Some(package) = &module.replaced {
         return format!(
-            "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`)"
+            "the package `{package}` extends its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`)"
         );
     }
     let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();

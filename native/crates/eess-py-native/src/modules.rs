@@ -57,7 +57,7 @@ pub(crate) struct Module {
     /// The project's own files that bear its name, where it is found outside the project: one of them is
     /// what the code means where a root is not given, and an installed copy stands in for it.
     pub rivals: Vec<Arc<Place>>,
-    /// The package over it that sets, or may set, its own `__path__`, so that another file of its name may be found first.
+    /// The package over it that extends its own `__path__` by a namespace form, so that another file of its name may be found first.
     pub replaced: Option<String>,
 }
 
@@ -602,11 +602,7 @@ impl<'p> Modules<'p> {
             let Found::File { path, .. } = found else {
                 continue;
             };
-            let sets = match self.resolver.path_use(parent, &path, order) {
-                PathUse::Replaces => true,
-                PathUse::Adds => folder,
-                PathUse::Reads => false,
-            };
+            let sets = folder && self.resolver.path_use(&path) == PathUse::Adds;
             if sets && self.place(&path, false).owner == Some(ModuleOrigin::Project) {
                 module.replaced = Some(parent.to_owned());
                 break;
@@ -1272,7 +1268,7 @@ impl<'p> Modules<'p> {
             let thing = Thing::Module(self.imported(written, &full, found));
             return vec![Other { thing, takes }];
         }
-        if self.resolver.path_use(module, path, order) != PathUse::Reads {
+        if self.resolver.path_use(path) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
             if binds.bound() == Binds::Yes
                 && always_binds(self.resolver.reading(), path, module, name, self.version)
@@ -1312,7 +1308,7 @@ impl<'p> Modules<'p> {
         let package = path.file_stem().is_some_and(|stem| stem == "__init__");
         let entries: Vec<PathBuf> = entry_of(module, path, package).into_iter().collect();
         // A module that is no package has no path.
-        let sets = package && self.resolver.path_use(module, path, written.order) != PathUse::Reads;
+        let sets = package && self.resolver.path_use(path) != PathUse::Reads;
         // Under another folder the package's path may hold, the module lies by its own name; what an installed
         // package holds is the project's only by its full one.
         let elsewhere = match owner {

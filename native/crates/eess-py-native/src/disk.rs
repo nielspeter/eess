@@ -48,7 +48,7 @@ pub struct Reading {
     bytes: Kept<PathBuf, Option<Arc<[u8]>>>,
     facts: Kept<(PathBuf, PyVersion), Option<Arc<Facts>>>,
     folders: Kept<PathBuf, Option<Arc<crate::resolve::Listing>>>,
-    own_paths: Kept<(PathBuf, PyVersion), Arc<crate::own_path::OwnPath>>,
+    own_paths: Kept<(PathBuf, PyVersion), Arc<crate::own_path::PathUse>>,
     /// How many times each path reached the disk, by what was asked of it.
     asked: Kept<(PathBuf, Asked), u32>,
 }
@@ -248,8 +248,8 @@ impl Reading {
         &self,
         path: &Path,
         version: PyVersion,
-        make: impl FnOnce() -> crate::own_path::OwnPath,
-    ) -> Arc<crate::own_path::OwnPath> {
+        make: impl FnOnce() -> crate::own_path::PathUse,
+    ) -> Arc<crate::own_path::PathUse> {
         keep(&self.own_paths, &(path.to_path_buf(), version), || {
             Arc::new(make())
         })

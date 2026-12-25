@@ -925,7 +925,7 @@ class Project:
         self.paths = [pathlib.Path(p) for p in self.environment["sys_path"]]
         self.facts_by_file = {os.path.realpath(path): read for path, read in facts.items()}
         self.kept, self.seen = {}, set(seen["ignored"]) | set(seen["others"])
-        self.kept_files, self.path_uses, self.moved = set(kept), {}, {}
+        self.kept_files, self.path_uses = set(kept), {}
         # Each file by every name it would have under a folder over it: `a/b/c.py` by `c`, `b/c` and `a/b/c`.
         self.by_tail = {}
         for path in sorted(self.kept_files - {"__init__.py"}):
@@ -1112,13 +1112,13 @@ class Project:
         if module["places"] and all(place["owner"] == "third-party" and not place["paths"] for place in module["places"]):
             module["rivals"] = [rival for rival in self.bearing(answer["module"], file, entries_of(answer))
                                 if rival["file"] != os.path.realpath(file) and answer["module"] not in rival["names"]]
-        # One that adds to its path has its own module found first, but a folder that is no package gives way
-        # to another's that is.
-        parent, sets = answer["module"].rpartition(".")[0], {"replaces"} | ({"adds"} if answer["found"] == "namespace" else set())
+        # A package that extends its path by a namespace form has its own module found first, but a folder that is no package
+        # gives way to another's that is.
+        parent, folder = answer["module"].rpartition(".")[0], answer["found"] == "namespace"
         while parent and not module["replaced"]:
             over = reading.find(parent)
-            sets |= {"adds"} if over["found"] == "namespace" else set()
-            if over["found"] == "file" and self.place(over["path"], False)["owner"] == "project" and self.path_use(over, reading.finds) in sets:
+            folder = folder or over["found"] == "namespace"
+            if folder and over["found"] == "file" and self.place(over["path"], False)["owner"] == "project" and self.path_use(over, reading.finds) == own_path.ADDS:
                 module["replaced"] = parent
             parent = parent.rpartition(".")[0]
         return module
@@ -1140,16 +1140,8 @@ class Project:
         return out
 
     def path_use(self, package: dict, finds: dict) -> str:
-        """What a package does with its own path (`moves_its_path`), asked once of each under each order of the roots."""
-        key = package["module"], package["path"], id(finds)
-        if key not in self.moved:
-            self.moved[key] = self.moves_its_path(package, finds)
-        return self.moved[key]
-
-    def moves_its_path(self, package: dict, finds: dict) -> str:
-        """What a package does with its own `__path__` (`own_path.py`). What may change it without naming it only adds
-        to it, as far as is known: a module its own folder holds is taken for the one found, which is a limit the plan
-        states; and of an installed package it is not asked at all, which is another."""
+        """What a package does with its own `__path__` (`own_path.py`): whether its `__init__` holds one of the two namespace forms,
+        holds none, or is not read. The source as written: nothing else it does with its path is followed (ADR-026)."""
         path = package["path"]
         if path not in self.path_uses:
             source = beside(pathlib.Path(path), self.environment["extension_suffixes"]) or path
@@ -1157,71 +1149,8 @@ class Project:
             facts = self.facts_by_file.get(real)
             # A file of the project with no facts is one the interpreter asked refuses, or eess-py declines.
             unread = facts is None and real in self.kept
-            self.path_uses[path] = own_path.Reading(None if unread else str(source), facts)
-        read = self.path_uses[path]
-        if read.use == own_path.REPLACES or self.is_installed(path):
-            return read.use
-        given = [self.path_a_star_gives(package, star, finds) for star in read.stars]
-        if own_path.REPLACES in given:
-            return own_path.REPLACES
-        return own_path.ADDS if read.unseen or own_path.ADDS in given else read.use
-
-    @staticmethod
-    def module_of_a_list(parts: tuple, facts: dict, module: str, package: bool):
-        """The module whose `__all__` a name is, by the one import that binds its first part; none for any other."""
-        rows = [row for row in facts["imports"] if (row["asname"] or row["name"] or row["module"].partition(".")[0]) == parts[0]]
-        if len(rows) != 1:
-            return None
-        row, (_, *rest) = rows[0], parts
-        base = absolute_module(row, module, package)
-        if not rest:
-            return base if row["name"] == "__all__" else None
-        if base is None or rest[-1] != "__all__":
-            return None
-        first = f"{base}.{row['name']}" if row["kind"] == "from" else base if row["asname"] else base.partition(".")[0]
-        return ".".join([first, *rest[:-1]])
-
-    def may_move_unseen(self, package: dict, finds: dict) -> bool:
-        """Whether something in a package may change its path without naming it, so that Python may find what nobody
-        reading it would say."""
-        self.path_use(package, finds)
-        read = self.path_uses[package["path"]]
-        return read.unseen or any(self.path_a_star_gives(package, star, finds) == own_path.ADDS for star in read.stars)
-
-    def is_installed(self, path: str) -> bool:
-        """Whether a file lies in what is installed, and is none the walk of the project met."""
-        real = pathlib.Path(os.path.realpath(path))
-        owner = self.holder(real, True) or self.holder(pathlib.Path(os.path.normpath(path)), False)
-        return owner in ("third-party", "stdlib") and str(real) not in self.kept and self.inside(real, self.real) not in self.seen
-
-    def path_a_star_gives(self, package: dict, star: tuple, finds: dict) -> str:
-        """What `from m import *` does to the path of a package: another one where the `__all__` of `m` lists `__path__`."""
-        return self.path_a_list_gives(absolute_module({"level": star[0], "module": star[1]}, package["module"], True), finds, set())
-
-    def path_a_list_gives(self, module, finds: dict, asked: set) -> str:
-        """Whether the `__all__` of a module lists `__path__` (`replaces`), does not (`reads`), or is not read (`adds`).
-        One put together from the lists of other modules is followed into them. No module of the standard library
-        lists it, as each of the four Pythons was asked."""
-        if module in asked:
-            return own_path.READS
-        asked.add(module)
-        answer = finds.get(module) if module else None
-        if answer is None or answer["found"] in ("not-found", "declined"):
-            return own_path.ADDS
-        if answer["found"] != "file" or self.place(answer["path"], False)["owner"] == "stdlib":
-            return own_path.READS
-        source = beside(pathlib.Path(answer["path"]), self.environment["extension_suffixes"]) or pathlib.Path(answer["path"])
-        facts = self.facts_by_file.get(os.path.realpath(source))
-        if facts is None or binds_all_unread(facts):
-            return own_path.ADDS
-        texts, named, read = own_path.listed(str(source))
-        if "__path__" in texts:
-            return own_path.REPLACES
-        lists = [self.module_of_a_list(each, facts, module, answer["package"]) for each in named]
-        if not read or None in lists:
-            return own_path.ADDS
-        given = [self.path_a_list_gives(each, finds, asked) for each in lists]
-        return own_path.REPLACES if own_path.REPLACES in given else own_path.ADDS if own_path.ADDS in given else own_path.READS
+            self.path_uses[path] = own_path.Reading(None if unread else str(source), facts).use
+        return self.path_uses[path]
 
     def why_declined(self, module: str, finds: dict):
         """Why a module importlib's finders do not find is not known to be missing (ADR-026 clause 3)."""
@@ -1231,9 +1160,13 @@ class Project:
         while parent:
             package = finds.get(parent)
             # Any package over it: what lies between them may be another's too.
-            if package and package["found"] == "file" and package["package"] and self.path_use(package, finds) != own_path.READS:
-                return (f"no folder holds `{module}`, and the package `{parent}` sets, or may set, its own `__path__`; make the package a "
+            use = self.path_use(package, finds) if package and package["found"] == "file" and package["package"] else own_path.READS
+            if use == own_path.ADDS:
+                return (f"no folder holds `{module}`, and the package `{parent}` extends its own `__path__`; make the package a "
                         "namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs })")
+            if use == own_path.NOT_READ:
+                return (f"no folder holds `{module}`, and the `__init__` of the package `{parent}` is not read, so whether it extends its own "
+                        "`__path__` is not known; correct the package's `__init__`, or save it as UTF-8, so that it is read")
             parent = parent.rpartition(".")[0]
         # A top-level module no folder before a file on the path holds, which `zipimporter` would search (bug 0844).
         zipped = self.readings[0].zipped
@@ -1411,7 +1344,7 @@ class Project:
         return YES
 
     def path_declines(self, module: str, finds: dict) -> bool:
-        """Whether a package over `module` sets, or may set, its own `__path__`, so that another file may be found as it."""
+        """Whether a package over `module` extends its own `__path__`, or is not read, so that another file may be found as it."""
         parent = module.rpartition(".")[0]
         while parent:
             package = finds.get(parent)
@@ -1874,7 +1807,7 @@ class Project:
         if "why" in thing:
             return thing["why"]
         if thing["replaced"]:
-            return (f"the package `{thing['replaced']}` sets, or may set, its own `__path__`, so another file may be found as `{thing['module']}` first; make it "
+            return (f"the package `{thing['replaced']}` extends its own `__path__`, so another file may be found as `{thing['module']}` first; make it "
                     "a namespace package (no `__init__.py`)")
         rivals = [path for rival in thing["rivals"] for path in rival["paths"]]
         if rivals:
@@ -2019,7 +1952,7 @@ class Project:
         thing, module = named["others"][0] if named["others"] else named["module"], named["module"]
         if "places" in thing:
             # It is found there, and which file Python takes is not known: the package over it decides (bug 0927).
-            return self.lying(thing) + (f" (or another file, or none: `{thing['replaced']}` sets, or may set, its own `__path__`)" if thing["replaced"] else "")
+            return self.lying(thing) + (f" (or another file, or none: `{thing['replaced']}` extends its own `__path__`)" if thing["replaced"] else "")
         if "places" in module:
             name = (thing.get("perhaps") or thing.get("unplaced", [""])[0]).rpartition(".")[2]
             what = f"may give `{name}`" if "perhaps" in thing else f"{'holds' if module['namespace'] else 'binds'} no `{name}`"
@@ -4361,13 +4294,11 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             things = [named["module"], *named["others"]]
             # Not known, and said so: what is no module, and what a package that sets its own path may hold.
             open_ = any("places" not in thing or thing["replaced"] for thing in things)
-            # What an installed package does with its own path is not read, which is a limit the plan states.
+            # What an installed package that extends its path holds elsewhere is not read, which is a limit the plan states.
             over = [".".join(answer["module"].split(".")[:n]) for n in range(1, answer["module"].count(".") + 2)]
             over = [reading.find(name) for name in over if name in reading.finds]
-            # Nor is what any package does to it without naming it, which is another.
             over = [each for each in over if each["found"] == "file" and each["package"]]
-            if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS
-                   or project.may_move_unseen(each, reading.finds) for each in over):
+            if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS for each in over):
                 counted["skipped"] += 1
                 continue
             at = f"{pathlib.Path(file).relative_to(fixture)}:{row['line']} `{written}`, the roots {[str(r.relative_to(fixture)) for r in order]}"
@@ -4400,7 +4331,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 # A package that sets its own path is declined by that name, whatever Python finds there; and one a zip archive on
                 # the path may hold, which eess-py does not read (bug 0844).
                 why = named["module"]["why"]
-                if "sets, or may set, its own `__path__`" in why or "on the path is a file" in why:
+                if "its own `__path__`" in why or "on the path is a file" in why:
                     continue
                 # A relative import of a module that sets its own `__package__` is not known, a cause, whatever Python takes (bug 0843).
                 if why.startswith("this module sets its own `__package__`"):
