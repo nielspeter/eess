@@ -1,4 +1,4 @@
-# Bug 0996: a name from a module that does not parse passes once the file is left out
+# Bug 1000: a name from a module that does not parse passes once the file is left out
 
 ## Status
 

@@ -1,4 +1,4 @@
-# Bug 0997: a name an import binds is certain under a later star of a module nobody finds
+# Bug 1001: a name an import binds is certain under a later star of a module nobody finds
 
 ## Status
 
