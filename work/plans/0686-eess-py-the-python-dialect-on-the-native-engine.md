@@ -265,7 +265,7 @@ smoke jobs under a minute).
 | `py-tests (3.12, 3.15)`   | `native` or `py` | one job for both: `eess-binding` built once for linux-x64 (`binding-quick`), `eess-py` installed beside it in a venv for each Python, pytest over `packages/py/tests`, mypy `--strict`, `eess check arch_rules.py`; the wheels' own tests, the fallback's among them | about 8.5 min                          |
 | `py-wide`                 | `py`             | the wide comparison: validity, facts and both resolution oracles over the six pinned corpora                                                                                                                                                                         | 10 to 15 min (clones and venvs cached) |
 | `py-no-node`              | `native` or `py` | no Node on the image: the wheels installed from files into a venv; a Markdown, a Gherkin and a Mermaid rule in Python, and eess-py's dogfood rule, judged; fails if `node` is found                                                                                  | 6 to 8 min                             |
-| `native-platforms` build  | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                                                            | + about 1 min                          |
+| `native-platforms` build  | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the wheels of `eess` and every dialect (built on each platform, so that its artifact installs whole; a release uploads linux-x64's)                                                                       | + about 1 min                          |
 | `native-platforms` smoke  | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.15, one rule judged; the fallback wheel installed and its refusal read                                                                  | + under 1 min each                     |
 
 The longest job of a pull request stays `coverage` (26 min on 2026-12-12), so eess-py adds no wall
@@ -305,6 +305,19 @@ publish-pypi:
         skip-existing: true
 ```
 
+**As built (tasks 66 to 69, 2026-12-25), where it differs from the sketch above.** The job is in
+`.github/workflows/publish.yml`. It takes each platform's library wheel from its own build and the
+wheels without a library (the fallback, `eess` and the dialects) from linux-x64's; it runs
+`wheels.py --release` on that folder before anything else; and it uploads once, as the sketch does
+(three calls in dependency order were built first and taken out after the release review: the
+action's authors do not support more than one call in a job, and PyPI checks no dependency at an
+upload). Before the upload it
+runs `native/ci/pypi_projects.py`, which the sketch did not need to know of: PyPI makes one project
+from its pending publisher at each exchange of the workflow's identity, and the token it answers with
+is for the projects made by then (read in PyPI's source, `warehouse/oidc/views.py` and
+`warehouse/oidc/models/github.py`, on 2026-12-25), so the sketch's one upload of seven new projects
+would have been refused for six of them.
+
 **What the owner sets up on pypi.org, once** (no secret, nothing on GitHub: the `release`
 environment exists):
 
@@ -315,6 +328,12 @@ environment exists):
 2. Account settings → Publishing → **Add a new pending publisher**, GitHub, for each of the seven
    names: **PyPI project name** `eess-py` (then each of the others), **Owner** `nielspeter`,
    **Repository name** `eess`, **Workflow name** `publish.yml`, **Environment name** `release`.
+   **Three at a time** (the release review of tasks 66 to 69, 2026-12-25): an account holds three
+   pending publishers at once, so the seven are added in three rounds on the first release, each
+   round but the last ending in a `publish-pypi` that stops by design and is run again with "Re-run
+   failed jobs". `RELEASING.md`, "One-time setup on pypi.org", has the rounds, the choice of an
+   environment of its own for PyPI (to be made before the first publisher is added), and the
+   rehearsal on TestPyPI.
 3. A pending publisher does not reserve the name; the first upload from the workflow creates the
    project. Unlike npm, no placeholder version is published by hand, so every version on PyPI comes
    from the workflow with its attestations.
@@ -726,7 +745,7 @@ Every expected answer is recorded from Python (The proof). By kind:
 
 - [x] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
 - [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
-- [ ] The seven pending publishers set up on pypi.org (the owner).
+- [ ] The seven pending publishers set up on pypi.org, three at a time (the owner; `RELEASING.md`, "One-time setup on pypi.org").
 - [ ] A. The engine crate and its parser (tasks 1 to 10). Built on the branch `eess-py`, not on
       `main`: the code was merged unreviewed as #361 and #364 and taken back out by #366
       (2026-12-12); it lands when eess-py merges into `main`, the plan done.
@@ -2282,6 +2301,27 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         a limit that a later task closes turns its line red. The README's report is held the same way, and `python packages/py/tests/test_docs.py` writes it again. **Of the limits the entries here list, the page has the ones a reader writes by himself**, and says that it has not every one. The rest (a `__path__` changed by a computed name, a package that
         two roots hold, what a module's `__getattr__` gives) stay in these entries.
   - [x] Task 72 (2026-12-22). The native README and `CLAUDE.md` name eess-py and the Python wheel. eess-py's PyPI page links to nothing by a path of the repository, and `eess-binding`'s two wheels have a page (they had none), which says not to install it; `test_package.py` reads both pages from the installed wheels.
+  - [x] Tasks 66 and 67 (2026-12-25). Each platform's build job makes every wheel in one run of `wheels.py`, so one stamp: the library's abi3 wheel (`out/wheel`), the fallback (`out/fallback`) and the pure wheels of `eess` and the five dialects (`out/py`), one artifact that installs whole;
+        `inspect-library.sh` reads the library's wheel as before. `preview` is the workflow's input: a pull request's wheels carry their commit, a tag's none (`publish.yml` passes `false`). **The smoke**, at Python 3.12 and 3.15 on each platform (the highest was 3.14): pip is given the three
+        folders and no index, installs `eess-py`, and must have taken the library's wheel over the fallback beside it (`eess_binding.available`); `eess check native/ci/smoke_rules.py` judges one rule over `native/ci` (the scripts a clean runner runs import the standard library and eess's own
+        packages only), green, and red on a planted `import pip`, at its line; the fallback, alone in a venv, runs `test_fallback.py`; `test_wheel.py` runs from the wheel as installed. **The rule file is not `arch_rules.py`,** which was tried first: it judges eess's packages against what is
+        installed, so in a venv that holds eess-py alone it is red by eleven findings (`pytest`, `eess_md` and `eess_gherkin` are not there), rightly. `py-tests` of this workflow is a matrix: macOS at 3.12 as before, and linux-arm64 at 3.15, eess-py's and every dialect's tests
+        ([ADR-020](../../adr/020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md)). **Proved here, on linux-x64:** the smoke's new steps run as the workflow writes them, on CPython 3.12.15 and 3.15.0, from release-stamped wheels of this tree (9 s and 11 s). **Only GitHub proves:** the same on linux-arm64 and macOS, that the runners
+        have 3.15, the fallback built by pip in the manylinux image, and the build's time with five more wheels.
+  - [x] Task 68 (2026-12-25). `publish-pypi` in `publish.yml`, as "Publishing" says it was built: it waits on `native-platforms`, runs in `release`, has `id-token: write` and no token, and `pypa/gh-action-pypi-publish` is pinned by commit (`7245906f`, v1.14.3, which `release/v1` named that day).
+        **Proved:** its own shell steps run here over stand-in artifacts of the three platforms, up to the exchange, where the script stops for want of GitHub's identity; `twine check --strict` passes the ten wheels; `actionlint` 1.7.12 passes the four workflows; `pypi_projects.py` against a stand-in
+        that makes one project for each exchange, in an order the caller does not choose (`native/ci/test_pypi_projects.py`, in `py-tests`), and against PyPI itself for reading (`pip` is there, `eess-py` is not). **Not proved, and not provable before the first release:** the exchange, the
+        upload, PyPI's attestations, and whether the environment's reviewer is asked once for both publish jobs or once for each.
+        **After the release review (2026-12-25; no blocker, six findings, each settled here).** _1, three pending publishers at a time:_ PyPI's form refuses an account's fourth, so the seven projects are made in three rounds; the script's last line names the next three to add and says
+        "Re-run failed jobs", the stand-in holds no more than three at once, and a test walks the three rounds (7, 4 and 1 exchanges). _2, a rehearsal:_ `.github/workflows/publish-testpypi.yml`, started by hand only, in an environment of its own (`testpypi`), builds as a release does and runs
+        `publish-pypi`'s steps against test.pypi.org (`pypi_projects.py --index`); and `native-platforms.yml` can be started by hand with `preview` unticked. Both can be started only once their file is on `main`, so their place is between the merge and the tag; neither has run.
+        _3, one call of the action,_ where three were built: its authors do not support more than one in a job. The files go up by name, `eess` before `eess-binding`, and what an installer meets in the seconds between is said in `RELEASING.md`. _4, eess-py's page_ said "not on PyPI yet", for good
+        once uploaded: the README is true on both sides of the release now, and `wheels.py --release` refuses a page that says it. _5 and 6_ are words in `RELEASING.md`: a red Python job on the tag holds npm's release too (nothing of npm's job is changed), and whether PyPI gets an environment of
+        its own is the owner's, to be decided before the first publisher is added. Of the smaller ones: `py` in `ci.yml`'s filter names what `corpus_rules.py` judges; a failure to reach the index, or an answer that is not JSON, is a sentence and no traceback; [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s row for
+        clause 1 is `gated`, `py-no-node` having run green on the pull request (27 s). Left as they are, each as the repository does elsewhere: the image and pytest by tag and range, hatchling by `>=1.27`, `py-wheels` kept one day, `ubuntu-latest` in `py-tests`.
+  - [x] Task 69 (2026-12-25). `RELEASING.md` has "The Python packages"; `.changeset/config.json` writes out `privatePackages` (`version: true`, `tag: false`); eess-py's README says `pip install -U eess-py eess`. **The stamp is held three times:** `check:release` holds each manifest to its
+        `package.json` (`python-versions.test.mjs`, which was there, and which `publish-pypi` now runs again, for a range that is not its `package.json`'s and still takes the build's version is seen by that test alone); `wheels.py` now refuses to build a pure wheel from a manifest that says another version than its `package.json` (it held the binding's alone); and `wheels.py --release <folder>`, which `publish-pypi` runs, refuses a folder that is
+        not the release: a wheel missing or one too many, a preview's stamp, a name, a version or a pin that is not the manifest's, a wheel without the page PyPI shows of it. Each seen red on a planted mismatch and green without (`test_wheels_script.py`, and by hand on wheels built from this tree).
   - [ ] Tasks 65, 70 and 74 wait, each for what its row says (2026-12-22).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80, 111 and 112).
   - [x] Task 75. **Built once and sent back** (the architecture review of tasks 75 and 81, 2026-12-18; that build is kept on the branch `eess-py-api-extract`): its descriptions held 129 recorded functions, and at least 193 were missing, by three causes (an overloaded function skipped, the `recorded*`
@@ -2405,6 +2445,14 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         _After the review of parts b and c._ **A finding's `file` is what TypeScript says for the same call** ([bug 0981](../bugs/fixed/0981-an-exclusion-by-file-matches-in-one-host-language-only.md)): with `cwd="docs"` it was the whole path from Python and `docs/a.md` from TypeScript, so an exclusion by file did something in one of the two. Each value of a plan is
         written as its author wrote it, or from where the process stands once it has moved, which is TypeScript's rule. The kernel reads a finding's file for its waivers from the request's `cwd`, not from where the process has gone. The rest of the review is no false pass, and is recorded: the words that no test holds ([bug 0982](../bugs/0982-words-a-python-author-reads-that-no-test-holds.md)) and a
         diagram that is gone when its rule is judged ([bug 0983](../bugs/0983-a-diagram-that-is-gone-is-refused-as-text-that-does-not-parse.md)).
+  - [x] Task 89 (2026-12-25). `wheels.py --only py` builds six wheels, the kernel first and eess-crossvalidate after the two dialects it binds, each refused where its manifest says another version than its `package.json` or asks for another version of a package than the build makes
+        (a peer's `>=1.0.0`, which eess-crossvalidate asks its dialects by, is read as npm reads it). `eess`, `eess-md`, `eess-gherkin`, `eess-mermaid` and `eess-crossvalidate` have a page, in their manifests as `eess-binding`'s is, each with a first rule that was run as written from the installed
+        wheels. **Proved:** the seven install from files into a clean venv on 3.12 and on 3.15 and judge; a preview build pins each to the build's own (`eess-crossvalidate` asks for exactly that `eess`, `eess-md` and `eess-gherkin`). The pages say `pip install`, which is true from the first release.
+  - [x] Task 90 (2026-12-25). `py-no-node` in `ci.yml`, on `python:3.12-slim-trixie`: the wheels `py-tests` built (now an artifact, `py-wheels`) are installed from their files, with pytest from the index (`arch_rules.py` judges eess's packages against what is installed, and `eess` imports pytest
+        where pytest runs it), and `native/ci/no_node.py` runs. It refuses to run where `node` is found, holds each package to be the installed one, judges `corpus_rules.py` (new, beside `arch_rules.py`: every ADR has its `## Enforcement`, eess-md; scenario titles are unique, eess-gherkin; every
+        class of the kernel diagram is `<<kernel>>`, eess-mermaid; the scenario a document cites exists, eess-crossvalidate, which the row did not ask for) and `arch_rules.py`, and then breaks one thing for each of the five dialects in a copy of what the rules read, which its rule must find at
+        that file, and no other rule. **Proved here** by the job's own steps, with no `node` on the path, on 3.12 (11 s) and the script on 3.15; with `node` on the path, and with a package read from the checkout, it refuses. **Only GitHub proves** the image (its glibc against the wheel's, the
+        actions inside it). [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s row for clause 1 names the mechanism (`gated` after the pull request's run: the entry of task 68).
   - [x] Task 114: eess-md's sentences in its host's words, built as task 82's b2, 4. The sentences an author of rules can meet are each brought about from Python and read (`packages/md/python/tests/test_md_words.py`), and none may hold a name that only the plan and TypeScript write. **Left as they are:** what only Node asks (`resolveLink`, `ledgerStats`, the questions of `calls.rs`), eess's own commands, and
         the remedy of a mention's `foreign`, which takes functions and so comes with the author's half of task 58.
   - [x] Task 116: an option given `None` is refused, with what to write: "leave it out, or give it one". `UNSET` (`eess._runtime`) is what an option is that its author did not write, and `not_given()` the one place that tells the two apart, for the dialects' generated tables (`Shape.given`), an argument that may be left out (`there`), eess-py's

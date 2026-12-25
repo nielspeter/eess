@@ -3,13 +3,14 @@
 Rules about Python code, written in Python and judged by [eess](https://github.com/NielsPeter/eess)'s native engine: which module may
 import what, what a function must have, what nobody may call. A broken rule fails with the file, the line and what to do.
 
-**In the making, and not on PyPI yet.** It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and
+**In the making:** what a rule says may still change. It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and
 macOS (arm64), and refuses to judge anywhere else.
 
 ## 1. Install it
 
-Until it is on PyPI, keep its wheels in your repository, where uv finds them. This fetches the newest build for every
-platform with GitHub's `gh`, so that one lock serves the whole team:
+From its first release, `pip install eess-py` (or `uv add --dev eess-py`) is all of this section. A build that is newer
+than the last release, or any build before the first, is installed from its wheels, kept in your repository, where uv
+finds them. This fetches the newest build for every platform with GitHub's `gh`, so that one lock serves the whole team:
 
 ```sh
 branch=$(gh pr list --repo nielspeter/eess --base eess-py --state merged --limit 1 --json headRefName --jq '.[0].headRefName')
@@ -39,6 +40,9 @@ It brings `eess`, whose command checks the rules of every dialect of the family,
 
 For a newer build, empty the folder, fetch again, and tell the lock:
 `uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
+
+To upgrade a release with pip, name `eess` beside it, `pip install -U eess-py eess`: pip upgrades only the packages it is
+named, and a newer engine comes with a newer `eess`.
 
 ## 2. Write a rule file
 

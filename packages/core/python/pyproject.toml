@@ -11,6 +11,19 @@ build-backend = "hatchling.build"
 name = "eess"
 version = "1.0.4"
 description = "The kernel of eess for Python: what its dialects' rules are written on. Install a dialect, such as eess-py, which brings it."
+readme = { content-type = "text/markdown", text = """
+The kernel of [eess](https://github.com/nielspeter/eess) for Python: what the rules of every dialect are written on, the command `eess check` that
+judges them, and what a broken rule raises (`ArchRuleError`). eess holds a project's code and its documents to rules that fail
+the build, with the file, the line and what to do.
+
+You do not install it by name. Install a dialect, which brings it: `eess-py` (rules about Python code), `eess-md` (a corpus of
+Markdown), `eess-gherkin` (feature files), `eess-mermaid` (class diagrams) or `eess-crossvalidate` (two of them held to each
+other). `eess` in turn brings `eess-binding`, the native engine that judges, at the one version it was built with: no Node is
+needed.
+
+To upgrade, name `eess` beside the dialect, `pip install -U eess-py eess`: pip upgrades only the packages it is named, and a
+newer engine comes with a newer `eess`.
+""" }
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]

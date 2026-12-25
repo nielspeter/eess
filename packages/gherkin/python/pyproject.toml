@@ -10,6 +10,29 @@ build-backend = "hatchling.build"
 name = "eess-gherkin"
 version = "1.0.0"
 description = "Rules about Gherkin feature files, written in Python and judged by eess's native engine (in the making)."
+readme = { content-type = "text/markdown", text = """
+Rules about Gherkin feature files, written in Python and judged by [eess](https://github.com/nielspeter/eess)'s native engine: which scenarios a
+feature holds, how they are titled and tagged. A broken rule fails with the file, the line and what to do.
+
+```python
+# specs_rules.py
+from eess_gherkin import features, scenarios
+
+RULES = [
+    scenarios(features(roots=["specs/**"])).should().have_unique_titles()
+    .rule(id="specs/titles", because="a test cites a scenario by its title"),
+]
+```
+
+```sh
+pip install eess-gherkin
+eess check specs_rules.py
+```
+
+It brings [`eess`](https://github.com/nielspeter/eess), whose command `eess check` judges the rules of every dialect, and with it `eess-binding`, the native
+engine: no Node is needed. It runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64), and
+refuses to judge anywhere else. In the making: what a rule says may still change.
+""" }
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
