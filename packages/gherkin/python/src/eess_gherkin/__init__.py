@@ -40,11 +40,9 @@ from eess import rules_test as rules_test
 from eess import silent as silent
 
 from eess_gherkin._builder import *  # noqa: F403
-from eess_gherkin._builder import __all__ as _built
 from eess_gherkin._runtime import FeatureSet as FeatureSet
 
 __all__ = [
-    *_built,
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
@@ -54,20 +52,27 @@ __all__ = [
     "EngineFault",
     "FeatureSet",
     "Finding",
+    "GherkinScenario",
     "Pattern",
     "Predicate",
     "Receipt",
     "Refused",
     "Rule",
+    "Scenarios",
+    "ScenariosConditions",
+    "ScenariosFilters",
+    "ScenariosRule",
     "SilentExclusion",
     "and_",
     "define_condition",
     "define_predicate",
     "each",
+    "features",
     "not_",
     "or_",
     "pattern",
     "rules_of",
     "rules_test",
+    "scenarios",
     "silent",
 ]

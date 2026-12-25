@@ -23,19 +23,19 @@ __all__ = [
 
 
 class ConditionContext(TypedDict):
-    """What a condition of your own is told of its rule. A dict whose keys are eess's."""
+    """What a condition of your own is told of its rule. A dict whose keys are eess's.
+    - `rule`: The rule's sentence.
+    - `because`: Why the rule holds, where it says so.
+    - `rule_id`: The rule's id, where it has one.
+    - `suggestion`: What to do instead, where the rule says so.
+    - `docs`: Where the rule is documented, where it says so.
+    - `identify_by_argument`: eess-ts's `calls()` alone: the argument a finding names a call by."""
 
-    #: The rule's sentence.
     rule: str
-    #: Why the rule holds, where it says so.
     because: NotRequired[str]
-    #: The rule's id, where it has one.
     rule_id: NotRequired[str]
-    #: What to do instead, where the rule says so.
     suggestion: NotRequired[str]
-    #: Where the rule is documented, where it says so.
     docs: NotRequired[str]
-    #: eess-ts's `calls()` alone: the argument a finding names a call by.
     identify_by_argument: NotRequired[int]
 
 
@@ -92,7 +92,7 @@ class Rule(Terminals):
         return self._step("rule", _RuleMetadata.some("rule", id=id, because=because, suggestion=suggestion, docs=docs, imperative=imperative))
 
     def excluding(self, *patterns: str | Pattern | SilentExclusion) -> Self:
-        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`."""
+        """Waives the findings whose element, file or message is one of these texts, or holds one of these patterns (`pattern`), as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect, unless it is `silent()`. To waive what is found in one file, write the end of its path as a pattern, `pattern(r"/docs/index\\.md$")`: a text is the whole of what it waives, and that of a file is its absolute path."""
         return self._step("excluding", *[_Takes(value=(Pattern, SilentExclusion), text=True)("patterns", each) for each in patterns])
 
 

@@ -661,189 +661,189 @@ class FragmentVerdictColumn:
 
 
 class FieldRegion(TypedDict):
-    """The sections a value is read in. A dict whose keys are eess's."""
+    """The sections a value is read in. A dict whose keys are eess's.
+    - `section`: The name of the section: a text exactly, or a `pattern()`.
+    - `depth`: The level of its heading, where only one counts."""
 
-    #: The name of the section: a text exactly, or a `pattern()`.
     section: str | Pattern
-    #: The level of its heading, where only one counts.
     depth: NotRequired[int]
 
 
 class AnchorRuleDict(TypedDict):
-    """How a renderer makes the anchors a link's fragment can reach. A link is judged by the renderer of the document it stands in. `github_anchors()` is github.com's, and the one a rule takes where none is given. A dict whose keys are eess's."""
+    """How a renderer makes the anchors a link's fragment can reach. A link is judged by the renderer of the document it stands in. `github_anchors()` is github.com's, and the one a rule takes where none is given. A dict whose keys are eess's.
+    - `name`: The renderer's name, as a finding names the rule that judged a fragment.
+    - `ids`: Each heading's id, from every heading's text in document order, at any depth: list in, list out, so the renderer's numbering of a repeated heading and an explicit `{#id}` live here. A result of another length is a configuration error. It must give the same ids for the same headings: a document's anchors are cached per rule. The text is eess-md's reading of the heading: its text and inline code, without raw HTML, an image's alt or a break.
+    - `aliases`: Other fragments an anchor also answers to (GitHub's `user-content-` form); none if absent.
+    - `keeps_html_anchor`: Whether the renderer keeps an attribute of an element of HTML as an anchor. It is given the element's name and then the attribute's: `lambda element, attribute: attribute == "id"`.
+    - `directory_pages`: The pages the host shows for a directory, by file name, tried in order (GitHub's: `README.md`), against the first that exists of which a fragment on a directory link is judged. Absent or empty: such a fragment is not judged."""
 
-    #: The renderer's name, as a finding names the rule that judged a fragment.
     name: str
-    #: Each heading's id, from every heading's text in document order, at any depth: list in, list out, so the renderer's numbering of a repeated heading and an explicit `{#id}` live here. A result of another length is a configuration error. It must give the same ids for the same headings: a document's anchors are cached per rule. The text is eess-md's reading of the heading: its text and inline code, without raw HTML, an image's alt or a break.
     ids: Callable[[list[str]], list[str]]
-    #: Other fragments an anchor also answers to (GitHub's `user-content-` form); none if absent.
     aliases: NotRequired[Callable[[str], list[str]]]
-    #: Whether the renderer keeps an attribute of an element of HTML as an anchor. It is given the element's name and then the attribute's: `lambda element, attribute: attribute == "id"`.
     keeps_html_anchor: Callable[[str, str], bool]
-    #: The pages the host shows for a directory, by file name, tried in order (GitHub's: `README.md`), against the first that exists of which a fragment on a directory link is judged. Absent or empty: such a fragment is not judged.
     directory_pages: NotRequired[list[str] | tuple[str, ...]]
 
 
 class LinkResolve(TypedDict):
-    """Options for resolving a link URL against the repo tree. Covers static-site conventions (VitePress, Docusaurus, MkDocs, GitBook…) generically instead of naming any tool: extensionless links resolve by trying extensions and/or a directory index file. A dict whose keys are eess's."""
+    """Options for resolving a link URL against the repo tree. Covers static-site conventions (VitePress, Docusaurus, MkDocs, GitBook…) generically instead of naming any tool: extensionless links resolve by trying extensions and/or a directory index file. A dict whose keys are eess's.
+    - `try_extensions`: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
+    - `try_index`: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
+    - `root_dir`: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
+    - `resolve_directories`: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
+    - `anchor_rule`: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given."""
 
-    #: Extensions to try when the URL as written doesn't resolve, e.g. `['.md']` for sites that link `./guide` meaning `./guide.md`. Tried in order.
     try_extensions: NotRequired[list[str] | tuple[str, ...]]
-    #: Directory index filename to try, e.g. `'index.md'` for sites where `./guide/` (or `./guide`) means `./guide/index.md`.
     try_index: NotRequired[str]
-    #: The folder a link that begins with `/` is read from, as a static site reads it: `root_dir="docs"` makes `/guide` mean `docs/guide`. The repository's root is tried first, so links from there still resolve.
     root_dir: NotRequired[str]
-    #: Whether a link to a folder resolves with no index file in it, as on github.com. On a static site it does not: give `try_index` there. A link meant for a file that is gone then resolves where a folder of its name is there: `./foo`, once `foo.md`.
     resolve_directories: NotRequired[bool]
-    #: How the renderer that publishes the corpus makes its anchors, by which a link's `#fragment` is judged. `github_anchors()` where none is given.
     anchor_rule: NotRequired[AnchorRule | AnchorRuleDict]
 
 
 class CodeBlockCanary(TypedDict):
-    """A block the parser must reject, with the outcome it must give. A dict whose keys are eess's."""
+    """A block the parser must reject, with the outcome it must give. A dict whose keys are eess's.
+    - `text`: A text the parser must not take.
+    - `expect`: The outcome it must give."""
 
-    #: A text the parser must not take.
     text: str
-    #: The outcome it must give.
     expect: Literal["invalid", "unrecognised"]
 
 
 class CodeBlockParserParseOptions(TypedDict):
-    """What a parser is told beside the texts. A dict whose keys are eess's."""
+    """What a parser is told beside the texts. A dict whose keys are eess's.
+    - `budget_ms`: How long it may take, in milliseconds."""
 
-    #: How long it may take, in milliseconds.
     budget_ms: int
 
 
 class CodeBlockVerdictValid(TypedDict):
-    """The text parses. A dict whose keys are eess's."""
+    """The text parses. A dict whose keys are eess's.
+    - `outcome`: That it does."""
 
-    #: That it does.
     outcome: Literal["valid"]
 
 
 class CodeBlockVerdictInvalid(TypedDict):
-    """The text does not parse. A dict whose keys are eess's."""
+    """The text does not parse. A dict whose keys are eess's.
+    - `outcome`: That it does not.
+    - `message`: What is wrong.
+    - `line`: The line of the text it is in, the first being 1; `None` where the parser cannot tell.
+    - `remedy`: What to do about it."""
 
-    #: That it does not.
     outcome: Literal["invalid"]
-    #: What is wrong.
     message: str
-    #: The line of the text it is in, the first being 1; `None` where the parser cannot tell.
     line: int | None
-    #: What to do about it.
     remedy: str
 
 
 class CodeBlockVerdictUnrecognised(TypedDict):
-    """The parser does not know what the text is. A dict whose keys are eess's."""
+    """The parser does not know what the text is. A dict whose keys are eess's.
+    - `outcome`: That it does not.
+    - `message`: What it does not know.
+    - `remedy`: What to do about it."""
 
-    #: That it does not.
     outcome: Literal["unrecognised"]
-    #: What it does not know.
     message: str
-    #: What to do about it.
     remedy: str
 
 
 class CodeBlockParser(TypedDict):
-    """A parser, named. eess-md never loads one itself. A dict whose keys are eess's."""
+    """A parser, named. eess-md never loads one itself. A dict whose keys are eess's.
+    - `name`: Its name, as a finding says it.
+    - `version`: Its version, said beside the name.
+    - `canaries`: At least one. eess-md parses them in the same batch and checks their verdicts.
+    - `parse`: A verdict for each text, in their order: `{"outcome": "valid"}`; `{"outcome": "invalid", "message": …, "line": …, "remedy": …}`; or `{"outcome": "unrecognised", "message": …, "remedy": …}` (`CodeBlockVerdict`). The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid."""
 
-    #: Its name, as a finding says it.
     name: str
-    #: Its version, said beside the name.
     version: str
-    #: At least one. eess-md parses them in the same batch and checks their verdicts.
     canaries: Sequence[CodeBlockCanary]
-    #: A verdict for each text, in their order: `{"outcome": "valid"}`; `{"outcome": "invalid", "message": …, "line": …, "remedy": …}`; or `{"outcome": "unrecognised", "message": …, "remedy": …}` (`CodeBlockVerdict`). The canaries come first, as they are declared, then the blocks as the documents have them. Each verdict is checked, and one that is none is reported as a fault of the parser, never read as valid.
     parse: Callable[[list[str], CodeBlockParserParseOptions], list[CodeBlockVerdict]]
 
 
 class CodeBlockBudget(TypedDict):
-    """The time a parse may take: a start-up allowance plus an allowance per text. A dict whose keys are eess's."""
+    """The time a parse may take: a start-up allowance plus an allowance per text. A dict whose keys are eess's.
+    - `start_up_ms`: For its start, in milliseconds. Default: 10,000.
+    - `per_block_ms`: For each text, in milliseconds. Default: 250."""
 
-    #: For its start, in milliseconds. Default: 10,000.
     start_up_ms: NotRequired[int]
-    #: For each text, in milliseconds. Default: 250.
     per_block_ms: NotRequired[int]
 
 
 class VocabularyFromHeadings(TypedDict):
-    """The headings that are terms. A dict whose keys are eess's."""
+    """The headings that are terms. A dict whose keys are eess's.
+    - `files`: A glob of the documents they are read from.
+    - `depth`: The level of the headings that count. Without it, every level does."""
 
-    #: A glob of the documents they are read from.
     files: str
-    #: The level of the headings that count. Without it, every level does.
     depth: NotRequired[int]
 
 
 class AgreeWithFolderField(TypedDict):
-    """The value under a label that is held against the folder, read as `fields()` reads it. A dict whose keys are eess's."""
+    """The value under a label that is held against the folder, read as `fields()` reads it. A dict whose keys are eess's.
+    - `label`: The label, compared ignoring ASCII case and runs of whitespace.
+    - `aliases`: Other spellings of the same label, each reported under its own name.
+    - `forms`: The forms to read. Required: eess-md has no default form.
+    - `value`: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
+    - `region`: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read."""
 
-    #: The label, compared ignoring ASCII case and runs of whitespace.
     label: str
-    #: Other spellings of the same label, each reported under its own name.
     aliases: NotRequired[list[str] | tuple[str, ...]]
-    #: The forms to read. Required: eess-md has no default form.
     forms: list[Literal["bold", "bold-line", "heading", "plain"]] | tuple[Literal["bold", "bold-line", "heading", "plain"], ...]
-    #: Where the value ends and how it is cleaned, instead of what is done where none is given: its emphasis is stripped, as in `**Done**`, and the text trimmed.
     value: NotRequired[Callable[[str], str]]
-    #: `"header"` reads the document's header alone, the lines before its first heading of depth 2 or more that is no `## Label: value`. A label below it is neither read nor reported, so a rule of `fields()` says nothing of one written there; `have_field()` reports it. A dict, `{"section": "Status", "depth": 2}`, reads the sections of that name alone. Without it, the whole document is read.
     region: NotRequired[Literal["header"] | FieldRegion]
 
 
 class FolderGroup(TypedDict):
-    """One group: the values that belong in its folders. A dict whose keys are eess's."""
+    """One group: the values that belong in its folders. A dict whose keys are eess's.
+    - `values`: Compared with the document's value after `normalize`.
+    - `folders`: Globs relative to the corpus's `cwd`, as `reside_in_folder` takes them; or `'rest'`: every selected document that is in no other group's folders. At most one group per rule is `'rest'`."""
 
-    #: Compared with the document's value after `normalize`.
     values: list[str] | tuple[str, ...]
-    #: Globs relative to the corpus's `cwd`, as `reside_in_folder` takes them; or `'rest'`: every selected document that is in no other group's folders. At most one group per rule is `'rest'`.
     folders: Literal["rest"] | list[str] | tuple[str, ...]
 
 
 class ElementInfo(TypedDict):
-    """How a finding names an element. A dict whose keys are eess's."""
+    """How a finding names an element. A dict whose keys are eess's.
+    - `name`: Its name.
+    - `file`: The file it is in.
+    - `line`: Its line there."""
 
-    #: Its name.
     name: str
-    #: The file it is in.
     file: NotRequired[str]
-    #: Its line there.
     line: NotRequired[int]
 
 
 class SelectionDict[T](TypedDict):
-    """Elements of your own, with a name for the lot, which a mention can name one of. A dict whose keys are eess's."""
+    """Elements of your own, with a name for the lot, which a mention can name one of. A dict whose keys are eess's.
+    - `elements`: The elements: whatever your functions read.
+    - `label`: What a finding calls them.
+    - `identify`: How a finding names one of them.
+    - `source_empty`: Whether what the elements were selected from loaded nothing at all."""
 
-    #: The elements: whatever your functions read.
     elements: Sequence[T]
-    #: What a finding calls them.
     label: str
-    #: How a finding names one of them.
     identify: Callable[[T], ElementInfo]
-    #: Whether what the elements were selected from loaded nothing at all.
     source_empty: NotRequired[bool]
 
 
 class MentionFixKey[R](TypedDict):
-    """How a mention and a record are told to be the same. A dict whose keys are eess's."""
+    """How a mention and a record are told to be the same. A dict whose keys are eess's.
+    - `mention`: The key a mention names, or `None`.
+    - `record`: The key a record is."""
 
-    #: The key a mention names, or `None`.
     mention: Callable[[MdMention], str | None]
-    #: The key a record is.
     record: Callable[[R], str]
 
 
 class MentionFix[R](TypedDict):
-    """How `be_linked()` fixes a plain mention: link it to the one record that holds its key. Every part is the caller's: the records, from every source the corpus names, and how a mention and a record are keyed. A dict whose keys are eess's."""
+    """How `be_linked()` fixes a plain mention: link it to the one record that holds its key. Every part is the caller's: the records, from every source the corpus names, and how a mention and a record are keyed. A dict whose keys are eess's.
+    - `records`: Every record a mention could name, from every source, as one selection.
+    - `key`: The key a mention names, or `None`, and the key a record is, which are compared as texts.
+    - `target`: Where a record lives: a repository path, written relative to the mention, or an absolute URL.
+    - `foreign`: How this corpus names a record of another project, read in the text around a mention: a mention it matches is not fixed. One that never names another gives a pattern that matches nothing, `pattern(r"(?!)")`."""
 
-    #: Every record a mention could name, from every source, as one selection.
     records: SelectionDict[R]
-    #: The key a mention names, or `None`, and the key a record is, which are compared as texts.
     key: MentionFixKey[R]
-    #: Where a record lives: a repository path, written relative to the mention, or an absolute URL.
     target: Callable[[R], str]
-    #: How this corpus names a record of another project, read in the text around a mention: a mention it matches is not fixed. One that never names another gives a pattern that matches nothing, `pattern(r"(?!)")`.
     foreign: Pattern
 
 

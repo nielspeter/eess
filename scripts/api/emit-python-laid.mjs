@@ -311,7 +311,7 @@ export class Laid {
   #refusal({ name }) {
     const own = this.#snake(name)
     return `def ${own}(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): ${OF_A_PROJECT}."""
+    """Refused by name: ${OF_A_PROJECT}."""
     __tracebackhide__ = True
     raise Refused(${quoted(own)}, "rule-kind-not-ported", ${quoted(OF_A_PROJECT)})
 `
@@ -320,14 +320,17 @@ export class Laid {
   // ─── The dicts and the tables ─────────────────────────────────────────────────────────────────────────────
 
   #dict(d) {
+    // Each key's doc in the class's docstring, as a step's options are in its own: an editor shows no `#:` comment.
+    const said = d.fields.map(
+      (f) => `- \`${this.#key(f.name)}\`: ${onOneLine(this.#doc(f.at, f.doc))}`,
+    )
     const fields = d.fields.map((f) => {
-      const doc = onOneLine(this.#doc(f.at, f.doc))
       const type = this.#type(f.type)
-      return `    #: ${doc}\n    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
+      return `    ${this.#key(f.name)}: ${f.optional ? `NotRequired[${type}]` : type}\n`
     })
     const generics = d.typeParams?.length ? `[${d.typeParams.map((t) => t.name).join(', ')}]` : ''
     const doc = this.#doc(d.at, d.doc)
-    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc} A dict whose keys are eess's.`, '    ')}\n${fields.join('')}`
+    return `class ${d.name}${generics}(TypedDict):\n${this.#docstring(`${doc} A dict whose keys are eess's.`, '    ', said)}\n${fields.join('')}`
   }
 
   /** A type an author writes a value of by one of its dicts. */

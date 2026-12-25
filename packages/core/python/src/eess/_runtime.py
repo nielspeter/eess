@@ -90,8 +90,7 @@ Format = Literal["terminal", "json", "github", "auto"]
 
 
 def host(spelling: Mapping[str, str], comment: str | None = None) -> dict[str, Any]:
-    """Who writes the rules, as each request says it, so that what is said of one is said as its author writes it (plan 0686,
-    task 43): `spelling` is generated with the dialect's builder, the plan's names and Python's, and `comment` opens a comment in
+    """Who writes the rules, as each request says it, so that what is said of one is said as its author writes it: `spelling` is generated with the dialect's builder, the plan's names and Python's, and `comment` opens a comment in
     the files the dialect judges, where that is not Python's `#`."""
     return {"language": "python", "spelling": dict(spelling), **({} if comment is None else {"comment": comment})}
 
@@ -106,8 +105,7 @@ OURS = (os.path.join(os.path.dirname(__file__), ""),)
 class ArchWarning(UserWarning):
     """What the kernel's terminal said beside a verdict that does not fail it: a notice (an `.excluding()` that waives
     nothing, `[eess] Unused exclusion …`) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
-    shows only for a failing test: a notice nobody reads has not been said (ADR-009 rule 1; the enforcement review of
-    bug 0789, its F1). pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
+    shows only for a failing test: a notice nobody reads has not been said. pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
     dialect's command line does."""
 
 
@@ -198,7 +196,7 @@ class Referred(InPlan):
 
 
 class Dialect(ABC):
-    """What a dialect gives the runtime of its rules, its hook (ADR-027 clause 2): written by hand, one for each dialect."""
+    """What a dialect gives the runtime of its rules, its hook: written by hand, one for each dialect."""
 
     #: The npm package a plan says its first step is from, where the dialect's plans say it: a chain given as a value may
     #: be another dialect's.
@@ -249,7 +247,7 @@ class Dialect(ABC):
 
     def taken[W: (Made | Chain)](self, made: W) -> W:
         """A chain with a step more, or a value a function of the dialect's made, where the engine takes what that was given; what
-        it refuses is raised as it is written, in the words its author reads (ADR-027 clause 4). The generated
+        it refuses is raised as it is written, in the words its author reads. The generated
         builder asks it where the TypeScript builder does (`asked` in the dialect's description), so both refuse the same call."""
         __tracebackhide__ = True
         writing = self.writing()
@@ -366,7 +364,7 @@ def raw_pattern(text: str, letters: str = "") -> str:
 
 class Pattern(InPlan):
     """A pattern of a rule (`pattern()`): the text and the flags of an ECMAScript regular expression, in every language a rule
-    is written in (ADR-027 clause 4). The kernel says of each as it is written whether ECMAScript reads it as its author does,
+    is written in. The kernel says of each as it is written whether ECMAScript reads it as its author does,
     so one that would waive another finding, or none, is refused at the author's line and never held."""
 
     def __init__(self, text: str, flags: str = UNSET) -> None:
@@ -392,7 +390,7 @@ class Pattern(InPlan):
 
 
 def pattern(text: str, flags: str = UNSET) -> Pattern:
-    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each (ADR-027 clause 4). It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
+    """A pattern of a rule, in `excluding` and wherever a step takes one: the text and the flags (`i`, `m`, `s`, `u`, `v`) of an ECMAScript regular expression, as in every language a rule is written in, so a rule means the same in each. It matches anywhere in what it is held to, as `re.search` does; write its text raw: `pattern(r"_pb2\\.py$", "i")`.
     What Python's `re` reads otherwise is refused as it is written, with what to write instead: `(?P<name>…)`, `(?i)`, `\\A`, `\\Z`, `{,2}`, `[]a]`, and a backreference, `\\1`, which matches an empty text where Python's would match nothing.
     Some forms are taken and can waive more than the same pattern of `re`, so mind them where a name or a message is not all ASCII:
     - `\\b`, `\\B`, `\\W`, `\\D` and `[^\\w]`, for a letter or a digit that is not ASCII is none to them: `\\borders\\.py$` waives a finding in `éorders.py` too.
@@ -517,7 +515,7 @@ class Terminals(Chain):
 
     def violations(self) -> Receipt:
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
-        them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
+        them: a rule that examined nothing returns the kernel's finding that says so."""
         said = self._received()
         # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
         _write(said)
@@ -642,8 +640,7 @@ def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]
     as `eess check` reads them, `rules_test` makes tests of them, and a test written by hand is to take them.
 
     Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
-    pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
-    of tasks 97, 56 and 57, its B2)."""
+    pytest passes, and a check that collected no rule certifies nothing."""
     __tracebackhide__ = True  # pytest shows the line that asked for the rules
     if callable(held):
         held = held()
@@ -670,7 +667,7 @@ def rules_of[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]
 
 
 def rules_test[Rule: Terminals](held: Sequence[Rule] | Callable[[], Sequence[Rule]]) -> Callable[[Rule], None]:
-    """The pytest test of the rules a rule file holds, one test for each, named by its id (bug 0891):
+    """The pytest test of the rules a rule file holds, one test for each, named by its id:
 
         test_architecture = rules_test(RULES)
 

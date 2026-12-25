@@ -21,13 +21,13 @@ __all__ = [
 
 
 class AdrEnforcementColumns(TypedDict):
-    """How the table's columns are told from each other: a pattern for each heading. A dict whose keys are eess's."""
+    """How the table's columns are told from each other: a pattern for each heading. A dict whose keys are eess's.
+    - `tier`: The column of the tier. Default: `pattern("tier", "i")`.
+    - `mechanism`: The column of what checks the clause. Default: `pattern("mechanism", "i")`.
+    - `status`: The column of the status. Default: `pattern("status", "i")`."""
 
-    #: The column of the tier. Default: `pattern("tier", "i")`.
     tier: Pattern
-    #: The column of what checks the clause. Default: `pattern("mechanism", "i")`.
     mechanism: Pattern
-    #: The column of the status. Default: `pattern("status", "i")`.
     status: Pattern
 
 

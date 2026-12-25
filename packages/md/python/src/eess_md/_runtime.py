@@ -76,6 +76,9 @@ class Corpus(Value):
 class Vocabulary(Value):
     """The words a value may be (`vocabulary()`)."""
 
+    #: What to write where a list of words is given in its place.
+    of_a_list = "vocabulary(c, terms=[…])"
+
 
 class ParsedCodeBlocks(Value):
     """The code blocks of a corpus, each with a parser's verdict (`parse_code_blocks()`)."""

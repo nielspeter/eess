@@ -155,7 +155,7 @@ def test_every_field_the_description_says_is_sent_and_nothing_is_sent_that_it_do
     monkeypatch.setattr(eess_binding.Engine, "judge_with", listening)
     for _, write, _, _ in element_rules(c):
         write(lambda element: True).violations()
-    every = define_predicate("are any", lambda element: True)
+    every: eess_md.Predicate[Any] = define_predicate("are any", lambda element: True)
     terms(c, label=pattern("State")).that().satisfy(every).should().be_unique_by(lambda term: term.value, "value").violations()
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/a.md").write_text("# A\n\nSee `src/a.py:1` and src/a.py:1-2.\n", encoding="utf-8")

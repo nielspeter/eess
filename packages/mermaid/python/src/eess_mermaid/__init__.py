@@ -40,19 +40,22 @@ from eess import rules_test as rules_test
 from eess import silent as silent
 
 from eess_mermaid._builder import *  # noqa: F403
-from eess_mermaid._builder import __all__ as _built
 from eess_mermaid._runtime import Diagram as Diagram
 from eess_mermaid._runtime import mermaid_parser as mermaid_parser
 
 __all__ = [
-    *_built,
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
     "CannotJudge",
+    "Classes",
+    "ClassesConditions",
+    "ClassesFilters",
+    "ClassesRule",
     "Condition",
     "ConditionContext",
     "Diagram",
+    "DiagramClass",
     "EngineFault",
     "Finding",
     "Pattern",
@@ -62,8 +65,10 @@ __all__ = [
     "Rule",
     "SilentExclusion",
     "and_",
+    "classes",
     "define_condition",
     "define_predicate",
+    "diagram",
     "each",
     "mermaid_parser",
     "not_",

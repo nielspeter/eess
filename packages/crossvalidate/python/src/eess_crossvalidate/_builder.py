@@ -33,22 +33,22 @@ __all__ = [
 
 
 class ExtractedCitation(TypedDict):
-    """A citation of a feature file, or of a scenario in it. A dict whose keys are eess's."""
+    """A citation of a feature file, or of a scenario in it. A dict whose keys are eess's.
+    - `path`: The cited feature path, as written (may be a unique suffix).
+    - `title`: The cited scenario title; absent for a file-level citation."""
 
-    #: The cited feature path, as written (may be a unique suffix).
     path: str
-    #: The cited scenario title; absent for a file-level citation.
     title: NotRequired[str]
 
 
 class TableErAgreeTable(TypedDict):
-    """Where a document has its table of properties. A dict whose keys are eess's."""
+    """Where a document has its table of properties. A dict whose keys are eess's.
+    - `section`: The heading the table stands under.
+    - `name`: The heading of the column that has each property's name.
+    - `type`: The heading of the column that has each property's type."""
 
-    #: The heading the table stands under.
     section: Pattern
-    #: The heading of the column that has each property's name.
     name: Pattern
-    #: The heading of the column that has each property's type.
     type: NotRequired[Pattern]
 
 
@@ -102,48 +102,48 @@ def table_er_agree(corpus: Corpus, /, *, table: TableErAgreeTable, entity: Calla
 
 
 def adr_citations_resolve(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("adr_citations_resolve", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def cited_scenario_sites(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("cited_scenario_sites", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def diagram_matches_code(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("diagram_matches_code", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def embedded_diagrams_match_code(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("embedded_diagrams_match_code", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def scenario_exemptions_current(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("scenario_exemptions_current", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def scenario_test_stats(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("scenario_test_stats", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def scenario_tests_resolve(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("scenario_tests_resolve", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")
 
 
 def scenarios_covered(*_: object, **__: object) -> NoReturn:
-    """Refused by name (ADR-027 clause 5): it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
+    """Refused by name: it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript."""
     __tracebackhide__ = True
     raise Refused("scenarios_covered", "rule-kind-not-ported", "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript")

@@ -4,12 +4,15 @@ eess's: the runtime knows the call and the plan's form of a function, and the di
 from __future__ import annotations
 
 import concurrent.futures
+import inspect
 import json
 import multiprocessing
 import pickle
+import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
+import eess
 import pytest
 
 from eess import ArchConfigError, ArchRuleError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, define_condition, define_predicate, each
@@ -244,3 +247,14 @@ def test_a_rule_that_failed_in_a_worker_process_comes_back_whole() -> None:
     assert (failed.value.reason, [(one.element, one.line) for one in failed.value.violations]) == ("violations", [("U", 21)])
     again = pickle.loads(pickle.dumps(failed.value))
     assert (type(again), str(again), again.violations) == (ArchRuleError, str(failed.value), failed.value.violations)
+
+
+def test_no_doc_that_an_editor_shows_has_the_number_of_a_record() -> None:
+    # Plan 0686, task 118: a number of eess's own records says nothing to who reads a docstring in an editor.
+    numbered = re.compile(r"\b(?:bug|plans?|tasks?|proposal|spike|finding|ADR)[ -]?\d{2,4}\b", re.IGNORECASE)
+    shown = {name: getattr(eess, name) for name in eess.__all__}
+    docs = {name: inspect.getdoc(each) or "" for name, each in shown.items()}
+    docs |= {f"{name}.{member}": inspect.getdoc(value) or "" for name, each in shown.items() if inspect.isclass(each)
+             for member, value in vars(each).items() if not member.startswith("_") and (inspect.isfunction(value) or isinstance(value, property))}
+    assert len(docs) > 30 and all(docs[name] for name in eess.__all__)
+    assert {name: numbered.findall(doc) for name, doc in docs.items() if numbered.search(doc)} == {}

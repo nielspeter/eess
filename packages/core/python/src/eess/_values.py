@@ -11,7 +11,7 @@ import inspect
 import json
 import os
 import re
-from collections.abc import Callable, Mapping, Sequence, Sized
+from collections.abc import Callable, Iterable, Mapping, Sequence, Sized
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, final
 
 from eess._functions import called
@@ -233,7 +233,16 @@ class Takes:
         if callable(value) and self._called and not isinstance(value, InPlan):
             return Function(value)
         given, write = _said(value), None
-        if isinstance(value, str) and self._listed is not None:
+        # What is nearly it, with what to write (plan 0686, task 118): a path where a text stands, a set or a generator where a list
+        # does, and a list where a value does that a function of the dialect's makes of one.
+        of_a_list = next((made for made in (getattr(each, "of_a_list", None) for each in self._value) if isinstance(made, str)), None)
+        if isinstance(value, os.PathLike) and self._text:
+            write = f"`{where}=str(…)`" if where.isidentifier() else "`str(…)` of it"
+        elif self._listed is not None and isinstance(value, Iterable) and not isinstance(value, (str, bytes, Mapping)):
+            write = f"`{where}=[*…]`"
+        elif of_a_list and isinstance(value, (list, tuple, set, frozenset)):
+            write = f"`{of_a_list}`"
+        elif isinstance(value, str) and self._listed is not None:
             given, write = "one text", f"`{where}=[{json.dumps(value, ensure_ascii=False)}]`"
         elif isinstance(value, str) and Pattern in self._value:
             write = f"`{raw_pattern(value)}`"

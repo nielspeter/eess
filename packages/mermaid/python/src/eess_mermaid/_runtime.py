@@ -95,7 +95,7 @@ class Mermaid(Dialect):
 
 
 def mermaid_parser() -> NoReturn:
-    """Refused here by name (ADR-027 clause 5): whether Mermaid takes a text is asked of its own npm package, which only Node runs, and
+    """Refused here by name: whether Mermaid takes a text is asked of its own npm package, which only Node runs, and
     no process is started for it."""
     __tracebackhide__ = True
     raise Refused(
