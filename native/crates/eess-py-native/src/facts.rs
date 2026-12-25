@@ -19,7 +19,7 @@ use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Decorator, ExceptHandler, Expr, ExprCall, ExprContext, ModModule, Operator,
-    ParameterWithDefault, Parameters, Stmt, StmtAnnAssign, StmtAugAssign, StmtClassDef,
+    ParameterWithDefault, Parameters, Stmt, StmtClassDef,
     StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry, StmtTypeAlias, TypeParam,
     TypeParams,
 };
@@ -333,24 +333,6 @@ pub struct Alias {
     pub reference: usize,
 }
 
-/// A name, written out, that is set on what a dotted name gives (bug 0850): `util` of `pkg.util = 1`, by an assignment, a `for`, a
-/// `with` or a comprehension; of the builtin `setattr(pkg, "util", 1)`; and of what puts it in a dictionary of names, `pkg.__dict__`,
-/// `vars(pkg)` or a function's `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`, `.update(util=1)`, `.update({"util": 1})`. An
-/// annotation alone sets nothing, and an augmented assignment only what is there. A name that is not written out (`setattr(pkg, name,
-/// 1)`) is none: which it is, nothing says (bug 0853).
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
-pub struct Store {
-    /// The line that sets it.
-    pub line: usize,
-    /// What it is set on, by the index in the module's references of the dotted name that begins with it: `pkg`, `pkg.__dict__`,
-    /// `pkg.__dict__.update`, `f.__globals__`.
-    pub reference: usize,
-    pub name: String,
-    /// Whether what it is given is written out there ([`is_written_out`]), and so is no module: `pkg.util = importlib.reload(pkg.util)`
-    /// gives a package the submodule it has.
-    pub written: bool,
-}
-
 /// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
 /// declares the name global.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -393,8 +375,6 @@ pub struct Facts {
     pub lazy_modules: Vec<AllChange>,
     /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
     pub aliases: Vec<Alias>,
-    /// The names the module sets on what its references give.
-    pub stores: Vec<Store>,
     /// The module's own names that an import gives it.
     pub imported: Vec<ImportedName>,
     /// The module's own names that an assignment gives a value that no one name says ([`Resolution::value`]).
@@ -429,7 +409,6 @@ pub(crate) fn read(
             all: Vec::new(),
             lazy_modules: Vec::new(),
             aliases: Vec::new(),
-            stores: Vec::new(),
             comments: Vec::new(),
             scopes,
         },
@@ -441,7 +420,6 @@ pub(crate) fn read(
         scopes: Vec::new(),
         import_index: BTreeMap::new(),
         reference_at: BTreeMap::new(),
-        stored: Vec::new(),
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
@@ -468,7 +446,6 @@ pub(crate) fn read(
         places.binary_search(place).ok()
     };
     collector.facts.aliases = collector.aliases(reference_at);
-    collector.facts.stores = collector.stores(reference_at);
     collector.facts.imported = collector.imported_names();
     let index = &collector.import_index;
     let values = collector.bindings.module_values().into_iter();
@@ -541,19 +518,6 @@ struct Collector<'a> {
     import_index: BTreeMap<TextSize, usize>,
     /// Each reference's line and column, by where it is written.
     reference_at: BTreeMap<TextSize, (usize, usize)>,
-    /// Each name set on what a dotted name gives, as it is met.
-    stored: Vec<Stored>,
-}
-
-/// A [`Store`] where it is written.
-struct Stored {
-    /// The expression that sets it.
-    by: TextRange,
-    /// Where the dotted name it is set on starts.
-    on: TextSize,
-    name: String,
-    /// [`Store::written`].
-    written: bool,
 }
 
 /// A function's or a class's scope.
@@ -580,21 +544,6 @@ impl Collector<'_> {
         let mut aliases: Vec<Alias> = aliases.collect();
         aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
         aliases
-    }
-
-    /// The names the module sets on what its references give, by line.
-    fn stores(&self, reference_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Store> {
-        let stores = self.stored.iter().filter_map(|stored| {
-            Some(Store {
-                line: self.line(stored.by.start()),
-                reference: reference_at(&stored.on)?,
-                name: stored.name.clone(),
-                written: stored.written,
-            })
-        });
-        let mut stores: Vec<Store> = stores.collect();
-        stores.sort();
-        stores
     }
 
     /// The module's own names that an import gives it, in order.
@@ -1175,29 +1124,6 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 self.reference(&assign.target);
                 self.visit_expr(&assign.value);
             }
-            // An annotation alone (`pkg.x: int`) sets nothing, and an augmented assignment only what is there.
-            Stmt::AnnAssign(StmtAnnAssign {
-                target,
-                value: None,
-                ..
-            })
-            | Stmt::AugAssign(StmtAugAssign { target, .. }) => {
-                visitor::walk_stmt(self, stmt);
-                let target = target.range();
-                self.stored.retain(|stored| stored.by != target);
-            }
-            Stmt::Assign(assign) => {
-                visitor::walk_stmt(self, stmt);
-                self.given(&assign.targets, &assign.value);
-            }
-            Stmt::AnnAssign(StmtAnnAssign {
-                target,
-                value: Some(value),
-                ..
-            }) => {
-                visitor::walk_stmt(self, stmt);
-                self.given(std::slice::from_ref(target), value);
-            }
             _ => visitor::walk_stmt(self, stmt),
         }
     }
@@ -1219,7 +1145,6 @@ impl<'a> Visitor<'a> for Collector<'_> {
             };
             self.facts.calls.push(call);
         }
-        self.stores_by(expr);
         if is_loaded_name(expr) {
             self.reference(expr);
             // A dotted name holds nothing else to read.
@@ -1246,108 +1171,6 @@ impl Collector<'_> {
     /// What the dotted name `parts`, whose first name is at `at`, resolves to.
     fn resolution(&self, at: TextSize, parts: Option<&[String]>) -> Resolution {
         crate::scopes::resolution(&self.bindings, at, parts)
-    }
-
-    /// Marks what `targets`, which an assignment gives `value`, set as given what is written out, where that is: each target the whole of
-    /// it, and none that a tuple of targets takes a part of.
-    fn given(&mut self, targets: &[Expr], value: &Expr) {
-        if is_written_out(value) {
-            for stored in &mut self.stored {
-                stored.written |= targets.iter().any(|target| target.range() == stored.by);
-            }
-        }
-    }
-
-    /// The names `expr` sets, where it sets one or more ([`Store`]).
-    fn stores_by(&mut self, expr: &Expr) {
-        let (on, names) = match expr {
-            Expr::Attribute(attribute) if attribute.ctx == ExprContext::Store => (
-                Some(&*attribute.value),
-                vec![(attribute.attr.to_string(), false)],
-            ),
-            Expr::Subscript(item) if item.ctx == ExprContext::Store => {
-                let name = text_of(&item.slice);
-                let names = name.into_iter().map(|name| (name, false)).collect();
-                (self.whose_names(&item.value), names)
-            }
-            Expr::Call(call) => self.set_by_a_call(call),
-            _ => return,
-        };
-        // On what no dotted name gives, it is not read.
-        if let Some(on) = on.filter(|on| is_dotted(on)) {
-            let (by, on) = (expr.range(), on.start());
-            let stored = names.into_iter().map(|(name, written)| Stored {
-                by,
-                on,
-                name,
-                written,
-            });
-            self.stored.extend(stored);
-        }
-    }
-
-    /// What a call sets names on, and those it writes out, each with whether what it is given is: the builtin `setattr`, or `update` or
-    /// `setdefault` of a dictionary of names.
-    fn set_by_a_call<'e>(&self, call: &'e ExprCall) -> (Option<&'e Expr>, Vec<(String, bool)>) {
-        let given = &*call.arguments.args;
-        let one = |name: &Expr, given: bool| text_of(name).map(|name| (name, given));
-        if let [on, name, value] = given
-            && self.is_builtin(call, "setattr")
-        {
-            let name = one(name, is_written_out(value));
-            return (Some(on), name.into_iter().collect());
-        }
-        let Expr::Attribute(method) = &*call.func else {
-            return (None, Vec::new());
-        };
-        let names = match (method.attr.as_str(), given) {
-            // Given nothing more, it sets `None`.
-            ("setdefault", [name, rest @ ..]) => {
-                let name = one(name, rest.iter().all(is_written_out));
-                name.into_iter().collect()
-            }
-            ("update", given) => {
-                let items = given.iter().filter_map(Expr::as_dict_expr);
-                let items = items.flat_map(|given| &given.items);
-                let keys =
-                    items.filter_map(|item| one(item.key.as_ref()?, is_written_out(&item.value)));
-                let named = call.arguments.keywords.iter();
-                let named = named.filter_map(|each| {
-                    Some((each.arg.as_ref()?.to_string(), is_written_out(&each.value)))
-                });
-                keys.chain(named).collect()
-            }
-            _ => Vec::new(),
-        };
-        (self.whose_names(&method.value), names)
-    }
-
-    /// The names of what `expr` is the dictionary of: `pkg` of `pkg.__dict__` and `vars(pkg)`, `f` of a function's `f.__globals__`.
-    fn whose_names<'e>(&self, expr: &'e Expr) -> Option<&'e Expr> {
-        match expr {
-            Expr::Attribute(names) if matches!(&*names.attr, "__dict__" | "__globals__") => {
-                Some(&names.value)
-            }
-            Expr::Call(call) if self.is_builtin(call, "vars") => {
-                match (&*call.arguments.args, &*call.arguments.keywords) {
-                    ([on], []) => Some(on),
-                    _ => None,
-                }
-            }
-            _ => None,
-        }
-    }
-
-    /// Whether `call` calls Python's own `name`: by its name, which a `*` import may bind too, or by its module's.
-    fn is_builtin(&self, call: &ExprCall, name: &str) -> bool {
-        let Some(parts) = dotted_parts(&call.func) else {
-            return false;
-        };
-        let read = self.resolution(first_name_start(&call.func), Some(&parts));
-        match read.qualified.as_deref() {
-            Some(read) => read.strip_prefix("builtins.").unwrap_or(read) == name,
-            None => parts == [name] && read.declined == Some("star-import"),
-        }
     }
 
     /// The call that Python makes of a decorator which is a name alone; one that is a call gives what it calls no name.
@@ -1385,15 +1208,6 @@ impl Collector<'_> {
             at: start.to_usize(),
         };
         self.facts.references.push(reference);
-    }
-}
-
-/// Whether what `expr` gives is written out there, and so is a value for certain and no module: a literal, with a sign or without, or a
-/// display ([`is_a_display`]). What a call gives, and what a name does, may be a module.
-fn is_written_out(expr: &Expr) -> bool {
-    match expr {
-        Expr::UnaryOp(signed) => signed.operand.is_literal_expr(),
-        _ => is_a_display(expr),
     }
 }
 

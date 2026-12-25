@@ -745,10 +745,6 @@ def list_change(stmt, of):
     return None
 
 
-# What each call calls: its dotted name's parts and what they resolve to.
-CALLED = {}
-
-
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
@@ -1188,7 +1184,6 @@ class Facts:
             return
         if isinstance(node, ast.Call):
             parts = dotted_parts(node.func)
-            CALLED[id(node)] = parts, self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset))
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
                 "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
@@ -1298,57 +1293,11 @@ IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for na
                   key=lambda given: (given["name"], given["import"]))
 
 
-def written_out(value):
-    # Whether what an expression gives is written out there, so that it is no module: what a call gives, or a name, may be one.
-    if isinstance(value, ast.UnaryOp):
-        return isinstance(value.operand, ast.Constant)
-    return isinstance(value, (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda))
-
-
-def stored(node):
-    # What a node sets names on, a dotted name's expression, and the names it writes out, each with whether what it is given is too (bug 0850).
-    def text(expr, given):
-        whole = isinstance(expr, ast.Constant) and isinstance(expr.value, str) and not any(0xD800 <= ord(c) < 0xE000 or c == "\ufffd" for c in expr.value)
-        return [(expr.value, given)] if whole else []
-
-    def builtin(call, name):
-        # By its name, which a `*` import may bind too, or by its module's.
-        parts, read = CALLED.get(id(call), (None, None))
-        return bool(parts) and ((read["qualified"] or "").removeprefix("builtins.") == name or parts == [name] and read["declined"] == "star-import")
-
-    def whose(expr):
-        if isinstance(expr, ast.Attribute) and expr.attr in ("__dict__", "__globals__"):
-            return expr.value
-        return expr.args[0] if builtin(expr, "vars") and len(expr.args) == 1 and not expr.keywords else None
-
-    if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
-        return node.value, [(node.attr, id(node) in GIVEN)]
-    if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
-        return whose(node.value), text(node.slice, id(node) in GIVEN)
-    if builtin(node, "setattr"):
-        return (node.args[0], text(node.args[1], written_out(node.args[2]))) if len(node.args) == 3 else (None, [])
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-        if node.func.attr == "setdefault":
-            return whose(node.func.value), [name for key in node.args[:1] for name in text(key, all(map(written_out, node.args[1:])))]
-        if node.func.attr == "update":
-            given = [name for arg in node.args if isinstance(arg, ast.Dict) for key, value in zip(arg.keys, arg.values) for name in text(key, written_out(value))]
-            return whose(node.func.value), given + [(each.arg, written_out(each.value)) for each in node.keywords if each.arg]
-    return None, []
-
-
-# An annotation alone sets nothing, and an augmented assignment only what is there.
-NOT_SET = {id(node.target) for node in ast.walk(tree) if isinstance(node, ast.AugAssign) or isinstance(node, ast.AnnAssign) and node.value is None}
-# The targets that an assignment gives the whole of what is written out.
-GIVEN = {id(target) for node in ast.walk(tree) if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None and written_out(node.value)
-         for target in (node.targets if isinstance(node, ast.Assign) else [node.target])}
-STORES = [{"line": node.lineno, "reference": PLACES[on.lineno, on.col_offset], "name": name, "written": given}
-          for node in ast.walk(tree) if id(node) not in NOT_SET for on, names in [stored(node)] if on is not None and dotted_parts(on) for name, given in names]
-STORES.sort(key=lambda store: (store["line"], store["reference"], store["name"], store["written"]))
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "stores": STORES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

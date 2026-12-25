@@ -12,10 +12,9 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::Ranged;
 
 use crate::PyVersion;
-use crate::facts::{AllChange, Def, DefKind, Facts, Import, ImportKind, Store, bound_names};
+use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
-use crate::scopes::Binder;
 
 /// Whether a module binds a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -169,7 +168,7 @@ impl Modules<'_> {
         let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
         let (mut names, mut runs_more) = (Vec::new(), false);
         for import in facts.imports.iter().filter(runs) {
-            if import.level > 0 && sets_own_package(facts) {
+            if import.level > 0 && writes_own_package(facts) {
                 // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 runs_more = true;
                 continue;
@@ -216,16 +215,12 @@ impl Modules<'_> {
     /// the import takes it or raises (bug 0840); and where it is the module running the import, only on some ways to the import
     /// (bug 0851). What a `*` import gives, and a function's `global` or a `:=` binds, is read as `binds` reads it; so are the names
     /// a module's `*` imports are asked for.
-    /// With it, what the project's code sets the name on it by, or on one its `*` imports take from (bug 0850): asked last, where
-    /// none of them binds the name, for what one of them binds is what the import takes, whatever else is set. `placed` where there is a
-    /// module of the name to take ([`Modules::set_on`]).
     pub(crate) fn binds_taken(
         &self,
         written: Written<'_>,
         (module, path): (&str, &Path),
         name: &str,
-        placed: bool,
-    ) -> (Binds, Option<String>) {
+    ) -> Binds {
         let mut met = Met::of(path);
         let binds = self.binds_past(written, module, path, name, &mut met, (false, true));
         let on_some_ways = || {
@@ -233,11 +228,8 @@ impl Modules<'_> {
                 .is_some_and(|facts| self.binds_on_some_ways(written, (module, path), &facts, name))
         };
         match binds {
-            Binds::Yes if on_some_ways() => (Binds::Unknown, None),
-            Binds::No | Binds::Itself | Binds::Served { .. } => {
-                (binds, self.set_on(written, &met.unbound, name, placed))
-            }
-            binds => (binds, None),
+            Binds::Yes if on_some_ways() => Binds::Unknown,
+            binds => binds,
         }
     }
 
@@ -334,10 +326,7 @@ impl Modules<'_> {
             let held = match given.take() {
                 // What the last `*` import gave decides, but where it gives nothing.
                 Some(Binds::No) | None => match top.stars.get(top.next).cloned() {
-                    None => {
-                        met.unbound.push(top.module.clone());
-                        Some(Self::unstarred(top, name))
-                    }
+                    None => Some(Self::unstarred(top, name)),
                     Some((Some(module), Found::File { path, .. })) => {
                         top.next += 1;
                         // A module met before is read as giving nothing: what it gives was asked of it there.
@@ -440,7 +429,7 @@ impl Modules<'_> {
             imports(),
             (module, name),
             itself_is,
-            (order, taking, sets_own_package(&facts)),
+            (order, taking, writes_own_package(&facts)),
         );
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
@@ -656,8 +645,6 @@ impl Modules<'_> {
 /// The modules met on the way to what one of them binds by a name.
 struct Met {
     paths: BTreeSet<PathBuf>,
-    /// Those that have the name by nothing in them but a `__getattr__` or an import of their own module of it.
-    unbound: Vec<String>,
 }
 
 impl Met {
@@ -665,7 +652,6 @@ impl Met {
     fn of(path: &Path) -> Met {
         Met {
             paths: BTreeSet::from([path.to_path_buf()]),
-            unbound: Vec::new(),
         }
     }
 }
@@ -725,37 +711,8 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     bound && facts.all.is_empty()
 }
 
-/// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
-/// says: by its own statements (bug 0843), by a way it may give itself names that its code does not spell, its globals, the
-/// module object, or by the globals of a function it defines (bug 0850).
-pub(crate) fn sets_own_package(facts: &Facts) -> bool {
-    let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
-    writes_own_package(facts) || facts.stores.iter().any(sets)
-}
-
-/// Whether `store` sets a name of the module's own: in the globals of a function that the module defines, by a name that is that
-/// function for certain. A decorator may give another module's, and any other function's globals are not known to be these.
-pub(crate) fn is_its_own(facts: &Facts, store: &Store) -> bool {
-    let Some(read) = facts.references.get(store.reference) else {
-        return false;
-    };
-    let ([first, globals, ..], resolved) = (&*read.parts, &read.resolved) else {
-        return false;
-    };
-    let is_it_alone = resolved.binder == Binder::Local
-        && !resolved.in_a_function
-        && !resolved.value
-        && resolved.aliases.is_empty();
-    let mut defined = facts.defs.iter().filter(|def| def.qualname == *first);
-    let is_plain =
-        |def: &Def| matches!(def.kind, DefKind::Function { .. }) && def.decorators.is_empty();
-    globals == "__globals__"
-        && is_it_alone
-        && defined.next().is_some_and(is_plain)
-        && defined.all(is_plain)
-}
-
-/// Whether the module's own statements assign its `__package__` (bug 0843).
+/// Whether the module's own statements assign its `__package__`, from which Python reads its relative imports, whatever its name
+/// says (bug 0843).
 pub(crate) fn writes_own_package(facts: &Facts) -> bool {
     is_symbol(facts, "__package__") || is_set_elsewhere(facts, "__package__")
 }

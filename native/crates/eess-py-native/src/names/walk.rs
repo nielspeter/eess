@@ -171,14 +171,6 @@ impl Ground {
         }
     }
 
-    /// The one module it is, whichever way gives it: none where it may be another, a value, a definition, or what is not known.
-    fn is_the_module(&self) -> Option<&Word> {
-        let mut modules = self.modules.keys();
-        let module = modules.next()?;
-        let alone = modules.next().is_none() && !self.besides && !self.value;
-        (alone && self.defined.is_empty() && self.gaps.is_empty()).then_some(module)
-    }
-
     fn is_called(&mut self, name: &str) {
         self.ends.add([last_part(name).into()]);
         self.parts.add(name.split('.').map(Word::from));
@@ -240,9 +232,6 @@ pub(super) struct Everywhere {
     pub gaps: Vec<Arc<BTreeSet<Gap>>>,
     pub value: bool,
     pub defined: BTreeSet<(PathBuf, Word)>,
-    /// Each module that it is under some order, and nothing else there ([`Ground::is_the_module`]): of those that were tried, where there
-    /// are too many to try.
-    pub modules: BTreeSet<Word>,
     /// The last parts and the parts of its names, where every order was tried.
     ends: Option<(Few, Few)>,
 }
@@ -277,13 +266,10 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
         });
         defined.extend(each);
     }
-    let is_one = all.iter().filter_map(|ground| ground.is_the_module());
-    let is_one = is_one.cloned().collect();
     let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
         value: all.iter().any(|ground| ground.value),
         defined,
-        modules: is_one,
         ends: every.then_some(ends),
     });
     let mut known = modules.names.everywhere.borrow_mut();

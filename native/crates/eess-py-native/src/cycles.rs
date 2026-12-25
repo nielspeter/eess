@@ -457,12 +457,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
             .or_else(|| named.star_takes_either(thing));
         match (either, thing) {
             (Some(either), Thing::Module(_)) => {
-                let Either {
-                    package, module, ..
-                } = either;
-                let instead = either.set.map_or_else(
-                    || format!("`{package}` may bind that name to something else than its module `{module}`"),
-                    |set| format!("{set}, so it may take that and not the module `{module}`"),
+                let Either { package, module } = either;
+                let instead = format!(
+                    "`{package}` may bind that name to something else than its module `{module}`"
                 );
                 // An import of the package would be one more of what a read asks too early.
                 let how = match link.read {
