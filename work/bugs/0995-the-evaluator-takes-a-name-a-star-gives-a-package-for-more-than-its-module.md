@@ -5,7 +5,7 @@
 - **State:** Draft. Reproduced and shrunk, not designed.
 - **Severity:** Low. The defect is the reference evaluator's (`native/conformance/record/py`), which no adopter runs: eess-py's answer is the right one by Python in each shape below. Its cost is a red random step
   over a seed that draws the shape, which is no longer any run's by chance since continuous integration runs one written seed.
-- **Origin:** self-found · the random rules of eess-py's continuous integration, seed 769420366, project 0, on the pull request of bugs 0854, 0973 and 0979
+- **Origin:** self-found · the random rules of eess-py's continuous integration, seed 769420366, project 0, on the pull request that brings the three bugs named below, #449
 - **Reported:** 2026-12-25
 
 ## Symptom
@@ -22,7 +22,7 @@ app.db.core = 1
 from app.db import core
 ```
 
-Of `late.py`, a rule that allows neither says by the engine that the import takes `app.db`, for `app/db/util.py:2` sets `core` on it, and by the evaluator that it takes the module `app.db.core`. Python 3.12 gives `1` once
+Of `late.py`, a rule that allows neither says by the engine that the import takes `app.db`, for line 2 of `app/db/util.py` sets `core` on it, and by the evaluator that it takes the module `app.db.core`. Python 3.12 gives `1` once
 `app.db.util` is loaded, as the engine says.
 
 | the package `app`, and how `core` is set               | engine | evaluator  | Python 3.12 |
