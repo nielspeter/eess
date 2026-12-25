@@ -7778,55 +7778,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "a name put together, one given with its package, one that is no module's, and `pkgutil.resolve_name`, which may name a thing in a module; `__builtins__` is the builtins",
+    "kind": "violation",
+    "note": "As the source is written, nothing is in doubt here, and the finding is what the statements say (ADR-026 clause 7). Before the amendment of 2026-12-25: a name put together, one given with its package, one that is no module's, and `pkgutil.resolve_name`, which may name a thing in a module; `__builtins__` is the builtins",
     "because": [
-     {
-      "file": "proj/src/app/importers/computed.py",
-      "line": 6,
-      "says": [
-       "`import_module` imports",
-       "imports a module by name when it runs"
-      ]
-     },
-     {
-      "file": "proj/src/app/importers/computed.py",
-      "line": 7,
-      "says": [
-       "`import_module` imports",
-       "imports a module by name when it runs"
-      ]
-     },
-     {
-      "file": "proj/src/app/importers/computed.py",
-      "line": 8,
-      "says": [
-       "`import_module` imports",
-       "imports a module by name when it runs"
-      ]
-     },
-     {
-      "file": "proj/src/app/importers/computed.py",
-      "line": 9,
-      "says": [
-       "`import_module` imports",
-       "imports a module by name when it runs"
-      ]
-     },
      {
       "file": "proj/src/app/importers/computed.py",
       "line": 10,
       "says": [
-       "`__builtins__.__import__(\"app.db\")` imports `app.db`",
-       "the rule forbids"
-      ]
-     },
-     {
-      "file": "proj/src/app/importers/computed.py",
-      "line": 11,
-      "says": [
-       "`pkgutil.resolve_name` imports",
-       "imports a module by name when it runs"
+       "`__builtins__.__import__(\"app.db\")`",
+       "imports `app.db` (`proj/src/app/db.py`), which the rule forbids: modules named 'app.db'"
       ]
      }
     ]

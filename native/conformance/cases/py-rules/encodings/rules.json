@@ -346,14 +346,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the list is not read, so it may hold `__path__`",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the list is not read, so it may hold `__path__`",
     "because": [
      {
       "file": "packages/imports_starred.py",
       "line": 1,
       "says": [
-       "what `import starred.gone` imports is not known",
-       "the package `starred` sets, or may set, its own `__path__`"
+       "`import starred.gone`",
+       "`starred.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -417,14 +417,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the package is not read, so it may set its path",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: the package is not read, so it may set its path",
     "because": [
      {
       "file": "packages/imports_named.py",
       "line": 1,
       "says": [
-       "what `import named.gone` imports is not known",
-       "the package `named` sets, or may set, its own `__path__`"
+       "`import named.gone`",
+       "no folder holds `named.gone`, and the `__init__` of the package `named` is not read, so whether it extends its own `__path__` is not known"
       ]
      }
     ]

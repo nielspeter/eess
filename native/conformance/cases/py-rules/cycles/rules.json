@@ -4801,18 +4801,12 @@
     "open/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "it may import any module",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: it may import any module",
+    "leftOut": [
      {
-      "file": "open/src/named/a.py",
-      "line": 3,
-      "says": [
-       "`importlib.import_module` imports",
-       "when it runs",
-       "a cycle goes through every module of the project, the rule's or not; write an import statement"
-      ]
+      "path": "src/behind/shared"
      }
     ]
    }
@@ -4874,18 +4868,12 @@
     "open/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "one cause, told once, with what helps the first that asks",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: one cause, told once, with what helps the first that asks",
+    "leftOut": [
      {
-      "file": "open/src/named/a.py",
-      "line": 3,
-      "says": [
-       "`importlib.import_module` imports",
-       "when it runs",
-       "make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`"
-      ]
+      "path": "src/behind/shared"
      }
     ]
    }
@@ -4990,18 +4978,12 @@
     "open/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "it may import any module",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: it may import any module",
+    "leftOut": [
      {
-      "file": "open/src/late/a.py",
-      "line": 5,
-      "says": [
-       "`import_module` imports",
-       "when it runs",
-       "or ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`"
-      ]
+      "path": "src/behind/shared"
      }
     ]
    }
@@ -6222,14 +6204,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "each root's `lib` lacks it for a reason of its own, and neither is said as if it held under both",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: each root's `lib` lacks it for a reason of its own, and neither is said as if it held under both",
     "because": [
      {
       "file": "reasons/c/t.py",
       "line": 1,
       "says": [
        "`import lib.util`",
-       "`reasons/a/lib/__init__.py` (which holds no `util`) or `reasons/b/lib/__init__.py` (which holds no `util`), by which root comes first"
+       "`lib.util` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7074,14 +7056,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/tuple_path/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7145,14 +7127,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/starred/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7216,14 +7198,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/added/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7287,14 +7269,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/typed/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7358,14 +7340,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/extended/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7429,14 +7411,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/cleared/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7500,14 +7482,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/made/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7571,14 +7553,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/anothers/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7642,14 +7624,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/anothers_as/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7713,14 +7695,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/no_list/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7784,14 +7766,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/gones/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7855,14 +7837,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/twice/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -7997,14 +7979,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/by_global/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8139,14 +8121,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "whether the list holds `__path__` decides what is said",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: whether the list holds `__path__` decides what is said",
     "because": [
      {
       "file": "listed_path/broken/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8210,14 +8192,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/past_top/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8281,14 +8263,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/gone/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8423,14 +8405,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/anothers_spec/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8494,14 +8476,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/declared/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "no folder holds `pkg.gone`, and the package `pkg` extends its own `__path__`"
       ]
      }
     ]
@@ -8565,14 +8547,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/nonlocal/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8636,14 +8618,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/decorator/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8707,14 +8689,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/type_parameter/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -8778,14 +8760,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "what may change the path, by this form",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: what may change the path, by this form",
     "because": [
      {
       "file": "own_path/lambda/u.py",
       "line": 1,
       "says": [
-       "what `import pkg.gone` imports is not known",
-       "sets, or may set, its own `__path__`"
+       "`import pkg.gone`",
+       "`pkg.gone` is neither a module of the project nor installed in this environment"
       ]
      }
     ]
@@ -9494,19 +9476,10 @@
     "moved/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "another folder's `db` may be found first, and leads back",
-    "because": [
-     {
-      "file": "moved/src/app/user.py",
-      "line": 1,
-      "says": [
-       "`import app.db`",
-       "sets, or may set, its own `__path__`"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: another folder's `db` may be found first, and leads back",
+    "leftOut": []
    }
   },
   {
@@ -9556,14 +9529,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "`app/v3/late.py` may be `app.late`",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: `app/v3/late.py` may be `app.late`",
     "because": [
      {
       "file": "moved/src/app/taken.py",
       "line": 1,
       "says": [
        "`from app import late`",
-       "sets, or may set, its own `__path__`"
+       "`app` is `moved/src/app/__init__.py`, which binds no `late` that can be read and holds no module of that name"
       ]
      }
     ]
@@ -10421,19 +10394,10 @@
     "handed_on/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "the `:=` hands it on, where no name is read",
-    "because": [
-     {
-      "file": "handed_on/src/app/y.py",
-      "line": 4,
-      "says": [
-       "what `import_module` imports is not known",
-       "when it runs"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: the `:=` hands it on, where no name is read",
+    "leftOut": []
    }
   },
   {
@@ -10997,19 +10961,10 @@
     "handed/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "under any name",
-    "because": [
-     {
-      "file": "handed/src/app/v.py",
-      "line": 5,
-      "says": [
-       "what `load` imports is not known",
-       "when it runs"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: under any name",
+    "leftOut": []
    }
   },
   {
@@ -11057,19 +11012,10 @@
     "handed/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "it may import any module",
-    "because": [
-     {
-      "file": "handed/src/app/v.py",
-      "line": 5,
-      "says": [
-       "what `load` imports is not known",
-       "a cycle goes through every module of the project"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: it may import any module",
+    "leftOut": []
    }
   },
   {
@@ -11341,17 +11287,12 @@
     "known/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "violation",
-    "note": "`dyn_own` binds `util` by `globals()`: Python takes it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: `dyn_own` binds `util` by `globals()`: Python takes it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "leftOut": [
      {
-      "file": "known/src/takes_dyn_own.py",
-      "line": 1,
-      "says": [
-       "`from dyn_own import util` imports `dyn_own`",
-       "none of what the rule allows"
-      ]
+      "path": "src/lib"
      }
     ]
    }
@@ -11838,17 +11779,12 @@
     "known/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "violation",
-    "note": "the package's `__init__` sets `util` on `importlib.import_module(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: the package's `__init__` sets `util` on `importlib.import_module(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "leftOut": [
      {
-      "file": "known/src/takes_dyn_own2.py",
-      "line": 1,
-      "says": [
-       "`from dyn_own2 import util` imports `dyn_own2`",
-       "none of what the rule allows"
-      ]
+      "path": "src/lib"
      }
     ]
    }
@@ -12539,17 +12475,12 @@
     "known/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "`globals()['__package__'] = 'other_pkg'` makes Python read `from . import util` from `other_pkg`, which it loads, and which the rule does not allow; the module may set its own `__package__` by a way its code does not spell (bug 0846)",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "As the source is written, the rule finds nothing: what the code does to itself as it runs is not followed (ADR-026 clause 7). Before the amendment of 2026-12-25: `globals()['__package__'] = 'other_pkg'` makes Python read `from . import util` from `other_pkg`, which it loads, and which the rule does not allow; the module may set its own `__package__` by a way its code does not spell (bug 0846)",
+    "leftOut": [
      {
-      "file": "known/src/g2_pkg/__init__.py",
-      "line": 2,
-      "says": [
-       "what `from . import util` imports is not known",
-       "this module may set its own `__package__`"
-      ]
+      "path": "src/lib"
      }
     ]
    }
@@ -13599,86 +13530,86 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a package binds the name only by an import of its own module of it, which no folder holds and its path may (bug 0854): here the path holds no such module, and Python raises ImportError in their takers, AttributeError where `__all__` lists the name (`listed`); where the module is found, or a statement binds the name whichever way its import went, the name is there (`found`, `or_none`, `bound_after`), and so it is where the import is on every way to a statement that binds it, for a package whose own import raises gives nothing to anyone (`set_if_not`)",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: a package binds the name only by an import of its own module of it, which no folder holds and its path may (bug 0854): here the path holds no such module, and Python raises ImportError in their takers, AttributeError where `__all__` lists the name (`listed`); where the module is found, or a statement binds the name whichever way its import went, the name is there (`found`, `or_none`, `bound_after`), and so it is where the import is on every way to a statement that binds it, for a package whose own import raises gives nothing to anyone (`set_if_not`)",
     "because": [
      {
       "file": "known/src/takes_absent/as_an_alias.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.as_an_alias` binds `util` is not read"
+       "`from absent.stars.as_an_alias import util`",
+       "`absent.stars.as_an_alias` is `known/src/absent/stars/as_an_alias.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/as_an_alias_of_none.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "which binds no `util` that can be read"
+       "`from absent.stars.as_an_alias_of_none import util`",
+       "`absent.stars.as_an_alias_of_none` is `known/src/absent/stars/as_an_alias_of_none.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/by_its_full_name.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.by_its_full_name` binds `util` is not read"
+       "`from absent.stars.by_its_full_name import util`",
+       "`absent.stars.by_its_full_name` is `known/src/absent/stars/by_its_full_name.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/by_two_stars.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.by_two_stars` binds `util` is not read"
+       "`from absent.stars.by_two_stars import util`",
+       "`absent.stars.by_two_stars` is `known/src/absent/stars/by_two_stars.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/caught.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.caught` binds `util` is not read"
-      ]
-     },
-     {
-      "file": "known/src/takes_absent/listed.py",
-      "line": 1,
-      "says": [
-       "imports is not known",
-       "whether `absent.stars.listed` binds `util` is not read"
+       "`from absent.stars.caught import util`",
+       "`absent.stars.caught` is `known/src/absent/stars/caught.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/not_caught.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.not_caught` binds `util` is not read"
+       "`from absent.stars.not_caught import util`",
+       "`absent.stars.not_caught` is `known/src/absent/stars/not_caught.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/plain.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "which binds no `util` that can be read"
+       "`from absent.plain import util`",
+       "`absent.plain` is `known/src/absent/plain.py`, which binds no `util` that can be read"
+      ]
+     },
+     {
+      "file": "known/src/takes_absent/set_if_not.py",
+      "line": 1,
+      "says": [
+       "`from absent.stars.set_if_not import util`",
+       "no folder holds `absent.stars.set_if_not.util`, and whether `absent.stars.set_if_not` binds `util` is not read"
       ]
      },
      {
       "file": "known/src/takes_absent/suppressed.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.suppressed` binds `util` is not read"
+       "`from absent.stars.suppressed import util`",
+       "`absent.stars.suppressed` is `known/src/absent/stars/suppressed.py`, which binds no `util` that can be read"
       ]
      },
      {
       "file": "known/src/takes_absent/under_a_condition.py",
       "line": 1,
       "says": [
-       "imports is not known",
-       "whether `absent.stars.under_a_condition` binds `util` is not read"
+       "`from absent.stars.under_a_condition import util`",
+       "`absent.stars.under_a_condition` is `known/src/absent/stars/under_a_condition.py`, which binds no `util` that can be read"
       ]
      }
     ]
@@ -13734,29 +13665,21 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "where the package's import of its module has run, the call is of that module's `run`; where it has not, the taker's import raises before it. That the target is there is not known of a package that binds the name only under a `suppress`",
+    "note": "As the source is written, what is left in doubt is what is missing or what the statements leave open, not what the code may do as it runs (ADR-026 clause 7). Before the amendment of 2026-12-25: where the package's import of its module has run, the call is of that module's `run`; where it has not, the taker's import raises before it. That the target is there is not known of a package that binds the name only under a `suppress`",
     "because": [
      {
       "file": "known/src/calls_absent.py",
       "line": 4,
       "says": [
-       "`gone.run()` calls `absent.as_an_alias_of_none.util.run`",
-       "the rule forbids"
-      ]
-     },
-     {
-      "file": "known/src/calls_absent.py",
-      "line": 5,
-      "says": [
-       "`util.run()` calls `absent.suppressed.util.run`",
-       "the rule forbids"
+       "`gone.run()`",
+       "calls `absent.as_an_alias_of_none.util.run`, which the rule forbids"
       ]
      },
      {
       "file": "",
       "line": 0,
       "says": [
-       "whether the target notCall('absent.suppressed.util.run') names anything is not known",
+       "notCall('absent.suppressed.util.run')",
        "`absent.suppressed` binds `util` only on some ways through it"
       ]
      },
@@ -13764,8 +13687,16 @@
       "file": "",
       "line": 0,
       "says": [
-       "whether the target notCall('absent.as_an_alias_of_none.util.run') names anything is not known",
+       "notCall('absent.as_an_alias_of_none.util.run')",
        "`absent.as_an_alias_of_none` binds `util` only on some ways through it"
+      ]
+     },
+     {
+      "file": "known/src/calls_absent.py",
+      "line": 5,
+      "says": [
+       "`util.run()`",
+       "`absent.stars.suppressed.util`, which it comes from, is no module eess-py finds"
       ]
      }
     ]
@@ -14127,15 +14058,23 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "project 50 of seed 657893251: Python refuses it as the first",
+    "kind": "violation",
+    "note": "As the source is written, nothing is in doubt here, and the finding is what the statements say (ADR-026 clause 7). Before the amendment of 2026-12-25: project 50 of seed 657893251: Python refuses it as the first",
     "because": [
+     {
+      "file": "reads/src/seeded/db/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core`",
+       "is in an import cycle: `reads/src/seeded/db/__init__.py:1` → `reads/src/seeded/db/core.py:2` → `reads/src/seeded/db/__init__.py`"
+      ]
+     },
      {
       "file": "reads/src/seeded/db/core.py",
       "line": 2,
       "says": [
-       "what `seeded.db.db` reads is not known",
-       "`seeded` may bind that name to something else than its module `seeded.db`"
+       "`seeded.db.db`",
+       "eeded.db.db` is in an import cycle: `reads/src/seeded/db/core.py:2` → `reads/src/seeded/db/__init__.py:1` → `reads/src/seeded/db/core.py`"
       ]
      }
     ]
@@ -17386,5 +17325,10 @@
     ]
    }
   }
- ]
+ ],
+ "rewritten_at_run_time": {
+  "known/src/dyn_own/__init__.py": "gives itself a name by `globals()`",
+  "known/src/dyn_own2/__init__.py": "sets a name on itself through `importlib.import_module(__name__)`",
+  "moved/src/app/__init__.py": "puts another folder first in its `__path__`"
+ }
 }

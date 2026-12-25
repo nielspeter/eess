@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b19bf224928fc1c33b713d18158ac1428762d8f432b181f536e49ae2e94eadcd",
+  "rules.json": "898f6becf0bb0a67ce1152d90c41a0c3b5d12b37c051ddbdcf597b86e522f7eb",
   "fixture": "02cae3e26b2b0f74dee592f203b1d3c9a6eab20ae97445aeda17e260d4822bb3"
  },
  "rules": [
@@ -2136,73 +2136,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2211,10 +2151,10 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 2,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2223,22 +2163,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2299,18 +2227,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2439,61 +2355,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 1,
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2501,23 +2369,23 @@
        "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
-       "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -2566,18 +2434,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -6456,10 +6312,22 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6522,10 +6390,22 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6658,18 +6538,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -6746,18 +6614,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should only import the standard library",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -6801,21 +6657,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/star_dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -7112,10 +6955,10 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7412,10 +7255,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7467,11 +7310,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn.plugin'",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -7522,7 +7364,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "`from dyn import plugin` imports `dyn` (`proj/src/dyn/__init__.py`), which the rule forbids: modules named 'dyn'",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -7569,8 +7411,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -7611,8 +7466,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import modules named 'dyn', 'vendored_dyn'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -7660,22 +7528,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dyn_from.py",
-       "element": "app.importers.dyn_from",
-       "line": 2,
-       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets, or may set, its own `__path__`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7738,10 +7594,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8142,66 +7998,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -10235,73 +10031,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10310,10 +10046,10 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 2,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10322,22 +10058,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10398,18 +10122,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10538,61 +10250,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 1,
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10600,23 +10264,23 @@
        "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
-       "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -10665,18 +10329,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -14555,10 +14207,22 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14621,10 +14285,22 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14757,18 +14433,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -14845,18 +14509,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should only import the standard library",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -14900,21 +14552,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/star_dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -15211,10 +14850,10 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15511,10 +15150,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15566,11 +15205,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn.plugin'",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -15621,7 +15259,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "`from dyn import plugin` imports `dyn` (`proj/src/dyn/__init__.py`), which the rule forbids: modules named 'dyn'",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -15668,8 +15306,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -15710,8 +15361,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import modules named 'dyn', 'vendored_dyn'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -15759,22 +15423,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dyn_from.py",
-       "element": "app.importers.dyn_from",
-       "line": 2,
-       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets, or may set, its own `__path__`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15837,10 +15489,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16241,66 +15893,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -18344,73 +17936,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18419,10 +17951,10 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 2,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18431,22 +17963,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18507,18 +18027,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18647,61 +18155,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 1,
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18709,23 +18169,23 @@
        "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
-       "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -18774,18 +18234,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -22664,10 +22112,22 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22730,10 +22190,22 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -22866,18 +22338,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -22954,18 +22414,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should only import the standard library",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -23009,21 +22457,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/star_dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -23320,10 +22755,10 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23620,10 +23055,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23675,11 +23110,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn.plugin'",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -23730,7 +23164,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "`from dyn import plugin` imports `dyn` (`proj/src/dyn/__init__.py`), which the rule forbids: modules named 'dyn'",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -23777,8 +23211,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -23819,8 +23266,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import modules named 'dyn', 'vendored_dyn'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -23868,22 +23328,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dyn_from.py",
-       "element": "app.importers.dyn_from",
-       "line": 2,
-       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets, or may set, its own `__path__`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -23946,10 +23394,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24350,66 +23798,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -26461,73 +25849,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26536,10 +25864,10 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 2,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26548,22 +25876,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26624,18 +25940,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26764,61 +26068,13 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 1,
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26826,23 +26082,23 @@
        "ruleId": null,
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
-       "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -26891,18 +26147,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Write the module's full name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       },
       {
@@ -30781,10 +30025,22 @@
        "file": "proj/src/app/importers/dyn.py",
        "element": "app.importers.dyn",
        "line": 1,
-       "message": "what `import dyn.sub` imports is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `import dyn.sub` imports is not known: `dyn.sub` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -30847,10 +30103,22 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn.py' should not import modules named 'dyn.sub'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn.py",
+       "element": "app.importers.dyn",
+       "line": 2,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -30983,18 +30251,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -31071,18 +30327,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dynamic.py' should only import the standard library",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dynamic.py",
-       "element": "app.importers.dynamic",
-       "line": 7,
-       "message": "what `load` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -31126,21 +30370,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/app/importers/star_dynamic.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/star_dynamic.py",
-       "element": "app.importers.star_dynamic",
-       "line": 3,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": ".deps",
@@ -31437,10 +30668,10 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'dyn.sub'",
        "line": 0,
-       "message": "whether the target modulesNamed('dyn.sub') names a module is not known: no folder holds `dyn.sub`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "this rule's target modulesNamed('dyn.sub') names no module: `dyn` has no module `sub`",
        "because": null,
        "docs": null,
-       "suggestion": "Correct the name, or, if it is right, make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31737,10 +30968,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -31792,11 +31023,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn.plugin'",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -31847,7 +31077,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "`from dyn import plugin` imports `dyn` (`proj/src/dyn/__init__.py`), which the rule forbids: modules named 'dyn'",
+       "message": "`from dyn import plugin` imports `dyn.plugin`, which the rule forbids: modules named 'dyn'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -31894,8 +31124,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -31936,8 +31179,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import modules named 'dyn', 'vendored_dyn'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -31985,22 +31241,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
-       "ruleId": null,
-       "file": "proj/src/app/importers/dyn_from.py",
-       "element": "app.importers.dyn_from",
-       "line": 2,
-       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets, or may set, its own `__path__`",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -32063,10 +31307,10 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 1,
-       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets, or may set, its own `__path__`",
+       "message": "what `from dyn import plugin` imports is not known: `dyn` is `proj/src/dyn/__init__.py`, which binds no `plugin` that can be read and holds no module of that name",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Correct the name, generate or install the module, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -32467,66 +31711,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 6,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 7,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 8,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 9,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/computed.py' should not import modules named 'app.db'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/computed.py",
-       "element": "app.importers.computed",
-       "line": 11,
-       "message": "what `pkgutil.resolve_name` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,

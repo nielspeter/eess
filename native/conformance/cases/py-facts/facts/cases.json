@@ -3042,7 +3042,6 @@
        "reference": 58
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "P",
@@ -6825,7 +6824,6 @@
        "reference": 58
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "P",
@@ -10608,7 +10606,6 @@
        "reference": 58
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "P",
@@ -14377,7 +14374,6 @@
        "reference": 58
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "P",
@@ -15499,7 +15495,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "__all__",
@@ -15930,7 +15925,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "__all__",
@@ -16361,7 +16355,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "__all__",
@@ -16785,7 +16778,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "__all__",
@@ -17440,7 +17432,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "__all__"
@@ -18159,7 +18150,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "__all__"
@@ -18878,7 +18868,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "__all__"
@@ -19583,7 +19572,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "__all__"
@@ -19766,7 +19754,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TypeAlias",
@@ -19887,7 +19874,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TypeAlias",
@@ -20008,7 +19994,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TypeAlias",
@@ -20128,7 +20113,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TypeAlias",
@@ -20298,7 +20282,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -20482,7 +20465,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -20666,7 +20648,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -20850,7 +20831,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -21005,7 +20985,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -21130,7 +21109,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -21255,7 +21233,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -21380,7 +21357,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -21757,7 +21733,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "joined",
@@ -22185,7 +22160,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "joined",
@@ -22613,7 +22587,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "joined",
@@ -23041,7 +23014,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "joined",
@@ -23919,7 +23891,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "import_module",
@@ -24744,7 +24715,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "import_module",
@@ -25569,7 +25539,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "import_module",
@@ -26394,7 +26363,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "import_module",
@@ -26709,7 +26677,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "sys",
@@ -27163,7 +27130,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "sys",
@@ -27617,7 +27583,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "sys",
@@ -28071,7 +28036,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "sys",
@@ -28480,7 +28444,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -28884,7 +28847,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -29288,7 +29250,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -29692,7 +29653,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -30024,7 +29984,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -30248,7 +30207,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -30472,7 +30430,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -30696,7 +30653,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -31627,7 +31583,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -32769,7 +32724,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -33907,7 +33861,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -35036,7 +34989,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -35515,7 +35467,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -35739,7 +35690,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -35963,7 +35913,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -36187,7 +36136,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -36861,7 +36809,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -37711,7 +37658,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -38561,7 +38507,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -39411,7 +39356,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -39912,7 +39856,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -40278,7 +40221,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -40644,7 +40586,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -41003,7 +40944,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -41306,7 +41246,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -41555,7 +41494,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -41804,7 +41742,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -42053,7 +41990,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -42473,7 +42409,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -42948,7 +42883,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -43423,7 +43357,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -43898,7 +43831,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -44558,7 +44490,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -45392,7 +45323,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -46226,7 +46156,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -47060,7 +46989,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "annotations",
@@ -47499,7 +47427,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -47774,7 +47701,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -48049,7 +47975,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -48324,7 +48249,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -49852,20 +49776,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 2,
-       "name": "last",
-       "written": false
-      },
-      {
-       "line": 15,
-       "reference": 9,
-       "name": "later",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -51733,20 +51643,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 2,
-       "name": "last",
-       "written": false
-      },
-      {
-       "line": 15,
-       "reference": 9,
-       "name": "later",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -53614,20 +53510,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 2,
-       "name": "last",
-       "written": false
-      },
-      {
-       "line": 15,
-       "reference": 9,
-       "name": "later",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -55495,20 +55377,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 2,
-       "name": "last",
-       "written": false
-      },
-      {
-       "line": 15,
-       "reference": 9,
-       "name": "later",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -57252,7 +57120,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "optional",
@@ -58859,7 +58726,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "optional",
@@ -60466,7 +60332,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "optional",
@@ -62073,7 +61938,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "optional",
@@ -62525,7 +62389,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fast",
@@ -62635,7 +62498,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fast",
@@ -62745,7 +62607,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fast",
@@ -62855,7 +62716,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fast",
@@ -63229,7 +63089,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -63737,7 +63596,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -64245,7 +64103,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -64753,7 +64610,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -65064,7 +64920,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "d",
@@ -65303,7 +65158,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "d",
@@ -65542,7 +65396,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "d",
@@ -65781,7 +65634,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "d",
@@ -65993,7 +65845,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "conditional",
@@ -67184,7 +67035,6 @@
       }
      ],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "ast",
@@ -68796,7 +68646,6 @@
       }
      ],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "ast",
@@ -70408,7 +70257,6 @@
       }
      ],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "ast",
@@ -72013,7 +71861,6 @@
       }
      ],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "ast",
@@ -72591,7 +72438,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -72721,7 +72567,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -72851,7 +72696,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -72981,7 +72825,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -73289,7 +73132,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "first",
@@ -73635,7 +73477,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "first",
@@ -73981,7 +73822,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "first",
@@ -74327,7 +74167,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "first",
@@ -74510,7 +74349,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -74661,7 +74499,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -74812,7 +74649,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -74963,7 +74799,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "a",
@@ -75312,7 +75147,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -75655,7 +75489,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -75998,7 +75831,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -76341,7 +76173,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -76742,7 +76573,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -77286,7 +77116,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -77830,7 +77659,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -78335,7 +78163,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -79498,14 +79325,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 7,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "os",
@@ -80841,14 +80660,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 7,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "os",
@@ -82184,14 +81995,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 7,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "os",
@@ -83506,14 +83309,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 7,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "os",
@@ -84283,7 +84078,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -84962,7 +84756,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -85641,7 +85434,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -86319,7 +86111,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -87296,7 +87087,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -88387,7 +88177,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -89478,7 +89267,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -90566,7 +90354,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -93145,7 +92932,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "Any",
@@ -96495,7 +96281,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "Any",
@@ -99845,7 +99630,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "Any",
@@ -103195,7 +102979,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "Any",
@@ -104490,7 +104273,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -104660,7 +104442,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -104830,7 +104611,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -105000,7 +104780,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "functools",
@@ -105148,7 +104927,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -105296,7 +105074,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -105444,7 +105221,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -105592,7 +105368,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -105746,7 +105521,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "dumps",
@@ -105882,7 +105656,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "dumps",
@@ -106018,7 +105791,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "dumps",
@@ -106154,7 +105926,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "dumps",
@@ -107076,7 +106847,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -108305,7 +108075,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -109534,7 +109303,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -110763,7 +110531,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "env",
@@ -112044,7 +111811,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "B",
@@ -113321,7 +113087,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "B",
@@ -114598,7 +114363,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "B",
@@ -115861,7 +115625,6 @@
      ],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "B",
@@ -116648,7 +116411,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "typing",
@@ -117349,7 +117111,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "typing",
@@ -118050,7 +117811,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "typing",
@@ -118680,7 +118440,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "typing",
@@ -120087,7 +119846,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "OD",
@@ -121964,7 +121722,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "OD",
@@ -123841,7 +123598,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "OD",
@@ -125718,7 +125474,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "OD",
@@ -126759,7 +126514,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -127338,7 +127092,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -127917,7 +127670,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -128465,7 +128217,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -128839,7 +128590,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -129121,7 +128871,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -129403,7 +129152,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -131001,7 +130749,6 @@
        "reference": 40
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -133356,7 +133103,6 @@
        "reference": 40
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -135711,7 +135457,6 @@
        "reference": 40
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -138066,7 +137811,6 @@
        "reference": 40
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "os",
@@ -139994,7 +139738,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "total"
@@ -141527,7 +141270,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "total"
@@ -143060,7 +142802,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "total"
@@ -144593,7 +144334,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [
       "total"
@@ -145572,7 +145312,6 @@
        "reference": 1
       }
      ],
-     "stores": [],
      "imported": [],
      "values": [
       "COUNT"
@@ -146405,7 +146144,6 @@
        "reference": 1
       }
      ],
-     "stores": [],
      "imported": [],
      "values": [
       "COUNT"
@@ -147238,7 +146976,6 @@
        "reference": 1
       }
      ],
-     "stores": [],
      "imported": [],
      "values": [
       "COUNT"
@@ -148071,7 +147808,6 @@
        "reference": 1
       }
      ],
-     "stores": [],
      "imported": [],
      "values": [
       "COUNT"
@@ -149650,7 +149386,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -151812,7 +151547,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -153974,7 +153708,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -156136,7 +155869,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -157751,14 +157483,6 @@
        "reference": 10
       }
      ],
-     "stores": [
-      {
-       "line": 17,
-       "reference": 3,
-       "name": "__value",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "__os",
@@ -158844,14 +158568,6 @@
       {
        "name": "__Base",
        "reference": 10
-      }
-     ],
-     "stores": [
-      {
-       "line": 17,
-       "reference": 3,
-       "name": "__value",
-       "written": false
       }
      ],
      "imported": [
@@ -159941,14 +159657,6 @@
        "reference": 10
       }
      ],
-     "stores": [
-      {
-       "line": 17,
-       "reference": 3,
-       "name": "__value",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "__os",
@@ -161033,14 +160741,6 @@
       {
        "name": "__Base",
        "reference": 10
-      }
-     ],
-     "stores": [
-      {
-       "line": 17,
-       "reference": 3,
-       "name": "__value",
-       "written": false
       }
      ],
      "imported": [
@@ -161590,7 +161290,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -161770,7 +161469,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -161950,7 +161648,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -162130,7 +161827,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -162632,7 +162328,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -163269,7 +162964,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -163906,7 +163600,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -164536,7 +164229,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -166211,7 +165903,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fcntl",
@@ -168545,7 +168236,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fcntl",
@@ -170879,7 +170569,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fcntl",
@@ -173171,7 +172860,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "fcntl",
@@ -178109,458 +177797,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 8,
-       "reference": 0,
-       "name": "plain",
-       "written": true
-      },
-      {
-       "line": 9,
-       "reference": 1,
-       "name": "deep",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 2,
-       "name": "one",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 3,
-       "name": "two",
-       "written": true
-      },
-      {
-       "line": 11,
-       "reference": 4,
-       "name": "left",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 5,
-       "name": "right",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 6,
-       "name": "rest",
-       "written": false
-      },
-      {
-       "line": 12,
-       "reference": 7,
-       "name": "held",
-       "written": true
-      },
-      {
-       "line": 13,
-       "reference": 8,
-       "name": "annotated",
-       "written": true
-      },
-      {
-       "line": 18,
-       "reference": 14,
-       "name": "each",
-       "written": false
-      },
-      {
-       "line": 20,
-       "reference": 16,
-       "name": "entered",
-       "written": false
-      },
-      {
-       "line": 22,
-       "reference": 17,
-       "name": "met",
-       "written": false
-      },
-      {
-       "line": 24,
-       "reference": 19,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 25,
-       "reference": 21,
-       "name": "by_its_module",
-       "written": true
-      },
-      {
-       "line": 26,
-       "reference": 23,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 27,
-       "reference": 24,
-       "name": "by_dict",
-       "written": true
-      },
-      {
-       "line": 28,
-       "reference": 25,
-       "name": "of_inner",
-       "written": false
-      },
-      {
-       "line": 29,
-       "reference": 27,
-       "name": "by_vars",
-       "written": true
-      },
-      {
-       "line": 30,
-       "reference": 29,
-       "name": "by_its_vars",
-       "written": true
-      },
-      {
-       "line": 33,
-       "reference": 33,
-       "name": "valued",
-       "written": true
-      },
-      {
-       "line": 35,
-       "reference": 35,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 36,
-       "reference": 37,
-       "name": "by_its_vars_default",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "twice",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "named",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 39,
-       "reference": 41,
-       "name": "updated_its_vars",
-       "written": true
-      },
-      {
-       "line": 42,
-       "reference": 42,
-       "name": "none",
-       "written": true
-      },
-      {
-       "line": 43,
-       "reference": 43,
-       "name": "dots",
-       "written": true
-      },
-      {
-       "line": 44,
-       "reference": 44,
-       "name": "text",
-       "written": true
-      },
-      {
-       "line": 45,
-       "reference": 45,
-       "name": "data",
-       "written": true
-      },
-      {
-       "line": 46,
-       "reference": 46,
-       "name": "signed",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 47,
-       "name": "parts",
-       "written": true
-      },
-      {
-       "line": 48,
-       "reference": 49,
-       "name": "listed",
-       "written": true
-      },
-      {
-       "line": 49,
-       "reference": 51,
-       "name": "paired",
-       "written": true
-      },
-      {
-       "line": 50,
-       "reference": 53,
-       "name": "a_set",
-       "written": true
-      },
-      {
-       "line": 51,
-       "reference": 55,
-       "name": "a_dict",
-       "written": true
-      },
-      {
-       "line": 52,
-       "reference": 57,
-       "name": "list_of",
-       "written": true
-      },
-      {
-       "line": 53,
-       "reference": 59,
-       "name": "set_of",
-       "written": true
-      },
-      {
-       "line": 54,
-       "reference": 61,
-       "name": "dict_of",
-       "written": true
-      },
-      {
-       "line": 55,
-       "reference": 63,
-       "name": "made_of",
-       "written": true
-      },
-      {
-       "line": 56,
-       "reference": 65,
-       "name": "a_lambda",
-       "written": true
-      },
-      {
-       "line": 57,
-       "reference": 67,
-       "name": "typed",
-       "written": true
-      },
-      {
-       "line": 60,
-       "reference": 69,
-       "name": "called",
-       "written": false
-      },
-      {
-       "line": 61,
-       "reference": 71,
-       "name": "named",
-       "written": false
-      },
-      {
-       "line": 62,
-       "reference": 73,
-       "name": "item",
-       "written": false
-      },
-      {
-       "line": 63,
-       "reference": 75,
-       "name": "either",
-       "written": false
-      },
-      {
-       "line": 64,
-       "reference": 77,
-       "name": "chosen",
-       "written": false
-      },
-      {
-       "line": 65,
-       "reference": 79,
-       "name": "summed",
-       "written": false
-      },
-      {
-       "line": 66,
-       "reference": 80,
-       "name": "less",
-       "written": false
-      },
-      {
-       "line": 67,
-       "reference": 82,
-       "name": "told",
-       "written": false
-      },
-      {
-       "line": 68,
-       "reference": 86,
-       "name": "within",
-       "written": false
-      },
-      {
-       "line": 69,
-       "reference": 89,
-       "name": "set_to_a_name",
-       "written": false
-      },
-      {
-       "line": 70,
-       "reference": 92,
-       "name": "set_to_a_text",
-       "written": true
-      },
-      {
-       "line": 71,
-       "reference": 93,
-       "name": "item_of_a_name",
-       "written": false
-      },
-      {
-       "line": 72,
-       "reference": 95,
-       "name": "nothing",
-       "written": true
-      },
-      {
-       "line": 73,
-       "reference": 96,
-       "name": "default_of_a_name",
-       "written": false
-      },
-      {
-       "line": 74,
-       "reference": 98,
-       "name": "default_of_parts",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_text",
-       "written": true
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_text",
-       "written": true
-      },
-      {
-       "line": 82,
-       "reference": 111,
-       "name": "written",
-       "written": false
-      },
-      {
-       "line": 94,
-       "reference": 129,
-       "name": "by_globals",
-       "written": true
-      },
-      {
-       "line": 95,
-       "reference": 130,
-       "name": "by_an_update",
-       "written": true
-      },
-      {
-       "line": 96,
-       "reference": 131,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 131,
-       "reference": 171,
-       "name": "in_a_function",
-       "written": true
-      },
-      {
-       "line": 133,
-       "reference": 172,
-       "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 137,
-       "reference": 173,
-       "name": "in_a_class",
-       "written": true
-      },
-      {
-       "line": 138,
-       "reference": 175,
-       "name": "in_a_lambda",
-       "written": true
-      },
-      {
-       "line": 141,
-       "reference": 176,
-       "name": "of_itself",
-       "written": true
-      },
-      {
-       "line": 142,
-       "reference": 177,
-       "name": "__private",
-       "written": true
-      },
-      {
-       "line": 146,
-       "reference": 178,
-       "name": "in_dead_code",
-       "written": true
-      },
-      {
-       "line": 157,
-       "reference": 184,
-       "name": "by_an_alias",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "builtins",
@@ -183041,458 +182277,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 8,
-       "reference": 0,
-       "name": "plain",
-       "written": true
-      },
-      {
-       "line": 9,
-       "reference": 1,
-       "name": "deep",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 2,
-       "name": "one",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 3,
-       "name": "two",
-       "written": true
-      },
-      {
-       "line": 11,
-       "reference": 4,
-       "name": "left",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 5,
-       "name": "right",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 6,
-       "name": "rest",
-       "written": false
-      },
-      {
-       "line": 12,
-       "reference": 7,
-       "name": "held",
-       "written": true
-      },
-      {
-       "line": 13,
-       "reference": 8,
-       "name": "annotated",
-       "written": true
-      },
-      {
-       "line": 18,
-       "reference": 14,
-       "name": "each",
-       "written": false
-      },
-      {
-       "line": 20,
-       "reference": 16,
-       "name": "entered",
-       "written": false
-      },
-      {
-       "line": 22,
-       "reference": 17,
-       "name": "met",
-       "written": false
-      },
-      {
-       "line": 24,
-       "reference": 19,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 25,
-       "reference": 21,
-       "name": "by_its_module",
-       "written": true
-      },
-      {
-       "line": 26,
-       "reference": 23,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 27,
-       "reference": 24,
-       "name": "by_dict",
-       "written": true
-      },
-      {
-       "line": 28,
-       "reference": 25,
-       "name": "of_inner",
-       "written": false
-      },
-      {
-       "line": 29,
-       "reference": 27,
-       "name": "by_vars",
-       "written": true
-      },
-      {
-       "line": 30,
-       "reference": 29,
-       "name": "by_its_vars",
-       "written": true
-      },
-      {
-       "line": 33,
-       "reference": 33,
-       "name": "valued",
-       "written": true
-      },
-      {
-       "line": 35,
-       "reference": 35,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 36,
-       "reference": 37,
-       "name": "by_its_vars_default",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "twice",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "named",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 39,
-       "reference": 41,
-       "name": "updated_its_vars",
-       "written": true
-      },
-      {
-       "line": 42,
-       "reference": 42,
-       "name": "none",
-       "written": true
-      },
-      {
-       "line": 43,
-       "reference": 43,
-       "name": "dots",
-       "written": true
-      },
-      {
-       "line": 44,
-       "reference": 44,
-       "name": "text",
-       "written": true
-      },
-      {
-       "line": 45,
-       "reference": 45,
-       "name": "data",
-       "written": true
-      },
-      {
-       "line": 46,
-       "reference": 46,
-       "name": "signed",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 47,
-       "name": "parts",
-       "written": true
-      },
-      {
-       "line": 48,
-       "reference": 49,
-       "name": "listed",
-       "written": true
-      },
-      {
-       "line": 49,
-       "reference": 51,
-       "name": "paired",
-       "written": true
-      },
-      {
-       "line": 50,
-       "reference": 53,
-       "name": "a_set",
-       "written": true
-      },
-      {
-       "line": 51,
-       "reference": 55,
-       "name": "a_dict",
-       "written": true
-      },
-      {
-       "line": 52,
-       "reference": 57,
-       "name": "list_of",
-       "written": true
-      },
-      {
-       "line": 53,
-       "reference": 59,
-       "name": "set_of",
-       "written": true
-      },
-      {
-       "line": 54,
-       "reference": 61,
-       "name": "dict_of",
-       "written": true
-      },
-      {
-       "line": 55,
-       "reference": 63,
-       "name": "made_of",
-       "written": true
-      },
-      {
-       "line": 56,
-       "reference": 65,
-       "name": "a_lambda",
-       "written": true
-      },
-      {
-       "line": 57,
-       "reference": 67,
-       "name": "typed",
-       "written": true
-      },
-      {
-       "line": 60,
-       "reference": 69,
-       "name": "called",
-       "written": false
-      },
-      {
-       "line": 61,
-       "reference": 71,
-       "name": "named",
-       "written": false
-      },
-      {
-       "line": 62,
-       "reference": 73,
-       "name": "item",
-       "written": false
-      },
-      {
-       "line": 63,
-       "reference": 75,
-       "name": "either",
-       "written": false
-      },
-      {
-       "line": 64,
-       "reference": 77,
-       "name": "chosen",
-       "written": false
-      },
-      {
-       "line": 65,
-       "reference": 79,
-       "name": "summed",
-       "written": false
-      },
-      {
-       "line": 66,
-       "reference": 80,
-       "name": "less",
-       "written": false
-      },
-      {
-       "line": 67,
-       "reference": 82,
-       "name": "told",
-       "written": false
-      },
-      {
-       "line": 68,
-       "reference": 86,
-       "name": "within",
-       "written": false
-      },
-      {
-       "line": 69,
-       "reference": 89,
-       "name": "set_to_a_name",
-       "written": false
-      },
-      {
-       "line": 70,
-       "reference": 92,
-       "name": "set_to_a_text",
-       "written": true
-      },
-      {
-       "line": 71,
-       "reference": 93,
-       "name": "item_of_a_name",
-       "written": false
-      },
-      {
-       "line": 72,
-       "reference": 95,
-       "name": "nothing",
-       "written": true
-      },
-      {
-       "line": 73,
-       "reference": 96,
-       "name": "default_of_a_name",
-       "written": false
-      },
-      {
-       "line": 74,
-       "reference": 98,
-       "name": "default_of_parts",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_text",
-       "written": true
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_text",
-       "written": true
-      },
-      {
-       "line": 82,
-       "reference": 111,
-       "name": "written",
-       "written": false
-      },
-      {
-       "line": 94,
-       "reference": 129,
-       "name": "by_globals",
-       "written": true
-      },
-      {
-       "line": 95,
-       "reference": 130,
-       "name": "by_an_update",
-       "written": true
-      },
-      {
-       "line": 96,
-       "reference": 131,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 131,
-       "reference": 171,
-       "name": "in_a_function",
-       "written": true
-      },
-      {
-       "line": 133,
-       "reference": 172,
-       "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 137,
-       "reference": 173,
-       "name": "in_a_class",
-       "written": true
-      },
-      {
-       "line": 138,
-       "reference": 175,
-       "name": "in_a_lambda",
-       "written": true
-      },
-      {
-       "line": 141,
-       "reference": 176,
-       "name": "of_itself",
-       "written": true
-      },
-      {
-       "line": 142,
-       "reference": 177,
-       "name": "__private",
-       "written": true
-      },
-      {
-       "line": 146,
-       "reference": 178,
-       "name": "in_dead_code",
-       "written": true
-      },
-      {
-       "line": 157,
-       "reference": 184,
-       "name": "by_an_alias",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "builtins",
@@ -187973,458 +186757,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 8,
-       "reference": 0,
-       "name": "plain",
-       "written": true
-      },
-      {
-       "line": 9,
-       "reference": 1,
-       "name": "deep",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 2,
-       "name": "one",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 3,
-       "name": "two",
-       "written": true
-      },
-      {
-       "line": 11,
-       "reference": 4,
-       "name": "left",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 5,
-       "name": "right",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 6,
-       "name": "rest",
-       "written": false
-      },
-      {
-       "line": 12,
-       "reference": 7,
-       "name": "held",
-       "written": true
-      },
-      {
-       "line": 13,
-       "reference": 8,
-       "name": "annotated",
-       "written": true
-      },
-      {
-       "line": 18,
-       "reference": 14,
-       "name": "each",
-       "written": false
-      },
-      {
-       "line": 20,
-       "reference": 16,
-       "name": "entered",
-       "written": false
-      },
-      {
-       "line": 22,
-       "reference": 17,
-       "name": "met",
-       "written": false
-      },
-      {
-       "line": 24,
-       "reference": 19,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 25,
-       "reference": 21,
-       "name": "by_its_module",
-       "written": true
-      },
-      {
-       "line": 26,
-       "reference": 23,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 27,
-       "reference": 24,
-       "name": "by_dict",
-       "written": true
-      },
-      {
-       "line": 28,
-       "reference": 25,
-       "name": "of_inner",
-       "written": false
-      },
-      {
-       "line": 29,
-       "reference": 27,
-       "name": "by_vars",
-       "written": true
-      },
-      {
-       "line": 30,
-       "reference": 29,
-       "name": "by_its_vars",
-       "written": true
-      },
-      {
-       "line": 33,
-       "reference": 33,
-       "name": "valued",
-       "written": true
-      },
-      {
-       "line": 35,
-       "reference": 35,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 36,
-       "reference": 37,
-       "name": "by_its_vars_default",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "twice",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "named",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 39,
-       "reference": 41,
-       "name": "updated_its_vars",
-       "written": true
-      },
-      {
-       "line": 42,
-       "reference": 42,
-       "name": "none",
-       "written": true
-      },
-      {
-       "line": 43,
-       "reference": 43,
-       "name": "dots",
-       "written": true
-      },
-      {
-       "line": 44,
-       "reference": 44,
-       "name": "text",
-       "written": true
-      },
-      {
-       "line": 45,
-       "reference": 45,
-       "name": "data",
-       "written": true
-      },
-      {
-       "line": 46,
-       "reference": 46,
-       "name": "signed",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 47,
-       "name": "parts",
-       "written": true
-      },
-      {
-       "line": 48,
-       "reference": 49,
-       "name": "listed",
-       "written": true
-      },
-      {
-       "line": 49,
-       "reference": 51,
-       "name": "paired",
-       "written": true
-      },
-      {
-       "line": 50,
-       "reference": 53,
-       "name": "a_set",
-       "written": true
-      },
-      {
-       "line": 51,
-       "reference": 55,
-       "name": "a_dict",
-       "written": true
-      },
-      {
-       "line": 52,
-       "reference": 57,
-       "name": "list_of",
-       "written": true
-      },
-      {
-       "line": 53,
-       "reference": 59,
-       "name": "set_of",
-       "written": true
-      },
-      {
-       "line": 54,
-       "reference": 61,
-       "name": "dict_of",
-       "written": true
-      },
-      {
-       "line": 55,
-       "reference": 63,
-       "name": "made_of",
-       "written": true
-      },
-      {
-       "line": 56,
-       "reference": 65,
-       "name": "a_lambda",
-       "written": true
-      },
-      {
-       "line": 57,
-       "reference": 67,
-       "name": "typed",
-       "written": true
-      },
-      {
-       "line": 60,
-       "reference": 69,
-       "name": "called",
-       "written": false
-      },
-      {
-       "line": 61,
-       "reference": 71,
-       "name": "named",
-       "written": false
-      },
-      {
-       "line": 62,
-       "reference": 73,
-       "name": "item",
-       "written": false
-      },
-      {
-       "line": 63,
-       "reference": 75,
-       "name": "either",
-       "written": false
-      },
-      {
-       "line": 64,
-       "reference": 77,
-       "name": "chosen",
-       "written": false
-      },
-      {
-       "line": 65,
-       "reference": 79,
-       "name": "summed",
-       "written": false
-      },
-      {
-       "line": 66,
-       "reference": 80,
-       "name": "less",
-       "written": false
-      },
-      {
-       "line": 67,
-       "reference": 82,
-       "name": "told",
-       "written": false
-      },
-      {
-       "line": 68,
-       "reference": 86,
-       "name": "within",
-       "written": false
-      },
-      {
-       "line": 69,
-       "reference": 89,
-       "name": "set_to_a_name",
-       "written": false
-      },
-      {
-       "line": 70,
-       "reference": 92,
-       "name": "set_to_a_text",
-       "written": true
-      },
-      {
-       "line": 71,
-       "reference": 93,
-       "name": "item_of_a_name",
-       "written": false
-      },
-      {
-       "line": 72,
-       "reference": 95,
-       "name": "nothing",
-       "written": true
-      },
-      {
-       "line": 73,
-       "reference": 96,
-       "name": "default_of_a_name",
-       "written": false
-      },
-      {
-       "line": 74,
-       "reference": 98,
-       "name": "default_of_parts",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_text",
-       "written": true
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_text",
-       "written": true
-      },
-      {
-       "line": 82,
-       "reference": 111,
-       "name": "written",
-       "written": false
-      },
-      {
-       "line": 94,
-       "reference": 129,
-       "name": "by_globals",
-       "written": true
-      },
-      {
-       "line": 95,
-       "reference": 130,
-       "name": "by_an_update",
-       "written": true
-      },
-      {
-       "line": 96,
-       "reference": 131,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 131,
-       "reference": 171,
-       "name": "in_a_function",
-       "written": true
-      },
-      {
-       "line": 133,
-       "reference": 172,
-       "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 137,
-       "reference": 173,
-       "name": "in_a_class",
-       "written": true
-      },
-      {
-       "line": 138,
-       "reference": 175,
-       "name": "in_a_lambda",
-       "written": true
-      },
-      {
-       "line": 141,
-       "reference": 176,
-       "name": "of_itself",
-       "written": true
-      },
-      {
-       "line": 142,
-       "reference": 177,
-       "name": "__private",
-       "written": true
-      },
-      {
-       "line": 146,
-       "reference": 178,
-       "name": "in_dead_code",
-       "written": true
-      },
-      {
-       "line": 157,
-       "reference": 184,
-       "name": "by_an_alias",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "builtins",
@@ -192891,458 +191223,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 8,
-       "reference": 0,
-       "name": "plain",
-       "written": true
-      },
-      {
-       "line": 9,
-       "reference": 1,
-       "name": "deep",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 2,
-       "name": "one",
-       "written": true
-      },
-      {
-       "line": 10,
-       "reference": 3,
-       "name": "two",
-       "written": true
-      },
-      {
-       "line": 11,
-       "reference": 4,
-       "name": "left",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 5,
-       "name": "right",
-       "written": false
-      },
-      {
-       "line": 11,
-       "reference": 6,
-       "name": "rest",
-       "written": false
-      },
-      {
-       "line": 12,
-       "reference": 7,
-       "name": "held",
-       "written": true
-      },
-      {
-       "line": 13,
-       "reference": 8,
-       "name": "annotated",
-       "written": true
-      },
-      {
-       "line": 18,
-       "reference": 14,
-       "name": "each",
-       "written": false
-      },
-      {
-       "line": 20,
-       "reference": 16,
-       "name": "entered",
-       "written": false
-      },
-      {
-       "line": 22,
-       "reference": 17,
-       "name": "met",
-       "written": false
-      },
-      {
-       "line": 24,
-       "reference": 19,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 25,
-       "reference": 21,
-       "name": "by_its_module",
-       "written": true
-      },
-      {
-       "line": 26,
-       "reference": 23,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 27,
-       "reference": 24,
-       "name": "by_dict",
-       "written": true
-      },
-      {
-       "line": 28,
-       "reference": 25,
-       "name": "of_inner",
-       "written": false
-      },
-      {
-       "line": 29,
-       "reference": 27,
-       "name": "by_vars",
-       "written": true
-      },
-      {
-       "line": 30,
-       "reference": 29,
-       "name": "by_its_vars",
-       "written": true
-      },
-      {
-       "line": 33,
-       "reference": 33,
-       "name": "valued",
-       "written": true
-      },
-      {
-       "line": 35,
-       "reference": 35,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 36,
-       "reference": 37,
-       "name": "by_its_vars_default",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "twice",
-       "written": true
-      },
-      {
-       "line": 37,
-       "reference": 38,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "inparts",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "named",
-       "written": true
-      },
-      {
-       "line": 38,
-       "reference": 39,
-       "name": "updated",
-       "written": true
-      },
-      {
-       "line": 39,
-       "reference": 41,
-       "name": "updated_its_vars",
-       "written": true
-      },
-      {
-       "line": 42,
-       "reference": 42,
-       "name": "none",
-       "written": true
-      },
-      {
-       "line": 43,
-       "reference": 43,
-       "name": "dots",
-       "written": true
-      },
-      {
-       "line": 44,
-       "reference": 44,
-       "name": "text",
-       "written": true
-      },
-      {
-       "line": 45,
-       "reference": 45,
-       "name": "data",
-       "written": true
-      },
-      {
-       "line": 46,
-       "reference": 46,
-       "name": "signed",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 47,
-       "name": "parts",
-       "written": true
-      },
-      {
-       "line": 48,
-       "reference": 49,
-       "name": "listed",
-       "written": true
-      },
-      {
-       "line": 49,
-       "reference": 51,
-       "name": "paired",
-       "written": true
-      },
-      {
-       "line": 50,
-       "reference": 53,
-       "name": "a_set",
-       "written": true
-      },
-      {
-       "line": 51,
-       "reference": 55,
-       "name": "a_dict",
-       "written": true
-      },
-      {
-       "line": 52,
-       "reference": 57,
-       "name": "list_of",
-       "written": true
-      },
-      {
-       "line": 53,
-       "reference": 59,
-       "name": "set_of",
-       "written": true
-      },
-      {
-       "line": 54,
-       "reference": 61,
-       "name": "dict_of",
-       "written": true
-      },
-      {
-       "line": 55,
-       "reference": 63,
-       "name": "made_of",
-       "written": true
-      },
-      {
-       "line": 56,
-       "reference": 65,
-       "name": "a_lambda",
-       "written": true
-      },
-      {
-       "line": 57,
-       "reference": 67,
-       "name": "typed",
-       "written": true
-      },
-      {
-       "line": 60,
-       "reference": 69,
-       "name": "called",
-       "written": false
-      },
-      {
-       "line": 61,
-       "reference": 71,
-       "name": "named",
-       "written": false
-      },
-      {
-       "line": 62,
-       "reference": 73,
-       "name": "item",
-       "written": false
-      },
-      {
-       "line": 63,
-       "reference": 75,
-       "name": "either",
-       "written": false
-      },
-      {
-       "line": 64,
-       "reference": 77,
-       "name": "chosen",
-       "written": false
-      },
-      {
-       "line": 65,
-       "reference": 79,
-       "name": "summed",
-       "written": false
-      },
-      {
-       "line": 66,
-       "reference": 80,
-       "name": "less",
-       "written": false
-      },
-      {
-       "line": 67,
-       "reference": 82,
-       "name": "told",
-       "written": false
-      },
-      {
-       "line": 68,
-       "reference": 86,
-       "name": "within",
-       "written": false
-      },
-      {
-       "line": 69,
-       "reference": 89,
-       "name": "set_to_a_name",
-       "written": false
-      },
-      {
-       "line": 70,
-       "reference": 92,
-       "name": "set_to_a_text",
-       "written": true
-      },
-      {
-       "line": 71,
-       "reference": 93,
-       "name": "item_of_a_name",
-       "written": false
-      },
-      {
-       "line": 72,
-       "reference": 95,
-       "name": "nothing",
-       "written": true
-      },
-      {
-       "line": 73,
-       "reference": 96,
-       "name": "default_of_a_name",
-       "written": false
-      },
-      {
-       "line": 74,
-       "reference": 98,
-       "name": "default_of_parts",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "by_a_text",
-       "written": true
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_name",
-       "written": false
-      },
-      {
-       "line": 75,
-       "reference": 99,
-       "name": "key_of_a_text",
-       "written": true
-      },
-      {
-       "line": 82,
-       "reference": 111,
-       "name": "written",
-       "written": false
-      },
-      {
-       "line": 94,
-       "reference": 129,
-       "name": "by_globals",
-       "written": true
-      },
-      {
-       "line": 95,
-       "reference": 130,
-       "name": "by_an_update",
-       "written": true
-      },
-      {
-       "line": 96,
-       "reference": 131,
-       "name": "by_default",
-       "written": true
-      },
-      {
-       "line": 131,
-       "reference": 171,
-       "name": "in_a_function",
-       "written": true
-      },
-      {
-       "line": 133,
-       "reference": 172,
-       "name": "on_a_global",
-       "written": true
-      },
-      {
-       "line": 137,
-       "reference": 173,
-       "name": "in_a_class",
-       "written": true
-      },
-      {
-       "line": 138,
-       "reference": 175,
-       "name": "in_a_lambda",
-       "written": true
-      },
-      {
-       "line": 141,
-       "reference": 176,
-       "name": "of_itself",
-       "written": true
-      },
-      {
-       "line": 142,
-       "reference": 177,
-       "name": "__private",
-       "written": true
-      },
-      {
-       "line": 146,
-       "reference": 178,
-       "name": "in_dead_code",
-       "written": true
-      },
-      {
-       "line": 157,
-       "reference": 184,
-       "name": "by_an_alias",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "builtins",
@@ -193869,20 +191749,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 1,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 7,
-       "reference": 3,
-       "name": "by_vars",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "pkg",
@@ -194104,20 +191970,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 1,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 7,
-       "reference": 3,
-       "name": "by_vars",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "pkg",
@@ -194339,20 +192191,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 1,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 7,
-       "reference": 3,
-       "name": "by_vars",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "pkg",
@@ -194574,20 +192412,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 6,
-       "reference": 1,
-       "name": "by_setattr",
-       "written": true
-      },
-      {
-       "line": 7,
-       "reference": 3,
-       "name": "by_vars",
-       "written": true
-      }
-     ],
      "imported": [
       {
        "name": "pkg",
@@ -194844,7 +192668,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TYPE_CHECKING",
@@ -195191,7 +193014,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TYPE_CHECKING",
@@ -195538,7 +193360,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TYPE_CHECKING",
@@ -195885,7 +193706,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [
       {
        "name": "TYPE_CHECKING",
@@ -196146,7 +193966,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -196365,7 +194184,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -196584,7 +194402,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -196803,7 +194620,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -197190,7 +195006,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -197536,7 +195351,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -197882,7 +195696,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -198745,7 +196558,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -199713,7 +197525,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -200681,7 +198492,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -201649,7 +199459,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [],
      "imported": [],
      "values": [],
      "scopes": {
@@ -203201,7 +201010,6 @@
        "reference": 2
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Failed",
@@ -205067,7 +202875,6 @@
        "reference": 2
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Failed",
@@ -206933,7 +204740,6 @@
        "reference": 2
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Failed",
@@ -208799,7 +206605,6 @@
        "reference": 2
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Failed",
@@ -210488,7 +208293,6 @@
        "reference": 6
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Enum",
@@ -212088,7 +209892,6 @@
        "reference": 6
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Enum",
@@ -213688,7 +211491,6 @@
        "reference": 6
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Enum",
@@ -215260,7 +213062,6 @@
        "reference": 6
       }
      ],
-     "stores": [],
      "imported": [
       {
        "name": "Enum",
@@ -216534,20 +214335,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 10,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 20,
-       "name": "attr",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -217891,20 +215678,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 10,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 20,
-       "name": "attr",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -219248,20 +217021,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 10,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 20,
-       "name": "attr",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",
@@ -220548,20 +218307,6 @@
      "all": [],
      "lazy_modules": [],
      "aliases": [],
-     "stores": [
-      {
-       "line": 10,
-       "reference": 5,
-       "name": "value",
-       "written": true
-      },
-      {
-       "line": 47,
-       "reference": 20,
-       "name": "attr",
-       "written": false
-      }
-     ],
      "imported": [
       {
        "name": "fast",

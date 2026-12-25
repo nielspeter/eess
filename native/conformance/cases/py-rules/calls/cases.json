@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "44115bf307ca38675e8c6712b2be38b05f2c308aa6f0fc90d36fbf97a447d671",
+  "rules.json": "0a195f97f6125576bcc24402238b60b0c252af3be8ea34a627fbdace8105b4eb",
   "fixture": "665cc35e72ed1da89fc2b12c82df5ec56442756f61ea4cd3bc6a7a3562243046"
  },
  "rules": [
@@ -4236,6 +4236,18 @@
       {
        "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
        "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.print') names nothing: `adds` binds no `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
        "file": "open/star_adds.py",
        "element": "print",
        "line": 3,
@@ -5376,8 +5388,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'adds.other'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'adds.other'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.other') names nothing: `adds` binds no `other`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a compiled module may give: not said to be nothing": {
@@ -6313,10 +6338,10 @@
        "file": "open/vouched_user.py",
        "element": "getenv",
        "line": 3,
-       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`",
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and whether `vouched` binds `getenv` is not read",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -6726,8 +6751,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "line": 0,
+       "message": "this rule's target notCall('counts.TWO') names nothing: `counts` binds no `TWO`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a folder has no module of": {
@@ -12991,6 +13029,18 @@
       {
        "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
        "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.print') names nothing: `adds` binds no `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
        "file": "open/star_adds.py",
        "element": "print",
        "line": 3,
@@ -14131,8 +14181,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'adds.other'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'adds.other'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.other') names nothing: `adds` binds no `other`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a compiled module may give: not said to be nothing": {
@@ -15068,10 +15131,10 @@
        "file": "open/vouched_user.py",
        "element": "getenv",
        "line": 3,
-       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`",
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and whether `vouched` binds `getenv` is not read",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -15481,8 +15544,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "line": 0,
+       "message": "this rule's target notCall('counts.TWO') names nothing: `counts` binds no `TWO`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a folder has no module of": {
@@ -21771,6 +21847,18 @@
       {
        "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
        "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.print') names nothing: `adds` binds no `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
        "file": "open/star_adds.py",
        "element": "print",
        "line": 3,
@@ -22911,8 +22999,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'adds.other'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'adds.other'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.other') names nothing: `adds` binds no `other`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a compiled module may give: not said to be nothing": {
@@ -23848,10 +23949,10 @@
        "file": "open/vouched_user.py",
        "element": "getenv",
        "line": 3,
-       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`",
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and whether `vouched` binds `getenv` is not read",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -24261,8 +24362,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "line": 0,
+       "message": "this rule's target notCall('counts.TWO') names nothing: `counts` binds no `TWO`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a folder has no module of": {
@@ -30563,6 +30677,18 @@
       {
        "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
        "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.print') names nothing: `adds` binds no `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
        "file": "open/star_adds.py",
        "element": "print",
        "line": 3,
@@ -31703,8 +31829,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'adds.other'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'adds.other'",
+       "line": 0,
+       "message": "this rule's target notCall('adds.other') names nothing: `adds` binds no `other`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a compiled module may give: not said to be nothing": {
@@ -32640,10 +32779,10 @@
        "file": "open/vouched_user.py",
        "element": "getenv",
        "line": 3,
-       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`",
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and whether `vouched` binds `getenv` is not read",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -33053,8 +33192,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'counts.TWO'",
+       "line": 0,
+       "message": "this rule's target notCall('counts.TWO') names nothing: `counts` binds no `TWO`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a name that a folder has no module of": {

@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "f6d7b6655efa20a97fd29b2355e6086e0b43dc5b3618cd917f9705ef32a7bf3f",
+  "rules.json": "deb8dbfe7b347c98fc9dafda640adaae2effafc29ab6abc4c4429d5119097359",
   "fixture": "256ad70d5b05b69fba7cd01d7f8e0b90dbc6cd20884f12627991f72ba2c347fe"
  },
  "rules": [
@@ -1517,21 +1517,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/lazy.py' should not import files 'app/db.py'",
-       "ruleId": null,
-       "file": "imports/app/lazy.py",
-       "element": "app.lazy",
-       "line": 5,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "an import that nothing holds": {
@@ -2074,21 +2061,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a computed import that may close a cycle, deferred imports left out": {
@@ -2096,21 +2070,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles (ignoring 'deferred-imports')",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, whose imports this rule leaves out. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module of a package that sets its path": {
@@ -2118,21 +2079,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'uses.py' should not import files 'pkg/inner/**'",
-       "ruleId": null,
-       "file": "paths/uses.py",
-       "element": "uses",
-       "line": 1,
-       "message": "what `import pkg.sub` imports is not known: the package `pkg` sets, or may set, its own `__path__`, so another file may be found as `pkg.sub` first",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make it a namespace package (no `__init__.py`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module that no folder holds, of a package that sets its path": {
@@ -2147,10 +2095,10 @@
        "file": "paths/lost.py",
        "element": "lost",
        "line": 1,
-       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`",
+       "message": "what `import pkg.gone` imports is not known: `pkg.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5083,21 +5031,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/lazy.py' should not import files 'app/db.py'",
-       "ruleId": null,
-       "file": "imports/app/lazy.py",
-       "element": "app.lazy",
-       "line": 5,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "an import that nothing holds": {
@@ -5640,21 +5575,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a computed import that may close a cycle, deferred imports left out": {
@@ -5662,21 +5584,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles (ignoring 'deferred-imports')",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, whose imports this rule leaves out. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module of a package that sets its path": {
@@ -5684,21 +5593,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'uses.py' should not import files 'pkg/inner/**'",
-       "ruleId": null,
-       "file": "paths/uses.py",
-       "element": "uses",
-       "line": 1,
-       "message": "what `import pkg.sub` imports is not known: the package `pkg` sets, or may set, its own `__path__`, so another file may be found as `pkg.sub` first",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make it a namespace package (no `__init__.py`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module that no folder holds, of a package that sets its path": {
@@ -5713,10 +5609,10 @@
        "file": "paths/lost.py",
        "element": "lost",
        "line": 1,
-       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`",
+       "message": "what `import pkg.gone` imports is not known: `pkg.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8665,21 +8561,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/lazy.py' should not import files 'app/db.py'",
-       "ruleId": null,
-       "file": "imports/app/lazy.py",
-       "element": "app.lazy",
-       "line": 5,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "an import that nothing holds": {
@@ -9222,21 +9105,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a computed import that may close a cycle, deferred imports left out": {
@@ -9244,21 +9114,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles (ignoring 'deferred-imports')",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, whose imports this rule leaves out. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module of a package that sets its path": {
@@ -9266,21 +9123,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'uses.py' should not import files 'pkg/inner/**'",
-       "ruleId": null,
-       "file": "paths/uses.py",
-       "element": "uses",
-       "line": 1,
-       "message": "what `import pkg.sub` imports is not known: the package `pkg` sets, or may set, its own `__path__`, so another file may be found as `pkg.sub` first",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make it a namespace package (no `__init__.py`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module that no folder holds, of a package that sets its path": {
@@ -9295,10 +9139,10 @@
        "file": "paths/lost.py",
        "element": "lost",
        "line": 1,
-       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`",
+       "message": "what `import pkg.gone` imports is not known: `pkg.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -12267,21 +12111,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'app/lazy.py' should not import files 'app/db.py'",
-       "ruleId": null,
-       "file": "imports/app/lazy.py",
-       "element": "app.lazy",
-       "line": 5,
-       "message": "what `import_module` imports is not known: it imports a module by name when it runs",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "an import that nothing holds": {
@@ -12824,21 +12655,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a computed import that may close a cycle, deferred imports left out": {
@@ -12846,21 +12664,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'plug.py' should be free of cycles (ignoring 'deferred-imports')",
-       "ruleId": null,
-       "file": "loops/plug.py",
-       "element": "plug",
-       "line": 5,
-       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not",
-       "because": null,
-       "docs": null,
-       "suggestion": "Write an import statement; where it cannot be one, make it in a function, whose imports this rule leaves out. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module of a package that sets its path": {
@@ -12868,21 +12673,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'uses.py' should not import files 'pkg/inner/**'",
-       "ruleId": null,
-       "file": "paths/uses.py",
-       "element": "uses",
-       "line": 1,
-       "message": "what `import pkg.sub` imports is not known: the package `pkg` sets, or may set, its own `__path__`, so another file may be found as `pkg.sub` first",
-       "because": null,
-       "docs": null,
-       "suggestion": "Make it a namespace package (no `__init__.py`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module that no folder holds, of a package that sets its path": {
@@ -12897,10 +12689,10 @@
        "file": "paths/lost.py",
        "element": "lost",
        "line": 1,
-       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`",
+       "message": "what `import pkg.gone` imports is not known: `pkg.gone` is neither a module of the project nor installed in this environment",
        "because": null,
        "docs": null,
-       "suggestion": "Make the package a namespace package (no `__init__.py`), and name the folder the module is imported from in project({ scriptDirs }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "suggestion": "Install the package that provides it in this environment, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
