@@ -650,7 +650,8 @@ fn the_runs_of_a_workspace_ask_once() {
 }
 
 /// A member nested in another, whose helper is on the outer run's path alone: its function is known to be decorated by `functools.cache`
-/// in that run, which judges the file beside its own, and not in the one that owns it. The condition is asked of it all the same.
+/// in that run, which judges the file beside its own. The condition is asked of it all the same, once. The run that owns the file does not
+/// find the helper, and says that it cannot know (bug 0969).
 #[test]
 fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
     let app = project(
@@ -688,12 +689,19 @@ fn a_function_that_only_a_run_beside_its_own_selects_is_asked_about() {
     };
     let answer = said(&app, &request, false, Some(&mut host));
     assert_eq!(asked, ["of_p"], "{answer}");
+    let found = found(&answer);
+    let [(first, said), (second, cause)] = found.as_slice() else {
+        panic!("one finding and one cause: {answer}")
+    };
+    assert_eq!([first, second], ["of_p", "of_p"], "{answer}");
+    assert_eq!(said, "is not fine", "{answer}");
+    let not_known = "whether a decorator of `of_p` is `functools.cache` is not known: it comes from `marks_x`, and only another run of pytest finds `marks_x`";
+    assert!(cause.starts_with(not_known), "{answer}");
     assert_eq!(
-        found(&answer),
-        [("of_p".to_owned(), "is not fine".to_owned())],
+        (&answer["examined"], &answer["undecided"]),
+        (&json!(1), &json!(1)),
         "{answer}"
     );
-    assert_eq!(answer["examined"], 1, "{answer}");
 }
 
 /// The same member, where both runs select the function: each of its author's functions is asked of it once, so one that remembers what it
