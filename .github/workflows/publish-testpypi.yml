@@ -1,0 +1,79 @@
+name: Rehearse the PyPI release on TestPyPI
+
+# The PyPI half of a release, rehearsed against test.pypi.org (plan 0686, task 68): everything that
+# `publish.yml`'s `publish-pypi` job does for the first time on a release tag, done before one, where a
+# version that is burnt costs nothing. Started by hand only, from the commit to be released; it holds no
+# tag, runs nothing of npm's, and publishes nothing a user installs by accident (TestPyPI is another index).
+#
+# What it proves that nothing else can before the release: that the index makes one project from its
+# pending publisher at each exchange of the workflow's identity, three publishers at a time, in rounds
+# (`native/ci/pypi_projects.py`); the upload by trusted publishing; the index's own attestations; the
+# action pulled by its commit; and the release stamps built and checked on linux-arm64 and macOS, which
+# a pull request never builds.
+#
+# It does nothing until its owner has an account on test.pypi.org and has added pending publishers
+# there (Account settings → Publishing → GitHub · Owner: nielspeter · Repository: eess · Workflow:
+# publish-testpypi.yml · Environment: testpypi), three at a time: without them the job stops at
+# "Every project of the release exists", naming the next to add, and nothing is uploaded. Each round
+# after the first is "Re-run failed jobs" on the same run, never a new run, which would build again.
+#
+# GitHub starts a workflow by hand only once its file is on `main`: the rehearsal's place is after the
+# branch that brings this file has merged, and before the release's tag.
+#
+# The steps of `publish-testpypi` are `publish-pypi`'s, but for the index: keep the two alike.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-platforms:
+    uses: ./.github/workflows/native-platforms.yml
+    with:
+      conformance-linux-x64: false
+      # As a release builds them: no commit in the version.
+      preview: false
+
+  publish-testpypi:
+    needs: native-platforms
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (no token), and the index's attestations
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Every Python manifest says its package.json's version and ranges
+        run: node --test scripts/lib/python-versions.test.mjs
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: native-*
+          path: artifact
+      - name: The release's wheels
+        run: |
+          mkdir -p dist/py
+          cp artifact/native-*/out/wheel/*.whl dist/py/
+          cp artifact/native-linux-x64-gnu/out/fallback/*.whl artifact/native-linux-x64-gnu/out/py/*.whl dist/py/
+          ls -l dist/py
+      - name: Every wheel is the release's, stamped as its manifest says
+        run: python native/crates/eess-seam-python/wheels.py --release dist/py
+      # No build-provenance attestation here: that is GitHub's record of a release's bytes, and these
+      # are a rehearsal's. The index's own attestations are made by the upload below.
+      - name: Every project of the release exists on TestPyPI
+        run: python native/ci/pypi_projects.py --index https://test.pypi.org dist/py
+      - name: Publish to TestPyPI (trusted publishing + attestations)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/py
+          skip-existing: true

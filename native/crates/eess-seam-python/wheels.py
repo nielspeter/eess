@@ -21,7 +21,7 @@ checkout has none. A release is built without it: PyPI refuses a local version.
 and refuses the folder unless it holds, and holds only, one `eess-binding` wheel for each platform
 `packages/binding/package.json` claims, the fallback, and one wheel of each of `PACKAGES`, each named,
 stamped and asking for the others as its manifest says, none with a preview's local version, and none
-without the page PyPI shows of it.
+without the page PyPI shows of it, or with a page that says it is not on PyPI.
 
 The licence and the third-party notices are `packages/binding`'s, the files the npm package ships:
 copied beside each `pyproject.toml` for the build (git ignores the copies) and taken out after, and a
@@ -400,6 +400,9 @@ def release_problems(folder: pathlib.Path, version: str) -> list[str]:
         lines = head.splitlines()
         if not page.strip():
             problems.append(f"{name} has no page: its metadata holds no description, so PyPI would show nothing of it")
+        # A version's page cannot be edited once it is up: one that says it is not there would say so for good.
+        if re.search(r"not\s+(?:yet\s+)?on\s+PyPI", page, re.I):
+            problems.append(f"{name}'s page says it is not on PyPI, which a release would make false for good")
         said = {key: [line[len(key) + 2:] for line in lines if line.startswith(f"{key}: ")] for key in ("Name", "Version", "Requires-Dist")}
         if said["Name"] != [distribution]:
             problems.append(f"{name} is named {said['Name']} in its metadata, not {distribution}")

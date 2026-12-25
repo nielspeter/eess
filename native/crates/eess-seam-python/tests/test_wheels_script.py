@@ -205,6 +205,11 @@ class Wheels(unittest.TestCase):
             for page in ("", "\n", "\n\n  \n"):
                 wheel(folder, kernel, page=page)
                 self.assertIn(f"{kernel} has no page", "\n".join(wheels.release_problems(folder, version)))
+            for page in ("\n**In the making, and not on PyPI yet.**\n", "\nIt is not yet on\nPyPI.\n"):
+                wheel(folder, kernel, page=page)
+                self.assertIn(f"{kernel}'s page says it is not on PyPI", "\n".join(wheels.release_problems(folder, version)))
+            wheel(folder, kernel, page="\nOn PyPI from its first release; not a word of when.\n")
+            self.assertNotIn("page", "\n".join(wheels.release_problems(folder, version)))
             said = "\n".join(problems)
             for part in ("-abi3-", "eess-1.0.4.tar.gz is no wheel of this release", f"+1.gabcdef01-py3-none-any.whl is no wheel of this release",
                          f"{kernel} says version", f"{dialect} asks for ['eess==1.0.4+1.gabcdef01']", f"{fallback} is named ['eess-other']"):

@@ -279,7 +279,8 @@ jobs:
           if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
           if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
           # What py-tests reads outside native/ and packages/binding/, which `native` covers (plan 0686).
-          if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$|corpus_rules\.py$)' <<< "$changed"; then py=true; else py=false; fi
+          # The last four are what `corpus_rules.py` judges, in `py-no-node`.
+          if grep -qE '^(packages/py/|packages/[a-z]+/python/|scripts/api/|docs/python\.md$|arch_rules\.py$|corpus_rules\.py$|adr/|docs/crossvalidate\.md$|docs/architecture\.mmd$|packages/crossvalidate/specs/)' <<< "$changed"; then py=true; else py=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "py=$py" >> "$GITHUB_OUTPUT"

@@ -21,9 +21,23 @@ name: Native platforms
 # (ADR-020: a platform is claimed only where CI checks it). A pull request's wheels are previews, each
 # version naming its commit; a tag's are the release's (`preview: false`), which publish.yml's
 # `publish-pypi` uploads: the platform wheels of each build, the others as linux-x64 built them.
+# Started by hand (`workflow_dispatch`, `preview` unticked) it builds and checks the release's stamps on
+# the commit to be released, before a tag: a red job here on the tag would hold npm's release too.
 
 on:
   workflow_call:
+    inputs:
+      conformance-linux-x64:
+        description: Replay the cases on linux-x64 too (a pull request's native-test job already does).
+        type: boolean
+        default: false
+      preview:
+        description: >-
+          Stamp every Python wheel's version with the commit (`+<time>.g<sha>`), as a build that is not a
+          release's is. A release passes false: PyPI refuses a local version.
+        type: boolean
+        default: true
+  workflow_dispatch:
     inputs:
       conformance-linux-x64:
         description: Replay the cases on linux-x64 too (a pull request's native-test job already does).
