@@ -203,6 +203,34 @@
      }
     },
     {
+     "name": "satisfy",
+     "doc": "Keeps the ones that a predicate of your own (`definePredicate`) answers `True` for. It is asked of what the other filters keep, those written after it too.",
+     "role": "step",
+     "kind": "filter",
+     "params": [
+      {
+       "name": "predicate",
+       "type": {
+        "value": {
+         "name": "Predicate",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Function"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
+      }
+     ],
+     "returns": {
+      "self": true
+     }
+    },
+    {
      "name": "and",
      "doc": "Another filter.",
      "role": "step",
@@ -286,6 +314,37 @@
      "role": "step",
      "kind": "condition",
      "params": [],
+     "returns": {
+      "class": {
+       "name": "FunctionsRule"
+      }
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "What a condition of your own (`defineCondition`) asks of each. One it answers `False` for is a finding.",
+     "role": "step",
+     "kind": "condition",
+     "asked": true,
+     "params": [
+      {
+       "name": "condition",
+       "type": {
+        "value": {
+         "name": "Condition",
+         "dialect": "kernel",
+         "typeArgs": [
+          {
+           "element": {
+            "name": "Function"
+           }
+          }
+         ]
+        }
+       },
+       "by": "position"
+      }
+     ],
      "returns": {
       "class": {
        "name": "FunctionsRule"
@@ -1853,9 +1912,64 @@
    "returns": {
     "runtime": "Made"
    }
+  },
+  {
+   "name": "each",
+   "doc": "What `defineCondition` takes: a function of one element, and what a finding says of one that it answers `False` for.",
+   "role": "value",
+   "typeParams": [
+    {
+     "name": "E"
+    }
+   ],
+   "params": [
+    {
+     "name": "test",
+     "type": {
+      "function": {
+       "params": [
+        {
+         "name": "element",
+         "type": {
+          "typeParam": "E"
+         }
+        }
+       ],
+       "returns": {
+        "is": "flag"
+       }
+      }
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "is": "text"
+     }
+    }
+   ],
+   "returns": {
+    "value": {
+     "name": "Each",
+     "dialect": "kernel",
+     "typeArgs": [
+      {
+       "typeParam": "E"
+      }
+     ]
+    }
+   }
   }
  ],
  "reExports": [
+  {
+   "name": "defineCondition",
+   "dialect": "kernel"
+  },
+  {
+   "name": "definePredicate",
+   "dialect": "kernel"
+  },
   {
    "name": "pattern",
    "dialect": "kernel"

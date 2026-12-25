@@ -8,8 +8,14 @@ from __future__ import annotations
 from typing import assert_type
 
 from eess_py import (
+    CannotJudge,
+    Function,
     ModulesRule,
+    Parameter,
     calls,
+    define_condition,
+    define_predicate,
+    each,
     except_handlers,
     files,
     functions,
@@ -73,6 +79,45 @@ modules(p).should().not_import(stdlib()).check(format="xml")  # E: Argument "for
 assert modules(p).should().not_import(stdlib()).check  # E: Function "check" could always be true in boolean context  [truthy-function]
 rules_of([modules(p)])  # E: Value of type variable "Rule" of "rules_of" cannot be "Modules"  [type-var]
 rules_test([modules(p)])  # E: Value of type variable "Rule" of "rules_test" cannot be "Modules"  [type-var]
+
+
+# What an author writes by hand, asked of `functions` (spike 0875's wrong uses; those over a call wait for its record, task 104).
+def is_short(function: Function) -> bool:
+    return len(function.params) < 3
+
+
+def is_flag(parameter: Parameter) -> bool:
+    return parameter.annotation == "bool"
+
+
+def says_why(function: Function) -> str | None:
+    return None if function.returns else "has no return annotation"
+
+
+def forgets(function: Function) -> bool:  # E: Missing return statement  [return]
+    if is_short(function):
+        return True
+
+
+def forgets_why(function: Function) -> str | None:  # E: Missing return statement  [return]
+    if is_short(function):
+        return "is short"
+
+
+def is_long(function: Function) -> bool:
+    return not function.lines  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
+
+
+functions(p).that().satisfy(define_predicate("are short", lambda function: function.lines < 3))  # E: "Function" has no attribute "lines"; maybe "line"?  [attr-defined]
+functions(p).that().satisfy(define_predicate("are flags", is_flag))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Parameter], bool]"; expected "Callable[[Function], bool]"  [arg-type]
+functions(p).that().satisfy(define_condition("be short", each(is_short, "is long")))  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Condition[Function]"; expected "Predicate[Function]"  [arg-type]
+functions(p).should().satisfy(define_predicate("are short", is_short))  # E: Argument 1 to "satisfy" of "FunctionsConditions" has incompatible type "Predicate[Function]"; expected "Condition[Function]"  [arg-type]
+functions(p).that().satisfy(define_predicate("have no return", says_why))  # E: Argument 2 to "define_predicate" has incompatible type "Callable[[Function], str | None]"; expected "Callable[[Function], bool]"  [arg-type]
+functions(p).should().satisfy(define_condition("be short", is_short))  # E: Argument 2 to "define_condition" has incompatible type "Callable[[Function], bool]"; expected "Each[Function] | Callable[[list[Function], ConditionContext], list[Finding]]"  [arg-type]
+functions(p).should().satisfy(define_condition("be short", each(bool)))  # E: Missing positional argument "message" in call to "each"  [call-arg]
+functions(p).that().satisfy(is_short)  # E: Argument 1 to "satisfy" of "FunctionsFilters" has incompatible type "Callable[[Function], bool]"; expected "Predicate[Function]"  [arg-type]
+modules(p).that().satisfy(define_predicate("are short", is_short))  # E: "ModulesFilters" has no attribute "satisfy"  [attr-defined]
+CannotJudge()  # E: Missing positional argument "why" in call to "CannotJudge"  [call-arg]
 
 # What the instrument itself rests on: a step's type is not `Any`, and a wrong one is told.
 assert_type(modules(p), ModulesRule)  # E: Expression is of type "Modules", not "ModulesRule"  [assert-type]

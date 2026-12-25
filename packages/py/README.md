@@ -142,6 +142,61 @@ def typed(project, refuse_any=None):
     return functions(project).should().have_type_hints(**options)
 ```
 
+## A rule of your own
+
+Where no step says what you mean, say it in a function: it is given one element, and answers `True` or `False`. This is the rule
+file of section 2 with such a rule beside its first. It is in `RULES`, for a rule that is only given a name is never judged.
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import Function, define_condition, each, functions, modules, modules_named, project
+
+
+def takes_no_flag_by_place(function: Function) -> bool:
+    return not any(param.annotation == "bool" and param.kind == "positional-or-keyword" for param in function.params)
+
+
+p = project(".")
+RULES = [
+    modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("sqlite3"))
+    .rule(id="db/one-driver", because="one module owns the database"),
+
+    functions(p).that().are_public()
+    .should().satisfy(define_condition("take a flag by keyword", each(takes_no_flag_by_place, "takes a `bool` by place")))
+    .rule(id="api/flags", because="`fetch(url, True)` tells its reader nothing"),
+]
+```
+
+Each function of the project that yours answers `False` for is a finding. As a filter, it keeps those it answers `True` for:
+`.that().satisfy(define_predicate("take a flag", takes_a_flag))`.
+
+What it is given is what the file writes, as text, and not what that means. So `api/flags` finds one function here:
+
+```python
+# app/fetch.py
+Flag = bool
+
+
+def fetch(url: str, force: bool = False) -> None: ...  # found
+def fetch_by_keyword(url: str, *, force: bool = False) -> None: ...
+def fetch_quoted(url: str, force: "bool" = False) -> None: ...  # not seen
+def fetch_or_none(url: str, force: bool | None = None) -> None: ...  # not seen
+def fetch_alias(url: str, force: Flag = False) -> None: ...  # not seen
+```
+
+Ask eess-py's own steps what a name means: `.have_decorator("functools.cache")` follows the file's imports.
+
+- Only `functions` takes a function of yours yet. The `Function` it is given has `name`, `qualname`, `params` (a method's `self` among them),
+  `returns`, `is_async`, `in_class`, `path`, `file` and `line`.
+- Your function is asked last, of what eess-py's own filters keep, those written after it too, and once of each.
+- Where it cannot judge, it says so: `raise CannotJudge("the default is computed")`. The rule then fails there with those
+  words, and nothing waives it.
+- Anything else it raises refuses the rule with an `ArchConfigError` that names the function and what it was given, `sys.exit()` and
+  pytest's `skip()` too. So does an answer that is neither `True` nor `False`. No rule passes because its function did not finish.
+- Your function may judge another rule, by its `.violations()`. That rule is none of the file's, so `eess check` neither counts nor
+  reports it. It reads the project a second time, and holds both.
+
 ## Judging a rule yourself
 
 A rule is judged only by one of three calls. `eess check` and `rules_test(RULES)` make it for you.

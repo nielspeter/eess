@@ -49,7 +49,7 @@ def test_each_step_of_a_right_chain_gives_the_type_it_should(errors: list[tuple[
 def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(errors: list[tuple[str, str]]) -> None:
     said = [(where, message) for where, message in errors if where.startswith("wrong_chains.py")]
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
-    assert len(CHAINS) == 39
+    assert len(CHAINS) == 52
 
 
 def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
@@ -72,7 +72,9 @@ def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
 
 @pytest.mark.parametrize(("chain", "expected"), [
     (chain, error) for _, chain, error in CHAINS
-    if error.endswith(("[attr-defined]", "[call-arg]", "[call-overload]")) or 'expected "list[str]' in error or 'type "None"' in error])
+    # What stands inside a function is run when the rule is judged (`test_by_hand.py`).
+    if "lambda" not in chain and not chain.startswith(" ")
+    and (error.endswith(("[attr-defined]", "[call-arg]", "[call-overload]")) or 'expected "list[str]' in error or 'type "None"' in error)])
 def test_a_wrong_chain_fails_where_it_is_run(chain: str, expected: str) -> None:
     raised = AttributeError if expected.endswith("[attr-defined]") else TypeError
     name = re.findall(r'"(\w+)"', expected)[1 if raised is AttributeError else 0]

@@ -75,6 +75,6 @@ docs(c).that().satisfy(lambda d: True)  # E: Argument 1 to "satisfy" of "DocsFil
 and_()  # E: Too few arguments for "and_"  [call-arg]
 and_(are_live(), "x")  # E: Argument 2 to "and_" has incompatible type "str"; expected "Predicate[MdDocument]"  [arg-type]
 define_predicate("x")  # E: Too few arguments for "define_predicate"  [call-arg]
-define_condition("x", "y")  # E: Argument 2 to "define_condition" has incompatible type "str"; expected "Callable[[list[Never], ConditionContext], list[Finding]]"  [arg-type]
+define_condition("x", "y")  # E: Argument 2 to "define_condition" has incompatible type "str"; expected "Each[Never] | Callable[[list[Never], ConditionContext], list[Finding]]"  [arg-type]
 docs(c).that().satisfy(sections_with_content())  # E: Argument 1 to "satisfy" of "DocsFilters" has incompatible type "Predicate[MdSectionElement]"; expected "Predicate[MdDocument]"  [arg-type]
 assert_type(docs(c).that(), DocsRule)  # E: Expression is of type "DocsFilters", not "DocsRule"  [assert-type]

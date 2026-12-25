@@ -29,6 +29,7 @@ import eess_binding
 
 from eess import _written
 from eess._engine import finished, judged, kernel, reported
+from eess._functions import Answering, Asked, Element
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
@@ -122,6 +123,8 @@ class Writing:
         self.placed = placed
         #: The author's functions the plan names, each at its number.
         self.functions: list[Callable[..., object]] = []
+        #: What a report says of one of them, by its number, where it is more than a function (`the predicate "are mine"`).
+        self.roles: dict[int, str] = {}
         #: The values of the author's own the plan names by reference, each at its number.
         self.values: list[object] = []
 
@@ -220,6 +223,11 @@ class Dialect(ABC):
         """What a step that was given `function` is told to take in its place, said after the refusal; nothing where a dialect has
         no word for it."""
         return ""
+
+    def element(self, sent: Mapping[str, Any]) -> Element:
+        """An element the engine asks an author's function about, as `sent` over the seam: the record the function is handed, and
+        where it is. A dialect whose steps take no such function has none."""
+        raise NotImplementedError(f"{type(self).__name__} reads no element that its engine sends")
 
     def writing(self) -> Writing:
         """What writes a plan for the engine: its own, where a plan names what its request holds."""
@@ -467,8 +475,12 @@ class Terminals(Chain):
 
     def request(self) -> dict[str, Any]:
         """The request the engine judges this rule by, its dialect's (`Dialect.request`)."""
+        return self._asking()[0]
+
+    def _asking(self) -> tuple[dict[str, Any], Writing]:
+        """The request, and what wrote its plan, which holds what the plan names and the request does not say."""
         writing = self._dialect.writing()
-        return self._dialect.request({"chain": self._chain(writing)}, writing)
+        return self._dialect.request({"chain": self._chain(writing)}, writing), writing
 
     def check(self, *, format: Format = UNSET) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
@@ -518,17 +530,23 @@ class Terminals(Chain):
         dialect's engine judges the rule, and the kernel's terminal ends it, over the receipt that engine answered."""
         __tracebackhide__ = True
         members = {} if not_given("format", format) else {"format": format}
+        request, writing = self._asking()
         if self._dialect.ends:
-            said = self._judged({**self.request(), "terminal": terminal, "env": eess_binding.environment(), **members})
+            said = self._judged({**request, "terminal": terminal, "env": eess_binding.environment(), **members}, writing)
         else:
-            writing = self._dialect.writing()
-            request = self._dialect.request({"chain": self._chain(writing)}, writing)
-            said = reported(terminal, self._judged(request), writing, host=self._dialect.host, **members)
+            said = reported(terminal, self._judged(request, writing), writing, host=self._dialect.host, **members)
         return _verdict(said, terminal)
 
-    def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
-        """What the dialect's engine said of `request`; a refusal and a fault raised by name."""
-        return judged(self._dialect.engine.judge, request, self._subject)
+    def _judged(self, request: Mapping[str, Any], writing: Writing) -> dict[str, Any]:
+        """What the dialect's engine said of `request`, asked back of each function of the author's that `writing` named in it; a
+        refusal and a fault raised by name. Where the dialect reads no element its engine is asked alone, and says by name what it does not
+        judge."""
+        engine = self._dialect.engine
+        if not writing.functions or type(self._dialect).element is Dialect.element:
+            return judged(engine.judge, request, self._subject)
+        mine = [Asked(function, writing.roles.get(number, "the function")) for number, function in enumerate(writing.functions)]
+        answering = Answering(mine, self._dialect.element, self._subject)
+        return judged(lambda text: engine.judge_with(text, answering), request, self._subject)
 
     def _subject(self) -> str:
         """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""

@@ -17,12 +17,12 @@ use eess_kernel::words::Words;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::elements::{ELEMENTS, Function};
+use crate::elements::Function;
 use crate::facts::Def;
 use crate::plan::Kind;
 use crate::project::PyFile;
 
-/// The step that takes such a function. It is in no table that the descriptions are held to until the Python builder writes it (task 117).
+/// The step that takes such a function: a filter or a condition, by what it is given.
 pub(crate) const SATISFY: &str = "satisfy";
 
 /// How many elements one call asks of, so that neither side holds a project's records at once.
@@ -40,25 +40,17 @@ pub struct Written {
 }
 
 impl Written {
-    /// What `satisfy()` was given on `subject`, and whether it selects or asserts; or why it is refused.
-    pub(crate) fn read(
-        subject: &str,
-        args: &[Value],
-        words: &Words,
-    ) -> Result<(Kind, Written), String> {
-        let step = words.step(SATISFY);
-        let has_a_record: Vec<&str> = ELEMENTS.iter().filter_map(|def| def.subject).collect();
-        if !has_a_record.contains(&subject) {
-            let readers: Vec<String> = has_a_record
-                .iter()
-                .map(|subject| format!("{}()", words.step(subject)))
-                .collect();
-            return Err(format!(
-                "{step}() reads on {}, not on {}()",
-                readers.join(", "),
-                words.step(subject)
-            ));
+    /// Whether it selects or asserts.
+    pub(crate) fn kind(&self) -> Kind {
+        match self.each {
+            None => Kind::Filter,
+            Some(_) => Kind::Condition,
         }
+    }
+
+    /// What `satisfy()` was given, or why it is refused.
+    pub(crate) fn read(args: &[Value], words: &Words) -> Result<Written, String> {
+        let step = words.step(SATISFY);
         let [Value::Object(given)] = args else {
             return Err(format!(
                 "{step}() takes one predicate or condition of your own; it was given {}",
@@ -82,9 +74,8 @@ impl Written {
             format!("{step}() takes a function that says in words what it asks (`description`)")
         })?;
         let each = text("each").map(str::to_owned);
-        let kind = match (given.get("as").and_then(Value::as_str), &each) {
-            (Some("predicate"), None) => Kind::Filter,
-            (Some("condition"), Some(_)) => Kind::Condition,
+        match (given.get("as").and_then(Value::as_str), &each) {
+            (Some("predicate"), None) | (Some("condition"), Some(_)) => {}
             (Some("condition"), None) => {
                 return Err(format!(
                     "{step}() was given a condition over all that the rule selects (\"{description}\"), which eess-py does not judge yet: write one that judges one element at a time, with what a finding says of it (`each`)"
@@ -95,16 +86,12 @@ impl Written {
                     "{step}() takes a predicate, or a condition with what a finding says of an element (`as`, `each`)"
                 ));
             }
-        };
-        let description = description.to_owned();
-        Ok((
-            kind,
-            Written {
-                id,
-                description,
-                each,
-            },
-        ))
+        }
+        Ok(Written {
+            id,
+            description: description.to_owned(),
+            each,
+        })
     }
 }
 

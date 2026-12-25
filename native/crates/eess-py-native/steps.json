@@ -107,6 +107,22 @@
       "args": "none"
     },
     {
+      "name": "satisfy",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "args": "written"
+    },
+    {
+      "name": "satisfy",
+      "kind": "condition",
+      "subjects": [
+        "functions"
+      ],
+      "args": "written"
+    },
+    {
       "name": "haveTypeHints",
       "kind": "condition",
       "subjects": [

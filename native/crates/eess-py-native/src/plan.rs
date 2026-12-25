@@ -56,6 +56,8 @@ pub enum Args {
     MadeValues(&'static [&'static str]),
     /// At most one options object, each key one of these and absent when not given.
     Options(&'static [OptionDef]),
+    /// One predicate, where the step is a filter, or one condition, that the rule's author wrote ([`crate::author`]).
+    Written,
 }
 
 /// What a step's dotted name names, and so what it must resolve to.
@@ -213,6 +215,18 @@ pub const STEPS: &[StepDef] = &[
         kind: Kind::Filter,
         subjects: &["comments"],
         args: Args::None,
+    },
+    StepDef {
+        name: author::SATISFY,
+        kind: Kind::Filter,
+        subjects: &["functions"],
+        args: Args::Written,
+    },
+    StepDef {
+        name: author::SATISFY,
+        kind: Kind::Condition,
+        subjects: &["functions"],
+        args: Args::Written,
     },
     StepDef {
         name: "haveTypeHints",
@@ -390,6 +404,7 @@ fn read_args(name: &str, takes: Args, args: &[Value], words: &Words) -> Result<P
     let given = || Value::from(args.to_vec());
     let name = words.step(name);
     match (takes, args) {
+        (Args::Written, args) => Written::read(args, words).map(PyArgs::Written),
         (Args::None, []) => Ok(PyArgs::None),
         (Args::None, _) => Err(format!("{name}() takes nothing; it was given {}", given())),
         (Args::Glob, [Value::String(glob)]) => {
@@ -548,14 +563,6 @@ fn read_step(
     args: &[Value],
     words: &Words,
 ) -> Result<PyStep, String> {
-    if name == author::SATISFY {
-        let (kind, written) = Written::read(subject, args, words)?;
-        return Ok(PyStep {
-            name: author::SATISFY,
-            kind,
-            args: PyArgs::Written(written),
-        });
-    }
     let Some(def) = STEPS.iter().find(|d| d.name == name) else {
         return Err(format!(
             "the builder step `{}()` is not eess-py's",
@@ -577,9 +584,14 @@ fn read_step(
     }
     let args = read_args(name, def.args, args, words)?;
     options_read_on(subject, def, &args, words)?;
+    // `satisfy()` is a filter and a condition of one name: what it was given says which.
+    let kind = match &args {
+        PyArgs::Written(written) => written.kind(),
+        _ => def.kind,
+    };
     Ok(PyStep {
         name: def.name,
-        kind: def.kind,
+        kind,
         args,
     })
 }
@@ -990,6 +1002,24 @@ pub(crate) mod tests {
             committed, written,
             "steps.json is not the table: run with EESS_PY_WRITE_STEPS=1 after changing it on purpose"
         );
+        // An author's function is asked about the elements that have a record, and no others.
+        let written: Vec<_> = STEPS
+            .iter()
+            .filter(|d| matches!(d.args, Args::Written))
+            .collect();
+        let kinds: Vec<_> = written.iter().map(|d| (d.name, d.kind)).collect();
+        assert_eq!(
+            kinds,
+            [
+                (author::SATISFY, Kind::Filter),
+                (author::SATISFY, Kind::Condition)
+            ]
+        );
+        let recorded: Vec<_> = crate::elements::ELEMENTS
+            .iter()
+            .filter_map(|def| def.subject)
+            .collect();
+        assert!(written.iter().all(|d| d.subjects == recorded));
         // A step admits only made values there are, and each is admitted by some step.
         let admitted: std::collections::BTreeSet<&str> = STEPS
             .iter()

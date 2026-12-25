@@ -21,7 +21,6 @@ import os
 import re
 import sys
 import time
-import traceback
 from collections.abc import Sequence
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -31,7 +30,7 @@ from typing import Any
 import eess_binding
 
 from eess._engine import asked, reporter, reset
-from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding
+from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, line_of, said_of
 from eess._runtime import HOST, Terminals, one_run, rules_of
 
 __all__ = ["main"]
@@ -144,7 +143,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
     try:
         rules = _loaded(Path(file), file)
     except ArchConfigError as error:
-        return {"file": file, "threw": _config(error.subject or "RULES", error)}
+        return {"file": file, "threw": {**_config(error.subject or "RULES", error), **_at(error, file)}}
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
@@ -160,7 +159,9 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
         except EngineFault as error:
             builders.append({"threw": {"fault": {"subject": subject, "message": str(error)}}})
             continue
-        except Exception as error:  # noqa: BLE001 - what judging a rule raised is a finding of the file's, never a stack
+        except KeyboardInterrupt:
+            raise
+        except BaseException as error:  # noqa: BLE001 - what judging a rule raised is a finding of the file's, never a stack, and `sys.exit(0)` no pass
             builders.append({"threw": _threw(error, file)})
             continue
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
@@ -179,8 +180,7 @@ def _found(error: BaseException, file: str) -> dict[str, Any] | None:
     written = [dict(one.data) for one in error.violations if isinstance(one, Finding) and one.data]
     if not written or len(written) != len(error.violations):
         return None
-    line = _line(error, file)
-    return {"rule": {"message": _said(error, file, line), "violations": written}, **_at(line)}
+    return {"rule": {"message": said_of(error, file, file), "violations": written}, **_at(error, file)}
 
 
 def _written(said: dict[str, Any]) -> None:
@@ -237,37 +237,14 @@ def _config(subject: str, error: ArchConfigError) -> dict[str, Any]:
 
 def _threw(error: BaseException, file: str) -> dict[str, Any]:
     """What a rule file raised, as the kernel's run reads it: its words, and the line of the file it is about, where it has one."""
-    line = _line(error, file)
-    return {"error": _said(error, file, line), **_at(line)}
+    return {"error": said_of(error, file, file), **_at(error, file)}
 
 
-def _at(line: int | None) -> dict[str, int]:
-    return {} if line is None else {"line": line}
-
-
-def _no_python(error: BaseException, file: str) -> bool:
-    """Whether `error` is that the rule file itself is no Python, and not a module it imports."""
-    return isinstance(error, SyntaxError) and error.filename in (file, str(Path(file)), str(Path(file).resolve()))
-
-
-def _line(error: BaseException, file: str) -> int | None:
+def _at(error: BaseException, file: str) -> dict[str, int]:
     """The line of a rule file where `error` was raised, or, of a file that is no Python, the one the error names."""
-    if isinstance(error, SyntaxError) and _no_python(error, file):
-        return error.lineno
-    resolved = str(Path(file).resolve())
-    raised = (frame.lineno for frame in reversed(traceback.extract_tb(error.__traceback__)) if frame.filename == resolved)
-    return next(raised, None)
-
-
-def _said(error: BaseException, file: str, line: int | None) -> str:
-    """What a rule file raised, as one line: its kind, its words, and where in the file it was raised, which a syntax error's
-    own words say."""
-    where = "" if line is None or _no_python(error, file) else f" (at {file}:{line})"
-    words = str(error)
-    if isinstance(error, (AttributeError, NameError, ImportError)):
-        # Python adds "Did you mean: …" as it prints one of these, and not to the error's own words.
-        words = "".join(traceback.TracebackException.from_exception(error).format_exception_only()).strip().partition(": ")[2] or words
-    return f"{type(error).__name__}: {words}{where}"
+    no_python = isinstance(error, SyntaxError) and error.filename in (file, str(Path(file)), str(Path(file).resolve()))
+    line = error.lineno if isinstance(error, SyntaxError) and no_python else line_of(error, file)
+    return {} if line is None else {"line": line}
 
 
 def _resolved(format: str) -> str:

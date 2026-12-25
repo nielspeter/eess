@@ -20,14 +20,17 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import eess
 import eess_binding
-from eess import Pattern, Refused, internal
-from eess.internal import UNSET, Chain, Dialect, Format, InPlan, Made, Writing, given, kept_in_run, not_given, one_run, some, steps_of
+from eess import Condition, Pattern, Predicate, Refused, internal
+from eess.internal import UNSET, CannotJudge, Chain, Dialect, Element, Format, InPlan, Made, Takes, Writing, each, given, kept_in_run, not_given
+from eess.internal import one_run, some, steps_of
 
 from eess_py import _environment, _roots
+from eess_py._elements import Function
 from eess_py._steps import SPELLING
 
 #: What the generated builder stands on: the runtime's, and the hook's own.
-__all__ = ["UNSET", "Chain", "DeclarationContradicted", "Made", "Pattern", "Project", "Receipt", "Terminals", "given", "one_run", "some", "steps_of"]
+__all__ = ["UNSET", "CannotJudge", "Chain", "Condition", "DeclarationContradicted", "Made", "Pattern", "Predicate", "Project", "Receipt", "Takes",
+           "Terminals", "each", "given", "one_run", "some", "steps_of"]
 
 __tracebackhide__ = internal.refusing
 
@@ -235,6 +238,21 @@ class Project(Dialect, InPlan):
         if str(getattr(function, "__module__", "")).split(".")[0] == "eess_py":
             return ""
         return ': a rule names a function or a class by its dotted name, a text ("subprocess.run")'
+
+    def element(self, sent: Mapping[str, Any]) -> Element:
+        """A function of the project's, the one subject whose elements the engine sends (`steps.json`, `elements`)."""
+        function = Function._of(dict(sent))
+        return Element(function, function.file, function.line, function.qualname)
+
+    def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
+        """A condition over all the elements at once, which the engine refuses when the rule is judged (task 109): said as it is
+        written, with the form to write."""
+        last = plan["chain"][-1]
+        written = last["args"][0] if last["name"] == "satisfy" and last["args"] else {}
+        if written.get("as") != "condition" or "each" in written:
+            return None
+        return ('a condition of your own judges one element at a time here: write `define_condition("…", each(test, "what a finding says"))`, with '
+                "a `test` that answers True or False of one element. One over all the elements at once is not there yet.")
 
     def sentence(self, plan: Mapping[str, Any], writing: Writing) -> object:
         request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": self._from, "plan": dict(plan), "describe": True}

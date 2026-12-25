@@ -12,16 +12,17 @@ import json
 import os
 import re
 from collections.abc import Callable, Mapping, Sequence, Sized
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, final
 
+from eess._functions import called
 from eess._refusals import ArchConfigError, Finding
 from eess._runtime import Function, InPlan, Made, Pattern, Referred, Writing, _value, not_given, raw_pattern
 
 if TYPE_CHECKING:
     from eess._builder import ConditionContext
 
-__all__ = ["FLAG", "NUMBER", "TEXT", "Condition", "MadeFunction", "OneOf", "Predicate", "Shape", "SilentExclusion", "Takes", "Value",
-           "define_condition", "define_predicate", "referred", "there"]
+__all__ = ["FLAG", "NUMBER", "TEXT", "Condition", "Each", "MadeFunction", "OneOf", "Predicate", "Shape", "SilentExclusion", "Takes", "Value",
+           "define_condition", "define_predicate", "each", "referred", "there"]
 
 T_contra = TypeVar("T_contra", contravariant=True)
 
@@ -74,26 +75,57 @@ class SilentExclusion(Value):
 class _Written(InPlan):
     """A predicate or a condition the author wrote: the plan names its function, and says what it is and how it describes itself."""
 
-    def __init__(self, kind: str, description: str, call: Callable[..., object]) -> None:
-        self.kind, self.description, self.call = kind, description, call
+    def __init__(self, kind: str, description: str, call: Callable[..., object], message: str | None = None) -> None:
+        self.kind, self.description, self.call, self.message = kind, description, call, message
 
     def in_plan(self, writing: Writing) -> dict[str, Any]:
-        return {"host": writing.function(self.call), "as": self.kind, "description": self.description}
+        number = writing.function(self.call)
+        writing.roles[number] = f'the {self.kind} "{self.description}"'
+        written = {"host": number, "as": self.kind, "description": self.description}
+        return written if self.message is None else {**written, "each": self.message}
+
+
+@final
+class Each(Generic[T_contra]):
+    """What `each()` makes: a function of one element, and what a finding says of one that it answers `False` for."""
+
+    def __init__(self, test: Callable[[T_contra], bool], message: str) -> None:
+        self.test, self.message = test, message
+
+    def __repr__(self) -> str:
+        return f"each({called(self.test)}, {self.message!r})"
+
+
+def each[T](test: Callable[[T], bool], message: str) -> Each[T]:
+    """What `define_condition` takes for a condition of one element: `test` is asked of each element the rule selects, and each it
+    answers `False` for is a finding that says `message`. It raises `CannotJudge` for one it cannot judge."""
+    __tracebackhide__ = True
+    if not callable(test) or isinstance(test, InPlan) or not isinstance(message, str):
+        raise TypeError("each() takes a function of one element, and then what a finding says of one that it answers `False` for, a text")
+    if not message.strip():
+        raise ValueError("each() was given no words for its findings to say")
+    return Each(test, message)
 
 
 def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predicate[T]:
     """A filter of your own, for `.that().satisfy(…)`: `test` is given each element and says whether it is judged. `description`
-    says it in the rule's sentence. The fields of an element are not typed yet: annotate the parameter of `test` as `Any` to read
-    them."""
+    says it in the rule's sentence. Annotate the parameter of `test` with the element the rule is about, or as `Any` to read the
+    fields of one that has none typed yet."""
     __tracebackhide__ = True
     return Predicate(_Written("predicate", *_described("define_predicate", description, test)))
 
 
-def define_condition[T](description: str, evaluate: Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
-    """A condition of your own, for `.should().satisfy(…)`: `evaluate` is given the elements judged and what the rule says of
-    itself (`ConditionContext`), and answers a finding for each that fails: `Finding(rule=context["rule"], element=…, file=…,
-    line=…, message=…)`. The fields of an element are not typed yet: annotate the elements as `list[Any]` to read them."""
+def define_condition[T](description: str, evaluate: Each[T] | Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
+    """A condition of your own, for `.should().satisfy(…)`. Where the dialect has `each`, write one that is asked of one element at
+    a time, `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`: such a dialect (eess-py) takes no other yet.
+
+    Elsewhere `evaluate` is given the elements judged and what the rule says of itself (`ConditionContext`), and answers a finding
+    for each that fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`. The fields of an element may not be
+    typed yet: annotate the elements as `list[Any]` to read them."""
     __tracebackhide__ = True
+    if isinstance(evaluate, Each):
+        described, test = _described("define_condition", description, evaluate.test)
+        return Condition(_Written("condition", described, test, evaluate.message))
     return Condition(_Written("condition", *_described("define_condition", description, evaluate)))
 
 
