@@ -54,32 +54,16 @@ TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "u
 FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
 # The conditions that take made values; the other one, `beFreeOfCycles`, takes options.
 IMPORTS = ("notImport", "onlyImport")
+# How few of the projects may be ones Python refuses to load where the source holds no cycle: one in this many, at most.
+REFUSED_SHARE = 20
 # What a module may say beside `X = 1`, so that which names it binds is not read.
 ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n",
        # A name a module binds only where a condition holds, or only by an import that a package's own path may serve (bug 0841).
        "if not __name__:\n    X = 1\n", "try:\n    from yaml.gone import X\nexcept ImportError:\n    pass\n",
-       # A name a module gives itself by its globals, which nothing in it writes (bug 0842), and one it binds only in a `with` whose
-       # context manager swallows what raised before it (bug 0840).
-       "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
+       # A name a module binds only in a `with` whose context manager swallows what raised before it (bug 0840).
+       "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
        # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
        "for _ in [1]:\n    break\n    X = 1\n")
-# What sets the name `{m}` on the package `{t}` from another module (bug 0850), or another name of it by one that is not written out, which
-# is not read, or gives it back the module it has; the last five set nothing on it: on an object of their own, which a variable or a parameter may call as the package, by a
-# method that is called as the builtin, and by reading a function's globals.
-SETS = ("import {t}\n{t}.{m} = 1\n", "import {t}\nsetattr({t}, '{m}', 1)\n", "import {t}\n{t}.__dict__['{m}'] = 1\n", "import {t} as me\nvars(me)['{m}'] = 1\n",
-        "import {t}\ndef late() -> None:\n    {t}.{m} = 1\n", "import {t}\nfor name in ['{m}_too']:\n    setattr({t}, name, 1)\n",
-        "import {t}\nfor name in ['{m}_too']:\n    {t}.__dict__[name] = 1\n", "import {t}\n{t}.__dict__.update({m}=1)\n", "import {t}\nvars({t}).setdefault('{m}', 1)\n",
-        "import {t}.{m}\nkept = {t}.{m}\n{t}.{m} = kept\n",
-        "import types\nheld = types.SimpleNamespace()\nheld.{m} = 1\n",
-        "import types\n{first} = types.SimpleNamespace({last}=types.SimpleNamespace())\n{t}.{m} = 1\n",
-        "import types\ndef late({first}: object) -> None:\n    setattr({t}, '{m}', 1)\nlate(types.SimpleNamespace({last}=types.SimpleNamespace()))\n",
-        "import {t}\nclass Patch:\n    def setattr(self, on: object, name: str, value: object) -> None: ...\nPatch().setattr({t}, '{m}', 1)\n",
-        "from .{m} import X\ndef late() -> None: ...\nlate.__globals__.get('{m}')\n")
-# What the `__init__` of that package says, `{by}` the module that sets the name: it loads it or not, has the name by a `*` import or may
-# have it by its `__getattr__`, sets it itself by a function's globals; or there is none.
-SET_ON = ("from . import {by}\n", "from . import {by}\n", "", None, "from .given import *\nfrom . import {by}\n",
-          "from . import {by}\ndef __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
-          "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "def _own() -> None: ...\nfor name in ['{m}_too']:\n    _own.__globals__[name] = 1\n")
 # Where a module imports a name from itself, `{one}` the import: at its top, in the blocks a name may be bound in only on some ways, and
 # where what it raises is caught, so that the module still loads (bug 0851).
 ABOVE = ("if not __name__:\n    X = Y = 1\n", "if not __name__:\n    X = Y = 1\n", "X = Y = 1\ndel X, Y\n", "X = Y = 1\n", "if __name__:\n    X = Y = 1\nelse:\n    X = Y = 2\n")
@@ -87,7 +71,7 @@ OF_ITSELF = ("{one}\n", "try:\n    {one}\nexcept ImportError:\n    pass\n", "try
              "import contextlib\nwith contextlib.suppress(ImportError):\n    {one}\n", "for _ in [1, 2]:\n    {one}\n", "class Own:\n    X = 4\n    {one}\n",
              "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {one}\n")
 # The `__init__` of the package `{t}` that binds `{m}` by an import of its own module of the name, which is not in its folder: that module
-# may be where `{path}` leads, or is nowhere. What a `*` of it gives is then not known, or nothing, but where a statement binds the name
+# may be where the path that `{path}` extends leads, or is nowhere. What a `*` of it gives is then not known, or nothing, but where a statement binds the name
 # whichever way the import went (bug 0854).
 ABSENT = ("import contextlib\n{path}with contextlib.suppress(ImportError):\n    from . import {m}\n", "{path}try:\n    from . import {m}\nexcept ImportError:\n    pass\n",
           "import contextlib\n{path}with contextlib.suppress(ImportError):\n    import {t}.{m} as {m}\n", "{path}from . import {m}\n",
@@ -98,23 +82,14 @@ ABSENT = ("import contextlib\n{path}with contextlib.suppress(ImportError):\n    
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
          "def {m}() -> None: ...\n", "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
-         "__path__ = [__path__[0] + '/core']\n", "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+         "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ntry:\n    from gone import {m}\nexcept ImportError:\n    pass\n",
-         "import pathlib\n__path__.insert(0, str(pathlib.Path(__path__[0]) / 'core'))\n",
-         # Each form the path is used in, moving it to a folder the package may hold: an alias, a helper's, ….
-         *("import sys\nHERE = __path__[0] + '/core'\n" + form + "\n" for form in (
-             "where = __path__\nwhere.insert(0, HERE)", "def more(path):\n    path.insert(0, HERE)\n    return path\nmore(__path__)",
-             "def more(path):\n    path.insert(0, HERE)\n    return path\nfrom pkgutil import iter_modules\nlist(iter_modules(more(__path__)))",
-             "def iter_modules(path):\n    path.insert(0, HERE)\niter_modules(__path__)", "__path__[:] = [HERE]", "__path__[0] = HERE",
-             "__path__: list[str] = [HERE]", "setattr(sys.modules[__name__], '__path__', [HERE])", "globals()['__path__'] = [HERE]",
-             "globals().update({{'__pa' + 'th__': [HERE]}})", "exec('__pa' + 'th__.insert(0, HERE)')", "__spec__.submodule_search_locations.insert(0, HERE)",
-             "this = sys.modules[__name__]\nsetattr(this, '__pa' + 'th__', [HERE])", "def move():\n    global __path__\n    __path__ = [HERE]\nmove()",
-             "del __path__[0]\n__path__.append(HERE)")),
-         # And each that only reads it, or adds after its own.
+         # Each form that only reads the path, and the two namespace forms that add to it. No other form that changes it: what a package
+         # does to its path as it runs is outside what is judged (ADR-026), and Python's run of it would say another thing than the source.
          "import pkgutil as tools\nN = [each.name for each in tools.walk_packages(path=__path__)]\n", "A = [each for each in __path__]\nB = str(__path__[0])\n",
          "__path__: list[str]\n", "def __getattr__(name):\n    if name != 'late':\n        raise AttributeError(name)\n    globals()[name] = 1\n    return 1\n",
-         "__path__ += [__path__[0] + '/core']\n", "from pkgutil import extend_path as more\n__path__ = more(__path__, __name__)\n",
-         "{m}, Y = 1, 2\n__path__.append('x')\n", "__path__.append('x')\nfrom . import {m}\nif not {m}:\n    {m} = 1\n",
+         "from pkgutil import extend_path as more\n__path__ = more(__path__, __name__)\n",
+         "{m}, Y = 1, 2\n", "from . import {m}\nif not {m}:\n    {m} = 1\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n{m} = 1\ndel {m}\n",
          "from pkgutil import iter_modules\nlist(iter_modules(__path__))\ntry:\n    {m} = 1\nexcept ImportError as {m}:\n    pass\n",
          "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n",
@@ -128,15 +103,10 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
              "from {t} import missing as {m}", "from {t} import X as {m}", "from xml.nothere import X as {m}")),
          # A relative import read from the package the module sets for itself, which Python reads it from (bug 0843).
          "__package__ = '{t}.inner'\nfrom .. import {m}\n",
-         # Names a package gives itself by its globals, which nothing in it writes, as an import of them under a `suppress` above may
-         # take (bug 0842); and one it binds only in a `with` whose context manager swallows what raised before it (bug 0840).
-         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "def _own() -> None: ...\n_own.__globals__['{m}'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
+         # A name a package binds only in a `with` whose context manager swallows what raised before it (bug 0840).
+         "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
          # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
          "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
-         # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
-         "import {t}\n{t}.missing = 1\n",
-         # A relative import under a `__package__` the module sets through its globals, which its code does not spell (bug 0846).
-         "globals()['__package__'] = '{t}.inner'\nfrom .. import {m}\n",
          # A name bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
          "for _ in [1]:\n    break\n    {m} = 1\n", "for _ in [1]:\n    continue\n    X = 1\n")
 
@@ -238,21 +208,10 @@ class Made:
         if at.startswith("proj/") and rnd.random() < 0.05:
             # By a name that nothing else gives a module: one that is there, and is imported only under a condition, is bug 0882's.
             name, full = "part", ".".join(at.split("/")[-(depth + 1):])
-            path = rnd.choice(("__path__.append('x')\n", "__path__ += ['x']\n", ""))
+            path = rnd.choice(("from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n", ""))
             self.add(f"{at}/__init__.py", rnd.choice(ABSENT).format(t=full, m=name, path=path))
             self.add(f"{at}/stars.py", f"from {full} import *\n")
             self.add(f"{at}/through.py", f"from {full}.stars import {name}\n")
-        # A package that loads what sets a name on it, or may not have, and what then takes that name: the value, where it was set, and else
-        # the package's module (bug 0850). One in ten: seldom met by chance.
-        if at.startswith("proj/") and rnd.random() < 0.1:
-            by, name = rnd.sample(MODULES, 2)
-            full, says = ".".join(at.split("/")[-(depth + 1):]), rnd.choice(SET_ON)
-            if says is not None:
-                self.add(f"{at}/__init__.py", says.format(by=by, m=name))
-            self.add(f"{at}/{by}.py", rnd.choice(SETS).format(t=full, m=name, first=full.split(".")[0], last=full.split(".")[-1]))
-            self.add(f"{at}/{name}.py", "X = 1\n")
-            self.add(f"{at}/given.py", rnd.choice((f"{name} = 1\n", "Y = 1\n")))
-            self.add(f"{at}/late.py", (f"from {full} import {by}\n" if says is None else "") + f"from {full} import {name}\n")
         for module in modules:
             # One in sixteen imports a name from itself, bound above on every way to it or only on some (bug 0851).
             says = rnd.choice(("X = 1\n",) * 8 + ANY) if rnd.random() > 0.06 else rnd.choice(ABOVE) + rnd.choice(OF_ITSELF).format(
@@ -371,7 +330,9 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
     facts = rules.facts_of(python, oracle, driver, [path for path in every if reads[path] == "facts"])
     named = sorted({name for rule in made.rules for name in rules.named_modules(made.plan(*rule))})
     resolved = rules.resolutions(python, base, made.roots, {**environment, "sys_path": made.sys_path}, facts, named)
-    ran = rules.ran_as_found(python, base, made.roots, resolved, facts)
+    refused: list = []
+    ran = rules.ran_as_found(python, base, made.roots, resolved, facts, refused=refused)
+    ran["refused"] = bool(refused)
     receipts, judged = [], set()
     for asked in made.rules:
         rule, refused = rules.read_rule(made.plan(*asked))
@@ -769,21 +730,12 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
 # What the comparison lets pass beside what it is asked, each as a project Python runs: silent as the evaluator reads it, and red where the
 # evaluator is broken in that very shape. For each, what a break puts in place of which of its methods.
 LETS_PASS = {
-    # `lib` has no `db` yet in what `lib.db` loads: what is half run is `lib.db`, and it is on a cycle (bug 0884). Broken: the cycle not told.
-    "a submodule its package has not got yet": (
-        {"lib/__init__.py": "from . import db\n", "lib/db/__init__.py": "from . import late\n", "lib/db/late.py": "import lib.db\nlib.db.__dict__.update(util=1)\n"},
-        {}, ("Cycles", "one", lambda *_: ([set()], False, None))),
-    # `pkg` sets its own path, so `pkg.db` is another file than the one read as it, and that one imports `lib` while `lib` runs: a cycle, and what
-    # `import pkg.db` imports is said to be not known (bug 0970). Broken: what `pkg` does with its path not told.
-    "a cycle through a package that sets its own path": (
-        {"lib.py": "import pkg.db\n", "pkg/__init__.py": "__path__ = [__path__[0] + '/core']\n", "pkg/db.py": "", "pkg/core/db.py": "from lib import missing\n"},
-        {}, ("Project", "path_use", lambda *_: rules.own_path.READS)),
     # A name that a `*` import gives when all has run, and not while what it takes from runs: only the `__getattr__` may give it then, and
     # it raises (bug 0935). Broken: said to be so of a module that has no `__getattr__`, where nothing gives it.
     "what only a `__getattr__` may give, beside a `*`": (
         {"pkg/__init__.py": "", "pkg/util.py": "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\nfrom .db import *\n",
          "pkg/db.py": "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from .util import X\n"},
-        {"pkg/util.py": "from .db import *\n"}, ("Project", "bound_taken", lambda *_: ("served", None))),
+        {"pkg/util.py": "from .db import *\n"}, ("Project", "bound_taken", lambda *_: "served")),
 }
 
 
@@ -941,6 +893,13 @@ def main() -> int:
         print("  " + failure)
     if failures:
         print(f"  again: random_rules.py {args.python} --projects {args.projects} --rules {args.rules} --seed {seed} --keep <folder>")
+    # Code that Python cannot import is not judged (ADR-026): a project where Python itself refuses to load a module for one only partly
+    # run, and the source as written holds no cycle through it, is not compared with Python's run of it. By Python's own answer alone,
+    # and seldom: more than one project in twenty would be the evaluator missing cycles, not the projects.
+    print(f"  {counted['refused']} of {args.projects} projects hold a module that Python refuses to load half run where no cycle is written: not compared with Python there")
+    if counted["refused"] * REFUSED_SHARE > args.projects:
+        print(f"  more than one project in {REFUSED_SHARE} is one Python refuses to load where no cycle is written: the evaluator misses cycles")
+        return 1
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
         return 1

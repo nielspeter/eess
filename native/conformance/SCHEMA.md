@@ -1083,16 +1083,6 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
   given such a value;
-- `stores` (bug 0850): each name, written out, that the module sets on what a dotted name gives, `{ "line", "reference", "name", "written" }`: the
-  line that sets it; what it is set on, by its index in `references` (`pkg`, `pkg.__dict__`, `pkg.__dict__.update`, `f.__globals__`); the
-  name; and whether what it is given is written out there, so that it is no module: a literal, with a sign or without, an f-string, a list, a
-  tuple, a set or a dictionary, a comprehension or a lambda. What a call or a name gives is not, nor what a loop, a `with` or a tuple of
-  targets shares out. It is set by an assignment, a `for`, a `with` or a comprehension (`pkg.util = 1`); by the builtin
-  `setattr(pkg, "util", 1)`, which a `*` import may bind too, and by no method of that name; and by what puts it in a dictionary of names,
-  `pkg.__dict__`, `vars(pkg)` or `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`, and each that `.update(util=1)` or
-  `.update({"util": 1})` writes. Ordered by line, by `reference`, by `name` and by `written`. A name that is not written out is not listed
-  (bug 0853). An annotation alone sets nothing, and an augmented assignment only what is there; what is set on no dotted name (`f().x = 1`)
-  is not listed;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1205,8 +1195,8 @@ name two imports bind, one relative, naming different modules, is declined `impo
 the resolver reads otherwise than importlib can be asked is pinned in `tests/resolve_limits.rs`:
 a file no root holds, and the declines of task 27, each by name, never "not found" (ADR-026 clause
 3): a path entry that is a file, a module no file was found for while another finder is on
-`sys.meta_path` or a `.pth` line runs code, `__main__`, a submodule of a package that assigns its
-own `__path__`; and the calls that import by a computed name.
+`sys.meta_path` or a `.pth` line runs code, `__main__`, a submodule no folder holds of a package that extends its
+own `__path__` by a namespace form, or whose `__init__` is not read; and the calls that import by a name, a fact of the resolution alone, of which a rule reads only those given a name that is written out.
 
 # Python patterns — schema `eess-py-patterns/1`
 
@@ -1288,16 +1278,17 @@ its own (a definition, an assignment, an import of something else, a `*` import 
 `__getattr__`; `from . import x` in `m`'s own `__init__` binds the submodule itself), and `m` beside it where
 it does or where `m`'s source is not read. `x` that is neither bound by `m` nor a module of it is an import that resolves to
 nothing, and so is any `x` of a namespace package, which binds nothing, and one a plain module of the project
-binds nowhere (where what it binds is not read, a file of the project that bears the name `m.x` makes it not known); where `m` sets its own `__path__`, is not the project's or binds names that are not read, `m.x`
+binds nowhere (where what it binds is not read, a file of the project that bears the name `m.x` makes it not known); where `m` extends its own `__path__` by a namespace form, is not the project's or binds names that are not read, `m.x`
 may be a submodule or an attribute, and is a cause only where that decides (where `m`, but for a package of the
-standard library, sets its `__path__`, `m.x` may be anyone's, so whose it is is not known). A module Python itself
+standard library, extends its `__path__`, `m.x` may be anyone's, so whose it is is not known). A module Python itself
 puts under another in `sys.modules` (`from os import path`) is named as that module, `os.path`. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
 `__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
 project.
 
 A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, as `notCall` reads it below: an assignment's, or one a module of the project hands on) that is
 given one text, and nothing else, where that is a module's name, imports it as `import` does, for each of the three
-conditions; any other read of one of them, and any of `pkgutil.resolve_name`, imports what is not known.
+conditions; any other read of one of them, a call given a name that is computed among them, is passed over: no import, no finding and
+no cause, for the source is judged as it is written ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7).
 
 `beFreeOfCycles` asks of each module selected whether an import of it leads back to it, through the project's files,
 selected or not, each the file it is by whatever path it is reached. An import leads to what it **depends on**, which is the one
@@ -1402,25 +1393,26 @@ outside the project whose name a file of the project would have under a root nob
 the project itself): the finding says which file, and to give its root. A folder that is a package is such a root only
 where the package of that name in it holds the importing file and the installed one holds that file too, in its place, so is
 a copy; else the installed one is meant, as Python 3 means it (`import celery` in `proj/`, beside `proj/celery.py`). A module under a package of the project
-whose `__init__` replaces its `__path__`, or adds to it where a folder with no `__init__` lies between, since
+whose `__init__` extends its `__path__` by a namespace form, where a folder with no `__init__` lies between, since
 another may be found first, whatever the target; a name such a package binds is what is imported only where the
 statement that binds it is one of the module's own body, under no `if`, `try` or other block, and nothing in the module
-takes the name away again (a `del`, an `except … as`; a function's or a class's own name is not it), an import of the package's own submodule of that name being no such statement. And a module no folder holds, under any package that sets its `__path__`. A
+takes the name away again (a `del`, an `except … as`; a function's or a class's own name is not it), an import of the package's own submodule of that name being no such statement. And a module no folder holds, under any package that extends its `__path__` so, or whose `__init__` is not read. A
 namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
 allows it where each is allowed, and whose it is is not known where its folders are not all one's.
 
-What a package does with its own `__path__` is read from the parse of its `__init__`, each use by the node that holds it, and never by
-the text of a line (`src/own_path.rs`; the recorder's `own_path.py` reads it from the child up, and CPython runs each fixture). It
-**only reads** it where it is the argument of `pkgutil.iter_modules` or `walk_packages` (by what the name resolves to), iterated, one
-folder of it taken (`__path__[0]`), or annotated with no value. It **adds** to it with `__path__ = extend_path(__path__, __name__)`,
-`.append(…)`, `.extend(…)`, `+=` and `declare_namespace(__name__)`. **Every other use replaces it**, a text that holds its name and a source that
-does not parse among them, and so does a `*` import of a module whose `__all__` lists `__path__`. What may change it **without naming it** is
-taken to add to it, so a module the package's own folder holds is the one found, and one it lacks is not known; of an installed package it is not
-asked at all:
-`exec` and `eval`; the module's names as a whole (`globals()`, `locals()`, `vars()`), but to read or set one by a text; the module itself
-(`sys.modules[…]` but to read one of its own names, `import_module(__name__)`, `__spec__`); and a `*` import of a module whose `__all__`
-is not read: what is not texts, sums and `*` of lists, or the `__all__` of another module, which is followed. In the
-module's own `__getattr__`, which Python calls once the module has run and for a name it lacks, those are not asked, `exec` apart.
+What a package does with its own `__path__` is read from the parse of its `__init__`, and never by the text of a line (`src/own_path.rs`; the
+recorder's `own_path.py`), for the two namespace forms alone: `__path__ = extend_path(__path__, __name__)`, of `pkgutil`'s function by what
+the name resolves to, and `pkg_resources.declare_namespace(__name__)`. Either **adds** to it: a module the package's own folder holds is the
+one found, and one it lacks is not known. An `__init__` that is not read, or does not parse, is **not read**: a module its folder lacks is
+not known, and the finding says that. **Nothing else is followed** ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+clause 7): a path replaced, appended to or inserted into, one changed through `globals()`, `exec`, `sys.modules` or `__spec__`, and one that a
+`*` import gives are the source as it stands, and the package's modules are those its folder holds.
+
+A set's `rules.json` may name, in `rewritten_at_run_time`, the files of its fixture that change at run time what an import means, each by its
+path under `fixture/` with what it does. The recorder runs every import of a fixture by Python and stops where Python did otherwise than the
+evaluator reads; of an import that such a file makes, is found as, lies under or leads Python through, Python's run says nothing of the
+source as written, so it is counted as not compared and printed. A name that is no file of the fixture, and one that took no import out of
+the comparison, stops the recording.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the
 host sends the roots in one order, and a runner may put any first): one answer is the answer, two
@@ -1435,8 +1427,7 @@ An import that resolves to nothing, or that eess-py declines, is named by its na
 nothing in the project's folder and nothing in what is named could be imported by the first part of its
 name: it is none of them. `onlyImport` settles no broken import, but for one under `except ImportError` by its name.
 What is not known is a cause, a finding nothing suppresses: a file with no facts and
-an element a filter cannot judge, each a subject; an import, on its line; a read of
-`importlib.import_module`, `importlib.__import__` or `__import__`; and a target a finder or a `.pth` line may
+an element a filter cannot judge, each a subject; an import, on its line; and a target a finder or a `.pth` line may
 serve. A target whose folders hold no Python (what is left in `__pycache__` is none) is dead. A target under the standard library's name that no folder holds names a module only where Python
 itself puts one in `sys.modules` (`os.path`), by each version. A decorator whose module may be another than the one found is not known either. A decorator names what its import gives it by
 every name that module's file has; one imported from a module nothing holds is not known where what is

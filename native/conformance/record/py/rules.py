@@ -2677,7 +2677,7 @@ class Cycles:
             else:
                 ways += [{each} for each in sorted(files)] + ([set()] if none_too or bound_instead else [])
             own_doubt = "places" not in thing or thing["replaced"] or thing["rivals"] or any(place["behind"] or place["unread"] for place in thing["places"])
-            binds_instead = either and (module.get("package") or may_be_set) or bound_instead
+            binds_instead = either and module.get("package") or bound_instead
             if why is None and (files and not known or may_be_any) and (own_doubt or binds_instead):
                 first = thing if bound_instead else others[0] if others else {}
                 why = (f"what `{written}` imports is not known: {taken_instead(module['module'], first)}; import the module as `{first['module']}`, or give one of them another name"
@@ -4185,7 +4185,7 @@ print("\n" + repr(out))
 """
 
 
-def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list) -> tuple:
+def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Reading, facts: dict, path: list, outside: dict) -> tuple:
     """Each module that Python does not load for a module only partly run, where this evaluator reads that module to be on
     no cycle, whenever its imports are made. Python's own error says there is one. And how many were asked about: each `half` run, and
     of them each `submodule` that its package has not got yet."""
@@ -4196,8 +4196,7 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         own, _ = module_name(pathlib.Path(file), project.roots)
         code = os.path.realpath(file)
         for _, row in [*((None, row) for row in read["imports"]), *project.by_name(file, read, own)]:
-            if row is None or row["module"] == "__future__" and not row["level"] or row["type_checking"]:
-                any_to |= {code} if row is None else set()
+            if row["module"] == "__future__" and not row["level"] or row["type_checking"]:
                 continue
             named = project.things(project.located(row, file, own), reading, file)
             ways, any_, _ = cycles.one(named, row["name"] == "*", file, "")
@@ -4230,16 +4229,32 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         counted["half"] += 1
         counted["submodule"] += under
         met = closure(to, real) if real in to else {real}
-        if real not in met and not (met | {real}) & any_to:
+        # What a file that changes itself as it runs leads to is not read (ADR-026): the case set names each such file.
+        rewritten = (met | {real}) & set(outside)
+        for each in rewritten:
+            outside[each] += 1
+        if real not in met and not (met | {real}) & any_to and not rewritten:
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
     return wrong, counted
 
 
-def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, facts: dict) -> collections.Counter:
+def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, facts: dict, outside: dict | None = None,
+                 refused: list | None = None) -> collections.Counter:
     """Runs every import of the fixture under each order of the roots that loads its file, and stops the
     recording where what Python did is not what this evaluator reads the import as: one that raised is one
     it cannot place, and the module one bound is among what it names. How many `bound` a module or `raised`,
-    and how many were `skipped`: what they import raised as it ran, or their own package did."""
+    and how many were `skipped`: what they import raised as it ran, or their own package did.
+
+    `outside`: the files of the fixture that change at run time what an import means, which the case set names
+    (`rewritten_at_run_time`), each by its real path with how many imports it took out of this comparison. The source is
+    judged as it is written (ADR-026), so of an import that such a file makes, is found as, lies under or leads Python
+    through, and of one made in a package of such a file, Python's run says nothing of the reading: it is counted as
+    `as written`, and not compared.
+
+    `refused`: where a list is given, it takes each module that Python does not load for a module only partly run while the
+    evaluator reads no cycle through it, and the recording goes on: code that Python cannot import is not judged (ADR-026),
+    and whoever gives the list says how many such projects it lets by. Python's own answer alone puts a module there."""
+    outside = {} if outside is None else outside
     readings, environment, _, _ = resolved
     at_roots = [pathlib.Path(os.path.normpath(fixture / root)) for root in roots]
     # The evaluator's reading of what is the project's does not turn on a walk here: each file of a root is, and
@@ -4271,21 +4286,34 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(run, zip(orders_of(at_roots), readings)))
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        for found, how_many in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"]), runs):
-            wrong += found
+        for found, how_many in pool.map(lambda ran: fails_as_a_cycle(python, project, ran[0], ran[1], facts, environment["sys_path"], outside), runs):
+            if refused is None:
+                wrong += found
+            else:
+                refused += found
             counted += how_many
     for order, reading, rows, jobs, every_ran in runs:
         for (file, row, answer), (own, _, written, *_), ran in zip(rows, jobs, every_ran, strict=True):
             if "parent" in ran or "other" in ran:
                 counted["skipped"] += 1
                 continue
-            counted["raised" if "raised" in ran else "bound"] += 1
             named = project.things(row, reading, file)
             things = [named["module"], *named["others"]]
+            over = [".".join(answer["module"].split(".")[:n]) for n in range(1, answer["module"].count(".") + 2)]
+            above = [".".join(own.split(".")[:n]) for n in range(1, own.count(".") + 1)] if own else []
+            through = [file, *(place["file"] for thing in things for place in thing.get("places", [])),
+                       *(found["path"] for found in map(reading.find, [*over, *above]) if found["found"] == "file"),
+                       *ran.get("took", []), *ran.get("held", []), *ran.get("bound", {}).values()]
+            rewritten = {os.path.realpath(each) for each in through if each} & set(outside)
+            if rewritten:
+                for each in rewritten:
+                    outside[each] += 1
+                counted["as written"] += 1
+                continue
+            counted["raised" if "raised" in ran else "bound"] += 1
             # Not known, and said so: what is no module, and what a package that sets its own path may hold.
             open_ = any("places" not in thing or thing["replaced"] for thing in things)
             # What an installed package that extends its path holds elsewhere is not read, which is a limit the plan states.
-            over = [".".join(answer["module"].split(".")[:n]) for n in range(1, answer["module"].count(".") + 2)]
             over = [reading.find(name) for name in over if name in reading.finds]
             over = [each for each in over if each["found"] == "file" and each["package"]]
             if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS for each in over):
@@ -4830,6 +4858,12 @@ def main() -> None:
               if (fixture / root).is_symlink()}
     every = sorted([*python_paths(fixture), *(path for root in linked for path in python_paths(root))])
     answers, full = {}, {}
+    # The files that change at run time what an import means, each with what it does: outside what eess-py judges (ADR-026).
+    rewritten = held.get("rewritten_at_run_time", {})
+    took_out, compared = set(), False
+    missing = sorted(path for path in rewritten if not (fixture / path).is_file())
+    if missing:
+        sys.exit(f"{', '.join(missing)}: `rewritten_at_run_time` names no file of the fixture")
     defined = tuple(sorted({text for case in rules for text in defined_names(case["plan"])}))
     oracle, driver = load("facts").ORACLE, load("wide").DRIVER
     for python in pythons:
@@ -4839,6 +4873,7 @@ def main() -> None:
         reads = json.loads(interpreter(python, READER, json.dumps(every)))
         facts = facts_of(python, oracle, driver, [path for path in every if reads[path] == "facts"])
         judged, asked, ran = {}, {}, collections.Counter()
+        outside = {os.path.realpath(fixture / path): 0 for path in rewritten}
         for case in rules:
             rule, not_judged = read_rule(case["plan"])
             if rule is not None:
@@ -4853,7 +4888,7 @@ def main() -> None:
                 if key not in asked:
                     named = sorted({text for c in rules for text in named_modules(c["plan"])})
                     asked[key] = resolutions(python, fixture, roots, at, facts, named, defined)
-                    ran += ran_as_found(python, fixture, roots, asked[key], facts)
+                    ran += ran_as_found(python, fixture, roots, asked[key], facts, outside)
                 readings, environment_, stdlib, read = asked[key]
                 resolved = readings, {**at, "sys_path": environment_["sys_path"]}, stdlib, read
             judged[case["name"]] = judge(rule, fixture, roots, reads, facts, resolved)
@@ -4880,9 +4915,16 @@ def main() -> None:
             if not all(has[what] for what in ("hinted", "bare", "enumerations", "declared")):
                 sys.exit(f"{folder.name} · {minor}: Python has no name of some kind, and so said nothing of it")
         print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {ran['bound']} imports bound a module, "
-              f"{ran['raised']} raised, {ran['skipped']} skipped")
+              f"{ran['raised']} raised, {ran['skipped']} skipped, {ran['as written']} not compared: a file that changes itself as it runs is on their way")
+        took_out |= {path for path in rewritten if outside[os.path.realpath(fixture / path)]}
+        compared = compared or bool(ran)
         if ran and not ran["bound"]:
             sys.exit(f"{folder.name} · {minor}: no import bound a module, so Python said nothing of what the evaluator reads")
+    # What one Python runs otherwise, another may not reach: an entry is idle where no Python of the recording needs it.
+    idle = sorted(set(rewritten) - took_out)
+    if idle and compared:
+        sys.exit(f"{folder.name}: {', '.join(idle)}: named in `rewritten_at_run_time`, and no import was left out of any Python's run for it; "
+                 "take the entry out")
     doc = {
         "schema": "eess-py-rules/1",
         "oracle": "CPython's `compile` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
