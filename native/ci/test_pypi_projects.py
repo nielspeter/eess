@@ -22,6 +22,8 @@ pypi_projects = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pypi_projects)
 
 GITHUB = {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://github.test/token?x=1", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "bearer-of-the-job"}
+RELEASE = {"GITHUB_WORKFLOW_REF": "nielspeter/eess/.github/workflows/publish.yml@refs/tags/v1.1.0"}
+REHEARSAL = {"GITHUB_WORKFLOW_REF": "nielspeter/eess/.github/workflows/publish-testpypi.yml@refs/heads/main"}
 SEVEN = ["eess-binding", "eess", "eess-md", "eess-gherkin", "eess-mermaid", "eess-py", "eess-crossvalidate"]
 
 
@@ -64,7 +66,9 @@ def run(registry: Registry, names: list[str]) -> tuple[list[str] | None, str]:
     said = io.StringIO()
     with contextlib.redirect_stderr(said), contextlib.redirect_stdout(said):
         try:
-            made: list[str] | None = pypi_projects.make(names, GITHUB, registry.fetch, lambda seconds: None, index=registry.index)
+            rehearsal = registry.index != "https://pypi.org"
+            publisher = pypi_projects.publisher_of(REHEARSAL if rehearsal else RELEASE, "testpypi" if rehearsal else "release")
+            made: list[str] | None = pypi_projects.make(names, GITHUB, registry.fetch, lambda seconds: None, publisher, index=registry.index)
         except SystemExit:
             made = None
     return made, said.getvalue()
@@ -107,6 +111,22 @@ class Projects(unittest.TestCase):
         made, said = run(Registry([], [], index="https://test.pypi.org"), ["eess"])
         self.assertIsNone(made)
         self.assertIn("https://test.pypi.org refused the exchange (invalid-publisher", said)
+        self.assertIn("needs a pending publisher: owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi", said)
+
+    def test_each_stop_names_the_publisher_this_jobs_identity_matches(self) -> None:
+        # The rehearsal's is not the release's: a publisher added as the other's would never be found.
+        made, said = run(Registry([], ["eess"], index="https://test.pypi.org"), ["eess", "eess-md"])
+        self.assertIsNone(made)
+        self.assertIn("add the next for eess-md at https://test.pypi.org/manage/account/publishing/ "
+                      "(owner nielspeter, repository eess, workflow publish-testpypi.yml, environment testpypi)", said)
+        self.assertNotIn("environment release", said)
+        made, said = run(Registry([], ["eess"]), ["eess", "eess-md"])
+        self.assertIn("at https://pypi.org/manage/account/publishing/ (owner nielspeter, repository eess, workflow publish.yml, environment release)", said)
+        self.assertNotIn("testpypi", said)
+        for variables, named in (({}, "release"), (RELEASE, ""), ({"GITHUB_WORKFLOW_REF": "nielspeter/eess"}, "release")):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as refused:
+                pypi_projects.publisher_of(variables, named)
+            self.assertIn("which publisher this job is cannot be said", refused.getvalue())
 
     def test_a_later_release_exchanges_nothing(self) -> None:
         registry = Registry(SEVEN, [])

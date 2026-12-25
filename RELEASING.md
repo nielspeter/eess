@@ -547,7 +547,7 @@ otherwise is refused three times, each before anything is uploaded:
 checks them on a clean runner of each platform at Python 3.12 and 3.15: installed from the files
 alone, a rule file judged, the fallback's refusal read. `publish-pypi` waits on all of it, in the
 environment `release`, beside `publish`: **two jobs wait for the release's "go"** (whether GitHub
-asks once for both or once for each is seen at the first release, or at a rehearsal). It attests
+asks once for both or once for each is seen at the first release). It attests
 every wheel and uploads all of them in one call, by trusted publishing (no token) with PyPI's own
 attestations. PyPI checks no dependency at an upload; the files go up by name, `eess` before
 `eess-binding` before the dialects, so for the seconds between two files `pip install eess` finds
@@ -650,11 +650,19 @@ publishers and the same limit of three, from a commit and not a tag, with nothin
 
 It builds the wheels as a release does, so it also proves the release's stamps on every platform.
 GitHub starts a workflow by hand only once its file is on `main`, so the rehearsal's place is after
-the branch that brings it has merged and before the tag; the same holds for starting
-`native-platforms` by hand.
-A version uploaded there is spent there and nowhere else. Until the account and its publishers
-exist the workflow does nothing: it is started by hand only, and without a publisher it stops before
-any upload.
+the branch that brings it has merged and before the tag. `native-platforms.yml` is on `main` already
+(without its manual start), so `--ref` of a branch that has it may start it before the merge: not
+tried, and one command tells.
+
+**It proves once for each version.** A version uploaded there is spent there and nowhere else, and a
+second rehearsal of the same versions finds every project and every file, exchanges nothing, skips
+every upload and is green, having proved nothing. It does not show whether GitHub asks once or twice
+for `release` (it has one job, in `testpypi`, an environment GitHub makes at the first run, with no
+reviewer). And TestPyPI's names are not PyPI's: one of the seven may be taken there, which its form
+says when the publisher is added, and which says nothing about the release.
+
+Until the account and its publishers exist the workflow does nothing: it is started by hand only, and
+without a publisher it stops before any upload, naming the publisher to add.
 
 ## Gotchas (learned the hard way)
 

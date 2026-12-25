@@ -191,7 +191,7 @@ jobs:
       # why, and why it stops twice by design on the first release). From the second release on this
       # asks PyPI seven questions and changes nothing.
       - name: Every project of the release exists on PyPI
-        run: python native/ci/pypi_projects.py dist/py
+        run: python native/ci/pypi_projects.py --environment release dist/py
       # v1.14.3, pinned by its commit, for it runs with the release's identity; called once, as its
       # authors support it. It uploads by file name: `eess`, then `eess-binding`, then the dialects.
       # PyPI checks no dependency at an upload, so the order matters only for the seconds between two

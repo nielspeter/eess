@@ -1,7 +1,7 @@
 """Before a release's wheels are uploaded (plan 0686, task 68): every project they belong to exists on
 PyPI, so that no upload is refused halfway through a release.
 
-    python native/ci/pypi_projects.py [--index https://test.pypi.org] <folder of wheels>...
+    python native/ci/pypi_projects.py --environment <the job's> [--index https://test.pypi.org] <folder of wheels>...
 
 Why it is needed, read in PyPI's own source on 2026-12-25 (`warehouse/oidc/views.py`, `mint_token_from_oidc`,
 and `PendingGitHubPublisher.reify` in `warehouse/oidc/models/github.py`): a project that does not exist yet
@@ -26,6 +26,9 @@ round but the last stops here, by design, and names the projects to add next.
 round that uploads is approved, all of them are under "Your projects" on pypi.org (RELEASING.md).
 
 `--index` names another index that does as PyPI does, which is TestPyPI (`publish-testpypi.yml`).
+`--environment` is the environment the job runs in, which no variable of GitHub's carries: with the
+workflow's file, read from `GITHUB_WORKFLOW_REF`, it is the publisher this job's identity matches, and so the
+one each stop tells its reader to add.
 
 Uses GitHub's `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN` (a job with `id-token:
 write`), as PyPI documents the exchange (docs.pypi.org, "Using a publisher", the manual way). Standard
@@ -36,6 +39,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -47,8 +51,16 @@ from typing import NoReturn
 PYPI = "https://pypi.org"
 #: How many pending publishers PyPI lets one account hold at a time.
 AT_ONCE = 3
-#: What a pending publisher of eess's is, for the one who adds it.
-PUBLISHER = "owner nielspeter, repository eess, workflow publish.yml, environment release"
+
+
+def publisher_of(environment: Mapping[str, str], named: str) -> str:
+    """The pending publisher that the identity of this job matches, for the one who adds it: the workflow's own
+    file, from `GITHUB_WORKFLOW_REF` (`owner/repository/.github/workflows/<file>@<ref>`), and the job's environment."""
+    ref = environment.get("GITHUB_WORKFLOW_REF", "")
+    found = re.fullmatch(r"([^/]+)/([^/]+)/\.github/workflows/([^/@]+)@.+", ref)
+    if found is None or not named:
+        die(f"which publisher this job is cannot be said: GITHUB_WORKFLOW_REF is {ref!r} and --environment {named!r}")
+    return f"owner {found[1]}, repository {found[2]}, workflow {found[3]}, environment {named}"
 
 #: `fetch(method, url, headers, body)` answers the status and the body.
 Fetch = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes]]
@@ -108,7 +120,7 @@ def exists(name: str, fetch: Fetch, index: str = PYPI) -> bool:
     return status == 200
 
 
-def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI) -> None:
+def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI, publisher: str = "this workflow's, in this job's environment") -> None:
     """The workflow's identity, exchanged at PyPI for an upload token, which is dropped."""
     url, bearer = environment.get("ACTIONS_ID_TOKEN_REQUEST_URL"), environment.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
     if not url or not bearer:
@@ -131,16 +143,16 @@ def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI) ->
         except (ValueError, AttributeError, TypeError):
             why = ""
         die(f"{index} refused the exchange ({why or f'status {status}'}). A project that is not there yet needs a pending "
-            f"publisher: {PUBLISHER}")
+            f"publisher: {publisher}")
 
 
-def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: Callable[[float], None], tries: int = 6,
-         index: str = PYPI) -> list[str]:
+def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: Callable[[float], None], publisher: str,
+         tries: int = 6, index: str = PYPI) -> list[str]:
     """Each of `names` the index did not have, after an exchange for each has made it; stops where one is still
     not there, naming the ones to add a pending publisher for next."""
     missing = [name for name in names if not exists(name, fetch, index)]
     for _ in missing:
-        exchange(environment, fetch, index)
+        exchange(environment, fetch, index, publisher)
     still = missing
     for attempt in range(tries):
         still = [name for name in still if not exists(name, fetch, index)]
@@ -153,21 +165,25 @@ def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: C
         f"{index} has no project {', '.join(still)} after {len(missing)} exchange(s)"
         + (f" (made now: {', '.join(made)})" if made else "")
         + f", so none of them has a pending publisher. Nothing was uploaded. An account holds {AT_ONCE} pending publishers at "
-        f"once: add the next for {', '.join(still[:AT_ONCE])} at {index}/manage/account/publishing/ ({PUBLISHER}), then "
+        f"once: add the next for {', '.join(still[:AT_ONCE])} at {index}/manage/account/publishing/ ({publisher}), then "
         "\"Re-run failed jobs\" (never \"Re-run all jobs\", which builds other wheels). If they were added, the answer "
         "may be an old one: re-run the same way."
     )
 
 
 def main() -> None:
-    args, index = sys.argv[1:], PYPI
-    if args[:1] == ["--index"] and len(args) > 1:
-        index, args = args[1].rstrip("/"), args[2:]
+    args, index, named = sys.argv[1:], PYPI, ""
+    while len(args) > 1 and args[0] in ("--index", "--environment"):
+        if args[0] == "--index":
+            index = args[1].rstrip("/")
+        else:
+            named = args[1]
+        args = args[2:]
     folders = [pathlib.Path(arg) for arg in args]
-    if not folders or not index.startswith("https://") or any(arg.startswith("-") for arg in args):
-        die("usage: pypi_projects.py [--index https://test.pypi.org] <folder of wheels>...")
+    if not folders or not named or not index.startswith("https://") or any(arg.startswith("-") for arg in args):
+        die("usage: pypi_projects.py --environment <the job's> [--index https://test.pypi.org] <folder of wheels>...")
     names = projects_of(folders)
-    made = make(names, os.environ, over_http, time.sleep, index=index)
+    made = make(names, os.environ, over_http, time.sleep, publisher_of(os.environ, named), index=index)
     print(f"pypi-projects: {index} has the {len(names)} projects of these wheels ({', '.join(names)}); "
           + (f"made now from their pending publishers: {', '.join(made)}" if made else "none was made now")
           + ". Before the upload is let go: each is under \"Your projects\" there, for a name another took answers the same")

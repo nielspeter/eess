@@ -20,6 +20,9 @@ name: Rehearse the PyPI release on TestPyPI
 # GitHub starts a workflow by hand only once its file is on `main`: the rehearsal's place is after the
 # branch that brings this file has merged, and before the release's tag.
 #
+# It proves once for each version: a second run of the same versions finds every project and every
+# file there, exchanges nothing, skips every upload and is green, having proved nothing.
+#
 # The steps of `publish-testpypi` are `publish-pypi`'s, but for the index: keep the two alike.
 
 on:
@@ -70,7 +73,7 @@ jobs:
       # No build-provenance attestation here: that is GitHub's record of a release's bytes, and these
       # are a rehearsal's. The index's own attestations are made by the upload below.
       - name: Every project of the release exists on TestPyPI
-        run: python native/ci/pypi_projects.py --index https://test.pypi.org dist/py
+        run: python native/ci/pypi_projects.py --environment testpypi --index https://test.pypi.org dist/py
       - name: Publish to TestPyPI (trusted publishing + attestations)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
