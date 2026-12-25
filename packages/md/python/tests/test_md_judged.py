@@ -666,6 +666,52 @@ def test_the_run_counts_what_comments_waived_in_every_dialect(docs_folder: pathl
     assert ran.stderr.count("docs/links in ") == ran.stderr.count("app/no-json in ") == 1, ran.stderr
 
 
+def test_rule_files_of_several_dialects_are_one_run_and_one_report(docs_folder: pathlib.Path) -> None:
+    # Plan 0686, task 88: `eess check` takes rule files of every dialect, and the kernel's report counts the findings of each once,
+    # a function of the author's among the rules (task 85).
+    pytest.importorskip("eess_py")
+    pytest.importorskip("eess_gherkin")
+    write(docs_folder, {
+        "docs/a.md": "# A\n\n[c](c.md)\n",
+        "app/b.py": "import json\n",
+        "specs/a.feature": "Feature: F\n  Scenario: one\n  Scenario: one\n",
+        "md_rules.py": """
+            from eess_md import MdLink, corpus, define_condition, each, links
+
+            def local(link: MdLink) -> bool:
+                return link.doc.rel_path != "docs/a.md"
+
+            c = corpus(roots=["docs/**"])
+            RULES = [links(c).should().resolve().rule(id="docs/links"),
+                     links(c).should().satisfy(define_condition("be elsewhere", each(local, "is in a.md"))).rule(id="docs/elsewhere")]
+        """,
+        "py_rules.py": """
+            from eess_py import modules, project, stdlib
+
+            RULES = [modules(project()).that().reside_in("app/**").should().not_import(stdlib()).rule(id="app/no-json")]
+        """,
+        "spec_rules.py": """
+            from eess_gherkin import features, scenarios
+
+            RULES = [scenarios(features(roots=["specs/**"])).should().have_unique_titles().rule(id="specs/titles")]
+        """})
+    files = ("md_rules.py", "py_rules.py", "spec_rules.py")
+    ran = eess(docs_folder, "check", "--format", "json", *files)
+    said = json.loads(ran.stdout)
+    found = sorted((v["ruleId"], pathlib.Path(v["file"]).name, v["line"]) for v in said["violations"])
+    assert (ran.returncode, found) == (1, [("app/no-json", "b.py", 1), ("docs/elsewhere", "a.md", 3), ("docs/links", "a.md", 3),
+                                           ("specs/titles", "a.feature", 2), ("specs/titles", "a.feature", 3)]), ran.stdout + ran.stderr
+    assert said["summary"]["errors"] == 5
+    terminal = eess(docs_folder, "check", "--format", "terminal", *files)
+    assert terminal.returncode == 1 and "4 of 4 rules failing" in terminal.stderr and "across 3 files" in terminal.stderr, terminal.stderr
+    for at in ("docs/a.md:3", "app/b.py:1", "specs/a.feature:2", "is in a.md"):
+        assert at in terminal.stdout + terminal.stderr, (at, terminal.stderr)
+    # Mended, the same run is green and says how much it judged.
+    write(docs_folder, {"docs/a.md": "# A\n", "docs/b.md": "# B\n\n[a](a.md)\n", "app/b.py": "", "specs/a.feature": "Feature: F\n  Scenario: one\n"})
+    mended = eess(docs_folder, "check", "--format", "terminal", *files)
+    assert mended.returncode == 0 and "4 rules across 3 files · 0 failing" in mended.stderr, mended.stdout + mended.stderr
+
+
 def test_a_second_run_counts_its_own_waivers_alone(docs_folder: pathlib.Path) -> None:
     # What an author of a tool that runs `eess check` more than once in a process reads (`eess._cli.main`).
     write(docs_folder, {
