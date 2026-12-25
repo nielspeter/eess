@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Draft. A known limit of eess-py as a whole. The owner accepted it on 2026-12-23.
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): a `__package__` that another module's code sets is a change made as the code runs. The owner had accepted it as a limit on 2026-12-23; the amendment states it.
 - **Severity:** High by the board's scale, for it is a false green. Not met: none of the 102,701 Python files of the 314 projects of the reviews was found to do it, by the forms that its text can show.
-- **Origin:** self-found · measuring what the second rule of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) lets pass
+- **Origin:** self-found · measuring what the second rule of [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) lets pass
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -24,7 +24,7 @@ def fix(name): sys.modules[name].__package__ = "other"
 
 The first is set by the other module. In the others the other module hands over the module's own object, and the write goes by a name that is not written out, or by other code again.
 
-[Bug 0883](./0883-a-package-that-another-module-sets-on-a-module-is-not-read.md) is the neighbour: there the other module has this one by its own import of it, and here it is handed over.
+[Bug 0883](../0883-a-package-that-another-module-sets-on-a-module-is-not-read.md) is the neighbour: there the other module has this one by its own import of it, and here it is handed over.
 
 ## Root cause
 
@@ -38,4 +38,4 @@ An author can import by the module's full name, which `__package__` does not tou
 ## Verification
 
 - [x] Each run by Python 3.12 to 3.15, and the first three asked of eess-py as it is, alone in the module.
-- [ ] A case for each, red first
+- [x] dropped-on-purpose — code that changes itself as it runs is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): A case for each, red first

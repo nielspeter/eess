@@ -4,7 +4,7 @@
 
 - **State:** Draft
 - **Severity:** Low. No answer of eess-py's is wrong. The evaluator that its recorded answers come from finds nothing where a glob holds a character class or an extended group, so no case can hold one.
-- **Origin:** self-found · the review of the first rule of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose own harness met it
+- **Origin:** self-found · the review of the first rule of [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose own harness met it
 - **Reported:** 2026-12-23
 
 ## Symptom

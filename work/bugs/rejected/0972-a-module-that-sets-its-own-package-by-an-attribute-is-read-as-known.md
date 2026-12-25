@@ -2,11 +2,11 @@
 
 ## Status
 
-- **State:** Draft
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): `sys.modules[__name__].__package__ = …` changes the module as it runs, and eess-py judges the source as it is written.
 - **Severity:** High by the board's scale, for it is a false green: a relative import is read from the wrong package, and a rule that allows it passes. Not met in real code: 314 public
   projects set a `__package__` attribute in eleven places, each on a module just made or on an object, and none on the module itself. Six of their files read their own import of themselves, and none
   writes by it.
-- **Origin:** self-found · the review of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s first fix, and asking Python what the sabotage rows of its second guard, 2026-12-23. No fix of that bug is in, and this
+- **Origin:** self-found · the review of [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s first fix, and asking Python what the sabotage rows of its second guard, 2026-12-23. No fix of that bug is in, and this
   does not turn on it.
 - **Reported:** 2026-12-23
 
@@ -43,7 +43,7 @@ Whether a module may set its own package is asked only of one that has a way to 
 
 ## What a fix would do
 
-Not the rule that [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) tried. The table is what was thought of in one day, and each hour of asking Python made it longer. That rule's last form of this, names with two underscores in
+Not the rule that [bug 0933](../fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) tried. The table is what was thought of in one day, and each hour of asking Python made it longer. That rule's last form of this, names with two underscores in
 doubt unless they are known to be harmless, would put 257 of 2,357 modules in doubt that are known today: drawn by lot from those of the 314 projects with a relative import.
 
 The first row can be asked for alone. An assignment to an attribute `__package__`, or a `del` of one, is a cause where it stands in a module that has a relative import, unless what it is set on is known to be
@@ -52,4 +52,4 @@ another. Eleven places in the 314 projects would be asked about.
 ## Verification
 
 - [x] Each form run by Python 3.12 to 3.15, and asked of eess-py as it is, alone in its module.
-- [ ] Red test written first: the first row, a cause
+- [x] dropped-on-purpose — code that changes itself as it runs is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red test written first: the first row, a cause

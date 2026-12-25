@@ -2,9 +2,9 @@
 
 ## Status
 
-- **State:** Draft
+- **State:** Draft. Not closed by [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s amendment of 2026-12-25, though the review that led to it listed this record: `__all__ = ["__package__"]` and the `*` import that takes it are statements of the source, which is what eess-py judges, and nothing here runs to change them. The two forms below that put the list together as the module runs are outside by that amendment; the plain list is what is left.
 - **Severity:** High by the board's scale, for it is a false green. Not met: no `__all__` in the 102,701 Python files of the 314 projects of the reviews holds the name.
-- **Origin:** self-found · the review of the first rule of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
+- **Origin:** self-found · the review of the first rule of [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
 - **Reported:** 2026-12-23
 
 ## Symptom

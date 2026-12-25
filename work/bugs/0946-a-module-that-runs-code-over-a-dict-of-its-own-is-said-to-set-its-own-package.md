@@ -6,7 +6,7 @@
 - **Severity:** Low: a false red that no waiver applies to, but few modules have no other reason for it: 14 of the 544 modules it holds of, over 317 installed packages.
 - **Origin:** self-found · the wide comparison of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), whose rule over attrs gave 14 causes where 1 was recorded
 - **Reported:** 2026-12-23
-- **Scope:** eess-py: every rule that reads a relative import. The same reading as [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, whose rules keep `exec` and `eval` a cause however they are called.
+- **Scope:** eess-py: every rule that reads a relative import. The same reading as [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)'s, whose rules keep `exec` and `eval` a cause however they are called.
 
 ## Symptom
 
@@ -52,7 +52,7 @@ By a script over the sources, 2026-12-23: the modules that have a relative impor
 | pydantic, Django, attrs, FastAPI, LangChain's core      | 31           | 0                             |
 | the 317 packages installed beside them (20,371 modules) | 544          | 14                            |
 
-attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, and it also has `setattr(cls, name, value)` and reads `sys.modules`, which is [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
+attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, and it also has `setattr(cls, name, value)` and reads `sys.modules`, which is [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md).
 
 ## Two parts
 
@@ -65,7 +65,7 @@ attrs is not one of the 14: its `_make.py` runs `eval(bytecode, globs, locs)`, a
 
 Of 2026-12-23, by the coordinator of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md):
 
-- **The exact part is not built yet.** It was begun on the branch of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose narrowing of the same reading was taken out after its
+- **The exact part is not built yet.** It was begun on the branch of [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md), whose narrowing of the same reading was taken out after its
   reviews. Whether it can stand without that is asked after tasks 58 and 117.
 - **The part with a gap is not built.** It would open a way to a false green, to spare 9 modules of 20,371 a cause. Such a module stays a cause, and is told to import by the module's full name.
 

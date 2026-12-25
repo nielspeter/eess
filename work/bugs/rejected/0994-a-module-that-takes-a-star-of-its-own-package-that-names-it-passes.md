@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Draft. Reproduced and counted, not designed.
+- **State:** Rejected — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): the module fails the first time it is imported, whichever module is first, and code that Python cannot import is not eess-py's to judge. The random comparison no longer stops on it: a project that Python itself refuses to load for a module half run is left out of it, counted.
 - **Severity:** High by the board's scale, for it is a false pass of `be_free_of_cycles()`. Not met: of the 106,667 modules on disk in the corpus, 41 take a `*` of a package over them as they load, and none of
   those packages names the way to that module in its `__all__`. Nobody can ship it either: the module fails the first time it is imported, whichever module is first.
 - **Origin:** self-found · the random rules of eess-py's continuous integration, seed 562654775, project 71, on a change that reads no import
@@ -43,11 +43,11 @@ The `*` is rightly read as an import of `lib.core`, the module it stands in: `no
 (`leads_back`, `native/crates/eess-py-native/src/cycles.rs`), as in [bug 0980](./0980-a-package-that-reads-itself-through-its-parent-passes.md), where a read asks for the module through its parent. That is right of `import lib.core` in
 `lib/core.py`, which loads, and wrong of what asks the package for a name it does not have before the module has run to its end. One decision closes both.
 
-It was there before [bug 0854](./fixed/0854-a-name-a-star-gives-only-where-a-package-s-own-module-is-there-is-read-as-given.md), [bug 0973](./fixed/0973-a-name-set-on-what-one-order-of-the-roots-gives-is-read-as-set-on-nothing.md) and
-[bug 0979](./fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md), and none of them changes it: the evaluator of each reads this project the same way.
+It was there before [bug 0854](../fixed/0854-a-name-a-star-gives-only-where-a-package-s-own-module-is-there-is-read-as-given.md), [bug 0973](../fixed/0973-a-name-set-on-what-one-order-of-the-roots-gives-is-read-as-set-on-nothing.md) and
+[bug 0979](../fixed/0979-a-circular-import-by-a-read-of-a-package-passes.md), and none of them changes it: the evaluator of each reads this project the same way.
 
 ## Verification
 
-- [ ] Red first, through `.check()`: the first two rows of the table, on Python 3.12 to 3.15.
-- [ ] Green still: the last four rows.
-- [ ] The random comparison is green on project 71 of seed 562654775, as `eess-py` at a4f7ae29 draws it.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red first, through `.check()`: the first two rows of the table, on Python 3.12 to 3.15.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Green still: the last four rows.
+- [x] dropped-on-purpose — code that Python cannot import is not judged (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): The random comparison is green on project 71 of seed 562654775, as `eess-py` at a4f7ae29 draws it.

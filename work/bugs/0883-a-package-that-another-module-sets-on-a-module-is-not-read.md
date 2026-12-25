@@ -5,7 +5,7 @@
 - **State:** Draft. Reproduced; not designed.
 - **Severity:** Low. A false green, of a form that nothing met uses on a module of the project: `x.__package__ = …` is written 10 times in 102,414 modules of 314 projects, by
   their lines on a module that is made on the spot or on no module at all.
-- **Origin:** self-found · beside the measurements of [bug 0933](./0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
+- **Origin:** self-found · beside the measurements of [bug 0933](./fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md)
 - **Reported:** 2026-12-23
 
 ## Symptom

@@ -89,12 +89,12 @@ still gives its importers no finding of their own.
 - [x] "the same where the package that has the star holds a module of the name, that module alone allowed": a finding before, green now, and Python takes the module on 3.12 to 3.15.
 - [x] "a plain module that imports a module of its own, beside another finder", in `cycles`: the taker passed before, and is a finding now.
 - [x] "a module that a helper puts in `sys.modules` as another's own, beside another finder", in `workspace`: red before this branch, green with the first form of the last point, red now. Python 3.12 to 3.15
-      take `json` there, and ask no finder for it. The helper does so only where the finder is, for the recorder runs each import without one too, and there the same import passes: [bug 0974](../0974-a-module-that-another-puts-in-sys-modules-as-its-own-is-read-as-nothing.md).
+      take `json` there, and ask no finder for it. The helper does so only where the finder is, for the recorder runs each import without one too, and there the same import passes: [bug 0974](../rejected/0974-a-module-that-another-puts-in-sys-modules-as-its-own-is-read-as-nothing.md).
 - [x] Of 108 answers over such modules (six ways to get a module or a path unseen, three forms of import, three places, with a finder and without), none differs from the engine before this branch.
 - [x] Seven sabotage rows, "binds: …" and "absent: …". Each seen red against the rules as Python recorded them.
 - [x] The random generator makes such a package in one of twenty, what a `*` takes of it, and what takes the name of that (`ABSENT`). Seeds 8541, 8542, 8544 and 5401, 80 projects each: none differs.
 - [x] One import rule over the 327 packages of the wide comparison (27,055 modules), by the engine before and after: 34,899 findings, none new and none gone.
 
-Found beside it: the same import passes in an environment with no other finder, before and after → [bug 0974](../0974-a-module-that-another-puts-in-sys-modules-as-its-own-is-read-as-nothing.md).
+Found beside it: the same import passes in an environment with no other finder, before and after → [bug 0974](../rejected/0974-a-module-that-another-puts-in-sys-modules-as-its-own-is-read-as-nothing.md).
 And not of this question: what the `*` itself imports of such a package, and a package's own module imported only under a
 condition → [bug 0882](../0882-a-star-takes-a-package-s-own-modules-as-if-their-imports-always-ran-and-found-them.md)

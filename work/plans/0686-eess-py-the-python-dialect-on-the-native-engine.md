@@ -688,6 +688,12 @@ Every expected answer is recorded from Python (The proof). By kind:
 
 ## Out of scope
 
+- **Code that changes itself while it runs, and code that Python cannot import** (the owner's ruling of 2026-12-23 and 24,
+  [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7, amended 2026-12-25): eess-py judges the source as it is
+  written. A name or a `__package__` that a module gives itself by `globals()`, `setattr`, `exec`, `sys.modules` or a function's `__globals__`, a
+  name that another module sets on a package, a `__path__` changed otherwise than by the two documented namespace forms, a module registered under
+  another name, and an import by a computed name are passed over, with no finding and no cause. `docs/python.md` ("What eess-py judges") says so
+  to the adopter. A rule that a project switches on to flag such code is for after the first release.
 - **Whether an unused `.excluding()` fails** ([bug 0789](../bugs/fixed/0789-eess-py-fails-a-rule-for-an-unused-exclusion.md)): today every dialect, eess-py now among them, passes it with the kernel's notice (`filters.rs`). Whether it should fail is [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s question (Proposed), to be decided for every dialect and built in the kernel's filters, which already know which exclusions were unused; not eess-py's to answer alone.
 - **Tier-2 types** (what a name is, aliases, generics, inference): refused by name until ty is stable
   ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6).
@@ -2441,3 +2447,12 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
       translation of a file (`tests/written/mod.rs`, `record/py/wide_resolve.py`) is new, because the recordings must
       hold wherever the fixture lies and the family's own cases do not replay from a checked-in folder.
   - [ ] Tasks 98 to 103.
+- [x] The boundary of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 7, built on the branch `eess-py-boundary`
+      (2026-12-25): the guess that a module may give itself names, the reading of names that code sets on a module from elsewhere, every
+      reading of a package's `__path__` but the two namespace forms, and the cause of an import by a computed name are deleted from the engine
+      and from the reference evaluator, the fifteen rule sets and the facts recorded again by Python 3.12 to 3.15, 117 rows of the sabotage
+      matrix retired by name. Over the 314 projects of the corpus the causes of the kinds the ruling names fall from about 34,400 to about 600,
+      and 16,017 imports that were "not known" are found to be on a cycle that the source writes. Closed with it:
+      [bug 0933](../bugs/fixed/0933-every-relative-import-of-a-module-that-sets-attributes-by-a-computed-name-is-not-known.md) and
+      [bug 0992](../bugs/fixed/0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md) as fixed, seven records as out of
+      scope; [bug 1005](../bugs/1005-a-package-with-a-getattr-is-said-to-bind-its-own-modules-otherwise.md) holds what is left of 0992.

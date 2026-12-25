@@ -2,10 +2,9 @@
 
 ## Status
 
-- **State:** Draft. Three rules were worked out on 2026-12-23, two of them built, and all three were taken out the same day: each let a module pass that Python contradicts. No engine
-  change of them is in. The finding stays as it is, and what is next is a declaration by the rule's author (below), not a fourth rule.
+- **State:** Fixed — 2026-12-25, out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25): eess-py judges the source as it is written, and the guess that a module with `setattr`, `globals()`, `vars()` or `sys.modules` somewhere may set its own `__package__` is gone with every other reader of it. No declaration by the rule's author was built: there is nothing left to declare.
 - **Severity:** Medium. A false red that no waiver applies to, on code that every Python author writes: 916 modules of 102,414, in 135 of 314 projects.
-- **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
+- **Origin:** self-found · the review of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
 - **Reported:** 2026-12-23
 
 ## Symptom
@@ -25,7 +24,7 @@ full name". Python, on 3.12 to 3.15, keeps the module's own package. The finding
 
 ## Root cause
 
-[Bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that may give itself names (`may_add_by`,
+[Bug 0846](./0846-a-package-a-module-sets-through-its-globals-is-not-read.md) takes any module that may give itself names (`may_add_by`,
 `native/crates/eess-py-native/src/defined.rs`) for one that may set its own `__package__`. `may_add` is broad: any `setattr`, any `vars`, any read of
 `sys.modules`, any `import_module`. What is set, and on what, it does not ask.
 
@@ -93,9 +92,9 @@ package. It did not hold either.
 **To tell a harmless module from its text is a list without an end.** Whether listed by what is harmful or by what is harmless, each form was closed over the spellings that somebody had thought of, and each
 time the next hour found another. The agreement of engine and evaluator said nothing of it, for both were written from the same list. What found the holes was to ask Python, and a sabotage row that stayed green.
 
-What is known of the ways themselves does not go away with the rules. They pass today, in a module that has no place: [bug 0972](./0972-a-module-that-sets-its-own-package-by-an-attribute-is-read-as-known.md) for the
-module's own code, [bug 0967](./0967-a-package-that-another-modules-code-sets-is-not-seen.md) for another module's, [bug 0962](./0962-a-star-import-that-binds-the-package-a-module-has-is-not-seen.md) and
-[bug 0948](./0948-a-module-that-gives-itself-names-beside-a-star-import-is-not-seen-to.md) for a `*` import.
+What is known of the ways themselves does not go away with the rules. They pass today, in a module that has no place: [bug 0972](../rejected/0972-a-module-that-sets-its-own-package-by-an-attribute-is-read-as-known.md) for the
+module's own code, [bug 0967](../rejected/0967-a-package-that-another-modules-code-sets-is-not-seen.md) for another module's, [bug 0962](../0962-a-star-import-that-binds-the-package-a-module-has-is-not-seen.md) and
+[bug 0948](../rejected/0948-a-module-that-gives-itself-names-beside-a-star-import-is-not-seen-to.md) for a `*` import.
 
 Two smaller things were learned:
 
@@ -109,5 +108,5 @@ A proposal for a declaration: the rule's author says that these modules do not s
 
 ## Verification
 
-- [ ] The declaration is decided
-- [ ] Red test written first: the module above, declared, green; and one that is not declared, a finding as today
+- [x] dropped-on-purpose — the guess is gone, and with it the question of a declaration (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): The declaration is decided
+- [x] dropped-on-purpose — the guess is gone, and with it the question of a declaration (out of scope by the owner's ruling ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md), amended 2026-12-25)): Red test written first: the module above, declared, green; and one that is not declared, a finding as today
