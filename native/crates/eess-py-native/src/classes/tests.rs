@@ -147,14 +147,19 @@ fn a_class_taken_from_elsewhere_is_read_there() {
         ),
         ("served.py", "def __getattr__(name): ...\n"),
         ("many.py", "from listed import *\nfrom pack import *\n"),
-        ("listed.py", "__all__ = ['X']\nglobals()['X'] = 1\n"),
+        ("listed.py", "__all__ = ['X']\ndef __getattr__(name): ...\n"),
+        ("part.py", "from serves import *\nfrom pack import *\n"),
+        (
+            "serves.py",
+            "__all__ = ['X'] + names\ndef __getattr__(name): ...\n",
+        ),
         ("some.py", "from adds import *\nfrom pack import *\n"),
         ("adds.py", "__all__ = ['X'] + names\nglobals()['X'] = 1\n"),
         ("system.py", "from nt import *\nfrom pack import *\n"),
         ("round.py", "from about import R\n"),
         ("about.py", "from round import R\n"),
     ];
-    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nfrom system import B as Os\nfrom round import R\nclass Here: ...\nHere = B\n\
+    let m = "from pack import A, B\nfrom served import S\nfrom two import C\nfrom many import B as Many\nfrom some import B as Some\nfrom part import B as Part\nfrom system import B as Os\nfrom round import R\nclass Here: ...\nHere = B\n\
         class Again:\n    def close(self): ...\nAgain = C\n\
         try:\n    from pack import B as Either\nexcept ImportError:\n    from two import C as Either\n\
         try:\n    from pack import B as Same\nexcept ImportError:\n    from pack.one import A as Same\n\
@@ -175,6 +180,8 @@ fn a_class_taken_from_elsewhere_is_read_there() {
             ("Many.close", METHOD),
             // Another module that it takes all of binds no such name by what it writes: what its `globals()` may give is not read.
             ("Some.close", METHOD),
+            // Another that serves names by a `__getattr__`, and whose list is put together, may give it that name.
+            ("Part.close", UNTOLD),
             ("C.close", UNTOLD),
             // One of the two is called through the class.
             ("Either.close", UNTOLD),
