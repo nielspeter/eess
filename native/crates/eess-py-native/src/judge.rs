@@ -2886,6 +2886,43 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A module that is no package has no `__path__`, whatever its text says: a name that it serves by a `__getattr__`, and that another
+    /// file of the project bears, is the project's, and a rule about third parties passes over it. Read as a package that extends its
+    /// path, it could be anyone's.
+    #[test]
+    fn a_module_that_is_no_package_extends_no_path() {
+        let dir = std::env::temp_dir().join(format!("eess-py-plain-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("lib/m")).unwrap();
+        let plain = "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ndef __getattr__(name): ...\n";
+        std::fs::write(dir.join("m.py"), plain).unwrap();
+        std::fs::write(dir.join("lib/m/x.py"), "").unwrap();
+        std::fs::write(dir.join("a.py"), "from m import x\n").unwrap();
+        let third = json!([{ "chain": [step("thirdParty", json!([]))] }]);
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["a.py"])),
+            step("should", json!([])),
+            step("notImport", third)
+        ]);
+        let plan = json!({ "chain": chain("modules", steps) });
+        let (roots, environment, cwd) = (root_at(&dir), with_os(), dir.to_string_lossy());
+        let on = (&mut Held::default(), &mut None);
+        let version = PyVersion::Py312;
+        let said = answered(
+            &plan,
+            false,
+            &cwd,
+            version,
+            &environment,
+            &given(&roots),
+            on,
+        )
+        .said;
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(said["findings"], json!([]), "{said}");
+    }
+
     /// The command that installs a project's packages is of the request that gives it, on a kept handle too.
     #[test]
     fn a_kept_handle_names_the_command_that_the_request_gives() {

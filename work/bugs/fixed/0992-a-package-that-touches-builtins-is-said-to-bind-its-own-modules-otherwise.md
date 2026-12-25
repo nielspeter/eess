@@ -57,10 +57,10 @@ by one, and its outline run with Python 3.12 to 3.15. No package was run; vcrpy'
 
 Over the 314 projects of the corpus, the causes that give this reason, of all the causes of the rule:
 
-|                                                                                    | every import           | `ignoring="deferred-imports"` |
-| ---------------------------------------------------------------------------------- | ---------------------- | ----------------------------- |
+|                                                                              | every import           | `ignoring="deferred-imports"` |
+| ---------------------------------------------------------------------------- | ---------------------- | ----------------------------- |
 | before [bug 0979](./0979-a-circular-import-by-a-read-of-a-package-passes.md) | 2,954 of 30,442, in 61 | 2,717 of 24,637, in 54        |
-| with it                                                                            | 3,559 of 31,107, in 65 | 2,884 of 24,806, in 57        |
+| with it                                                                      | 3,559 of 31,107, in 65 | 2,884 of 24,806, in 57        |
 
 Sqlalchemy alone has 1,421 of the 3,559. How many of them all are not so is not measured: the thirty say what kinds there are, not how many of each.
 

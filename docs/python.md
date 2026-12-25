@@ -98,6 +98,8 @@ def load(name):
     return importlib.import_module(name)  # not seen: no import, whatever `name` is
 ```
 
+`requests.packages.urllib3` is of the second kind: `requests` registers `urllib3` under that name as it loads, so a rule about `urllib3` does not see an import written `from requests.packages import urllib3`.
+
 The same holds for a name that a module gives itself by `globals()`, `setattr` or `exec`, for a name that one module sets on another (`pkg.util = 1`), and for a package that changes its own `__path__`. Of `__path__` two forms are read, the ones Python documents for a package spread over several folders: `__path__ = pkgutil.extend_path(__path__, __name__)` and `pkg_resources.declare_namespace(__name__)`.
 
 Two things follow:
