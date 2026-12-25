@@ -1,0 +1,30 @@
+# Bug 1017: The engines of eess-md, eess-gherkin and eess-mermaid do not say what they send a function
+
+## Status
+
+- **State:** Draft
+- **Severity:** Low. A field the description says and the engine does not send raises where a record is read (`element-not-read`), and the rule is not judged; a field the engine sends and the description lacks is seen by the test alone.
+- **Origin:** self-found · building task 83 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+- **Reported:** 2026-12-25
+
+## Symptom
+
+`check:api` holds eess-py's description of its elements to a table the engine writes (`steps.json`, `elements`). For the three
+dialects whose description is read from TypeScript's interfaces it accepts a named Python test in place of a table (`HELD_BY`,
+`scripts/check-api.mjs`): the test asks the engine for elements and compares their members with the description's fields. The
+test sees the elements its documents hold: of eess-md's twenty records it reaches thirteen (not `ParsedCodeBlock` and what it holds,
+nor the targets of a mention's link beyond the first).
+
+## Root cause
+
+eess-py's engine has one table of its records (`src/elements.rs`), which its test holds to a real `def`. The other engines make
+each element's view where a rule or a query needs it, as JSON, in the form their recorded cases prove against TypeScript's. None
+has a statement of the whole.
+
+## Fix
+
+Not built. Each engine writes its views' fields into its `steps.json`, held by a crate test to the views it makes of a fixture that has every kind, and `SENT_BY` names the file; `HELD_BY` goes.
+
+## Verification
+
+- [ ] `check:api` compares the three descriptions with their engines' own tables, and a field added to a view without its description is red there.
