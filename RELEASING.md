@@ -533,9 +533,9 @@ or published to npm), and `publish.yml`'s npm loop names its packages, so it nev
 otherwise is refused three times, each before anything is uploaded:
 
 - `npm run check:release` (`scripts/lib/python-versions.test.mjs`) fails on a `pyproject.toml` that
-  does not say its `package.json`'s version or ranges;
-- `wheels.py`, which builds every wheel, refuses to build one from such a manifest, or one that asks
-  for another version of a package than the build makes;
+  does not say its `package.json`'s version or ranges, and `publish-pypi` runs that test again;
+- `wheels.py`, which builds every wheel, refuses to build one whose manifest says another version
+  than its `package.json`, or asks for a version of a package that the build does not make;
 - `publish-pypi` runs `wheels.py --release` on the files it is about to upload: the folder must hold,
   and hold only, the binding's wheel for each platform `packages/binding/package.json` claims, the
   fallback, and one wheel of each of the other six, each named, stamped and asking for the others as
