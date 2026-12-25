@@ -57,7 +57,6 @@ FIND_IT = "Install the package that provides it in this environment, or correct 
 LEAVE_IT_OUT = 'or leave it out: project(ignore=["app/domain/user.py"]).'
 #: What a file that Python refuses says, before its parser's words: which Python it is.
 REFUSED = f"`{USER}` cannot be parsed: a syntax error for Python {sys.version_info[0]}.{sys.version_info[1]}, which runs these rules "
-WHEN_IT_RUNS, WRITE_IT = "it imports a module by name when it runs", "Write an import statement, or "
 
 CRITERIA = [
     # The rule: each way of writing the forbidden import, mended in the same form.
@@ -91,9 +90,6 @@ CRITERIA = [
               "`app.core` is `app/core.py`, which binds no `gone` that can be read"),
     Criterion("a relative import past the top-level package", "from ....infra import db\n", 1, "it goes past the top-level package",
               mended="from ..core import X\n"),
-    # What runs decides: said, never skipped.
-    Criterion("an import by a computed name", "import importlib\nimportlib.import_module(NAME)\n", 2, WHEN_IT_RUNS, fix=WRITE_IT),
-    Criterion("__import__ of a computed name", "__import__(NAME)\n", 1, WHEN_IT_RUNS, fix=WRITE_IT),
     # A file with no facts; the ones Python rejects are below.
     Criterion("a file with a NUL byte", b"X = 1\0\n", 1, REFUSED + "(source code string cannot contain null bytes)"),
     Criterion("a file with another control character", "X = 1\x07\n", 1, REFUSED + "(invalid non-printable character U+0007)"),
@@ -325,8 +321,18 @@ def test_a_project_with_no_python_is_red_whatever_the_rule_declares(at: Write) -
     assert found.examined == 0 and len(found) == 1
 
 
+def test_an_import_by_a_computed_name_is_passed_over(at: Write) -> None:
+    """The source is judged as it is written (ADR-026 clause 7): a name that is computed is no import, no finding and no cause,
+    and the same call given a name that is written out is the import it writes."""
+    for computed in ("import importlib\nimportlib.import_module(NAME)\n", "__import__(NAME)\n"):
+        found = not_infra(at({**APP, USER: "NAME = 'app.infra.db'\n" + computed})).violations()
+        assert len(found) == 0 and found.examined > 0, list(found)
+    written = not_infra(at({**APP, USER: "import importlib\nimportlib.import_module('app.infra.db')\n"})).violations()
+    assert [each.line for each in written] == [2], list(written)
+
+
 def test_what_cannot_be_judged_is_lowered_by_nothing(at: Write) -> None:
-    for written in ("def f(:\n", "import app.gone\n", "import importlib\nimportlib.import_module(NAME)\n"):
+    for written in ("def f(:\n", "import app.gone\n", "from ....infra import db\n"):
         rule = not_infra(at({**APP, USER: written})).excluding("app.domain.user", USER, os.path.abspath(USER))
         for judge in (rule.check, rule.warn):
             with pytest.raises(ArchRuleError, match="No waiver applies to this"):

@@ -71,6 +71,44 @@ In the environment your code runs in: eess-py looks up each import where that in
 - What a build generates has to be there before the rules run.
 - Where a script or a coding agent edits and runs again within a second, set `PYTHONDONTWRITEBYTECODE=1`. Python can miss an edit that fast in a module it imports: a helper of the rule file, or the rule file itself under pytest.
 
+## What eess-py judges
+
+Your project as its source is written. What a name is, and which module an import names, are read from the statements of your files: an import, an assignment, a definition, `__all__`, a module's `__getattr__`. Nothing is run. So code that changes itself while it runs is passed over, with no finding and no word of doubt, as eess-ts passes over the same in TypeScript ([ADR-026](https://github.com/NielsPeter/eess/blob/main/adr/026-eess-py-reads-its-environment-from-the-interpreter.md), clause 7):
+
+```python
+# app/plugins/__init__.py
+globals()["__package__"] = "app.core"  # not seen: the relative imports below are read from `app.plugins`
+from . import loader
+```
+
+```python
+# app/compat.py
+import json
+import sys
+
+sys.modules["app.fastjson"] = json  # not seen: to a rule, `import app.fastjson` names a module that nothing holds
+```
+
+```python
+# app/loader.py
+import importlib
+
+
+def load(name):
+    return importlib.import_module(name)  # not seen: no import, whatever `name` is
+```
+
+The same holds for a name that a module gives itself by `globals()`, `setattr` or `exec`, for a name that one module sets on another (`pkg.util = 1`), and for a package that changes its own `__path__`. Of `__path__` two forms are read, the ones Python documents for a package spread over several folders: `__path__ = pkgutil.extend_path(__path__, __name__)` and `pkg_resources.declare_namespace(__name__)`.
+
+Two things follow:
+
+- A rule that names what a module makes only as it runs (`.not_call("app.registry.made_by_globals")`) finds no such name in the source, and fails as a rule that names nothing does. Where that is meant, say so: `.expect_missing("app.registry.made_by_globals")`.
+- A rule against cycles reads the imports that are written. It does not say whether Python gets through loading the project.
+
+What is still said, as a finding that nothing waives, is what is missing or left open by the source itself: a package that is not installed, a file that does not parse, a name bound in a `try` and again in its `except`, a `*` import of a module that is not read, an `__all__` that is put together, two roots that hold a module of one name.
+
+A rule that a project can switch on to flag such code, so that it is seen where it is not wanted, is planned for after the first release.
+
 ## What each rule finds
 
 In the examples a finding stands on each line marked `found`, and on no other. A line marked `not seen` does what the rule forbids, and passes.
@@ -89,7 +127,7 @@ import importlib
 
 importlib.import_module("sqlite3")  # found
 name = "sqlite3"
-importlib.import_module(name)  # found: what it imports is not known
+importlib.import_module(name)  # not seen: the name is computed
 
 
 def lazily():

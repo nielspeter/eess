@@ -218,9 +218,9 @@ def test_a_waiver_answers_no_cause_which_says_so(app: pathlib.Path) -> None:
         import importlib
 
 
-        def load(name):
-            # eess-exclude {ID}: the name is one of the app's own, given by its caller
-            return importlib.import_module(name)
+        def load():
+            # eess-exclude {ID}: it is there where the app runs
+            from ..... import far
     """)
     with pytest.raises(ArchRuleError) as failed:
         no_stdlib().check()
