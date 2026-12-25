@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft
-- **Severity:** Low. A field the description says and the engine does not send raises where a record is read (`element-not-read`), and the rule is not judged; a field the engine sends and the description lacks is seen by the test alone.
+- **Severity:** Low. A field the description says and the engine does not send raises where a record is read (`element-not-read`), and the rule is not judged; a field the engine sends and the description lacks is seen by the test alone, over the documents the test writes.
 - **Origin:** self-found · building task 83 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
 - **Reported:** 2026-12-25
 
@@ -12,8 +12,9 @@
 `check:api` holds eess-py's description of its elements to a table the engine writes (`steps.json`, `elements`). For the three
 dialects whose description is read from TypeScript's interfaces it accepts a named Python test in place of a table (`HELD_BY`,
 `scripts/check-api.mjs`): the test asks the engine for elements and compares their members with the description's fields. The
-test sees the elements its documents hold: of eess-md's twenty records it reaches thirteen (not `ParsedCodeBlock` and what it holds,
-nor the targets of a mention's link beyond the first).
+test asks the engine about every record: of eess-md's 21, 19 are sent and compared, and two are sent to no host
+(`ParsedCodeBlock` and its verdict: the engine refuses a function over parsed code blocks, which a second test holds). A record
+that the description has and the test's file does not name is `api/element-differs`.
 
 ## Root cause
 
