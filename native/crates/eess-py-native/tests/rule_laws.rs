@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use common::{Kind, STACK, json_file};
+use eess_py_native::facts::Import;
 use eess_py_native::resolve::{Found, ImportResolution, Resolver};
 use eess_py_native::{PyVersion, facts, judge, request};
 use serde_json::{Value, json};
@@ -478,6 +479,15 @@ fn whole(rules: Vec<(Context, Vec<Condition>)>) -> Vec<(Context, Vec<Condition>)
     whole
 }
 
+/// What finds the imports of a context's modules, in its environment and by its roots.
+fn resolver_of(context: &Context) -> Resolver {
+    let cwd = context.cwd.to_string_lossy().into_owned();
+    let environment = request::environment(Some(&context.environment), &cwd).unwrap();
+    let roots = request::roots(Some(&json!(context.roots)), &context.cwd).unwrap();
+    let reading = std::sync::Arc::new(eess_py_native::disk::Reading::new());
+    Resolver::new(reading, environment, roots, PYTHON.1)
+}
+
 /// The files a context's modules are, from the project's root.
 fn files_of(context: &Context) -> Vec<String> {
     let said = context.answer(&context.selection, &[], true);
@@ -554,11 +564,7 @@ fn has_symbol(path: &Path, name: &str) -> bool {
 /// The imports of a context's modules that reach each real file, each by its module's file and its line:
 /// those alone on their line, that the code does not handle the absence of.
 fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(String, i64)>> {
-    let cwd = context.cwd.to_string_lossy().into_owned();
-    let environment = request::environment(Some(&context.environment), &cwd).unwrap();
-    let roots = request::roots(Some(&json!(context.roots)), &context.cwd).unwrap();
-    let reading = std::sync::Arc::new(eess_py_native::disk::Reading::new());
-    let resolver = Resolver::new(reading, environment, roots, PYTHON.1);
+    let resolver = resolver_of(context);
     let root = context.project["root"].as_str().unwrap_or(".");
     let mut imports: BTreeMap<_, Vec<(String, i64)>> = BTreeMap::new();
     for file in files_of(context) {
@@ -770,8 +776,120 @@ fn a_cycle_is_found_of_one_module_as_of_all_in_any_order_of_the_roots() {
     report("cycles of one module and of all", asked, &broken);
 }
 
+/// The module that an import statement at `path` names: a relative one by the module's own name, which the nearest folder that it is
+/// imported from gives it.
+fn module_of(
+    context: &Context,
+    resolver: &Resolver,
+    path: &Path,
+    import: &Import,
+) -> Option<String> {
+    let (module, name) = (import.module.as_deref(), import.name.as_deref());
+    let found = resolver.resolve_import(path, import.level, module, name);
+    let by_its_path = || {
+        let roots = context.roots.iter().map(|root| &root["path"]);
+        let folders = roots.chain(context.environment["sys_path"].as_array()?);
+        let folders = folders.map(|folder| context.cwd.join(folder.as_str().unwrap()));
+        let under = folders.filter_map(|folder| path.strip_prefix(folder).ok());
+        let inside = under.min_by_key(|inside| inside.components().count())?;
+        let over = inside
+            .ancestors()
+            .nth(usize::try_from(import.level).unwrap())?;
+        let over = over.iter().map(|part| part.to_str().unwrap());
+        Some(over.chain(module).collect::<Vec<_>>().join("."))
+    };
+    let is_relative = import.level > 0;
+    let module = found.module;
+    module.or_else(|| is_relative.then(by_its_path).flatten())
+}
+
+/// What the reads of the module `file` import, each by its line, as the rule's guide says it: a read of a name through an import counts as
+/// an import of what it reads, made where the read stands, and what a statement has loaded that always ran before it, or that gives the name, adds nothing. Written from that
+/// sentence and from what finds a module by its name, and not from what the engine makes of a read. What a `from` import takes is taken
+/// for its module: where it may be something else, the rule says so and finds no cycle by it.
+///
+/// Where a statement has always run by ([`Import::made`]) is the engine's own word here too, so no law guards it: one
+/// that reaches too far finds less, and is asked for nothing. The evaluator works it out from CPython's tree, and the recorded rules hold it to Python.
+fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<(i64, String)> {
+    let path = context.cwd.join(file);
+    let source = std::fs::read_to_string(&path).unwrap_or_default();
+    let Ok(read) = facts(&source, PYTHON.1) else {
+        return Vec::new();
+    };
+    let place = |module: &str| match resolver.resolve_import(&path, 0, Some(module), None).found {
+        Found::File { path, .. } => Some(path),
+        _ => None,
+    };
+    let is_there = |package: &str, name: &str| {
+        let found = resolver.resolve_import(&path, 0, Some(package), Some(name));
+        found.submodule.is_some()
+    };
+    // By an assignment of its own, where an import of its own may give it its module.
+    let sets = |package: &str, name: &str| {
+        let source = place(package).map(|init| std::fs::read_to_string(init).unwrap_or_default());
+        let read = source.and_then(|source| facts(&source, PYTHON.1).ok());
+        let mut symbols = read.into_iter().flat_map(|read| read.scopes.symbols);
+        symbols.any(|symbol| symbol.name == name && symbol.flags.contains(&"assigned"))
+    };
+    // The packages over the module are running while it is, whatever loads them, so none is yet a name of the package over it.
+    let is_running = |module: &str| {
+        let init = place(module).filter(|init| init.ends_with("__init__.py"));
+        init.is_some_and(|init| path.starts_with(init.parent().unwrap()))
+    };
+    // What each import statement binds: a module, or a name of one. And what each loads, with where in the file it has.
+    let (mut binds, mut loads) = (Vec::new(), Vec::new());
+    for (index, import) in read.imports.iter().enumerate() {
+        let module = module_of(context, resolver, &path, import);
+        let name = import.name.as_ref();
+        if let Some(module) = &module
+            && !import.context.type_checking
+        {
+            let over = module.match_indices('.');
+            let over = over.map(|(end, _)| module[..end].to_owned());
+            let taken = name.map(|name| format!("{module}.{name}"));
+            let all = over.chain(taken).chain([module.clone()]);
+            loads.extend(all.map(|loaded| (loaded, index, import.made.clone())));
+        }
+        binds.push(module.map(|module| match (name, &import.asname) {
+            (None, None) => (module.split('.').next().unwrap().to_owned(), None),
+            _ => (module, name),
+        }));
+    }
+    let mut imported = Vec::new();
+    for reference in &read.references {
+        let by = reference.resolved.imports.iter();
+        for (by, (mut at, taken)) in by.filter_map(|index| Some((*index, binds[*index].clone()?))) {
+            for name in taken.into_iter().chain(&reference.parts[1..]) {
+                let to = format!("{at}.{name}");
+                let is_there = is_there(&at, name);
+                let has_it = is_there
+                    && (loads.iter()).any(|(loaded, index, made)| {
+                        *loaded == to
+                            && (*index == by
+                                || made.iter().any(|made| made.contains(&reference.at)))
+                    });
+                let of_the_package = (!has_it || sets(&at, name)).then_some(&at);
+                let of_itself = (is_there && (!has_it || is_running(&to))).then_some(&to);
+                for module in of_the_package.into_iter().chain(of_itself) {
+                    let file = place(module);
+                    let file = file
+                        .and_then(|file| Some(file.strip_prefix(&context.cwd).ok()?.to_owned()));
+                    let line = i64::try_from(reference.line).unwrap();
+                    imported.extend(file.map(|file| (line, file.display().to_string())));
+                }
+                if !is_there {
+                    break;
+                }
+                at = to;
+            }
+        }
+    }
+    imported
+}
+
 /// Each import found on a cycle leads back to its module by imports that `notImport` forbids, and the packages those run:
 /// the two conditions read an import alike. Every file is forbidden in turn, so what each module imports is the engine's own answer.
+/// Each read found on one leads back too, by what [`imported_by_reads`] says that it imports (bug 0979).
 #[test]
 fn a_cycle_goes_by_the_imports_that_not_import_finds() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -788,7 +906,11 @@ fn a_cycle_goes_by_the_imports_that_not_import_finds() {
             root => format!("{root}/{file}"),
         };
         let mut imported: BTreeMap<String, BTreeSet<(i64, String)>> = BTreeMap::new();
+        let resolver = resolver_of(&context);
         for file in files {
+            let from = from_cwd(&file);
+            let by_reads = imported_by_reads(&context, &resolver, &from);
+            imported.entry(from).or_default().extend(by_reads);
             let target = json!({ "chain": [{ "name": "files", "args": [file] }] });
             let forbidden = Condition {
                 step: json!({ "name": "notImport", "args": [target] }),

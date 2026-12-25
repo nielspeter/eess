@@ -12,6 +12,7 @@
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
@@ -68,6 +69,10 @@ pub struct Import {
     pub eager: bool,
     #[serde(flatten)]
     pub context: ImportContext,
+    /// Where it has been made for certain, by offsets, whatever runs of what stands there: from where it is written to the end of the block
+    /// it is in, and in the `else` of the `try` whose body that block is, which runs only once the body has run to its end.
+    #[serde(skip)]
+    pub made: [Range<usize>; 2],
 }
 
 /// The kind of a function's parameter, by the names CPython's `ast.arguments` gives its lists.
@@ -238,6 +243,12 @@ pub struct Reference {
     pub parts: Vec<String>,
     #[serde(flatten)]
     pub resolved: Resolution,
+    /// Whether it stands under `if TYPE_CHECKING:`, as [`ImportContext::type_checking`] says of an import.
+    #[serde(skip)]
+    pub(crate) type_checking: bool,
+    /// Its offset, for [`Import::made`].
+    #[serde(skip)]
+    pub at: usize,
 }
 
 /// An `except` clause (plan 0686, task 15), wherever it is.
@@ -431,6 +442,7 @@ pub(crate) fn read(
         try_import_error: 0,
         function: 0,
         tries: 0,
+        block: Default::default(),
         scopes: Vec::new(),
         import_index: BTreeMap::new(),
         reference_at: BTreeMap::new(),
@@ -527,6 +539,8 @@ struct Collector<'a> {
     function: usize,
     /// The `try` statements whose handlers or `finally` the statement being visited runs under.
     tries: usize,
+    /// The end of the block that the statement being visited is in, and the `else` that runs only after the whole of it.
+    block: (TextSize, TextRange),
     /// The functions and classes around the statement being visited, innermost last.
     scopes: Vec<Scope>,
     /// Each import's index in the facts, by where its alias is written.
@@ -1005,7 +1019,7 @@ impl Collector<'_> {
         let import_error = usize::from(catches_import_error(&stmt.handlers));
         self.tries += 1;
         self.try_import_error += import_error;
-        self.visit_body(&stmt.body);
+        self.visit_block(&stmt.body, &stmt.orelse);
         for handler in &stmt.handlers {
             self.visit_except_handler(handler);
         }
@@ -1014,6 +1028,17 @@ impl Collector<'_> {
         self.visit_body(&stmt.orelse);
         self.visit_body(&stmt.finalbody);
         self.tries -= usize::from(!stmt.finalbody.is_empty());
+    }
+
+    /// The statements of `body`, and after the whole of it `then`, the `else` of the `try` whose body it is ([`Import::made`]).
+    fn visit_block(&mut self, body: &[Stmt], then: &[Stmt]) {
+        let around = self.block;
+        let end = body.last().map_or(around.0, Ranged::end);
+        let then = then.first().zip(then.last());
+        let after = then.map(|(first, last)| TextRange::new(first.start(), last.end()));
+        self.block = (end, after.unwrap_or_default());
+        visitor::walk_body(self, body);
+        self.block = around;
     }
 
     fn handlers(&mut self, stmt: &StmtTry) {
@@ -1051,6 +1076,15 @@ impl Collector<'_> {
         !self.scopes.is_empty() || self.tries > 0
     }
 
+    /// Where what `alias` imports has been imported for certain ([`Import::made`]).
+    fn made(&self, alias: &impl Ranged) -> [Range<usize>; 2] {
+        let (end, after) = self.block;
+        [
+            alias.start().to_usize()..end.to_usize(),
+            after.start().to_usize()..after.end().to_usize(),
+        ]
+    }
+
     fn import(&mut self, import: &StmtImport) {
         let context = self.context();
         let imports: Vec<Import> = import
@@ -1066,6 +1100,7 @@ impl Collector<'_> {
                 lazy: import.is_lazy,
                 eager: self.is_eager(),
                 context,
+                made: self.made(alias),
             })
             .collect();
         self.read_imports(import.names.iter().map(Ranged::start), imports);
@@ -1095,6 +1130,7 @@ impl Collector<'_> {
                 lazy: from.is_lazy,
                 eager: self.is_eager() || alias.name.id == "*",
                 context,
+                made: self.made(alias),
             })
             .collect();
         self.read_imports(from.names.iter().map(Ranged::start), imports);
@@ -1117,6 +1153,10 @@ impl<'a> StatementVisitor<'a> for Globals {
 }
 
 impl<'a> Visitor<'a> for Collector<'_> {
+    fn visit_body(&mut self, body: &'a [Stmt]) {
+        self.visit_block(body, &[]);
+    }
+
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         if self.scopes.is_empty() {
             self.record_all(stmt);
@@ -1347,6 +1387,8 @@ impl Collector<'_> {
             name: self.text(expr.range()),
             parts,
             resolved,
+            type_checking: self.type_checking > 0,
+            at: start.to_usize(),
         };
         self.facts.references.push(reference);
     }

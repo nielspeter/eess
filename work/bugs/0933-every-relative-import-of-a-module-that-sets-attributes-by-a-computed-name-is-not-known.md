@@ -2,8 +2,8 @@
 
 ## Status
 
-- **State:** Draft. Measured; two rules are worked out and counted, neither is built. The second leaves a known gap, so which of them is taken, if any, is the
-  owner's to decide.
+- **State:** Draft. Three rules were worked out on 2026-12-23, two of them built, and all three were taken out the same day: each let a module pass that Python contradicts. No engine
+  change of them is in. The finding stays as it is, and what is next is a declaration by the rule's author (below), not a fourth rule.
 - **Severity:** Medium. A false red that no waiver applies to, on code that every Python author writes: 916 modules of 102,414, in 135 of 314 projects.
 - **Origin:** self-found · the review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 42, one import rule over httpx: 35 findings, all of one module
 - **Reported:** 2026-12-23
@@ -44,32 +44,70 @@ forms do it, read from the sources by a script; a module may have several:
 | `setattr` with the name written out     | 76      | 54           |
 | `globals()`                             | 74      | 47           |
 
-`__package__` is spelled, but where it is only read, in 22 of the 314 projects.
+`__package__` is spelled, but where it is only read, in 22 of the 314 projects. As far as their text shows, none sets a module's own.
 
-## Two rules
+The first count was on a fetch that is gone. The 314 projects were fetched again, each pinned to a version or a commit: `~/.cache/eess-py-corpus` on the machine the reviews run on, with the pins in
+`list.json` beside it (what it is, its name, its files, the version or the commit). The 916 modules are all in it. Rules 2b to 3b were counted on that fetch, by the prototype.
 
-**By what it is set on.** No cause where that is another object for certain: a method's first parameter, a class of the module's own. It leaves 731 of the 916 modules.
+## The three rules, and why each fell
 
-**By where the name comes from.** A computed name has to come from somewhere. A cause, as today, where a module works on its own namespace by an expression
-that says so (`globals()`, `vars()` or `locals()` at its top, written to by a computed key, updated or handed on; `exec`, `eval`; a frame's globals; `sys.modules` by a computed
-key; `import_module(__name__)`), and where it copies names from another thing in the function that sets them. Every other form is a cause only where the project
-spells `__package__`: as a string, a keyword, or a name or an attribute that is stored. It leaves 314 modules in 85 projects, and no finding in httpx.
+What each leaves in doubt, of the 916:
 
-What the second lets pass is a name that the project's source does not spell where it is set, tried with Python 3.12 to 3.15, which takes the other package in each:
+|                                              | left | freed | built       |
+| -------------------------------------------- | ---- | ----- | ----------- |
+| 1. by where the name comes from              | 345  | 571   | yes         |
+| 2. harmless places, and nothing else beside  | 669  | 247   | yes         |
+| 2b. the same, by what Python's own types say | 719  | 197   | a prototype |
+| 2c. the same, closed by turning it round     | 740  | 176   | a prototype |
+| 3a. harmless places alone, an object's own   | 649  | 267   | a prototype |
+| 3b. harmless places alone, without that      | 697  | 219   | a prototype |
 
-- put together as it runs: `setattr(x, "__pack" + "age__", "other")`;
-- copied from another module, where the names are collected in one function and set in another;
-- read from data: `for k, v in json.loads(text).items(): setattr(x, k, v)`. No file of the 314 projects that is not Python spells `__package__`.
+**1. By where the name comes from.** A computed name has to come from somewhere. A module stayed in doubt where its code works on its own names by an expression that says so (`globals()`,
+`exec`, a frame, `sys.modules[…]`), or copies names from another thing in one function; and anywhere else only where the project spells `__package__`. It had a gap that was known and that the
+owner had accepted: a name that nothing in the project spells, put together as it runs, copied in two steps, or read from data. Its review found two more, of another kind:
+`sys.modules[__name__].__init__("other.x")`, where no name is computed at all, and a copy of another module's names in twelve spellings that the walk did not know. The rule listed what is harmful.
 
-43 forms were run each way, spelled and put together, on the four versions. Spelled, 41 are a cause by the second rule; the other two are the last two of the list, where nothing in
-the source spells it. Put together, 11 more are green: the module's own import of itself (two forms) or `import_module` of its name written out (two), `inspect.getmodule(f)`, a function's
-`__globals__`, a frame handed to a function that writes its globals, what a call answers, and a parameter or a method that is handed the module (three).
+**2. Harmless places, and nothing else beside.** The rule was turned round. Each place where a module may give itself names had to have a form that is known to be harmless, and beside it the module
+might take nothing by another way that is itself or its names. Python was asked with 10,826 modules, each way to have a module by each way to write to it in each place code stands, and the rule let none pass. But
+129 of its 289 sabotage rows stayed green, and to ask Python what those rows guard found some 24 spellings that do pass, `os.sys.modules[__name__].__package__ = "other"` the plainest. The
+second half was a list of what is harmful again. Two more forms of it were tried as prototypes:
+
+- **2b** took the list from Python: which attributes of a module, a function and a frame are its names, give them or write to them. It let pass a builtin by another module's name
+  (`codecs.builtins.exec(…)`), other code in a function (`here.__code__ = compile(…)`), another value in a closure's cell, a class's `__match_args__`, all attributes at once
+  (`inspect.getmembers(here)`), and a private method taken off its class (`Mix._Mix__put`).
+- **2c** put every name with two underscores in doubt unless it is known to be harmless. Of 97 further probes only what a library does passed, and a `__match_args__` written as a property. It frees the least, and by its measure 257 of 2,357
+  modules that are known today, drawn by lot, would be in doubt: a module with a harmless place would be judged harder than one with none.
+
+**3. Harmless places alone.** A module whose every place is harmless was to be judged as one that has no place. The claim is narrow: no place that the rule calls harmless is itself what writes the
+package. It did not hold either.
+
+- **3a**, where a name set on a method's own first parameter is harmless: whether that is the module depends on the whole module. `super().put(module, …)` in a classmethod, a method that hands its own object on,
+  a closure's cell, `put.__defaults__`, and `module.__class__ = Lazy` each make it so.
+- **3b**, without that form: a review of an hour found 18 modules in which the harmless place does the writing. A starred part shifts the place of a name in a tuple
+  (`for a, b in [(*(), "safe", "__package__")]`); a comprehension's name was taken for the function's; a class body reads the module's name where its own is not bound yet; a place behind a parenthesis was no place
+  (`(sys).modules`); and an attribute of the module sets the name that a loop gave. In 14 more the module or its names left a place that only read them,
+  nine of them by `in`, which hands its left side to the code of its right. 3b does not free httpx, the case this bug was opened for: that is a method's own object.
+
+## What follows from it
+
+**To tell a harmless module from its text is a list without an end.** Whether listed by what is harmful or by what is harmless, each form was closed over the spellings that somebody had thought of, and each
+time the next hour found another. The agreement of engine and evaluator said nothing of it, for both were written from the same list. What found the holes was to ask Python, and a sabotage row that stayed green.
+
+What is known of the ways themselves does not go away with the rules. They pass today, in a module that has no place: [bug 0972](./0972-a-module-that-sets-its-own-package-by-an-attribute-is-read-as-known.md) for the
+module's own code, [bug 0967](./0967-a-package-that-another-modules-code-sets-is-not-seen.md) for another module's, [bug 0962](./0962-a-star-import-that-binds-the-package-a-module-has-is-not-seen.md) and
+[bug 0948](./0948-a-module-that-gives-itself-names-beside-a-star-import-is-not-seen-to.md) for a `*` import.
+
+Two smaller things were learned:
+
+- **`_convert`** is on `may_add_by`'s list as `enum`'s, and no Python from 3.12 on has it: `AttributeError` on each. Eleven of the 916 modules are in doubt for a function of their own of that name, and
+  for nothing else. `_convert_` stays: by it a module can set its package, and none of the 314 projects calls it.
+- **Where a module is in doubt by one place, the finding does not say which.** The rules named the line. That needs no rule and would help an author.
 
 ## Next
 
-The owner's decision. The scripts that counted and ran the forms are not kept in the repository: a build writes its own cases.
+A proposal for a declaration: the rule's author says that these modules do not set their package, and the finding says how. It is not written yet.
 
 ## Verification
 
-- [ ] The rule is decided
-- [ ] Red test written first: the module above, green; and each form that stays a cause, red
+- [ ] The declaration is decided
+- [ ] Red test written first: the module above, declared, green; and one that is not declared, a finding as today

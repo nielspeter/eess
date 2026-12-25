@@ -752,6 +752,8 @@ CALLED = {}
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
+        # The reads under `if TYPE_CHECKING:`, which never run (bug 0979).
+        self.typing_reads = []
         self.variables, self.handlers, self.type_aliases, self.lazy_modules = [], [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
@@ -923,6 +925,8 @@ class Facts:
             "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
             **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
         })
+        if self.type_checking:
+            self.typing_reads.append((node.lineno, node.col_offset))
 
     def called_as_a_decorator(self, node):
         # One that is a name alone is called with what it decorates: a `CALL` at the name, in the compiled code.
@@ -1353,6 +1357,19 @@ if REMOVED:
 if UNKNOWN_TYPE_COMMENTS or TYPE_IGNORES is None:
     # The lines whose comment CPython's parser could not read as a type comment; `true`: none read.
     answer["type_ignores_unknown"] = sorted(UNKNOWN_TYPE_COMMENTS) if TYPE_IGNORES is not None else True
+if facts.typing_reads:
+    # The reads of names that never run, each by its index: for the rules' evaluator, and no field of the facts.
+    answer["typing_reads"] = sorted(PLACES[at] for at in facts.typing_reads)
+if facts.imports:
+    # Where what each import gives has been imported for certain, for the same evaluator: from its place to the end of the block its statement is in,
+    # and so in every block and function inside that. Behind the block it may have been skipped: one arm of an `if`, the body of a function. Not
+    # so in the `else` of the `try` whose body the block is: that runs only once the body has run to its end.
+    blocks = [(block, node.orelse if name == "body" and isinstance(node, (ast.Try, ast.TryStar)) else []) for node in ast.walk(tree)
+              for name, block in ast.iter_fields(node) if isinstance(block, list) and block and isinstance(block[-1], ast.stmt)]
+    made = {facts.alias_index[id(alias)]: [[[first.lineno, first.col_offset], [last.end_lineno, last.end_col_offset]]
+                                           for first, last in ((alias, block[-1]), *((orelse[0], orelse[-1]) for _ in orelse[:1]))]
+            for block, orelse in blocks for stmt in block if isinstance(stmt, (ast.Import, ast.ImportFrom)) for alias in stmt.names}
+    answer["made"] = [made[index] for index in range(len(facts.imports))]
 print(json.dumps(answer))
 """
 
@@ -1372,7 +1389,10 @@ def answer(python: str, path: pathlib.Path) -> dict:
     out = subprocess.run(
         [python, "-I", "-c", ORACLE, str(path)], check=True, capture_output=True, text=True
     ).stdout
-    return json.loads(out)
+    facts = json.loads(out)
+    for unwritten in ("typing_reads", "made"):
+        facts.pop(unwritten, None)
+    return facts
 
 
 def main() -> None:

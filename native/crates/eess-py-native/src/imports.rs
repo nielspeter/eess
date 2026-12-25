@@ -146,7 +146,7 @@ enum Asks {
 }
 
 /// An import as it is written, one name of it: `from .a import b as c`.
-fn statement(import: &Import) -> String {
+pub(crate) fn statement(import: &Import) -> String {
     let module = import.module.as_deref().unwrap_or_default();
     let renamed = import
         .asname
@@ -183,6 +183,8 @@ pub(crate) struct Importing<'f> {
     pub import: Option<Cow<'f, Import>>,
     /// The scope a call or a read is in, for no statement says whether it runs only later.
     pub scope: Option<&'f str>,
+    /// Which of the module's import statements it is, by its index in the facts; `None` for a call or a read.
+    pub at: Option<usize>,
 }
 
 impl Importing<'_> {
@@ -263,12 +265,14 @@ pub(crate) fn importing<'f>(
 ) -> Vec<Importing<'f>> {
     let future =
         |import: &&Import| import.level == 0 && import.module.as_deref() == Some("__future__");
-    let statements = facts.imports.iter().filter(|import| !future(import));
-    let statements = statements.map(|import| Importing {
+    let statements = facts.imports.iter().enumerate();
+    let statements = statements.filter(|(_, import)| !future(import));
+    let statements = statements.map(|(at, import)| Importing {
         line: import.line,
         written: statement(import),
         import: Some(Cow::Borrowed(import)),
         scope: None,
+        at: Some(at),
     });
     let (as_imports, by_name) = modules.imports_by_name();
     // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
@@ -305,6 +309,7 @@ pub(crate) fn importing<'f>(
             },
             import: named.map(|name| Cow::Owned(import_of(name, read.line))),
             scope: Some(&read.resolved.scope),
+            at: None,
         })
     });
     statements.chain(reads).collect()
@@ -334,6 +339,7 @@ pub(crate) fn import_of(name: &str, line: usize) -> Import {
         lazy: false,
         eager: true,
         context: ImportContext::default(),
+        made: [0..0, 0..0],
     }
 }
 
