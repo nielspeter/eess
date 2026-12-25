@@ -143,7 +143,7 @@ def _rule_file(file: str, waived: list[dict[str, Any]], notes: list[dict[str, An
     try:
         rules = _loaded(Path(file), file)
     except ArchConfigError as error:
-        return {"file": file, "threw": _config(error.subject or "RULES", error)}
+        return {"file": file, "threw": {**_config(error.subject or "RULES", error), **_at(error, file)}}
     except KeyboardInterrupt:
         raise
     except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's

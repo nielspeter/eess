@@ -116,12 +116,12 @@ def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predi
 
 
 def define_condition[T](description: str, evaluate: Each[T] | Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
-    """A condition of your own, for `.should().satisfy(…)`: `evaluate` is given the elements judged and what the rule says of
-    itself (`ConditionContext`), and answers a finding for each that fails: `Finding(rule=context["rule"], element=…, file=…,
-    line=…, message=…)`. The fields of an element may not be typed yet: annotate the elements as `list[Any]` to read them.
+    """A condition of your own, for `.should().satisfy(…)`. Where the dialect has `each`, write one that is asked of one element at
+    a time, `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`: such a dialect (eess-py) takes no other yet.
 
-    Where the dialect has `each`, one that is asked of one element at a time is
-    `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`."""
+    Elsewhere `evaluate` is given the elements judged and what the rule says of itself (`ConditionContext`), and answers a finding
+    for each that fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`. The fields of an element may not be
+    typed yet: annotate the elements as `list[Any]` to read them."""
     __tracebackhide__ = True
     if isinstance(evaluate, Each):
         described, test = _described("define_condition", description, evaluate.test)
