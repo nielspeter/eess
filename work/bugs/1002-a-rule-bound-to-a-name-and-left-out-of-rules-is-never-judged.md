@@ -1,4 +1,4 @@
-# Bug 0998: a rule bound to a name and left out of `RULES` is never judged, and nothing says so
+# Bug 1002: a rule bound to a name and left out of `RULES` is never judged, and nothing says so
 
 ## Status
 
