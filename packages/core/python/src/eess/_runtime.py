@@ -29,7 +29,7 @@ import eess_binding
 
 from eess import _written
 from eess._engine import finished, judged, kernel, reported
-from eess._functions import Answering, Asked, Element
+from eess._functions import Answering, Asked, Element, Reader
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
 
@@ -125,6 +125,10 @@ class Writing:
         self.functions: list[Callable[..., object]] = []
         #: What a report says of one of them, by its number, where it is more than a function (`the predicate "are mine"`).
         self.roles: dict[int, str] = {}
+        #: What the plan says each is, by its number (`predicate`, `condition`; a plain function where it says nothing), and what
+        #: a finding says where a condition is of one element (`each()`).
+        self.kinds: dict[int, str] = {}
+        self.each: dict[int, str] = {}
         #: The values of the author's own the plan names by reference, each at its number.
         self.values: list[object] = []
 
@@ -228,6 +232,11 @@ class Dialect(ABC):
         """An element the engine asks an author's function about, as `sent` over the seam: the record the function is handed, and
         where it is. A dialect whose steps take no such function has none."""
         raise NotImplementedError(f"{type(self).__name__} reads no element that its engine sends")
+
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        """How what the engine sends with its calls of the author's functions is read, for the rule `plan` as `writing` wrote it;
+        none where the dialect reads no element, whose engine is then asked alone and says by name what it does not judge."""
+        return None if type(self).element is Dialect.element else Reader(self.element)
 
     def writing(self) -> Writing:
         """What writes a plan for the engine: its own, where a plan names what its request holds."""
@@ -542,10 +551,13 @@ class Terminals(Chain):
         refusal and a fault raised by name. Where the dialect reads no element its engine is asked alone, and says by name what it does not
         judge."""
         engine = self._dialect.engine
-        if not writing.functions or type(self._dialect).element is Dialect.element:
+        reader = self._dialect.reader(request.get("plan", {}), writing) if writing.functions else None
+        if reader is None:
             return judged(engine.judge, request, self._subject)
-        mine = [Asked(function, writing.roles.get(number, "the function")) for number, function in enumerate(writing.functions)]
-        answering = Answering(mine, self._dialect.element, self._subject)
+        mine = [Asked(function, writing.roles.get(number, "the function"),
+                      writing.kinds.get(number, "function"), writing.each.get(number))
+                for number, function in enumerate(writing.functions)]
+        answering = Answering(mine, reader, self._subject)
         return judged(lambda text: engine.judge_with(text, answering), request, self._subject)
 
     def _subject(self) -> str:

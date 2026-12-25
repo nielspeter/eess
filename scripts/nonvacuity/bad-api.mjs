@@ -33,7 +33,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
+import { HELD_BY, KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
 import { ROOT } from '../api/recorders.mjs'
 
 const NAME = 'bad-api'
@@ -42,6 +42,8 @@ const DESCRIPTION = 'native/api/eess-md.json'
 const BUILDER = 'packages/py/src/eess_py/_builder.py'
 const PY = 'native/api/eess-py.json'
 const SENT = 'native/crates/eess-py-native/steps.json'
+const CROSS = 'native/api/eess-crossvalidate.json'
+const [HELD, HELD_TEST] = HELD_BY.get('eess-md')
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PARSE = 'packages/md/src/model/code-block-parse.ts'
@@ -264,26 +266,40 @@ const SCENARIOS = {
     not: 'Function.node',
   }),
   'api/elements-the-engine-does-not-say': () => ({
+    // eess-py's engine says them in a table; the dialects read from TypeScript's interfaces are held by a named test.
     overlay: together(
       rewritten(SENT, (table) => delete table.elements),
-      rewritten(DESCRIPTION, (api) => (api.elements = [])),
+      rewritten(CROSS, (api) => (api.elements = [])),
+      edited(HELD, `def ${HELD_TEST}(`, 'def test_planted('),
     ),
     gives: [
       ['api/element-differs', `${SENT} does not say what the engine sends`],
-      ['api/element-differs', "nothing says what eess-md's sends"],
+      ['api/element-differs', "nothing says what eess-crossvalidate's sends"],
+      ['api/element-differs', `${HELD} has no test ${HELD_TEST} that holds it to the engine`],
     ],
   }),
   'api/element-not-described': () => ({
-    undescribed: {
-      plan: PLAN,
-      task: 9999,
-      elements: [...UNDESCRIBED.elements.filter((name) => name !== 'eess-md MdLink'), 'eess-py Function'],
-    },
+    overlay: rewritten(DESCRIPTION, (api) => {
+      api.elements = api.elements.filter((e) => e.name !== 'MdLink')
+    }),
+    undescribed: { plan: PLAN, task: 9999, elements: [...UNDESCRIBED.elements, 'eess-py Function'] },
     gives: [
       "eess-md MdLink: a caller's function is given one, and no description says what it holds",
       'UNDESCRIBED names eess-py Function, which is described now',
       `${PLAN} has no task 9999`,
     ].map((says) => ['api/element-not-described', says]),
+  }),
+  // A field of an element that no record of data says: several types, and a list whose items may be none (plan 0686, task 83).
+  'api/element-field-without-a-word': () => ({
+    overlay: edited(
+      'packages/md/src/model/document.ts',
+      '  readonly lang: string | null',
+      '  readonly lang: string | null\n  readonly planted: string | number\n  readonly sparse: readonly (string | null)[]',
+    ),
+    gives: [
+      ['api/not-read', 'MdCodeBlock.planted: a value of several types, which no record says'],
+      ['api/not-read', 'MdCodeBlock.sparse: a list or a map of values that may be none, which no record says'],
+    ],
   }),
   'api/host-without-a-dialect': () => ({
     notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-ts')),

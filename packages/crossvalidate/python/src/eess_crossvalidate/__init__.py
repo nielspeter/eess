@@ -19,6 +19,7 @@ fits("eess-crossvalidate")  # before anything of `eess` this version needs is as
 from eess import ArchConfigError as ArchConfigError
 from eess import ArchRuleError as ArchRuleError
 from eess import ArchWarning as ArchWarning
+from eess import CannotJudge as CannotJudge
 from eess import Condition as Condition
 from eess import ConditionContext as ConditionContext
 from eess import EngineFault as EngineFault
@@ -32,6 +33,7 @@ from eess import SilentExclusion as SilentExclusion
 from eess import and_ as and_
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
+from eess import each as each
 from eess import not_ as not_
 from eess import or_ as or_
 from eess import pattern as pattern
@@ -49,6 +51,7 @@ __all__ = [
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "CannotJudge",
     "Condition",
     "ConditionContext",
     "Corpus",
@@ -64,6 +67,7 @@ __all__ = [
     "and_",
     "define_condition",
     "define_predicate",
+    "each",
     "not_",
     "or_",
     "pattern",

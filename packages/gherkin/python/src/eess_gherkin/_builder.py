@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from typing import Self
+from dataclasses import dataclass
+from typing import Any, Literal, Self
 
 from eess import Condition, Predicate, Rule
 from eess.internal import Chain
@@ -25,8 +26,36 @@ __all__ = [
 ]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class GherkinScenario:
-    """A scenario, or an outline, of a feature file, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A scenario, or an outline, of a feature file."""
+
+    title: str
+    """Scenario title — the text after the keyword's colon, trimmed."""
+    keyword: Literal["Example", "Scenario", "Scenario Outline"]
+    """The keyword that introduced it."""
+    feature: str
+    """Title of the containing feature ('' if the file declares none)."""
+    file: str
+    """Absolute file path."""
+    rel_path: str
+    """Root-relative POSIX path — the form citations use."""
+    line: int
+    """1-indexed line of the scenario keyword."""
+    tags: tuple[str, ...]
+    """Tags immediately preceding the scenario (e.g. `@wip`), without `@`."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            title=sent["title"],
+            keyword=sent["keyword"],
+            feature=sent["feature"],
+            file=sent["file"],
+            rel_path=sent["relPath"],
+            line=sent["line"],
+            tags=tuple(sent["tags"]),
+        )
 
 
 _FeaturesOptions = _Shape({

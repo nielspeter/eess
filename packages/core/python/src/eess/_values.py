@@ -81,6 +81,9 @@ class _Written(InPlan):
     def in_plan(self, writing: Writing) -> dict[str, Any]:
         number = writing.function(self.call)
         writing.roles[number] = f'the {self.kind} "{self.description}"'
+        writing.kinds[number] = self.kind
+        if self.message is not None:
+            writing.each[number] = self.message
         written = {"host": number, "as": self.kind, "description": self.description}
         return written if self.message is None else {**written, "each": self.message}
 

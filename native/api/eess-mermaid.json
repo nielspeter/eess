@@ -507,5 +507,62 @@
   "parseErDiagram",
   "validateReferences"
  ],
- "options": []
+ "options": [],
+ "elements": [
+  {
+   "name": "ArchClass",
+   "fields": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "ClassDef",
+      "is": "anything"
+     },
+     "host": "typescript"
+    },
+    {
+     "name": "name",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "stereotypes",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "memberNames",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "methodNames",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject",
+      "is": "anything"
+     },
+     "host": "typescript"
+    }
+   ]
+  }
+ ]
 }

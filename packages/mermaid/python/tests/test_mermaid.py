@@ -24,14 +24,19 @@ from eess_mermaid import (
     ArchConfigError,
     ArchRuleError,
     ArchWarning,
+    CannotJudge,
+    ConditionContext,
     Diagram,
+    DiagramClass,
     EngineFault,
+    Finding,
     Refused,
     _runtime,
     classes,
     define_condition,
     define_predicate,
     diagram,
+    each,
     mermaid_parser,
     pattern,
     silent,
@@ -234,14 +239,71 @@ def test_a_diagram_is_what_a_rule_is_about() -> None:
 # ---- what is not judged ------------------------------------------------------------------------------------------------------------
 
 
-def test_a_function_of_the_authors_is_refused_by_name_and_never_passed_over() -> None:
+def test_a_function_of_the_authors_reads_a_classs_fields_and_a_rule_fails_by_them(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Plan 0686, tasks 83 and 85: a class of a diagram is a typed record, and the engine's calls are answered.
+    handed: list[DiagramClass] = []
+
+    def stored(drawn: DiagramClass) -> bool:
+        handed.append(drawn)
+        return "repository" in drawn.stereotypes
+
+    def has_methods(drawn: DiagramClass) -> bool:
+        return bool(drawn.method_names) and drawn.name.endswith("Repository")
+
+    rule = classes(diagram(SHOP)).that().satisfy(define_predicate("are stored", stored)).should().satisfy(define_condition("have methods", each(has_methods, "has none")))
+    assert [(one.element, one.line, one.message) for one in rule.violations()] == [("MailRepository", 1, "has none")]
+    assert [(one.name, one.stereotypes, one.method_names) for one in handed] == [
+        ("BaseRepository", ("abstract",), ("save",)), ("OrderRepository", ("repository",), ("byNumber",)),
+        ("MailRepository", ("repository",), ()), ("OrderService", ("service",), ("place",))]
+    assert "orders" in handed[3].member_names
+    with pytest.raises(ArchRuleError, match="has none"):
+        rule.check()
+    # A diagram read from a file: a finding of the author's names that file.
+    (tmp_path / "shop.mmd").write_text(SHOP, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    def few(found: list[DiagramClass], context: ConditionContext) -> list[Finding]:
+        return [Finding(rule=context["rule"], element=found[-1].name, file="shop.mmd", line=1, message=f"the last of {len(found)}")]
+
+    [last] = classes(diagram("shop.mmd")).should().satisfy(define_condition("be few", few)).violations()
+    assert (last.element, last.message) == ("OrderService", "the last of 4")
+    [one, *_] = classes(diagram("shop.mmd")).should().satisfy(define_condition("be none", each(lambda drawn: False, "is one"))).violations()
+    assert (one.element, pathlib.Path(one.file).name) == ("BaseRepository", "shop.mmd")
+
+
+def test_every_field_the_description_says_of_a_class_is_sent_and_no_other() -> None:
+    # `check:api` names this test as what holds eess-mermaid's description of its element to its engine (`HELD_BY`, scripts/check-api.mjs).
+    [record] = API["elements"]
+    said = eess.internal.asked(_runtime.HOOK.engine.judge, _runtime._request("read", os.getcwd(), what="classes", text=SHOP), "diagram")
+    sent = {field["name"] for field in record["fields"] if "host" not in field}
+    assert len(said["value"]) == 4 and all(set(drawn) == sent for drawn in said["value"])
+    # What TypeScript alone has of a class is its tree's node and the diagram, which are its own objects.
+    assert {field["name"] for field in record["fields"] if "host" in field} == {"node", "project"}
+
+
+def cannot(drawn: DiagramClass) -> bool:
+    raise CannotJudge("its notes are not read")
+
+
+@pytest.mark.parametrize(("test", "reason", "says"), [
+    (lambda drawn: drawn.node, "author-function-raised", "raised AttributeError"),
+    (lambda drawn: None, "author-function-answered-no-bool", "answered None"),
+    (lambda drawn: 1, "author-function-answered-no-bool", "answered 1"),
+    (lambda drawn: exit(0), "author-function-raised", "raised SystemExit"),
+    # The kernel's rule over classes has no finding for what is not judged: said by name, never left out of the rule.
+    (cannot, "cannot-judge-not-taken", 'raised CannotJudge\\("its notes are not read"\\)'),
+])
+def test_a_function_that_answers_no_bool_refuses_the_rule_and_never_passes(test: Any, reason: str, says: str) -> None:
     every = classes(diagram(SHOP))
-    for rule in (every.that().satisfy(define_predicate("mine", lambda each: True)).should().have_stereotype("service"),
-                 every.should().satisfy(define_condition("fine", lambda found, context: []))):
+    for rule in (every.that().satisfy(define_predicate("mine", test)).should().have_stereotype("service"),
+                 every.should().satisfy(define_condition("fine", each(test, "is not")))):
         for judge in (rule.check, rule.warn, rule.violations):
-            with pytest.raises(Refused) as refused:
+            with pytest.raises(ArchConfigError, match=f"{says}.*asked of `BaseRepository`.*so the rule judged nothing") as refused:
                 judge()
-            assert str(refused.value.subject).startswith(("that mine", "should fine")), refused.value
+            assert refused.value.reason == reason
+    for wrong in (lambda found, context: "none", lambda found, context: [found[0]], lambda found, context: found[9]):
+        with pytest.raises(ArchConfigError, match="so the rule judged nothing"):
+            every.should().satisfy(define_condition("fine", wrong)).check()  # type: ignore[arg-type]
 
 
 def test_mermaids_own_parser_is_refused_by_name_and_starts_nothing(monkeypatch: pytest.MonkeyPatch) -> None:

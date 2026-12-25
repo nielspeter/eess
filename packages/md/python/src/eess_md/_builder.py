@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from typing import Literal, NotRequired, Self, TypedDict, overload
+from dataclasses import dataclass
+from typing import Any, Literal, NotRequired, Self, TypedDict, overload
 
 from eess import Condition, Pattern, Predicate, Rule
 from eess.internal import Chain
@@ -37,17 +38,27 @@ __all__ = [
     "ElementInfo",
     "FieldRegion",
     "FolderGroup",
+    "FragmentVerdict",
+    "FragmentVerdictColumn",
+    "FragmentVerdictUncounted",
     "LinkResolve",
+    "LinkTarget",
     "Links",
     "LinksConditions",
     "LinksFilters",
     "LinksRule",
+    "MdCodeBlock",
     "MdDocument",
     "MdLink",
+    "MdLinkBlock",
+    "MdLinkDefinition",
     "MdMention",
+    "MdMentionLink",
+    "MdMentionSpan",
     "MdPointer",
     "MdRow",
     "MdSectionElement",
+    "MdTable",
     "MdTaskItem",
     "MdTerm",
     "MentionFix",
@@ -57,6 +68,7 @@ __all__ = [
     "MentionsFilters",
     "MentionsRule",
     "ParsedCodeBlock",
+    "ParsedCodeBlockVerdict",
     "Pointers",
     "PointersConditions",
     "PointersFilters",
@@ -125,40 +137,527 @@ __all__ = [
 ]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdDocument:
-    """A document of the corpus, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A document of the corpus."""
+
+    file: str
+    """Absolute file path"""
+    rel_path: str
+    """Repo-relative path (POSIX separators), e.g. `docs/adr/0001-x.md`"""
+    frozen: bool
+    """In a frozen folder — historical record; links still checked, pointers not examined"""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            file=sent["file"],
+            rel_path=sent["relPath"],
+            frozen=sent["frozen"],
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdLink:
-    """A link, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A link."""
+
+    doc: MdDocument
+    """The document it is in."""
+    url: str
+    """Raw URL as written, e.g. `./other.md#section` or `https://example.com`."""
+    text: str
+    """Link text."""
+    line: int
+    """1-based line in the source document."""
+    external: bool
+    """True for `scheme:` / protocol-relative URLs (http, https, mailto, //…)."""
+    url_start: int | None
+    """Char offset span of the URL within the document source, for autofix. Present only when the URL is locatable in the raw source (plain paths; percent-encoded/entity URLs may be absent) — a fix is emitted only when the exact span is known."""
+    url_end: int | None
+    """Where the link's address ends in its line's text, counted as `url_start` is; `None` for a link that is HTML."""
+    block: MdLinkBlock | None
+    """The innermost block that holds this link; absent in a heading or a table cell."""
+    block_path: tuple[MdLinkBlock, ...] | None
+    """Every block enclosing this link, outermost first, ending with `block` — the paragraphs and list items it sits in, and a label alone on its paragraph for the lists directly after it. Mirrors `section_path`."""
+    section_path: tuple[str, ...] | None
+    """The sections that hold this link, outermost first, as `MdTable.section_path` has them: a heading in a list item or a blockquote starts no section, and is never among them."""
+    definition: MdLinkDefinition | None
+    """For a reference-style link, `[text][label]`, `[label][]` or `[label]`: the definition that holds its URL. `url`, `url_start` and `url_end` are the definition's, and `line` is the reference's own."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            doc=MdDocument._of(sent["doc"]),
+            url=sent["url"],
+            text=sent["text"],
+            line=sent["line"],
+            external=sent["external"],
+            url_start=sent.get("urlStart"),
+            url_end=sent.get("urlEnd"),
+            block=None if (there := sent.get("block")) is None else MdLinkBlock._of(there),
+            block_path=None if (there := sent.get("blockPath")) is None else tuple(MdLinkBlock._of(one) for one in there),
+            section_path=None if (there := sent.get("sectionPath")) is None else tuple(there),
+            definition=None if (there := sent.get("definition")) is None else MdLinkDefinition._of(there),
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdMention:
-    """A match of a rule's pattern in the text, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A match of a rule's pattern in the text."""
+
+    link: MdMentionLink | None
+    """The link holding the match's last character, if any."""
+    span: MdMentionSpan | None
+    """The match's place in the source, present only when the source there is the matched text: no escape, entity, emphasis, inline code edge or line break inside it. A fix can only write here."""
+    text: str
+    """The matched text, as joined from the run (a soft break is a `\\n`)."""
+    line: int
+    """1-based line of the match's first character."""
+    groups: Mapping[str, str]
+    """The pattern's named captures; a group that did not take part is absent."""
+    in_code: bool
+    """Any part of the match sits in inline code."""
+    code_groups: tuple[str, ...] | None
+    """Under `keep_backticks`: the names of the pattern's groups whose whole capture lies inside one inline-code span, between its backticks. Absent without the opt-in, so a reading that did not ask cannot be mistaken for one in which no group is code."""
+    doc: MdDocument
+    """The document it is in."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            link=None if (there := sent.get("link")) is None else MdMentionLink._of(there),
+            span=None if (there := sent.get("span")) is None else MdMentionSpan._of(there),
+            text=sent["text"],
+            line=sent["line"],
+            groups=dict(sent["groups"]),
+            in_code=sent["inCode"],
+            code_groups=None if (there := sent.get("codeGroups")) is None else tuple(there),
+            doc=MdDocument._of(sent["doc"]),
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdPointer:
-    """A code pointer, `path.ext:line`, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A code pointer, `path.ext:line`"""
+
+    doc: MdDocument
+    """The document it is in."""
+    path: str
+    """The cited path, e.g. `server/routers/admin.ts` or `[id].vue`."""
+    start_line: int
+    """First referenced code line."""
+    end_line: int
+    """The last line of code it points to: `start_line` where it names one line."""
+    raw: str
+    """Verbatim pointer text, e.g. `admin.ts:493-495`."""
+    line: int
+    """1-based line in the source document where the pointer appears."""
+    path_start: int
+    """Where the path starts in the document's text, in characters."""
+    path_end: int
+    """Where the path ends in its line's text, counted as `path_start` is."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            doc=MdDocument._of(sent["doc"]),
+            path=sent["path"],
+            start_line=sent["startLine"],
+            end_line=sent["endLine"],
+            raw=sent["raw"],
+            line=sent["line"],
+            path_start=sent["pathStart"],
+            path_end=sent["pathEnd"],
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdRow:
-    """A row of a table, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A row of a table."""
+
+    cells: tuple[str, ...]
+    """The row's cells, trimmed."""
+    row_index: int
+    """0-based data-row index within its table (header excluded)."""
+    line: int
+    """1-based source line of this row — the exact file:line for diagnostics."""
+    doc: MdDocument
+    """The document this row belongs to."""
+    table: MdTable
+    """The table this row belongs to."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            cells=tuple(sent["cells"]),
+            row_index=sent["rowIndex"],
+            line=sent["line"],
+            doc=MdDocument._of(sent["doc"]),
+            table=MdTable._of(sent["table"]),
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdSectionElement:
-    """A section: a heading and the lines under it, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A section: a heading and the lines under it."""
+
+    doc: MdDocument
+    """The document it is in."""
+    section_path: tuple[str, ...]
+    """The headings that enclose it, outermost first, as `MdTable.section_path` and `MdLink.section_path` record them."""
+    end_line: int
+    """The last line it governs: the line before the next heading at its depth or shallower, else the document's last line."""
+    name: str
+    """Heading text, e.g. "Enforcement"
+    """
+    depth: int
+    """Heading level (1 = `#`, 2 = `##`, …)"""
+    line: int
+    """1-based line where the heading starts"""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            doc=MdDocument._of(sent["doc"]),
+            section_path=tuple(sent["sectionPath"]),
+            end_line=sent["endLine"],
+            name=sent["name"],
+            depth=sent["depth"],
+            line=sent["line"],
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdTaskItem:
-    """A box, `- [ ]`, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A box, `- [ ]`"""
+
+    checked: bool
+    """`True` only when `state` is `'done'`. Kept for compatibility; derived from `state` in one place."""
+    mark: str
+    """The mark as written: `' '`, `'x'`, `'X'`, or the extra mark."""
+    text: str
+    """The item's own text after the box: every paragraph of the item and every sub-item that is not itself a box, with whitespace collapsed across lines. A nested box is its own box, so its text is not here; fenced code and HTML are not prose and are not read."""
+    line: int
+    """1-based line of the box in the source document."""
+    state: Literal["done", "open", "unjudged"]
+    """What the box's mark says: `"open"`, `"done"`, or `"unjudged"` for a mark the rule was told nothing of."""
+    doc: MdDocument
+    """The document it is in."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            checked=sent["checked"],
+            mark=sent["mark"],
+            text=sent["text"],
+            line=sent["line"],
+            state=sent["state"],
+            doc=MdDocument._of(sent["doc"]),
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdTerm:
-    """A value under a label, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A value under a label."""
+
+    value: str
+    """The referenced value (markdown emphasis stripped, trimmed)."""
+    raw: str
+    """The line's text after the label match, before cleanup."""
+    doc: MdDocument
+    """The document it is in."""
+    line: int
+    """The line the value is on, the first line of the document being 1."""
+    label: str
+    """The label as written, without its colon or emphasis."""
+    form: Literal["bold", "bold-line", "heading", "pattern", "plain"]
+    """The form it was read in; `'pattern'` for a `terms()` element."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            value=sent["value"],
+            raw=sent["raw"],
+            doc=MdDocument._of(sent["doc"]),
+            line=sent["line"],
+            label=sent["label"],
+            form=sent["form"],
+        )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ParsedCodeBlock:
-    """A code block, with the verdict of its parser, as a function of your own is given it. Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them."""
+    """A code block, with the verdict of its parser."""
+
+    doc: MdDocument
+    """The document it is in."""
+    block: MdCodeBlock
+    """The code block: its language, its text and its line."""
+    verdict: ParsedCodeBlockVerdict | None
+    """What the parser said of the block; `None` where the parser answered nothing for it, which the rule reports."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            doc=MdDocument._of(sent["doc"]),
+            block=MdCodeBlock._of(sent["block"]),
+            verdict=None if (there := sent.get("verdict")) is None else ParsedCodeBlockVerdict._of(there),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdLinkBlock:
+    """A block that can hold a link: a paragraph or a list item.
+
+    `line` is the block's first source line; `text` is that line from the block's content column, so a list marker (`-`, `1.`), a task box (`[ ]`) and a blockquote `>` are not part of it."""
+
+    line: int
+    """The line the block starts on, the first line of the document being 1."""
+    text: str
+    """The block's text, as the document writes it."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            line=sent["line"],
+            text=sent["text"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdLinkDefinition:
+    """A link reference definition, `[label]: url`, as a reference-style link reads it."""
+
+    label: str
+    """The definition's label as the source writes it, escapes and entities kept (`[a\\\\*b]`), so a finding names text the author can find; mdast's `label` where the source cannot be read."""
+    line: int
+    """1-based line of the definition."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            label=sent["label"],
+            line=sent["line"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdMentionLink:
+    """The link a mention sits in, and where it points."""
+
+    url: str
+    """The address the link writes."""
+    text: str
+    """The link's whole text, joined as a heading's is, so that it compares with a title: inline code keeps its backticks, an image adds nothing, the ends are trimmed. Not the `text` of an `MdLink`, which drops the backticks."""
+    target: LinkTarget
+    """Where the link leads, as `links()` resolves one, with the rule's own options for resolving."""
+    offset: int | None
+    """Where the mention starts in `text`, in characters. `None` in three cases: the mention begins before the link; it sits in the link's title; or the link holds inline HTML or a hard line break, so that no place in `text` is known. `None` never means a place: read it as "not known to start in `text`"."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            url=sent["url"],
+            text=sent["text"],
+            target=LinkTarget._of(sent["target"]),
+            offset=sent.get("offset"),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdMentionSpan:
+    """Where a mention sits in its document's source, as 0-based offsets, end exclusive."""
+
+    start: int
+    """Where the match starts in its line's text."""
+    end: int
+    """Where the match ends in its line's text."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            start=sent["start"],
+            end=sent["end"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdTable:
+    """A GFM table in a markdown document."""
+
+    header: tuple[str, ...]
+    """Header cell texts, trimmed"""
+    rows: tuple[tuple[str, ...], ...]
+    """Body rows, each an array of trimmed cell texts"""
+    row_lines: tuple[int, ...]
+    """1-based source line of each body row, parallel to `rows` (real mdast positions, not derived — the file:line a diagnostic points at must be exact). `row_lines[i]` is the line of `rows[i]`."""
+    line: int
+    """1-based line where the table starts"""
+    section_path: tuple[str, ...]
+    """Names of the enclosing headings, outermost first (nearest section is last)"""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            header=tuple(sent["header"]),
+            rows=tuple(tuple(one) for one in sent["rows"]),
+            row_lines=tuple(sent["rowLines"]),
+            line=sent["line"],
+            section_path=tuple(sent["sectionPath"]),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdCodeBlock:
+    """A fenced code block in a markdown document."""
+
+    lang: str | None
+    """The language its fence names, in the letters the document writes; `None` where it names none."""
+    value: str
+    """The block's contents."""
+    line: int
+    """1-based line where the fence starts."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            lang=sent.get("lang"),
+            value=sent["value"],
+            line=sent["line"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ParsedCodeBlockVerdict:
+    """What a parser said of one code block."""
+
+    outcome: Literal["invalid", "unrecognised", "valid"]
+    """What the parser said: `"valid"`, `"invalid"`, or `"unrecognised"` for a text it does not take as its language at all."""
+    message: str | None
+    """What the parser said is wrong; `None` of a block that is valid."""
+    line: int | None
+    """The line the parser names, the first line of the block's text being 1; `None` where it names none."""
+    remedy: str | None
+    """What to do about it, as the parser says; `None` of a block that is valid."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            outcome=sent["outcome"],
+            message=sent.get("message"),
+            line=sent.get("line"),
+            remedy=sent.get("remedy"),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LinkTarget:
+    """Where a link leads, as one named case (`kind`), each with what is known of it."""
+
+    kind: Literal["directory", "document", "external", "missing", "not-in-corpus", "self"]
+    """Which case: `"external"`, an address outside the corpus's folder, which is not followed; `"self"`, the linking document; `"document"`, a document of the corpus; `"not-in-corpus"`, a file the corpus did not load; `"directory"`, a folder; `"missing"`, nothing."""
+    fragment: FragmentVerdict | None
+    """What the link's `#fragment` found in its target; `None` where the address has none, or the case judges none."""
+    path: str | None
+    """The file or folder it leads to, from the corpus's root; `None` of the cases that name none."""
+    doc: MdDocument | None
+    """The document it leads to, where `kind` is `"document"`."""
+    reasons: tuple[Literal["ignored", "not-markdown", "outside-roots"], ...] | None
+    """Why a file that is there is no document of the corpus, every reason that holds: `"not-markdown"`, `"ignored"`, `"outside-roots"`. Where `kind` is `"not-in-corpus"`."""
+    tried: tuple[str, ...] | None
+    """Every path that was tried, in order, where `kind` is `"missing"`."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            kind=sent["kind"],
+            fragment=None if (there := sent.get("fragment")) is None else FragmentVerdict._of(there),
+            path=sent.get("path"),
+            doc=None if (there := sent.get("doc")) is None else MdDocument._of(there),
+            reasons=None if (there := sent.get("reasons")) is None else tuple(there),
+            tried=None if (there := sent.get("tried")) is None else tuple(there),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FragmentVerdict:
+    """What a link's fragment found in its target: an anchor, none, a text that does not decode, a line past the end, or nothing that could be judged."""
+
+    kind: Literal["absent", "found", "malformed", "not-judged", "out-of-range"]
+    """Which: `"found"`, `"absent"`, `"malformed"`, `"out-of-range"` or `"not-judged"`. Every other field is `None` where its case is another."""
+    fragment: str | None
+    """The fragment as the link writes it, without its `#`."""
+    rule: str | None
+    """The rule that judged it, by its `name`."""
+    nearest: tuple[str, ...] | None
+    """Up to three anchors nearest to the fragment, one differing only in letter case first."""
+    case_only: str | None
+    """An anchor that differs from the fragment only in letter case, if one does."""
+    uncounted: FragmentVerdictUncounted | None
+    """The HTML element and attribute (`id` or `name`) the fragment names, when the rule does not count that attribute of that element as an anchor: the rule's choice, not the author's slip."""
+    lines: int | None
+    """How many lines the file has."""
+    line: int | None
+    """The line, and the column with that line's length, that is out of range."""
+    column: FragmentVerdictColumn | None
+    """The column that is past its line's end, with that line's length."""
+    reason: Literal["ignored", "no-directory-page", "no-page-rule", "not-loaded", "not-markdown", "not-text", "unreadable"] | None
+    """Why the fragment was not judged."""
+    file: str | None
+    """The file the fragment would be read in, when it is not the link's own target (a directory's page)."""
+    page: str | None
+    """The page the rule names for a directory, for `no-directory-page`."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            kind=sent["kind"],
+            fragment=sent.get("fragment"),
+            rule=sent.get("rule"),
+            nearest=None if (there := sent.get("nearest")) is None else tuple(there),
+            case_only=sent.get("caseOnly"),
+            uncounted=None if (there := sent.get("uncounted")) is None else FragmentVerdictUncounted._of(there),
+            lines=sent.get("lines"),
+            line=sent.get("line"),
+            column=None if (there := sent.get("column")) is None else FragmentVerdictColumn._of(there),
+            reason=sent.get("reason"),
+            file=sent.get("file"),
+            page=sent.get("page"),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FragmentVerdictUncounted:
+    """An element of HTML and its attribute that the fragment names, and that the renderer's rule does not count as an anchor."""
+
+    element: str
+    """The element's name."""
+    attribute: str
+    """The attribute: `id` or `name`."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            element=sent["element"],
+            attribute=sent["attribute"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FragmentVerdictColumn:
+    """A column past the end of its line."""
+
+    column: int
+    """The column the fragment names."""
+    length: int
+    """How long the line is."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            column=sent["column"],
+            length=sent["length"],
+        )
 
 
 class FieldRegion(TypedDict):

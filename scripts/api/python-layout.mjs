@@ -147,7 +147,10 @@ class Layout {
     // What a function of the author's is given, where the description says its fields (`elementClasses`).
     const elements = this.#own.elements?.map((e) => ({
       ...e,
-      fields: e.fields.map((f) => ({ ...f, type: this.#type(f.type, e.name + capital(f.name)) })),
+      // A field that only another host's runtime makes is none of Python's record.
+      fields: e.fields
+        .filter((f) => !f.host || f.host === 'python')
+        .map((f) => ({ ...f, type: this.#type(f.type, e.name + capital(f.name)) })),
     }))
     const [dicts, unions] = [[...this.#dicts.values()], [...this.#unions.values()]]
     return { dialect, package: from, classes, functions: laid, refused, dicts, unions, elements }

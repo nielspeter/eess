@@ -6,6 +6,8 @@ from eess._engine import asked as asked
 from eess._engine import register_source_text as register_source_text
 from eess._functions import CannotJudge as CannotJudge
 from eess._functions import Element as Element
+from eess._functions import Reader as Reader
+from eess._functions import Unread as Unread
 from eess._refusals import refusing as refusing
 from eess._runtime import OURS as OURS
 from eess._runtime import UNSET as UNSET
@@ -57,11 +59,13 @@ __all__ = [
     "Made",
     "MadeFunction",
     "OneOf",
+    "Reader",
     "Referred",
     "Shape",
     "Step",
     "Takes",
     "Terminals",
+    "Unread",
     "Value",
     "Writing",
     "asked",

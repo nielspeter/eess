@@ -62,26 +62,44 @@ export const NOT_YET = new Map([
 const SENT_BY = new Map([['eess-py', 'native/crates/eess-py-native/steps.json']])
 
 /**
+ * The dialects whose description is read from TypeScript's interfaces (`extract.mjs`), and whose engine has no table of
+ * what it sends: the test that asks the engine for its elements and holds the description to them, field for field
+ * (plan 0686, task 83). The file must be there and have the test: one taken away is `api/element-differs`.
+ */
+export const HELD_BY = new Map([
+  [
+    'eess-md',
+    [
+      'packages/md/python/tests/test_md_functions.py',
+      'test_every_field_the_description_says_is_sent_and_nothing_is_sent_that_it_does_not_say',
+    ],
+  ],
+  [
+    'eess-gherkin',
+    [
+      'packages/gherkin/python/tests/test_gherkin.py',
+      'test_every_field_the_description_says_of_a_scenario_is_sent_and_no_other',
+    ],
+  ],
+  [
+    'eess-mermaid',
+    [
+      'packages/mermaid/python/tests/test_mermaid.py',
+      'test_every_field_the_description_says_of_a_class_is_sent_and_no_other',
+    ],
+  ],
+])
+
+/**
  * `<dialect> <element>`: what a caller's function is given and no description says the fields of, and the task that
  * says them. Python's class of each is empty (`elementClasses`), so a type checker refuses a function that reads one. The
- * list may only get shorter. eess-ts's are not on it: Python has no builders of eess-ts (`NOT_YET`).
+ * list may only get shorter, and is empty since plan 0686's task 83: an element that is new is described with its step.
+ * eess-ts's are not on it: Python has no builders of eess-ts (`NOT_YET`).
  */
 export const UNDESCRIBED = {
   plan: PLAN,
   task: 83,
-  elements: [
-    'eess-gherkin GherkinScenario',
-    'eess-md MdDocument',
-    'eess-md MdLink',
-    'eess-md MdMention',
-    'eess-md MdPointer',
-    'eess-md MdRow',
-    'eess-md MdSectionElement',
-    'eess-md MdTaskItem',
-    'eess-md MdTerm',
-    'eess-md ParsedCodeBlock',
-    'eess-mermaid ArchClass',
-  ],
+  elements: [],
 }
 
 /** The steps whose kind only the engine says, today: plan 0686's task 87 takes them to none. */
@@ -256,6 +274,21 @@ function elementsDiffer(file, read) {
   }
   const { dialect, elements } = json(file) ?? {}
   const table = SENT_BY.get(dialect)
+  const [held, test] = HELD_BY.get(dialect) ?? []
+  if (table === undefined && held !== undefined) {
+    if (elements === undefined)
+      return [
+        finding(`HELD_BY names ${dialect}, whose description says no elements`, 'Take it out.'),
+      ]
+    return (read(held) ?? '').includes(`def ${test}(`)
+      ? []
+      : [
+          finding(
+            `${file} says what the engine sends (\`elements\`), and ${held} has no test ${test} that holds it to the engine`,
+            'Put the test back, or have the engine write its records out as data and name the file in SENT_BY.',
+          ),
+        ]
+  }
   if (table === undefined)
     return elements === undefined
       ? []
@@ -466,9 +499,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`✗ ${NAME} — ${String(findings.length)} finding(s) over ${looked} (${elapsed})`)
     process.exit(1)
   }
-  console.error(
-    `  given to a caller's function, and not described yet (task ${String(UNDESCRIBED.task)}): ${UNDESCRIBED.elements.join(' · ')}`,
-  )
+  if (UNDESCRIBED.elements.length > 0)
+    console.error(
+      `  given to a caller's function, and not described yet (task ${String(UNDESCRIBED.task)}): ${UNDESCRIBED.elements.join(' · ')}`,
+    )
   console.error(
     `✓ ${NAME} — ${looked} · 0 differences, ${String(sum('kindless'))} steps whose kind only the engine says, ${String(UNDESCRIBED.elements.length)} elements not described yet (${elapsed})`,
   )

@@ -406,9 +406,9 @@ SAYS_NOTHING: list[tuple[Callable[[Corpus], Rule], type[Exception], str]] = [
     (lambda c: docs(c).should().agree_with_folder(field=STATE, groups=[], direction="both"), ArchConfigError, "group"),
     (lambda c: docs(c).should().agree_with_folder(
         field=STATE, groups=[{"values": ["Done"], "folders": "rest"}, {"values": ["Open"], "folders": "rest"}], direction="both"), ArchConfigError, "rest"),
-    # A function of the author's own, or a parser, is not called yet (plan 0686, tasks 58 and 117): refused by name.
-    (lambda c: docs(c).that().satisfy(define_predicate("are late", later)).should().have_title(), Refused, "rule-kind-not-ported"),  # type: ignore[arg-type]
-    (lambda c: docs(c).should().satisfy(define_condition("answer a text", lambda found, context: "none")), Refused, "rule-kind-not-ported"),  # type: ignore[arg-type,return-value]
+    # A function of the author's own that answers nothing a rule can take (plan 0686, tasks 117 and 85): refused by name.
+    (lambda c: docs(c).that().satisfy(define_predicate("are late", later)).should().have_title(), ArchConfigError, "a coroutine.*so the rule judged nothing"),  # type: ignore[arg-type]
+    (lambda c: docs(c).should().satisfy(define_condition("answer a text", lambda found, context: "none")), ArchConfigError, "answered 'none'.*so the rule judged nothing"),  # type: ignore[arg-type,return-value]
     (lambda c: code_blocks(parse_code_blocks(c, language="mermaid", parser={
         "name": "p", "version": "1", "canaries": [], "parse": lambda texts, options: []})).should().parse(), ArchConfigError, "parse_code_blocks"),
 ]

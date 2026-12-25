@@ -337,8 +337,9 @@ export class Laid {
   /** What a function of the author's is given: a class of each, so that a type checker tells one element from another. */
   #elements() {
     const said = (one, at) => ({ ...one, doc: this.#doc(at, one.doc) })
+    const whole = (one) => ({ ...one, doc: /[.!?)`]$/.test(one.doc) ? one.doc : `${one.doc}.` })
     const elements = this.#api.elements?.map((e) => ({
-      ...said(e, e.name),
+      ...whole(said(e, e.name)),
       fields: e.fields.map((f) => said(f, `${e.name}.${f.name}`)),
     }))
     return elementClasses(
@@ -348,6 +349,7 @@ export class Laid {
         docstring: (doc, indent) => this.#docstring(doc, indent),
         snake: (name) => this.#snake(name),
         named,
+        absent: true,
         docOf: (name) =>
           `${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`,
       },

@@ -77,24 +77,33 @@ test('what has no place in Python, and what is said of nothing, stops the emitte
 })
 
 test('a described element of a dialect laid out for Python is its record in the builder', () => {
+  // A field more on eess-md's own document: one that may be left out, and one only TypeScript has.
   const described = (doc) => (md) => {
-    const text = { is: 'text' }
-    const fields = [
-      { name: 'relPath', doc: 'Its path from the root.', type: text },
-      { name: 'firstTitle', doc, type: text, optional: true },
+    const document = md.elements.find((e) => e.name === 'MdDocument')
+    document.fields.push(
+      { name: 'firstTitle', doc, type: { is: 'text' }, optional: true },
       { name: 'links', doc: 'Its links.', type: { list: { element: { name: 'MdLink' } } } },
-    ]
-    md.elements = [{ name: 'MdDocument', doc: 'A document.', fields }]
+      { name: 'tree', doc: 'Its tree.', type: { is: 'anything' }, host: 'typescript' },
+    )
   }
   const builder = written('eess-md', described('Its title, beside `relPath`.')).find(({ target }) =>
     target.endsWith('eess_md/_builder.py'),
   )
   assert.match(
     builder.text,
-    /\nfrom dataclasses import dataclass\nfrom typing import Any, [^]*\n@dataclass\([^)]*\)\nclass MdDocument:\n[^]*    rel_path: str\n[^]*    first_title: str \| None\n    """Its title, beside `rel_path`\."""\n[^]*    links: tuple\[MdLink, \.\.\.\]\n/,
+    /\nfrom dataclasses import dataclass\nfrom typing import Any, [^]*\n@dataclass\([^)]*\)\nclass MdDocument:\n[^]*    rel_path: str\n[^]*    first_title: str \| None\n    """Its title, beside `rel_path`\."""\n    links: tuple\[MdLink, \.\.\.\]\n/,
   )
-  // One that is only named beside it is empty still, and a doc of a record is held to what every doc is.
-  assert.match(builder.text, /\nclass MdLink:\n    """[^\n]*"""\n\n/)
+  // Read off what the engine sent: a field that may be left out is `None` then, and a list of records a tuple of them.
+  assert.match(
+    builder.text,
+    /first_title=sent\.get\("firstTitle"\),\n +links=tuple\(MdLink\._of\(one\) for one in sent\["links"\]\),\n/,
+  )
+  assert.match(
+    builder.text,
+    /block_path=None if \(there := sent\.get\("blockPath"\)\) is None else tuple\(MdLinkBlock\._of\(one\) for one in there\),\n/,
+  )
+  // What only TypeScript has is no field of Python's record, and a doc of a record is held to what every doc is.
+  assert.doesNotMatch(builder.text, /\btree\b[^\n]*\n    """Its tree/)
   assert.match(
     refusal('eess-md', described('Its title ([bug 0497](https://x)).')),
     /MdDocument\.firstTitle/,
@@ -166,7 +175,8 @@ test('every class, option shape and record a description refers to is described'
         references++
         if (!has(api.options, v.options)) missing.push(`${dialect}: the option shape ${v.options}`)
       }
-      if (v.element && api.elements) {
+      // A record of another package's (mdast's `Root`) or another dialect's is not this description's to say.
+      if (v.element && api.elements && !v.element.package && !v.element.dialect) {
         references++
         if (!has(api.elements, v.element.name))
           missing.push(`${dialect}: the record ${v.element.name}`)
