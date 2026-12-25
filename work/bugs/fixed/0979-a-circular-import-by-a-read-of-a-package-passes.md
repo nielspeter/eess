@@ -60,16 +60,20 @@ A read of a name through an import counts as an import of what it reads, made wh
 
 - `lib.db.db` asks `lib` for `db`, which is there once `lib.db` has run to its end, and `lib.db` for its `db`. `pkg.X` asks `pkg`.
 - What a statement has loaded that always ran before the read adds nothing: `import pkg.sub`, and `pkg.sub` read, asks nothing of `pkg`. A package over the module that reads is never loaded by then, for it is running.
-- "Always ran before the read": it stands above the read, in the same block or in one around that. One below, in another function, in the other arm of an `if`, or in an `if`, a `try` or a `with` that ends
-  above the read may have loaded nothing by then, and Python refuses each of those where it has not. The import that gives the read its name counts wherever it stands, for the read is of that only once it has run. The facts of an import say from where to where it has been made (`Import::made`).
-- A read in a function counts as an import there does, and `ignoring="deferred-imports"` leaves out both. Of a function that nothing calls while the module loads that is a finding where Python loads, as it is of an import.
+- "Always ran before the read": it stands above the read, in the same block or in one around that, or in the body of the `try` whose `else` the read is in, for Python runs that only once the body has run to
+  its end. One below, in another function, in the other arm of an `if`, or in an `if`, a `try` or a `with` that ends above the read may have loaded nothing by then, and Python refuses each of those where it has not. The import that gives the read its name counts wherever it stands, for the read is of that only once it has run. The facts of an import say from where to where it has been made (`Import::made`).
+- A read in a function counts whether or not anything calls it while the module loads, as an import there does, and `ignoring="deferred-imports"` leaves out both. Where nothing does, that is a finding where Python loads.
+  The import beside it may be none: `import lib.db.db` in a function of `lib/db/core.py` asks nothing of `lib`, and the read of `lib.db.db` there does. That is decided and not left over: the narrow form below passes what Python refuses.
 - A read is no surer than the import it starts from. Where that is not known, the cause is the import's own, at its line, and is said once.
 
 Two forms were measured over the corpus before one was chosen. Reads made while the module loads alone would have been the narrow one: it misses the read in a function that is called while the module loads, which Python refuses.
 
-Left as it was: a package that reads itself through its parent ([bug 0980](../0980-a-package-that-reads-itself-through-its-parent-passes.md)), and the packages said to bind their own modules otherwise when they do not
-([bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md)), which give most of the new causes.
-So is a statement in a function of a package that takes the package's own module before the package binds the name itself ([bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md)).
+Left as it was:
+
+- A read below a `try` that ends only with the import made: one with a `finally` and no handler, or whose handlers all raise. It is found, and Python 3.12 to 3.15 load it.
+- A package that reads itself through its parent ([bug 0980](../0980-a-package-that-reads-itself-through-its-parent-passes.md)).
+- The packages said to bind their own modules otherwise when they do not ([bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md)), which give most of the new causes.
+- A statement in a function of a package that takes the package's own module before the package binds the name itself ([bug 0993](../0993-a-function-of-a-package-that-imports-the-package-s-own-module-before-its-name-is-bound-passes.md)).
 
 ## Measured
 
@@ -83,10 +87,16 @@ Over 314 public projects (each pinned to a version or a commit), by the engine b
 | findings of a cycle before                | 108,363            | 17,719                        |
 | new findings                              | 273 in 24 projects | 16 in 2 projects              |
 | answers gone                              | 0                  | 0                             |
-| projects green before and red now         | 0                  | 0                             |
+| projects green before                     | 69 of 314          | 94 of 314                     |
+| of them red now                           | 0                  | 0                             |
 
 605 of the 665 new causes are of one reason, that a package may bind the name to something else than its module: thirty of them by lot are in [bug 0992](../0992-a-package-that-touches-builtins-is-said-to-bind-its-own-modules-otherwise.md).
 251 of the files with a new cause or finding had none before.
+
+257 of the 273 new findings are left out by `ignoring="deferred-imports"`: what they rest on is written in a function. The other sixteen are in `networkx` and `eventlet`, each in a file whose import statement was found on a cycle
+before. They are true: in a small copy of `networkx`'s shape a module that `__init__` imports early loads what the later ones read of the package, so Python loads all of it, and in the other order 3.12 to 3.15 raise.
+
+The counts are those of the engine as the review of #449 left it: that a read in an `else` goes by the body of its `try` changed none of them.
 
 What a statement has loaded by then was read in three ways before it was right, and each was counted:
 
@@ -106,7 +116,10 @@ by its reads and not by the statement at fault.
 - [x] Green still: `import lib.db.db` with no read, and `pkg.sub` read through `import pkg.sub`.
 - [x] A read in a function is a finding, and none with `ignoring="deferred-imports"`, as an import made there.
 - [x] Seed 657893251, project 50, is silent under the law as it is: red with the evaluator before.
-- [x] The law that a cycle goes by what `notImport` finds (`native/crates/eess-py-native/tests/rule_laws.rs`) follows a read by the rule's sentence, worked out from the facts and not from the engine's reading.
-- [x] 47 rows of the sabotage matrix, "reads: …", each seen red against the recorded rules. Three were green at first and got the case that catches them.
+- [x] The law that a cycle goes by what `notImport` finds (`native/crates/eess-py-native/tests/rule_laws.rs`) follows a read by the rule's sentence, worked out from the facts and not from the engine's reading,
+      but for where a statement has always run (`Import::made`): that is the engine's own word in the law too, so the law does not guard it. The evaluator works it out from CPython's tree, and the recorded rules hold both to Python.
+- [x] The review of #449 found a false red: a read in the `else` of a `try` whose body imports what it reads. Red first, as a recorded rule; green now. Two beside it stay red, as Python refuses them: the import under an `if` of the body, and
+      the read in a handler.
+- [x] 50 rows of the sabotage matrix, "reads: …", each seen red against the recorded rules. Three were green at first and got the case that catches them.
 
 Deferred: none
