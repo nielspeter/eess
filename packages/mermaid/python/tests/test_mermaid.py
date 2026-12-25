@@ -10,6 +10,7 @@ import pathlib
 import pickle
 import re
 import subprocess
+import sys
 import textwrap
 from typing import Any
 
@@ -304,6 +305,33 @@ def test_a_function_that_answers_no_bool_refuses_the_rule_and_never_passes(test:
     for wrong in (lambda found, context: "none", lambda found, context: [found[0]], lambda found, context: found[9]):
         with pytest.raises(ArchConfigError, match="so the rule judged nothing"):
             every.should().satisfy(define_condition("fine", wrong)).check()  # type: ignore[arg-type]
+
+
+def test_a_rule_file_that_asks_mermaids_own_parser_fails_the_run_by_name_and_the_native_grammar_judges_beside_it(tmp_path: pathlib.Path) -> None:
+    # Plan 0686, task 86 (ADR-027 clause 5): the refusal fails `eess check` with its name and what to write, and a rule over a diagram
+    # that eess's own grammar reads is judged in the same package, with no Node on the path.
+    (tmp_path / "shop.mmd").write_text(SHOP, encoding="utf-8")
+    env = {"PATH": "", "NO_COLOR": "1"}
+
+    def check(rules: str) -> subprocess.CompletedProcess[str]:
+        (tmp_path / "rules.py").write_text(textwrap.dedent(rules), encoding="utf-8")
+        return subprocess.run([sys.executable, "-m", "eess", "check", "--format", "terminal", "rules.py"], cwd=tmp_path, capture_output=True, text=True, env=env)
+
+    asked = check("""
+        from eess_mermaid import classes, diagram, mermaid_parser
+
+        PARSER = mermaid_parser()
+        RULES = [classes(diagram("shop.mmd")).that().have_stereotype("repository").should().extend("BaseRepository").rule(id="shop/stored")]
+        """)
+    said = asked.stdout + asked.stderr
+    assert asked.returncode == 1 and "mermaid_parser()" in said and "rule-kind-not-ported" in said and "only Node runs" in said, said
+    assert 'write `classes(diagram("docs/a.mmd"))`' in said and "0 failing" not in said, said
+    native = check("""
+        from eess_mermaid import classes, diagram
+
+        RULES = [classes(diagram("shop.mmd")).that().have_stereotype("repository").should().extend("BaseRepository").rule(id="shop/stored")]
+        """)
+    assert native.returncode == 1 and "MailRepository" in native.stdout + native.stderr and "1 of 1 rule failing" in native.stderr, native.stderr
 
 
 def test_mermaids_own_parser_is_refused_by_name_and_starts_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
