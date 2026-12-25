@@ -29,7 +29,7 @@ judged, as eess-md's `test` and eess-py's have ([ADR-021](../../adr/021-a-predic
 
 ## Fix
 
-Not built. `recorded_rule.rs` takes a list of causes for an element, as eess-md's engine does, and makes each the unsuppressable finding of ADR-021; an `evaluate` gains the same beside its findings.
+Not built. `recorded_rule.rs` takes a list of causes for an element, as eess-md's engine does, and makes each the unsuppressable finding of [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md); an `evaluate` gains the same beside its findings.
 
 ## Verification
 
