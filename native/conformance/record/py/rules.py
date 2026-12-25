@@ -2685,8 +2685,8 @@ class Cycles:
             if module is None or row["type_checking"] or row["module"] == "__future__" and not row["level"]:
                 continue
             for n in range(1, module.count(".") + 2):
-                loaded[".".join(module.split(".")[:n])].append(facts["made"][index])
-            takes[f"{module}.{row['name']}"].append(facts["made"][index])
+                loaded[".".join(module.split(".")[:n])].extend(facts["made"][index])
+            takes[f"{module}.{row['name']}"].extend(facts["made"][index])
             gives[index] = {f"{module}.{row['name']}", *(".".join(module.split(".")[:n]) for n in range(1, module.count(".") + 2))}
             if row["name"] != "*":
                 bases[index] = (module, (row["name"],)) if row["name"] else (module if row["asname"] else module.partition(".")[0], ())
@@ -2697,7 +2697,7 @@ class Cycles:
             if index in typing or read["lookup"] is None or self.deferred and function:
                 continue
             of = sorted({bases[each] for each in read["imports"] if each in bases and self.of_the_project(bases[each][0].partition(".")[0])})
-            has = [{name for name, places in names.items() if any(start < [read["line"], read["col"]] < end for start, end in places)} for names in (loaded, takes)]
+            has = [{name for name, places in names.items() if any(start <= [read["line"], read["col"]] < end for start, end in places)} for names in (loaded, takes)]
             rows = []
             for base, taken in of:
                 # The read goes by one of the imports that give its name so, and that one has been made then, wherever it stands.

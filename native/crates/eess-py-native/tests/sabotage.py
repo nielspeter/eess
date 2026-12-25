@@ -101,6 +101,7 @@ LEXER = f"{PARSER}/lexer.rs"
 INDENTATION = f"{PARSER}/lexer/indentation.rs"
 EXPRESSION = f"{PARSER}/parser/expression.rs"
 LIB = f"{CRATE}/src/lib.rs"
+AUTHOR = f"{CRATE}/src/author.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
@@ -330,7 +331,7 @@ ROWS = [
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
     ("rule: a left-out count passes links over", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python() && *kind == Kind::File"),
     ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python()"),
-    ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
+    ("rule: doNotResideIn read as resideIn", JUDGE, '            inside: step.name == "resideIn",', "            inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args, words)?;", "    let args = read_args(name, Args::Glob, args, words)?;"),
     ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
@@ -929,8 +930,9 @@ ROWS = [
     ("runs: what two runs say in the same words said twice", IMPORTS, "        if !told.contains(&fault) {\n            told.push(fault);\n        }\n    }\n    if let", "        told.push(fault);\n    }\n    if let"),
     ("runs: what to do is one run's alone", IMPORTS, "(&mut told[..], &fixes[..])", "(&mut told[..], &fixes[..1.min(fixes.len())])"),
     ("runs: what to do is said again by each run", IMPORTS, "if fixes.iter().all(|(_, had)| had != fix) {", "if true {"),
-    ("runs: a name asked of a run the rule selects nothing in", JUDGE, "zip(picked).filter(|(_, picked)| picked.any());", "zip(picked).filter(|_| true);"),
-    ("runs: a name of a rule that selects nothing asked of no run", JUDGE, "    if any.is_empty() {\n        runs.iter().collect()", "    if false {\n        runs.iter().collect()"),
+    ("runs: a name asked of a run whose files the rule does not select", JUDGE, "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)));", "in_use.filter(|(at, _)| reached.iter().any(|&file| owners.run(*at).judges(file)) || true);"),
+    ("runs: a run whose files hold nothing the rule is of not asked of a name", JUDGE, "self.faults(&self.in_use(project, runs, owners)?)?", "self.faults(&runs.iter().zip(&picked).filter(|(_, picked)| !picked.selected.is_empty()).map(|(run, _)| run).collect::<Vec<_>>())?"),
+    ("runs: a name of a rule that selects no file asked of no run", JUDGE, "        if in_use.is_empty() {\n            in_use.extend(runs);", "        if false {\n            in_use.extend(runs);"),
     ("runs: a name that another run has said to be nobody's", DEFINED, "    if !other.is_empty() {", "    if false {"),
     ("runs: a run that cannot say weighed as one that finds nothing", IMPORTS, "Fault::Expired(_) | Fault::Open(_) => usize::MAX,", "Fault::Expired(_) | Fault::Open(_) => 0,"),
     ("runs: a method of objects weighed as no name at all", DEFINED, "            found: name.len(),", "            found: 0,"),
@@ -1257,7 +1259,7 @@ ROWS = [
     ("runs: a file judged in its own run alone", JUDGE, '.is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))', '.is_some_and(|(owner, _)| *owner == self.at)'),
     ("runs: an element examined in each run that selects it", JUDGE, "        examined.dedup();\n", ""),
     # As it was until bug 0960: what only a run that collects the file selects was judged, and not counted.
-    ("runs: an element examined in the run that owns its file alone", JUDGE, "examined.extend(selected.iter().map(|element| element.nth));", "examined.extend(selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).map(|element| element.nth));"),
+    ("runs: an element examined in the run that owns its file alone", JUDGE, "        self.told_of(project, (runs, owners), picked, &answers)\n", "        let own = picked.iter().enumerate().map(|(at, run)| run.selected.iter().filter(|e| owners.places.get(e.place).is_some_and(|(owner, _)| *owner == at)).count()).sum::<usize>();\n        self.told_of(project, (runs, owners), picked, &answers).and_then(|mut told| { if let Some(evidence) = &mut told.evidence { evidence.examined = counted(own)?; } Ok(told) })\n"),
     ("runs: the elements of a file examined as one", JUDGE, "let nth = elements.len();", "let nth = place;"),
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
@@ -1272,7 +1274,7 @@ ROWS = [
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
     # A waiver by a pattern (task 112): read, by its flags, and refused where ECMAScript does not read it as Python does.
     ("pattern: a rule's exclusions not handed to the filters", JUDGE, "terminal::filter_context(&facts, rule.steps.exclusions.clone())", "terminal::filter_context(&facts, Vec::new())"),
-    ("pattern: a refusal that names no step", JUDGE, "said: stopped_answer(Stopped::Refused(why_refused(plan, given.words, why))),", "said: stopped_answer(Stopped::Refused(why)),"),
+    ("pattern: a refusal that names no step", JUDGE, "            Stopped::Refused(why) => Stopped::Refused(why_refused(plan, given.words, why)),", "            Stopped::Refused(why) => Stopped::Refused(why),"),
     ("pattern: a refusal that names the plan's step", PATTERNS, "format!(\"{}(): {why}\", words.step(step))", "format!(\"{step}(): {why}\")"),
     ("pattern: a waiver by a pattern read without its flags", READER, "=> Exclusion::pattern(source, flags)?,", "=> Exclusion::pattern(source, \"\").and(Exclusion::pattern(source, flags)).and(Exclusion::pattern(source, \"\"))?,"),
     ("pattern: `silent()` not read", READER, 'if made["name"] == "silent" => (&made["args"][0], true),', 'if made["name"] == "silent" => (&made["args"][0], false),'),
@@ -1383,7 +1385,7 @@ ROWS = [
     ("rests: how many variables are asked no hint not counted", VARIABLES, "            self.none_asked.borrow_mut().insert(at);\n", "            let _ = at;\n"),
     # What task 42 adds from the adopter's review of task 43: which filter kept nothing (bug 0858), a declaration that a module is
     # missing (bug 0857), a decorated function's own line (bug 0859), and what is said of a waiver that waives nothing.
-    ("nothing kept: not said which filter", JUDGE, "            Some(self.kept_nothing(project, runs, owners)?)\n", "            None\n"),
+    ("nothing kept: not said which filter", JUDGE, "            Some(self.kept_nothing(project, (runs, owners), answers)?)\n", "            None\n"),
     ("nothing kept: a filter blamed where a subject is undecided", JUDGE, "            && subjects.is_empty()\n", ""),
     ("nothing kept: of a rule with a dead glob a filter asked", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {\n            violations.push(dead_glob_violation(&facts, dead));\n", ""),
     ("nothing kept: a file with no facts counted among those read", NOTHING_KEPT, "matches!(file.read, Read::Facts(_));", "matches!(file.read, Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_));"),
@@ -1396,6 +1398,10 @@ ROWS = [
     ("nothing kept: a decorator told as any filter is", NOTHING_KEPT, "            PyArgs::Names(names) => {\n                let names", "            PyArgs::Names(names) if names.is_empty() => {\n                let names"),
     ("nothing kept: several names told as one", NOTHING_KEPT, "let mend = if names.len() == 1 {", "let mend = if !names.is_empty() {"),
     ("nothing kept: the glob asked left out", NOTHING_KEPT, "            PyArgs::Glob(glob) => vec![glob],\n", "            PyArgs::Glob(_) => vec![],\n"),
+    ("nothing kept: an author's predicate named before the engine's filters", NOTHING_KEPT, "        filters.sort_by_key(|(_, filter)| matches!(filter.args, PyArgs::Written(_)));\n", ""),
+    ("nothing kept: an author's predicate told as a filter of the engine's", NOTHING_KEPT, "        if let PyArgs::Written(written) = &filter.args {\n", "        if let PyArgs::Written(written) = &filter.args\n            && written.description.is_empty()\n        {\n"),
+    ("nothing kept: an author's predicate asked of no answer", NOTHING_KEPT, "self.predicates(modules, Some(answers))?", "self.predicates(modules, None)?"),
+    ("nothing kept: an author's predicate mended as a filter", NOTHING_KEPT, "\"correct the predicate\".to_owned()", "\"correct the filter\".to_owned()"),
     ("nothing kept: that it may be meant not said", VACUITY, "\"If that is how it should be, add {}. If not, {mend}. {}\"", "\"{}: {mend}. {}\""),
     ("missing: a module that is there declared missing", DEFINED, "        (Is::Nowhere(_, _, Part::Itself(what)), true) => Some(expired(&declared, name, &what)),\n", "        (Is::Nowhere(_, _, Part::Itself(_)), true) => None,\n"),
     ("missing: a name of a module that is there not disclosed", DEFINED, '            Some(Fault::NotChecked(Unchecked::declared(name, Some(&holder))))\n', '            let _ = holder;\n            None\n'),
@@ -1908,12 +1914,15 @@ ROWS = [
     ('reads: an annotation that is never evaluated counts', READS, '        if read.type_checking || read.resolved.lookup.is_none() {', '        if read.type_checking {'),
     ('reads: one in a function counts where deferred imports do not', READS, '        if ignoring && later {', '        if false {'),
     ('reads: what is imported for type checking alone is loaded', READS, '            if import.context.type_checking {', '            if false {'),
-    ('reads: what a statement loads is loaded wherever it stands', READS, 'by.iter().any(|import| import.made.contains(&read.at))', '!by.is_empty()'),
+    ('reads: what a statement loads is loaded wherever it stands', READS, '    by.any(|made| made.contains(&read.at))', '    by.next().is_some()'),
     ('reads: the import that gives a name has not been made', READS, '                || is_given([&statements.modules, &statements.taken], &to, givers);', ';'),
     ('reads: what one of the imports that give a name loads is loaded by each', READS, '(givers.iter()).all(|giver|', '(givers.iter()).any(|giver|'),
-    ('reads: a statement is made before what stands above it', FACTS, '        alias.start().to_usize()..self.block.to_usize()', '        0..self.block.to_usize()'),
-    ('reads: a statement is made for what stands behind its block', FACTS, '        self.block = body.last().map_or(around, Ranged::end);', '        self.block = TextSize::of(self.source);'),
+    ('reads: a statement is made before what stands above it', FACTS, '            alias.start().to_usize()..end.to_usize(),', '            0..end.to_usize(),'),
+    ('reads: a statement is made for what stands behind its block', FACTS, '        let end = body.last().map_or(around.0, Ranged::end);', '        let end = TextSize::of(self.source);'),
     ('reads: a statement below a block is made for nothing', FACTS, '        self.block = around;', '        let _ = around;'),
+    ('reads: a statement in the body of a `try` is made for nothing in its `else`', FACTS, '        self.visit_block(&stmt.body, &stmt.orelse);', '        self.visit_body(&stmt.body);'),
+    ('reads: a statement in the body of a `try` is made for its handlers', FACTS, '(end, after.unwrap_or_default());', '(end, after.map_or_else(TextRange::default, |after| TextRange::new(end, after.end())));'),
+    ('reads: a statement under an `if` in the body of a `try` is made for its `else`', FACTS, '(end, after.unwrap_or_default());', '(end, after.unwrap_or(around.1));'),
     ('reads: one that asks for another module is not looked into', READS, 'by.clone(), asks))', 'by.clone(), Vec::<(Option<String>, Option<String>)>::new()))'),
     ('reads: one is asked for by a function alone', READS, '!asked.insert((sure, later, by', '!asked.insert((sure, false, by'),
     ('reads: what a function imports is led to as the module loads', CYCLES, '            link.later = later;', '            link.later = false;'),
@@ -1934,6 +1943,34 @@ ROWS = [
     ('reads: a name of a package asks nothing of it', READS, '            if !taken.is_module || !is_loaded {', '            if !is_loaded {'),
     ("reads: a name that is given another too is an import's alone", READS, '    resolved.aliases.is_empty() && !resolved.value', '    !resolved.value'),
     ("reads: a name that is given a value too is an import's alone", READS, '    resolved.aliases.is_empty() && !resolved.value', '    resolved.aliases.is_empty()'),
+    ('author: an element without an answer is passed over', AUTHOR, '            if values.len() != asked.len() {', '            if values.len() > asked.len() {'),
+    ('author: one answer too many is passed over', AUTHOR, '            if values.len() != asked.len() {', '            if values.len() < asked.len() {'),
+    ('author: what is none of the three answers is a no', AUTHOR, '        _ => None,\n    }\n}', '        _ => Some(Said::No),\n    }\n}'),
+    ('author: a list of no cause is an answer', AUTHOR, '        Value::Array(causes) if !causes.is_empty() => {', '        Value::Array(causes) => {'),
+    ('author: a cause that says nothing is one', AUTHOR, '                (!cause.message.trim().is_empty()).then_some(Undecided {', '                true.then_some(Undecided {'),
+    ('author: a cause with more to it is read as one', AUTHOR, '#[serde(deny_unknown_fields)]\nstruct Cause {', 'struct Cause {'),
+    ('author: a function is asked of an element again', AUTHOR, '            .filter(|about| !said.contains_key(&std::ptr::from_ref(about.def)))', '            .filter(|_| true)'),
+    ('author: what two functions say is one', AUTHOR, '        let said = self.said.entry(written.id).or_default();', '        let said = self.said.entry(written.id.min(0)).or_default();'),
+    ('author: a call asks of all at once', AUTHOR, 'const AT_ONCE: usize = 2048;', 'const AT_ONCE: usize = 1 << 20;'),
+    ('author: satisfy on a subject with no record is read', AUTHOR, '        if !has_a_record.contains(&subject) {', '        if false && !has_a_record.contains(&subject) {'),
+    ('author: what a function carries that nothing reads passes', AUTHOR, '        if let Some(other) = given.keys().find(|key| !known.contains(&key.as_str())) {', '        if let Some(other) = given.keys().find(|key| key.is_empty()) {'),
+    ('author: an empty description passes', AUTHOR, '            text.filter(|text| !text.trim().is_empty())', '            text'),
+    ('author: a condition over the whole selection is judged', AUTHOR, '            (Some("condition"), Some(_)) => Kind::Condition,', '            (Some("condition"), _) => Kind::Condition,'),
+    ("author: a predicate with a finding's words is one", AUTHOR, '            (Some("predicate"), None) => Kind::Filter,', '            (Some("predicate"), _) => Kind::Filter,'),
+    ('author: what a predicate cannot judge is no cause', JUDGE, '            Some(Said::Unknown(causes)) => causes.clone(),', '            Some(Said::Unknown(_)) => Vec::new(),'),
+    ('author: what a condition cannot judge is no cause', JUDGE, '                Some(Said::Unknown(causes)) => judged.causes.extend(causes.iter().cloned()),', '                Some(Said::Unknown(_)) => {}'),
+    ('author: a predicate that was not asked says no', JUDGE, '            None => vec![not_asked(self.written, element, self.modules)],', '            None => Vec::new(),'),
+    ('author: a condition that was not asked holds', JUDGE, '                None => judged.causes.push(not_asked(written, element, modules)),', '                None => {}'),
+    ('author: an element a filter cannot judge is not asked about', JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        && membership(&filters, Op::All, element) == Membership::Yes;'),
+    ("author: what the engine's filters leave out is asked about", JUDGE, '                        && membership(&filters, Op::All, element) != Membership::No;', '                        ;'),
+    ('author: what an earlier predicate leaves out is asked about', JUDGE, '            about.retain(|about| answers.of(written, about.def) != Some(&Said::No));\n', ''),
+    ('author: a condition of a rule that asserts nothing is asked', JUDGE, '        if self.asserts_nothing().is_none() {\n            self.ask_conditions', '        if true {\n            self.ask_conditions'),
+    ('author: a condition is asked of what the first run selects alone', JUDGE, 'picked.iter().flat_map(|run| &run.selected)', 'picked.iter().take(1).flat_map(|run| &run.selected)'),
+    ('author: a condition is asked twice of what two runs select', JUDGE, '        selected.dedup_by_key(|element| element.nth);\n', ''),
+    ('author: an element with no record passes a predicate', JUDGE, '        if matches!(element.what, What::Unread) {\n            return Vec::new();\n        }\n        match said_of', '        if element.about().is_none() {\n            return Vec::new();\n        }\n        match said_of'),
+    ('author: an element with no record holds of a condition', JUDGE, '            match said_of(written, element, answers) {', '            if element.about().is_none() {\n                continue;\n            }\n            match said_of(written, element, answers) {'),
+    ('author: what a function threw is a refusal', JUDGE, '            threw @ Stopped::Threw(_) => threw,', '            Stopped::Threw(why) => Stopped::Refused(why),'),
+    ("author: a selection asks no function of the author's", JUDGE, '        let answers = rule.ask_predicates(project, &modules, &kept.owners, host)?;\n        let selected', '        let answers = Answers::default();\n        let selected'),
 ]
 
 
@@ -1999,7 +2036,7 @@ def run(tree: pathlib.Path, target: str, broken: str = "", longest: float | None
         )
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "parse_cases", "--test", "facts_cases",
-         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once"],
+         "--test", "resolve_cases", "--test", "resolve_limits", "--test", "rule_cases", "--test", "words", "--test", "rests", "--test", "reads_once", "--test", "author"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=longest,
     )
     if crate.returncode != 0:

@@ -16730,6 +16730,202 @@
    }
   },
   {
+   "name": "a read in the `else` of the `try` whose body loads what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/tried/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python runs the `else` only once the body has run to its end",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     },
+     {
+      "path": "src/linked/shared",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in the `else` of a `try` whose body may not load what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/skipped/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the statement stands under an `if` of the body: it has not run, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/skipped/core.py",
+      "line": 9,
+      "says": [
+       "the read of `skipped.late.X` is in an import cycle",
+       "`reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/skipped/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a read in a handler of the `try` whose body loads what it reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "reads"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/failed/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "reads/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the body raises before it, and Python refuses the read",
+    "because": [
+     {
+      "file": "reads/src/failed/core.py",
+      "line": 7,
+      "says": [
+       "the read of `failed.late.X` is in an import cycle",
+       "`reads/src/failed/core.py:7` → `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py`"
+      ]
+     },
+     {
+      "file": "reads/src/failed/__init__.py",
+      "line": 1,
+      "says": [
+       "`from . import core` is in an import cycle",
+       "`reads/src/failed/__init__.py:1` → `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a read in a function that is written below the statement",
    "plan": {
     "chain": [

@@ -28,7 +28,7 @@ run of `a` has no `only_b`, so the name is dead there; the run of `b` has it, so
 
 ## Fix
 
-A name is the rule's and not a run's, so it is asked once for the rule, of the runs the rule selects something in, before any run judges
+A name is the rule's and not a run's, so it is asked once for the rule, of the runs whose files the rule's globs select, before any run judges
 (`of_the_runs`, `native/crates/eess-py-native/src/imports.rs`):
 
 - A run that has nothing to say of the name has it: then it is right, whatever the others say.
@@ -37,9 +37,16 @@ A name is the rule's and not a run's, so it is asked once for the rule, of the r
 - Where each says that it is nothing, that is said once, by the run that finds the most of it: `` `only_b` binds no `gone` ``, and not that `only_b` is no module, which holds of another run.
   A method of a class's objects is found whole. Where two find as much and would correct the name differently, the fix says what each run holds, each by its folder.
 
-**A run in which the rule selects nothing has no say** (decided 2026-12-23 by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), after the enforcement review of this fix). Each member may have an `app`,
+**A run of which the rule's globs select no file has no say** (decided 2026-12-23 by the coordinator of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), after the enforcement review of this fix). Each member may have an `app`,
 and only `b`'s an `app/db.py`. A rule over `a/**` that forbids `app.db` guards nothing in `a`, and says so, as it does over `project("a")` ([ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)). A rule that `a` may not
-use `b`'s `only_b` is told that only another run finds it, and declares it with `.expect_missing("only_b")`; an import of it in `a` is found all the same. Where the rule selects nothing in any run, each run is asked.
+use `b`'s `only_b` is told that only another run finds it, and declares it with `.expect_missing("only_b")`; an import of it in `a` is found all the same. Where the globs select no file of any run, each run is asked.
+
+Two things of that choice, from the second look of the same review:
+
+- The globs decide, and not what the files hold. At first a run had a say where the rule selected something in it, so a rule over every
+  file that forbids a call of `only_c.go` was red while no file of `c` held a call: a right name, and no way to select more. `c` has a say now.
+- A name declared missing for `a` is no longer checked: where `b` renames `only_b`, the rule over `a/**` stays green and guards nothing. It is as
+  with any name another environment holds.
 
 An import that only another run resolves is still told apart where it stands ("only another run of pytest finds `x`", task 97).
 

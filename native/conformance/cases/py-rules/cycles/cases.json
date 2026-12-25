@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "be648d11eeddc3d0b664ed02372b179fba15bfe01245652b3e5f3ba8b1eaa792",
-  "fixture": "3c15256823a8b79c4cc836c17ed2db61b63f61d16dd0064b99ab58db506dc989"
+  "rules.json": "49a57df2dbda66aaabbe41d1b6775ff93cff0f334c972d4ed2b40a7028244e39",
+  "fixture": "4494d2167b91d9fcd09890e93d911b6d85d6c09541551975ff5faab9a4e8a212"
  },
  "rules": [
   "two modules",
@@ -257,6 +257,9 @@
   "a read below an `if` that may have loaded what it reads",
   "a read below a `with` that may have left what loads it",
   "a read in a block, below the statement of that block or of one around it",
+  "a read in the `else` of the `try` whose body loads what it reads",
+  "a read in the `else` of a `try` whose body may not load what it reads",
+  "a read in a handler of the `try` whose body loads what it reads",
   "a read in a function that is written below the statement",
   "a read in a function that is written above the statement",
   "a read in a function, below a statement in it",
@@ -8402,6 +8405,112 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of a `try` whose body may not load what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/__init__.py",
+       "element": "skipped",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/core.py",
+       "element": "skipped.core",
+       "line": 9,
+       "message": "the read of `skipped.late.X` is in an import cycle: `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a handler of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/__init__.py",
+       "element": "failed",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/core.py",
+       "element": "failed.core",
+       "line": 7,
+       "message": "the read of `failed.late.X` is in an import cycle: `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".out",
@@ -16743,6 +16852,112 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of a `try` whose body may not load what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/__init__.py",
+       "element": "skipped",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/core.py",
+       "element": "skipped.core",
+       "line": 9,
+       "message": "the read of `skipped.late.X` is in an import cycle: `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a handler of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/__init__.py",
+       "element": "failed",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/core.py",
+       "element": "failed.core",
+       "line": 7,
+       "message": "the read of `failed.late.X` is in an import cycle: `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".out",
@@ -25107,6 +25322,112 @@
       }
      ]
     },
+    "a read in the `else` of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of a `try` whose body may not load what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/__init__.py",
+       "element": "skipped",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/core.py",
+       "element": "skipped.core",
+       "line": 9,
+       "message": "the read of `skipped.late.X` is in an import cycle: `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a handler of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/__init__.py",
+       "element": "failed",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/core.py",
+       "element": "failed.core",
+       "line": 7,
+       "message": "the read of `failed.late.X` is in an import cycle: `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
     "a read in a function that is written below the statement": {
      "examined": 4,
      "sourceEmpty": false,
@@ -33450,6 +33771,112 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in the `else` of a `try` whose body may not load what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/__init__.py",
+       "element": "skipped",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/skipped/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/skipped/core.py",
+       "element": "skipped.core",
+       "line": 9,
+       "message": "the read of `skipped.late.X` is in an import cycle: `reads/src/skipped/core.py:9` → `reads/src/skipped/__init__.py:1` → `reads/src/skipped/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "src/linked/shared",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 2
+      }
+     ]
+    },
+    "a read in a handler of the `try` whose body loads what it reads": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/__init__.py",
+       "element": "failed",
+       "line": 1,
+       "message": "`from . import core` is in an import cycle: `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      },
+      {
+       "rule": "modules that reside in 'src/failed/**' should be free of cycles",
+       "ruleId": null,
+       "file": "reads/src/failed/core.py",
+       "element": "failed.core",
+       "line": 7,
+       "message": "the read of `failed.late.X` is in an import cycle: `reads/src/failed/core.py:7` → `reads/src/failed/__init__.py:1` → `reads/src/failed/core.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`."
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".out",
