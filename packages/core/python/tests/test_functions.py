@@ -3,13 +3,16 @@ eess's: the runtime knows the call and the plan's form of a function, and the di
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import multiprocessing
+import pickle
 from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
 
-from eess import ArchConfigError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, define_condition, define_predicate, each
+from eess import ArchConfigError, ArchRuleError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, define_condition, define_predicate, each
 from eess.internal import Dialect, Element, Function, Reader, Terminals, Unread, Writing
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
@@ -226,3 +229,18 @@ def test_the_engine_of_a_dialect_that_reads_no_element_says_itself_that_it_judge
         rule(Mute()).check()
     with pytest.raises(NotImplementedError, match="Mute reads no element that its engine sends"):
         Mute().element({"letter": "a", "line": 1})
+
+
+def _fails() -> None:
+    raise ArchRuleError("letters should come early\n  U comes late", [Finding(rule="r", element="U", file="alphabet.txt", line=21, message="comes late")], "violations")
+
+
+def test_a_rule_that_failed_in_a_worker_process_comes_back_whole() -> None:
+    # Python makes an exception again by calling its class with its message alone, which `ArchRuleError` does not take: a worker's
+    # failed rule broke the pool, and its caller never saw the findings (plan 0686, task 83; the review of task 82's part a, 13).
+    with concurrent.futures.ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as workers:
+        with pytest.raises(ArchRuleError, match="U comes late") as failed:
+            workers.submit(_fails).result(timeout=60)
+    assert (failed.value.reason, [(one.element, one.line) for one in failed.value.violations]) == ("violations", [("U", 21)])
+    again = pickle.loads(pickle.dumps(failed.value))
+    assert (type(again), str(again), again.violations) == (ArchRuleError, str(failed.value), failed.value.violations)

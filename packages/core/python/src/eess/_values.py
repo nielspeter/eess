@@ -112,19 +112,19 @@ def each[T](test: Callable[[T], bool], message: str) -> Each[T]:
 
 def define_predicate[T](description: str, test: Callable[[T], bool], /) -> Predicate[T]:
     """A filter of your own, for `.that().satisfy(…)`: `test` is given each element and says whether it is judged. `description`
-    says it in the rule's sentence. Annotate the parameter of `test` with the element the rule is about, or as `Any` to read the
-    fields of one that has none typed yet."""
+    says it in the rule's sentence. Annotate the parameter of `test` with the element the rule is about (`MdLink`, `Function`): a
+    record of what its file writes, whose fields a type checker knows. It raises `CannotJudge("why")` for one it cannot judge."""
     __tracebackhide__ = True
     return Predicate(_Written("predicate", *_described("define_predicate", description, test)))
 
 
 def define_condition[T](description: str, evaluate: Each[T] | Callable[[list[T], ConditionContext], list[Finding]], /) -> Condition[T]:
-    """A condition of your own, for `.should().satisfy(…)`. Where the dialect has `each`, write one that is asked of one element at
-    a time, `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`: such a dialect (eess-py) takes no other yet.
+    """A condition of your own, for `.should().satisfy(…)`. One that judges an element by itself is written with `each`, and is
+    asked of one at a time: `define_condition("take no flag", each(takes_no_flag, "takes a flag"))`. eess-py takes no other yet.
 
-    Elsewhere `evaluate` is given the elements judged and what the rule says of itself (`ConditionContext`), and answers a finding
-    for each that fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`. The fields of an element may not be
-    typed yet: annotate the elements as `list[Any]` to read them."""
+    One that needs them all at once (two of one name, say) is a function `evaluate`: it is given the elements judged, each a record
+    of what its file writes, and what the rule says of itself (`ConditionContext`), and answers a list with a finding for each that
+    fails: `Finding(rule=context["rule"], element=…, file=…, line=…, message=…)`."""
     __tracebackhide__ = True
     if isinstance(evaluate, Each):
         described, test = _described("define_condition", description, evaluate.test)

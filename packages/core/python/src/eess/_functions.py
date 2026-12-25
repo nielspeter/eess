@@ -171,7 +171,7 @@ class Answering:
         else:
             answer = self._called(asked, None, lambda: asked.function([element.record for element in elements], context), False)
             if not isinstance(answer, (list, tuple)) or not all(isinstance(one, Finding) for one in answer):
-                raise self._refused("author-function-answered-no-findings", asked, None, f"answered {_shown(answer)}",
+                raise self._refused("author-function-answered-no-findings", asked, None, f"answered {_shown(answer, 'no list of findings')}",
                                     "Have it answer a list, of a `Finding(rule=context[\"rule\"], element=…, file=…, line=…, message=…)` for each "
                                     "element that fails and of nothing where none does.")
             found = [{key: getattr(one, name) for name, key in _FINDING if getattr(one, name) is not None} for one in answer]
@@ -190,7 +190,7 @@ class Answering:
             given = [self._reader.argument(sent) for sent in args]
             answer = self._called(asked, None, lambda given=given: asked.function(*given), False)  # type: ignore[misc]
             if not _is_data(answer):
-                raise self._refused("author-function-answered-no-data", asked, None, f"answered {_shown(answer)}",
+                raise self._refused("author-function-answered-no-data", asked, None, f"answered {_shown(answer, 'no data that a rule takes there')}",
                                     "Have it answer what its place in the rule takes: a text, True or False, None, or a list or a dict of those.")
             values.append(answer)
         return {"values": values, "tagged": True}
@@ -260,12 +260,12 @@ def _where(function: object) -> tuple[str, str]:
     return ("", "") if code is None else (code.co_filename, _from_here(code.co_filename))
 
 
-def _shown(answer: object) -> str:
-    """An answer that is none, as its author would recognise it."""
+def _shown(answer: object, lacking: str = "neither True nor False") -> str:
+    """An answer that is none, as its author would recognise it; `lacking`: what it is not."""
     if inspect.iscoroutine(answer):
         # Closed, or Python writes "was never awaited" beside this, which says nothing of the rule.
         answer.close()
         return "a coroutine, for it is an `async def`, which nothing awaits here: write it as a plain `def`"
     if answer is None:
         return "None, as a function does that ends without a `return`"
-    return f"{reprlib.repr(answer)} ({type(answer).__name__}), which is not what is asked of it"
+    return f"{reprlib.repr(answer)} ({type(answer).__name__}), which is {lacking}"
