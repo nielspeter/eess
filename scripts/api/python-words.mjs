@@ -605,6 +605,18 @@ export const WORDS = new Map([
   ['ArchClass.memberNames', 'The names of its attributes, in the order they are drawn.'],
   ['ArchClass.methodNames', 'The names of its methods, in the order they are drawn.'],
   ['ParsedCodeBlockVerdict', 'What a parser said of one code block.'],
+  [
+    'MdDocument.sections',
+    'Its sections, in the order of the document: each heading that starts one, with its level and its line.',
+  ],
+  [
+    'MdDocument.tables',
+    'Its tables, in the order of the document, each with its header, its rows and the sections it stands in.',
+  ],
+  [
+    'MdDocument.codeBlocks',
+    'Its fenced code blocks at any depth, in the order of the document, one in a list item or a blockquote among them, whose `value` has the markers of what holds it taken off.',
+  ],
   ['FieldRegion', 'The sections a value is read in.'],
   ['FieldRegion.section', 'The name of the section: a text exactly, or a `pattern()`.'],
   ['FieldRegion.depth', 'The level of its heading, where only one counts.'],

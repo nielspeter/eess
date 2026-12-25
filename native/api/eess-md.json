@@ -6180,34 +6180,42 @@
      "doc": "Raw source text",
      "type": {
       "ts": "string",
-      "is": "anything"
-     },
-     "host": "typescript"
+      "is": "text"
+     }
     },
     {
      "name": "sections",
      "type": {
       "ts": "readonly MdSection[]",
-      "is": "anything"
-     },
-     "host": "typescript"
+      "list": {
+       "element": {
+        "name": "MdSection"
+       }
+      }
+     }
     },
     {
      "name": "tables",
      "type": {
       "ts": "readonly MdTable[]",
-      "is": "anything"
-     },
-     "host": "typescript"
+      "list": {
+       "element": {
+        "name": "MdTable"
+       }
+      }
+     }
     },
     {
      "name": "codeBlocks",
      "doc": "Code blocks (e.g. embedded `mermaid` diagrams) at any depth, in document order — including one\nin a list item or a blockquote, whose `value` has the container's markers removed.",
      "type": {
       "ts": "readonly MdCodeBlock[]",
-      "is": "anything"
-     },
-     "host": "typescript"
+      "list": {
+       "element": {
+        "name": "MdCodeBlock"
+       }
+      }
+     }
     },
     {
      "name": "root",
@@ -6755,6 +6763,123 @@
    ]
   },
   {
+   "name": "MdSection",
+   "doc": "A heading in a markdown document.",
+   "fields": [
+    {
+     "name": "name",
+     "doc": "Heading text, e.g. \"Enforcement\"",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "depth",
+     "doc": "Heading level (1 = `#`, 2 = `##`, …)",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the heading starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdTable",
+   "doc": "A GFM table in a markdown document.",
+   "fields": [
+    {
+     "name": "header",
+     "doc": "Header cell texts, trimmed",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    },
+    {
+     "name": "rows",
+     "doc": "Body rows, each an array of trimmed cell texts",
+     "type": {
+      "ts": "readonly (readonly string[])[]",
+      "list": {
+       "list": {
+        "is": "text"
+       }
+      }
+     }
+    },
+    {
+     "name": "rowLines",
+     "doc": "1-based source line of each body row, parallel to `rows` (real mdast\npositions, not derived — the file:line a diagnostic points at must be\nexact). `rowLines[i]` is the line of `rows[i]`.",
+     "type": {
+      "ts": "readonly number[]",
+      "list": {
+       "is": "number"
+      }
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the table starts",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    },
+    {
+     "name": "sectionPath",
+     "doc": "Names of the enclosing headings, outermost first (nearest section is last)",
+     "type": {
+      "ts": "readonly string[]",
+      "list": {
+       "is": "text"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MdCodeBlock",
+   "doc": "A fenced code block in a markdown document.",
+   "fields": [
+    {
+     "name": "lang",
+     "doc": "The info-string language, e.g. `mermaid`, `typescript`, or `null`.",
+     "type": {
+      "ts": "string | null",
+      "is": "text"
+     },
+     "optional": true
+    },
+    {
+     "name": "value",
+     "doc": "The block's contents.",
+     "type": {
+      "ts": "string",
+      "is": "text"
+     }
+    },
+    {
+     "name": "line",
+     "doc": "1-based line where the fence starts.",
+     "type": {
+      "ts": "number",
+      "is": "number"
+     }
+    }
+   ]
+  },
+  {
    "name": "MdLinkBlock",
    "doc": "A block that can hold a link (plan 0405): a paragraph or a list item.\n\n`line` is the block's first source line; `text` is that line from the block's\ncontent column, so a list marker (`-`, `1.`), a task box (`[ ]`) and a\nblockquote `>` are not part of it.",
    "fields": [
@@ -6849,93 +6974,6 @@
     },
     {
      "name": "end",
-     "type": {
-      "ts": "number",
-      "is": "number"
-     }
-    }
-   ]
-  },
-  {
-   "name": "MdTable",
-   "doc": "A GFM table in a markdown document.",
-   "fields": [
-    {
-     "name": "header",
-     "doc": "Header cell texts, trimmed",
-     "type": {
-      "ts": "readonly string[]",
-      "list": {
-       "is": "text"
-      }
-     }
-    },
-    {
-     "name": "rows",
-     "doc": "Body rows, each an array of trimmed cell texts",
-     "type": {
-      "ts": "readonly (readonly string[])[]",
-      "list": {
-       "list": {
-        "is": "text"
-       }
-      }
-     }
-    },
-    {
-     "name": "rowLines",
-     "doc": "1-based source line of each body row, parallel to `rows` (real mdast\npositions, not derived — the file:line a diagnostic points at must be\nexact). `rowLines[i]` is the line of `rows[i]`.",
-     "type": {
-      "ts": "readonly number[]",
-      "list": {
-       "is": "number"
-      }
-     }
-    },
-    {
-     "name": "line",
-     "doc": "1-based line where the table starts",
-     "type": {
-      "ts": "number",
-      "is": "number"
-     }
-    },
-    {
-     "name": "sectionPath",
-     "doc": "Names of the enclosing headings, outermost first (nearest section is last)",
-     "type": {
-      "ts": "readonly string[]",
-      "list": {
-       "is": "text"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "MdCodeBlock",
-   "doc": "A fenced code block in a markdown document.",
-   "fields": [
-    {
-     "name": "lang",
-     "doc": "The info-string language, e.g. `mermaid`, `typescript`, or `null`.",
-     "type": {
-      "ts": "string | null",
-      "is": "text"
-     },
-     "optional": true
-    },
-    {
-     "name": "value",
-     "doc": "The block's contents.",
-     "type": {
-      "ts": "string",
-      "is": "text"
-     }
-    },
-    {
-     "name": "line",
-     "doc": "1-based line where the fence starts.",
      "type": {
       "ts": "number",
       "is": "number"

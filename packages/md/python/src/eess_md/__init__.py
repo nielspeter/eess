@@ -97,6 +97,7 @@ __all__ = [
     "MdMentionSpan",
     "MdPointer",
     "MdRow",
+    "MdSection",
     "MdSectionElement",
     "MdTable",
     "MdTaskItem",

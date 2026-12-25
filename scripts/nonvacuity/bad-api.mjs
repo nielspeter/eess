@@ -43,7 +43,8 @@ const BUILDER = 'packages/py/src/eess_py/_builder.py'
 const PY = 'native/api/eess-py.json'
 const SENT = 'native/crates/eess-py-native/steps.json'
 const CROSS = 'native/api/eess-crossvalidate.json'
-const [HELD, HELD_TEST] = HELD_BY.get('eess-md')
+const [HELD] = HELD_BY.get('eess-md')
+const [GHERKIN_HELD, GHERKIN_TEST] = HELD_BY.get('eess-gherkin')
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PARSE = 'packages/md/src/model/code-block-parse.ts'
@@ -270,12 +271,16 @@ const SCENARIOS = {
     overlay: together(
       rewritten(SENT, (table) => delete table.elements),
       rewritten(CROSS, (api) => (api.elements = [])),
-      edited(HELD, `def ${HELD_TEST}(`, 'def test_planted('),
+      rewritten(DESCRIPTION, (api) => {
+        api.elements.push({ name: 'PlantedRecord', doc: 'Planted.', fields: [{ name: 'at', doc: 'Where.', type: { is: 'number' } }] })
+      }),
+      edited(GHERKIN_HELD, `def ${GHERKIN_TEST}(`, 'def test_planted('),
     ),
     gives: [
       ['api/element-differs', `${SENT} does not say what the engine sends`],
       ['api/element-differs', "nothing says what eess-crossvalidate's sends"],
-      ['api/element-differs', `${HELD} has no test ${HELD_TEST} that holds it to the engine`],
+      ['api/element-differs', `${GHERKIN_HELD} has no test ${GHERKIN_TEST} that holds it to the engine`],
+      ['api/element-differs', `describes PlantedRecord, and ${HELD} does not name it: no test asks the engine about it`],
     ],
   }),
   'api/element-not-described': () => ({

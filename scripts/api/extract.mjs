@@ -161,19 +161,13 @@ const DOWN = 3
 const NO_ELEMENTS = new Set(['eess-ts'])
 
 /**
- * The fields of an element that TypeScript's runtime reads from the engine when code asks (`native-documents.ts`), or
- * holds as its own object, and that the engine sends no host with the element: `<element>.<field>`, each with why.
+ * The fields of an element that TypeScript's runtime holds as its own object, and that the engine sends no host with
+ * the element: `<element>.<field>`, each with why. A document's text and model, which TypeScript reads from the engine
+ * when code asks, are none of these: another host is handed them with the document (plan 0686, task 83; bug 1015).
  * A field that is a function, or a tree of another package (mdast's `Root`), is TypeScript's alone by what it is, and
  * is not named here. A name here that is no field is itself a refusal.
  */
 export const READ_BY_TYPESCRIPT = new Map([
-  [
-    'MdDocument.text',
-    "the document's text, read from the engine by the document's ticket when code asks",
-  ],
-  ['MdDocument.sections', "as `MdDocument.text`: part of the document's model, read when asked"],
-  ['MdDocument.tables', 'as `MdDocument.sections`'],
-  ['MdDocument.codeBlocks', 'as `MdDocument.sections`'],
   [
     'ArchClass.project',
     'the diagram the class is drawn in, which TypeScript holds as its own object',

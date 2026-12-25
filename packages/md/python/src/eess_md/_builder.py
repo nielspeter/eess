@@ -57,6 +57,7 @@ __all__ = [
     "MdMentionSpan",
     "MdPointer",
     "MdRow",
+    "MdSection",
     "MdSectionElement",
     "MdTable",
     "MdTaskItem",
@@ -147,6 +148,14 @@ class MdDocument:
     """Repo-relative path (POSIX separators), e.g. `docs/adr/0001-x.md`"""
     frozen: bool
     """In a frozen folder — historical record; links still checked, pointers not examined"""
+    text: str
+    """Raw source text"""
+    sections: tuple[MdSection, ...]
+    """Its sections, in the order of the document: each heading that starts one, with its level and its line."""
+    tables: tuple[MdTable, ...]
+    """Its tables, in the order of the document, each with its header, its rows and the sections it stands in."""
+    code_blocks: tuple[MdCodeBlock, ...]
+    """Its fenced code blocks at any depth, in the order of the document, one in a list item or a blockquote among them, whose `value` has the markers of what holds it taken off."""
 
     @classmethod
     def _of(cls, sent: dict[str, Any]) -> Self:
@@ -154,6 +163,10 @@ class MdDocument:
             file=sent["file"],
             rel_path=sent["relPath"],
             frozen=sent["frozen"],
+            text=sent["text"],
+            sections=tuple(MdSection._of(one) for one in sent["sections"]),
+            tables=tuple(MdTable._of(one) for one in sent["tables"]),
+            code_blocks=tuple(MdCodeBlock._of(one) for one in sent["codeBlocks"]),
         )
 
 
@@ -406,6 +419,73 @@ class ParsedCodeBlock:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class MdSection:
+    """A heading in a markdown document."""
+
+    name: str
+    """Heading text, e.g. "Enforcement"
+    """
+    depth: int
+    """Heading level (1 = `#`, 2 = `##`, …)"""
+    line: int
+    """1-based line where the heading starts"""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            name=sent["name"],
+            depth=sent["depth"],
+            line=sent["line"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdTable:
+    """A GFM table in a markdown document."""
+
+    header: tuple[str, ...]
+    """Header cell texts, trimmed"""
+    rows: tuple[tuple[str, ...], ...]
+    """Body rows, each an array of trimmed cell texts"""
+    row_lines: tuple[int, ...]
+    """1-based source line of each body row, parallel to `rows` (real mdast positions, not derived — the file:line a diagnostic points at must be exact). `row_lines[i]` is the line of `rows[i]`."""
+    line: int
+    """1-based line where the table starts"""
+    section_path: tuple[str, ...]
+    """Names of the enclosing headings, outermost first (nearest section is last)"""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            header=tuple(sent["header"]),
+            rows=tuple(tuple(one) for one in sent["rows"]),
+            row_lines=tuple(sent["rowLines"]),
+            line=sent["line"],
+            section_path=tuple(sent["sectionPath"]),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MdCodeBlock:
+    """A fenced code block in a markdown document."""
+
+    lang: str | None
+    """The language its fence names, in the letters the document writes; `None` where it names none."""
+    value: str
+    """The block's contents."""
+    line: int
+    """1-based line where the fence starts."""
+
+    @classmethod
+    def _of(cls, sent: dict[str, Any]) -> Self:
+        return cls(
+            lang=sent.get("lang"),
+            value=sent["value"],
+            line=sent["line"],
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MdLinkBlock:
     """A block that can hold a link: a paragraph or a list item.
 
@@ -478,52 +558,6 @@ class MdMentionSpan:
         return cls(
             start=sent["start"],
             end=sent["end"],
-        )
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class MdTable:
-    """A GFM table in a markdown document."""
-
-    header: tuple[str, ...]
-    """Header cell texts, trimmed"""
-    rows: tuple[tuple[str, ...], ...]
-    """Body rows, each an array of trimmed cell texts"""
-    row_lines: tuple[int, ...]
-    """1-based source line of each body row, parallel to `rows` (real mdast positions, not derived — the file:line a diagnostic points at must be exact). `row_lines[i]` is the line of `rows[i]`."""
-    line: int
-    """1-based line where the table starts"""
-    section_path: tuple[str, ...]
-    """Names of the enclosing headings, outermost first (nearest section is last)"""
-
-    @classmethod
-    def _of(cls, sent: dict[str, Any]) -> Self:
-        return cls(
-            header=tuple(sent["header"]),
-            rows=tuple(tuple(one) for one in sent["rows"]),
-            row_lines=tuple(sent["rowLines"]),
-            line=sent["line"],
-            section_path=tuple(sent["sectionPath"]),
-        )
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class MdCodeBlock:
-    """A fenced code block in a markdown document."""
-
-    lang: str | None
-    """The language its fence names, in the letters the document writes; `None` where it names none."""
-    value: str
-    """The block's contents."""
-    line: int
-    """1-based line where the fence starts."""
-
-    @classmethod
-    def _of(cls, sent: dict[str, Any]) -> Self:
-        return cls(
-            lang=sent.get("lang"),
-            value=sent["value"],
-            line=sent["line"],
         )
 
 

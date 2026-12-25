@@ -64,7 +64,8 @@ const SENT_BY = new Map([['eess-py', 'native/crates/eess-py-native/steps.json']]
 /**
  * The dialects whose description is read from TypeScript's interfaces (`extract.mjs`), and whose engine has no table of
  * what it sends: the test that asks the engine for its elements and holds the description to them, field for field
- * (plan 0686, task 83). The file must be there and have the test: one taken away is `api/element-differs`.
+ * (plan 0686, task 83). The file must be there, have the test and name every record of the description: a test taken
+ * away, or a record that no test asks the engine about, is `api/element-differs`.
  */
 export const HELD_BY = new Map([
   [
@@ -280,14 +281,23 @@ function elementsDiffer(file, read) {
       return [
         finding(`HELD_BY names ${dialect}, whose description says no elements`, 'Take it out.'),
       ]
-    return (read(held) ?? '').includes(`def ${test}(`)
-      ? []
-      : [
-          finding(
-            `${file} says what the engine sends (\`elements\`), and ${held} has no test ${test} that holds it to the engine`,
-            'Put the test back, or have the engine write its records out as data and name the file in SENT_BY.',
-          ),
-        ]
+    const text = read(held) ?? ''
+    if (!text.includes(`def ${test}(`))
+      return [
+        finding(
+          `${file} says what the engine sends (\`elements\`), and ${held} has no test ${test} that holds it to the engine`,
+          'Put the test back, or have the engine write its records out as data and name the file in SENT_BY.',
+        ),
+      ]
+    // Each record by its name in the test's file: one the description gains is asked of the engine there, or is red here.
+    return elements
+      .filter(({ name }) => !new RegExp(`\\b${name}\\b`).test(text))
+      .map(({ name }) =>
+        finding(
+          `${file} describes ${name}, and ${held} does not name it: no test asks the engine about it`,
+          `Ask the engine for one in ${test}, and hold its members to the description's fields.`,
+        ),
+      )
   }
   if (table === undefined)
     return elements === undefined

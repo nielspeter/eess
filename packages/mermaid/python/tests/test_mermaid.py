@@ -274,6 +274,7 @@ def test_a_function_of_the_authors_reads_a_classs_fields_and_a_rule_fails_by_the
 
 def test_every_field_the_description_says_of_a_class_is_sent_and_no_other() -> None:
     # `check:api` names this test as what holds eess-mermaid's description of its element to its engine (`HELD_BY`, scripts/check-api.mjs).
+    # The record is `ArchClass` there, and `DiagramClass` in Python.
     [record] = API["elements"]
     said = eess.internal.asked(_runtime.HOOK.engine.judge, _runtime._request("read", os.getcwd(), what="classes", text=SHOP), "diagram")
     sent = {field["name"] for field in record["fields"] if "host" not in field}

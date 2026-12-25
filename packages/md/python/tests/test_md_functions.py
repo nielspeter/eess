@@ -13,6 +13,7 @@ from typing import Any, get_type_hints
 import eess_binding
 import pytest
 
+import eess.internal
 import eess_md
 from eess_md import (
     ArchConfigError,
@@ -28,6 +29,7 @@ from eess_md import (
     MdTaskItem,
     MdTerm,
     Rule,
+    _runtime,
     corpus,
     corpus_from_text,
     define_condition,
@@ -94,7 +96,7 @@ def test_a_predicate_reads_a_links_document_and_a_condition_fails_by_its_fields(
 
 def element_rules(c: Corpus) -> Iterator[tuple[type, Callable[[Callable[[Any], bool]], Rule], Callable[[Any], bool], list[tuple[str, int]]]]:
     """Of each kind: its record, a rule over it with a condition of the author's, a function that reads a field, and what fails by it."""
-    yield MdDocument, lambda test: docs(c).should().satisfy(define_condition("be b", each(test, "no"))), lambda d: d.rel_path == "docs/b.md" and not d.frozen, [("docs/a.md", 1)]
+    yield MdDocument, lambda test: docs(c).should().satisfy(define_condition("be b", each(test, "no"))), lambda d: d.rel_path == "docs/b.md" and not d.frozen and d.text.startswith("# B"), [("docs/a.md", 1)]
     yield MdLink, lambda test: links(c).should().satisfy(define_condition("c", each(test, "no"))), lambda link: link.text == "h", [("b.md#b", 3), ("b.md", 3)]
     yield (MdMention, lambda test: mentions(c, pattern=pattern(r"bug \d+|done")).should().satisfy(define_condition("c", each(test, "no"))),
            lambda m: m.link is not None and m.link.target.kind == "document", [("done", 8)])
@@ -138,10 +140,36 @@ def described() -> dict[str, dict[str, bool]]:
     return {e["name"]: {f["name"]: f.get("optional", False) for f in e["fields"] if "host" not in f} for e in api["elements"]}
 
 
+#: Every record of the description, by the member of what holds it; a document's own are read with it, and a mention's link holds the rest.
+PARTS = {"MdLink": {"block": "MdLinkBlock", "definition": "MdLinkDefinition"}, "MdMention": {"link": "MdMentionLink", "span": "MdMentionSpan"},
+         "MdRow": {"table": "MdTable"}, "MdMentionLink": {"target": "LinkTarget"}, "LinkTarget": {"fragment": "FragmentVerdict"},
+         "FragmentVerdict": {"uncounted": "FragmentVerdictUncounted", "column": "FragmentVerdictColumn"},
+         "MdDocument": {"sections": "MdSection", "tables": "MdTable", "codeBlocks": "MdCodeBlock"}}
+KINDS = {"url": "MdLink", "groups": "MdMention", "cells": "MdRow", "depth": "MdSectionElement", "mark": "MdTaskItem", "form": "MdTerm", "startLine": "MdPointer"}
+#: The two that no engine hands a function: a function over parsed code blocks is refused, from every host.
+NEVER_SENT = {"ParsedCodeBlock", "ParsedCodeBlockVerdict"}
+
+EVERY_TARGET = """# A
+
+m1 [m1](b.md#nope) m2 [m2](b.md#s) m3 [m3](b.md#n) m5 [m5](../src/a.py#L1C99) m7 [m7](gone.md) m9 [m9](../src#x) m10 [m10](https://x.y/) m11 [m11](#a)
+
+See `src/a.py:1` and src/a.py:1-2.
+
+| k | v |
+|---|---|
+| x | y |
+
+```py
+x = 1
+```
+"""
+
+
 def test_every_field_the_description_says_is_sent_and_nothing_is_sent_that_it_does_not_say(
         c: Corpus, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # `check:api` names this test as what holds eess-md's description of its elements to its engine (`HELD_BY`, scripts/check-api.mjs).
-    # A parsed code block is not among them: no parser of the author's is run from Python yet.
+    # `check:api` names this test as what holds eess-md's description of its elements to its engine (`HELD_BY`, scripts/check-api.mjs),
+    # and refuses a record of the description that this file does not name. Each record is asked of the engine here, or is in
+    # `NEVER_SENT` with the refusal that says so.
     sent: list[Any] = []
     judge_with = eess_binding.Engine.judge_with
 
@@ -157,38 +185,125 @@ def test_every_field_the_description_says_is_sent_and_nothing_is_sent_that_it_do
         write(lambda element: True).violations()
     every: eess_md.Predicate[Any] = define_predicate("are any", lambda element: True)
     terms(c, label=pattern("State")).that().satisfy(every).should().be_unique_by(lambda term: term.value, "value").violations()
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/a.md").write_text("# A\n\nSee `src/a.py:1` and src/a.py:1-2.\n", encoding="utf-8")
+    write_files(tmp_path, {"docs/a.md": EVERY_TARGET, "docs/b.md": '# B\n\n<span id="s">s</span> <a name="n">n</a>\n', "src/a.py": "x = 1\n"})
     monkeypatch.chdir(tmp_path)
-    assert pointers(corpus(roots=["docs/**"])).that().satisfy(every).should().resolve().violations().examined == 2
-    fields, kinds = described(), {"url": "MdLink", "groups": "MdMention", "cells": "MdRow", "depth": "MdSectionElement", "mark": "MdTaskItem",
-                                  "form": "MdTerm", "startLine": "MdPointer"}
-    seen = set()
-    for view in sent:
-        if isinstance(view, str):
-            continue
-        [name] = [kind for member, kind in kinds.items() if member in view]
+    on_disk = corpus(roots=["docs/**"])
+    assert pointers(on_disk).that().satisfy(every).should().resolve().violations().examined == 2
+    mentions(on_disk, pattern=pattern(r"m\d+")).that().satisfy(every).should().be_linked().violations()
+    fields, seen = described(), set[str]()
+
+    def held(name: str, view: dict[str, Any]) -> None:
+        """One record as the engine sent it, and each record it holds, against the description's fields of it."""
         seen.add(name)
         # `get` is a function in TypeScript, sent as what it answers for each role: no field of Python's record.
         only_typescript = {f for f in view if f.startswith("$")} | ({"get"} if name == "MdRow" else set())
         assert set(view) - only_typescript <= set(fields[name]), (name, view)
         assert {f for f, optional in fields[name].items() if not optional} <= set(view), (name, view)
-        assert set(view["doc"]) == {"$document", "file", "frozen"}
-        # The records one holds, as far as these documents have them, field for field too.
-        for member, part in (("block", "MdLinkBlock"), ("definition", "MdLinkDefinition"), ("link", "MdMentionLink"), ("span", "MdMentionSpan"), ("table", "MdTable")):
-            if isinstance(view.get(member), dict):
-                assert {f for f, optional in fields[part].items() if not optional} <= set(view[member]) <= set(fields[part]), (part, view)
-                seen.add(part)
-    assert seen == {*kinds.values(), "MdLinkBlock", "MdLinkDefinition", "MdMentionLink", "MdMentionSpan", "MdTable"}
+        for member, part in PARTS.get(name, {}).items():
+            for one in view[member] if isinstance(view.get(member), list) else [view.get(member)]:
+                if isinstance(one, dict):
+                    held(part, one)
+
+    for view in sent:
+        if not isinstance(view, str):
+            [name] = [kind for member, kind in KINDS.items() if member in view]
+            held(name, view)
+            assert set(view["doc"]) == {"$document", "file", "frozen"}
+    # A document is named by its path, and what the engine read of it is asked by the corpus's ticket: every field but the three it
+    # is listed with (`corpus()`'s own answer).
+    for index in range(2):
+        read = {part: eess.internal.asked(_runtime.HOOK.engine.judge, _runtime._request("read", ticket=on_disk._ticket, doc=index, part=part), "a document")
+                for part in ("text", "model")}
+        assert isinstance(read["text"]["value"], str)
+        held("MdDocument", {"file": "", "relPath": "", "frozen": False, "text": read["text"]["value"], **read["model"]["value"]})
+    assert seen == set(fields) - NEVER_SENT and NEVER_SENT <= set(fields)
     # And each record's fields are the description's, by Python's names.
     for name, said in fields.items():
-        record = getattr(eess_md, {"CodeBlockVerdict": "ParsedCodeBlockVerdict"}.get(name, name))
-        assert len(dataclasses.fields(record)) == len(said) == len(get_type_hints(record)), name
+        assert len(dataclasses.fields(getattr(eess_md, name))) == len(said) == len(get_type_hints(getattr(eess_md, name))), name
+
+
+def test_no_engine_hands_a_function_a_parsed_code_block(c: Corpus) -> None:
+    # So `ParsedCodeBlock` and its verdict are records nothing is held to (`NEVER_SENT`): the day the engine calls a function over
+    # code blocks, this is red, and the two are asked of it above. The blocks are given as TypeScript's host gives them.
+    writing = _runtime.HOOK.writing()
+    assert isinstance(writing, _runtime._Naming)
+    parsed = {"corpus": writing.corpus(c), "language": "py", "parser": {"name": "p", "version": "1"}, "failure": None,
+              "blocks": [{"doc": "docs/a.md", "line": 1, "value": "x", "verdict": {"outcome": "valid"}}]}
+    for steps in ([("should", []), ("satisfy", [{"host": 0, "as": "condition", "description": "x"}])],
+                  [("that", []), ("satisfy", [{"host": 0, "as": "predicate", "description": "x"}]), ("should", []), ("parse", [])]):
+        chain = [{"name": "codeBlocks", "from": "@nielspeter/eess-md", "args": [{"parsed": parsed}]}, *({"name": name, "args": args} for name, args in steps)]
+        called: list[str] = []
+
+        def host(call: str, called: list[str] = called) -> str:
+            called.append(call)
+            return "{}"
+
+        said = eess.internal.asked(lambda text: _runtime.HOOK.engine.judge_with(text, host), _runtime._judging("rule", {"chain": chain}, writing), "code blocks")
+        assert said.get("judged") is False and "not built natively" in str(said.get("reason")) and not called, said
+
+
+def write_files(folder: pathlib.Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+
+# ---- a document, whole -------------------------------------------------------------------------------------------------------------
+
+
+def test_a_function_reads_a_documents_text_sections_tables_and_code_blocks(c: Corpus) -> None:
+    # Bug 1015: a document was its path and nothing of what it writes.
+    def judged(document: MdDocument) -> bool:
+        assert document.text == TEXTS[document.rel_path]
+        return (len(document.text) > 10 and [s.name for s in document.sections if s.depth == 2] == ["Deep"] and document.tables[0].header == ("k", "v")
+                and document.tables[0].rows == (("x", "y"),) and document.code_blocks == ())
+
+    rule = docs(c).should().satisfy(define_condition("be whole", each(judged, "lacks a part")))
+    assert found(rule) == [("docs/b.md", "b.md", 1, "lacks a part")]
+    fenced = corpus_from_text({"a.md": "# A\n\n```py\nx = 1\n```\n\n```\nbare\n```\n"})
+    blocks: list[Any] = []
+
+    def has_code(document: MdDocument) -> bool:
+        blocks.extend(document.code_blocks)
+        return True
+
+    docs(fenced).that().satisfy(define_predicate("have code", has_code)).should().have_title().check()
+    assert [(b.lang, b.value, b.line) for b in blocks] == [("py", "x = 1", 3), (None, "bare", 7)]
+    # The document of any other element is the same record, whole.
+    texts: set[str] = set()
+
+    def read(link: MdLink) -> bool:
+        texts.add(link.doc.text)
+        return True
+
+    links(c).that().satisfy(define_predicate("are read", read)).should().resolve().violations()
+    assert texts == {A}
+
+
+def test_a_rule_without_a_function_reads_no_document_and_one_with_reads_each_once(c: Corpus, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked_for: list[tuple[str, Any]] = []
+    judge = eess_binding.Engine.judge
+
+    def listening(self: eess_binding.Engine, request: str) -> str:
+        said = json.loads(request)
+        if said.get("op") == "read":
+            asked_for.append((said["part"], said["doc"]))
+        return judge(self, request)
+
+    monkeypatch.setattr(eess_binding.Engine, "judge", listening)
+    docs(c).should().have_title().check()
+    links(c).should().resolve().violations()
+    assert asked_for == []
+    kept = docs(c).that().satisfy(define_predicate("are any", lambda d: True)).should().have_title()
+    kept.check()
+    kept.check()
+    links(c).that().satisfy(define_predicate("are any", lambda link: True)).should().resolve().violations()
+    assert sorted(asked_for) == [("model", 0), ("model", 1), ("text", 0), ("text", 1)]
 
 
 def test_a_list_of_records_that_is_not_there_is_none_and_no_error() -> None:
     # `MdLink.block_path` is the first list of records that may be left out: its reader makes a tuple of each, and of none, `None`.
-    sent = {"doc": {"file": "/r/a.md", "relPath": "a.md", "frozen": False}, "url": "b.md", "text": "b", "line": 3, "external": False}
+    sent = {"doc": {"file": "/r/a.md", "relPath": "a.md", "frozen": False, "text": "", "sections": [], "tables": [], "codeBlocks": []}, "url": "b.md", "text": "b", "line": 3, "external": False}
     assert (MdLink._of(sent).block_path, MdLink._of({**sent, "blockPath": None}).block_path) == (None, None)
     path = MdLink._of({**sent, "blockPath": [{"line": 3, "text": "See"}], "sectionPath": ["A"]})
     assert (path.block_path, path.section_path) == ((eess_md.MdLinkBlock(line=3, text="See"),), ("A",))
@@ -222,7 +337,7 @@ async def later(element: object) -> bool:
 
 
 @pytest.mark.parametrize(("test", "reason", "says"), [
-    (lambda d: d.text, "author-function-raised", "raised AttributeError: 'MdDocument' object has no attribute 'text'"),
+    (lambda d: d.root, "author-function-raised", "raised AttributeError: 'MdDocument' object has no attribute 'root'"),
     (lambda d: None, "author-function-answered-no-bool", "answered None"),
     (lambda d: 1, "author-function-answered-no-bool", "answered 1 \\(int\\)"),
     (lambda d: "yes", "author-function-answered-no-bool", "answered 'yes'"),

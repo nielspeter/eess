@@ -49,6 +49,8 @@ class Corpus(Value):
             # An empty text is the engine's to refuse.
             self._root = self._cwd if self._cwd == "" else os.path.join(self._stood, self._cwd or "")
         self._ticket, self._key, self._documents = _loaded(call, self._root)
+        #: What the engine read of each document a function was handed, by its path: asked once, for the corpus does not change.
+        self._read: dict[str, dict[str, Any]] = {}
         # Not at the end of the process, which holds nothing after it.
         weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
 
@@ -199,14 +201,23 @@ def _not_read(sent: object, why: str) -> EngineFault:
 
 
 def _document(sent: Mapping[str, Any], corpus: Corpus | None) -> dict[str, Any]:
-    """A document as its record reads it: named by its path alone, it is the corpus's own, as the engine listed it when it was read."""
+    """A document as its record reads it, whole: the engine names it by its path, and what it read of it, its text, sections, tables
+    and code blocks, is asked of the engine by the corpus's ticket, once for a corpus, which is what it was when it was made. Only a
+    rule with a function that is handed a document asks: one without reads none of this."""
     path = sent["$document"]
-    if "file" in sent and "frozen" in sent:
-        return {"relPath": path, "file": sent["file"], "frozen": sent["frozen"]}
     held = None if corpus is None else corpus._documents.get(path)
-    if held is None:
+    if corpus is None or held is None:
         raise _not_read(sent, "the engine named a document that the rule's corpus does not hold")
-    return {"relPath": path, "file": held[0], "frozen": held[1]}
+    whole = corpus._read.get(path)
+    if whole is None:
+        file, frozen, index = held
+        text, model = (asked(HOOK.engine.judge, _request("read", ticket=corpus._ticket, doc=index, part=part), "a document") for part in ("text", "model"))
+        if text.get("ok") is not True or model.get("ok") is not True or not isinstance(text.get("value"), str) or not isinstance(model.get("value"), dict):
+            raise _not_read(sent, f"the engine did not answer what it read of the document: {text.get('reason', model.get('reason'))}")
+        whole = corpus._read[path] = {"relPath": path, "file": file, "frozen": frozen, "text": text["value"], **model["value"]}
+    if ("file" in sent and sent["file"] != whole["file"]) or ("frozen" in sent and sent["frozen"] != whole["frozen"]):
+        raise _not_read(sent, "the engine named a document otherwise than the rule's corpus lists it")
+    return whole
 
 
 def _placed(sent: Any, corpus: Corpus | None) -> Any:
@@ -269,9 +280,9 @@ def _written(plan: Mapping[str, Any]) -> str:
     return SPELLING.get(name, name)
 
 
-def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str, dict[str, tuple[str, bool]]]:
+def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str, dict[str, tuple[str, bool, int]]]:
     """The corpus a call of `corpus()`, read from `folder`, or of `corpus_from_text()` says, held by the engine: its ticket, the
-    key of what was read, and each document by its path, with its file and whether it is frozen. What it refuses of one is raised
+    key of what was read, and each document by its path, with its file, whether it is frozen and its place in the corpus. What it refuses of one is raised
     in its words."""
     __tracebackhide__ = True
     name, args = SPELLING.get(call["name"], call["name"]), call["args"]
@@ -292,7 +303,7 @@ def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str, dict
     listed = said.get("documents")
     if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str) or not isinstance(listed, list):
         raise EngineFault("load", str(said)[:400])
-    documents = {str(path): (f"{at.rstrip('/')}/{path}", frozen is True) for path, frozen in listed}
+    documents = {str(path): (f"{at.rstrip('/')}/{path}", frozen is True, index) for index, (path, frozen) in enumerate(listed)}
     try:
         if text:
             _registered(name, at, args[0], root is not None)

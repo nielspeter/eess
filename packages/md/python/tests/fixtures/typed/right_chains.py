@@ -30,11 +30,13 @@ from eess_md import (
     LinksFilters,
     LinksRule,
     MdDocument,
+    MdCodeBlock,
     MdLink,
     MdLinkBlock,
     MdMention,
     MdMentionLink,
     MdRow,
+    MdSection,
     MdSectionElement,
     MentionFix,
     Mentions,
@@ -223,6 +225,9 @@ mention: Predicate[MdMention] = in_documents(are_live())
 def reads(link: MdLink, section: MdSectionElement, row: MdRow, mention: MdMention) -> None:
     """What a function of the author's is handed, field by field (plan 0686, task 83)."""
     assert_type(link.doc.rel_path, str)
+    assert_type(link.doc.text, str)
+    assert_type(link.doc.sections, tuple[MdSection, ...])
+    assert_type(link.doc.code_blocks, tuple[MdCodeBlock, ...])
     assert_type(link.block_path, tuple[MdLinkBlock, ...] | None)
     assert_type(section.depth, int)
     assert_type(row.table.rows, tuple[tuple[str, ...], ...])
