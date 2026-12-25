@@ -84,6 +84,23 @@ ${all.map((f) => `    ${snake(f.name)}: ${f.type}\n${docstring(f.doc, '    ')}`)
         return cls(
 ${all.map((f) => `            ${snake(f.name)}=${f.read},`).join('\n')}
         )
+${how.unread?.(name) ? seen(all, how) : ''}`
+}
+
+/**
+ * The reader of an element the engine could not read whole (`how.unread(name)`: eess-md's `$unread`): what it sent is set, and
+ * a field it did not send raises `Unread` where a function reads it, as TypeScript's view of one throws. The text asks
+ * for `seen_in_part` of `eess.internal`.
+ */
+function seen(all, { snake }) {
+  const set = (f) =>
+    `        if ${JSON.stringify(f.name)} in sent:\n            object.__setattr__(seen, ${JSON.stringify(snake(f.name))}, ${f.read})`
+  return `
+    @classmethod
+    def _seen(cls, sent: dict[str, Any]) -> Self:
+        seen = object.__new__(seen_in_part(cls))
+${all.map(set).join('\n')}
+        return seen
 `
 }
 

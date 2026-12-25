@@ -353,6 +353,7 @@ export class Laid {
         snake: (name) => this.#snake(name),
         named,
         absent: true,
+        unread: (name) => UNREAD.has(name),
         docOf: (name) =>
           `${this.#doc(name)}, as a function of your own is given it. ${UNTYPED_FIELDS}`,
       },
@@ -506,7 +507,7 @@ ${body}`
               'eess',
               own(['Condition', 'Finding', 'Pattern', 'Predicate', 'Receipt', 'Refused', 'Rule']),
             ),
-            from('eess.internal', own(['Chain'])),
+            from('eess.internal', own(['Chain', 'seen_in_part'])),
             from('eess.internal', as(['Made', 'UNSET', ...RUNTIME])),
           ],
       this.#isKernel
@@ -563,6 +564,8 @@ ${names.map(([name, own]) => `    ${quoted(name)}: ${quoted(own)},\n`).join('')}
 /** Why a function of eess-ts's project is judged by none of Python's, and what its author does. */
 const OF_A_PROJECT =
   "it binds a project of eess-ts's, which no rule file in Python names: keep it in a rule file in TypeScript"
+/** The elements eess-md's engine sends as far as they are known where it could not read one whole (`$unread`). */
+const UNREAD = new Set(['MdLink', 'MdMention'])
 /** What an author reads of an element's fields until its class has them (plan 0686, task 83). */
 const UNTYPED_FIELDS =
   'Its fields are not typed yet: annotate the parameter that is given one as `Any` to read them.'

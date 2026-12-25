@@ -4,6 +4,7 @@ eess's: the runtime knows the call and the plan's form of a function, and the di
 from __future__ import annotations
 
 import concurrent.futures
+import dataclasses
 import inspect
 import json
 import multiprocessing
@@ -16,7 +17,7 @@ import eess
 import pytest
 
 from eess import ArchConfigError, ArchRuleError, CannotJudge, Condition, ConditionContext, EngineFault, Finding, Predicate, Refused, define_condition, define_predicate, each
-from eess.internal import Dialect, Element, Function, Reader, Terminals, Unread, Writing
+from eess.internal import Dialect, Element, Function, Reader, Terminals, Unread, Writing, seen_in_part
 
 VERDICT = {"judged": True, "writes": [], "result": {"violations": [], "evidence": {"examined": 1}}, "threw": None}
 
@@ -202,36 +203,110 @@ def test_a_cannot_judge_is_a_cause_only_where_the_dialect_says_its_engine_makes_
     assert refused.value.reason == "cannot-judge-not-taken"
 
 
-def test_an_element_the_engine_could_not_read_is_answered_with_nothing_and_no_function_is_asked() -> None:
-    asked: list[str] = []
+@dataclasses.dataclass(frozen=True, slots=True)
+class Letter:
+    """A record as a dialect generates one: `line` is known of every letter, `sound` only of one that was read whole."""
 
-    class Partly(Letters):
-        def element(self, sent: Mapping[str, Any]) -> Element:
-            if "unread" in sent:
-                raise Unread
-            return super().element(sent)
+    line: int
+    sound: str
 
-    letters = Partly({"call": "test", "fn": 0, "elements": [{"unread": True}, {"letter": "a", "line": 1}]})
-    def keep(letter: str) -> bool:
-        asked.append(letter)
+
+class Partly(Letters):
+    """A dialect whose engine sends a letter it could not read whole by its line alone."""
+
+    def element(self, sent: Mapping[str, Any]) -> Element:
+        letter = object.__new__(seen_in_part(Letter))
+        object.__setattr__(letter, "line", sent["line"])
+        if "letter" in sent:
+            object.__setattr__(letter, "sound", sent["letter"])
+        return Element(letter, "alphabet.txt", sent["line"], sent.get("letter", "?"))
+
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        return Reader(self.element, lambda sent: self.element(sent).record if isinstance(sent, dict) else sent)
+
+
+UNREAD: list[dict[str, Any]] = [{"line": 3}, {"letter": "a", "line": 1}]
+
+
+def test_a_function_is_asked_of_what_is_known_of_an_element_and_has_no_answer_where_it_reads_more() -> None:
+    # The review of pull request 453, B1: an element the engine could not read whole was answered `null` before its function was
+    # asked, so a filter that reads only where it stands could not leave it out, and the rule failed whatever the function said.
+    def early(letter: Letter) -> bool:
+        return letter.line < 2
+
+    def voiced(letter: Letter) -> bool:
+        return letter.sound in "aeiou"
+
+    for test, answers in ((early, [False, True]), (voiced, [None, True])):
+        letters = Partly({"call": "test", "fn": 0, "elements": UNREAD})
+        kept: Predicate[Letter] = define_predicate("are kept", test)
+        Terminals(letters, (("letters", ()), ("that", ()), ("satisfy", (kept,)), ("should", ()), ("exist", ()))).check()
+        assert letters.answers == [{"values": answers}]
+    assert isinstance(Partly().element(UNREAD[0]).record, Letter) and "read in part" in repr(Partly().element(UNREAD[0]).record)
+    # No `Exception`: a helper that catches those lets it through, as it does `CannotJudge`.
+    assert not issubclass(Unread, Exception)
+    with pytest.raises(AttributeError, match="no attribute 'nope'"):
+        getattr(Partly().element(UNREAD[0]).record, "nope")  # noqa: B009 - a name the record does not have
+
+
+def test_a_plain_function_that_reads_more_than_is_known_answers_no_value_and_a_condition_refuses_the_rule() -> None:
+    # The same review, S1: `Unread` came out of a plain function as a fault of the rule file, with no words.
+    letters = Partly({"call": "apply", "fn": 0, "args": [[UNREAD[0]], [UNREAD[1]]]})
+    Terminals(letters, (("letters", ()), ("should", ()), ("beUniqueBy", (Function(lambda letter: letter.sound),)))).check()
+    assert letters.answers == [{"values": [{"$unknown": True}, "a"], "tagged": True}]
+    one: Condition[Letter] = define_condition("be voiced", each(lambda letter: letter.sound in "aeiou", "is not"))
+    whole: Condition[Letter] = define_condition("be voiced", lambda found, context: [] if all(letter.sound for letter in found) else [])
+    for condition, of in ((one, " asked of `\\?` \\(alphabet.txt:3\\)"), (whole, "")):
+        letters = Partly({"call": "evaluate", "fn": 0, "elements": UNREAD, "context": CONTEXT})
+        with pytest.raises(ArchConfigError, match=f'the condition "be voiced".*read a field of an element that eess could not read whole.*{of}') as refused:
+            Terminals(letters, (("letters", ()), ("should", ()), ("satisfy", (condition,)))).check()
+        assert refused.value.reason == "unread-element-read"
+    # One that reads only what is known is answered.
+    line: Condition[Letter] = define_condition("be early", each(lambda letter: letter.line < 2, "is late"))
+    letters = Partly({"call": "evaluate", "fn": 0, "elements": UNREAD, "context": CONTEXT})
+    Terminals(letters, (("letters", ()), ("should", ()), ("satisfy", (line,)))).check()
+    assert [one["line"] for one in letters.answers[0]["violations"]] == [3]
+
+
+class Wordless(Exception):
+    def __str__(self) -> str:
+        raise RuntimeError("no words")
+
+
+def wordless(letter: str) -> bool:
+    raise Wordless
+
+
+def test_an_error_whose_own_words_raise_is_told_by_its_kind() -> None:
+    letters = Letters({"call": "test", "fn": 0, "elements": LETTERS})
+    with pytest.raises(ArchConfigError, match="raised Wordless, whose own words could not be read") as refused:
+        Terminals(letters, (("letters", ()), ("that", ()), ("satisfy", (define_predicate("are fine", wordless),)), ("should", ()), ("exist", ()))).check()
+    assert refused.value.reason == "author-function-raised"
+
+
+def test_a_cannot_judge_that_is_caught_counts_on_the_functions_own_thread_alone() -> None:
+    # What `CannotJudge`'s doc says, both halves (the same review, S3): a bare `except:` does not unsay one, and one raised and
+    # caught in a thread the function started is not seen.
+    def here(letter: str) -> bool:
+        try:
+            cannot(letter)
+        except BaseException:  # noqa: BLE001 - what the doc says of a bare `except:`
+            pass
         return True
 
-    kept: Predicate[str] = define_predicate("are kept", keep)
-    Terminals(letters, (("letters", ()), ("that", ()), ("satisfy", (kept,)), ("should", ()), ("exist", ()))).check()
-    assert (letters.answers, asked) == ([{"values": [None, True]}], ["a"])
+    def elsewhere(letter: str) -> bool:
+        with concurrent.futures.ThreadPoolExecutor(1) as pool:
+            try:
+                pool.submit(cannot, letter).result()
+            except BaseException:  # noqa: BLE001
+                pass
+        return True
 
-
-def test_the_engine_of_a_dialect_that_reads_no_element_says_itself_that_it_judges_none() -> None:
-    class Mute(Letters):
-        element = Dialect.element
-
-        def judge(self, request: str) -> str:
-            return json.dumps({"stdout": json.dumps({"judged": False, "reason": "a function of the author's"})})
-
-    with pytest.raises(Refused, match="a function of the author's"):
-        rule(Mute()).check()
-    with pytest.raises(NotImplementedError, match="Mute reads no element that its engine sends"):
-        Mute().element({"letter": "a", "line": 1})
+    for test, answer in ((here, [{"file": "alphabet.txt", "line": 1, "element": "A", "message": "who knows"}]), (elsewhere, True)):
+        letters = Letters({"call": "test", "fn": 0, "elements": LETTERS[:1]})
+        Terminals(letters, (("letters", ()), ("that", ()), ("satisfy", (define_predicate("are fine", test),)), ("should", ()), ("exist", ()))).check()
+        assert letters.answers == [{"values": [answer]}]
+    assert "in the thread the function is called on" in (CannotJudge.__doc__ or "")
 
 
 def _fails() -> None:

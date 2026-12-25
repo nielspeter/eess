@@ -312,6 +312,81 @@ def test_a_list_of_records_that_is_not_there_is_none_and_no_error() -> None:
         MdLink._of({key: value for key, value in sent.items() if key != "url"})
 
 
+# ---- an element eess-md could not read whole ---------------------------------------------------------------------------------------
+
+UNREAD = {"notes/a.md": "# A\n\n<div>\nplan 0001\n</div>\n", "guide/b.md": "# B\n\n[plan 0002](../notes/a.md)\n"}
+
+
+def test_a_mention_that_is_not_read_whole_is_asked_about_by_what_is_known_of_it() -> None:
+    """The review of pull request 453, B1. A mention inside a block of raw HTML is known by its document, line, text and groups, and
+    no more. What TypeScript answers for the same rules over these texts stands beside each (`b1_unread_mention.mjs` of that review,
+    and its paired cases): Python failed the first, whatever the function said, and no exclusion cleared it."""
+    c = corpus_from_text(UNREAD)
+    asked: list[str] = []
+
+    def in_the_guide(mention: MdMention) -> bool:
+        asked.append(mention.text)
+        return mention.doc.rel_path.startswith("guide/")
+
+    def numbered(mention: MdMention) -> bool:
+        return mention.groups == {} and mention.line > 0 and mention.text.startswith("plan")
+
+    def in_code(mention: MdMention) -> bool:
+        return mention.in_code
+
+    every = mentions(c, pattern=pattern(r"plan \d+"))
+    rule = every.that().satisfy(define_predicate("are in the guide", in_the_guide)).should().be_linked()
+    # TypeScript: no finding, examined 1, `check()` and `warn()` pass, the function asked of both mentions.
+    assert (found(rule), rule.violations().examined) == ([], 1)
+    rule.check()
+    rule.warn()
+    assert sorted(set(asked)) == ["plan 0001", "plan 0002"]
+    # A function that reads only what is known is answered of it. TypeScript: the unread mention is selected, and reported as one
+    # that could not be read (`md/unread-mention`), which nothing waives.
+    known = every.that().satisfy(define_predicate("are numbered", numbered)).should().be_linked()
+    assert [(one.rule_id, pathlib.Path(one.file).name, one.line) for one in known.violations()] == [("md/unread-mention", "a.md", 4)]
+    # A function that reads what nobody knows has no answer for that mention, and the engine reports it, as TypeScript's does.
+    unknown = every.that().satisfy(define_predicate("are in code", in_code)).should().be_linked()
+    assert [(one.rule_id, pathlib.Path(one.file).name, one.line) for one in unknown.violations()] == [("md/unread-mention", "a.md", 4)]
+    with pytest.raises(ArchRuleError, match="plan 0001"):
+        unknown.excluding(pattern(".")).check()
+
+
+def test_a_plain_function_over_a_mention_that_is_not_read_whole_is_judged(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The same review, S1: `Unread` came out of `are_self_mentions()` as a fault of the rule file, with no words. What TypeScript
+    # answers for the two rules over these texts (`self_mentions.mjs` of that review): no mention names its own document, so the
+    # first examines nothing and says so; the second selects both, of which one is a link and the other is unread. The third rule's
+    # answer is TypeScript's too, run by hand.
+    c = corpus_from_text(UNREAD)
+
+    def own() -> eess_md.Predicate[MdMention]:
+        return eess_md.are_self_mentions(mention=lambda mention: mention.text, document=lambda document: document.rel_path)
+
+    every = mentions(c, pattern=pattern(r"plan \d+"))
+    none = every.that().satisfy(own()).should().be_linked().violations()
+    assert (none.examined, [(one.rule_id, one.line, one.message[:31]) for one in none]) == (0, [(None, 0, "this rule examined zero units. ")])
+    others = every.that().satisfy(not_(own())).should().be_linked().violations()
+    assert (others.examined, [(one.rule_id, pathlib.Path(one.file).name, one.line) for one in others]) == (1, [("md/unread-mention", "a.md", 4)])
+    # A function that reads what nobody knows of the mention has no value for it, which the engine is told.
+    link_of = eess_md.are_self_mentions(mention=lambda mention: str(mention.link), document=lambda document: document.rel_path)
+    assert [one.rule_id for one in every.that().satisfy(not_(link_of)).should().be_linked().violations()] == ["md/unread-mention"]
+    # What the engine sends of one: where it stands, its text and its groups, and nothing a record does not have.
+    sent: list[Any] = []
+    judge_with = eess_binding.Engine.judge_with
+
+    def listening(self: eess_binding.Engine, request: str, host: Callable[[str], str]) -> str:
+        def heard(call: str) -> str:
+            sent.extend(view for view in json.loads(call).get("elements", []) if isinstance(view, dict) and "$unread" in view)
+            return host(call)
+
+        return judge_with(self, request, heard)
+
+    monkeypatch.setattr(eess_binding.Engine, "judge_with", listening)
+    mentions(c, pattern=pattern(r"plan \d+")).that().satisfy(define_predicate("are any", lambda mention: True)).should().be_linked().violations()
+    assert sent and all(set(view) == {"$unread", "doc", "line", "text", "groups"} for view in sent)
+    assert {"doc", "line", "text", "groups"} <= set(described()["MdMention"]) and {"doc", "line"} <= set(described()["MdLink"])
+
+
 # ---- a function that answers nothing a rule can take -------------------------------------------------------------------------------
 
 

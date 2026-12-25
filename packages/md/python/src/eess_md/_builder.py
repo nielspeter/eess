@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, NotRequired, Self, TypedDict, overload
 
 from eess import Condition, Pattern, Predicate, Rule
-from eess.internal import Chain
+from eess.internal import Chain, seen_in_part
 from eess.internal import Made as _Made, UNSET as _UNSET, FLAG as _FLAG, MadeFunction as _MadeFunction, NUMBER as _NUMBER, OneOf as _OneOf, Shape as _Shape, TEXT as _TEXT, Takes as _Takes, referred as _referred, there as _there
 
 from eess_md._runtime import AnchorRule, Corpus, ParsedCodeBlocks, Vocabulary
@@ -213,6 +213,33 @@ class MdLink:
             definition=None if (there := sent.get("definition")) is None else MdLinkDefinition._of(there),
         )
 
+    @classmethod
+    def _seen(cls, sent: dict[str, Any]) -> Self:
+        seen = object.__new__(seen_in_part(cls))
+        if "doc" in sent:
+            object.__setattr__(seen, "doc", MdDocument._of(sent["doc"]))
+        if "url" in sent:
+            object.__setattr__(seen, "url", sent["url"])
+        if "text" in sent:
+            object.__setattr__(seen, "text", sent["text"])
+        if "line" in sent:
+            object.__setattr__(seen, "line", sent["line"])
+        if "external" in sent:
+            object.__setattr__(seen, "external", sent["external"])
+        if "urlStart" in sent:
+            object.__setattr__(seen, "url_start", sent.get("urlStart"))
+        if "urlEnd" in sent:
+            object.__setattr__(seen, "url_end", sent.get("urlEnd"))
+        if "block" in sent:
+            object.__setattr__(seen, "block", None if (there := sent.get("block")) is None else MdLinkBlock._of(there))
+        if "blockPath" in sent:
+            object.__setattr__(seen, "block_path", None if (there := sent.get("blockPath")) is None else tuple(MdLinkBlock._of(one) for one in there))
+        if "sectionPath" in sent:
+            object.__setattr__(seen, "section_path", None if (there := sent.get("sectionPath")) is None else tuple(there))
+        if "definition" in sent:
+            object.__setattr__(seen, "definition", None if (there := sent.get("definition")) is None else MdLinkDefinition._of(there))
+        return seen
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MdMention:
@@ -247,6 +274,27 @@ class MdMention:
             code_groups=None if (there := sent.get("codeGroups")) is None else tuple(there),
             doc=MdDocument._of(sent["doc"]),
         )
+
+    @classmethod
+    def _seen(cls, sent: dict[str, Any]) -> Self:
+        seen = object.__new__(seen_in_part(cls))
+        if "link" in sent:
+            object.__setattr__(seen, "link", None if (there := sent.get("link")) is None else MdMentionLink._of(there))
+        if "span" in sent:
+            object.__setattr__(seen, "span", None if (there := sent.get("span")) is None else MdMentionSpan._of(there))
+        if "text" in sent:
+            object.__setattr__(seen, "text", sent["text"])
+        if "line" in sent:
+            object.__setattr__(seen, "line", sent["line"])
+        if "groups" in sent:
+            object.__setattr__(seen, "groups", dict(sent["groups"]))
+        if "inCode" in sent:
+            object.__setattr__(seen, "in_code", sent["inCode"])
+        if "codeGroups" in sent:
+            object.__setattr__(seen, "code_groups", None if (there := sent.get("codeGroups")) is None else tuple(there))
+        if "doc" in sent:
+            object.__setattr__(seen, "doc", MdDocument._of(sent["doc"]))
+        return seen
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

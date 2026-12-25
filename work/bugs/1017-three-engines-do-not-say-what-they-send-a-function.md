@@ -13,8 +13,10 @@
 dialects whose description is read from TypeScript's interfaces it accepts a named Python test in place of a table (`HELD_BY`,
 `scripts/check-api.mjs`): the test asks the engine for elements and compares their members with the description's fields. The
 test asks the engine about every record: of eess-md's 21, 19 are sent and compared, and two are sent to no host
-(`ParsedCodeBlock` and its verdict: the engine refuses a function over parsed code blocks, which a second test holds). A record
-that the description has and the test's file does not name is `api/element-differs`.
+(`ParsedCodeBlock` and its verdict: the engine refuses a function over parsed code blocks, which a second test holds). This is
+a named test that pytest runs in CI, not a comparison `check:api` makes. The gate holds only that the test is there, that its body
+still has the line that compares, that it leaves out as sent to no host what `HELD_BY` says and no more, and that its file names
+every record: each is `api/element-differs`, and what the test asserts is pytest's to say.
 
 ## Root cause
 
