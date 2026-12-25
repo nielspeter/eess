@@ -1,7 +1,7 @@
 """Before a release's wheels are uploaded (plan 0686, task 68): every project they belong to exists on
 PyPI, so that no upload is refused halfway through a release.
 
-    python native/ci/pypi_projects.py <folder of wheels>...
+    python native/ci/pypi_projects.py [--index https://test.pypi.org] <folder of wheels>...
 
 Why it is needed, read in PyPI's own source on 2026-12-25 (`warehouse/oidc/views.py`, `mint_token_from_oidc`,
 and `PendingGitHubPublisher.reify` in `warehouse/oidc/models/github.py`): a project that does not exist yet
@@ -16,6 +16,16 @@ each (the token is dropped, never printed, and ends by itself after fifteen minu
 project PyPI still does not have then has no pending publisher: the run stops, before anything is uploaded,
 and says what to add on pypi.org. From the second release on every project exists, and nothing is exchanged
 here. Running it again is always safe.
+
+**An account holds three pending publishers at a time** (`warehouse/accounts/views.py`, read the same day:
+"You can't register more than 3 pending trusted publishers at once"), so seven projects are made in three
+rounds: three publishers added, the job run, three more, the job run again, the last, and again. Each
+round but the last stops here, by design, and names the projects to add next.
+
+"PyPI has the project" is not "the project is eess's": a name someone else took answers the same. Before the
+round that uploads is approved, all of them are under "Your projects" on pypi.org (RELEASING.md).
+
+`--index` names another index that does as PyPI does, which is TestPyPI (`publish-testpypi.yml`).
 
 Uses GitHub's `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN` (a job with `id-token:
 write`), as PyPI documents the exchange (docs.pypi.org, "Using a publisher", the manual way). Standard
@@ -34,7 +44,9 @@ import zipfile
 from collections.abc import Callable, Mapping
 from typing import NoReturn
 
-INDEX = "https://pypi.org"
+PYPI = "https://pypi.org"
+#: How many pending publishers PyPI lets one account hold at a time.
+AT_ONCE = 3
 #: What a pending publisher of eess's is, for the one who adds it.
 PUBLISHER = "owner nielspeter, repository eess, workflow publish.yml, environment release"
 
@@ -54,6 +66,18 @@ def over_http(method: str, url: str, headers: Mapping[str, str], body: bytes | N
             return answer.status, answer.read()
     except urllib.error.HTTPError as refused:
         return refused.code, refused.read()
+    except OSError as failed:
+        # No answer at all (a timeout, no route): the address without its query, which may hold a token's request.
+        die(f"{method} {url.partition('?')[0]} gave no answer ({type(failed).__name__}): nothing was uploaded, run the job again")
+
+
+def read(body: bytes, key: str, of: str) -> str:
+    """`key` of a JSON answer; an answer that is not that is said in a sentence, without its body."""
+    try:
+        value = json.loads(body)[key]
+    except (ValueError, KeyError, TypeError):
+        die(f"{of} answered without `{key}`: nothing was uploaded, run the job again")
+    return str(value)
 
 
 def projects_of(folders: list[pathlib.Path]) -> list[str]:
@@ -76,67 +100,77 @@ def projects_of(folders: list[pathlib.Path]) -> list[str]:
     return names
 
 
-def exists(name: str, fetch: Fetch) -> bool:
-    """Whether PyPI has the project; any answer but 200 and 404 is no answer."""
-    status, _ = fetch("GET", f"{INDEX}/simple/{name}/", {"Accept": "application/vnd.pypi.simple.v1+json"}, None)
+def exists(name: str, fetch: Fetch, index: str = PYPI) -> bool:
+    """Whether the index has the project; any answer but 200 and 404 is no answer."""
+    status, _ = fetch("GET", f"{index}/simple/{name}/", {"Accept": "application/vnd.pypi.simple.v1+json"}, None)
     if status not in (200, 404):
-        die(f"{INDEX}/simple/{name}/ answered {status}: whether the project exists is not known")
+        die(f"{index}/simple/{name}/ answered {status}: whether the project exists is not known")
     return status == 200
 
 
-def exchange(environment: Mapping[str, str], fetch: Fetch) -> None:
+def exchange(environment: Mapping[str, str], fetch: Fetch, index: str = PYPI) -> None:
     """The workflow's identity, exchanged at PyPI for an upload token, which is dropped."""
     url, bearer = environment.get("ACTIONS_ID_TOKEN_REQUEST_URL"), environment.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
     if not url or not bearer:
         die("no ACTIONS_ID_TOKEN_REQUEST_URL: the job needs `permissions: id-token: write`")
-    status, body = fetch("GET", f"{INDEX}/_/oidc/audience", {}, None)
+    status, body = fetch("GET", f"{index}/_/oidc/audience", {}, None)
     if status != 200:
-        die(f"{INDEX}/_/oidc/audience answered {status}")
-    audience = json.loads(body)["audience"]
+        die(f"{index}/_/oidc/audience answered {status}")
+    audience = read(body, "audience", f"{index}/_/oidc/audience")
     status, body = fetch("GET", f"{url}&audience={audience}", {"Authorization": f"bearer {bearer}"}, None)
     if status != 200:
         die(f"GitHub gave no identity token ({status})")
-    identity = json.loads(body)["value"]
+    identity = read(body, "value", "GitHub's identity token request")
     sent = json.dumps({"token": identity}).encode("utf-8")
-    status, body = fetch("POST", f"{INDEX}/_/oidc/mint-token", {"Content-Type": "application/json"}, sent)
+    status, body = fetch("POST", f"{index}/_/oidc/mint-token", {"Content-Type": "application/json"}, sent)
     if status != 200:
         # PyPI's refusal names no secret: its `errors` say why (no publisher, a name taken since).
         try:
             errors = json.loads(body).get("errors", [])
-        except ValueError:
-            errors = []
-        why = "; ".join(f"{e.get('code')}: {e.get('description')}" for e in errors) or f"status {status}"
-        die(f"PyPI refused the exchange ({why}). A project that is not on PyPI yet needs a pending publisher: {PUBLISHER}")
+            why = "; ".join(f"{e.get('code')}: {e.get('description')}" for e in errors)
+        except (ValueError, AttributeError, TypeError):
+            why = ""
+        die(f"{index} refused the exchange ({why or f'status {status}'}). A project that is not there yet needs a pending "
+            f"publisher: {PUBLISHER}")
 
 
-def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: Callable[[float], None], tries: int = 6) -> list[str]:
-    """Each of `names` PyPI did not have, after an exchange for each has made it; stops where one is still
-    not there."""
-    missing = [name for name in names if not exists(name, fetch)]
+def make(names: list[str], environment: Mapping[str, str], fetch: Fetch, wait: Callable[[float], None], tries: int = 6,
+         index: str = PYPI) -> list[str]:
+    """Each of `names` the index did not have, after an exchange for each has made it; stops where one is still
+    not there, naming the ones to add a pending publisher for next."""
+    missing = [name for name in names if not exists(name, fetch, index)]
     for _ in missing:
-        exchange(environment, fetch)
+        exchange(environment, fetch, index)
     still = missing
     for attempt in range(tries):
-        still = [name for name in still if not exists(name, fetch)]
+        still = [name for name in still if not exists(name, fetch, index)]
         if not still:
             return missing
         if attempt + 1 < tries:
             wait(10)
+    made = [name for name in missing if name not in still]
     die(
-        f"PyPI has no project {', '.join(still)} after {len(missing)} exchange(s), so none of them has a pending publisher. "
-        f"Nothing was uploaded. Add one for each at https://pypi.org/manage/account/publishing/ ({PUBLISHER}) and run the job "
-        "again; if they were added, PyPI's answer may be an old one: run the job again."
+        f"{index} has no project {', '.join(still)} after {len(missing)} exchange(s)"
+        + (f" (made now: {', '.join(made)})" if made else "")
+        + f", so none of them has a pending publisher. Nothing was uploaded. An account holds {AT_ONCE} pending publishers at "
+        f"once: add the next for {', '.join(still[:AT_ONCE])} at {index}/manage/account/publishing/ ({PUBLISHER}), then "
+        "\"Re-run failed jobs\" (never \"Re-run all jobs\", which builds other wheels). If they were added, the answer "
+        "may be an old one: re-run the same way."
     )
 
 
 def main() -> None:
-    folders = [pathlib.Path(arg) for arg in sys.argv[1:]]
-    if not folders:
-        die("usage: pypi_projects.py <folder of wheels>...")
+    args, index = sys.argv[1:], PYPI
+    if args[:1] == ["--index"] and len(args) > 1:
+        index, args = args[1].rstrip("/"), args[2:]
+    folders = [pathlib.Path(arg) for arg in args]
+    if not folders or not index.startswith("https://") or any(arg.startswith("-") for arg in args):
+        die("usage: pypi_projects.py [--index https://test.pypi.org] <folder of wheels>...")
     names = projects_of(folders)
-    made = make(names, os.environ, over_http, time.sleep)
-    print(f"pypi-projects: PyPI has the {len(names)} projects of these wheels ({', '.join(names)}); "
-          + (f"made now from their pending publishers: {', '.join(made)}" if made else "none was made now"))
+    made = make(names, os.environ, over_http, time.sleep, index=index)
+    print(f"pypi-projects: {index} has the {len(names)} projects of these wheels ({', '.join(names)}); "
+          + (f"made now from their pending publishers: {', '.join(made)}" if made else "none was made now")
+          + ". Before the upload is let go: each is under \"Your projects\" there, for a name another took answers the same")
 
 
 if __name__ == "__main__":
