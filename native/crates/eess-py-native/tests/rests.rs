@@ -168,7 +168,10 @@ fn each_import_is_asked_by_its_modules_whole_name() {
             (".gen/generated.py", ""),
             ("site/site-packages/space/held.py", ""),
             ("site/site-packages/single.py", ""),
-            ("site/site-packages/assigns/__init__.py", "__path__ = []\n"),
+            (
+                "site/site-packages/assigns/__init__.py",
+                "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+            ),
             ("site/pyvenv.cfg", ""),
             ("lib/json.py", ""),
             ("lib/typing.py", ""),

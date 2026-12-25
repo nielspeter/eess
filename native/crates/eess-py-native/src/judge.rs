@@ -2855,7 +2855,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("eess-py-kept-host-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("pack")).unwrap();
-        std::fs::write(dir.join("pack/__init__.py"), "__path__ = [input()]\n").unwrap();
+        let extends = "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n";
+        std::fs::write(dir.join("pack/__init__.py"), extends).unwrap();
         std::fs::write(dir.join("use.py"), "from pack import f\nf.getenv()\n").unwrap();
         std::thread::sleep(std::time::Duration::from_millis(2200));
         let steps = json!([
@@ -3670,7 +3671,7 @@ mod tests {
             std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
             std::fs::write(dir.join(file), text).unwrap();
         };
-        let plug = "import os\n\n__path__ = os.environ['PLUGS'].split(':')\n";
+        let plug = "import pkgutil\n\n__path__ = pkgutil.extend_path(__path__, __name__)\n";
         let store = "def go(): ...\n\n\nclass Store:\n    def commit(self): ...\n";
         for (file, text) in [
             // A call in each run.

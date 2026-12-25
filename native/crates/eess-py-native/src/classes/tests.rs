@@ -173,8 +173,8 @@ fn a_class_taken_from_elsewhere_is_read_there() {
             ("Twice.nothing", NOTHING),
             ("R.close", UNTOLD),
             ("Many.close", METHOD),
-            // Another module that it takes all of may give it that name.
-            ("Some.close", UNTOLD),
+            // Another module that it takes all of binds no such name by what it writes: what its `globals()` may give is not read.
+            ("Some.close", METHOD),
             ("C.close", UNTOLD),
             // One of the two is called through the class.
             ("Either.close", UNTOLD),
