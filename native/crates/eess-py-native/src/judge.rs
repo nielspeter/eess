@@ -2293,51 +2293,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Bug 0876: an import rule asks of a module, for each of its imports and for each name taken of it, whether it may give
-    /// itself names (`globals()`, `exec`, …), and looking at every read the module has for each answer made most of the
-    /// rule's cost on a large project. A module's reads are looked at once, as its text is read, whatever number of imports and
-    /// names a rule asks about, and never again by a later rule of the handle; and its text is read once, by the project and
-    /// for what its imports reach alike.
-    #[test]
-    fn what_a_module_may_give_itself_is_worked_out_once_for_its_text_and_not_for_each_import() {
-        let dir = std::env::temp_dir().join(format!("eess-py-looked-at-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let each = |line: fn(usize) -> String| (0..40).map(line).collect::<String>();
-        let core = each(|at| format!("def f{at}(x):\n    return len(x)\n"));
-        std::fs::write(dir.join("core.py"), core).unwrap();
-        let app = each(|at| format!("from core import f{at}\n")) + "import os\n";
-        std::fs::write(dir.join("app.py"), app).unwrap();
-        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
-        let (roots, environment) = (root_at(&dir), of_os(true));
-        let mut held = Held::default();
-        let mut ask = |module: &str| {
-            let named = json!([{ "chain": [step("modulesNamed", json!([module]))] }]);
-            let steps = [step("should", json!([])), step("notImport", named)];
-            let before = crate::defined::READS_LOOKED_AT.get();
-            let answer = answered(
-                &json!({ "chain": chain("modules", json!(steps)) }),
-                false,
-                &dir.to_string_lossy(),
-                PyVersion::Py312,
-                &environment,
-                &given(&roots),
-                (&mut held, &mut None),
-            );
-            let found = answer.said["findings"].as_array().map(Vec::len);
-            (found, crate::defined::READS_LOOKED_AT.get() - before)
-        };
-        let (first, again, another) = (ask("os"), ask("os"), ask("core"));
-        let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!((first.0, again.0, another.0), (Some(1), Some(1), Some(40)));
-        assert_eq!(first.1, 2, "two files, each read and looked at once");
-        assert_eq!(
-            (again.1, another.1),
-            (0, 0),
-            "looked at again by a later rule"
-        );
-    }
-
     /// What an author's function was not asked about is not known, as a predicate and as a condition: nothing here leaves one unasked, and
     /// what did would be red, never passed over (plan 0686, task 58). So is an element that has no record to be asked by, should
     /// `satisfy()` ever be read on its subject.

@@ -402,10 +402,6 @@ pub struct Facts {
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
-    /// Whether the module may give itself names that nothing in it writes ([`crate::defined::may_add`]): worked out once, of
-    /// its references, and no fact of its own.
-    #[serde(skip)]
-    pub(crate) may_add: bool,
 }
 
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
@@ -436,7 +432,6 @@ pub(crate) fn read(
             stores: Vec::new(),
             comments: Vec::new(),
             scopes,
-            may_add: false,
         },
         type_checking: 0,
         try_import_error: 0,
@@ -507,7 +502,6 @@ pub(crate) fn read(
         .facts
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
-    collector.facts.may_add = crate::defined::may_add_by(&collector.facts.references);
     collector.facts
 }
 
@@ -1750,21 +1744,6 @@ mod tests {
 
     fn read(source: &str) -> Facts {
         facts(source, PyVersion::Py314).unwrap()
-    }
-
-    /// What [`crate::defined::may_add`] says is worked out as the facts are read (bug 0876): of a name a module gives itself
-    /// others by, or a part of it, whether it is written under `builtins` or not; never of one that only begins as such a name.
-    #[test]
-    fn whether_a_module_may_give_itself_names_is_read_with_its_facts() {
-        for (source, may) in [
-            ("exec('x = 1')\n", true),
-            ("import builtins\nbuiltins.exec('x = 1')\n", true),
-            ("import sys\nsys.modules.get('m')\n", true),
-            ("import executor\nexecutor.run()\n", false),
-            ("import sys\nsys.modules_of()\n", false),
-        ] {
-            assert_eq!(crate::defined::may_add(&read(source)), may, "{source}");
-        }
     }
 
     #[test]

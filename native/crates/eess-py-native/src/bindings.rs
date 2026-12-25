@@ -12,7 +12,6 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::Ranged;
 
 use crate::PyVersion;
-use crate::defined::may_add;
 use crate::facts::{AllChange, Def, DefKind, Facts, Import, ImportKind, Store, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
@@ -457,11 +456,6 @@ impl Modules<'_> {
         if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {
             said = Some(Binds::Unknown);
         }
-        // A name nothing in it binds, which it may still give itself by its `__dict__` or the module object (bug 0842): what an
-        // import takes of it is not known.
-        if taking && said.is_none() && may_add(&facts) {
-            said = Some(Binds::Unknown);
-        }
         if let Some(said) = said {
             return Started::Said(self.as_starred(
                 &starring(Vec::new(), itself),
@@ -733,10 +727,10 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
 
 /// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
 /// says: by its own statements (bug 0843), by a way it may give itself names that its code does not spell, its globals, the
-/// module object, … ([`may_add`], bug 0846), or by the globals of a function it defines (bug 0850).
+/// module object, or by the globals of a function it defines (bug 0850).
 pub(crate) fn sets_own_package(facts: &Facts) -> bool {
     let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
-    writes_own_package(facts) || may_add(facts) || facts.stores.iter().any(sets)
+    writes_own_package(facts) || facts.stores.iter().any(sets)
 }
 
 /// Whether `store` sets a name of the module's own: in the globals of a function that the module defines, by a name that is that

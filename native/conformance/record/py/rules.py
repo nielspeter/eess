@@ -841,7 +841,7 @@ OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
 SOURCES = (".pyi", ".pyc", ".py")
 
 
-# Runs in the interpreter being recorded: whether a source gives its module names it does not write (`null`), and else each
+# Runs in the interpreter being recorded: whether a source serves names by a module-level `__getattr__` (`null`), and else each
 # module it takes all of.
 SAYS = r"""
 import ast, json, sys
@@ -852,15 +852,9 @@ except SyntaxError:
     # Nothing is read of it.
     sys.exit(print("null"))
 nodes = list(ast.walk(tree))
-names = {node.id for node in nodes if isinstance(node, ast.Name)} | {node.attr for node in nodes if isinstance(node, ast.Attribute)}
-# Each way `defined.rs`'s `may_add` reads a module giving itself names nothing in it writes (bug 0842).
-of = {("sys", "modules"), ("sys", "_getframe"), ("inspect", "currentframe"), ("importlib", "import_module")}
-taken = {(node.module, alias.name) for node in nodes if isinstance(node, ast.ImportFrom) and not node.level for alias in node.names}
-held = {"globals", "locals", "vars", "exec", "eval", "setattr", "__import__", "_convert_", "_convert"} & names or any(
-    isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and (node.value.id, node.attr) in of for node in nodes) or bool(of & taken)
 serves = any(isinstance(node, ast.FunctionDef) and node.name == "__getattr__" for node in tree.body)
 stars = [[node.level, node.module] for node in nodes if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names)]
-print(json.dumps(None if held or serves else stars))
+print(json.dumps(None if serves else stars))
 """
 # What it said of each source, by its path.
 SAID = {}
@@ -1370,9 +1364,6 @@ class Project:
         if others or is_bound and not itself and not annotated and not may:
             return YES
         if may:
-            return UNKNOWN
-        # A name nothing in it binds, which it may still give itself by its `__dict__` or the module object (bug 0842).
-        if taking and may_add(read):
             return UNKNOWN
         stars = [row for row in above(read["imports"]) if row["name"] == "*" and not row["function"]]
         for row in stars:
@@ -3123,7 +3114,7 @@ def writes_own_package(top: dict) -> bool:
 def sets_own_package(read: dict) -> bool:
     """Whether the module assigns, or may assign, its own `__package__`: by its own statements (bug 0843), by a way it may give
     itself names that its code does not spell (`may_add`, bug 0846), or by the globals of a function it defines (bug 0850)."""
-    return writes_own_package(read["scopes"]) or may_add(read) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"])
+    return writes_own_package(read["scopes"]) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"])
 
 
 def sets_itself(read: dict, store: dict) -> bool:
@@ -3134,18 +3125,6 @@ def sets_itself(read: dict, store: dict) -> bool:
         return False
     defined = [each for each in read["defs"] if each["qualname"] == on["parts"][0]]
     return bool(defined) and not on.get("aliases") and not on.get("value") and all(each["kind"] == "function" and not each["decorators"] for each in defined)
-
-
-MAY_ADD = ("globals", "locals", "vars", "exec", "eval", "setattr", "sys.modules", "sys._getframe", "inspect.currentframe",
-           "importlib.import_module", "__import__")
-
-
-def may_add(read: dict) -> bool:
-    """Whether a module may give itself names nothing in it writes, as `defined.rs`'s `may_add` reads its facts (bug 0842)."""
-    if any(ref["parts"] and ref["parts"][-1] in ("_convert_", "_convert") for ref in read["references"]):
-        return True
-    names = [(ref["qualified"] or "").removeprefix("builtins.") for ref in read["references"]]
-    return any(each == by or each.startswith(by + ".") for each in names for by in MAY_ADD)
 
 
 def set_elsewhere(top: dict, name: str) -> bool:
