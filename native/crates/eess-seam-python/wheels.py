@@ -6,8 +6,9 @@ writes them; `check:release` holds them equal), and the library is built with
 loaded from its file and refused, as `build:native` refuses a library, where it reports another
 version, does not unwind or does not load: wherever the wheel was built for the machine building it,
 `--target` given or not, as `build:native` checks wherever the platform is the host's. No wheel may
-carry Python's bytecode cache. `--only py` builds the pure-Python packages' wheels beside them, all of them,
-each of which must take the version this build makes of those it stands on (`PACKAGES`: `eess`, `eess-py`).
+carry Python's bytecode cache. `--only py` builds the pure-Python packages' wheels beside them, all of them
+(`PACKAGES`: `eess`, then each dialect), each of which must say its `package.json`'s version and take the version
+this build makes of those it stands on.
 
 `--preview` names the build: every wheel's version gains the local segment `+<time>.g<sha>`, the
 commit's time in seconds and its sha (and `.dirty<seconds>` where tracked files have changed), its
@@ -15,6 +16,11 @@ library reports it, and each package asks for exactly that build of the others, 
 commit is another version, which an installer neither takes from its cache for the old one nor
 mixes with the other's. The commit's time orders the builds and needs no history, as a shallow
 checkout has none. A release is built without it: PyPI refuses a local version.
+
+`--release <folder>` builds nothing: it reads the wheels a release is about to upload (plan 0686, task 69)
+and refuses the folder unless it holds, and holds only, one `eess-binding` wheel for each platform
+`packages/binding/package.json` claims, the fallback, and one wheel of each of `PACKAGES`, each named,
+stamped and asking for the others as its manifest says, none with a preview's local version.
 
 The licence and the third-party notices are `packages/binding`'s, the files the npm package ships:
 copied beside each `pyproject.toml` for the build (git ignores the copies) and taken out after, and a
@@ -24,6 +30,7 @@ alone, without them there, makes a wheel without them, which this refuses.
     python wheels.py [--profile binding|binding-quick] [--target <rust target>]
                      [--compatibility <tag>] [--out <folder>] [--only platform|fallback|py]…
                      [--preview]
+    python wheels.py --release <folder>
 
 (`--out` is `native/target/wheels` by default; `--only` may be given more than once.)
 `MATURIN` names the maturin command (`maturin` by default; CI's `pipx run maturin==1.16.0`); the
@@ -55,8 +62,23 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 MANIFESTS = (HERE / "pyproject.toml", HERE / "fallback" / "pyproject.toml")
 BINDING = REPO / "packages/binding"
-#: The pure-Python packages, each after those it stands on.
-PACKAGES = (REPO / "packages/core/python", REPO / "packages/py")
+#: The pure-Python packages, each after those it stands on: the kernel, then the dialects, and last the one
+#: that binds two of them.
+PACKAGES = (
+    REPO / "packages/core/python",
+    REPO / "packages/md/python",
+    REPO / "packages/gherkin/python",
+    REPO / "packages/mermaid/python",
+    REPO / "packages/py",
+    REPO / "packages/crossvalidate/python",
+)
+#: The platform tag of the wheel each Rust target of `packages/binding/package.json`'s `napi.targets` is
+#: released as: the floors `native-platforms.yml` builds at (glibc 2.28, macOS 11).
+PLATFORM_TAGS = {
+    "x86_64-unknown-linux-gnu": "manylinux_2_28_x86_64",
+    "aarch64-unknown-linux-gnu": "manylinux_2_28_aarch64",
+    "aarch64-apple-darwin": "macosx_11_0_arm64",
+}
 #: The licence files each wheel ships, from the binding package: the platform wheel carries others'
 #: compiled code, so their notices; the fallback carries eess's loader alone.
 LICENCES = {"platform": ("LICENSE", "THIRD-PARTY-NOTICES.md"), "fallback": ("LICENSE",)}
@@ -288,7 +310,7 @@ def py_wheels(version: str, out: pathlib.Path, label: str | None) -> list[pathli
 
 def py_wheel(folder: pathlib.Path, built: dict[str, str], out: pathlib.Path, label: str | None) -> pathlib.Path:
     """One package's wheel; its version is added to `built`, for those that stand on it."""
-    project = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project = said_by(folder)
     named = {d: re.split("[=><]", d, maxsplit=1)[0] for d in project["dependencies"]}
     if not all(name in built and takes(d[len(name):], built[name]) for d, name in named.items()):
         die(f"{folder.relative_to(REPO)}/pyproject.toml asks for {project['dependencies']}, and this build is of {built}: "
@@ -309,16 +331,81 @@ def py_wheel(folder: pathlib.Path, built: dict[str, str], out: pathlib.Path, lab
     return restamped(wheel, label, {name: f"{built[name]}+{label}" for name in named.values()})
 
 
+def said_by(folder: pathlib.Path) -> dict[str, object]:
+    """A pure-Python package's `[project]`, refused where its version is not its `package.json`'s (the npm
+    package's beside or above it), which is the one a release bumps."""
+    project: dict[str, object] = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    manifest = (folder.parent if folder.name == "python" else folder) / "package.json"
+    version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
+    if project["version"] != version:
+        die(f"{folder.relative_to(REPO)}/pyproject.toml says {project['version']}, {manifest.relative_to(REPO)} {version}: "
+            "run `node scripts/write-python-versions.mjs`")
+    return project
+
+
 def takes(asked: str, version: str) -> bool:
-    """Whether `asked`, `==1.0.4` or `>=1.0.4,<2` as `scripts/lib/python-versions.mjs` writes it, takes `version`; any other
-    form takes none."""
+    """Whether `asked`, `==1.0.4`, `>=1.0.4,<2` or `>=1.0.4` as `scripts/lib/python-versions.mjs` writes it, takes
+    `version`; any other form takes none."""
     def number(text: str) -> tuple[int, ...]:
         return tuple(int(n) for n in text.split("."))
 
-    ranged = re.fullmatch(r">=(\d+\.\d+\.\d+),<(\d+(?:\.\d+)?)", asked)
+    ranged = re.fullmatch(r">=(\d+\.\d+\.\d+)(?:,<(\d+(?:\.\d+)?))?", asked)
     if ranged is None:
         return asked == f"=={version}"
-    return number(ranged[1]) <= number(version) < number(ranged[2])
+    return number(ranged[1]) <= number(version) and (ranged[2] is None or number(version) < number(ranged[2]))
+
+
+def release_wheels(version: str) -> dict[str, tuple[str, frozenset[str]]]:
+    """Each wheel file a release uploads, by its name: its distribution's name, and what it asks for of the
+    family (`eess>=1.0.4,<2` as the parts of its range), from the manifests."""
+    targets: list[str] = json.loads((BINDING / "package.json").read_text(encoding="utf-8"))["napi"]["targets"]
+    unknown = [t for t in targets if t not in PLATFORM_TAGS]
+    if unknown:
+        die(f"packages/binding/package.json claims {unknown}, which `PLATFORM_TAGS` names no wheel for")
+    wanted = {f"eess_binding-{version}-cp312-abi3-{PLATFORM_TAGS[t]}.whl": ("eess-binding", frozenset[str]()) for t in targets}
+    wanted[f"eess_binding-{version}-py3-none-any.whl"] = ("eess-binding", frozenset())
+    for folder in PACKAGES:
+        project = said_by(folder)
+        name, asks = str(project["name"]), project["dependencies"]
+        assert isinstance(asks, list)
+        wanted[f"{name.replace('-', '_')}-{project['version']}-py3-none-any.whl"] = (name, frozenset(asks_of(asks)))
+    return wanted
+
+
+def asks_of(requirements: list[str]) -> Iterator[str]:
+    """Each requirement on a package of the family, one for each part of its range: `eess>=1.0.4`, `eess<2`."""
+    for requirement in requirements:
+        asked = re.fullmatch(r"(eess(?:-[a-z]+)?)(?![\w.-])\s*\(?([^;()]*)\)?", requirement.strip())
+        if asked is not None:
+            yield from (f"{asked[1]}{part.strip()}" for part in asked[2].split(","))
+
+
+def release_problems(folder: pathlib.Path, version: str) -> list[str]:
+    """What keeps `folder` from being the release: a wheel it lacks, a file that is none of the release's, and
+    each wheel whose metadata does not say what its name and its manifest do."""
+    wanted = release_wheels(version)
+    # `uv build` leaves a `.gitignore` beside what it builds, which no upload takes.
+    held = {f.name for f in folder.iterdir() if not f.name.startswith(".")} if folder.is_dir() else set()
+    problems = [f"no {name}" for name in sorted(wanted.keys() - held)]
+    problems += [f"{name} is no wheel of this release" for name in sorted(held - wanted.keys())]
+    for name in sorted(wanted.keys() & held):
+        distribution, asks = wanted[name]
+        stamp = name.split("-")[1]
+        with zipfile.ZipFile(folder / name) as opened:
+            at = f"{name.split('-')[0]}-{stamp}.dist-info/METADATA"
+            if at not in opened.namelist():
+                problems.append(f"{name} holds no {at}")
+                continue
+            lines = opened.read(at).decode("utf-8").split("\n\n", 1)[0].splitlines()
+        said = {key: [line[len(key) + 2:] for line in lines if line.startswith(f"{key}: ")] for key in ("Name", "Version", "Requires-Dist")}
+        if said["Name"] != [distribution]:
+            problems.append(f"{name} is named {said['Name']} in its metadata, not {distribution}")
+        if said["Version"] != [stamp]:
+            problems.append(f"{name} says version {said['Version']} in its metadata, not {stamp}")
+        asked = frozenset(asks_of(said["Requires-Dist"]))
+        if asked != asks:
+            problems.append(f"{name} asks for {sorted(asked)}, and its manifest for {sorted(asks)}")
+    return problems
 
 
 def main() -> None:
@@ -329,8 +416,17 @@ def main() -> None:
     parser.add_argument("--out", type=pathlib.Path, default=REPO / "native/target/wheels")
     parser.add_argument("--only", choices=["platform", "fallback", "py"], action="append")
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--release", type=pathlib.Path, metavar="FOLDER")
     args = parser.parse_args()
     version = the_version()
+    if args.release is not None:
+        problems = release_problems(args.release, version)
+        if problems:
+            die(f"{args.release} is not the release:\n  " + "\n  ".join(problems))
+        wanted = release_wheels(version)
+        print(f"wheels: {args.release} holds the release: {len(wanted)} wheels of {len({d for d, _ in wanted.values()})} "
+              "distributions, each named, stamped and asking for the others as its manifest says")
+        return
     label = preview_label() if args.preview else None
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
