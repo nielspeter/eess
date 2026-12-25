@@ -57,7 +57,7 @@ import tomllib
 import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import NoReturn
+from typing import Any, NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -332,10 +332,10 @@ def py_wheel(folder: pathlib.Path, built: dict[str, str], out: pathlib.Path, lab
     return restamped(wheel, label, {name: f"{built[name]}+{label}" for name in named.values()})
 
 
-def said_by(folder: pathlib.Path) -> dict[str, object]:
+def said_by(folder: pathlib.Path) -> dict[str, Any]:
     """A pure-Python package's `[project]`, refused where its version is not its `package.json`'s (the npm
     package's beside or above it), which is the one a release bumps."""
-    project: dict[str, object] = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project: dict[str, Any] = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     manifest = (folder.parent if folder.name == "python" else folder) / "package.json"
     version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
     if project["version"] != version:
@@ -367,8 +367,7 @@ def release_wheels(version: str) -> dict[str, tuple[str, frozenset[str]]]:
     wanted[f"eess_binding-{version}-py3-none-any.whl"] = ("eess-binding", frozenset())
     for folder in PACKAGES:
         project = said_by(folder)
-        name, asks = str(project["name"]), project["dependencies"]
-        assert isinstance(asks, list)
+        name, asks = str(project["name"]), list(project["dependencies"])
         wanted[f"{name.replace('-', '_')}-{project['version']}-py3-none-any.whl"] = (name, frozenset(asks_of(asks)))
     return wanted
 
