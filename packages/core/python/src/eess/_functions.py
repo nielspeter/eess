@@ -96,7 +96,15 @@ class Element(NamedTuple):
 class Unread(BaseException):
     """Raised where a function reads a field of an element that its engine could not read whole, and sent as far as it is known
     (`seen_in_part`): nothing is known of that field, so the function has no answer, and the engine is told so and reports the
-    element as its own. No `Exception`, as `CannotJudge` is none: a helper's `except Exception:` lets it through."""
+    element as its own. No `Exception`, as `CannotJudge` is none: a helper's `except Exception:` lets it through.
+
+    It says which record was read (`of`). It is an answer only of the element the function is being asked about: one raised by any
+    other record, one kept from an earlier call among them, or by the function itself, is a fault of the function, and refuses the
+    rule by name."""
+
+    def __init__(self, field: str, of: object = None) -> None:
+        super().__init__(field)
+        self.of = of
 
 
 #: The class of each record read in part, made once.
@@ -111,7 +119,7 @@ def seen_in_part[R](record: type[R]) -> type[R]:
         return made
     def lacking(self: object, name: str) -> object:
         if name in getattr(record, "__dataclass_fields__", ()):
-            raise Unread(name)
+            raise Unread(name, self)
         raise AttributeError(f"'{record.__name__}' object has no attribute '{name}'")
 
     def shown(self: object) -> str:
@@ -190,7 +198,7 @@ class Answering:
             found = [{"rule": context.get("rule", ""), "element": element.name, "file": element.file, "line": element.line, "message": asked.each}
                      for element in elements if self._all_read(asked, element, _UNREAD if (said := self._said(asked, element, False)) is None else said) is False]
         else:
-            answer = self._called(asked, None, lambda: asked.function([element.record for element in elements], context), False)
+            answer = self._called(asked, None, lambda: asked.function([element.record for element in elements], context), False, [element.record for element in elements])
             self._all_read(asked, None, answer)
             if not isinstance(answer, (list, tuple)) or not all(isinstance(one, Finding) for one in answer):
                 raise self._refused("author-function-answered-no-findings", asked, None, f"answered {_shown(answer, 'no list of findings')}",
@@ -210,7 +218,7 @@ class Answering:
         values: list[object] = []
         for args in _listed(call, "args"):
             given = [self._reader.argument(sent) for sent in args]
-            answer = self._called(asked, None, lambda given=given: asked.function(*given), False)  # type: ignore[misc]
+            answer = self._called(asked, None, lambda given=given: asked.function(*given), False, given)  # type: ignore[misc]
             if answer is _UNREAD:
                 # It read a field nobody knows of an element the engine could not read whole: no value, which the engine is told.
                 values.append({"$unknown": True})
@@ -232,7 +240,7 @@ class Answering:
     def _said(self, asked: Asked, element: Element, causes: bool) -> bool | list[dict[str, Any]] | None:
         """What the function says of one element: its answer, why it cannot judge it, or nothing, where it read a field that
         nobody knows of an element the engine could not read whole."""
-        answer = self._called(asked, element, lambda: asked.function(element.record), causes)
+        answer = self._called(asked, element, lambda: asked.function(element.record), causes, [element.record])
         if answer is _UNREAD:
             return None
         if isinstance(answer, CannotJudge):
@@ -241,7 +249,7 @@ class Answering:
             return answer
         raise self._refused("author-function-answered-no-bool", asked, element, f"answered {_shown(answer)}", _ONE)
 
-    def _called(self, asked: Asked, element: Element | None, call: Callable[[], object], causes: bool) -> object:
+    def _called(self, asked: Asked, element: Element | None, call: Callable[[], object], causes: bool, handed: Sequence[object] = ()) -> object:
         """What a function answered; the `CannotJudge` it raised or made, where the engine takes one (`causes`). Whatever else it
         raised refuses the rule, and so does a "cannot judge" that the engine has no finding for."""
         made: list[CannotJudge] = []
@@ -253,9 +261,12 @@ class Answering:
         except CannotJudge as error:
             made.insert(0, error)
             answer = None
-        except Unread:
-            return _UNREAD
         except BaseException as error:  # noqa: BLE001 - whatever it raises, `SystemExit` and a test runner's skip among it, judged nothing
+            # An unknown field of a record it was handed for this call: no answer, which the engine is told. Of any other record,
+            # or raised by the function itself, it is the function's fault like any other: an element read whole would leave the
+            # rule in silence where "no answer" stood for it.
+            if isinstance(error, Unread) and any(error.of is one for one in handed):
+                return _UNREAD
             try:
                 said = said_of(error, *_where(asked.function))
             except Exception:  # noqa: BLE001 - an error whose own words raise is told by its kind

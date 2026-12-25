@@ -196,10 +196,6 @@ _RECORDS: tuple[tuple[str, str, Callable[[Any], str]], ...] = (
 )
 
 
-#: What is known of an element the engine could not read whole.
-_KNOWN = frozenset({"doc", "line", "text", "groups"})
-
-
 def _not_read(sent: object, why: str) -> EngineFault:
     return EngineFault("element-not-read", f"{why}: {str(sent)[:200]}")
 
@@ -241,13 +237,20 @@ def _element(sent: Any, corpus: Corpus | None) -> Element:
     from eess_md import _builder as records  # the generated records, which import this module: read when the first is made
 
     if "$unread" in sent:
-        # One the engine could not read whole, as far as it is known: where it stands, and a mention's text and groups. A function
-        # that reads no more of it is answered; a field nobody knows raises `Unread` where it is read, as TypeScript's view throws.
+        # One the engine could not read whole, as far as it is known: whatever the engine sent of it, which is its record's fields
+        # or a fault (where it stands; a mention's text and groups; a link's block and sections). A function that reads no more is
+        # answered; a field nobody knows raises `Unread` where it is read, as TypeScript's view throws.
         part = records.MdLink if sent["$unread"] == "link" else records.MdMention
-        known = {key: value for key, value in sent.items() if key in _KNOWN}
-        if not {"doc", "line"} <= set(known) or set(sent) - _KNOWN - {"$unread", "keepBackticks"}:
-            raise _not_read(sent, "the engine sent an element it could not read whole otherwise than by where it stands")
-        seen = part._seen(_placed(known, corpus))
+        known = {key: value for key, value in sent.items() if key not in ("$unread", "keepBackticks")}
+        if part is records.MdMention and "keepBackticks" not in sent:
+            # Which groups are code is said only of a rule that asks for it: of any other, no mention has them, read or not.
+            known.setdefault("codeGroups", None)
+        try:
+            if not {"doc", "line"} <= known.keys():
+                raise KeyError("where it stands")
+            seen = part._seen(_placed(known, corpus))
+        except (KeyError, TypeError) as lacking:
+            raise _not_read(sent, f"the engine sent an element it could not read whole with or without {lacking}") from None
         return Element(seen, seen.doc.file, seen.line, str(known.get("text", f"{seen.doc.rel_path}:{seen.line}")))
 
     try:

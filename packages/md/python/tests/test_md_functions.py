@@ -387,6 +387,106 @@ def test_a_plain_function_over_a_mention_that_is_not_read_whole_is_judged(monkey
     assert {"doc", "line", "text", "groups"} <= set(described()["MdMention"]) and {"doc", "line"} <= set(described()["MdLink"])
 
 
+#: An attribute without quotes that holds a slash: a link in HTML that eess-md cannot read whole.
+UNREAD_LINK = {"notes/a.md": "# A\n\nsee <a href=./b.md title=a/b>x</a>\n", "guide/b.md": "# B\n\n[ok](../notes/a.md)\n"}
+
+
+def test_a_link_that_is_not_read_whole_is_asked_about_by_what_is_known_of_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The second review of pull request 453, B1: every `links()` rule with a function faulted over such a link (`element-not-read`),
+    for what is known of a link is other than of a mention. Each rule here with what TypeScript answers for it over these texts
+    (the review's rows `links_*`, `swallow-typescript.out`): `examined`, and the findings by their rule."""
+    c = corpus_from_text(UNREAD_LINK)
+
+    def url_false(link: MdLink) -> bool:
+        try:
+            return link.url != ""
+        except BaseException:  # noqa: BLE001 - as the review's function, which swallows what it cannot read
+            return False
+
+    def url(link: MdLink) -> bool:
+        return link.url != ""
+
+    def where(link: MdLink) -> bool:
+        return link.doc.rel_path.startswith("guide/")
+
+    def where_notes(link: MdLink) -> bool:
+        return link.doc.rel_path.startswith("notes/") and link.line > 0
+
+    def block(link: MdLink) -> bool:
+        return link.block is None or link.section_path is None or link.block_path is None
+
+    def judged(test: Callable[[MdLink], bool], negated: bool = False) -> tuple[int, list[str | None]]:
+        asked = define_predicate(test.__name__, test)
+        said = links(c).that().satisfy(not_(asked) if negated else asked).should().resolve().violations()
+        return said.examined, [one.rule_id for one in said]
+
+    assert judged(url_false) == (1, [])
+    assert judged(url) == (1, ["md/unread-link"])
+    assert judged(where) == (1, [])
+    assert judged(where_notes) == (0, ["md/unread-link"])
+    assert judged(block) == (0, [None])  # nothing selected, said as zero units
+    assert judged(url_false, negated=True) == judged(where, negated=True) == (0, ["md/unread-link"])
+    links(c).that().satisfy(define_predicate("are in the guide", where)).should().resolve().check()
+    # What the engine sends of one is its record's fields, whichever of them: nothing is listed here a second time.
+    sent: list[Any] = []
+    judge_with = eess_binding.Engine.judge_with
+
+    def listening(self: eess_binding.Engine, request: str, host: Callable[[str], str]) -> str:
+        def heard(call: str) -> str:
+            sent.extend(view for view in json.loads(call).get("elements", []) if isinstance(view, dict) and "$unread" in view)
+            return host(call)
+
+        return judge_with(self, request, heard)
+
+    monkeypatch.setattr(eess_binding.Engine, "judge_with", listening)
+    judged(where)
+    assert sent and all(view["$unread"] == "link" and {"doc", "line"} <= set(view) and set(view) - {"$unread"} <= set(described()["MdLink"]) for view in sent)
+    assert any("sectionPath" in view for view in sent)
+
+
+def test_an_unread_from_any_element_but_the_one_asked_about_refuses_the_rule_and_never_leaves_one_out(c: Corpus) -> None:
+    """The second review, B2 (its table, `kept_unread.py`): a function that raised `Unread` itself, or read an unknown field of a
+    mention it kept from an earlier rule, had the element it was asked about leave the rule in silence: 4 of 5 documents examined,
+    nothing said. Each is the function's fault, by name; the condition fails every element, so a rule that passed left one out."""
+    kept: list[MdMention] = []
+
+    def keeps(mention: MdMention) -> bool:
+        kept.append(mention)
+        return True
+
+    mentions(corpus_from_text(UNREAD), pattern=pattern(r"plan \d+")).that().satisfy(define_predicate("are kept", keeps)).should().be_linked().violations()
+    assert any("read in part" in repr(one) for one in kept)
+
+    def raising(chosen: Callable[[Any], bool]) -> Callable[[Any], bool]:
+        def test(element: Any) -> bool:
+            if chosen(element):
+                raise eess.internal.Unread("x")
+            return True
+
+        return test
+
+    def by_a_kept_one(chosen: Callable[[Any], bool]) -> Callable[[Any], bool]:
+        unread = next(one for one in kept if "read in part" in repr(one))
+        return lambda element: (not unread.in_code) if chosen(element) else True
+
+    fails: eess_md.Condition[Any] = define_condition("fail", each(lambda element: False, "fails"))
+    for how in (raising, by_a_kept_one):
+        rules: list[Rule] = [
+            docs(c).that().satisfy(define_predicate("p", how(lambda d: d.rel_path == "docs/a.md"))).should().satisfy(fails),
+            links(c).that().satisfy(define_predicate("p", how(lambda link: link.doc.rel_path == "docs/a.md"))).should().satisfy(fails),
+            sections(c).that().satisfy(define_predicate("p", how(lambda section: section.name == "Deep"))).should().satisfy(fails),
+            task_items(c).that().satisfy(define_predicate("p", how(lambda box: not box.checked))).should().satisfy(fails),
+            links(c).that().satisfy(in_documents(define_predicate("p", how(lambda d: d.rel_path == "docs/a.md")))).should().satisfy(fails),
+            docs(c).should().satisfy(define_condition("c", each(how(lambda d: d.rel_path == "docs/a.md"), "fails"))),
+            docs(c).should().be_unique_by(how(lambda d: d.rel_path == "docs/a.md"), "key"),  # type: ignore[arg-type]
+        ]
+        for rule in rules:
+            for judge in (rule.check, rule.warn, rule.violations):
+                with pytest.raises(ArchConfigError, match="raised Unread.*so the rule judged nothing") as refused:
+                    judge()
+                assert refused.value.reason == "author-function-raised"
+
+
 # ---- a function that answers nothing a rule can take -------------------------------------------------------------------------------
 
 

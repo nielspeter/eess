@@ -16,7 +16,10 @@ test asks the engine about every record: of eess-md's 21, 19 are sent and compar
 (`ParsedCodeBlock` and its verdict: the engine refuses a function over parsed code blocks, which a second test holds). This is
 a named test that pytest runs in CI, not a comparison `check:api` makes. The gate holds only that the test is there, that its body
 still has the line that compares, that it leaves out as sent to no host what `HELD_BY` says and no more, and that its file names
-every record: each is `api/element-differs`, and what the test asserts is pytest's to say.
+every record: each is `api/element-differs`, and what the test asserts is pytest's to say. The gate reads words, so a test that is skipped,
+marked as expected to fail, or returns before its comparing line is green to it (the second review of the pull request, S1): until
+the engines have tables, this is a named test that review holds. A step of CI that runs the three tests by their ids and fails
+unless each is reported `passed` would hold it; it is not built here, the workflows being another branch's.
 
 ## Root cause
 

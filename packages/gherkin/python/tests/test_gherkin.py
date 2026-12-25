@@ -276,6 +276,23 @@ def test_a_function_of_the_authors_reads_a_scenarios_fields_and_a_rule_fails_by_
     assert titles(every.should().satisfy(define_condition("be alone", one_of_a_title))) == [("Retry", "mail.feature", 3, "one of 4")]
 
 
+def test_an_unread_is_no_answer_here_and_refuses_the_rule(folder: pathlib.Path) -> None:
+    # The second review of pull request 453, B2: this dialect has no element that is read in part, and `Unread` raised by a function
+    # was answered as "nothing known", which its engine reads as "not selected": one element left the rule, and nothing said so.
+    def some(element: Any) -> bool:
+        if element.title == "Cancel":
+            raise eess.internal.Unread("x")
+        return True
+
+    every = scenarios(features(roots=["specs/**"]))
+    fails: eess.Condition[Any] = define_condition("fail", each(lambda element: False, "fails"))
+    for rule in (every.that().satisfy(define_predicate("p", some)).should().satisfy(fails), every.should().satisfy(define_condition("c", each(some, "fails")))):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(ArchConfigError, match="raised Unread.*asked of `" + "Cancel" + "`.*so the rule judged nothing") as refused:
+                judge()
+            assert refused.value.reason == "author-function-raised"
+
+
 def test_every_field_the_description_says_of_a_scenario_is_sent_and_no_other(folder: pathlib.Path) -> None:
     # `check:api` names this test as what holds eess-gherkin's description of its element to its engine (`HELD_BY`, scripts/check-api.mjs).
     [record] = API["elements"]

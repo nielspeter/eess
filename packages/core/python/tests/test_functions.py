@@ -268,6 +268,42 @@ def test_a_plain_function_that_reads_more_than_is_known_answers_no_value_and_a_c
     assert [one["line"] for one in letters.answers[0]["violations"]] == [3]
 
 
+def test_an_unread_is_an_answer_only_of_the_record_the_function_was_handed_for_this_call() -> None:
+    # The second review of pull request 453, B2: any `Unread` was answered `null`, whichever element was asked about, and an engine
+    # reads `null` of an element it read whole as "not selected": the element left the rule, and nothing said so.
+    kept: list[Letter] = []
+
+    def keeps(letter: Letter) -> bool:
+        kept.append(letter)
+        return True
+
+    Terminals(Partly({"call": "test", "fn": 0, "elements": UNREAD[:1]}), (("letters", ()), ("that", ()), ("satisfy", (define_predicate("are kept", keeps),)), ("should", ()), ("exist", ()))).check()
+
+    def raises(letter: Letter) -> bool:
+        raise Unread("sound")
+
+    def reads_another(letter: Letter) -> bool:
+        return kept[0].sound == "a"
+
+    def reads_the_same_from_an_earlier_call(letter: Letter) -> bool:
+        kept.append(letter)
+        return len(kept) < 3 or kept[1].sound == "a"
+
+    key = Function(lambda letter: kept[0].sound)
+    whole: Condition[Letter] = define_condition("be voiced", lambda found, context: [] if kept[0].sound else [])
+    places: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
+        ("the predicate", (("that", ()), ("satisfy", (define_predicate("are voiced", test),)), ("should", ()), ("exist", ())), {"call": "test", "fn": 0, "elements": [UNREAD[0], UNREAD[0], UNREAD[1]]})
+        for test in (raises, reads_another, reads_the_same_from_an_earlier_call)]
+    places.append(("the condition", (("should", ()), ("satisfy", (define_condition("be voiced", each(reads_another, "is not")),))), {"call": "evaluate", "fn": 0, "elements": UNREAD, "context": CONTEXT}))
+    places.append(("the condition", (("should", ()), ("satisfy", (whole,))), {"call": "evaluate", "fn": 0, "elements": UNREAD, "context": CONTEXT}))
+    places.append(("the function", (("should", ()), ("beUniqueBy", (key,))), {"call": "apply", "fn": 0, "args": [[UNREAD[1]], [UNREAD[0]]]}))
+    for role, steps, call in places:
+        del kept[1:]
+        with pytest.raises(ArchConfigError, match=f"{role}.*raised Unread: sound.*so the rule judged nothing") as refused:
+            Terminals(Partly(call), (("letters", ()), *steps)).check()
+        assert refused.value.reason == "author-function-raised"
+
+
 class Wordless(Exception):
     def __str__(self) -> str:
         raise RuntimeError("no words")

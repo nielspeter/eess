@@ -215,6 +215,8 @@ class MdLink:
 
     @classmethod
     def _seen(cls, sent: dict[str, Any]) -> Self:
+        if not sent.keys() <= {"doc", "url", "text", "line", "external", "urlStart", "urlEnd", "block", "blockPath", "sectionPath", "definition"}:
+            raise KeyError("a member that is none of its record's")
         seen = object.__new__(seen_in_part(cls))
         if "doc" in sent:
             object.__setattr__(seen, "doc", MdDocument._of(sent["doc"]))
@@ -277,6 +279,8 @@ class MdMention:
 
     @classmethod
     def _seen(cls, sent: dict[str, Any]) -> Self:
+        if not sent.keys() <= {"link", "span", "text", "line", "groups", "inCode", "codeGroups", "doc"}:
+            raise KeyError("a member that is none of its record's")
         seen = object.__new__(seen_in_part(cls))
         if "link" in sent:
             object.__setattr__(seen, "link", None if (there := sent.get("link")) is None else MdMentionLink._of(there))

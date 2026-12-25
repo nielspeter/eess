@@ -89,7 +89,8 @@ ${how.unread?.(name) ? seen(all, how) : ''}`
 
 /**
  * The reader of an element the engine could not read whole (`how.unread(name)`: eess-md's `$unread`): what it sent is set, and
- * a field it did not send raises `Unread` where a function reads it, as TypeScript's view of one throws. The text asks
+ * a field it did not send raises `Unread` where a function reads it, as TypeScript's view of one throws; a member it sent
+ * that the record does not have is refused, so what is known of each kind is what the engine sends of it and no list here. The text asks
  * for `seen_in_part` of `eess.internal`.
  */
 function seen(all, { snake }) {
@@ -98,6 +99,8 @@ function seen(all, { snake }) {
   return `
     @classmethod
     def _seen(cls, sent: dict[str, Any]) -> Self:
+        if not sent.keys() <= {${all.map((f) => JSON.stringify(f.name)).join(', ')}}:
+            raise KeyError("a member that is none of its record's")
         seen = object.__new__(seen_in_part(cls))
 ${all.map(set).join('\n')}
         return seen
