@@ -14,7 +14,8 @@
  *   (`AnchorRule`), is two in Python: the value, and the dict (`AnchorRuleDict`). A predicate or a condition is
  *   written with the kernel's `define_predicate()` and `define_condition()` alone.
  *
- * What of a description Python does not offer is `LEFT_OUT` and `NO_PARAMETER`, each with why. Nothing is left out in
+ * What of a description Python does not offer is `LEFT_OUT` and `NO_PARAMETER`, each with why, and where the why is a
+ * decision (plan 0686, task 115) it says so. Nothing is left out in
  * silence: what is in neither place stops the emitter, and so does an entry there that names nothing (`staleIn`).
  */
 
@@ -22,7 +23,7 @@
 export const LEFT_OUT = new Map([
   [
     'query',
-    'a question about a corpus or a finding, which no rule is written with (plan 0686, task 115)',
+    "a question about a corpus or a finding, which no rule is written with. Decided to stay out: what a rule found is its receipt's to say, and what a corpus holds is asked of a rule's function, which is handed each element as a record",
   ],
   ['terminal', "the runtime's, written by hand (`eess.internal.Terminals`)"],
   [
@@ -40,7 +41,7 @@ export const LEFT_OUT = new Map([
   ['files', 'a selection for `correspondence()`'],
   [
     'RuleBuilder.select',
-    "the elements a rule selects, read by code of the author's (plan 0686, task 115)",
+    "the elements a rule selects, read by code of the author's. Decided to stay out until `correspondence()` is there, which alone takes a selection (plan 0686, task 120): a function of the author's is handed each element by `satisfy()`",
   ],
   [
     'TerminalBuilder.severity',
@@ -50,7 +51,7 @@ export const LEFT_OUT = new Map([
   ['mergeCollectResults', 'as `collectResult()`'],
   [
     'dispatchRule',
-    'what a preset is written with, before a preset can be written in Python (plan 0686, task 115)',
+    'what a preset is written with. Decided to stay out: a preset in Python is a function that returns its rules for `RULES`, each judged and reported by the one run, so nothing dispatches or reports by hand',
   ],
   ['finishPreset', 'as `dispatchRule()`'],
   ['reportViolations', 'as `dispatchRule()`'],
@@ -59,7 +60,10 @@ export const LEFT_OUT = new Map([
     "an option of the terminals, which come with the kernel's `terminal` (plan 0686, task 99)",
   ],
   ['withBaseline', 'as `diffAware()`'],
-  ['globAnyOf', 'the globs a predicate written by hand declares (plan 0686, task 115)'],
+  [
+    'globAnyOf',
+    "the globs a predicate written by hand declares. Decided to stay out: a function of the author's reads a record and names no glob, so it has none that could match nothing; a glob is given to a filter of eess's own, which says so",
+  ],
   ['globNode', 'as `globAnyOf()`'],
 ])
 
