@@ -174,14 +174,15 @@ class Wheels(unittest.TestCase):
         self.assertEqual(sorted({name for name, _ in wanted.values()}),
                          ["eess", "eess-binding", "eess-crossvalidate", "eess-gherkin", "eess-md", "eess-mermaid", "eess-py"])
 
-        def wheel(folder: pathlib.Path, name: str, version: str | None = None, asks: list[str] | None = None, named: str | None = None) -> None:
+        def wheel(folder: pathlib.Path, name: str, version: str | None = None, asks: list[str] | None = None, named: str | None = None,
+                  page: str = "\nWhat PyPI shows of it.\n\nRequires-Dist: eess==9\n") -> None:
             distribution, manifest = wanted[name]
             file, stamp = name.split("-")[0], name.split("-")[1]
             requires = asks if asks is not None else sorted(manifest)
             with zipfile.ZipFile(folder / name, "w") as written:
                 written.writestr(f"{file}-{stamp}.dist-info/METADATA", "".join(
                     [f"Metadata-Version: 2.4\nName: {named or distribution}\nVersion: {version or stamp}\n",
-                     *(f"Requires-Dist: {r}\n" for r in requires), "Requires-Dist: pytest>=9; extra == 'test'\n", "\nRequires-Dist: eess==9\n"]))
+                     *(f"Requires-Dist: {r}\n" for r in requires), "Requires-Dist: pytest>=9; extra == 'test'\n", page]))
 
         with tempfile.TemporaryDirectory() as made:
             folder = pathlib.Path(made)
@@ -201,6 +202,9 @@ class Wheels(unittest.TestCase):
             (folder / next(name for name in wanted if "-abi3-" in name)).unlink()
             problems = wheels.release_problems(folder, version)
             self.assertEqual(len(problems), 6, problems)
+            for page in ("", "\n", "\n\n  \n"):
+                wheel(folder, kernel, page=page)
+                self.assertIn(f"{kernel} has no page", "\n".join(wheels.release_problems(folder, version)))
             said = "\n".join(problems)
             for part in ("-abi3-", "eess-1.0.4.tar.gz is no wheel of this release", f"+1.gabcdef01-py3-none-any.whl is no wheel of this release",
                          f"{kernel} says version", f"{dialect} asks for ['eess==1.0.4+1.gabcdef01']", f"{fallback} is named ['eess-other']"):

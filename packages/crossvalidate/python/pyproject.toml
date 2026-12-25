@@ -10,6 +10,33 @@ build-backend = "hatchling.build"
 name = "eess-crossvalidate"
 version = "1.0.5"
 description = "Two dialects held to each other, written in Python and judged by eess's native engine (in the making)."
+readme = { content-type = "text/markdown", text = """
+Two dialects of [eess](https://github.com/nielspeter/eess) held to each other, written in Python and judged by its native engine: a story in
+Markdown that cites a scenario is held to a feature file that has it. What drifts fails with the file, the line and what to do.
+
+```python
+# test_specs.py
+from eess_crossvalidate import scenario_citations_resolve
+from eess_gherkin import features
+from eess_md import corpus
+
+
+def test_every_scenario_a_story_cites_is_there() -> None:
+    scenario_citations_resolve(corpus(roots=["docs/**"]), features(roots=["specs/**"]))
+```
+
+```sh
+pip install eess-crossvalidate pytest
+pytest test_specs.py
+```
+
+A function of this package judges as it is called and raises what it finds (`ArchRuleError`), so it stands in a test, or in a
+rule file that `eess check` reads, beside the rules that file holds.
+
+It brings `eess-md` and `eess-gherkin`, the dialects it binds, and [`eess`](https://github.com/nielspeter/eess) with its native engine: no Node is needed. It
+runs on CPython 3.12 to 3.15, on Linux (x64 or arm64, glibc 2.28 or later) and macOS (arm64), and refuses to judge anywhere
+else. In the making: what a function takes may still change.
+""" }
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]

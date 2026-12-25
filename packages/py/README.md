@@ -40,6 +40,9 @@ It brings `eess`, whose command checks the rules of every dialect of the family,
 For a newer build, empty the folder, fetch again, and tell the lock:
 `uv lock --upgrade-package eess-py --upgrade-package eess --upgrade-package eess-binding && uv sync`. `uv run eess --version` says which build runs.
 
+Once eess-py is on PyPI, `pip install eess-py` is all of the above. To upgrade it then, name `eess` beside it,
+`pip install -U eess-py eess`: pip upgrades only the packages it is named, and a newer engine comes with a newer `eess`.
+
 ## 2. Write a rule file
 
 ```python

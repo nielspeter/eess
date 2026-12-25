@@ -20,7 +20,8 @@ checkout has none. A release is built without it: PyPI refuses a local version.
 `--release <folder>` builds nothing: it reads the wheels a release is about to upload (plan 0686, task 69)
 and refuses the folder unless it holds, and holds only, one `eess-binding` wheel for each platform
 `packages/binding/package.json` claims, the fallback, and one wheel of each of `PACKAGES`, each named,
-stamped and asking for the others as its manifest says, none with a preview's local version.
+stamped and asking for the others as its manifest says, none with a preview's local version, and none
+without the page PyPI shows of it.
 
 The licence and the third-party notices are `packages/binding`'s, the files the npm package ships:
 copied beside each `pyproject.toml` for the build (git ignores the copies) and taken out after, and a
@@ -396,7 +397,10 @@ def release_problems(folder: pathlib.Path, version: str) -> list[str]:
             if at not in opened.namelist():
                 problems.append(f"{name} holds no {at}")
                 continue
-            lines = opened.read(at).decode("utf-8").split("\n\n", 1)[0].splitlines()
+            head, _, page = opened.read(at).decode("utf-8").partition("\n\n")
+        lines = head.splitlines()
+        if not page.strip():
+            problems.append(f"{name} has no page: its metadata holds no description, so PyPI would show nothing of it")
         said = {key: [line[len(key) + 2:] for line in lines if line.startswith(f"{key}: ")] for key in ("Name", "Version", "Requires-Dist")}
         if said["Name"] != [distribution]:
             problems.append(f"{name} is named {said['Name']} in its metadata, not {distribution}")

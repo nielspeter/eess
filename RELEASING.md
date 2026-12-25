@@ -9,6 +9,9 @@ packages are versioned with [changesets](https://github.com/changesets/changeset
 The whole loop is: describe the change → bump versions → tag → push. The tag does
 the rest.
 
+The same tag publishes the Python packages to PyPI, from the same workflow and by
+the same means: see [The Python packages](#the-python-packages).
+
 ## The changeset is not optional (bug 0106)
 
 `npm run check:release` fails any PR that changes a package without declaring a
@@ -495,6 +498,99 @@ Watch it: `gh run watch $(gh run list --workflow=publish.yml --limit 1 --json da
 
 The publish step is **idempotent** — it skips any `name@version` already on the
 registry, so a re-run after a partial failure is safe, and re-tagging is fine.
+
+## The Python packages
+
+Seven projects go to PyPI ([plan 0686](./work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md),
+[ADR-027](./adr/027-every-host-language-writes-every-dialect.md)): `eess-binding` (the engine: one wheel
+with a library for each claimed platform, and one without, which refuses to judge, for every other),
+`eess` (the kernel), and the dialects `eess-md`, `eess-gherkin`, `eess-mermaid`, `eess-py` and
+`eess-crossvalidate`. A Python project installs a dialect and needs no Node.
+
+**One version in both registries.** A Python distribution has the version of the npm package it
+belongs to, and asks for the others by the ranges that package asks for them by: `eess` pins
+`eess-binding` exactly, and a dialect takes a range of `eess` and names no engine.
+
+| on PyPI              | its version is the one in             | its manifest                                                 |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------ |
+| `eess-binding`       | `packages/binding/package.json`       | `native/crates/eess-seam-python/pyproject.toml`, `fallback/` |
+| `eess`               | `packages/core/package.json`          | `packages/core/python/pyproject.toml`                        |
+| `eess-md`            | `packages/md/package.json`            | `packages/md/python/pyproject.toml`                          |
+| `eess-gherkin`       | `packages/gherkin/package.json`       | `packages/gherkin/python/pyproject.toml`                     |
+| `eess-mermaid`       | `packages/mermaid/package.json`       | `packages/mermaid/python/pyproject.toml`                     |
+| `eess-crossvalidate` | `packages/crossvalidate/package.json` | `packages/crossvalidate/python/pyproject.toml`               |
+| `eess-py`            | `packages/py/package.json`            | `packages/py/pyproject.toml`                                 |
+
+`eess-py` has no npm package, so `packages/py/package.json` is a private manifest that carries a name,
+a version and its range of the kernel, and nothing else. With it the release tools need no second
+path: `check:release` asks a changeset for a change under `packages/py/`, `changeset version` bumps
+it and writes its changelog (`privatePackages` in `.changeset/config.json`: versioned, never tagged
+or published to npm), and `publish.yml`'s npm loop names its packages, so it never sees this one.
+
+**Nothing is added to the release steps.** Step 2 (`npm run version-packages`) ends with
+`scripts/write-python-versions.mjs`, which writes each `pyproject.toml`'s version and ranges from the
+`package.json`s and prints each value it moved; commit them with the bump. A manifest that says
+otherwise is refused three times, each before anything is uploaded:
+
+- `npm run check:release` (`scripts/lib/python-versions.test.mjs`) fails on a `pyproject.toml` that
+  does not say its `package.json`'s version or ranges;
+- `wheels.py`, which builds every wheel, refuses to build one from such a manifest, or one that asks
+  for another version of a package than the build makes;
+- `publish-pypi` runs `wheels.py --release` on the files it is about to upload: the folder must hold,
+  and hold only, the binding's wheel for each platform `packages/binding/package.json` claims, the
+  fallback, and one wheel of each of the other six, each named, stamped and asking for the others as
+  its manifest says, none stamped as a preview, and none without the page PyPI shows of it.
+
+**What the tag does.** `native-platforms` builds the wheels in the jobs that build the Node library
+(`preview: false`: a pull request's wheels carry their commit in the version, which PyPI refuses), and
+checks them on a clean runner of each platform at Python 3.12 and 3.15: installed from the files
+alone, a rule file judged, the fallback's refusal read. `publish-pypi` waits on all of it, in the
+environment `release`, beside `publish`: **two jobs wait for the release's "go"** (whether GitHub
+asks once for both or once for each is seen at the first release). It attests every wheel, and
+uploads by trusted publishing (no token) with PyPI's own attestations, in dependency order:
+`eess-binding`, then `eess`, then the dialects. A version PyPI already has is skipped, as the npm loop skips one, so a run that stopped
+halfway is run again. PyPI serves no wheel to a runner the release does not build for (Windows, macOS
+on Intel, musl) other than the fallback, which installs and refuses.
+
+**An engine fix that a dialect's rules need names that dialect in its changeset too.** A release that
+bumps the engine and the kernel and no dialect reaches a project that runs `uv pip install -U
+eess-py`, and does not reach one that runs `pip install -U eess-py`: pip upgrades the package it is
+named and leaves a dependency that still satisfies its range (measured with pip 26.2.1 and uv 0.13.1,
+[plan 0686](./work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 82). The
+packages' pages say `pip install -U eess-py eess`; a changeset that names the dialect makes the plain
+command enough.
+
+**If a published version is broken**, PyPI's word for npm's `deprecate` is _yank_ (the project's
+page on pypi.org → Manage → Releases → Options → Yank, by hand, with a reason): installers skip a
+yanked version unless a project pins it exactly. A version number is never free again on PyPI
+either, so the fix is the next patch.
+
+### One-time setup on pypi.org (owed for all seven)
+
+Unlike npm, PyPI needs no first publish by hand: a **pending publisher** stands for a project that
+does not exist yet, and the workflow's first upload makes the project. So no placeholder version is
+published, and every version on PyPI comes from the workflow with its attestations. A pending
+publisher does **not** reserve the name: until the first release, anyone may still take it.
+
+On pypi.org, with two-factor authentication on: **Account settings → Publishing → Add a new pending
+publisher → GitHub**, once for each of the seven names:
+
+- **PyPI Project Name:** `eess-binding`, then `eess`, `eess-md`, `eess-gherkin`, `eess-mermaid`,
+  `eess-py`, `eess-crossvalidate`
+- **Owner:** `nielspeter`
+- **Repository name:** `eess`
+- **Workflow name:** `publish.yml`
+- **Environment name:** `release`
+
+All seven before the first release: `publish-pypi` asks PyPI for each project before it uploads
+anything, and stops, naming the ones that have no pending publisher. The reason is in PyPI's own
+source (read 2026-12-25; `native/ci/pypi_projects.py` cites it): the seven share one publisher, PyPI
+makes **one** project from its pending publisher each time the workflow exchanges its identity for
+an upload token, and that token is for the projects the publisher has by then. A single upload of
+seven new projects would therefore be refused for six of them, so on the first release the job
+exchanges once for each missing project before the first upload. From the second release on it
+exchanges nothing there. **This step has never run against PyPI**: it is tested against a stand-in
+(`native/ci/test_pypi_projects.py`), and the first release is its first real run.
 
 ## Gotchas (learned the hard way)
 
