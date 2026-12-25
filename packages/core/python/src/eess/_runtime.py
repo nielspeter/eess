@@ -28,7 +28,7 @@ from typing import Any, Final, Literal, NoReturn, Self
 import eess_binding
 
 from eess import _written
-from eess._engine import finished, judged, kernel, reported, spelt
+from eess._engine import finished, judged, kernel, reported
 from eess._functions import Answering, Asked, Element
 from eess._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, refusing
 from eess._steps import SPELLING
