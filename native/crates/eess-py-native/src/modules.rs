@@ -300,7 +300,7 @@ pub(crate) struct Memo {
     /// Whether the module at each file binds a name on every way through it, or to a line of it, asked once.
     every_way: RefCell<BTreeMap<EveryWay, bool>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
-    by_name: OnceCell<(names::Asked, names::Asked)>,
+    by_name: OnceCell<names::Asked>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
@@ -1334,22 +1334,18 @@ impl<'p> Modules<'p> {
     }
 
     /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one
-    /// module they are given the name of, and the one that takes what is in it too.
+    /// module they are given the name of.
     /// Why some reads were not asked all of the functions that import by name, where they were asked of (ADR-016).
     pub(crate) fn imports_by_name_ran_out(&self) -> impl Iterator<Item = String> {
         let asked = self.by_name.get().into_iter();
-        asked.flat_map(|(as_import, by_name)| {
-            as_import.ran_out().into_iter().chain(by_name.ran_out())
-        })
+        asked.flat_map(names::Asked::ran_out)
     }
 
-    pub(crate) fn imports_by_name(&self) -> &(names::Asked, names::Asked) {
+    pub(crate) fn imports_by_name(&self) -> &names::Asked {
         self.by_name.get_or_init(|| {
-            let asked = |names: &[&str]| {
-                let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
-                names::Asked::of(&names, std::iter::empty(), names::Asks::It, self)
-            };
-            (asked(imports::AS_IMPORT), asked(&[imports::BY_NAME]))
+            let names = imports::AS_IMPORT.iter();
+            let names: Vec<String> = names.map(|name| (*name).to_owned()).collect();
+            names::Asked::of(&names, std::iter::empty(), names::Asks::It, self)
         })
     }
 
@@ -1795,9 +1791,7 @@ impl Named {
     /// The package and its module `other`, where the package may bind the module's name to something else.
     fn either<'a>(&'a self, other: &'a Other) -> Option<Either<'a>> {
         match (&self.module, &other.thing, other.takes) {
-            (Thing::Module(package), Thing::Module(module), Takes::Either)
-                if package.package =>
-            {
+            (Thing::Module(package), Thing::Module(module), Takes::Either) if package.package => {
                 Some(Either {
                     package: &package.name,
                     module: &module.name,

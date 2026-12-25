@@ -115,8 +115,6 @@ pub(crate) struct Cycles<'r, 'p> {
     modules: &'r Modules<'p>,
     /// Whether what a module imports only later, and not as it is loaded, is left out.
     ignoring_deferred: bool,
-    /// The condition that ignores deferred imports, as the rule's host writes it.
-    ignoring: String,
     nodes: Vec<Node>,
     index: BTreeMap<PathBuf, usize>,
     /// The files not walked that an import reaches, each still to be read.
@@ -132,16 +130,11 @@ pub(crate) struct Cycles<'r, 'p> {
 }
 
 impl<'r, 'p> Cycles<'r, 'p> {
-    pub(crate) fn new(
-        modules: &'r Modules<'p>,
-        ignoring_deferred: bool,
-        words: &eess_kernel::words::Words,
-    ) -> Self {
+    pub(crate) fn new(modules: &'r Modules<'p>, ignoring_deferred: bool) -> Self {
         let project = modules.project;
         let mut graph = Cycles {
             modules,
             ignoring_deferred,
-            ignoring: words.with_option("beFreeOfCycles", "ignoring", "deferred-imports"),
             nodes: Vec::new(),
             index: BTreeMap::new(),
             reached: VecDeque::new(),
@@ -237,8 +230,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
         let mut known = Known::default();
         for importing in imports::importing(&at.absolute, facts, self.modules) {
             // What is imported for type checking alone never runs: it is how such a cycle is broken.
-            let import = importing.import.as_ref();
-            if import.is_some_and(|import| import.context.type_checking) {
+            if importing.import.context.type_checking {
                 continue;
             }
             let later = self.runs_later(&importing, &at.absolute, facts);
@@ -247,13 +239,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             }
             let mut link = Link::new(at, importing.line, importing.written.clone());
             link.later = later;
-            match &importing.import {
-                Some(import) => self.depend(&mut link, import),
-                None => {
-                    link.any = true;
-                    link.why = Some((link.line, self.unnamed(&importing.written, later)));
-                }
-            }
+            self.depend(&mut link, &importing.import);
             if let Some(statement) = importing.at {
                 known.statements.insert(statement, link.why.clone());
             }
@@ -342,27 +328,6 @@ impl<'r, 'p> Cycles<'r, 'p> {
             link.why = link.why.or_else(|| doubt.clone());
         }
         link
-    }
-
-    /// Why what `written` imports is not known, where no name says it, and what helps: a cycle is asked of the whole project,
-    /// so leaving the module out of the rule does not.
-    fn unnamed(&self, written: &str, later: bool) -> String {
-        let ignoring = &self.ignoring;
-        let else_ = match (later, self.ignoring_deferred) {
-            (true, _) => format!(
-                ", or ask with `{ignoring}`, which leaves out every import made in a function"
-            ),
-            (false, true) => {
-                "; where it cannot be one, make it in a function, whose imports this rule leaves out"
-                    .to_owned()
-            }
-            (false, false) => format!(
-                "; where it cannot be one, make it in a function, and ask with `{ignoring}`, which leaves out every import made in one"
-            ),
-        };
-        format!(
-            "what `{written}` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not; write an import statement{else_}"
-        )
     }
 
     /// Reads what `import` depends on into `link`, under each order of the roots.
@@ -580,8 +545,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
         if let Some(scope) = importing.scope {
             return is_in_a_function(&facts.scopes, scope);
         }
-        let import = importing.import.as_ref();
-        import.is_some_and(|import| self.is_made_later(import, file, facts))
+        self.is_made_later(&importing.import, file, facts)
     }
 
     /// Whether the import statement `import` is.

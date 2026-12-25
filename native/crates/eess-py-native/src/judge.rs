@@ -582,7 +582,7 @@ impl PyRule {
                 let ignoring = self.words.with_option(condition.name, "ignoring", "deferred-imports");
                 format!("{mend}. An import moved into a function still counts, but for a rule that asks `{ignoring}`.")
             };
-            (Cycles::new(modules, deferred, &self.words), fix)
+            (Cycles::new(modules, deferred), fix)
         });
         let named = match (condition.name, &condition.args) {
             ("notCall", PyArgs::Names(names)) => Some((names, Asks::It)),

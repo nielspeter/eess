@@ -170,31 +170,20 @@ pub(crate) const AS_IMPORT: &[&str] = &[
     "__import__",
     "__builtins__.__import__",
 ];
-/// The one that imports what it must of a name, which may end in names that are no module's.
-pub(crate) const BY_NAME: &str = "pkgutil.resolve_name";
 
-/// One place where a module imports another: a name of an import statement, or a read of what imports one
-/// by name when it runs.
+/// One place where a module imports another: a name of an import statement, or a call of what imports one
+/// by name when it runs that is given one module's name, written out. A call given a name that is computed is passed over, as
+/// every other read of such a function is: eess-py judges the source as it is written (ADR-026).
 pub(crate) struct Importing<'f> {
     pub line: usize,
     /// As it is written: `from .a import b as c`, `import_module("a.b")`.
     pub written: String,
-    /// What it imports; `None` for a module nobody can name before it runs.
-    pub import: Option<Cow<'f, Import>>,
+    /// What it imports.
+    pub import: Cow<'f, Import>,
     /// The scope a call or a read is in, for no statement says whether it runs only later.
     pub scope: Option<&'f str>,
     /// Which of the module's import statements it is, by its index in the facts; `None` for a call or a read.
     pub at: Option<usize>,
-}
-
-impl Importing<'_> {
-    /// Why what it imports is not known, where no name says it.
-    pub(crate) fn not_known(&self) -> String {
-        format!(
-            "what `{}` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports",
-            self.written
-        )
-    }
 }
 
 /// The names by which the code of the project may call one of those functions: their own, and each that an import or an
@@ -216,7 +205,7 @@ pub(crate) fn called_by(facts: &[&Facts]) -> BTreeSet<String> {
             gives.entry(from).or_default().push(to);
         }
     }
-    let own = AS_IMPORT.iter().chain(&[BY_NAME]);
+    let own = AS_IMPORT.iter();
     let mut waiting: Vec<&str> = own.map(|name| names::last_part(name)).collect();
     let mut names = BTreeSet::new();
     while let Some(name) = waiting.pop() {
@@ -257,7 +246,7 @@ fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_
 
 /// Each place where the module `facts`, read at `file`, imports another. `from __future__ import …` tells the
 /// compiler how to read the file: no import. A call given one module's name, and nothing else, imports it as
-/// `import` does; every other read of such a function, called or handed on, imports what is not known.
+/// `import` does; every other read of such a function, called or handed on, is passed over.
 pub(crate) fn importing<'f>(
     file: &Path,
     facts: &'f Facts,
@@ -270,11 +259,11 @@ pub(crate) fn importing<'f>(
     let statements = statements.map(|(at, import)| Importing {
         line: import.line,
         written: statement(import),
-        import: Some(Cow::Borrowed(import)),
+        import: Cow::Borrowed(import),
         scope: None,
         at: Some(at),
     });
-    let (as_imports, by_name) = modules.imports_by_name();
+    let as_imports = modules.imports_by_name();
     // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
     // another module of the project; a `:=` hands it on besides.
     let variables = facts.variables.iter().filter(|variable| variable.has_value);
@@ -294,20 +283,16 @@ pub(crate) fn importing<'f>(
         // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
         let own = names::OfItsOwn::ByItsModule;
         let meant = Meant::of(read.into(), file, own, modules)?;
-        let as_import = meant.is_one_of(as_imports);
-        let sure = matches!(as_import, Names::Yes(_));
-        if as_import == Names::No && meant.is_one_of(by_name) == Names::No {
+        // One that is such a function for certain, called with one module's name and nothing else.
+        if !matches!(meant.is_one_of(as_imports), Names::Yes(_)) {
             return None;
         }
-        let named = called_with(read, facts).filter(|name| is_dotted(name) && sure);
+        let name = called_with(read, facts).filter(|name| is_dotted(name))?;
         let written = on_one_line(&read.name, &read.parts);
         Some(Importing {
             line: read.line,
-            written: match named {
-                Some(name) => format!("{written}(\"{name}\")"),
-                None => written,
-            },
-            import: named.map(|name| Cow::Owned(import_of(name, read.line))),
+            written: format!("{written}(\"{name}\")"),
+            import: Cow::Owned(import_of(name, read.line)),
             scope: Some(&read.resolved.scope),
             at: None,
         })
@@ -371,15 +356,7 @@ impl<'r, 'p> Condition<'r, 'p> {
     pub(crate) fn judge(&self, file: &Path, facts: &Facts) -> Vec<Said> {
         importing(file, facts, self.modules)
             .iter()
-            .filter_map(|importing| match &importing.import {
-                Some(import) => self.say(file, &importing.written, import),
-                None => Some(Said {
-                    line: importing.line,
-                    message: importing.not_known(),
-                    advice: None,
-                    cause: true,
-                }),
-            })
+            .filter_map(|importing| self.say(file, &importing.written, &importing.import))
             .collect()
     }
 
@@ -759,9 +736,7 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
             .replaced
             .as_ref()
             .map_or_else(String::new, |package| {
-                format!(
-                    " (or another file, or none: `{package}` extends its own `__path__`)"
-                )
+                format!(" (or another file, or none: `{package}` extends its own `__path__`)")
             });
         return lying(modules, module) + &elsewhere;
     }

@@ -1836,15 +1836,14 @@ class Project:
             if said:
                 yield said
         for read, row in self.by_name(file, facts, own):
-            said = (self.said(only, targets, row, file, own, missing) if row else
-                    (read["line"], f"what `{as_called(read)}` imports is not known: it imports a module by name when it runs; "
-                                   "write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports", True))
+            said = self.said(only, targets, row, file, own, missing)
             if said:
                 yield said
 
     def by_name(self, file: str, facts: dict, own):
-        """Each read of what imports a module by name when it runs, asked as `notCall` asks it; with the import it makes, as a
-        row of the facts, where it is called with one module's name and nothing else."""
+        """Each call of what imports a module by name when it runs that is given one module's name, written out, and nothing else: the read,
+        asked as `notCall` asks it, with the import it makes, as a row of the facts. One given a name that is computed is passed over, as
+        every other read of such a function is: the source is judged as it is written (ADR-026)."""
         # One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read; a `:=`
         # hands it on besides.
         given_on = {alias["reference"] for alias in facts["aliases"] for each in facts["variables"]
@@ -1852,19 +1851,19 @@ class Project:
         for at, read in enumerate(facts["references"]):
             if at in given_on or not self.may_import(read, facts, file, own):
                 continue
-            as_import, _ = self.asks(read, file, own, sorted(IMPORTS_BY_NAME), False)
-            if as_import is False and self.asks(read, file, own, ["pkgutil.resolve_name"], False)[0] is False:
+            if self.asks(read, file, own, sorted(IMPORTS_BY_NAME), False)[0] is not True:
                 continue
             given = [call["text"] for call in facts["calls"] if (call["line"], call["col"], call["parts"]) == (read["line"], read["col"], read["parts"])]
-            sure = given and given[0] and dotted(given[0]) and as_import is True
+            if not (given and given[0] and dotted(given[0])):
+                continue
             yield read, {"line": read["line"], "kind": "import", "module": given[0], "level": 0, "name": None, "asname": None, "lazy": False,
                          "eager": True, "type_checking": False, "try_import_error": False, "function": False,
-                         "call": f'{as_called(read)}("{given[0]}")', "scope": read["scope"]} if sure else None
+                         "call": f'{as_called(read)}("{given[0]}")', "scope": read["scope"]}
 
     def may_import(self, read: dict, facts: dict, file: str, own) -> bool:
         """Whether a read is worth asking: one of no such last name is one only where another name, a `*` import or a module
         of the project gives it what it is."""
-        lasts = {name.rpartition(".")[2] for name in (*IMPORTS_BY_NAME, "pkgutil.resolve_name")}
+        lasts = {name.rpartition(".")[2] for name in IMPORTS_BY_NAME}
         rows = [self.located(facts["imports"][at], file, own) for at in read["imports"]]
         if read.get("aliases") or read["declined"] == "star-import" or read["parts"][-1] in lasts or lasts & {row["name"] for row in rows}:
             return True
@@ -2512,23 +2511,14 @@ class Cycles:
         rows = [(None, row) for row in facts["imports"] if row["level"] or row["module"] != "__future__"]
         for read, row in [*rows, *project.by_name(path, facts, own)]:
             # What is imported for type checking alone never runs.
-            if row and row["type_checking"]:
+            if row["type_checking"]:
                 continue
             later = in_a_function(facts["scopes"], read["scope"]) if read else row["function"] or row["lazy"] or self.lazy(facts, row, own, path)
             if later and self.deferred:
                 continue
             line = read["line"] if read else row["line"]
             link = {"file": at, "element": own or at, "line": line, "later": later}
-            if row is None:
-                link |= {"ways": [set()], "any": True, "written": as_called(read),
-                         "why": f"what `{as_called(read)}` imports is not known: it imports a module by name when it runs, and a cycle goes through every "
-                                "module of the project, the rule's or not; write an import statement"
-                                + (", or ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every import made in a function" if later else
-                                   "; where it cannot be one, make it in a function, whose imports this rule leaves out" if self.deferred else
-                                   "; where it cannot be one, make it in a function, and ask with `beFreeOfCycles({ ignoring: 'deferred-imports' })`, which leaves out every "
-                                   "import made in one")}
-            else:
-                link |= {"written": as_written(row)} | self.depends(row, path, own)
+            link |= {"written": as_written(row)} | self.depends(row, path, own)
             if link["any"] or any(link["ways"]):
                 node["links"].append(link)
         self.reads_through(node, facts, path, own, at)

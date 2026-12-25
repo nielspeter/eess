@@ -184,7 +184,8 @@ impl Decline {
                 named("the module is imported from")
             ),
             Decline::InitNotRead => {
-                "correct the package's `__init__`, or save it as UTF-8, so that it is read".to_owned()
+                "correct the package's `__init__`, or save it as UTF-8, so that it is read"
+                    .to_owned()
             }
             Decline::Main => "import the module by its name, not as `__main__`".to_owned(),
             Decline::StdlibByName => "run the rules with a Python that has it".to_owned(),

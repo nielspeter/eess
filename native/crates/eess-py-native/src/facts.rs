@@ -19,9 +19,8 @@ use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Decorator, ExceptHandler, Expr, ExprCall, ExprContext, ModModule, Operator,
-    ParameterWithDefault, Parameters, Stmt, StmtClassDef,
-    StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry, StmtTypeAlias, TypeParam,
-    TypeParams,
+    ParameterWithDefault, Parameters, Stmt, StmtClassDef, StmtFunctionDef, StmtIf, StmtImport,
+    StmtImportFrom, StmtTry, StmtTypeAlias, TypeParam, TypeParams,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
