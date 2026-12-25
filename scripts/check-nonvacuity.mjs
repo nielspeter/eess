@@ -6368,6 +6368,13 @@ const gates = [
       ]),
   ],
   [
+    'api/element-held-by-a-test-that-holds-nothing',
+    () =>
+      gateNode('bad-api.mjs', 'bad-api: api/element-held-by-a-test-that-holds-nothing reported', [
+        'api/element-held-by-a-test-that-holds-nothing',
+      ]),
+  ],
+  [
     'api/element-field-without-a-word',
     () =>
       gateNode('bad-api.mjs', 'bad-api: api/element-field-without-a-word reported', [
@@ -7005,6 +7012,7 @@ const GATE_FOR = {
     'api/elements-the-engine-does-not-say',
     'api/element-not-described',
     'api/element-field-without-a-word',
+    'api/element-held-by-a-test-that-holds-nothing',
     'api/host-without-a-dialect',
     'api/not-yet-stale',
     'api/not-yet-without-a-home',

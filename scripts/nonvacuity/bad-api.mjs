@@ -43,8 +43,8 @@ const BUILDER = 'packages/py/src/eess_py/_builder.py'
 const PY = 'native/api/eess-py.json'
 const SENT = 'native/crates/eess-py-native/steps.json'
 const CROSS = 'native/api/eess-crossvalidate.json'
-const [HELD] = HELD_BY.get('eess-md')
-const [GHERKIN_HELD, GHERKIN_TEST] = HELD_BY.get('eess-gherkin')
+const { file: HELD, test: HELD_TEST, holds: HOLDS } = HELD_BY.get('eess-md')
+const { file: GHERKIN_HELD, test: GHERKIN_TEST } = HELD_BY.get('eess-gherkin')
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PARSE = 'packages/md/src/model/code-block-parse.ts'
@@ -283,6 +283,22 @@ const SCENARIOS = {
       ['api/element-differs', `describes PlantedRecord, and ${HELD} does not name it: no test asks the engine about it`],
     ],
   }),
+  // A test that is there, names every record, and compares nothing (the review of pull request 453, S2): its comparing
+  // line taken out, and a record left out as sent to no host by one edit of the test's own list.
+  'api/element-held-by-a-test-that-holds-nothing': () => [
+    {
+      overlay: edited(HELD, HOLDS, 'pass'),
+      gives: [
+        ['api/element-differs', `${HELD_TEST} does not compare what the engine sends with ${DESCRIPTION} any more`],
+      ],
+    },
+    {
+      overlay: edited(HELD, 'NEVER_SENT = {"ParsedCodeBlock", "ParsedCodeBlockVerdict"}', 'NEVER_SENT = {"ParsedCodeBlock", "ParsedCodeBlockVerdict", "MdLink"}'),
+      gives: [
+        ['api/element-differs', 'leaves MdLink, ParsedCodeBlock, ParsedCodeBlockVerdict out as sent to no host'],
+      ],
+    },
+  ],
   'api/element-not-described': () => ({
     overlay: rewritten(DESCRIPTION, (api) => {
       api.elements = api.elements.filter((e) => e.name !== 'MdLink')
