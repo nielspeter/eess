@@ -339,7 +339,7 @@ pub(crate) fn import_of(name: &str, line: usize) -> Import {
         lazy: false,
         eager: true,
         context: ImportContext::default(),
-        made: 0..0,
+        made: [0..0, 0..0],
     }
 }
 

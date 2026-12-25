@@ -807,6 +807,9 @@ fn module_of(
 /// an import of what it reads, made where the read stands, and what a statement has loaded that always ran before it, or that gives the name, adds nothing. Written from that
 /// sentence and from what finds a module by its name, and not from what the engine makes of a read. What a `from` import takes is taken
 /// for its module: where it may be something else, the rule says so and finds no cycle by it.
+///
+/// Where a statement has always run by ([`Import::made`]) is the engine's own word here too, so no law guards it: one
+/// that reaches too far finds less, and is asked for nothing. The evaluator works it out from CPython's tree, and the recorded rules hold it to Python.
 fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<(i64, String)> {
     let path = context.cwd.join(file);
     let source = std::fs::read_to_string(&path).unwrap_or_default();
@@ -861,7 +864,9 @@ fn imported_by_reads(context: &Context, resolver: &Resolver, file: &str) -> Vec<
                 let is_there = is_there(&at, name);
                 let has_it = is_there
                     && (loads.iter()).any(|(loaded, index, made)| {
-                        *loaded == to && (*index == by || made.contains(&reference.at))
+                        *loaded == to
+                            && (*index == by
+                                || made.iter().any(|made| made.contains(&reference.at)))
                     });
                 let of_the_package = (!has_it || sets(&at, name)).then_some(&at);
                 let of_itself = (is_there && (!has_it || is_running(&to))).then_some(&to);

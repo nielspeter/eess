@@ -164,10 +164,11 @@ fn is_given(loads: [&BTreeMap<String, Vec<&Import>>; 2], to: &str, givers: &[&Im
     (givers.iter()).all(|giver| by().any(|import| std::ptr::eq(*import, *giver)))
 }
 
-/// Whether one of the imports `by` has always been made before `read`: it stands above it, in the same block or in one around that. One in
-/// another function, below, or on one way only (under an `if`, in a `try`), may have loaded nothing by then.
+/// Whether one of the imports `by` has always been made before `read`: it stands above it, in the same block or in one around that, or in the
+/// body of the `try` whose `else` reads. One in another function, below, or on one way only (under an `if`), may have loaded nothing by then.
 fn is_made(by: Option<&Vec<&Import>>, read: &Reference) -> bool {
-    by.is_some_and(|by| by.iter().any(|import| import.made.contains(&read.at)))
+    let mut by = by.into_iter().flatten().flat_map(|import| &import.made);
+    by.any(|made| made.contains(&read.at))
 }
 
 /// Whether nothing but its imports gives the first name of `read`: no assignment, and nothing that no name says.
