@@ -13,7 +13,7 @@ use std::sync::Arc;
 use crate::PyVersion;
 use crate::facts::{AllOp, Facts, Import};
 use crate::imports::{self, Importing};
-use crate::modules::{Depends, Either, Modules, Named, Place, Thing};
+use crate::modules::{Depends, Either, Module, Modules, Named, Place, Thing};
 use crate::project::{self, PyFile, Read};
 use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
@@ -556,20 +556,13 @@ impl<'r, 'p> Cycles<'r, 'p> {
             name.rsplit_once('.').map(|(over, _)| over)
         });
         for over in over {
-            let found = modules.resolver.found_in_any(over);
-            let found = found.iter().filter(|found| !modules.is_empty(found));
-            let found: Vec<_> = found.map(|found| modules.module(over, found)).collect();
+            let found = modules.held(over);
             if !found.is_empty() {
-                let ours = |place: &Arc<Place>| {
-                    matches!(place.owner, None | Some(ModuleOrigin::Project))
-                        || !place.paths.is_empty()
-                };
                 // A package of the project's own lacks it; a module that is no package holds none.
-                let lacks = found
+                let mut lacks = found
                     .iter()
                     .filter(|module| module.package || module.namespace);
-                let any = lacks.flat_map(|module| &module.places).any(ours);
-                return (places, any);
+                return (places, lacks.any(Module::may_be_the_projects));
             }
             if over != name && !borne(&over.to_owned()).is_empty() {
                 return (places, true);

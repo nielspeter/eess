@@ -215,7 +215,7 @@ pub(crate) enum Settled {
 }
 
 /// What to do about a name that nothing holds, where something of the project's bears it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum WhereBorne {
     /// What the reason says to do, and nothing else.
     AsSaid,
@@ -1800,6 +1800,40 @@ impl<'p> Modules<'p> {
         })
     }
 
+    /// What is found by `name`, but folders with no Python in them (`docs/yaml/`), which say nothing of whose a name is.
+    pub(crate) fn held(&self, name: &str) -> Vec<Module> {
+        let found = self.resolver.found_in_any(name);
+        let found = found.iter().filter(|found| !self.is_empty(found));
+        found.map(|found| self.module(name, found)).collect()
+    }
+
+    /// Whether it is the project's that lacks `module`, which nothing holds: the nearest package or module over it that is found
+    /// is one of the project's. What a module there imports by that name it only hands on: whose that is, the import says.
+    pub(crate) fn is_in_a_package_of_its_own(&self, module: &str) -> bool {
+        if self.is_imported_there(module) {
+            return false;
+        }
+        let over =
+            std::iter::successors(module.rsplit_once('.'), |(over, _)| over.rsplit_once('.'));
+        let mut held = over.map(|(over, _)| self.held(over));
+        let nearest = held.find(|held| !held.is_empty()).unwrap_or_default();
+        nearest.iter().any(Module::may_be_the_projects)
+    }
+
+    /// Whether the module that has `full` for a name of its own, its last part, takes it by an import.
+    fn is_imported_there(&self, full: &str) -> bool {
+        let Some((module, name)) = full.rsplit_once('.') else {
+            return false;
+        };
+        self.resolver.found_in_any(module).iter().any(|found| {
+            let Found::File { path, .. } = found else {
+                return false;
+            };
+            let facts = self.facts_at(path);
+            facts.is_some_and(|facts| facts.imported.iter().any(|given| given.name == name))
+        })
+    }
+
     /// What of the project's, at `path`, is `name` by a root that is not given.
     pub(crate) fn borne_whole(&self, path: &str, name: &str) -> Borne {
         Borne {
@@ -2048,6 +2082,13 @@ impl Module {
     /// Whether no other file may be found in its place, nor is meant by it.
     pub(crate) fn is_the_one(&self) -> bool {
         !self.may_be_another()
+    }
+
+    /// Whether some place of it is the project's own, one it has by a link too, or not known to be another's.
+    pub(crate) fn may_be_the_projects(&self) -> bool {
+        self.places.iter().any(|place| {
+            matches!(place.owner, None | Some(ModuleOrigin::Project)) || !place.paths.is_empty()
+        })
     }
 
     /// Whether another file may be found in its place, or is what is meant.

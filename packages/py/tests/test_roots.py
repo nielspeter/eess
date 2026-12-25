@@ -383,7 +383,8 @@ def test_a_member_nested_in_another_is_collected_by_both_runs_and_judged_in_both
 def test_what_only_the_outer_run_selects_in_a_nested_member_is_examined(tmp_path: pathlib.Path) -> None:
     # Bug 0960. `marks_x` lies in `apps/a`'s tests alone, so the plugin's `@mark` is `functools.cache` in the run of
     # `apps/a`, which collects the plugin's tests too, and no decorator that its own run finds. The function was judged,
-    # and not counted: a rule that holds was red for examining nothing, and `.expect_empty()` was green.
+    # and not counted: a rule that holds was red for examining nothing, and `.expect_empty()` was green. What its own run cannot
+    # find is a cause of each rule beside that (bug 0969).
     from eess_py import functions, project
 
     folder = tmp_path / "nested"
@@ -407,7 +408,10 @@ def test_what_only_the_outer_run_selects_in_a_nested_member_is_examined(tmp_path
     said = {name: rule.violations() for name, rule in rules.items()}
     told = {name: ([finding.element if finding.file else "the rule" for finding in of], of.examined) for name, of in said.items()}
     # Of both members, `of_p` is counted once, though two runs select it.
-    assert told == {"holds": ([], 1), "fails": (["of_p"], 1), "expects none": (["the rule"], 1), "of both members": ([], 2)}
+    assert told == {"holds": (["of_p"], 1), "fails": (["of_p", "of_p"], 1), "expects none": (["of_p", "the rule"], 1), "of both members": ([], 2)}
+    causes = {name: [finding.message for finding in of if "is not known" in finding.message] for name, of in said.items()}
+    assert [len(of) for of in causes.values()] == [1, 1, 1, 0], causes
+    assert all("only another run of pytest finds `marks_x`" in cause for of in causes.values() for cause in of), causes
 
 
 def test_a_derivation_lists_each_folder_once(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

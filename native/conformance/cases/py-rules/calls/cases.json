@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "71546bbdf8cb05d3cbe02495a78a282720cdadd9653b4914020514af2dfb18af",
-  "fixture": "04dd6a27ba7313c4247c4273fb0ca2a2e4830ac1a9532e6e1eeb52c179c5ecb3"
+  "rules.json": "44115bf307ca38675e8c6712b2be38b05f2c308aa6f0fc90d36fbf97a447d671",
+  "fixture": "665cc35e72ed1da89fc2b12c82df5ec56442756f61ea4cd3bc6a7a3562243046"
  },
  "rules": [
   "calls by each import",
@@ -295,7 +295,29 @@
   "a misspelt builtin: kept, and others forbidden",
   "a module is not called: kept, and forbidden",
   "a module is not called: kept, and none expected",
-  "a module is not called: kept, and others forbidden"
+  "a module is not called: kept, and others forbidden",
+  "of a module of the project's in a folder that is no root",
+  "of a module of the project's in a folder that is given",
+  "of a module of the project's in a folder that is no root: kept, and none expected",
+  "read of a module of the project's in a folder that is no root",
+  "decorated by a module of the project's in a folder that is no root: none expected",
+  "taken of a module of the project's in a folder that is no root",
+  "of a module of the project's in a folder that is no root, beside another finder",
+  "of a module that the project's package lacks",
+  "of a module that the project's package lacks, by a relative import",
+  "a name that a module of the project's lacks",
+  "a star import of a module that the project's package lacks",
+  "handed on by a module of the project's, of one that its package lacks",
+  "of a module that the project's package lacks, where the import may fail",
+  "of another's module that is not installed",
+  "handed on by a module of the project's, of another's module that is not installed",
+  "handed on by a `*` import of a module that the project's package lacks",
+  "handed on by two `*` imports, of a module that the project's package lacks",
+  "a star import of a module whose own is of one that the project's package lacks",
+  "handed on by a `*` import of another's module that is not installed",
+  "of a module that another's package lacks, under a name the project has a part of",
+  "of a module that no part of a namespace package has, one of them the project's",
+  "of either of two modules that the project's package lacks"
  ],
  "answers": {
   "3.12": {
@@ -8581,6 +8603,461 @@
        "because": null,
        "docs": null,
        "suggestion": "Name what the module defines (`os.path.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is given": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "`mark()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root: kept, and none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' and call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "whether `mark()` calls `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "read of a module of the project's in a folder that is no root": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 4,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "decorated by a module of the project's in a folder that is no root: none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/decorated.py' and have decorator 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/decorated.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_its_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_its_module.py",
+       "element": "marks.mark",
+       "line": 3,
+       "message": "what `marks.mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, by a relative import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_dot.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_dot.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module of the project's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/no_such_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/no_such_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.util.mark`, and `app.util` is `lacked/app/util.py`, which binds no `mark` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module that the project's package lacks": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "len",
+       "line": 3,
+       "message": "what `len()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of one that its package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/handed.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/either.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/either.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._speed`, and `app._speed` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of another's module that is not installed": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a `*` import of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by two `*` imports, of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_second.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_second.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module whose own is of one that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/star_of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/star_of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a `*` import of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that another's package lacks, under a name the project has a part of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that no part of a namespace package has, one of them the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_shared.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_shared.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -16881,6 +17358,461 @@
        "because": null,
        "docs": null,
        "suggestion": "Name what the module defines (`os.path.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is given": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "`mark()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root: kept, and none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' and call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "whether `mark()` calls `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "read of a module of the project's in a folder that is no root": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 4,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "decorated by a module of the project's in a folder that is no root: none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/decorated.py' and have decorator 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/decorated.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_its_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_its_module.py",
+       "element": "marks.mark",
+       "line": 3,
+       "message": "what `marks.mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, by a relative import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_dot.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_dot.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module of the project's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/no_such_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/no_such_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.util.mark`, and `app.util` is `lacked/app/util.py`, which binds no `mark` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module that the project's package lacks": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "len",
+       "line": 3,
+       "message": "what `len()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of one that its package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/handed.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/either.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/either.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._speed`, and `app._speed` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of another's module that is not installed": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a `*` import of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by two `*` imports, of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_second.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_second.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module whose own is of one that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/star_of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/star_of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a `*` import of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that another's package lacks, under a name the project has a part of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that no part of a namespace package has, one of them the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_shared.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_shared.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -25206,6 +26138,461 @@
        "because": null,
        "docs": null,
        "suggestion": "Name what the module defines (`os.path.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is given": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "`mark()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root: kept, and none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' and call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "whether `mark()` calls `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "read of a module of the project's in a folder that is no root": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 4,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "decorated by a module of the project's in a folder that is no root: none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/decorated.py' and have decorator 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/decorated.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_its_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_its_module.py",
+       "element": "marks.mark",
+       "line": 3,
+       "message": "what `marks.mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, by a relative import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_dot.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_dot.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module of the project's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/no_such_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/no_such_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.util.mark`, and `app.util` is `lacked/app/util.py`, which binds no `mark` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module that the project's package lacks": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "len",
+       "line": 3,
+       "message": "what `len()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of one that its package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/handed.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/either.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/either.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._speed`, and `app._speed` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of another's module that is not installed": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a `*` import of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by two `*` imports, of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_second.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_second.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module whose own is of one that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/star_of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/star_of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a `*` import of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that another's package lacks, under a name the project has a part of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that no part of a namespace package has, one of them the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_shared.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_shared.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -33543,6 +34930,461 @@
        "because": null,
        "docs": null,
        "suggestion": "Name what the module defines (`os.path.…`). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is given": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "`mark()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root: kept, and none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' and call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "whether `mark()` calls `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "read of a module of the project's in a folder that is no root": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'app/by_root.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 4,
+       "message": "what `mark` uses is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "decorated by a module of the project's in a folder that is no root: none expected": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/decorated.py' and have decorator 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/decorated.py",
+       "element": "kept",
+       "line": 4,
+       "message": "whether a decorator of `kept` is `os.getenv` is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module of the project's in a folder that is no root": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_its_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_its_module.py",
+       "element": "marks.mark",
+       "line": 3,
+       "message": "what `marks.mark()` calls is not known: it comes from `marks`, and `marks` is neither a module of the project nor installed in this environment, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, correct the name, or, if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module of the project's in a folder that is no root, beside another finder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_root.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_root.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `marks`, and no folder holds `marks`, and the environment's own import finder (`EditableFinder`) may, though the project's `lacked/tools/marks.py` bears the name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Install the package that provides it in this environment, or, where the finder serves it, install the project as a plain package or name the folder the finder serves in project({ scriptDirs }), or if the program runs with `tools` on its path, add project({ scriptDirs: ['tools'] }). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, by a relative import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/by_dot.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/by_dot.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module of the project's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/no_such_name.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/no_such_name.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.util.mark`, and `app.util` is `lacked/app/util.py`, which binds no `mark` that can be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name, or import it from the module that defines it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module that the project's package lacks": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "calls that reside in 'app/starred.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/starred.py",
+       "element": "len",
+       "line": 3,
+       "message": "what `len()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of one that its package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/handed.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of a module that the project's package lacks, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/either.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/either.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._speed`, and `app._speed` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of another's module that is not installed": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a module of the project's, of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "handed on by a `*` import of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by two `*` imports, of a module that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_second.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_second.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a star import of a module whose own is of one that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/star_of_all.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/star_of_all.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it may come from `app.gone`, and `app.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "handed on by a `*` import of another's module that is not installed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that another's package lacks, under a name the project has a part of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "of a module that no part of a namespace package has, one of them the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_shared.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_shared.py",
+       "element": "mark",
+       "line": 3,
+       "message": "what `mark()` calls is not known: it comes from `shared.gone`, and `shared.gone` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "of either of two modules that the project's package lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'app/of_two.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "lacked/app/of_two.py",
+       "element": "mark",
+       "line": 6,
+       "message": "what `mark()` calls is not known: it comes from `app._slow`, and `app._slow` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],

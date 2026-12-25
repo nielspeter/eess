@@ -2171,7 +2171,7 @@ class Project:
 
     def not_known(self, row: dict, reading: Reading, file: str) -> list:
         """What an import names that nothing holds, or that may be another than the one found: each module, whether its name may
-        settle what it is not, and why."""
+        settle what it is not, and why; and what a rule of imports says of one that nothing holds."""
         asking, self.walks.asking = getattr(self.walks, "asking", False), True
         try:
             out, named = [], self.things(row, reading, file)
@@ -2179,12 +2179,14 @@ class Project:
             self.walks.asking = asking
         for thing in [named["module"], *named["others"]]:
             if thing.get("unplaced"):
-                out.append((thing["unplaced"][0], thing["missing"], f"`{thing['unplaced'][0]}`, which it comes from, is no module eess-py finds"))
+                name, comes = thing["unplaced"][0], "may come" if row["name"] == "*" else "comes"
+                out.append((name, thing["missing"], f"`{name}`, which it comes from, is no module eess-py finds",
+                            (f"it {comes} from `{name}`, and {thing['why']}", thing.get("where_borne"))))
             elif thing.get("replaced") or "places" in thing and thing["rivals"]:
-                out.append((thing["module"], False, f"`{thing['module']}`, which it comes from, may be another module than the one found"))
+                out.append((thing["module"], False, f"`{thing['module']}`, which it comes from, may be another module than the one found", None))
             elif "perhaps" in thing and thing["owner"] == "project":
                 # As the engine says it: a package whose path may be another's says no reason where nothing declines it.
-                out.append((thing["perhaps"], False, thing["why"] or ""))
+                out.append((thing["perhaps"], False, thing["why"] or "", None))
         return out
 
     # What `names.py` asks of the project's files.
@@ -2433,9 +2435,10 @@ class Project:
                 return False
         return True
 
-    def asks(self, read, file: str, own, texts: list, whole: bool, as_written=False) -> tuple:
+    def asks(self, read, file: str, own, texts: list, whole: bool, as_written=False, lacked=False) -> tuple:
         """Whether a read names one of `texts`, or what is in one where `whole`: true, false, or why that is not known;
-        and which, as the rule writes it."""
+        and which, as the rule writes it. `lacked`: what is taken of a module of the project's own that is not found is not known,
+        by whatever name (bug 0969)."""
         asked, said = self.meanings(tuple(texts), whole)[0], []
         for meaning, held in self.means(read, file, own, tuple(texts), whole, as_written):
             certain, may, other = meaning.said(held["things"], asked.sure, asked.doubted)
@@ -2447,7 +2450,42 @@ class Project:
         if any(may for *_, may in said):
             whys = [meaning.why(read, file, own, as_written) for meaning, *_ in said]
             return min(filter(None, whys), default=meant.MORE), None
-        return self.in_a_gap([gap for _, held, *_ in said for gap in held["gaps"]], texts, whole), None
+        gaps = [gap for _, held, *_ in said for gap in held["gaps"]]
+        return self.in_a_gap(gaps, texts, whole) or lacked and self.lacked(gaps) or False, None
+
+    def lacked(self, gaps: list):
+        """Why nobody says what a name is, whatever is asked for: the module it is taken from is the project's own, and is not found
+        here. It is the project's own where a file of the project is that module once its folder is given as one modules are imported
+        from, and where the project has the package that would hold it. Of anyone else's nothing is said: what that hands on is
+        followed nowhere, installed or not."""
+        whys = set()
+        for module, (why, where_borne) in {(gap.module, gap.lacked) for gap in gaps if gap.lacked}:
+            path, folder = self.bears(module) or (None, None)
+            if folder and not where_borne:
+                # A finder or a `.pth` line may serve it, and so may the folder.
+                reason, to_do = parted(why)
+                whys.add(or_else(f"{reason}, though the project's `{self.from_cwd(path)}` bears the name" + (f"; {to_do}" if to_do else ""), on_its_path(folder)))
+            elif not folder and where_borne == INSTALL_OR_CORRECT and self.has_the_package_of(module):
+                # The package that would hold it is the project's, so no other provides it.
+                whys.add(f"{parted(why)[0]}; generate or install the module, or correct the name")
+            elif folder or self.has_the_package_of(module):
+                whys.add(self.why({"why": why, "where_borne": where_borne}, (path, folder) if folder else None))
+        return min(whys, default=None)
+
+    def has_the_package_of(self, module: str) -> bool:
+        """Whether what would hold a module, which nothing does, is the project's: the nearest name over it that is found as more than
+        folders with no Python. But a name that a module of the project's imports is not the project's for that: it hands on what
+        it imports."""
+        over, _, name = module.rpartition(".")
+        read = [self.source_of(answer) for answer in self.found(over) if answer["found"] == "file"] if over else []
+        if any(each["name"] == name for facts in read if facts for each in facts["imported"]):
+            return False
+        while over:
+            found = [answer for answer in self.found(over) if not self.only_folders(answer)]
+            if found:
+                return any(place["owner"] in ("project", None) or place["paths"] for answer in found for place in self.module(answer)["places"])
+            over = over.rpartition(".")[0]
+        return False
 
     def in_a_gap(self, held: list, texts: list, whole: bool):
         """Why what is taken of a module that is not known may be one of `texts`: it may define that by another name of its own, but
@@ -3446,7 +3484,7 @@ def have_decorator(function, facts, asked, project, file, own):
         if name is None:
             why_not = why_not or f"`@{written}` is no name"
             continue
-        held, _ = project.asks(reads[(name["line"], name["col"], tuple(name["parts"]))], file, own, asked, False, True)
+        held, _ = project.asks(reads[(name["line"], name["col"], tuple(name["parts"]))], file, own, asked, False, True, lacked=True)
         if held is True:
             return True
         why_not = why_not or held or None
@@ -3472,7 +3510,7 @@ def admitted(rule, element, facts, project, file, own):
             holds = have_decorator(element, facts, args, project, file, own)
         elif name == "call":
             # A callee that is no dotted name is of nothing a rule asks for by name.
-            holds = bool(element["parts"]) and project.asks(element, file, own, args, False)[0]
+            holds = bool(element["parts"]) and project.asks(element, file, own, args, False, lacked=True)[0]
         elif name == "areTypeIgnores":
             holds = element["kind"] == "type_ignore"
         elif name == "catchBroadly":
@@ -3688,7 +3726,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     continue
                 if name in ("notCall", "notRead"):
                     named, verb = (written_call(element), "calls") if name == "notCall" else (as_called(element), "uses")
-                    held, which = imports.asks(element, str(root / path), own, args, name == "notRead") if element["parts"] else (False, None)
+                    held, which = imports.asks(element, str(root / path), own, args, name == "notRead", lacked=True) if element["parts"] else (False, None)
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
                     found = [(named.removesuffix("()").removeprefix("@"), element["line"], message, held is not True)] if held else []
                 elif rule["subject"] == "variables":

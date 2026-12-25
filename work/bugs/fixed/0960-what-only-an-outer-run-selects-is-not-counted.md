@@ -67,6 +67,6 @@ No recorded answer moves: the recorded cases are judged in one run.
 
 ## Out of scope
 
-- `have_decorator` tells no cause of a decorator from a module that no run finds: [bug 0969](../0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md).
+- `have_decorator` tells no cause of a decorator from a module that no run finds: [bug 0969](./0969-a-name-taken-from-a-module-nobody-finds-is-said-to-be-none-of-those-asked-for.md).
 - An element that one run selects and another leaves undecided is counted as both, and the rule is red by the cause.
 - `select` in the engine hands back two elements of one name on one line as one: [bug 0961](../0961-select-hands-back-two-elements-of-one-line-as-one.md).

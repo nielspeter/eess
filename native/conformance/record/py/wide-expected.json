@@ -78,7 +78,41 @@
  },
  "packages": {
   "causes": 15970,
-  "causes of a long name": {},
+  "causes of a long name": {
+   "IPython": 28,
+   "cffi": 38,
+   "chromadb": 309,
+   "coverage": 2,
+   "cross_web": 9,
+   "debugpy": 14749,
+   "defusedxml": 8,
+   "fsspec": 13,
+   "hypothesis": 161,
+   "langsmith": 40,
+   "logfire": 77,
+   "nomic": 5,
+   "onnxruntime": 1398,
+   "oracledb": 7,
+   "packaging": 8,
+   "pathspec": 19,
+   "portalocker": 7,
+   "prompt_toolkit": 2,
+   "psycopg": 5,
+   "pwdlib": 3,
+   "pydantic_ai": 345,
+   "pympler": 30,
+   "pytest_benchmark": 1,
+   "pythonjsonlogger": 5,
+   "redis": 6,
+   "requests_toolbelt": 2,
+   "sentry_sdk": 228,
+   "setuptools": 48,
+   "sqlalchemy": 18,
+   "strawberry": 142,
+   "tqdm": 1,
+   "zmq": 595,
+   "zstandard": 38
+  },
   "causes of cycles": {
    "IPython": 32,
    "PIL": 44,
@@ -412,14 +446,17 @@
      "findings": 9622
     },
     "no Any, argv or warning": {
+     "causes": 8,
      "examined": 113459,
      "findings": 80
     },
     "no environment read": {
+     "causes": 8,
      "examined": 113459,
      "findings": 36
     },
     "no environment read by a call": {
+     "causes": 1,
      "examined": 38674,
      "findings": 20
     },
@@ -434,15 +471,17 @@
      "findings": 486
     },
     "no name of seven parts": {
+     "causes": 8,
      "examined": 113459,
      "findings": 0
     },
     "no print, open or eval": {
+     "causes": 1,
      "examined": 38674,
      "findings": 64
     },
     "no raw query": {
-     "causes": 1,
+     "causes": 2,
      "examined": 38674,
      "findings": 0
     },
@@ -455,6 +494,7 @@
      "findings": 543
     },
     "no user read by name": {
+     "causes": 8,
      "examined": 113459,
      "findings": 0
     },
@@ -482,6 +522,7 @@
      "findings": 0
     },
     "of the calls that read a variable or print, none prints": {
+     "causes": 1,
      "examined": 44,
      "findings": 24
     },
@@ -594,10 +635,12 @@
      "findings": 258
     },
     "no Any, argv or warning": {
+     "causes": 1,
      "examined": 46894,
      "findings": 2166
     },
     "no environment read": {
+     "causes": 1,
      "examined": 46894,
      "findings": 15
     },
@@ -615,6 +658,7 @@
      "findings": 0
     },
     "no name of seven parts": {
+     "causes": 1,
      "examined": 46894,
      "findings": 0
     },
@@ -845,14 +889,17 @@
      "findings": 9622
     },
     "no Any, argv or warning": {
+     "causes": 8,
      "examined": 113459,
      "findings": 80
     },
     "no environment read": {
+     "causes": 8,
      "examined": 113459,
      "findings": 36
     },
     "no environment read by a call": {
+     "causes": 1,
      "examined": 38674,
      "findings": 20
     },
@@ -867,15 +914,17 @@
      "findings": 486
     },
     "no name of seven parts": {
+     "causes": 8,
      "examined": 113459,
      "findings": 0
     },
     "no print, open or eval": {
+     "causes": 1,
      "examined": 38674,
      "findings": 64
     },
     "no raw query": {
-     "causes": 1,
+     "causes": 2,
      "examined": 38674,
      "findings": 0
     },
@@ -888,6 +937,7 @@
      "findings": 543
     },
     "no user read by name": {
+     "causes": 8,
      "examined": 113459,
      "findings": 0
     },
@@ -915,6 +965,7 @@
      "findings": 0
     },
     "of the calls that read a variable or print, none prints": {
+     "causes": 1,
      "examined": 44,
      "findings": 24
     },
@@ -947,14 +998,17 @@
      "findings": 63
     },
     "no Any, argv or warning": {
+     "causes": 34,
      "examined": 15292,
      "findings": 589
     },
     "no environment read": {
+     "causes": 34,
      "examined": 15292,
      "findings": 1
     },
     "no environment read by a call": {
+     "causes": 23,
      "examined": 3302,
      "findings": 9
     },
@@ -969,10 +1023,12 @@
      "findings": 61
     },
     "no name of seven parts": {
+     "causes": 34,
      "examined": 15292,
      "findings": 0
     },
     "no print, open or eval": {
+     "causes": 23,
      "examined": 3302,
      "findings": 1
     },
@@ -990,6 +1046,7 @@
      "findings": 0
     },
     "of the calls that read a variable or print, none prints": {
+     "causes": 23,
      "examined": 10,
      "findings": 1
     },
@@ -1009,11 +1066,12 @@
      "findings": 251
     },
     "abstract methods hinted": {
+     "causes": 22,
      "examined": 71,
      "findings": 0
     },
     "deprecated functions hinted": {
-     "causes": 2,
+     "causes": 24,
      "examined": 13,
      "findings": 0
     },
@@ -1022,14 +1080,17 @@
      "findings": 258
     },
     "no Any, argv or warning": {
+     "causes": 472,
      "examined": 46894,
      "findings": 2166
     },
     "no environment read": {
+     "causes": 472,
      "examined": 46894,
      "findings": 15
     },
     "no environment read by a call": {
+     "causes": 162,
      "examined": 11255,
      "findings": 7
     },
@@ -1043,6 +1104,7 @@
      "findings": 0
     },
     "no name of seven parts": {
+     "causes": 472,
      "examined": 46894,
      "findings": 0
     },
@@ -1052,6 +1114,7 @@
      "findings": 21
     },
     "no print, open or eval": {
+     "causes": 162,
      "examined": 11255,
      "findings": 26
     },
@@ -1064,6 +1127,7 @@
      "findings": 89
     },
     "of the calls that read a variable or print, none prints": {
+     "causes": 162,
      "examined": 33,
      "findings": 26
     },

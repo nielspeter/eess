@@ -10,6 +10,7 @@ use super::sought::{Goals, MOST_GOALS};
 use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
 use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
+use crate::imports::why_its_own_is_lacked;
 use crate::modules::{Modules, Settled};
 use crate::resolve::{Found, Order, first_name};
 
@@ -23,6 +24,8 @@ pub(crate) struct Asked {
     /// Those modules of them that the rule declares missing (`.expectMissing()`).
     missing: BTreeSet<String>,
     asks: Asks,
+    /// Whether what is taken of a module of the project's own that is not found may be one of these, by whatever name.
+    of_the_lacked: bool,
     /// Each as the project's modules give it.
     goals: RefCell<Goals>,
     /// What each read it was asked of is.
@@ -63,8 +66,17 @@ impl Asked {
             held: names.iter().map(held).collect(),
             missing: missing.map(held).collect(),
             asks,
+            of_the_lacked: false,
             goals: Goals::of(names, modules).into(),
             answered: RefCell::default(),
+        }
+    }
+
+    /// Asked too of what is taken of a module of the project's own that is not found, which may be one of these by whatever name.
+    pub(crate) fn of_the_lacked_too(self) -> Asked {
+        Asked {
+            of_the_lacked: true,
+            ..self
         }
     }
 }
@@ -149,7 +161,10 @@ impl<'m, 'p> Meant<'m, 'p> {
         if let Some(known) = asked.answered.borrow().get(&self.id) {
             return known.clone();
         }
-        let answer = self.judge(asked);
+        let answer = match self.judge(asked) {
+            Names::No if asked.of_the_lacked => self.lacked().map_or(Names::No, Names::Open),
+            known => known,
+        };
         asked.answered.borrow_mut().insert(self.id, answer.clone());
         answer
     }
@@ -197,6 +212,15 @@ impl<'m, 'p> Meant<'m, 'p> {
         }
         self.in_a_gap(asked)
             .map_or(Names::No, |why| Names::Open(why.to_string()))
+    }
+
+    /// Why it may be anything: a module of the project's own that it is taken of is not found.
+    fn lacked(&self) -> Option<String> {
+        let gaps = self.names.gaps.iter().flat_map(|gaps| gaps.iter());
+        let whys = gaps.filter_map(|gap| {
+            why_its_own_is_lacked(self.modules, &gap.module, gap.lacked.as_ref()?)
+        });
+        whys.min()
     }
 
     /// Why one of `asked` may be what it takes of a module that is not known: whatever the module is, this it defines. But

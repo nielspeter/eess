@@ -1907,7 +1907,7 @@
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -1920,6 +1920,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
+      },
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -1948,11 +1960,22 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [
-      "zero-examined: none of the 2 functions left by `resideIn('app/twice.py')` is decorated with `functools.wraps`; correct the name"
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.wraps' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.wraps` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
      ],
-     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5755,7 +5778,7 @@
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -5768,6 +5791,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
+      },
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -5796,11 +5831,22 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [
-      "zero-examined: none of the 2 functions left by `resideIn('app/twice.py')` is decorated with `functools.wraps`; correct the name"
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.wraps' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.wraps` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
      ],
-     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -9622,7 +9668,7 @@
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -9635,6 +9681,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
+      },
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -9663,11 +9721,22 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [
-      "zero-examined: none of the 2 functions left by `resideIn('app/twice.py')` is decorated with `functools.wraps`; correct the name"
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.wraps' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.wraps` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
      ],
-     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -13501,7 +13570,7 @@
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -13514,6 +13583,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
+      },
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -13542,11 +13623,22 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [
-      "zero-examined: none of the 2 functions left by `resideIn('app/twice.py')` is decorated with `functools.wraps`; correct the name"
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.wraps' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.wraps` is not known: it comes from `app.compat`, and `app.compat` is neither a module of the project nor installed in this environment",
+       "because": null,
+       "docs": null,
+       "suggestion": "Generate or install the module, or correct the name. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
      ],
-     "findings": [],
      "red": true,
      "leftOut": [
       {

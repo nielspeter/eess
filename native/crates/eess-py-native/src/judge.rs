@@ -470,7 +470,7 @@ impl PyRule {
                 }),
                 ("haveDecorator" | "call", PyArgs::Names(names)) => Box::new(ByName {
                     names,
-                    asked: Asked::of(names, self.missing(), Asks::It, modules),
+                    asked: Asked::of(names, self.missing(), Asks::It, modules).of_the_lacked_too(),
                     modules,
                 }),
                 (name, _) => return Err(format!("{name}() is judged by no filter")),
@@ -585,14 +585,13 @@ impl PyRule {
             (Cycles::new(modules, deferred, &self.words), fix)
         });
         let named = match (condition.name, &condition.args) {
-            ("notCall", PyArgs::Names(names)) => {
-                Some(Asked::of(names, self.missing(), Asks::It, modules))
-            }
-            ("notRead", PyArgs::Names(names)) => {
-                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))
-            }
+            ("notCall", PyArgs::Names(names)) => Some((names, Asks::It)),
+            ("notRead", PyArgs::Names(names)) => Some((names, Asks::WhatItHolds)),
             _ => None,
         };
+        let named = named.map(|(names, asks)| {
+            Asked::of(names, self.missing(), asks, modules).of_the_lacked_too()
+        });
         if let Some(asked) = &named {
             for element in selected {
                 self.evaluate_names(asked, element, modules, &mut judged);
@@ -3619,6 +3618,91 @@ mod tests {
         rule_request(request.as_object().unwrap(), select, &cwd)
             .unwrap()
             .said
+    }
+
+    /// What is taken of a module that another run of pytest alone finds is not known, by whatever name (bug 0969): `mark` may be
+    /// `functools.cache`. The filter says so too, so what is expected empty is not. In its own run it is what the module gives. So it
+    /// is where a library has the first part of the module's name, whose the module would be but for the other run.
+    #[test]
+    fn a_name_that_another_run_has_the_module_of_is_not_known() {
+        let dir = two_members("taken");
+        let uses = "from marks_x import mark\n\n\n@mark\ndef kept(): ...\n";
+        std::fs::write(dir.join("apps/a/tests/test_a.py"), uses).unwrap();
+        std::fs::write(dir.join("apps/b/tests/test_b.py"), uses).unwrap();
+        let marks = "from functools import cache as mark\n";
+        std::fs::write(dir.join("apps/b/tests/marks_x.py"), marks).unwrap();
+        // The library lies outside the project, as an installed one is another's.
+        let site = dir.with_extension("site");
+        std::fs::create_dir_all(site.join("extra")).unwrap();
+        std::fs::write(site.join("extra/__init__.py"), "").unwrap();
+        for (file, text) in [
+            ("apps/b/tests/extra/__init__.py", ""),
+            ("apps/b/tests/extra/marks.py", marks),
+            (
+                "apps/a/tests/test_d.py",
+                &uses.replace("marks_x", "extra.marks"),
+            ),
+        ] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let mut environment = bare_environment();
+        environment["sys_path"] = json!([site]);
+        let root = |path: &str| json!({ "path": path, "reason": "the test's" });
+        let expect = |file: &str, subject: &str, asks: &[Value]| {
+            let mut steps = vec![step("that", json!([])), step("resideIn", json!([file]))];
+            steps.extend_from_slice(asks);
+            let said = said_in(
+                &dir,
+                &json!({
+                    "plan": { "chain": chain(subject, json!(steps)) }, "environment": environment,
+                    "roots": [root("apps/a/src"), root("apps/b/src")], "runs": members(),
+                    "declared": { "runs": "members" },
+                }),
+            );
+            let findings = said["findings"].as_array().unwrap().clone();
+            let of_the_file = findings.into_iter().filter(|f| f["line"] == 4);
+            let words = |f: Value| f["message"].as_str().unwrap_or_default().to_owned();
+            of_the_file.map(words).collect::<Vec<String>>()
+        };
+        let (should, name) = (step("should", json!([])), json!(["functools.cache"]));
+        let decorated = [
+            step("haveDecorator", name.clone()),
+            should.clone(),
+            step("notHaveTypeHints", json!([])),
+            step("expectEmpty", json!([])),
+        ];
+        for (subject, asks) in [
+            ("functions", decorated.to_vec()),
+            ("calls", vec![should.clone(), step("notCall", name.clone())]),
+            ("references", vec![should, step("notRead", name)]),
+        ] {
+            for (file, module) in [("test_a", "marks_x"), ("test_d", "extra.marks")] {
+                let there = expect(&format!("apps/a/tests/{file}.py"), subject, &asks);
+                let why = format!(
+                    "is not known: it comes from `{module}`, and only another run of pytest finds `{module}` (the run from `apps/b`)"
+                );
+                assert!(
+                    there.len() == 1 && there[0].contains(&why),
+                    "{subject}: {there:?}"
+                );
+            }
+            let here = expect("apps/b/tests/test_b.py", subject, &asks);
+            assert!(
+                here.iter().all(|said| !said.contains("not known")),
+                "{subject}: {here:?}"
+            );
+            let judged = here
+                .iter()
+                .filter(|said| said.contains("`functools.cache`, which the rule forbids"));
+            assert_eq!(
+                judged.count(),
+                usize::from(subject != "functions"),
+                "{subject}: {here:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&site);
     }
 
     /// A name of the rule's is asked of each run whose files the rule selects, and answered once (bug 0915): `only_b` is a module
