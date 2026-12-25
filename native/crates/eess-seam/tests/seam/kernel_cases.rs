@@ -6,7 +6,9 @@
 //! the seam's reading of a host's arguments and its writing of the answer (a list of the caller's
 //! own findings answered by their places, a receipt's gate as what it appended, a refusal as what
 //! stock throws). A case that reads or writes the disk, or whose input is not data, is left to the
-//! kernel's runner and counted, never judged here. Recorded answers are never edited.
+//! kernel's runner and counted, never judged here. Recorded answers are never edited: a case whose
+//! answer is decided (`decided.json` beside the cases, SCHEMA.md "Decided answers") is held to the
+//! decided one, which the kernel's runner pins and finds stale.
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -406,8 +408,15 @@ fn staged(case: &Value) -> Option<Vec<PathBuf>> {
     Some(roots)
 }
 
-/// One case asked at the seam's door: `None` when it answers as stock did, else the difference.
-fn differs(engine: &Engine, root: &Path, function: &str, case: &Value) -> Option<String> {
+/// One case asked at the seam's door: `None` when it answers as stock did, or as its decided answer
+/// says where it has one, else the difference.
+fn differs(
+    engine: &Engine,
+    root: &Path,
+    function: &str,
+    case: &Value,
+    decided: Option<&Value>,
+) -> Option<String> {
     let at = root.to_string_lossy();
     let case = located(case, &at);
     let input = case["input"].as_array().cloned().unwrap_or_default();
@@ -440,9 +449,10 @@ fn differs(engine: &Engine, root: &Path, function: &str, case: &Value) -> Option
     let got = read_back(function, &args, &said)
         .map(|v| place::rooted_value(&v, mine))
         .map_err(|v| place::rooted_value(&v, mine));
-    let want = match case.get("threw") {
-        Some(t) => Err(place::rooted_value(&plain(t), theirs)),
-        None => Ok(place::rooted_value(&plain(&case["output"]), theirs)),
+    let want = match (decided, case.get("threw")) {
+        (Some(pinned), _) => Ok(plain(&pinned["answer"]["value"])),
+        (None, Some(t)) => Err(place::rooted_value(&plain(t), theirs)),
+        (None, None) => Ok(place::rooted_value(&plain(&case["output"]), theirs)),
     };
     let orders = |v: &Value| {
         let mut out = Vec::new();
@@ -450,14 +460,22 @@ fn differs(engine: &Engine, root: &Path, function: &str, case: &Value) -> Option
         out
     };
     let same = match (&got, &want) {
-        (Ok(a), Ok(b)) | (Err(a), Err(b)) => canon(a) == canon(b) && orders(a) == orders(b),
+        // A decided answer is written in the kernel runner's order of keys, so its order is not asked.
+        (Ok(a), Ok(b)) | (Err(a), Err(b)) => {
+            canon(a) == canon(b) && (decided.is_some() || orders(a) == orders(b))
+        }
         _ => false,
     };
     let shown = |r: &Result<Value, Value>| match r {
         Ok(v) => format!("returned {v}"),
         Err(v) => format!("threw {v}"),
     };
-    (!same).then(|| format!("seam {}\nstock {}", shown(&got), shown(&want)))
+    let whose = if decided.is_some() {
+        "decided"
+    } else {
+        "stock"
+    };
+    (!same).then(|| format!("seam {}\n{whose} {}", shown(&got), shown(&want)))
 }
 
 /// The staged folders are at their recorded `/tmp` paths, which every process on the machine
@@ -485,7 +503,10 @@ fn the_kernels_recorded_calls_answer_at_the_seams_door_as_stock_did() {
     let engine = Engine::new();
     let root = eess_root();
     let dir = here().join("../../conformance/cases/kernel");
+    let decided: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("decided.json")).unwrap()).unwrap();
     let mut judged = 0;
+    let mut by_record = 0;
     let mut left_out: BTreeMap<&str, usize> = BTreeMap::new();
     let mut wrong = Vec::new();
     for function in FUNCTIONS {
@@ -507,7 +528,9 @@ fn the_kernels_recorded_calls_answer_at_the_seams_door_as_stock_did() {
                 Vec::new()
             };
             judged += 1;
-            let d = differs(&engine, &root, function, case);
+            let pinned = decided["cases"].get(case["key"].as_str().unwrap());
+            by_record += usize::from(pinned.is_some());
+            let d = differs(&engine, &root, function, case, pinned);
             for folder in made {
                 std::fs::remove_dir_all(folder).unwrap();
             }
@@ -516,7 +539,9 @@ fn the_kernels_recorded_calls_answer_at_the_seams_door_as_stock_did() {
             }
         }
     }
-    eprintln!("{judged} judged; left to the kernel's runner: {left_out:?}");
+    eprintln!(
+        "{judged} judged, {by_record} of them by a decided answer; left to the kernel's runner: {left_out:?}"
+    );
     assert!(judged >= 304, "only {judged} cases judged");
     assert!(
         wrong.is_empty(),

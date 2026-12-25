@@ -69,6 +69,26 @@ def test_a_finding_exits_1_with_the_kernels_report(app: pathlib.Path) -> None:
     assert json_run.returncode == 1 and '"ruleId": "app/no-stdlib"' in json_run.stdout + json_run.stderr
 
 
+def test_each_import_that_cannot_be_judged_is_in_the_report(app: pathlib.Path) -> None:
+    """Bug 0782: three packages that one module imports and nothing holds were one finding, said to be told three times, and an
+    author learnt of the next as each was installed."""
+    names = ["no_such_yaml", "no_such_toml", "no_such_redis"]
+    (app / "app/three.py").write_text("".join(f"import {name}\n" for name in names), encoding="utf-8")
+    file = rules(app, '''
+        only = modules(p).that().reside_in("app/three.py").should()
+        RULES = [only.not_import(stdlib()).rule(id="app/no-stdlib"), only.not_import(stdlib()).rule(id="app/no-stdlib")]
+    ''')
+    ran = eess(app, "check", "--format", "json", file)
+    said = json.loads(ran.stdout)
+    # Two rules of one id tell of each alike, so each is listed once, and said to be told twice.
+    assert [(v["line"], [name for name in names if f"`{name}`" in v["message"]]) for v in said["violations"]] == [
+        (line, [name]) for line, name in enumerate(names, 1)], said
+    assert all("Reported 2 times in this run" in v["message"] for v in said["violations"]), said
+    terminal = eess(app, "check", "--format", "terminal", file)
+    assert (ran.returncode, terminal.returncode) == (1, 1)
+    assert all(f"app/three.py:{line}" in terminal.stderr and f"`{name}` is neither" in terminal.stderr for line, name in enumerate(names, 1)), terminal.stderr
+
+
 @pytest.mark.parametrize(("where", "glob", "found"), [(".", "tests/**", "pkg/tests/test_a.py"), ("pkg", "a.py", "pkg/a.py")])
 def test_a_projects_root_is_read_from_the_folder_eess_check_is_run_in(tmp_path: pathlib.Path, where: str, glob: str,
                                                                         found: str) -> None:

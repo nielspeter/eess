@@ -226,36 +226,25 @@ fn violations(function: &str, args: &[Value]) -> Result<Value, String> {
         }
         _ => {
             let given = list(function, arg(args, 0))?;
-            let deduped = eess_kernel::dedupe::dedupe_config_findings(given.clone());
-            json!(folded(&given, &deduped))
+            let listed = eess_kernel::dedupe::listed(given.clone());
+            json!(folded(&given, &listed))
         }
     })
 }
 
-/// `dedupeConfigFindings`' answer as places in what it was given: each kept finding by its place,
-/// with its `message` and `suggestion` when it folded others into it (a copy, in eess).
-fn folded(given: &[Violation], deduped: &[Violation]) -> Vec<Value> {
-    let mut next = 0;
-    deduped
-        .iter()
-        .filter_map(|v| {
-            let same = |g: &Violation| {
-                g.rule == v.rule
-                    && g.rule_id == v.rule_id
-                    && g.element == v.element
-                    && g.file == v.file
-            };
-            let k = (next..given.len()).find(|&k| same(&given[k]))?;
-            next = k + 1;
-            let mut at = Map::new();
-            at.insert("at".into(), json!(k));
-            if given[k].message != v.message {
-                at.insert("message".into(), json!(v.message));
-                at.insert("suggestion".into(), json!(v.suggestion));
-            }
-            Some(Value::Object(at))
-        })
-        .collect()
+/// `dedupeConfigFindings`' answer as places in what it was given: each finding it lists by the place the kernel says it has there,
+/// with its `message` and `suggestion` when it was told more than once (a copy, in eess).
+fn folded(given: &[Violation], listed: &[(usize, Violation)]) -> Vec<Value> {
+    let one = |(place, v): &(usize, Violation)| {
+        let mut at = Map::new();
+        at.insert("at".into(), json!(place));
+        if given.get(*place).is_none_or(|g| g.message != v.message) {
+            at.insert("message".into(), json!(v.message));
+            at.insert("suggestion".into(), json!(v.suggestion));
+        }
+        Value::Object(at)
+    };
+    listed.iter().map(one).collect()
 }
 
 fn globs(function: &str, args: &[Value]) -> Result<Value, String> {
