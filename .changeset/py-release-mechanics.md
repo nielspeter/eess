@@ -14,4 +14,4 @@ each refused where its manifest says another version than its `package.json`, an
 with the page PyPI shows of it. The platform jobs build the fallback wheel too and install eess-py from the files alone
 on Python 3.12 and 3.15; a job on an image without Node judges a rule of every dialect, written in Python; and a tag's
 `publish-pypi` job holds the folder it uploads to be the release (`wheels.py --release`) and uploads by trusted
-publishing. Nothing changes for TypeScript, no Node library changes, and nothing is published until a release tag.
+publishing; `publish-testpypi.yml`, started by hand, rehearses it against TestPyPI. Nothing changes for TypeScript, no Node library changes, and nothing is published until a release tag.
