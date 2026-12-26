@@ -1359,7 +1359,7 @@ impl PyRule {
         let mut elements: Vec<Value> = Vec::new();
         for (element, at) in &selected {
             let (name, line) = named(element, &runs[*at]);
-            let said = json!({ "element": name, "file": element.file.file, "line": line });
+            let said = json!({ "element": name, "file": element.file.named(), "line": line });
             // An element two runs select is one element.
             if !elements.contains(&said) {
                 elements.push(said);
@@ -3978,12 +3978,13 @@ mod tests {
             apart["declared"],
             json!({ "runs": "members", "contradicts": "the test's word" })
         );
-        // Selected in the walk's order, each once.
+        // Selected in the walk's order, each once, each named by its whole path, as a finding names its file.
+        let whole = format!("{}/", dir.to_string_lossy());
         let files: Vec<&str> = selected["elements"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|e| e["file"].as_str().unwrap())
+            .map(|e| e["file"].as_str().unwrap().strip_prefix(&whole).unwrap())
             .collect();
         assert_eq!(
             files,
