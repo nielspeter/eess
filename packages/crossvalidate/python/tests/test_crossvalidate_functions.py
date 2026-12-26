@@ -13,7 +13,7 @@ import subprocess
 import sys
 import unittest
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import eess_binding
 import eess_gherkin
@@ -165,10 +165,11 @@ def test_a_method_a_partial_and_a_callable_object_are_functions_too() -> None:
 # ---- what a function does that is no answer -----------------------------------------------------------------------------------------
 
 #: How a call may end: each is a door, and none lets a call through that judged nothing.
-DOORS = ("raise", "warn", "return")
+Door = Literal["raise", "warn", "return"]
+DOORS: tuple[Door, ...] = ("raise", "warn", "return")
 
 
-def refused(ask: Callable[[str], object], reason: str) -> list[str]:
+def refused(ask: Callable[[Door], object], reason: str) -> list[str]:
     """What each door says of a call that is refused for `reason`: the same at each, and never a receipt."""
     said = []
     for report in DOORS:
@@ -305,7 +306,7 @@ def test_one_wrong_answer_among_right_ones_refuses_the_call() -> None:
     ([{"path": "specs/jobs.feature", "title": None}], "both texts and nothing else"),
     ([{"path": "specs/jobs.feature", "title": 3}], "both texts and nothing else"),
     ([{"path": "specs/jobs.feature"}, ("specs/jobs.feature", "Retry")], 'each a dict with its `"path"`, a text'),
-    ((one for one in ()), "(generator), which is no list of citations"),
+    (iter(()), "(tuple_iterator), which is no list of citations"),
     ([{"path": "specs/jobs.feature", "title": "Retry"}, {"path": b"specs/jobs.feature"}], 'each a dict with its `"path"`, a text'),
 ], ids=lambda value: None if isinstance(value, str) and " " in value else repr(value)[:40])
 def test_citations_of_another_form_refuse_the_call_and_pass_no_line_over(answer: object, says: str) -> None:
@@ -329,6 +330,12 @@ def test_what_is_no_function_is_refused_as_it_is_written() -> None:
             ask(docs(), table=TABLE, entity=entity)
     with pytest.raises(TypeError, match="entity"):
         ask(docs(), table=TABLE)
+    # A function that eess-md makes for a place of its own is none of the author's: the engine read it as `extract` left out, and
+    # judged by the citations of eess's own form, without a word.
+    for given in ({"entity": eess_md.longest_of(["a"])}, {"extract": eess_md.longest_of(["a"])}):
+        call: Any = table_er_agree if "entity" in given else scenario_citations_resolve
+        with pytest.raises(TypeError, match="takes a function of yours"):
+            call(docs(), *([] if "entity" in given else [specs()]), **({"table": TABLE} if "entity" in given else {}), **given, report="return")
 
 
 # ---- as an author meets it ---------------------------------------------------------------------------------------------------------

@@ -81,7 +81,7 @@ _TableErAgreeOptions = _Shape({
 def scenario_citations_resolve(corpus: Corpus, features: FeatureSet, /, *, dir: str = _UNSET, extract: Callable[[str], list[ExtractedCitation]] = _UNSET, report: Literal["return", "raise", "warn"] = _UNSET, expect_empty: bool = _UNSET, format: Literal["github", "json", "terminal"] = _UNSET, reason: str = _UNSET) -> Receipt:
     """Each citation of a scenario in the corpus names one that is in the feature files: a path in backticks, and the title in quotes on the same line where one is given (`` `specs/jobs.feature` "Retry" ``). Reported are a path no feature file has, a path that several end in, and a title its file does not have. What a code block holds cites nothing. The corpus and the feature files are read again as it is called.
     - `dir`: Glob selecting the markdown documents to scan. Default `**` (whole corpus).
-    - `extract`: What reads the citations of one line, where yours are written otherwise.
+    - `extract`: What reads the citations of one line, where yours are written otherwise: a function of yours, asked of each line of prose, once for each text. Whatever it raises, and an answer that is no list of citations, refuses the call by name: no line is passed over for it.
     - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).
@@ -93,7 +93,7 @@ def table_er_agree(corpus: Corpus, /, *, table: TableErAgreeTable, entity: Calla
     """The table of properties in a document and the entity in its own ER diagram agree: the diagram has the entity, each attribute of it is a row of the table, and the types are the same where you name their column. A document with no ER diagram, or of which `entity` answers `None`, is passed over in silence: ask for the diagram by a rule beside it.
     - `docs`: Glob selecting the documents to check. Default `**`.
     - `table`: The table: the heading it stands under, and the columns of the name and, where it has one, of the type.
-    - `entity`: The entity of the diagram that a document describes, or `None` where it describes none.
+    - `entity`: The entity of the diagram that a document describes, or `None` where it describes none: a function of yours, asked of each document that `docs` names, which it is handed whole. Whatever it raises, and an answer that is neither a text nor `None`, refuses the call by name: no document is passed over for it.
     - `report`: What is done with what it finds: `"raise"` (the default), `"warn"`, or `"return"`, which hands the findings back alone. What is handed back is yours to act on: `eess check` does not see it.
     - `expect_empty`: Whether the corpus may hold none of what it judges yet. It is reported the day it holds one, so it is taken away then. It is no way to quiet a preset whose glob is wrong.
     - `format`: Output format. Default `terminal` (rich text to stderr).

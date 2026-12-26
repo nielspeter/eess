@@ -300,6 +300,7 @@ class Answering:
         if causes:
             return made[0]
         raise self._refused("cannot-judge-not-taken", asked, element, f'raised CannotJudge("{made[0]}"), and where it is asked here the engine has no finding to make of that',
+                            "Here it is to answer of every one it is asked about, and none is passed over: have it answer each." if asked.kind == "function" else
                             "Here every element is answered True or False: have the function judge each, or leave what it cannot judge out with a filter of eess's own before it.")
 
     def _refused(self, reason: str, asked: Asked, element: Element | None, did: str, remedy: str) -> ArchConfigError:

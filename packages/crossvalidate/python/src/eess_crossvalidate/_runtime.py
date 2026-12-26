@@ -136,6 +136,9 @@ class Crossvalidate(Dialect):
                 writing.roles[given["host"]] = f"the function given as `{SPELLING.get(name, name)}`"
                 if name in _PLACES:
                     writing.places[given["host"]] = _PLACES[name]
+            elif name in _PLACES:
+                # One that a function of eess's made is written as its call, which the engine reads as the option left out.
+                raise TypeError(f"`{SPELLING.get(name, name)}` takes a function of yours, and was given what the engine would read as no function at all")
         return preset(self, self.request(plan, writing), writing, SPELLING.get(call["name"], call["name"]), options, plan)
 
 
