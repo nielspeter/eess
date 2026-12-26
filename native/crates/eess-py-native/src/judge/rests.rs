@@ -32,9 +32,12 @@ fn left_out(project: &Project) -> Option<String> {
                     from_cwd(&project.root, &left.path)
                 }
             };
-            let files = left
-                .files
-                .map_or_else(String::new, |n| format!(", {}", python_files(n)));
+            let files = match (left.files, left.more_than) {
+                (Some(n), _) => format!(", {}", python_files(n)),
+                // Read no further than its bound: how many Python files it holds is not known, and is said so.
+                (None, Some(entries)) => format!(", more than {entries} entries, not counted"),
+                (None, None) => String::new(),
+            };
             format!("`{path}` ({}{files})", left.reason)
         })
         .collect();

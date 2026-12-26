@@ -105,6 +105,7 @@ TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 RULE_FILE = "crates/eess-kernel-native/src/rule_file.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
+BUDGET = "crates/eess-kernel-native/src/budget.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 PATTERNS = "crates/eess-kernel-native/src/jsre.rs"
@@ -436,6 +437,17 @@ ROWS = [
     ("globs: what a glob's text settles not said", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| false)\n"),
     ("globs: a glob written whole under the root told to drop its slash", GLOBS, "        repo_relative_text_problem(glob, \"the project's root\").filter(|_| !under_root)\n", "        repo_relative_text_problem(glob, \"the project's root\")\n"),
     ("globs: a parent segment given a glob to write", GLOBS, '|| "name a folder under it, or change the project\'s root".to_owned(),', "|| format!(\"write '{glob}'\"),"),
+    # What a walk leaves out is read up to a bound (task 107; ADR-016; spike 1026): the count says that it stopped, and a
+    # dead glob's walk that gave up answers that the glob is at fault, so that a rule of absence is never green by running out.
+    ("bounds: a folder left out counted past its bound", PROJECT, '        if !budget.spend(".", listed) {\n            return None;\n        }\n', ""),
+    ("bounds: the bound of the count not said in the answer", PROJECT, "            more_than: files.is_none().then_some(bound),\n", "            more_than: None,\n"),
+    ("bounds: a folder not counted said as one of no Python", RESTS, '(None, Some(entries)) => format!(", more than {entries} entries, not counted"),', "(None, Some(_)) => String::new(),"),
+    ("bounds: a walk that gave up read as what it found", PROJECT, "    if walked.gave_up {\n        return None;\n    }\n", ""),
+    ("bounds: a walk that gave up taken for a glob of what is not there", GLOBS, '            return Why::broken(format!(\n                "it may match files in', '            return Why::absent(format!(\n                "it may match files in'),
+    ("bounds: a folder left out walked whatever the glob names", GLOBS, "        if !may_match_under(glob, &left.path)? {\n            continue;\n        }\n", ""),
+    ("bounds: the kernel's budget over at its limit", BUDGET, "        self.left >= 0\n", "        self.left > 0\n"),
+    ("bounds: the kernel's walk does not say that it gave up", WALK, "                walked.gave_up = true;\n                return;", "                return;"),
+    ("bounds: the kernel's walk gives up while its budget holds", WALK, "if !budget.borrow_mut().spend(", "if budget.borrow_mut().spend("),
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
     # The imports and what a rule asks of them (task 36).

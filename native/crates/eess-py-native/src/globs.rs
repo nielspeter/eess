@@ -237,11 +237,21 @@ pub(crate) fn why_dead(reading: &Reading, glob: &str, project: &Project) -> Resu
             }
             continue;
         }
-        let inside = python_files_under(
-            reading,
-            &project.root_path.join(&left.path),
-            &project.root_path,
-        );
+        // Bounded by the question first (ADR-016 clause 6): a folder left out is walked only where the glob could
+        // match under it, so a glob of the project's own folders never walks a venv or `node_modules`.
+        if !may_match_under(glob, &left.path)? {
+            continue;
+        }
+        let entries = project.bounds.walked;
+        let folder = project.root_path.join(&left.path);
+        let Some(inside) = python_files_under(reading, &folder, &project.root_path, entries) else {
+            // The walk gave up, and a rule of absence turns on what it would have found: the uncertain side is that
+            // the glob is at fault, never that what it names is not there (ADR-016 clause 1; spike 1026).
+            return Why::broken(format!(
+                "it may match files in `{}`, which the walk leaves out ({}) and which holds more than {entries} entries, so it was not read: narrow the glob so that it cannot match there",
+                left.path, left.reason
+            ));
+        };
         let matched = inside.iter().filter(|p| read.is_match(p)).count();
         if matched > 0 {
             return Why::broken(format!(

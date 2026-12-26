@@ -146,6 +146,17 @@ Owed where it is built: the case of absence red where the walk gives up (a fixtu
 the four verdicts of the table's third row unchanged, and a sabotage row that takes the uncertain answer out and turns
 that test from green to red.
 
+## As built (added 2026-12-26)
+
+- **Two bounds, not one cap.** The count is read up to 100,000 entries of a folder left out: about a quarter of a second
+  and 18 MB by the measurement above, which counts nearly every venv and stops at a tree of generated output. The
+  dead-glob walk is read up to 500,000, eess-ts's budget for its own walk, because a verdict rests on it and a bound that an
+  ordinary venv passes would red an ordinary rule of absence written with a leading `**`.
+- **The walk does not stop at its first match.** Within its bound it counts, as before, so its words and every recorded
+  answer are unchanged; the bound makes it finite. This differs from step 2 as decided, and is said in the plan's entry.
+- **A walk that gave up answers whatever it had found:** the glob is at fault because the folder was not read, even where
+  a match was already seen, so that the answer does not turn on the order a folder is listed in.
+
 ## What the kernel owns, and the order
 
 - The kernel: a `Budget` (what may still be read, counted for each consumer before it is checked) and an `Exhaustion` (what

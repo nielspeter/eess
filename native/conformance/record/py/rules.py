@@ -316,6 +316,49 @@ def python_files(folder: pathlib.Path) -> int:
     return count
 
 
+#: How much of a folder the walk leaves out is read (plan 0686, task 107; ADR-016), in entries of its folders, as the
+#: engine's `project::Bounds` holds them: to count its Python files for the note, and to say what a dead glob matches there.
+COUNTED, WALKED = 100_000, 500_000
+
+
+def holds_more_than(folder: pathlib.Path, entries: int) -> bool:
+    """Whether a folder not walked holds more than `entries` entries, its folders' own among them; a link to a folder is
+    one entry and is not entered."""
+    left, inside = entries, [folder]
+    while inside:
+        listed = list(os.scandir(inside.pop()))
+        left -= len(listed)
+        if left < 0:
+            return True
+        inside += [pathlib.Path(entry.path) for entry in listed if entry.is_dir(follow_symlinks=False)]
+    return False
+
+
+def counted(folder: pathlib.Path) -> dict:
+    """What a left-out folder's entry says of its Python files: how many, or, of a folder that holds more entries than are
+    read for the count, that bound."""
+    return {"moreThan": COUNTED} if holds_more_than(folder, COUNTED) else {"files": python_files(folder)}
+
+
+def may_match_under(glob: str, folder: str) -> bool:
+    """Whether `glob` may match some file under `folder`: name by name down to the folder, and then it must go on. A glob
+    whose names cannot be told apart (a brace or a group, which may hold a `/`) may. The engine's `globs::may_match_under`."""
+    if not folder or "{" in glob or "(" in glob:
+        return True
+    while glob.startswith("./"):
+        glob = glob[2:]
+    written = iter(glob.split("/"))
+    for name in folder.split("/"):
+        part = next(written, None)
+        if part is None:
+            return False
+        if part == "**":
+            return True
+        if not glob_regex(part).match(name):
+            return False
+    return next(written, None) is not None
+
+
 def from_cwd(project: dict, path: str) -> str:
     """A path from the project's root written from the working directory, as a refusal names it."""
     root = project.get("root", ".").rstrip("/")
@@ -332,7 +375,9 @@ def no_python(project: dict, left_out: list) -> str:
     ignored = "the project's ignore"
     held = [left for left in left_out if left.get("files") != 0]
     at = lambda left: left["path"] if left["reason"] == ignored else from_cwd(project, left["path"])  # noqa: E731
-    items = [f"`{at(left)}` ({left['reason']}{', ' + python_said(left['files']) if 'files' in left else ''})" for left in held]
+    said = lambda left: (', ' + python_said(left['files']) if 'files' in left  # noqa: E731
+                         else f", more than {left['moreThan']} entries, not counted" if 'moreThan' in left else '')
+    items = [f"`{at(left)}` ({left['reason']}{said(left)})" for left in held]
     items = items[:8] + [f"and {len(items) - 8} more"] * (len(items) > 8)
     nothing = f"No Python file lies under the project's root `{project.get('root', '.')}`"
     return f"{nothing} but in what the walk leaves out: {', '.join(items)}." if items else f"{nothing}."
@@ -418,7 +463,7 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
                 if reason is None:
                     into(pathlib.Path(entry.path), path)
                 else:
-                    left_out.append({"path": path, "reason": reason, "files": python_files(pathlib.Path(entry.path))})
+                    left_out.append({"path": path, "reason": reason, **counted(pathlib.Path(entry.path))})
             elif entry.is_file():
                 files.append(path)
 
@@ -438,7 +483,7 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             or any(rel == u or rel.startswith(u + "/") for u in unreadable)
         if gone:
             entry_out["reason"] = f"a symbolic link to {what}, not followed"
-            entry_out["files"] = python_files(target)
+            entry_out.update(counted(target))
         else:
             entry_out["reason"] = f"a symbolic link to `{rel or '.'}`, which the walk enters there"
     for name in named:
@@ -3479,6 +3524,13 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
             if glob == at or glob.startswith(at + "/"):
                 return f"it names `{at}`, {reason}"
             continue
+        # Walked only where the glob could match under it, and no further than its bound: past that the glob is at fault,
+        # for what it may match there was not read, and a rule of absence is red (ADR-016 clause 1; spike 1026).
+        if not may_match_under(glob, at):
+            continue
+        if holds_more_than(root / at, WALKED):
+            return (f"it may match files in `{at}`, which the walk leaves out ({reason}) and which holds more than {WALKED} entries, "
+                    "so it was not read: narrow the glob so that it cannot match there")
         inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
