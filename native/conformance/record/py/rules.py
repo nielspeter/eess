@@ -64,13 +64,13 @@ own_path, meant = load("own_path"), load("names")
 # eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 41).
 JUDGED = {
     "functions": {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator",
-                  "haveTypeHints", "notHaveTypeHints", "expectMissing"},
-    "calls": {"resideIn", "doNotResideIn", "call", "notCall", "expectMissing"},
-    "references": {"resideIn", "doNotResideIn", "notRead", "expectMissing"},
-    "modules": {"resideIn", "doNotResideIn", "notImport", "onlyImport", "beFreeOfCycles", "expectMissing"},
-    "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints"},
-    "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent"},
-    "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason"},
+                  "haveTypeHints", "notHaveTypeHints", "expectMissing", "notExist"},
+    "calls": {"resideIn", "doNotResideIn", "call", "notCall", "expectMissing", "notExist"},
+    "references": {"resideIn", "doNotResideIn", "notRead", "expectMissing", "notExist"},
+    "modules": {"resideIn", "doNotResideIn", "notImport", "onlyImport", "beFreeOfCycles", "expectMissing", "notExist"},
+    "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields", "haveTypeHints", "notHaveTypeHints", "notExist"},
+    "exceptHandlers": {"resideIn", "doNotResideIn", "catchBroadly", "notBeSilent", "notExist"},
+    "comments": {"resideIn", "doNotResideIn", "areTypeIgnores", "haveAReason", "notExist"},
 }
 # The steps that ask for what a module defines, by its name.
 DEFINED = ("call", "haveDecorator", "notCall", "notRead")
@@ -714,6 +714,7 @@ FIXES = {
     "notRead": "Remove the use, or move what needs it to a module the rule does not select.",
     "beFreeOfCycles": "Break the cycle: move what its modules share to a module that imports none of them. An import moved into a function still counts, but for a rule that asks `beFreeOfCycles({ ignoring: 'deferred-imports' })`.",
     "beFreeOfCycles, deferred": "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it.",
+    "notExist": "Remove it, or change it so that the rule's filters no longer select it.",
 }
 # A silent handler's: a waiver is offered by the rule's id, for one of a rule that has none waives nothing.
 RAISE, NARROW = "Log the exception or raise it again", "catch only the exceptions the code has an answer to"
@@ -3379,6 +3380,19 @@ def plural(n: int) -> str:
 def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
     """Why a glob that matches no kept Python file matches none: what it matches of what was not kept, or
     how it is written otherwise than a glob is read."""
+    why = diagnosed(glob, root, project, files, left_out, seen)
+    return why if isinstance(why, str) else why[0]
+
+
+def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> bool:
+    """Whether a glob that matches no kept Python file is at fault: what it was written for is there, Python that the
+    project or the walk leaves out or that it is written otherwise than a glob is read to match. One that is not names
+    what is not there, or what holds no Python: what a rule of absence asserts (ADR-018 clause 3; plan 0686, task 94)."""
+    return isinstance(diagnosed(glob, root, project, files, left_out, seen), str)
+
+
+def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict):
+    """`diagnose`'s words: alone where the glob is at fault (`is_broken`), in a tuple where it names what is not there."""
     read = glob_regex(glob)
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
@@ -3396,7 +3410,7 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
     others = [path for path in seen["others"] if read.match(path)]
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
-        return f"it matches no Python file, only others (`{others[0]}`{more})"
+        return (f"it matches no Python file, only others (`{others[0]}`{more})",)
     folder = glob.rstrip("/")
     if folder and any(path.startswith(folder + "/") for path in files):
         return f"it names a folder, and a glob matches files: write '{folder}/**'"
@@ -3407,15 +3421,15 @@ def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out
     at = project.get("root", ".").rstrip("/")
     if glob.startswith(at + "/") and any(matches(glob[len(at) + 1:], path) for path in files):
         return f"a glob is read from the project's root `{at}`: write '{glob[len(at) + 1:]}'"
-    return "no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
 
 
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
     """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
-    nothing."""
-    selecting, excluding = [], []
+    nothing; and of the first of those that is at fault, how the rule writes it and why (`is_broken`)."""
+    selecting, excluding, broken = [], [], []
     if not files:
-        return selecting, excluding
+        return selecting, excluding, None
     project = rule["project"]
     for name, args in rule["steps"]:
         if name not in ("resideIn", "doNotResideIn"):
@@ -3427,13 +3441,15 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
         negated = (len(args[0]) - len(glob)) % 2 == 1
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
+            if is_broken(glob, root, project, files, left_out, seen):
+                broken.append(f"{name}('{args[0]}'): {why}")
         else:
             excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
     for glob in project.get("ignore", []):
         if not any(matches(glob, path) for path in files + seen["ignored"]):
             why = diagnose(glob, root, project, files, left_out, seen)
             excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
-    return selecting, excluding
+    return selecting, excluding, (broken or [None])[0]
 
 
 def admitted_path(rule, path: str) -> bool:
@@ -3538,8 +3554,11 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
-    selecting, excluding = dead_globs(rule, root, files, left_out, seen)
+    selecting, excluding, broken = dead_globs(rule, root, files, left_out, seen)
     asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
+    # A rule whose every condition is that nothing is selected asserts cardinality, as the family's does (ADR-010): an empty
+    # selection is what it asks for.
+    absence = bool(conditions) and all(name == "notExist" for name, _ in conditions)
     faults = []
     if files and (targets_of(rule) or any(name in DEFINED for name, _ in rule["steps"])):
         faults, open_ = target_faults(rule, imports, fixture, root, files, left_out, seen)
@@ -3565,7 +3584,9 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                             findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": at["element"], "line": at["line"],
                                              "message": message, **meant, "suggestion": rule["suggestion"] or fix_of(name, rule, deferred)})
                     continue
-                if name in ("notCall", "notRead"):
+                if name == "notExist":
+                    found = [(*not_to_exist(rule["subject"], element, own or file), False)]
+                elif name in ("notCall", "notRead"):
                     named, verb = (written_call(element), "calls") if name == "notCall" else (as_called(element), "uses")
                     held, which = imports.asks(element, str(root / path), own, args, name == "notRead", lacked=True) if element["parts"] else (False, None)
                     message = f"`{which}` is used here, which the rule forbids" if held is True and named == which else f"`{named}` {verb} `{which}`, which the rule forbids" if held is True else f"what `{named}` {verb} is not known: {held}"
@@ -3620,8 +3641,13 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     if examined == 0:
         if source_empty:
             outcome.append("zero-loaded: " + no_python(project, left_out))
+        elif absence and broken:
+            # It checked no absence: a selector of it is at fault, which outranks what it declares (bug 0460).
+            outcome.append("selector-fault: " + broken)
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
+        elif absence:
+            pass
         elif rule["expect"] is None and selecting and not selected:
             outcome.append("dead-glob: " + "; ".join(selecting))
         elif rule["expect"] is None and not counted:
@@ -3633,6 +3659,23 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
             "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def not_to_exist(subject: str, element, module: str) -> tuple:
+    """What `notExist` says of an element the filters select: its name, its line, and that it should not exist, by what a
+    reader finds on that line."""
+    if subject == "modules":
+        name, line, shown = module, 1, module
+    elif subject == "exceptHandlers":
+        name, line, shown = element["within"] or module, element["line"], written_handler(element)
+    elif subject == "comments":
+        name, line, shown = element["text"], element["line"], element["text"]
+    elif subject in ("calls", "references"):
+        name, line = as_called(element), element["line"]
+        shown = written_call(element) if subject == "calls" else name
+    else:
+        name, line, shown = element["qualname"], element.get("first_line", element["line"]), element["qualname"]
+    return name, line, f"`{shown}` should not exist"
 
 
 def kept_nothing(rule, files, root, reads, facts, imports, at_roots) -> str:

@@ -32,7 +32,7 @@ use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
-use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
+use crate::plan::{Kind, NOT_EXIST, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::request::Run;
 use crate::resolve::{Environment, Resolver, Root};
@@ -391,6 +391,16 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
             (modules.held_in(within, element.file), handler.line)
         }
         What::Module(_) | What::Unread => (modules.held_in(None, element.file), 1),
+    }
+}
+
+/// An element as a finding of `notExist` writes it: what a reader finds on its line, where its name is that of what holds it
+/// (a handler's function, a comment's text).
+fn shown(element: &Element<'_>, modules: &Modules<'_>) -> String {
+    match element.what {
+        What::Call(call) => as_called(call),
+        What::Handler(handler, _) => handlers::shown(handler),
+        _ => named(element, modules).0,
     }
 }
 
@@ -835,6 +845,11 @@ impl PyRule {
                 comments::without_a_reason(comment),
                 "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
             ),
+            // Whatever the filters select: the rule is that they select none.
+            (NOT_EXIST, _, _) => (
+                Some(format!("`{}` should not exist", shown(element, modules))),
+                "Remove it, or change it so that the rule's filters no longer select it.",
+            ),
             (name, ..) => return Err(format!("{name}() is judged on no such element")),
         };
         let (name, line) = named(element, modules);
@@ -1171,7 +1186,13 @@ impl PyRule {
             && selecting.is_empty()
             && subjects.is_empty()
             && self.steps.expect_empty.is_none();
-        let why_nothing = self.why_nothing(project, (runs, owners), answers, unexplained)?;
+        // A selector at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
+        // leaves green.
+        let broken = dead.iter().find(|glob| glob.selects && glob.broken);
+        let why_nothing = match broken {
+            Some(glob) => Some(self.broken(glob)),
+            None => self.why_nothing(project, (runs, owners), answers, unexplained)?,
+        };
         let evidence = Evidence {
             examined: counted(examined)?,
             source_empty: project.source_empty(),
@@ -1243,6 +1264,20 @@ impl PyRule {
         } else {
             None
         })
+    }
+
+    /// Why a rule of absence that examined nothing checked no absence: `glob`, a selector of it, is at fault
+    /// (`cardinalitySelectorFault()`, ADR-010; ADR-018 clause 3). A glob of what is not there is none: that is what the rule
+    /// asserts.
+    fn broken(&self, glob: &DeadGlob) -> WhyNothing {
+        WhyNothing::Broken {
+            origin: glob.site.clone(),
+            cause: glob.diagnosis.clone(),
+            remedy: format!(
+                "Correct the glob, so that the rule looks through the files it is about. {}",
+                self.words.unsuppressable()
+            ),
+        }
     }
 
     /// How much the rule looked at: `examined` of all its subjects, in so many `files`; and of how many of the variables it

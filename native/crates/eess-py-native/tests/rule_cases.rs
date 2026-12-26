@@ -54,6 +54,14 @@ fn kernel_kind(finding: &Value) -> Option<String> {
             "unmet-expect-non-empty".to_owned()
         } else if message.starts_with("this rule declared .expectEmpty()") {
             "expired-expect-empty".to_owned()
+        } else if let Some((origin, cause)) = message
+            .strip_prefix("This absence rule examined nothing because its selector ")
+            .and_then(|rest| rest.split_once(" is broken: "))
+        {
+            let cause = cause
+                .strip_suffix(". It has not been enforcing anything. Correct the selector; do not delete the rule.")
+                .unwrap_or("(not the kernel's words)");
+            format!("selector-fault: {origin}: {cause}")
         } else if let Some(dead) = message.strip_prefix("this rule examined zero units — ") {
             format!("dead-glob: {dead}")
         } else if let Some((site, why)) = message

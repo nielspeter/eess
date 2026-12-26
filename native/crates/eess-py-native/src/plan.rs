@@ -119,6 +119,10 @@ pub const PROJECT_OPTIONS: &[OptionDef] = &[
     OptionDef::of("ignore", OptionKind::Globs),
 ];
 
+/// The condition that nothing is selected, as the family's is (plan 0686, task 94): each element the filters select is a
+/// finding, and a rule of it alone asserts cardinality ([`PyRule::asserts_cardinality`]).
+pub(crate) const NOT_EXIST: &str = "notExist";
+
 /// The made values an import condition takes.
 const IMPORTED: &[&str] = &["files", "modulesNamed", "stdlib", "thirdParty"];
 
@@ -283,6 +287,12 @@ pub const STEPS: &[StepDef] = &[
         name: "haveAReason",
         kind: Kind::Condition,
         subjects: &["comments"],
+        args: Args::None,
+    },
+    StepDef {
+        name: NOT_EXIST,
+        kind: Kind::Condition,
+        subjects: SUBJECTS,
         args: Args::None,
     },
     StepDef {
@@ -794,6 +804,14 @@ impl PyRule {
         misplaced
     }
 
+    /// `assertsCardinality()`: whether an empty selection is what the rule asserts, as it is where each of its conditions is
+    /// `notExist` (the kernel's `marksAssertsCardinality`; ADR-010). One that asks something else of its elements as well
+    /// has none to ask it of, and is the kernel's finding of a rule that examined nothing.
+    pub(crate) fn asserts_cardinality(&self) -> bool {
+        let mut conditions = self.of_kind(Kind::Condition).peekable();
+        conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)
+    }
+
     /// The rule's steps of `kind`, in order, whichever phase each was written in.
     pub(crate) fn of_kind(&self, kind: Kind) -> impl Iterator<Item = &PyStep> {
         self.steps.steps.iter().filter_map(move |step| match step {
@@ -838,7 +856,7 @@ impl PyRule {
             suggestion: self.steps.suggestion.clone(),
             docs: self.steps.docs.clone(),
             expect_empty: self.steps.expect_empty,
-            asserts_cardinality: false,
+            asserts_cardinality: self.asserts_cardinality(),
             expect_all_excluded: self.steps.expect_all_excluded,
         }
     }
@@ -973,6 +991,57 @@ pub(crate) mod tests {
         assert!(
             refused(chain("modules", json!([step("excluding", json!([null]))])))
                 .contains("by leaving it out")
+        );
+    }
+
+    /// `notExist` reads on every subject, takes nothing, and is a condition; a rule of it alone asserts cardinality, as the
+    /// family's rules of absence do, and one that asks something else of its elements as well does not (plan 0686, task 94).
+    #[test]
+    fn a_rule_whose_every_condition_is_not_exist_asserts_cardinality() {
+        let of = |subject: &str, after: Value| {
+            let filter = match subject {
+                "comments" => json!([step("areTypeIgnores", json!([]))]),
+                _ => json!([]),
+            };
+            let mut steps = filter.as_array().cloned().unwrap_or_default();
+            steps.push(step("should", json!([])));
+            steps.extend(after.as_array().cloned().unwrap_or_default());
+            read(&chain(subject, Value::from(steps)))
+        };
+        let absent = json!([step(NOT_EXIST, json!([]))]);
+        for subject in SUBJECTS {
+            let rule = of(subject, absent.clone()).unwrap();
+            assert!(rule.asserts_cardinality(), "{subject}");
+            assert!(rule.terminal().asserts_cardinality, "{subject}");
+            assert!(
+                rule.description().ends_with(" should not exist"),
+                "{subject}"
+            );
+        }
+        let twice = json!([
+            step(NOT_EXIST, json!([])),
+            step("andShould", json!([])),
+            step(NOT_EXIST, json!([]))
+        ]);
+        assert!(of("modules", twice).unwrap().asserts_cardinality());
+        let beside = json!([
+            step(NOT_EXIST, json!([])),
+            step("andShould", json!([])),
+            step("notBeSilent", json!([]))
+        ]);
+        assert!(!of("exceptHandlers", beside).unwrap().asserts_cardinality());
+        let other = json!([step("notBeSilent", json!([]))]);
+        assert!(!of("exceptHandlers", other).unwrap().asserts_cardinality());
+        // No condition is none that an empty selection meets: a declaration is the terminal's to read.
+        assert!(!of("modules", json!([])).unwrap().asserts_cardinality());
+        let declared = json!([step("expectEmpty", json!([]))]);
+        assert!(!of("modules", declared).unwrap().asserts_cardinality());
+        let given = of("modules", json!([step(NOT_EXIST, json!(["app"]))])).unwrap_err();
+        assert!(given.contains("notExist() takes nothing"), "{given}");
+        let before = read(&chain("modules", json!([step(NOT_EXIST, json!([]))]))).unwrap_err();
+        assert!(
+            before.contains("`notExist()` is a condition, written before .should()"),
+            "{before}"
         );
     }
 

@@ -1,0 +1,216 @@
+"""`not_exist()`, the condition that nothing is selected (plan 0686, task 94): "no broad handler here", "no type ignore in
+the domain". Each element the filters select is a finding, on every subject; where they select none the rule passes, and
+its receipt says that it is declared so (`declaredEmpty`), as the family's rules of absence do (ADR-010). What empties it
+otherwise than the code does is no pass: a glob at fault is the kernel's finding of a broken selector, which outranks a
+declaration (ADR-018 clause 3), a name that names nothing is the rule's target fault, and a subject no filter can judge is a
+cause (ADR-021). Each red through `rule.check()`, and green once it is mended."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import textwrap
+from collections.abc import Callable, Mapping
+
+import eess_binding
+import pytest
+
+from eess_py import ArchRuleError, ArchWarning, Rule, calls, comments, except_handlers, functions, modules, project, references, variables
+from eess_py._runtime import Project
+
+
+@pytest.fixture(scope="module", autouse=True)
+def library() -> None:
+    assert eess_binding.available, eess_binding.why
+
+
+Write = Callable[[Mapping[str, str]], Project]
+
+
+@pytest.fixture
+def at(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Write:
+    """Writes a project in a folder of its own, and stands in it."""
+    made = 0
+
+    def write(texts: Mapping[str, str]) -> Project:
+        nonlocal made
+        made += 1
+        folder = tmp_path / f"p{made}"
+        for name, text in texts.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text, encoding="utf-8")
+        monkeypatch.chdir(folder)
+        return project()
+
+    return write
+
+
+BROAD = "def load(path):\n    try:\n        return open(path).read()\n    except Exception:\n        return None\n"
+NARROW = BROAD.replace("Exception", "OSError")
+IGNORED = "import os\n\nx = os.nowhere  # type: ignore\n"
+TYPED = "import os\n\nx = os.sep\n"
+CLEAN = {"app/__init__.py": "", "app/domain/__init__.py": "", "app/other.py": BROAD + "y = len('')  # type: ignore\n"}
+MODEL = "app/domain/model.py"
+
+
+def no_broad_handler(p: Project) -> Rule:
+    return except_handlers(p).that().reside_in("app/domain/**").catch_broadly().should().not_exist()
+
+
+def no_type_ignore(p: Project) -> Rule:
+    return comments(p).that().reside_in("app/domain/**").are_type_ignores().should().not_exist()
+
+
+#: The two rules the task is for: what is planted, the line and the words of its one finding, and the module mended.
+PLANTED = [
+    pytest.param(no_broad_handler, BROAD, 4, "`except Exception` should not exist", NARROW, id="no broad handler here"),
+    pytest.param(no_type_ignore, IGNORED, 3, "`# type: ignore` should not exist", TYPED, id="no type ignore in the domain"),
+]
+
+
+@pytest.mark.parametrize(("rule", "planted", "line", "says", "mended"), PLANTED)
+def test_what_is_planted_is_a_finding_and_none_is_green(at: Write, rule: Callable[[Project], Rule], planted: str, line: int,
+                                                       says: str, mended: str) -> None:
+    with pytest.raises(ArchRuleError) as failed:
+        rule(at({**CLEAN, MODEL: planted})).check()
+    (found,) = failed.value.violations
+    assert (os.path.relpath(found.file), found.line, found.message) == (MODEL, line, says), found
+    assert found.suggestion == "Remove it, or change it so that the rule's filters no longer select it."
+    # None: green, though the same lies outside the domain, and the receipt says that the rule declares its emptiness.
+    green = rule(at({**CLEAN, MODEL: mended}))
+    green.check()
+    receipt = green.violations()
+    assert list(receipt) == [] and receipt.examined == 0 and receipt.evidence["declaredEmpty"] is True, receipt.evidence
+
+
+#: Every subject has it: a rule over one file, and the elements it finds there.
+EVERY = "import os\n\nLIMIT = 3\n\n\nasync def fetch(key):\n    try:\n        return os.system(key)  # type: ignore\n    except Exception:\n        return LIMIT\n"
+SUBJECTS: list[tuple[str, Callable[[Project], Rule], list[tuple[int, str]]]] = [
+    ("functions", lambda p: functions(p).that().are_async().should().not_exist(), [(6, "`fetch` should not exist")]),
+    ("modules", lambda p: modules(p).should().not_exist(), [(1, "`a` should not exist")]),
+    ("calls", lambda p: calls(p).that().call("os.system").should().not_exist(), [(8, "`os.system()` should not exist")]),
+    ("references", lambda p: references(p).should().not_exist(),
+     [(8, "`os.system` should not exist"), (8, "`key` should not exist"), (9, "`Exception` should not exist"), (10, "`LIMIT` should not exist")]),
+    ("except_handlers", lambda p: except_handlers(p).that().catch_broadly().should().not_exist(),
+     [(9, "`except Exception` should not exist")]),
+    ("variables", lambda p: variables(p).that().are_public().should().not_exist(), [(3, "`LIMIT` should not exist")]),
+    ("comments", lambda p: comments(p).that().are_type_ignores().should().not_exist(), [(8, "`# type: ignore` should not exist")]),
+]
+
+
+@pytest.mark.parametrize(("rule", "finds"), [pytest.param(rule, finds, id=name) for name, rule, finds in SUBJECTS])
+def test_every_subject_has_the_condition(at: Write, rule: Callable[[Project], Rule], finds: list[tuple[int, str]]) -> None:
+    found = rule(at({"a.py": EVERY})).violations()
+    assert [(f.line, f.message) for f in found] == finds and found.examined == len(finds), list(found)
+
+
+UNSUPPRESSABLE = "No waiver applies to this."
+BROKEN = 'This absence rule examined nothing because its selector reside_in("{}") is broken: {}. It has not been enforcing anything. Correct the selector; do not delete the rule.'
+#: A glob that selects nothing because it is at fault, what the finding says of it, and the project's `ignore`.
+AT_FAULT = [
+    pytest.param("app/domain", "it names a folder, and a glob matches files: write 'app/domain/**'", (), id="a folder"),
+    pytest.param("app/domain/**", "it matches 2 Python files the project's ignore leaves out", ("app/domain/**",), id="what the project leaves out"),
+    pytest.param("/app/domain/**", "a leading `/` can never match a path relative to the project's root: write 'app/domain/**'", (),
+                 id="a text that can never match"),
+]
+
+
+@pytest.mark.parametrize(("glob", "why", "ignore"), AT_FAULT)
+@pytest.mark.parametrize("declared", ["", "expect_empty", "expect_non_empty"])
+def test_a_selector_at_fault_is_no_absence_whatever_the_rule_declares(at: Write, glob: str, why: str, ignore: tuple[str, ...],
+                                                                      declared: str) -> None:
+    at({**CLEAN, MODEL: BROAD})
+    rule = except_handlers(project(ignore=list(ignore))).that().reside_in(glob).catch_broadly().should().not_exist()
+    rule = getattr(rule, declared)() if declared else rule
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    (found,) = failed.value.violations
+    assert found.message == BROKEN.format(glob, why), found.message
+    assert found.suggestion == f"Correct the glob, so that the rule looks through the files it is about. {UNSUPPRESSABLE}"
+    # Nothing waives it, and the receipt claims no emptiness declared.
+    with pytest.warns(ArchWarning, match="Unused exclusion"):
+        receipt = rule.excluding(found.message).violations()
+    assert [f.message for f in receipt] == [found.message] and "declaredEmpty" not in receipt.evidence, receipt.evidence
+    # Written as the finding says, it finds what was planted.
+    with pytest.raises(ArchRuleError) as failed:
+        no_broad_handler(project()).check()
+    assert [f.message for f in failed.value.violations] == ["`except Exception` should not exist"]
+
+
+def test_a_folder_that_is_not_there_is_what_a_rule_of_absence_asserts(at: Write) -> None:
+    """The ratchet: "the legacy folder stays gone". Green while it is, with the glob that matched nothing in the receipt, and red the
+    day a module lies there; with `expect_non_empty()` it is red while it is gone."""
+    p = at(CLEAN)
+    gone = modules(p).that().reside_in("legacy/**").should().not_exist()
+    gone.check()
+    receipt = gone.violations()
+    assert list(receipt) == [] and receipt.evidence["declaredEmpty"] is True
+    assert receipt.evidence["deadGlob"].startswith('reside_in("legacy/**") matches no file')
+    with pytest.raises(ArchRuleError) as failed:
+        gone.expect_non_empty().check()
+    assert "expect_non_empty()" in failed.value.violations[0].message
+    pathlib.Path("legacy").mkdir()
+    pathlib.Path("legacy/old.py").write_text("", encoding="utf-8")
+    with pytest.raises(ArchRuleError) as failed:
+        modules(project()).that().reside_in("legacy/**").should().not_exist().check()
+    assert [f.message for f in failed.value.violations] == ["`legacy.old` should not exist"]
+
+
+def test_a_name_that_names_nothing_is_no_absence(at: Write) -> None:
+    p = at({"a.py": EVERY})
+    for rule, says in [
+        (calls(p).that().call("os.sytem").should().not_exist(), 'this rule\'s target call("os.sytem") names nothing: `os` binds no `sytem`'),
+        (functions(p).that().have_decorator("functools.cahce").should().not_exist(),
+         'this rule\'s target have_decorator("functools.cahce") names nothing: `functools` binds no `cahce`'),
+    ]:
+        with pytest.raises(ArchRuleError) as failed:
+            rule.check()
+        (found,) = failed.value.violations
+        assert found.message == says and (found.suggestion or "").endswith(UNSUPPRESSABLE), found
+
+
+#: What no filter can judge, under a rule of absence: the file, what its one finding says, and the line.
+NOT_JUDGED = [
+    pytest.param("x = = 1\n", "`app/domain/model.py` cannot be parsed: a syntax error", 1, id="a file that does not parse"),
+    pytest.param("def told(kinds):\n    try:\n        work()\n    except kinds:\n        pass\n",
+                 "whether `except kinds` catches broadly is not known: what `kinds` holds is not read", 4, id="a handler of what is not read"),
+]
+
+
+@pytest.mark.parametrize(("written", "says", "line"), NOT_JUDGED)
+def test_what_cannot_be_judged_is_a_cause_and_no_absence(at: Write, written: str, says: str, line: int) -> None:
+    rule = no_broad_handler(at({**CLEAN, MODEL: written}))
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    (found,) = failed.value.violations
+    assert found.message.startswith(says) and found.line == line and (found.suggestion or "").endswith(UNSUPPRESSABLE), found
+    receipt = rule.violations()
+    assert len(receipt) == 1 and receipt.examined == 0 and receipt.evidence["undecided"] == 1
+    assert "declaredEmpty" not in receipt.evidence, receipt.evidence
+
+
+def test_an_absence_asked_beside_another_condition_is_none(at: Write) -> None:
+    """A rule that asks something else of its elements too has none to ask it of: the kernel's finding of a rule that examined nothing."""
+    rule = except_handlers(at({**CLEAN, MODEL: NARROW})).that().reside_in("app/domain/**").catch_broadly().should().not_exist()
+    with pytest.raises(ArchRuleError) as failed:
+        rule.and_should().not_be_silent().check()
+    assert "so this rule checked nothing" in failed.value.violations[0].message
+
+
+def test_a_green_absence_says_what_it_looked_through(at: Write) -> None:
+    """In the report a program reads: none of how many. A person is told of the rule that looked at least of those that looked at
+    something, which this one declares it does not."""
+    at({**CLEAN, MODEL: NARROW})
+    pathlib.Path("arch_rules.py").write_text(textwrap.dedent('''
+        from eess_py import except_handlers, project
+        RULES = [except_handlers(project("app")).that().reside_in("domain/**").catch_broadly().should().not_exist().rule(id="domain/no-broad-handler")]
+    '''), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "eess", "check", "--format", "json", "arch_rules.py"], capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    document = json.loads(ran.stdout)
+    assert document["rules"] == [{"rule": "except handlers that reside in 'domain/**' and catch broadly should not exist",
+                                  "ruleId": "domain/no-broad-handler", "examined": 0, "of": 2}]
+    assert document["summary"]["total"] == 0 and document["violations"] == []

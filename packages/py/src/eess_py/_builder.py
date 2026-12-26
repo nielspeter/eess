@@ -144,8 +144,12 @@ class FunctionsConditions(Chain):
         """What a condition of your own (`define_condition`) asks of each. One it answers `False` for is a finding."""
         return self._to(FunctionsRule, "satisfy", _Takes(value=Condition)("condition", condition), asked=True)
 
+    def not_exist(self) -> FunctionsRule:
+        """No function is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(FunctionsRule, "notExist")
+
     def expect_empty(self) -> FunctionsRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(FunctionsRule, "expectEmpty")
 
     def expect_non_empty(self) -> FunctionsRule:
@@ -208,8 +212,12 @@ class ModulesConditions(Chain):
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
         return self._to(ModulesRule, "beFreeOfCycles", *_given(ignoring=("ignoring", ignoring)))
 
+    def not_exist(self) -> ModulesRule:
+        """No module is one of these: each that the filters select is a finding, at its first line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(ModulesRule, "notExist")
+
     def expect_empty(self) -> ModulesRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(ModulesRule, "expectEmpty")
 
     def expect_non_empty(self) -> ModulesRule:
@@ -268,8 +276,12 @@ class CallsConditions(Chain):
         """Calls none of these dotted names, however the file imports them. A method of a class's objects (`subprocess.Popen.wait`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.commit`). Passed over in silence: a library's second name for a function, whether it is installed or not (name both: `sqlalchemy.create_engine`, `sqlalchemy.engine.create_engine`), a function handed on (`partial(subprocess.run)`) or reached through a parameter, `getattr` or an attribute of an object or a class (`self.run()`), and a module that `import_module` gives. `references(p).should().not_read(…)` finds more of these, for it asks wherever the name is read."""
         return self._to(CallsRule, "notCall", name, *names)
 
+    def not_exist(self) -> CallsRule:
+        """No call is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(CallsRule, "notExist")
+
     def expect_empty(self) -> CallsRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(CallsRule, "expectEmpty")
 
     def expect_non_empty(self) -> CallsRule:
@@ -324,8 +336,12 @@ class ReferencesConditions(Chain):
         """Reads none of these dotted names. What an object of a class has (`subprocess.Popen.pid`) is a finding of the rule itself, for the class of an object is not followed: name an object that a module binds (`app.db.session.bind`). Passed over in silence: a library's second name for one of these, whether it is installed or not."""
         return self._to(ReferencesRule, "notRead", name, *names)
 
+    def not_exist(self) -> ReferencesRule:
+        """No use of a name is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(ReferencesRule, "notExist")
+
     def expect_empty(self) -> ReferencesRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(ReferencesRule, "expectEmpty")
 
     def expect_non_empty(self) -> ReferencesRule:
@@ -384,8 +400,12 @@ class ExceptHandlersConditions(Chain):
         """The handler raises, calls something (a log's method, say) or uses the exception it caught. One that only returns is silent."""
         return self._to(ExceptHandlersRule, "notBeSilent")
 
+    def not_exist(self) -> ExceptHandlersRule:
+        """No handler is one of these, "no broad handler here": each that the filters select is a finding, at its line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(ExceptHandlersRule, "notExist")
+
     def expect_empty(self) -> ExceptHandlersRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(ExceptHandlersRule, "expectEmpty")
 
     def expect_non_empty(self) -> ExceptHandlersRule:
@@ -448,8 +468,12 @@ class VariablesConditions(Chain):
         """Nothing is annotated."""
         return self._to(VariablesRule, "notHaveTypeHints")
 
+    def not_exist(self) -> VariablesRule:
+        """No variable is one of these: each that the filters select is a finding, at its line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(VariablesRule, "notExist")
+
     def expect_empty(self) -> VariablesRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(VariablesRule, "expectEmpty")
 
     def expect_non_empty(self) -> VariablesRule:
@@ -504,8 +528,12 @@ class CommentsConditions(Chain):
         """The comment gives words beside the instructions to tools."""
         return self._to(CommentsRule, "haveAReason")
 
+    def not_exist(self) -> CommentsRule:
+        """No comment is one of these, "no type ignore here": each that the filters select is a finding, at its line. Where they select none the rule passes, and says so; a filter misspelt selects none too, so a glob that names what the project leaves out, or a folder, is a finding, and so is a name that names nothing."""
+        return self._to(CommentsRule, "notExist")
+
     def expect_empty(self) -> CommentsRule:
-        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        """Declares, with no condition, that the filters select nothing: "nothing here". The rule fails the day they select something, and says only how many; `not_exist()`, the condition, names each."""
         return self._to(CommentsRule, "expectEmpty")
 
     def expect_non_empty(self) -> CommentsRule:

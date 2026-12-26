@@ -1369,6 +1369,27 @@ ROWS = [
     ("waivers: the line of what was waived not kept", FILTERS, "(comment, w.line));", "(comment, 0));"),
     ("exclusions: what to do about one that waives nothing not said", FILTERS, "                Language::Python => \" Remove it, or correct it.\",", "                Language::Python => \"\","),
     ("declared empty: told twice where it has expired", TERMINAL, "            && !expired\n", ""),
+    # `notExist`, the condition that nothing is selected (plan 0686, task 94): what it finds, on which subjects, which rule asserts
+    # cardinality, and which selector that selects nothing is at fault, the kernel's finding of which outranks every declaration.
+    ("absence: what is selected is no finding", JUDGE, "                Some(format!(\"`{}` should not exist\", shown(element, modules))),", "                None,"),
+    ("absence: asked of handlers alone", PLAN, "        name: NOT_EXIST,\n        kind: Kind::Condition,\n        subjects: SUBJECTS,", "        name: NOT_EXIST,\n        kind: Kind::Condition,\n        subjects: &[\"exceptHandlers\"],"),
+    ("absence: a rule of it asserts no cardinality", PLAN, "conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)", "false"),
+    ("absence: one asked beside another condition asserts cardinality", PLAN, "conditions.all(|condition| condition.name == NOT_EXIST)", "conditions.any(|condition| condition.name == NOT_EXIST)"),
+    ("absence: a rule with no condition asserts cardinality", PLAN, "conditions.peek().is_some() && conditions.all(|condition| condition.name == NOT_EXIST)", "conditions.all(|condition| condition.name == NOT_EXIST)"),
+    ("absence: a handler shown by the function that holds it", JUDGE, "        What::Handler(handler, _) => handlers::shown(handler),\n        _ => named(element, modules).0,", "        _ => named(element, modules).0,"),
+    ("absence: a call shown as a name", JUDGE, "        What::Call(call) => as_called(call),\n        What::Handler(handler, _) => handlers::shown(handler),", "        What::Handler(handler, _) => handlers::shown(handler),"),
+    ("absence: a selector at fault passes", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|_| false);"),
+    ("absence: a glob of what is not there is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.selects);"),
+    ("absence: a glob that leaves nothing out is a selector at fault", JUDGE, "let broken = dead.iter().find(|glob| glob.selects && glob.broken);", "let broken = dead.iter().find(|glob| glob.broken);"),
+    ("absence: no dead glob is at fault", GLOBS, "        Ok(Why { said, broken: true })", "        Ok(Why { said, broken: false })"),
+    ("absence: a glob of what is not there is at fault", GLOBS, "names what is not there\".to_owned(),\n        broken: false,", "names what is not there\".to_owned(),\n        broken: true,"),
+    ("absence: a glob of what holds no Python is at fault", GLOBS, "only others (`{first}`{more})\"),\n            broken: false,", "only others (`{first}`{more})\"),\n            broken: true,"),
+    ("absence: the kernel says a selector at fault of a rule that asserts something", TERMINAL, "        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {", "        }) if examined == 0 && !evidence.source_empty => {"),
+    ("absence: the kernel says a selector at fault of a source that loaded nothing", TERMINAL, "        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {", "        }) if examined == 0 && rule.asserts_cardinality => {"),
+    ("absence: the kernel says a selector at fault of a rule that examined something", TERMINAL, "        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {", "        }) if !evidence.source_empty && rule.asserts_cardinality => {"),
+    ("absence: a declaration outranks a selector at fault", TERMINAL, "        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {", "        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality && rule.expect_empty.is_none() => {"),
+    ("absence: emptiness declared over a selector at fault", TERMINAL, "        declared_empty: broken.is_none()\n            && !undecided", "        declared_empty: !undecided"),
+    ("absence: a selector at fault not said", TERMINAL, "        } else if let Some((origin, cause, remedy)) = broken {", "        } else if let Some((origin, cause, remedy)) = broken.filter(|_| false) {"),
     ("rule file: its fault at its first line", RULE_FILE, "line.and_then(|line| u32::try_from(line).ok()).unwrap_or(1)", "line.and_then(|line| u32::try_from(line).ok()).map_or(1, |_| 1)"),
     # What a finding says to a Python author (plan 0686, task 43): a cause in two parts, the host's words, the lines shown, and
     # what of the project bears a name nothing holds.
@@ -2034,7 +2055,6 @@ FLOOR = 1500
 # behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
 # pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
-    ('a namespace declared unseen', 'renamed: own path: `declare_namespace` not an addition'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),
     ('stores: a name that a package imports a module of its own by is not asked of what is set', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the `stores` fact and its readers are gone (a name that code sets on a module from elsewhere, and a `__package__` set through a function's `__globals__`); the row broke them so that a name that a package imports a module of its own by is not asked of what is set"),

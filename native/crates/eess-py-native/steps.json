@@ -247,6 +247,20 @@
       "args": "none"
     },
     {
+      "name": "notExist",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "args": "none"
+    },
+    {
       "name": "expectMissing",
       "kind": "declaration",
       "subjects": [

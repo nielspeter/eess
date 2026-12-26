@@ -11,8 +11,9 @@ use crate::report::{OutputFormat, RuleError, report_violations_with};
 use crate::rows::Shown;
 use crate::session::Session;
 use crate::vacuity::{
-    RuleFacts, dead_glob_violation, expired_expect_empty_violation, nothing_selected_violation,
-    unmet_expect_non_empty_violation, zero_examined_violation, zero_loaded_source_violation,
+    RuleFacts, cardinality_selector_fault_violation, dead_glob_violation,
+    expired_expect_empty_violation, nothing_selected_violation, unmet_expect_non_empty_violation,
+    zero_examined_violation, zero_loaded_source_violation,
 };
 use crate::violation::{MemberWriter, Severity, Violation, severity_for};
 use crate::words::Language;
@@ -63,10 +64,23 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
     let expired = rule.expect_empty == Some(true)
         && examined > 0
         && rule.words.language() == Language::Python;
+    // An absence rule that examined nothing over a broken selector checked no absence: asked after an empty source and
+    // before every declaration, as `host_rule`'s and eess-md's are (bug 0460).
+    let broken = match evidence.why_nothing.as_deref() {
+        Some(WhyNothing::Broken {
+            origin,
+            cause,
+            remedy,
+        }) if examined == 0 && !evidence.source_empty && rule.asserts_cardinality => {
+            Some((origin, cause, remedy))
+        }
+        _ => None,
+    };
     let out = Evidence {
         examined,
         source_empty: evidence.source_empty,
-        declared_empty: !undecided
+        declared_empty: broken.is_none()
+            && !undecided
             && !expired
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
@@ -79,9 +93,13 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
             let why = evidence.why_nothing.as_deref();
             let why = why.and_then(|why| match why {
                 WhyNothing::Loaded(why) => Some(why.as_str()),
-                WhyNothing::Selected { .. } => None,
+                WhyNothing::Selected { .. } | WhyNothing::Broken { .. } => None,
             });
             violations.push(zero_loaded_source_violation(&facts, why));
+        } else if let Some((origin, cause, remedy)) = broken {
+            violations.push(cardinality_selector_fault_violation(
+                &facts, origin, cause, remedy,
+            ));
         } else if rule.expect_empty == Some(true) {
         } else if rule.expect_empty == Some(false) {
             violations.push(unmet_expect_non_empty_violation(&facts));
@@ -711,6 +729,61 @@ mod tests {
         let evidence = out.evidence.unwrap();
         assert_eq!(evidence.examined, 4);
         assert!(!evidence.declared_empty);
+    }
+
+    /// An absence rule whose selector is broken checked no absence (bug 0460): one finding, which
+    /// outranks its emptiness and every declaration, and no emptiness claimed; a source with no
+    /// units comes before it, and a rule that asserts something, or examined something, has none.
+    #[test]
+    fn a_broken_selector_outranks_what_an_absence_rule_asserts_and_declares() {
+        let broken = |examined, source_empty| {
+            let mut receipt = receipt(examined, 0, source_empty);
+            receipt.evidence.as_mut().unwrap().why_nothing = Some(Box::new(WhyNothing::Broken {
+                origin: "resideIn('lib')".into(),
+                cause: "it names a folder".into(),
+                remedy: "Write 'lib/**'.".into(),
+            }));
+            receipt
+        };
+        let asserting = |expect_empty| TerminalRule {
+            asserts_cardinality: true,
+            expect_empty,
+            ..rule()
+        };
+        for declared in [None, Some(true), Some(false)] {
+            let out = evidenced(&asserting(declared), broken(0, false));
+            assert_eq!(
+                messages(&out),
+                [
+                    "This absence rule examined nothing because its selector resideIn('lib') is broken: it names a folder. It has not been enforcing anything. Correct the selector; do not delete the rule."
+                ],
+                "{declared:?}"
+            );
+            assert_eq!(
+                out.violations[0].suggestion.as_deref(),
+                Some("Write 'lib/**'.")
+            );
+            assert!(out.violations[0].bypass_filters);
+            let evidence = out.evidence.unwrap();
+            assert!(!evidence.declared_empty, "{declared:?}");
+            assert_eq!(evidence.why_nothing, None);
+        }
+        // Of a source that loaded nothing no selector is asked: the receipt is the one of a rule with none broken.
+        let out = evidenced(&asserting(None), broken(0, true));
+        assert!(messages(&out)[0].starts_with("this rule's source loaded zero units"));
+        assert_eq!(messages(&out).len(), 1);
+        assert_eq!(
+            out.evidence,
+            evidenced(&asserting(None), receipt(0, 0, true)).evidence
+        );
+        assert!(messages(&evidenced(&asserting(None), broken(2, false))).is_empty());
+        // What it examined is found by its conditions, and the selector says nothing of it: as with none broken.
+        let out = evidenced(&asserting(Some(true)), broken(2, false));
+        assert_eq!(out.violations.len(), 1);
+        assert!(out.evidence.unwrap().declared_empty);
+        let out = evidenced(&rule(), broken(0, false));
+        assert_eq!(messages(&out).len(), 1);
+        assert!(messages(&out)[0].contains("examined zero units"));
     }
 
     #[test]
