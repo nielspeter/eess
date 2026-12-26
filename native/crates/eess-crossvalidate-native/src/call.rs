@@ -7,7 +7,9 @@
 //! arguments as `{"host": n}` and called back on the host that wrote it (ADR-025 clause 6), once per
 //! element it reads, before the binding runs: `{"fn": n, "args": [...]}`, an element as
 //! `{"scenario": {"relPath", "line"}}`, `{"document": <relPath>}` or a title, answered
-//! `{"value"}` or `{"threw"}`.
+//! `{"value"}` or `{"threw"}`. `entity` and md↔gherkin's `extract` answer a value of the kind their
+//! place takes, or the call is refused (`another_kind`, bug 1040): an answer of another kind is
+//! never read as "none".
 //!
 //! A preset answers its receipt before `finishPreset` (`receipt`): the host hands it to the kernel's
 //! own `finishPreset`, which reports and throws natively, on the line eess has always thrown from. A
@@ -355,6 +357,142 @@ fn call_back(
     }
 }
 
+/// What a function of the caller's answered, in the words a refusal says it with. The host writes
+/// `undefined` as `null`, and names what JSON does not hold: `null` as `{"$null"}`, a number that
+/// is not finite as `{"$number"}`, a bigint as `{"$bigint"}`, a function, a symbol or a promise as
+/// `{"$opaque"}`, a value nested too deep as `{"$deep"}`. eess-md's host uses the last five names
+/// for the same values; it sends `undefined` tagged and `null` bare, the other way round.
+fn kind_of(v: &Value) -> String {
+    match v {
+        Value::Null => "`undefined`".to_string(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => format!("the number {n}"),
+        Value::String(_) => "a text".to_string(),
+        Value::Array(_) => "a list".to_string(),
+        Value::Object(o) => named(o).unwrap_or_else(|| "an object".to_string()),
+    }
+}
+
+/// What the host named with `o` where JSON holds no such value, or none: `o` is a record. A name
+/// is a record of that one member, as the kernel's reader has it: a record that holds a member so
+/// named beside others is the caller's own.
+fn named(o: &Map<String, Value>) -> Option<String> {
+    let (tag, what) = o.iter().next().filter(|_| o.len() == 1)?;
+    match (tag.as_str(), what.as_str()) {
+        ("$null", _) => Some("null".to_string()),
+        ("$number", Some(n)) => Some(format!("the number {n}")),
+        ("$bigint", _) => Some("a bigint".to_string()),
+        ("$deep", _) => Some("a value nested too deep to read".to_string()),
+        ("$opaque", Some("promise")) => {
+            Some("a promise (the function is not awaited: make it synchronous)".to_string())
+        }
+        ("$opaque", Some("symbol")) => Some("a symbol".to_string()),
+        ("$opaque", _) => Some("a function".to_string()),
+        _ => None,
+    }
+}
+
+/// The refusal of a call whose function `option` answered `said` for `of`, where its place takes
+/// `takes` (bug 1040). An answer of another kind is not "none": read so, the document or the line
+/// it was asked of left the judgement, and the call passed without it.
+fn another_kind(function: &str, option: &str, said: &str, of: &str, takes: &str) -> Refusal {
+    Refusal {
+        reason: "value-not-data",
+        detail: format!(
+            "{function}()'s `{option}` answered {said} for {of}. It answers {takes}. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function."
+        ),
+    }
+}
+
+/// What `entity` answers.
+const ENTITY_TAKES: &str = "a text, the name of the entity the document describes, or `undefined` to pass the document over";
+
+/// The entity `entity` answered for the document `rel`: its name, or none for `undefined` and for
+/// `null`. `null` is none on purpose (bug 1040): it is what `m && m[1]` answers for a document with
+/// no heading, every version before passed such a document over where it has no diagram, and it
+/// hides nothing `undefined` does not. Where the document has a diagram stock wrote the value into
+/// a finding ("does not declare entity 'null'"), which this does not reproduce.
+fn entity_answered(function: &str, rel: &str, v: &Value) -> Result<Option<String>, Refusal> {
+    match v {
+        Value::Null => Ok(None),
+        Value::Object(o) if o.len() == 1 && o.contains_key("$null") => Ok(None),
+        Value::String(name) => Ok(Some(name.clone())),
+        other => Err(another_kind(
+            function,
+            "entity",
+            &kind_of(other),
+            &format!("the document {rel}"),
+            ENTITY_TAKES,
+        )),
+    }
+}
+
+/// What md↔gherkin's `extract` answers.
+const CITATIONS_TAKE: &str = "a list of citations, each `{ path, title? }` with a text for each, and an empty list for a line that cites nothing";
+
+/// The citations md↔gherkin's `extract` answered for one prose line, or what it answered that is
+/// none: no list, a citation that is no record, a `path` that is no text, a `title` that is there
+/// and is no text.
+fn citations_answered(v: &Value) -> Result<Vec<(String, Option<String>)>, String> {
+    let Value::Array(cites) = v else {
+        return Err(kind_of(v));
+    };
+    cites
+        .iter()
+        .map(|c| {
+            let record = c
+                .as_object()
+                .filter(|o| named(o).is_none())
+                .ok_or_else(|| format!("a citation that is {}", kind_of(c)))?;
+            let path = match record.get("path") {
+                Some(Value::String(path)) => path.clone(),
+                Some(other) => {
+                    return Err(format!("a citation whose `path` is {}", kind_of(other)));
+                }
+                None => return Err("a citation with no `path` of its own".to_string()),
+            };
+            match record.get("title") {
+                None => Ok((path, None)),
+                Some(Value::String(title)) => Ok((path, Some(title.clone()))),
+                Some(other) => Err(format!("a citation whose `title` is {}", kind_of(other))),
+            }
+        })
+        .collect()
+}
+
+/// A prose line as a refusal names it: the first document of `dir` that holds it and its number
+/// there, since `extract` is asked once for a line's text wherever it stands, and the text, cut
+/// where it is long.
+fn line_named(corpus: &Corpus, dir: &str, line: &[u16]) -> String {
+    const SHOWN: usize = 80;
+    let text = String::from_utf16_lossy(line);
+    let shown = if text.chars().count() <= SHOWN {
+        text
+    } else {
+        let cut: String = text.chars().take(SHOWN).collect();
+        format!("{cut}…")
+    };
+    let held = eess_kernel::glob::Glob::negatable(dir, false)
+        .ok()
+        .and_then(|in_dir| {
+            corpus
+                .docs
+                .iter()
+                .filter(|doc| in_dir.is_match(&doc.rel))
+                .find_map(|doc| {
+                    let at = doc
+                        .prose_lines()
+                        .iter()
+                        .position(|l| l.as_slice() == line)?;
+                    Some(format!("line {} of {}", at + 1, doc.rel))
+                })
+        });
+    match held {
+        Some(place) => format!("{place} (\"{shown}\")"),
+        None => format!("the line \"{shown}\""),
+    }
+}
+
 /// What the caller's `extract` read of each test title: the cited path and title, or nothing.
 type Titles = HashMap<String, Option<(String, String)>>;
 
@@ -436,6 +574,7 @@ type Lines = HashMap<Vec<u16>, Vec<(String, Option<String>)>>;
 /// What the caller's md↔gherkin `extract` reads of each prose line of the documents in `dir`,
 /// by the line's text.
 fn line_citations_of(
+    function: &str,
     id: u64,
     corpus: &Corpus,
     dir: &str,
@@ -454,22 +593,21 @@ fn line_citations_of(
         Ok(v) => v,
         Err(threw) => return Ok(Err(threw)),
     };
-    Ok(Ok(lines
+    let read = lines
         .into_iter()
         .zip(values)
-        .map(|(line, value)| {
-            let cites = value
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|c| {
-                    let path = c["path"].as_str()?.to_string();
-                    Some((path, c["title"].as_str().map(str::to_string)))
-                })
-                .collect();
-            (line, cites)
+        .map(|(line, value)| match citations_answered(&value) {
+            Ok(cites) => Ok((line, cites)),
+            Err(said) => Err(another_kind(
+                function,
+                "extract",
+                &said,
+                &line_named(corpus, dir, &line),
+                CITATIONS_TAKE,
+            )),
         })
-        .collect()))
+        .collect::<Result<Lines, Refusal>>()?;
+    Ok(Ok(read))
 }
 
 /// What a judged call answers: a preset's receipt before `finishPreset`, every finding the host's
@@ -766,8 +904,8 @@ impl Call<'_, '_> {
                 asked
                     .iter()
                     .zip(values)
-                    .map(|(d, v)| (d.rel.clone(), v.as_str().map(str::to_string)))
-                    .collect(),
+                    .map(|(d, v)| Ok((d.rel.clone(), entity_answered(function, &d.rel, &v)?)))
+                    .collect::<Result<_, Refusal>>()?,
             );
             if function == "tableErStats" {
                 mermaid_bind::table_er_stats(&corpus, &options).map(
@@ -794,14 +932,26 @@ impl Call<'_, '_> {
             let dir = text_of(&o, "dir")?.unwrap_or_else(|| "**".to_string());
             let corpus = corpus_of(&self.arg(0), from, &mut self.realm)?;
             let set = features_of(&self.arg(1), from)?;
-            let read = match host_id(o.get("extract")) {
-                Some(id) => Some(or_threw!(line_citations_of(
-                    id,
-                    &corpus,
-                    &dir,
-                    &mut self.host
-                ))),
+            // eess reads the option with `??`: `undefined` and `null` are the option left out, and
+            // it calls anything else, so a value that is no function threw there. It is refused,
+            // where it used to be read as the option left out (bug 1040).
+            let read = match o.get("extract") {
                 None => None,
+                Some(given) => match host_id(Some(given)) {
+                    Some(id) => Some(or_threw!(line_citations_of(
+                        function,
+                        id,
+                        &corpus,
+                        &dir,
+                        &mut self.host
+                    ))),
+                    None => {
+                        return Err(not_ported(format!(
+                            "{function}() was given an `extract` that is no function the caller wrote ({}). Give it a function, or leave the option out for eess's own reading of a citation.",
+                            kind_of(given)
+                        )));
+                    }
+                },
             };
             let by_host = |line: &[u16]| {
                 read.as_ref()
@@ -1029,6 +1179,276 @@ mod tests {
                 "mechanismColumn"
             )
             .is_ok()
+        );
+    }
+
+    /// The fixture's folder with `docs/job.md` (an entity's table and its diagram, which draws one
+    /// attribute the table lacks), `docs/story.md` (a citation of a feature file that is not there)
+    /// and `specs/job.feature` added.
+    struct Answers(Fixture);
+    impl Answers {
+        fn new() -> Answers {
+            let fx = Fixture::new();
+            let dir = &fx.0;
+            std::fs::create_dir_all(dir.join("specs")).unwrap();
+            std::fs::write(
+                dir.join("docs/job.md"),
+                "# Entity: Job\n\n## Properties\n\n| Property | Type |\n| --- | --- |\n| id | UUID |\n\n```mermaid\nerDiagram\n    Job {\n        UUID id PK\n        String phantom\n    }\n```\n",
+            )
+            .unwrap();
+            std::fs::write(
+                dir.join("docs/story.md"),
+                "# Story\n\nSee `specs/gone.feature` for it.\n",
+            )
+            .unwrap();
+            std::fs::write(
+                dir.join("specs/job.feature"),
+                "Feature: Job\n\n  Scenario: Run\n    Given a job\n",
+            )
+            .unwrap();
+            Answers(fx)
+        }
+        fn made(&self, name: &str, roots: &str) -> Value {
+            json!({ "chain": [{ "name": name, "args": [{ "cwd": self.0.0.to_string_lossy(), "roots": [roots] }] }] })
+        }
+        /// `function(...args)` with a host whose function answers `value` for every element.
+        fn asked(&self, function: &str, args: &[Value], value: &Value) -> Value {
+            let mut host = |call: Value| {
+                let asked = call["each"].as_array().map_or(0, Vec::len);
+                Ok(json!({ "values": vec![value.clone(); asked] }))
+            };
+            answer(
+                function,
+                args,
+                "/",
+                &mut ts::Projects::default(),
+                Some(&mut host),
+            )
+        }
+        fn table_er(&self, function: &str, value: &Value) -> Value {
+            let options = json!({
+                "table": {
+                    "section": { "regex": "Properties", "flags": "" },
+                    "name": { "regex": "^Property$", "flags": "" },
+                },
+                "entity": { "host": 0 },
+                "docs": "docs/job.md",
+            });
+            self.asked(function, &[self.made("corpus", "docs/**"), options], value)
+        }
+        fn citations(&self, function: &str, options: Value, value: &Value) -> Value {
+            let args = [
+                self.made("corpus", "docs/story.md"),
+                self.made("features", "specs/**"),
+                options,
+            ];
+            self.asked(function, &args, value)
+        }
+    }
+    /// `entity` answers the entity's name, or `undefined` (`null` here) to pass the document over.
+    /// An answer of any other kind used to be read as that `undefined`: the document left the
+    /// judgement and the call was green. It refuses the call, at both functions (bug 1040).
+    #[test]
+    fn an_entity_of_another_kind_refuses_the_call() {
+        let fx = Answers::new();
+        let named = fx.table_er("tableErAgree", &json!("Job"));
+        assert_eq!(named["receipt"]["examined"], 1, "{named}");
+        assert_eq!(
+            named["receipt"]["violations"][0]["message"],
+            "erDiagram attribute 'phantom' of 'Job' is not a row of the property table",
+            "{named}"
+        );
+        // `undefined`, and `null`, which is none on purpose.
+        for none in [Value::Null, json!({ "$null": true })] {
+            let passed_over = fx.table_er("tableErAgree", &none);
+            assert_eq!(passed_over["receipt"]["examined"], 0, "{passed_over}");
+            assert_eq!(
+                fx.table_er("tableErStats", &none)["returned"]["docs"],
+                0,
+                "{none}"
+            );
+        }
+        for (value, said) in [
+            (json!(5), "the number 5"),
+            (json!({ "$number": "NaN" }), "the number NaN"),
+            (json!({ "$bigint": "5" }), "a bigint"),
+            (json!(true), "true"),
+            (json!(["Job"]), "a list"),
+            (json!({ "name": "Job" }), "an object"),
+            (json!({ "$opaque": "function" }), "a function"),
+            (json!({ "$opaque": "symbol" }), "a symbol"),
+            (
+                json!({ "$opaque": "promise" }),
+                "a promise (the function is not awaited: make it synchronous)",
+            ),
+            (json!({ "$deep": true }), "a value nested too deep to read"),
+            // A record that holds a member named as a tag beside others is the caller's own.
+            (json!({ "$null": true, "name": "Job" }), "an object"),
+        ] {
+            for function in ["tableErAgree", "tableErStats"] {
+                let a = fx.table_er(function, &value);
+                assert_eq!(a["refused"], "value-not-data", "{function} {value}: {a}");
+                assert_eq!(
+                    a["detail"],
+                    format!(
+                        "{function}()'s `entity` answered {said} for the document docs/job.md. It answers {ENTITY_TAKES}. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function."
+                    ),
+                    "{value}"
+                );
+            }
+        }
+    }
+
+    /// md↔gherkin's `extract` answers a list of citations for a line. An answer that is no list, or
+    /// a citation in it that is none, used to be read as no citation: the line left the judgement.
+    /// It refuses the call, at both functions (bug 1040).
+    #[test]
+    fn an_extract_of_another_kind_refuses_the_call() {
+        let fx = Answers::new();
+        let extract = || json!({ "extract": { "host": 0 } });
+        let cited = fx.citations(
+            "scenarioCitationsResolve",
+            extract(),
+            &json!([{ "path": "specs/gone.feature" }]),
+        );
+        // The heading, the empty lines and the line that cites: four lines, each answered the citation.
+        assert_eq!(cited["receipt"]["examined"], 4, "{cited}");
+        assert_eq!(
+            cited["receipt"]["violations"][0]["message"],
+            "cites `specs/gone.feature` — no such feature file in the set",
+            "{cited}"
+        );
+        let titled = fx.citations(
+            "scenarioCitationStats",
+            extract(),
+            &json!([{ "path": "specs/job.feature", "title": "Run" }]),
+        );
+        assert_eq!(titled["returned"]["citations"], 4, "{titled}");
+        let none = fx.citations("scenarioCitationStats", extract(), &json!([]));
+        assert_eq!(none["returned"]["citations"], 0, "{none}");
+        for (value, said) in [
+            (Value::Null, "`undefined`"),
+            (json!({ "$null": true }), "null"),
+            (json!("specs/gone.feature"), "a text"),
+            (json!(""), "a text"),
+            (json!(5), "the number 5"),
+            (json!({ "path": "specs/gone.feature" }), "an object"),
+            (json!([["specs/gone.feature"]]), "a citation that is a list"),
+            (json!([null]), "a citation that is `undefined`"),
+            (json!([{ "$null": true }]), "a citation that is null"),
+            (json!([5]), "a citation that is the number 5"),
+            (json!([{}]), "a citation with no `path` of its own"),
+            (
+                json!({ "$opaque": "promise" }),
+                "a promise (the function is not awaited: make it synchronous)",
+            ),
+            (
+                json!([{ "path": 5 }]),
+                "a citation whose `path` is the number 5",
+            ),
+            (
+                json!([{ "path": { "$null": true } }]),
+                "a citation whose `path` is null",
+            ),
+            (
+                json!([{ "path": "specs/job.feature", "title": 5 }]),
+                "a citation whose `title` is the number 5",
+            ),
+            (
+                json!([{ "path": "specs/job.feature", "title": { "$null": true } }]),
+                "a citation whose `title` is null",
+            ),
+            (
+                json!([{ "path": "specs/job.feature", "title": { "$opaque": "function" } }]),
+                "a citation whose `title` is a function",
+            ),
+        ] {
+            for function in ["scenarioCitationsResolve", "scenarioCitationStats"] {
+                let a = fx.citations(function, extract(), &value);
+                assert_eq!(a["refused"], "value-not-data", "{function} {value}: {a}");
+                assert_eq!(
+                    a["detail"],
+                    format!(
+                        "{function}()'s `extract` answered {said} for line 1 of docs/story.md (\"# Story\"). It answers {CITATIONS_TAKE}. An answer of another kind is not read as none, since the call would pass without what it was asked of: correct the function."
+                    ),
+                    "{value}"
+                );
+            }
+        }
+    }
+
+    /// An `extract` that is no function was read as the option left out, and the call judged by
+    /// eess's own reading of a citation; eess called it, and threw. It is refused; `null` is the
+    /// option left out, as eess's `??` reads it (bug 1040).
+    #[test]
+    fn an_extract_that_is_no_function_refuses_the_call() {
+        let fx = Answers::new();
+        for (given, said) in [
+            (json!(5), "the number 5"),
+            (json!(0), "the number 0"),
+            (json!("stories"), "a text"),
+            (json!(false), "false"),
+            (json!({}), "an object"),
+        ] {
+            for function in ["scenarioCitationsResolve", "scenarioCitationStats"] {
+                let a = fx.citations(function, json!({ "extract": given }), &Value::Null);
+                assert_eq!(
+                    a["refused"], "rule-kind-not-ported",
+                    "{function} {given}: {a}"
+                );
+                assert_eq!(
+                    a["detail"],
+                    format!(
+                        "{function}() was given an `extract` that is no function the caller wrote ({said}). Give it a function, or leave the option out for eess's own reading of a citation."
+                    ),
+                    "{given}"
+                );
+            }
+        }
+        let left_out = fx.citations(
+            "scenarioCitationsResolve",
+            json!({ "extract": null }),
+            &Value::Null,
+        );
+        assert_eq!(left_out["receipt"]["examined"], 1, "{left_out}");
+    }
+
+    /// A citation that holds a member named as a tag beside its own is a citation, as stock read it.
+    #[test]
+    fn a_citation_with_a_member_named_as_a_tag_is_a_citation() {
+        let fx = Answers::new();
+        let cited = fx.citations(
+            "scenarioCitationStats",
+            json!({ "extract": { "host": 0 } }),
+            &json!([{ "path": "specs/job.feature", "$null": true }]),
+        );
+        assert_eq!(cited["returned"]["citations"], 4, "{cited}");
+    }
+
+    /// A line is named by the first document that holds it and its number there, and by its text,
+    /// cut where it is long; by its text alone where no document of the corpus holds it.
+    #[test]
+    fn a_line_is_named_by_its_place_and_its_text() {
+        let fx = Answers::new();
+        let corpus = corpus_of(
+            &fx.made("corpus", "docs/**"),
+            "/",
+            &mut SourceText::default(),
+        )
+        .ok()
+        .expect("the corpus");
+        let line = |text: &str| -> Vec<u16> { text.encode_utf16().collect() };
+        assert_eq!(
+            line_named(&corpus, "**", &line("See `specs/gone.feature` for it.")),
+            "line 3 of docs/story.md (\"See `specs/gone.feature` for it.\")"
+        );
+        assert_eq!(
+            line_named(&corpus, "docs/job.md", &line("# Story")),
+            "the line \"# Story\""
+        );
+        assert_eq!(
+            line_named(&corpus, "**", &line(&"é".repeat(81))),
+            format!("the line \"{}…\"", "é".repeat(80))
         );
     }
 

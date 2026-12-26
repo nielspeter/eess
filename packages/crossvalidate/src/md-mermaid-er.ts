@@ -24,9 +24,9 @@ export interface TableErAgreeOptions extends PresetReportOptions {
     readonly type?: RegExp
   }
   /**
-   * Which diagram entity a document describes — e.g. derive `JobSchedule`
-   * from an `# Entity: Job Schedule` heading. Return `undefined` to skip
-   * the document.
+   * Which diagram entity a document describes — e.g. `JobSchedule` from an
+   * `# Entity: Job Schedule` heading. Return `undefined` (or `null`, in JavaScript)
+   * to skip the document; any other answer that is no text refuses the call (bug 1040).
    */
   readonly entity: (doc: MdDocument) => string | undefined
 }

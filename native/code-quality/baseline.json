@@ -120,7 +120,7 @@
   },
   "duplication": {
     "eess-crossvalidate-native": {
-      "duplicatedLines": 42
+      "duplicatedLines": 35
     },
     "eess-gherkin-native": {
       "duplicatedLines": 18
