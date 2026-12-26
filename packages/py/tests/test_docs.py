@@ -28,7 +28,8 @@ PAGE = (REPO / "docs/python.md").read_text(encoding="utf-8")
 SECTIONS = dict(re.findall(r"^### `([^`\n]+)`\n(.*?)(?=^##|\Z)", PAGE, re.M | re.S))
 #: A line with a finding says so in a comment, or, where the comment is what is judged, in its text.
 FOUND = re.compile(r'# found\b|"found"')
-RULE_FILE, = (block for block in re.findall(r"^```python\n(.*?)^```", PAGE, re.M | re.S) if "RULES = [" in block)
+#: eess-py's own rule file, which says where it is kept. The other dialects' are run by `native/ci/docs_python.py`.
+RULE_FILE, = re.findall(r"^```python\n(# tools/eess/arch_rules\.py\n.*?)^```", PAGE, re.M | re.S)
 
 
 def rules(folder: pathlib.Path) -> list[Terminals]:
