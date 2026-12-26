@@ -10,6 +10,7 @@
 pub mod apply_fixes;
 pub mod baseline;
 pub mod bounded;
+pub mod budget;
 pub mod carried;
 pub mod cli;
 pub mod cli_config;
