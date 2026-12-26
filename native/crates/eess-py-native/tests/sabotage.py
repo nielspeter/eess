@@ -2035,7 +2035,6 @@ FLOOR = 1500
 # behind names nothing and is not a fault, for a fault there would red every open branch the day after its row's
 # pull request merged, and a misspelt name is seen at once: its row is then reported gone.
 RETIRED: list[tuple[str, str]] = [
-    ('a namespace declared unseen', 'renamed: own path: `declare_namespace` not an addition'),
     ('defined: a module given by importlib.import_module gives itself nothing', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a module given by importlib.import_module gives itself nothing"),
     ('binds: a name a module may give itself and binds nowhere is taken as not bound', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the guess that a module may give itself names (`may_add`) is gone with its readers; the row broke it so that a name a module may give itself and binds nowhere is taken as not bound"),
     ('stores: a name that a package imports a module of its own by is not asked of what is set', "out of scope by the owner's ruling of 2026-12-23 (ADR-026, amended): the `stores` fact and its readers are gone (a name that code sets on a module from elsewhere, and a `__package__` set through a function's `__globals__`); the row broke them so that a name that a package imports a module of its own by is not asked of what is set"),
