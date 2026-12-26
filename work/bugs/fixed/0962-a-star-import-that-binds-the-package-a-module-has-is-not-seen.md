@@ -39,6 +39,6 @@ A module sets its own package by its own statements, or by a `*` import of a mod
 
 ## Verification
 
-- [x] A recorded case, red first: `cycles`, "a relative import of a module that takes its __package__ by a `*` import", and the two beside it for what a package binds and what a `*` of it takes; `packages/py/tests/test_unread.py` through `.check()`, red on the base's wheel, for a list, a tuple and a name written in two pieces (`"__pack" "age__"`, which is one string as written).
+- [x] A recorded case, red first: `cycles`, "a relative import of a module that takes its **package** by a `*` import", and the two beside it for what a package binds and what a `*` of it takes; `packages/py/tests/test_unread.py` through `.check()`, red on the base's wheel, for a list, a tuple and a name written in two pieces (`"__pack" "age__"`, which is one string as written).
 - [x] An `__all__` that is put together as the module runs — dropped on purpose: outside by the amendment, as the State line says. Its count over the corpus is not taken.
 - [x] The count over the 314 projects: no `__all__` of the 102,701 files lists the name (20 files hold both words, none in a list), so no answer moves.

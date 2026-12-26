@@ -54,7 +54,8 @@ def causes(rule: Rule, file: str) -> list[tuple[int, str]]:
 def test_a_name_from_a_module_that_is_not_read_is_not_judged_once_the_file_is_left_out(tmp_path: pathlib.Path, how: str, names: str, name: str) -> None:
     root = writes(tmp_path, {"app/__init__.py": "", "app/marks.py": UNREAD[how], "app/uses.py": TAKES.format(names=names)})
     said = causes(RULES[name](project(root, ignore=["app/marks.py"])), "uses.py")
-    assert sorted({line for line, _ in said}) == LINES[name], said
+    # A `*` import of it may bind a builtin's name too: `int`, read on line 5.
+    assert sorted({line for line, _ in said}) == sorted(LINES[name] + [5] * (names == "*" and name == "not_read")), said
     assert all("`app.marks`, which it comes from, is a module of the project that is not read" in message for _, message in said), said
 
 
