@@ -115,6 +115,10 @@ AT_FAULT = [
     pytest.param("app/domain/**", "it matches 2 Python files the project's ignore leaves out", ("app/domain/**",), id="what the project leaves out"),
     pytest.param("/app/domain/**", "a leading `/` can never match a path relative to the project's root: write 'app/domain/**'", (),
                  id="a text that can never match"),
+    pytest.param("app.domain", "it is a module's name, and a glob is a path from the project's root: write 'app/domain/**'", (),
+                 id="a package's name"),
+    pytest.param("app.domain.model", "it is a module's name, and a glob is a path from the project's root: write 'app/domain/model.py'", (),
+                 id="a module's name"),
 ]
 
 
@@ -140,6 +144,46 @@ def test_a_selector_at_fault_is_no_absence_whatever_the_rule_declares(at: Write,
     assert [f.message for f in failed.value.violations] == ["`except Exception` should not exist"]
 
 
+def test_a_glob_written_with_backslashes_is_no_absence(at: Write) -> None:
+    """As eess-md says it of a corpus's glob, in the kernel's words: red where the glob written with `/` matches files, and no
+    more than a path that is not there where it does not."""
+    p = at({**CLEAN, MODEL: BROAD})
+    with pytest.raises(ArchRuleError) as failed:
+        except_handlers(p).that().reside_in("app\\domain\\**").catch_broadly().should().not_exist().check()
+    (found,) = failed.value.violations
+    assert found.message.startswith("This absence rule examined nothing because its selector reside_in(")
+    assert "is broken: a `\\` is an escape in a glob, not a path separator: write 'app/domain/**'. It has not" in found.message, found.message
+    except_handlers(p).that().reside_in("legacy\\old\\**").catch_broadly().should().not_exist().check()
+
+
+#: Filters that leave out all the rule selects, whatever files there are: the one named, and what it leaves out.
+LEAVE_NONE: list[tuple[str, Callable[[Project], Rule], str, str]] = [
+    ("every file", lambda p: except_handlers(p).that().do_not_reside_in("**").catch_broadly().should().not_exist(),
+     'do_not_reside_in("**")', "it leaves out every file whose names do not start with a dot"),
+    ("every file, by a negated selector", lambda p: except_handlers(p).that().reside_in("!**").catch_broadly().should().not_exist(),
+     'reside_in("!**")', "it leaves out every file whose names do not start with a dot"),
+    ("all that another selects",
+     lambda p: except_handlers(p).that().reside_in("app/domain/**").do_not_reside_in("app/**").catch_broadly().should().not_exist(),
+     'do_not_reside_in("app/**")', 'it leaves out every file that reside_in("app/domain/**") selects'),
+]
+
+
+@pytest.mark.parametrize(("rule", "site", "why"), [pytest.param(rule, site, why, id=name) for name, rule, site, why in LEAVE_NONE])
+def test_a_filter_that_leaves_out_all_the_rule_selects_is_no_absence(at: Write, rule: Callable[[Project], Rule], site: str, why: str) -> None:
+    """Such a rule can never find anything, whatever the code does (ADR-018): red, and red with `expect_empty()` too."""
+    p = at({**CLEAN, MODEL: BROAD})
+    for declared in (rule(p), rule(p).expect_empty()):
+        with pytest.raises(ArchRuleError) as failed:
+            declared.check()
+        (found,) = failed.value.violations
+        assert found.message == f"This absence rule examined nothing because its selector {site} is broken: {why}. It has not been enforcing anything. Correct the selector; do not delete the rule.", found.message
+        assert found.suggestion == f"Narrow the filter, or take it out, so that the rule has files to look through. {UNSUPPRESSABLE}"
+    # A filter that leaves out a part of it leaves a rule that finds what is planted.
+    with pytest.raises(ArchRuleError) as failed:
+        except_handlers(p).that().reside_in("app/**").do_not_reside_in("app/other.py").catch_broadly().should().not_exist().check()
+    assert [f.message for f in failed.value.violations] == ["`except Exception` should not exist"]
+
+
 def test_a_folder_that_is_not_there_is_what_a_rule_of_absence_asserts(at: Write) -> None:
     """The ratchet: "the legacy folder stays gone". Green while it is, with the glob that matched nothing in the receipt, and red the
     day a module lies there; with `expect_non_empty()` it is red while it is gone."""
@@ -149,6 +193,12 @@ def test_a_folder_that_is_not_there_is_what_a_rule_of_absence_asserts(at: Write)
     receipt = gone.violations()
     assert list(receipt) == [] and receipt.evidence["declaredEmpty"] is True
     assert receipt.evidence["deadGlob"].startswith('reside_in("legacy/**") matches no file')
+    # The limit, as the family has it: a segment misspelt reads as a folder that is gone, and passes; `expect_non_empty()` is for
+    # a folder that must be there.
+    misspelt = modules(p).that().reside_in("app/domian/**").should().not_exist()
+    misspelt.check()
+    with pytest.raises(ArchRuleError):
+        misspelt.expect_non_empty().check()
     with pytest.raises(ArchRuleError) as failed:
         gone.expect_non_empty().check()
     assert "expect_non_empty()" in failed.value.violations[0].message

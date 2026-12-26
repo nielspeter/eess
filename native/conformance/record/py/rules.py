@@ -3393,6 +3393,12 @@ def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
 
 def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict):
     """`diagnose`'s words: alone where the glob is at fault (`is_broken`), in a tuple where it names what is not there."""
+    at = project.get("root", ".").rstrip("/")
+    # What its text alone settles comes first (bug 1025): but a glob written whole, from a root given whole, is a path under
+    # the root, and what is wrong with it is asked of the rest.
+    problem = None if glob.startswith("/") and glob.startswith(at + "/") else text_problem(glob)
+    if problem:
+        return problem
     read = glob_regex(glob)
     ignored = sum(bool(read.match(path)) for path in seen["ignored"])
     if ignored:
@@ -3407,6 +3413,9 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
         matched = sum(bool(read.match(path)) for path in inside)
         if matched:
             return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+    slashed = as_separators(glob)
+    if slashed and any(matches(slashed, path) for path in files):
+        return f"a `\\` is an escape in a glob, not a path separator: write '{slashed}'"
     others = [path for path in seen["others"] if read.match(path)]
     if others:
         more = f" and {len(others) - 1} more" if len(others) > 1 else ""
@@ -3418,10 +3427,70 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     for path in files:
         if hidden.match(path):
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
-    at = project.get("root", ".").rstrip("/")
     if glob.startswith(at + "/") and any(matches(glob[len(at) + 1:], path) for path in files):
         return f"a glob is read from the project's root `{at}`: write '{glob[len(at) + 1:]}'"
+    if "." in glob and dotted(glob):
+        path = glob.replace(".", "/")
+        written = f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
+        if written:
+            return f"it is a module's name, and a glob is a path from the project's root: write '{written}'"
     return ("no file under the project's root has such a path: a segment is misspelt, or names what is not there",)
+
+
+def text_problem(glob: str):
+    """Why a glob can never match a path from the project's root, by its text alone, and what to write: a leading `/`, a
+    `../` anywhere, a `./` after the first (picomatch strips a leading one)."""
+    if glob.startswith("/"):
+        return f"a leading `/` can never match a path relative to the project's root: write '{glob.lstrip('/')}'"
+    if glob.startswith("../") or "/../" in glob:
+        return "a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+    if "/./" in glob:
+        return f"a `./` segment after the first can never match a path: write '{re.sub(r'/(?:[.]/)+', '/', glob)}'"
+    return None
+
+
+def as_separators(glob: str):
+    """A glob with each `\\` that escapes nothing a glob reads written as `/`; none where it holds no such `\\`."""
+    out, i, any_ = "", 0, False
+    while i < len(glob):
+        c, after = glob[i], glob[i + 1:i + 2]
+        if c == "\\" and after and after in "[](){}!@+|\\ -^":
+            out, i = out + c + after, i + 1
+        elif c == "\\" and after:
+            out, any_ = out + "/", True
+        else:
+            out += c
+        i += 1
+    return out if any_ else None
+
+
+def leaves_out_all(rule):
+    """The filter that leaves out all that the rule's path filters select, whatever files there are, as the rule writes it, with
+    what it leaves out: an exclusion that matches every file under the folder a selecting glob names by its text, or every
+    file where none selects (ADR-018: what resolves to everything is a finding). Files of names no project has stand for
+    every file, beside each other and one folder down."""
+    def all_under(glob: str, folder: str) -> bool:
+        read = glob_regex(glob)
+        return all(read.match((folder + "/" if folder else "") + file) for file in ("\ue000.py", "\ue000/\ue001.py"))
+
+    def folder_of(glob: str) -> str:
+        names = glob.removeprefix("./").split("/")
+        literal = list(itertools.takewhile(lambda name: not any(c in name for c in "*?[{(!+@\\"), names))
+        return "/".join(literal)
+
+    selecting, excluding = [], []
+    for name, args in rule["steps"]:
+        if name in ("resideIn", "doNotResideIn"):
+            glob = args[0].lstrip("!")
+            negated = (len(args[0]) - len(glob)) % 2 == 1
+            (selecting if (name == "resideIn") != negated else excluding).append((glob, f"{name}('{args[0]}')"))
+    for glob, site in excluding:
+        if not selecting and all_under(glob, ""):
+            return f"{site}: it leaves out every file whose names do not start with a dot"
+        for selects, selector in selecting:
+            if all_under(glob, folder_of(selects)):
+                return f"{site}: it leaves out every file that {selector} selects"
+    return None
 
 
 def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
@@ -3641,9 +3710,9 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     if examined == 0:
         if source_empty:
             outcome.append("zero-loaded: " + no_python(project, left_out))
-        elif absence and broken:
+        elif absence and (broken or leaves_out_all(rule)):
             # It checked no absence: a selector of it is at fault, which outranks what it declares (bug 0460).
-            outcome.append("selector-fault: " + broken)
+            outcome.append("selector-fault: " + (broken or leaves_out_all(rule)))
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
         elif absence:

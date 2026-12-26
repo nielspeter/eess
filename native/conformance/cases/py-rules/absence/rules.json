@@ -1068,6 +1068,830 @@
    }
   },
   {
+   "name": "an absence over a glob that names a link",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "link/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob that passes over a name that starts with a dot",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/*secret.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob with a leading slash",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "/app/domain/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob with a parent segment",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "../fixture/app/domain/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob with a dot segment after the first",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/./domain/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob written with backslashes",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app\\domain\\**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a glob written with backslashes, of what is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "legacy\\old\\**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a package's name where a glob is read",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app.domain"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a module's name where a glob is read",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app.domain.rough"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a module's name of what is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app.legacy"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a filter that leaves out every file",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a negated selector that leaves out every file",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "!**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a filter that leaves out all that another selects",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a filter that leaves out all that another selects, declared empty",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a filter that leaves out a part of what another selects",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/domain/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/api/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a filter that leaves out all that another selects, of a rule that asserts something",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/domain/**"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an absence over a filter that leaves out every file, in a project with no Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "docs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "a dead selector with a leading slash, of a rule that asserts something",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "/app/domain/**"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
    "name": "an absence over a broken glob, declared empty",
    "plan": {
     "chain": [

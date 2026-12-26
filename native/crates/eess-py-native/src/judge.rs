@@ -1186,11 +1186,8 @@ impl PyRule {
             && selecting.is_empty()
             && subjects.is_empty()
             && self.steps.expect_empty.is_none();
-        // A selector at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
-        // leaves green.
-        let broken = dead.iter().find(|glob| glob.selects && glob.broken);
-        let why_nothing = match broken {
-            Some(glob) => Some(self.broken(glob)),
+        let why_nothing = match self.at_fault(project, &dead)? {
+            Some(broken) => Some(broken),
             None => self.why_nothing(project, (runs, owners), answers, unexplained)?,
         };
         let evidence = Evidence {
@@ -1266,17 +1263,40 @@ impl PyRule {
         })
     }
 
-    /// Why a rule of absence that examined nothing checked no absence: `glob`, a selector of it, is at fault
+    /// The selector of the rule that is at fault, if one is: why a rule of absence that examined nothing checked no absence.
+    fn at_fault(&self, project: &Project, dead: &[DeadGlob]) -> Result<Option<WhyNothing>, String> {
+        // A glob at fault is why, and the kernel says it of a rule of absence, which a glob of what is not there
+        // leaves green.
+        let broken = dead.iter().find(|glob| glob.selects && glob.broken);
+        // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
+        // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
+        let covered = match self.asserts_cardinality() && !project.source_empty() {
+            true => globs::leaves_out_all(self.of_kind(Kind::Filter), &self.words)?,
+            false => None,
+        };
+        Ok(match (broken, covered) {
+            (Some(glob), _) => Some(self.broken(
+                &glob.site,
+                &glob.diagnosis,
+                "Correct the glob, so that the rule looks through the files it is about.",
+            )),
+            (None, Some((site, said))) => Some(self.broken(
+                &site,
+                &said,
+                "Narrow the filter, or take it out, so that the rule has files to look through.",
+            )),
+            (None, None) => None,
+        })
+    }
+
+    /// Why a rule of absence that examined nothing checked no absence: the selector `origin` of it is at fault, for `cause`
     /// (`cardinalitySelectorFault()`, ADR-010; ADR-018 clause 3). A glob of what is not there is none: that is what the rule
     /// asserts.
-    fn broken(&self, glob: &DeadGlob) -> WhyNothing {
+    fn broken(&self, origin: &str, cause: &str, remedy: &str) -> WhyNothing {
         WhyNothing::Broken {
-            origin: glob.site.clone(),
-            cause: glob.diagnosis.clone(),
-            remedy: format!(
-                "Correct the glob, so that the rule looks through the files it is about. {}",
-                self.words.unsuppressable()
-            ),
+            origin: origin.to_owned(),
+            cause: cause.to_owned(),
+            remedy: format!("{remedy} {}", self.words.unsuppressable()),
         }
     }
 

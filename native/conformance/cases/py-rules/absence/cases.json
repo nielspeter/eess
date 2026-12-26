@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "c32c00a1709150b841e083a2a0dac74b316e4819f403bd3e9d09238fdc4e0f52",
-  "fixture": "9153e2ff83f6a8226d5370b58e56ba66aa7c95ec05de99c78580a9486509d7ca"
+  "rules.json": "d620d300c2165125be51803beda2a79c37f7a3fcff170c1d3132dde713259ac1",
+  "fixture": "c8396f7c019abccd7b22387707ac969b6d035d98c35aeaafa437f3f87480ce4b"
  },
  "rules": [
   "no broad handler in the domain, and one is there",
@@ -37,6 +37,24 @@
   "an absence over a glob of what the project leaves out",
   "an absence over a glob written from the working directory",
   "an absence over a glob of what the walk leaves out",
+  "an absence over a glob that names a link",
+  "an absence over a glob that passes over a name that starts with a dot",
+  "an absence over a glob with a leading slash",
+  "an absence over a glob with a parent segment",
+  "an absence over a glob with a dot segment after the first",
+  "an absence over a glob written with backslashes",
+  "an absence over a glob written with backslashes, of what is not there",
+  "an absence over a package's name where a glob is read",
+  "an absence over a module's name where a glob is read",
+  "an absence over a module's name of what is not there",
+  "an absence over a filter that leaves out every file",
+  "an absence over a negated selector that leaves out every file",
+  "an absence over a filter that leaves out all that another selects",
+  "an absence over a filter that leaves out all that another selects, declared empty",
+  "an absence over a filter that leaves out a part of what another selects",
+  "a filter that leaves out all that another selects, of a rule that asserts something",
+  "an absence over a filter that leaves out every file, in a project with no Python",
+  "a dead selector with a leading slash, of a rule that asserts something",
   "an absence over a broken glob, declared empty",
   "an absence over a broken glob, declared non-empty",
   "an absence over a broken glob and one of what is not there",
@@ -1173,6 +1191,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1188,6 +1210,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1215,6 +1241,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1242,6 +1272,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1257,6 +1291,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1284,6 +1322,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1299,6 +1341,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1327,6 +1373,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1354,6 +1404,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1369,6 +1423,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1397,6 +1455,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1424,6 +1486,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1439,6 +1505,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1488,6 +1558,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1526,6 +1600,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1541,6 +1619,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1556,6 +1638,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1573,6 +1659,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1588,6 +1678,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1628,6 +1722,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1645,6 +1743,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1662,6 +1764,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       },
       {
        "path": "generated/**",
@@ -1695,6 +1801,372 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that names a link": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('link/**'): it names `link`, a symbolic link to `app/domain`, which the walk enters there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that passes over a name that starts with a dot": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/*secret.py'): `*` and `**` pass over a name that starts with a dot (`app/.secret.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a leading slash": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('/app/domain/**'): a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a parent segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('../fixture/app/domain/**'): a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a dot segment after the first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/./domain/**'): a `./` segment after the first can never match a path: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app\\domain\\**'): a `\\` is an escape in a glob, not a path separator: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes, of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a package's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain.rough'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/rough.py'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out a part of what another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "a filter that leaves out all that another selects, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead selector with a leading slash, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('/app/domain/**') matches no file: a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1712,6 +2184,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1729,6 +2205,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1746,6 +2226,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1786,6 +2270,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1803,6 +2291,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1842,6 +2334,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1870,6 +2366,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1909,6 +2409,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1926,6 +2430,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1964,6 +2472,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -1979,6 +2491,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -2000,6 +2516,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     }
@@ -3104,6 +3624,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3119,6 +3643,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3146,6 +3674,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3173,6 +3705,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3188,6 +3724,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3215,6 +3755,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3230,6 +3774,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3258,6 +3806,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3285,6 +3837,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3300,6 +3856,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3328,6 +3888,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3355,6 +3919,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3370,6 +3938,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3419,6 +3991,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3457,6 +4033,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3472,6 +4052,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3487,6 +4071,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3504,6 +4092,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3519,6 +4111,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3559,6 +4155,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3576,6 +4176,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3593,6 +4197,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       },
       {
        "path": "generated/**",
@@ -3626,6 +4234,372 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that names a link": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('link/**'): it names `link`, a symbolic link to `app/domain`, which the walk enters there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that passes over a name that starts with a dot": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/*secret.py'): `*` and `**` pass over a name that starts with a dot (`app/.secret.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a leading slash": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('/app/domain/**'): a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a parent segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('../fixture/app/domain/**'): a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a dot segment after the first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/./domain/**'): a `./` segment after the first can never match a path: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app\\domain\\**'): a `\\` is an escape in a glob, not a path separator: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes, of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a package's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain.rough'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/rough.py'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out a part of what another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "a filter that leaves out all that another selects, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead selector with a leading slash, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('/app/domain/**') matches no file: a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3643,6 +4617,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3660,6 +4638,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3677,6 +4659,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3717,6 +4703,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3734,6 +4724,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3773,6 +4767,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3801,6 +4799,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3840,6 +4842,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3857,6 +4863,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3895,6 +4905,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3910,6 +4924,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -3931,6 +4949,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     }
@@ -5061,6 +6083,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5076,6 +6102,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5103,6 +6133,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5130,6 +6164,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5145,6 +6183,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5172,6 +6214,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5187,6 +6233,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5215,6 +6265,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5242,6 +6296,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5257,6 +6315,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5285,6 +6347,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5312,6 +6378,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5327,6 +6397,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5376,6 +6450,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5414,6 +6492,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5429,6 +6511,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5444,6 +6530,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5461,6 +6551,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5476,6 +6570,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5516,6 +6614,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5533,6 +6635,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5550,6 +6656,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       },
       {
        "path": "generated/**",
@@ -5583,6 +6693,372 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that names a link": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('link/**'): it names `link`, a symbolic link to `app/domain`, which the walk enters there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that passes over a name that starts with a dot": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/*secret.py'): `*` and `**` pass over a name that starts with a dot (`app/.secret.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a leading slash": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('/app/domain/**'): a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a parent segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('../fixture/app/domain/**'): a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a dot segment after the first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/./domain/**'): a `./` segment after the first can never match a path: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app\\domain\\**'): a `\\` is an escape in a glob, not a path separator: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes, of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a package's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain.rough'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/rough.py'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out a part of what another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "a filter that leaves out all that another selects, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead selector with a leading slash, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('/app/domain/**') matches no file: a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5600,6 +7076,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5617,6 +7097,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5634,6 +7118,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5674,6 +7162,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5691,6 +7183,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5730,6 +7226,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5758,6 +7258,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5797,6 +7301,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5814,6 +7322,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5852,6 +7364,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5867,6 +7383,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -5888,6 +7408,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     }
@@ -7029,6 +8553,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7044,6 +8572,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7071,6 +8603,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7098,6 +8634,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7113,6 +8653,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7140,6 +8684,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7155,6 +8703,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7183,6 +8735,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7210,6 +8766,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7225,6 +8785,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7253,6 +8817,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7280,6 +8848,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7295,6 +8867,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7344,6 +8920,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7382,6 +8962,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7397,6 +8981,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7412,6 +9000,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7429,6 +9021,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7444,6 +9040,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7484,6 +9084,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7501,6 +9105,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7518,6 +9126,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       },
       {
        "path": "generated/**",
@@ -7551,6 +9163,372 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that names a link": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('link/**'): it names `link`, a symbolic link to `app/domain`, which the walk enters there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that passes over a name that starts with a dot": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/*secret.py'): `*` and `**` pass over a name that starts with a dot (`app/.secret.py`): write that name out"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a leading slash": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('/app/domain/**'): a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a parent segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('../fixture/app/domain/**'): a `../` segment can never match a path under the project's root: name a folder under it, or change the project's root"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob with a dot segment after the first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app/./domain/**'): a `./` segment after the first can never match a path: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app\\domain\\**'): a `\\` is an escape in a glob, not a path separator: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob written with backslashes, of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a package's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name where a glob is read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('app.domain.rough'): it is a module's name, and a glob is a path from the project's root: write 'app/domain/rough.py'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a module's name of what is not there": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector that leaves out every file": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!**'): it leaves out every file whose names do not start with a dot"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all that another selects, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out a part of what another selects": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "a filter that leaves out all that another selects, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined: the only except handler left by `resideIn('app/domain/**')` is not one that passes `doNotResideIn('app/**')`; correct the filter"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out every file, in a project with no Python": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "undecided": 0,
+     "kernel": [
+      "zero-loaded: No Python file lies under the project's root `docs`."
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead selector with a leading slash, of a rule that asserts something": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "dead-glob: resideIn('/app/domain/**') matches no file: a leading `/` can never match a path relative to the project's root: write 'app/domain/**'"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7568,6 +9546,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7585,6 +9567,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7602,6 +9588,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7642,6 +9632,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7659,6 +9653,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7698,6 +9696,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7726,6 +9728,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7765,6 +9771,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7782,6 +9792,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7820,6 +9834,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7835,6 +9853,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     },
@@ -7856,6 +9878,10 @@
        "path": "env",
        "reason": "a venv: it holds pyvenv.cfg",
        "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
     }
