@@ -1271,7 +1271,7 @@ impl PyRule {
         // So is a filter that leaves out all the rule selects, whatever files there are: such a rule of absence finds
         // nothing ever. Of a rule that asserts something, the kernel's finding names the filter that kept nothing.
         let covered = match self.asserts_cardinality() && !project.source_empty() {
-            true => globs::leaves_out_all(self.of_kind(Kind::Filter), &self.words)?,
+            true => globs::leaves_out_all(self.of_kind(Kind::Filter), &self.words),
             false => None,
         };
         Ok(match (broken, covered) {

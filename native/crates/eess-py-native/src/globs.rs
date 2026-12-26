@@ -311,7 +311,8 @@ fn from_root(glob: &str, project: &Project) -> Result<Option<String>, String> {
 /// What to write for `glob` where it is a module's name, as `.excluding()` and `modulesNamed()` take one, and the files of
 /// that module are there by its path from the project's root: its package's folder, or its file.
 fn as_a_module(glob: &str, project: &Project) -> Option<String> {
-    if !glob.contains('.') || !is_dotted(glob) {
+    // A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
+    if !glob.contains('.') || !is_dotted(glob) || glob.ends_with(".py") {
         return None;
     }
     let path = glob.replace('.', "/");
@@ -328,26 +329,47 @@ fn as_a_module(glob: &str, project: &Project) -> Option<String> {
     ))
 }
 
-/// The folder that every file a glob matches lies under, by its text: its names up to the first that a glob reads otherwise than
-/// as written.
-fn folder_of(glob: &str) -> String {
-    let literal = |name: &&str| !name.contains(['*', '?', '[', '{', '(', '!', '+', '@', '\\']);
-    let names: Vec<&str> = glob
-        .trim_start_matches("./")
-        .split('/')
-        .take_while(literal)
-        .collect();
-    names.join("/")
+/// A glob's text as it is compared with another's: without the leading `./` a glob reader strips.
+fn text_of(glob: &str) -> &str {
+    glob.strip_prefix("./").unwrap_or(glob)
 }
 
-/// The filter of the rule that leaves out all that its path filters select, whatever files there are, with what it leaves out: an
-/// exclusion that matches every file under the folder a selecting glob names, or every file where none selects
-/// ([`matches_all_under`]). A rule of absence over it can never find anything (ADR-018: what resolves to everything is a
-/// finding). Each as the rule writes it.
+/// Whether a glob's text names a name that starts with a dot, which `*` and `**` pass over: what it selects, `**` does not
+/// leave out.
+fn names_a_dot_name(glob: &str) -> bool {
+    text_of(glob).split('/').any(|name| name.starts_with('.'))
+}
+
+/// Whether `excluded` leaves out all that `selected` selects, by the two texts alone, in one of three forms and no other
+/// (the second look at the pull request of plan 0686's task 94: a check that cannot tell all from all but one must not say
+/// all): `**`; the selector's own text; and `P/**`, where `P` is a path written out and the selector's text begins with
+/// `P/`. A selector that names a dot name is left out by neither the first nor the third.
+fn covers(excluded: &str, selected: &str) -> bool {
+    let (excluded, selected) = (text_of(excluded), text_of(selected));
+    if excluded == selected {
+        return true;
+    }
+    if names_a_dot_name(selected) {
+        return false;
+    }
+    let written_out = |path: &str| {
+        !path.is_empty()
+            && !path.contains(['*', '?', '[', ']', '{', '}', '(', ')', '!', '+', '@', '\\'])
+    };
+    excluded == "**"
+        || excluded
+            .strip_suffix("/**")
+            .is_some_and(|path| written_out(path) && selected.starts_with(&format!("{path}/")))
+}
+
+/// The filter of the rule that leaves out all that its path filters select, whatever files there are, with what it leaves
+/// out, each as the rule writes it: an exclusion that [`covers`] a selecting glob, or that is `**` where none selects. A
+/// rule of absence over it can never find anything (ADR-018: what resolves to everything is a finding). What else selects
+/// nothing by construction is not asked (bug 1046).
 pub(crate) fn leaves_out_all<'r>(
     filters: impl Iterator<Item = &'r PyStep>,
     words: &Words,
-) -> Result<Option<(String, String)>, String> {
+) -> Option<(String, String)> {
     let (mut selecting, mut excluding) = (Vec::new(), Vec::new());
     for step in filters {
         let ("resideIn" | "doNotResideIn", PyArgs::Glob(written)) = (step.name, &step.args) else {
@@ -362,22 +384,20 @@ pub(crate) fn leaves_out_all<'r>(
         }
     }
     for (glob, site) in excluding {
-        if selecting.is_empty() && matches_all_under(glob, "")? {
-            return Ok(Some((
+        if selecting.is_empty() && text_of(glob) == "**" {
+            return Some((
                 site,
                 "it leaves out every file whose names do not start with a dot".to_owned(),
-            )));
+            ));
         }
-        for (selects, selector) in &selecting {
-            if matches_all_under(glob, &folder_of(selects))? {
-                return Ok(Some((
-                    site,
-                    format!("it leaves out every file that {selector} selects"),
-                )));
-            }
+        if let Some((_, selector)) = selecting.iter().find(|(selects, _)| covers(glob, selects)) {
+            return Some((
+                site,
+                format!("it leaves out every file that {selector} selects"),
+            ));
         }
     }
-    Ok(None)
+    None
 }
 
 #[cfg(test)]

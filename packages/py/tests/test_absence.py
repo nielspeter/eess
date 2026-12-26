@@ -156,7 +156,7 @@ def test_a_glob_written_with_backslashes_is_no_absence(at: Write) -> None:
     except_handlers(p).that().reside_in("legacy\\old\\**").catch_broadly().should().not_exist().check()
 
 
-#: Filters that leave out all the rule selects, whatever files there are: the one named, and what it leaves out.
+#: Filters that leave out all the rule selects, by their texts alone and in three forms: the one named, and what it leaves out.
 LEAVE_NONE: list[tuple[str, Callable[[Project], Rule], str, str]] = [
     ("every file", lambda p: except_handlers(p).that().do_not_reside_in("**").catch_broadly().should().not_exist(),
      'do_not_reside_in("**")', "it leaves out every file whose names do not start with a dot"),
@@ -165,7 +165,51 @@ LEAVE_NONE: list[tuple[str, Callable[[Project], Rule], str, str]] = [
     ("all that another selects",
      lambda p: except_handlers(p).that().reside_in("app/domain/**").do_not_reside_in("app/**").catch_broadly().should().not_exist(),
      'do_not_reside_in("app/**")', 'it leaves out every file that reside_in("app/domain/**") selects'),
+    ("a selecting glob's own text",
+     lambda p: except_handlers(p).that().reside_in("*/domain/**").do_not_reside_in("*/domain/**").catch_broadly().should().not_exist(),
+     'do_not_reside_in("*/domain/**")', 'it leaves out every file that reside_in("*/domain/**") selects'),
 ]
+#: Filters that leave out all but something: such a rule can fail, so it is none at fault. The exclusion, and the one file it leaves.
+ALL_BUT = [
+    pytest.param("app/**/!(conftest).py", "app/conftest.py", id="all but one file by its name"),
+    pytest.param("app/**/[^_]*", "app/_private.py", id="all but names that begin so"),
+    pytest.param("app/!(tests)/**", "app/tests/t.py", id="all but one folder"),
+    pytest.param("app/{*,*/*}", "app/x/y/deep.py", id="all but what lies deeper"),
+]
+
+
+@pytest.mark.parametrize(("left_out", "kept"), ALL_BUT)
+def test_a_filter_that_leaves_out_all_but_something_is_none_at_fault(at: Write, left_out: str, kept: str) -> None:
+    """Green with nothing planted where the rule looks, and the finding once something is (the second look at the pull request)."""
+    def rule(p: Project) -> Rule:
+        return except_handlers(p).that().reside_in("app/**").do_not_reside_in(left_out).catch_broadly().should().not_exist()
+
+    rule(at({**CLEAN, MODEL: BROAD, kept: NARROW})).check()
+    with pytest.raises(ArchRuleError) as failed:
+        rule(at({**CLEAN, MODEL: BROAD, kept: BROAD})).check()
+    assert [(os.path.relpath(f.file), f.message) for f in failed.value.violations] == [(kept, "`except Exception` should not exist")]
+
+
+def test_a_glob_written_whole_under_a_root_given_whole_is_asked_of_the_rest(at: Write) -> None:
+    """A leading `/` is no fault of its text there: the glob is a path under the root, at fault where the rest of it matches files
+    and a path that is not there where it does not. No recorded set holds an absolute path, so this holds the engine's half."""
+    at({**CLEAN, MODEL: BROAD})
+    root = str(pathlib.Path.cwd())
+    whole = except_handlers(project(root)).that().reside_in(f"{root}/app/domain/**").catch_broadly().should().not_exist()
+    with pytest.raises(ArchRuleError) as failed:
+        whole.check()
+    (found,) = failed.value.violations
+    assert f"is broken: a glob is read from the project's root `{root}`: write 'app/domain/**'. It has not" in found.message, found.message
+    except_handlers(project(root)).that().reside_in(f"{root}/app/domian/**").catch_broadly().should().not_exist().check()
+
+
+def test_a_files_name_that_could_be_a_modules_is_a_file(at: Write) -> None:
+    """ "That file stays gone": green though a package `legacy/py/` is there, and red the day the file is."""
+    p = at({**CLEAN, "legacy/py/__init__.py": ""})
+    modules(p).that().reside_in("legacy.py").should().not_exist().check()
+    pathlib.Path("legacy.py").write_text("", encoding="utf-8")
+    with pytest.raises(ArchRuleError):
+        modules(project()).that().reside_in("legacy.py").should().not_exist().check()
 
 
 @pytest.mark.parametrize(("rule", "site", "why"), [pytest.param(rule, site, why, id=name) for name, rule, site, why in LEAVE_NONE])

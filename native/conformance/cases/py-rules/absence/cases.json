@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d620d300c2165125be51803beda2a79c37f7a3fcff170c1d3132dde713259ac1",
-  "fixture": "c8396f7c019abccd7b22387707ac969b6d035d98c35aeaafa437f3f87480ce4b"
+  "rules.json": "297b8a7b547564dbfb20712d10339b462f8099f5fe5dbe45524d40816f432866",
+  "fixture": "f270fa8aae5eeb4ed1be62cb0011d4b0d30685b36087c664f8741315cd0ba5d7"
  },
  "rules": [
   "no broad handler in the domain, and one is there",
@@ -52,6 +52,27 @@
   "an absence over a filter that leaves out all that another selects",
   "an absence over a filter that leaves out all that another selects, declared empty",
   "an absence over a filter that leaves out a part of what another selects",
+  "an absence over a selector and the same text as a filter that leaves out",
+  "an absence over a file and the same file left out",
+  "an absence over a file and its folder left out",
+  "an absence over a selector and the same text left out, with a leading dot segment",
+  "an absence over a negated selector of the folder another selects in",
+  "an absence over a selector and every file left out",
+  "an absence over a selector of a dot name and its folder left out",
+  "an absence over a selector by a wildcard and a folder left out by one, which is not asked",
+  "an absence over a selector with a leading dot segment",
+  "an absence over a glob that escapes a bracket, of a folder named so",
+  "an absence over a file's name that could be a module's",
+  "an absence over a filter that leaves out all but one file by its name, of none",
+  "an absence over a filter that leaves out all but names that begin so, of none",
+  "an absence over a filter that leaves out all but one folder, of none",
+  "an absence over a filter that leaves out all but what lies deeper, of none",
+  "an absence over a filter that leaves out all but one file by its name, with no selector, of none",
+  "an absence over a filter that leaves out all but one file by its name, of one",
+  "an absence over a filter that leaves out all but names that begin so, of one",
+  "an absence over a filter that leaves out all but one folder, of one",
+  "an absence over a filter that leaves out all but what lies deeper, of one",
+  "an absence over a filter that leaves out all but one file by its name, with no selector, of one",
   "a filter that leaves out all that another selects, of a rule that asserts something",
   "an absence over a filter that leaves out every file, in a project with no Python",
   "a dead selector with a leading slash, of a rule that asserts something",
@@ -75,25 +96,29 @@
    "bound": 2,
    "raised": 0,
    "skipped": 0,
-   "excused": 0
+   "excused": 0,
+   "calls": 0
   },
   "3.13": {
    "bound": 2,
    "raised": 0,
    "skipped": 0,
-   "excused": 0
+   "excused": 0,
+   "calls": 0
   },
   "3.14": {
    "bound": 2,
    "raised": 0,
    "skipped": 0,
-   "excused": 0
+   "excused": 0,
+   "calls": 0
   },
   "3.15": {
    "bound": 2,
    "raised": 0,
    "skipped": 0,
-   "excused": 0
+   "excused": 0,
+   "calls": 0
   }
  },
  "answers": {
@@ -2116,6 +2141,481 @@
        "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
+    },
+    "an absence over a selector and the same text as a filter that leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('*/domain/**'): it leaves out every file that resideIn('*/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and the same file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/rough.py'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and the same text left out, with a leading dot segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('./app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector of the folder another selects in": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and every file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector of a dot name and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector by a wildcard and a folder left out by one, which is not asked": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector with a leading dot segment": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in './app/domain/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "app/domain/rough.py",
+       "element": "load",
+       "line": 11,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that escapes a bracket, of a folder named so": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file's name that could be a module's": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an absence over a filter that leaves out all but one file by its name, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/_private.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/!(tests)/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/tests/t.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/{*,*/*}' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/x/y/z/deep.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that do not reside in '**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a filter that leaves out all that another selects, of a rule that asserts something": {
      "examined": 0,
@@ -4549,6 +5049,481 @@
        "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
+    },
+    "an absence over a selector and the same text as a filter that leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('*/domain/**'): it leaves out every file that resideIn('*/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and the same file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/rough.py'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and the same text left out, with a leading dot segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('./app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector of the folder another selects in": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and every file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector of a dot name and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector by a wildcard and a folder left out by one, which is not asked": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector with a leading dot segment": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in './app/domain/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "app/domain/rough.py",
+       "element": "load",
+       "line": 11,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that escapes a bracket, of a folder named so": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file's name that could be a module's": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an absence over a filter that leaves out all but one file by its name, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/_private.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/!(tests)/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/tests/t.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/{*,*/*}' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/x/y/z/deep.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that do not reside in '**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a filter that leaves out all that another selects, of a rule that asserts something": {
      "examined": 0,
@@ -7008,6 +7983,481 @@
        "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
+    },
+    "an absence over a selector and the same text as a filter that leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('*/domain/**'): it leaves out every file that resideIn('*/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and the same file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/rough.py'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and the same text left out, with a leading dot segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('./app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector of the folder another selects in": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and every file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector of a dot name and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector by a wildcard and a folder left out by one, which is not asked": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector with a leading dot segment": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in './app/domain/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "app/domain/rough.py",
+       "element": "load",
+       "line": 11,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that escapes a bracket, of a folder named so": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file's name that could be a module's": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an absence over a filter that leaves out all but one file by its name, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/_private.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/!(tests)/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/tests/t.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/{*,*/*}' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/x/y/z/deep.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that do not reside in '**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a filter that leaves out all that another selects, of a rule that asserts something": {
      "examined": 0,
@@ -9478,6 +10928,481 @@
        "reason": "a symbolic link to `app/domain`, which the walk enters there"
       }
      ]
+    },
+    "an absence over a selector and the same text as a filter that leaves out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('*/domain/**'): it leaves out every file that resideIn('*/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and the same file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/rough.py'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('app/domain/**'): it leaves out every file that resideIn('app/domain/rough.py') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and the same text left out, with a leading dot segment": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('./app/domain/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a negated selector of the folder another selects in": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: resideIn('!app/**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector and every file left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "selector-fault: doNotResideIn('**'): it leaves out every file that resideIn('app/domain/**') selects"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector of a dot name and its folder left out": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector by a wildcard and a folder left out by one, which is not asked": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a selector with a leading dot segment": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in './app/domain/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "app/domain/rough.py",
+       "element": "load",
+       "line": 11,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a glob that escapes a bracket, of a folder named so": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'odd/\\[x\\]/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "odd/[x]/m.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a file's name that could be a module's": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of none": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an absence over a filter that leaves out all but one file by its name, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but names that begin so, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/**/[^_]*' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/_private.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one folder, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/!(tests)/**' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/tests/t.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but what lies deeper, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'loud/**' and do not reside in 'loud/{*,*/*}' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/x/y/z/deep.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "link",
+       "reason": "a symbolic link to `app/domain`, which the walk enters there"
+      }
+     ]
+    },
+    "an absence over a filter that leaves out all but one file by its name, with no selector, of one": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that do not reside in '**/!(conftest).py' and catch broadly should not exist",
+       "ruleId": null,
+       "file": "loud/conftest.py",
+       "element": "run",
+       "line": 4,
+       "message": "`except Exception` should not exist",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove it, or change it so that the rule's filters no longer select it."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a filter that leaves out all that another selects, of a rule that asserts something": {
      "examined": 0,

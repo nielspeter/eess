@@ -171,16 +171,71 @@ def environment_for(python: str, names) -> dict:
 
 
 def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
-    """A glob as picomatch reads one: `**` any number of whole folders, `*` and `?` within one name,
-    neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives."""
+    """A glob as picomatch reads one: a leading `./` stripped; `**` any number of whole folders, `*` and `?` within one
+    name, neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives, each a glob; a backslash
+    before a character, that character; `[…]` one character of a class, `[^…]` and `[!…]` one that is none of it; `!(a|b)` a name that is none of
+    the alternatives, and `@(…)`, `+(…)`, `*(…)`, `?(…)` one, some, any number or at most one of them."""
+    return re.compile(glob_body(glob.removeprefix("./"), dot, True, True) + r"\Z")
+
+
+def closing(glob: str, at: int, opens: str, closes: str) -> int:
+    """Where the bracket that opens at `at` closes, those inside it counted; -1 where it does not."""
+    depth, i = 0, at
+    while i < len(glob):
+        if glob[i] == "\\":
+            i += 1
+        elif glob[i] == opens:
+            depth += 1
+        elif glob[i] == closes:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def alternatives(text: str, between: str) -> list:
+    """`text` split at each `between` that no bracket holds."""
+    out, depth, last, i = [], 0, 0, 0
+    while i < len(text):
+        if text[i] == "\\":
+            i += 1
+        elif text[i] in "({":
+            depth += 1
+        elif text[i] in ")}":
+            depth -= 1
+        elif text[i] == between and depth == 0:
+            out.append(text[last:i])
+            last = i + 1
+        i += 1
+    return [*out, text[last:]]
+
+
+def glob_body(glob: str, dot: bool, start: bool, whole: bool) -> str:
+    """The regular expression of a glob, or of a part of one: `start`, where the part begins a name; `whole`, where nothing
+    follows it."""
     out, i = "", 0
     name = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
     while i < len(glob):
         c = glob[i]
-        if glob.startswith("**/", i):
+        begins = (start and i == 0) or (i > 0 and glob[i - 1] == "/")
+        group = closing(glob, i + 1, "(", ")") if c in "!@+*?" and glob.startswith("(", i + 1) else -1
+        if c == "\\" and i + 1 < len(glob):
+            out += re.escape(glob[i + 1])
+            i += 2
+        elif group != -1:
+            any_of = "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 2:group], "|")) + ")"
+            if c == "!":
+                # A name that is none of them, with what follows it: what follows is read again after it.
+                after = glob_body(glob[group + 1:], dot, False, whole) + r"\Z" if whole else r"(?=/|\Z)"
+                out += f"(?:(?!{any_of}{after}){name if begins else ''}[^/]*?)"
+            else:
+                out += any_of + {"@": "", "+": "+", "*": "*", "?": "?"}[c]
+            i = group + 1
+        elif glob.startswith("**/", i):
             out += rf"(?:{name}[^/]*/)*"
             i += 3
-        elif glob.startswith("/**", i) and i + 3 == len(glob):
+        elif glob.startswith("/**", i) and i + 3 == len(glob) and whole:
             out += rf"(?:/{name}[^/]*)*"
             i += 3
         elif glob.startswith("**", i):
@@ -188,25 +243,38 @@ def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
             i += 2
         elif c == "*":
             # A `*` that begins a name never matches one that starts with a dot.
-            out += rf"{name}[^/]*" if i == 0 or glob[i - 1] == "/" else r"[^/]*"
+            out += rf"{name}[^/]*" if begins else r"[^/]*"
             i += 1
         elif c == "?":
             out += r"[^/]"
             i += 1
-        elif c == "{":
-            end = glob.index("}", i)
-            out += "(?:" + "|".join(re.escape(a) for a in glob[i + 1:end].split(",")) + ")"
+        elif c == "[" and glob.find("]", i + 2) != -1:
+            end = glob.find("]", i + 2)
+            held = glob[i + 1:end]
+            none_of, held = held[0] in "^!", held[1:] if held[0] in "^!" else held
+            out += "(?!/)[" + ("^" if none_of else "") + re.sub(r"([\\\[\]^])", r"\\\1", held) + "]"
+            i = end + 1
+        elif c == "{" and closing(glob, i, "{", "}") != -1 and len(alternatives(glob[i + 1:closing(glob, i, "{", "}")], ",")) > 1:
+            end = closing(glob, i, "{", "}")
+            out += "(?:" + "|".join(glob_body(each, dot, begins, False) for each in alternatives(glob[i + 1:end], ",")) + ")"
             i = end + 1
         else:
             out += re.escape(c)
             i += 1
-    return re.compile(out + r"\Z")
+    return out
+
+
+def negation(written: str) -> tuple:
+    """A glob without the `!`s that negate it, and whether an odd number does: `!(` opens a group, and negates nothing."""
+    negated = False
+    while written.startswith("!") and not written.startswith("!("):
+        written, negated = written[1:], not negated
+    return written, negated
 
 
 def matches(glob: str, path: str) -> bool:
-    if glob.startswith("!"):
-        return not glob_regex(glob[1:]).match(path)
-    return bool(glob_regex(glob).match(path))
+    glob, negated = negation(glob)
+    return bool(glob_regex(glob).match(path)) != negated
 
 
 def leave_out(folder: pathlib.Path, name: str):
@@ -3393,10 +3461,10 @@ def is_broken(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
 
 def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict):
     """`diagnose`'s words: alone where the glob is at fault (`is_broken`), in a tuple where it names what is not there."""
-    at = project.get("root", ".").rstrip("/")
+    base = project.get("root", ".").rstrip("/")
     # What its text alone settles comes first (bug 1025): but a glob written whole, from a root given whole, is a path under
     # the root, and what is wrong with it is asked of the rest.
-    problem = None if glob.startswith("/") and glob.startswith(at + "/") else text_problem(glob)
+    problem = None if glob.startswith("/") and glob.startswith(base + "/") else text_problem(glob)
     if problem:
         return problem
     read = glob_regex(glob)
@@ -3427,9 +3495,10 @@ def diagnosed(glob: str, root: pathlib.Path, project: dict, files: list, left_ou
     for path in files:
         if hidden.match(path):
             return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
-    if glob.startswith(at + "/") and any(matches(glob[len(at) + 1:], path) for path in files):
-        return f"a glob is read from the project's root `{at}`: write '{glob[len(at) + 1:]}'"
-    if "." in glob and dotted(glob):
+    if glob.startswith(base + "/") and any(matches(glob[len(base) + 1:], path) for path in files):
+        return f"a glob is read from the project's root `{base}`: write '{glob[len(base) + 1:]}'"
+    # A file's name is one, though each part of it could be a module's: `legacy.py` is the file that stays gone.
+    if "." in glob and dotted(glob) and not glob.endswith(".py"):
         path = glob.replace(".", "/")
         written = f"{path}/**" if any(file.startswith(path + "/") for file in files) else f"{path}.py" if f"{path}.py" in files else None
         if written:
@@ -3466,29 +3535,29 @@ def as_separators(glob: str):
 
 def leaves_out_all(rule):
     """The filter that leaves out all that the rule's path filters select, whatever files there are, as the rule writes it, with
-    what it leaves out: an exclusion that matches every file under the folder a selecting glob names by its text, or every
-    file where none selects (ADR-018: what resolves to everything is a finding). Files of names no project has stand for
-    every file, beside each other and one folder down."""
-    def all_under(glob: str, folder: str) -> bool:
-        read = glob_regex(glob)
-        return all(read.match((folder + "/" if folder else "") + file) for file in ("\ue000.py", "\ue000/\ue001.py"))
-
-    def folder_of(glob: str) -> str:
-        names = glob.removeprefix("./").split("/")
-        literal = list(itertools.takewhile(lambda name: not any(c in name for c in "*?[{(!+@\\"), names))
-        return "/".join(literal)
+    what it leaves out, by the texts alone and in three forms (ADR-018: what resolves to everything is a finding): an
+    exclusion that is `**`; one that is a selecting glob's own text; and `P/**`, where `P` is a path written out and a
+    selecting glob's text begins with `P/`. A selector that names a name that starts with a dot is left out by neither the first
+    nor the third, for `**` passes over such a name. What else selects nothing by construction is not asked (bug 1046)."""
+    def covers(excluded: str, selected: str) -> bool:
+        if excluded == selected:
+            return True
+        if any(name.startswith(".") for name in selected.split("/")):
+            return False
+        path = excluded.removesuffix("/**")
+        return excluded == "**" or (path != excluded and path != "" and not any(c in path for c in "*?[]{}()!+@\\")
+                                    and selected.startswith(path + "/"))
 
     selecting, excluding = [], []
     for name, args in rule["steps"]:
         if name in ("resideIn", "doNotResideIn"):
-            glob = args[0].lstrip("!")
-            negated = (len(args[0]) - len(glob)) % 2 == 1
-            (selecting if (name == "resideIn") != negated else excluding).append((glob, f"{name}('{args[0]}')"))
+            glob, negated = negation(args[0])
+            (selecting if (name == "resideIn") != negated else excluding).append((glob.removeprefix("./"), f"{name}('{args[0]}')"))
     for glob, site in excluding:
-        if not selecting and all_under(glob, ""):
+        if not selecting and glob == "**":
             return f"{site}: it leaves out every file whose names do not start with a dot"
         for selects, selector in selecting:
-            if all_under(glob, folder_of(selects)):
+            if covers(glob, selects):
                 return f"{site}: it leaves out every file that {selector} selects"
     return None
 
@@ -3503,11 +3572,10 @@ def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict
     for name, args in rule["steps"]:
         if name not in ("resideIn", "doNotResideIn"):
             continue
-        glob = args[0].lstrip("!")
+        glob, negated = negation(args[0])
         if any(matches(glob, path) for path in files):
             continue
         why = diagnose(glob, root, project, files, left_out, seen)
-        negated = (len(args[0]) - len(glob)) % 2 == 1
         if (name == "resideIn") != negated:
             selecting.append(f"{name}('{args[0]}') matches no file: {why}")
             if is_broken(glob, root, project, files, left_out, seen):
