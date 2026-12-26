@@ -6,17 +6,22 @@
 //! request of each of the seven is asked, and after each the library says that it started a thread
 //! exactly where the system lists one (plan 0686, task 119), so a part of the kernel, eess-mermaid,
 //! eess-gherkin or eess-py that asks a pool nobody named, and a part of eess-crossvalidate that
-//! asks the handle's, is red here, as is a thread started past `eess_kernel::pool`. Each is then
-//! asked again from several threads at once, and answers as it did alone. A test program of its
-//! own, so no other test's threads are counted. It reads the threads from `/proc`, so it is Linux's
-//! only (finding 4252: elsewhere its imports were unused).
-#![cfg(target_os = "linux")]
+//! asks the handle's, is red here, as is a thread started past `eess_kernel::pool`. Five of them
+//! (eess-py's and the four that name no pool of their own) are then asked again from several
+//! threads at once, and answer byte for byte as they did alone; eess-ts's and eess-md's are asked
+//! there too, and held to their verdict and what they examined. A test program of its own, so no
+//! other test's threads are counted. It reads the threads from `/proc`, which is Linux's: on any
+//! other system the test is not run, and the test program says so by its name and reason
+//! (`ignored`, below; finding 4252), never as a pass.
 use std::num::NonZeroUsize;
 
 use eess_seam::{Engine, Handles, THREADS, threads_started};
 use serde_json::{Value, json};
 
-#[cfg(target_os = "linux")]
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "the process's threads are read from /proc, which is Linux's (finding 4252)"
+)]
 #[test]
 fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
     // The process's threads, each by its id and name.
@@ -232,7 +237,8 @@ fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
     agree(false, "an eess-py project of 64 files");
     // The four that are asked nothing above, each of 64 items where a parallel part would have work
     // for two threads. The kernel's, eess-mermaid's and eess-gherkin's engines name no pool, as
-    // eess-py's; eess-crossvalidate's names the handle's, which a part of 64 items would build.
+    // eess-py's; eess-crossvalidate's names the handle's, which a part of 64 items would build
+    // where the handle has two threads: on a machine of one core that slip is not seen here.
     let made = |factory: &str, args: Value| json!({ "chain": [{ "name": factory, "args": args }] });
     let features = json!([{ "roots": ["features/*.feature"] }]);
     let waived: Vec<Value> = (0..64)
