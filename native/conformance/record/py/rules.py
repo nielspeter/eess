@@ -4198,7 +4198,42 @@ def run(own, package, statement, module, name, asname):
     return {"bound": modules, "took": took + ([file for m, file in modules.items() if m.startswith(module + ".")] if name == "*" else []) + ran, "held": held + before}
 
 
-print("\n" + repr([run(*job) for job in asked["jobs"]]))
+def more(own, package, statement, named):
+    # What a call that imports by name loads beside what its reading names: the modules that are there after the call, as the
+    # file writes it, and were not after each module the reading names was imported by its name. What those modules import
+    # themselves is there both times, so what is left is what the call alone asked for.
+    for loaded in set(sys.modules) - keep:
+        del sys.modules[loaded]
+    parent = own if package else own.rpartition(".")[0] if own else ""
+    try:
+        around = own.rpartition(".")[0] if package else parent
+        if around:
+            importlib.import_module(around)
+        for ran in [m for m in sys.modules if package and f"{m}.".startswith(own + ".")]:
+            del sys.modules[ran]
+        if package:
+            sys.modules[own] = importlib.util.module_from_spec(importlib.util.find_spec(own))
+    except BaseException:
+        # Not asked: the module that makes the call does not load here.
+        return None
+    for name in named:
+        try:
+            importlib.import_module(name)
+        except BaseException:
+            pass
+    there = set(sys.modules)
+    inside = {"__name__": own or "__main__", "__package__": parent,
+              "__spec__": machinery.ModuleSpec(own or "x", None, is_package=package)}
+    try:
+        exec(statement, inside)
+    except BaseException:
+        pass
+    return {name: file_of(sys.modules[name]) for name in set(sys.modules) - there if sys.modules.get(name) is not None}
+
+
+# One line, the last: what a module prints as it runs comes before it.
+loaded = [more(*job) for job in asked.get("calls", [])]
+print("\n" + repr(([run(*job) for job in asked["jobs"]], loaded)))
 """
 
 
@@ -4367,7 +4402,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
 
     def run(order_reading: tuple) -> tuple:
         order, reading = order_reading
-        jobs, rows = [], []
+        jobs, rows, calls, written_out = [], [], {}, set()
         for file, read in facts.items():
             own, package = module_name(pathlib.Path(file), at_roots)
             if own is None or reading not in project.orders(file, own):
@@ -4375,15 +4410,23 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             for row in [*read["imports"], *(row for _, row in project.by_name(file, read, own) if row)]:
                 if row["module"] == "__future__" and not row["level"]:
                     continue
+                written_out.update({(file, row["by"])} if "call" in row else ())
                 written = call_as_written(file, row) if "call" in row else as_written({**row, "lazy": False})
                 answer = reading.answer(row, file)
                 if answer["module"] is None or answer["module"].partition(".")[0] == "__main__":
                     continue
                 jobs.append((own, package, written, answer["module"], row["name"], row["asname"]))
                 rows.append((file, row, answer))
+                if "call" in row:
+                    # The rows of one call, with each module they name: the module, and of a `fromlist` its module of each name.
+                    call = calls.setdefault((file, row["by"]), (own, package, call_as_written(file, {**row, "name": None}), set()))
+                    call[3].update({answer["module"]} | ({f"{answer['module']}.{row['name']}"} if row["name"] else set()))
         search = [*map(str, order), *environment["sys_path"]]
-        out = interpreter(python, RAN, repr({"search": search, "jobs": jobs}))
-        return order, reading, rows, jobs, ast.literal_eval(out.strip().splitlines()[-1])
+        asked_of = [(own, package, written, sorted(named)) for own, package, written, named in calls.values()]
+        out = interpreter(python, RAN, repr({"search": search, "jobs": jobs, "calls": asked_of}))
+        every_ran, loaded = ast.literal_eval(out.strip().splitlines()[-1])
+        called = [(file, by, written, each) for ((file, by), (_, _, written, _)), each in zip(calls.items(), loaded, strict=True)]
+        return order, reading, rows, jobs, every_ran, (called, len(written_out))
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(run, zip(orders_of(at_roots), readings)))
@@ -4394,7 +4437,21 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             else:
                 refused += found
             counted += how_many
-    for order, reading, rows, jobs, every_ran in runs:
+    for order, reading, rows, jobs, every_ran, (called, written_out) in runs:
+        counted["calls written"] += written_out
+        # What a call that imports by name loaded of the project, and no row of it names: the reading says too little of it, which
+        # Python's run of each row alone cannot show (the last review of #454, its N1b).
+        for file, by, written, loaded in called:
+            if loaded is None:
+                continue
+            # Whoever owns it: a module of an installed package that no row names is a miss as one of the project is. But for Python's own:
+            # what the standard library loads for itself as a call runs (a codec, `importlib`'s parts) is no import of the call.
+            unnamed = sorted(name for name, path in loaded.items() if path and project.place(path, False)["owner"] != "stdlib"
+                             and os.path.realpath(path) not in outside and os.path.realpath(file) not in outside)
+            counted["calls"] += 1
+            if unnamed:
+                wrong.append(f"{pathlib.Path(file).relative_to(fixture)}:{by[0]} `{written.splitlines()[-1]}`, the roots "
+                             f"{[str(r.relative_to(fixture)) for r in order]}: Python loads {', '.join(unnamed)} for the call, and no row of it names that")
         for (file, row, answer), (own, _, written, *_), ran in zip(rows, jobs, every_ran, strict=True):
             if "parent" in ran or "other" in ran:
                 counted["skipped"] += 1
@@ -5030,8 +5087,13 @@ def main() -> None:
             if not all(has[what] for what in ("hinted", "bare", "enumerations", "declared")):
                 sys.exit(f"{folder.name} · {minor}: Python has no name of some kind, and so said nothing of it")
         print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {ran['bound']} imports bound a module, "
-              f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way")
-        compared_as[minor] = {key: ran[key] for key in ("bound", "raised", "skipped", "excused")}
+              f"{ran['raised']} raised, {ran['skipped']} skipped; {ran['excused']} that Python ran otherwise are excused: a file that changes itself as it runs is on their way; "
+              f"{ran['calls']} calls by name asked what they load beside what their rows name")
+        compared_as[minor] = {key: ran[key] for key in ("bound", "raised", "skipped", "excused", "calls")}
+        # A fixture that writes a call by name whose module the reading names, and none was asked: the comparison said nothing of them.
+        if ran["calls written"] and not ran["calls"]:
+            sys.exit(f"{folder.name} · {minor}: the fixture writes {ran['calls written']} calls that import by a name written out (each counted under each "
+                     "order of the roots), and none was asked what it loads")
         took_out |= {path for path in rewritten if outside[os.path.realpath(fixture / path)]}
         compared = compared or bool(ran)
         if ran and not ran["bound"]:
