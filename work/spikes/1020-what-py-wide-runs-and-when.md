@@ -83,7 +83,7 @@ machine's: its times are to be read from its first run, not from here.
 2. **Making the venvs again costs 352 s where all of them are there**, for each lock that does not install is tried again.
    So the step is skipped where the cache was restored. The key of the cache is then the only check that the venvs are made from
    these inputs: `wide_resolve.py compare` reads their fingerprints, and `wide_rules.py compare`, which the job runs, does not
-   ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-says-two-things-with-one-exit.md)).
+   ([bug 1022](../bugs/1022-the-wide-comparison-of-rules-knows-not-whose-venvs-it-reads.md)).
 3. **The venvs are saved before the comparison**, so a red comparison keeps the venvs it was red on, and the next run is not
    from nothing.
 4. **The machine is an input** ([bug 1021](../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md)):
@@ -108,10 +108,13 @@ machine's: its times are to be read from its first run, not from here.
   recorded counts were among its paths as first built; the review took them out until [bug 1021](../bugs/1021-the-wide-comparisons-venvs-are-what-one-machine-could-build.md) is closed, for a pull
   request that touches them could be red for the runner's sake. GitHub runs a schedule and a dispatch only from the default branch, so until `eess-py` is merged the
   pull requests are its only runs; the first is the pull request that brings it.
+- **Which half binds** (after the review of #455): `compare` ends 1 where the engine and the evaluator differ and 3 where only
+  a recorded count does. On a runner the first is red and the second a warning, the job green: the counts bind where they
+  are recorded, until a run knows that its venvs are the recorded ones (that bug, above).
 - **What makes it red:** a project at another commit; a venv that does not install for a cause other than "no wheel and no
   build"; the engine not building; a rule on which the engine and the evaluator differ; what
-  Python has on a cycle as it loads a project, or a name of the standard library, answered otherwise; and any count that is
-  not `wide-expected.json`'s.
+  Python has on a cycle as it loads a project, or a name of the standard library, answered otherwise; and any exit but 0 and 3. A count that is
+  not `wide-expected.json`'s is a warning there, and red on the machine it was recorded on.
 - **What it caches:** `~/.cache/eess-py-wide` (the clones and the venvs), under the image, uv, both interpreters and the hash
   of `wide.py` and `wide_resolve.py`, which hold every pin and say how a venv is made; and the Rust build, as every native job.
 - **Not in `ci.yml`, not in `native`'s `needs`:** the plan's CI table and the entry of tasks 63 and 64 say it joins them. It

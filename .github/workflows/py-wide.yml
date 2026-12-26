@@ -5,13 +5,16 @@ name: py-wide
 # installed (a sixth, Ruff, is cloned for its files alone), by the engine and by the reference
 # evaluator over CPython's facts, on the lowest and the highest Python eess-py claims.
 #
-# It compares two things, and one command's exit says both (bug 1022):
-#   1. the engine against the evaluator, rule by rule. No machine's venvs can move this one: both
-#      read the same files. A line that says DIFFER is a defect of the engine or of the evaluator.
-#   2. both against the counts `wide-expected.json` holds, which were recorded on one machine.
-#      Another machine may make other venvs (bug 1021), and every change to the engine moves them.
-# So a red run is read before it is believed: its output is kept with the run (`py-wide-output`),
-# and only the first is a defect. It is no check a merge needs.
+# It compares two things, and the command ends differently for each:
+#   1. the engine against the evaluator, rule by rule (exit 1). No machine's venvs can move this
+#      one: both read the same files. This half binds here: it is red, and a defect of the engine
+#      or of the evaluator.
+#   2. both against the counts `wide-expected.json` holds (exit 3 where only they differ), which
+#      were recorded on one machine. Another machine may make other venvs (bug 1021), and nothing
+#      here knows whether this runner's are the recorded ones (bug 1022), so this half does not
+#      bind here: it is a warning on the run, with the counts in `py-wide-output`, and the job is
+#      green. It binds on the machine the counts are recorded on, where 3 is red.
+# Any other exit is red. It is no check a merge needs.
 #
 # Not a job of `ci.yml` (spike 1020): it takes 36 minutes from a cache, and its counts move with
 # every change to the engine. It runs each week and when asked, and on a pull request only where
@@ -86,6 +89,9 @@ jobs:
         with:
           path: ~/.cache/eess-py-wide
           key: py-wide-${{ steps.pythons.outputs.image }}-uv${{ env.UV_VERSION }}-${{ env.PYTHON_LOW }}-${{ env.PYTHON_HIGH }}-${{ hashFiles('native/conformance/record/py/wide.py', 'native/conformance/record/py/wide_resolve.py') }}
+      # How `compare` ends for each of its two comparisons, its parts stood in for: seconds.
+      - name: The comparison's exits
+        run: '"${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/test_wide_rules.py'
       - name: The six projects, each at its pinned commit
         run: '"${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/wide.py clone'
       # Not made again where they were restored: a lock that does not install is tried again each
@@ -108,10 +114,18 @@ jobs:
         working-directory: native
         run: cargo build --profile quick --offline --locked -p eess-seam --no-default-features --features py --example judge
       # The evaluator runs in the recorder's own process: on the lower interpreter, to the patch.
-      - name: The rules over the projects, the engine against the evaluator, held to the recorded counts
+      # 1: the engine and the evaluator differ, red. 3: they agree and only a recorded count differs,
+      # which this runner's venvs may do alone: a warning, and green. Anything else but 0: red.
+      - name: The rules over the projects, the engine against the evaluator; the recorded counts beside
         run: |
-          set -o pipefail
+          set +e
           "${{ steps.pythons.outputs.low }}" -I native/conformance/record/py/wide_rules.py compare "${{ steps.pythons.outputs.low }}" "${{ steps.pythons.outputs.high }}" --jobs 4 2>&1 | tee "$RUNNER_TEMP/py-wide-output.txt"
+          code=${PIPESTATUS[0]}
+          if [ "$code" = 3 ]; then
+            echo "::warning title=py-wide: the counts differ from the recording::The engine and the evaluator agree on every rule. A count differs from wide-expected.json, which was recorded on another machine: this runner's venvs may not be the recorded ones (bug 1021), and nothing here knows (bug 1022), so the counts do not bind on a runner. Read them in the artifact py-wide-output."
+            exit 0
+          fi
+          exit "$code"
       # What it printed, kept with the run: a red run is read from here, and the counts it found are in it.
       - uses: actions/upload-artifact@v5
         if: always()

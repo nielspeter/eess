@@ -7,7 +7,9 @@ CPython's facts of the same files, each receipt compared whole. The projects and
 
 It prints, for each project and rule, what was examined, the findings, how many differ, and how long
 the engine took, and holds the counts to `wide-expected.json`'s `rules`: any change is red until
-`--update` records it on purpose. A file CPython refuses has no facts: a cause of a rule that selects it, on
+`--update` records it on purpose. It ends 1 where the engine and the evaluator differ (a rule's receipt, what Python
+loads, a name of the standard library), whatever the counts say; 3 where they agree and only a recorded count differs,
+which another machine's venvs can do alone (bugs 1021 and 1022); 0 where neither. A file CPython refuses has no facts: a cause of a rule that selects it, on
 both sides. `--only` is for iterating: it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
 venv holds, a call of `import_module`) is counted apart, as its causes. Beside them, each package the projects install is judged as
 the project itself, by the engine alone, for how many causes it gives. `cargo` must be on the PATH.
@@ -341,13 +343,14 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list, jobs: 
     if unknown:
         sys.exit(f"no rule is judged over {', '.join(unknown)}: the projects are {', '.join(RULES)}")
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
-    failed = False
+    # Two things are compared, and each has its flag: the engine against the evaluator, and both against what was recorded.
+    differ, stale = False, False
     minors = {python: ".".join(wide.interpreter_version(python).split(".")[:2]) for python in pythons}
     for python, found in each_judged(cache, pythons, minors, only, jobs):
         minor = minors[python]
         print(f"\nCPython {minor}: {len(found)} projects' facts recorded in {sum(job['facts'] for job in found.values()):.0f} s, {jobs} jobs side by side")
         print("\n".join(line for job in found.values() for line in job["lines"]), flush=True)
-        failed = failed or any(job["failed"] for job in found.values())
+        differ = differ or any(job["failed"] for job in found.values())
         now = {project: job["counts"] for project, job in found.items() if job["counts"]}
         if python == pythons[0]:
             loads = {project: job["loads"] for project, job in found.items()}
@@ -356,7 +359,7 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list, jobs: 
                 expected["loads"] = loads
             elif not only and expected.get("loads") != loads:
                 print(f"  what loads differs from {EXPECTED.name}: recorded {json.dumps(expected.get('loads'))}")
-                failed = True
+                stale = True
         # On the first interpreter alone: what another reads of them is the same source.
         if not only and python == pythons[0]:
             started = time.time()
@@ -367,17 +370,17 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list, jobs: 
                 expected["packages"] = said
             elif was != said:
                 print(f"  the packages differ from {EXPECTED.name}:\n    recorded {json.dumps(was)}\n    now      {json.dumps(said)}")
-                failed = True
+                stale = True
         # And whether the names a rule may ask for of the standard library are said to be there.
         if not only:
             asked, wrongly = wide_names.compare(python, rules, wide_resolve.native)
             print(f"  the standard library's names: {asked}  {'each there, and no other' if not wrongly else 'WRONGLY ' + str(wrongly[:5])}")
-            failed = failed or bool(wrongly)
+            differ = differ or bool(wrongly)
             if update:
                 expected.setdefault("names", {})[minor] = asked
             elif expected.get("names", {}).get(minor) != asked:
                 print(f"  the names asked differ from {EXPECTED.name}: recorded {json.dumps(expected.get('names', {}).get(minor))}")
-                failed = True
+                stale = True
         held = expected.setdefault("rules", {})
         if only:
             print("  not every project: the counts are not held")
@@ -385,11 +388,11 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list, jobs: 
             held[minor] = now
         elif held.get(minor) != now:
             print(f"  the counts differ from {EXPECTED.name}:\n    recorded {json.dumps(held.get(minor))}\n    now      {json.dumps(now)}")
-            failed = True
-    if update and not failed:
+            stale = True
+    if update and not differ:
         EXPECTED.write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"\n{EXPECTED.name} written")
-    return 1 if failed else 0
+    return 1 if differ else 3 if stale else 0
 
 
 def main() -> int:
