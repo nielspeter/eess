@@ -31,6 +31,8 @@ scenarioCitationsResolve(docs, specs, {
 // examined 2, that finding gone. The same for undefined, a text, one citation that is no list, [['…']] and [{ path: 5 }].
 ```
 
+The calls above are green at `report: 'throw'` and `'warn'` as well (measured by the review of pull request 456).
+
 An `extract` that is no function at all is read as the option left out: the call is judged by the citations of eess's own form,
 and says nothing of it. Measured: `extract: 5` and `extract: 'stories'` from TypeScript, and from Python, until task 120, one
 that a function of eess-md's made (`extract=longest_of(["a"])`), each found what the call finds without the option.

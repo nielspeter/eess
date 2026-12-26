@@ -29,18 +29,20 @@ __tracebackhide__ = refusing
 
 def _entity(answer: object) -> str | None:
     """What `entity=` answers of a document: the name of its entity, or `None` where it describes none."""
-    return None if answer is None or isinstance(answer, str) else "neither the name of an entity, a text, nor `None`"
+    return None if answer is None or type(answer) is str else "neither the name of an entity, a text, nor `None`"
 
 
 def _citations(answer: object) -> str | None:
     """What `extract=` answers of a line: a list of its citations, each a dict of a `path` and, where it names a scenario, its
-    `title`, both texts. A key of another name is none of the two misspelt, and a citation without it would cite less."""
+    `title`, both texts. A key of another name is none of the two misspelt, and a citation without it would cite less. It is asked
+    of the answer as it is sent (`Reader.takes`), so each is a plain `dict` or none: what another mapping, or a `get()` of the
+    author's own, would say of itself is not what the engine reads."""
     if not isinstance(answer, (list, tuple)):
-        return "no list of citations"
+        return "no list of citations, which is `[]` for a line that cites nothing"
     for one in answer:
-        if not isinstance(one, Mapping) or not isinstance(one.get("path"), str):
+        if type(one) is not dict or type(one.get("path")) is not str:
             return 'no list of citations, each a dict with its `"path"`, a text'
-        if not {*one} <= {"path", "title"} or not isinstance(one.get("title", ""), str):
+        if not one.keys() <= {"path", "title"} or type(one.get("title", "")) is not str:
             return 'no list of citations, each a dict of a `"path"` and, where it names a scenario, a `"title"`, both texts and nothing else'
     return None
 

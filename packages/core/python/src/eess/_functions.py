@@ -132,6 +132,8 @@ def seen_in_part[R](record: type[R]) -> type[R]:
 
 #: What a function answered of an element it read an unknown field of: nothing.
 _UNREAD: Any = object()
+#: What an answer is sent as, where it is none that can be sent.
+_UNSENT: Any = object()
 
 
 def _as_sent(sent: object) -> object:
@@ -241,13 +243,19 @@ class Answering:
                 values.append({"$unknown": True})
                 continue
             self._all_read(asked, about, answer)  # an engine with no word for "not known" would read it as no answer
-            lacking = self._reader.takes(call["fn"], answer)
+            # The answer as the engine will read it, which is what its place is held to: a class of the author's may answer its own
+            # methods otherwise than the text that is sent of it says.
+            try:
+                sent = json.loads(json.dumps(answer, allow_nan=False))
+            except (TypeError, ValueError, RecursionError):
+                sent = _UNSENT
+            lacking = self._reader.takes(call["fn"], answer if sent is _UNSENT else sent)
             if lacking is not None:
                 raise self._refused("author-function-answered-no-data", asked, about, f"answered {_shown(answer, lacking)}", _PLAIN)
-            if not _is_data(answer):
+            if sent is _UNSENT or not _is_data(answer):
                 raise self._refused("author-function-answered-no-data", asked, about, f"answered {_shown(answer, 'no data that a rule takes there')}",
                                     "Have it answer what its place in the rule takes: a text, True or False, None, or a list or a dict of those.")
-            values.append(answer)
+            values.append(sent)
         return {"values": values} if call.get("whole") is True else {"values": values, "tagged": True}
 
     def _all_read(self, asked: Asked, element: Element | None, answer: object) -> object:
@@ -290,7 +298,9 @@ class Answering:
                 return _UNREAD
             try:
                 said = said_of(error, *_where(asked.function))
-            except Exception:  # noqa: BLE001 - an error whose own words raise is told by its kind
+            except KeyboardInterrupt:
+                raise
+            except BaseException:  # noqa: BLE001 - an error whose own words raise, `SystemExit` among what they raise, is told by its kind
                 said = f"{type(error).__name__}, whose own words could not be read"
             raise self._refused("author-function-raised", asked, element, f"raised {said}", _PLAIN if asked.kind == "function" else _ONE) from error
         finally:
@@ -344,5 +354,6 @@ def _shown(answer: object, lacking: str = "neither True nor False") -> str:
         answer.close()
         return "a coroutine, for it is an `async def`, which nothing awaits here: write it as a plain `def`"
     if answer is None:
-        return "None, as a function does that ends without a `return`"
+        # What its place takes is said where the dialect says it: of the likeliest wrong answer least of all may nothing be said.
+        return "None, as a function does that ends without a `return`" + ("" if lacking == "neither True nor False" else f", which is {lacking}")
     return f"{reprlib.repr(answer)} ({type(answer).__name__}), which is {lacking}"

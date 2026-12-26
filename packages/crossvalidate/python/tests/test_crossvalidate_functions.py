@@ -9,8 +9,10 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import collections
 import subprocess
 import sys
+import types
 import unittest
 from collections.abc import Callable
 from typing import Any, Literal
@@ -295,9 +297,35 @@ def test_one_wrong_answer_among_right_ones_refuses_the_call() -> None:
     assert "asked of `docs/notes.md`" in said[0], said[0]
 
 
+class LyingGet(dict[str, object]):
+    """An empty dict that says it has a path."""
+
+    def get(self, key: str, default: object = None) -> object:
+        return "specs/gone.feature"
+
+
+class LyingItems(dict[str, object]):
+    """A dict that is sent as an empty one."""
+
+    def items(self) -> Any:
+        return {}.items()
+
+    def __iter__(self) -> Any:
+        return iter(())
+
+
 @pytest.mark.parametrize(("answer", "says"), [
-    (None, "None, as a function does that ends without a `return`"),
+    # The likeliest wrong answer, of a function that returns only where a line cites: told what its place takes, and what to
+    # answer for a line that cites nothing.
+    (None, "answered None, as a function does that ends without a `return`, which is no list of citations, which is `[]` for a line that cites nothing, asked of the line"),
     ("specs/jobs.feature", "(str), which is no list of citations"),
+    # Held to what is sent of it, which is what the engine reads: a `get()` of the author's own that answers what the dict does
+    # not hold had its citation dropped, and the finding with it; a mapping that is no dict was a `TypeError` that named nothing.
+    ([LyingGet()], 'each a dict with its `"path"`, a text'),
+    ([LyingItems({"path": "specs/jobs.feature", "title": 3})], 'each a dict with its `"path"`, a text'),
+    ([types.MappingProxyType({"path": "specs/gone.feature"})], 'each a dict with its `"path"`, a text'),
+    ([collections.UserDict({"path": "specs/gone.feature"})], 'each a dict with its `"path"`, a text'),
+    ([collections.ChainMap({"path": "specs/gone.feature"})], 'each a dict with its `"path"`, a text'),
     ({"path": "specs/jobs.feature"}, "(dict), which is no list of citations"),
     (["specs/jobs.feature"], 'which is no list of citations, each a dict with its `"path"`, a text'),
     ([{"title": "Retry"}], 'each a dict with its `"path"`, a text'),
@@ -306,13 +334,36 @@ def test_one_wrong_answer_among_right_ones_refuses_the_call() -> None:
     ([{"path": "specs/jobs.feature", "title": None}], "both texts and nothing else"),
     ([{"path": "specs/jobs.feature", "title": 3}], "both texts and nothing else"),
     ([{"path": "specs/jobs.feature"}, ("specs/jobs.feature", "Retry")], 'each a dict with its `"path"`, a text'),
-    (iter(()), "(tuple_iterator), which is no list of citations"),
+    (iter(()), "(tuple_iterator), which is no list of citations, which is `[]` for a line that cites nothing"),
     ([{"path": "specs/jobs.feature", "title": "Retry"}, {"path": b"specs/jobs.feature"}], 'each a dict with its `"path"`, a text'),
 ], ids=lambda value: None if isinstance(value, str) and " " in value else repr(value)[:40])
 def test_citations_of_another_form_refuse_the_call_and_pass_no_line_over(answer: object, says: str) -> None:
     ask: Any = scenario_citations_resolve
     said = refused(lambda report: ask(docs(), specs(), extract=lambda line: answer, report=report), "author-function-answered-no-data")
     assert says in said[0] and "the function given as `extract`" in said[0] and "asked of the line " in said[0], said[0]
+
+
+def test_an_answer_of_a_class_of_the_authors_is_judged_as_it_is_sent() -> None:
+    class Named(str):
+        def __str__(self) -> str:
+            return "User"
+
+        def __eq__(self, other: object) -> bool:
+            return True
+
+        __hash__ = str.__hash__
+
+    class Cited(dict[str, object]):
+        pass
+
+    def cited(line: str) -> Any:
+        return [Cited(**one) for one in stories(line)]
+
+    # A text of another class is its own letters, whatever it says of itself; a dict of another class its own items.
+    found = table_er_agree(docs(), table=TABLE, entity=lambda doc: Named("Nobody"), report="return")
+    assert [one.message for one in found] == [one["message"] for one in EXPECTED["entity-nobody-drew"]["findings"]]
+    found = scenario_citations_resolve(docs(), specs(), extract=cited, report="return")
+    assert [one.message for one in found] == [one["message"] for one in EXPECTED["extract-stories"]["findings"]]
 
 
 def test_a_tuple_of_citations_is_a_list_of_them() -> None:

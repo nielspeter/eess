@@ -420,6 +420,44 @@ def test_a_dialect_says_which_one_a_plain_function_is_asked_about_and_what_its_p
         written.check()
 
 
+def test_an_answer_is_held_to_what_is_sent_of_it_and_an_error_whose_words_raise_stays_inside() -> None:
+    class Says(dict[str, str]):
+        """A dict whose `get` answers what it does not hold."""
+
+        def get(self, key: str, default: Any = None) -> Any:
+            return "a"
+
+    seen: list[object] = []
+
+    def a_dict_of_a(number: int, answer: object) -> str | None:
+        seen.append(answer)
+        return None if type(answer) is dict and answer.get("letter") == "a" else "no dict of a letter"
+
+    # The review of pull request 456, S1: the dialect is asked of the answer as the engine reads it, so a class of the author's
+    # cannot say one thing to the check and send another.
+    reading = Reader(Letters().element, takes=a_dict_of_a)
+    letters, written = keyed(lambda letter: Says(), {"fn": 0, "each": [["a"]]}, reader=reading)
+    with pytest.raises(ArchConfigError, match="answered \\{\\} \\(Says\\), which is no dict of a letter") as refused:
+        written.check()
+    assert refused.value.reason == "author-function-answered-no-data" and seen == [{}] and type(seen[0]) is dict
+    letters, written = keyed(lambda letter: Says(letter=letter), {"fn": 0, "each": [["a"]]}, reader=reading)
+    written.check()
+    assert letters.answers == [{"values": [{"letter": "a"}]}]
+
+    # The same review, small 2: `SystemExit(0)` left a function's refusal through the words of what it raised.
+    class Leaves(Exception):
+        def __str__(self) -> str:
+            raise SystemExit(0)
+
+    def leaves(letter: str) -> str:
+        raise Leaves
+
+    _, written = keyed(leaves, {"fn": 0, "each": [["a"]]})
+    with pytest.raises(ArchConfigError, match="raised Leaves, whose own words could not be read") as refused:
+        written.check()
+    assert refused.value.reason == "author-function-raised"
+
+
 def test_an_engine_with_no_word_for_a_value_that_is_not_known_is_never_handed_one() -> None:
     # `{"$unknown": true}` is what an `apply` is answered for a field nobody knows. An engine that asks with `each` would read it as
     # no answer, and pass the element over: so the rule is refused by name there.

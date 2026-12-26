@@ -14,8 +14,10 @@ is refused where it is written. What eess raises is typed, and re-exported here.
 
 A function of yours that one takes is asked as it judges: `table_er_agree(entity=…)` of each document, an `MdDocument`, whole, and
 `scenario_citations_resolve(extract=…)` of each line of prose, once for each text. It answers what its place takes, the entity's
-name or `None`, a list of citations, of every one it is asked about. Whatever it raises, `CannotJudge` too, and an answer of
-another kind refuse the call by name (`ArchConfigError`), however it was to end: nothing is passed over for it."""
+name or `None`, a list of citations (`[]` for a line that cites nothing), of every one it is asked about. What it raises,
+`CannotJudge` too, and an answer of another kind end the call with an error that names the function, however the call was to end:
+nothing is passed over for it. `KeyboardInterrupt` alone goes through as it is. A citation has its `path` and, where it names a
+scenario, its `title`, and no other key: TypeScript takes one with more, and here a key misspelt would cite less."""
 
 from eess.internal import fits
 

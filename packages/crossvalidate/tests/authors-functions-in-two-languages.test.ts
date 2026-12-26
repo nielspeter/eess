@@ -85,6 +85,12 @@ const expected: Record<string, unknown> = isRecord(read) ? read : {}
 describe("a function of the author's, in TypeScript and in Python", () => {
   it('every call the two languages make has its answer in the file, and no other', () => {
     expect(Object.keys(expected).sort()).toEqual(Object.keys(CALLS).sort())
+    // The file is no list of passes, nor an empty one: most of its calls find something.
+    const finding = Object.values(expected).filter((said) => {
+      const found: unknown = isRecord(said) ? said['findings'] : undefined
+      return Array.isArray(found) && found.length > 0
+    })
+    expect(finding.length).toBeGreaterThanOrEqual(7)
   })
 
   it.each(Object.keys(CALLS))('%s finds what the file says', (name) => {
