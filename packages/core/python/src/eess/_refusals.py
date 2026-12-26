@@ -35,8 +35,8 @@ class _Sent:
 
 class ArchConfigError(_Sent, Exception):
     """A rule eess cannot judge as written, or a project it cannot read: refused by name, never a
-    verdict. `reason` is the refusal's name (ADR-025 clause 5's list for the engine's, and a
-    dialect's own for what it reads before it asks, `roots-not-read` for one), `subject` what is refused."""
+    verdict. `reason` is the refusal's name (the engine's own, or a dialect's for what it reads before it asks,
+    `roots-not-read` for one), `subject` what is refused."""
 
     reason: str = "config"
 
@@ -74,7 +74,7 @@ def said_of(error: BaseException, file: str, called: str) -> str:
 
 class Refused(ArchConfigError):
     """A rule the engine refused, by the name of its reason (`reason`) and with what it says (`detail`):
-    no other engine answers in its place (ADR-025 clause 5)."""
+    no other engine answers in its place."""
 
     def __init__(self, subject: str, reason: str, detail: str) -> None:
         super().__init__(
@@ -87,7 +87,7 @@ class Refused(ArchConfigError):
 
 class EngineFault(_Sent, RuntimeError):
     """The engine faulted while it judged a rule (a panic it caught): a fault of the engine's, never a
-    refusal and never a verdict (ADR-025 clause 15)."""
+    refusal and never a verdict."""
 
     def __init__(self, fault: str, detail: str, at: str | None = None) -> None:
         where = f" at {at}" if at else ""
@@ -140,7 +140,7 @@ class Finding:
 
 class Receipt(list[Finding]):
     """What `.violations()` returns, as eess-ts's does: the findings the filters left, and the evidence
-    beside them (ADR-010, ADR-014): how many subjects the rule examined (`examined`), and the rest of
+    beside them: how many subjects the rule examined (`examined`), and the rest of
     what the kernel says of them (`evidence`). There is none without its evidence."""
 
     def __init__(self, findings: Sequence[Finding], evidence: Mapping[str, Any]) -> None:

@@ -33,7 +33,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
+import { HELD_BY, KINDLESS, NOT_YET, UNDESCRIBED, apiFindings } from '../check-api.mjs'
 import { ROOT } from '../api/recorders.mjs'
 
 const NAME = 'bad-api'
@@ -42,6 +42,9 @@ const DESCRIPTION = 'native/api/eess-md.json'
 const BUILDER = 'packages/py/src/eess_py/_builder.py'
 const PY = 'native/api/eess-py.json'
 const SENT = 'native/crates/eess-py-native/steps.json'
+const CROSS = 'native/api/eess-crossvalidate.json'
+const { file: HELD, test: HELD_TEST, holds: HOLDS } = HELD_BY.get('eess-md')
+const { file: GHERKIN_HELD, test: GHERKIN_TEST } = HELD_BY.get('eess-gherkin')
 const INDEX = 'packages/md/src/index.ts'
 const GLUE = 'packages/crossvalidate/src/native/glue.ts'
 const PARSE = 'packages/md/src/model/code-block-parse.ts'
@@ -264,26 +267,60 @@ const SCENARIOS = {
     not: 'Function.node',
   }),
   'api/elements-the-engine-does-not-say': () => ({
+    // eess-py's engine says them in a table; the dialects read from TypeScript's interfaces are held by a named test.
     overlay: together(
       rewritten(SENT, (table) => delete table.elements),
-      rewritten(DESCRIPTION, (api) => (api.elements = [])),
+      rewritten(CROSS, (api) => (api.elements = [])),
+      rewritten(DESCRIPTION, (api) => {
+        api.elements.push({ name: 'PlantedRecord', doc: 'Planted.', fields: [{ name: 'at', doc: 'Where.', type: { is: 'number' } }] })
+      }),
+      edited(GHERKIN_HELD, `def ${GHERKIN_TEST}(`, 'def test_planted('),
     ),
     gives: [
       ['api/element-differs', `${SENT} does not say what the engine sends`],
-      ['api/element-differs', "nothing says what eess-md's sends"],
+      ['api/element-differs', "nothing says what eess-crossvalidate's sends"],
+      ['api/element-differs', `${GHERKIN_HELD} has no test ${GHERKIN_TEST} that holds it to the engine`],
+      ['api/element-differs', `describes PlantedRecord, and ${HELD} does not name it: no test asks the engine about it`],
     ],
   }),
-  'api/element-not-described': () => ({
-    undescribed: {
-      plan: PLAN,
-      task: 9999,
-      elements: [...UNDESCRIBED.elements.filter((name) => name !== 'eess-md MdLink'), 'eess-py Function'],
+  // A test that is there, names every record, and compares nothing (the review of pull request 453, S2): its comparing
+  // line taken out, and a record left out as sent to no host by one edit of the test's own list.
+  'api/element-held-by-a-test-that-holds-nothing': () => [
+    {
+      overlay: edited(HELD, HOLDS, 'pass'),
+      gives: [
+        ['api/element-differs', `${HELD_TEST} does not compare what the engine sends with ${DESCRIPTION} any more`],
+      ],
     },
+    {
+      overlay: edited(HELD, 'NEVER_SENT = {"ParsedCodeBlock", "ParsedCodeBlockVerdict"}', 'NEVER_SENT = {"ParsedCodeBlock", "ParsedCodeBlockVerdict", "MdLink"}'),
+      gives: [
+        ['api/element-differs', 'leaves MdLink, ParsedCodeBlock, ParsedCodeBlockVerdict out as sent to no host'],
+      ],
+    },
+  ],
+  'api/element-not-described': () => ({
+    overlay: rewritten(DESCRIPTION, (api) => {
+      api.elements = api.elements.filter((e) => e.name !== 'MdLink')
+    }),
+    undescribed: { plan: PLAN, task: 9999, elements: [...UNDESCRIBED.elements, 'eess-py Function'] },
     gives: [
       "eess-md MdLink: a caller's function is given one, and no description says what it holds",
       'UNDESCRIBED names eess-py Function, which is described now',
       `${PLAN} has no task 9999`,
     ].map((says) => ['api/element-not-described', says]),
+  }),
+  // A field of an element that no record of data says: several types, and a list whose items may be none (plan 0686, task 83).
+  'api/element-field-without-a-word': () => ({
+    overlay: edited(
+      'packages/md/src/model/document.ts',
+      '  readonly lang: string | null',
+      '  readonly lang: string | null\n  readonly planted: string | number\n  readonly sparse: readonly (string | null)[]',
+    ),
+    gives: [
+      ['api/not-read', 'MdCodeBlock.planted: a value of several types, which no record says'],
+      ['api/not-read', 'MdCodeBlock.sparse: a list or a map of values that may be none, which no record says'],
+    ],
   }),
   'api/host-without-a-dialect': () => ({
     notYet: new Map([...NOT_YET].filter(([key]) => key !== 'Python eess-ts')),

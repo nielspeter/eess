@@ -23,12 +23,17 @@ from eess_gherkin import (
     ArchConfigError,
     ArchRuleError,
     ArchWarning,
+    CannotJudge,
+    ConditionContext,
     EngineFault,
     FeatureSet,
+    Finding,
+    GherkinScenario,
     Refused,
     _runtime,
     define_condition,
     define_predicate,
+    each,
     features,
     pattern,
     scenarios,
@@ -241,14 +246,102 @@ def test_a_set_is_what_a_rule_is_about() -> None:
 # ---- what is not judged ------------------------------------------------------------------------------------------------------------
 
 
-def test_a_function_of_the_authors_is_refused_by_name_and_never_passed_over(folder: pathlib.Path) -> None:
+def titles(rule: Any) -> list[tuple[str, str, int, str]]:
+    return [(each.element, pathlib.Path(each.file).name, each.line, each.message) for each in rule.violations()]
+
+
+def test_a_function_of_the_authors_reads_a_scenarios_fields_and_a_rule_fails_by_them(folder: pathlib.Path) -> None:
+    # Plan 0686, tasks 83 and 85: a scenario is a typed record, and the engine's calls are answered.
     every = scenarios(features(roots=["specs/**"]))
-    for rule in (every.that().satisfy(define_predicate("mine", lambda each: True)).should().have_unique_titles(),
-                 every.should().satisfy(define_condition("fine", lambda found, context: []))):
+    handed: list[GherkinScenario] = []
+
+    def slow(scenario: GherkinScenario) -> bool:
+        handed.append(scenario)
+        return "slow" in scenario.tags
+
+    def named_after_its_file(scenario: GherkinScenario) -> bool:
+        return scenario.rel_path == "specs/jobs.feature" and scenario.title.lower() in scenario.file and scenario.keyword == "Scenario"
+
+    rule = every.that().satisfy(define_predicate("are slow", slow)).should().satisfy(define_condition("be named after its file", each(named_after_its_file, "is not")))
+    assert titles(rule) == [("Retry", "jobs.feature", 5, "is not"), ("Cancel", "jobs.feature", 12, "is not")]
+    assert [(one.title, one.keyword, one.feature, one.line, one.tags) for one in handed] == [
+        ("Retry", "Scenario", "Jobs", 5, ("slow", "nightly")), ("Retry", "Scenario Outline", "Jobs", 8, ()),
+        ("Cancel", "Scenario", "Jobs", 12, ("slow",)), ("Retry", "Scenario", "Mail", 3, ())]
+    with pytest.raises(ArchRuleError, match="is not"):
+        rule.check()
+
+    def one_of_a_title(found: list[GherkinScenario], context: ConditionContext) -> list[Finding]:
+        return [Finding(rule=context["rule"], element=one.title, file=one.file, line=one.line, message=f"one of {len(found)}") for one in found if one.feature == "Mail"]
+
+    assert titles(every.should().satisfy(define_condition("be alone", one_of_a_title))) == [("Retry", "mail.feature", 3, "one of 4")]
+
+
+def test_an_unread_is_no_answer_here_and_refuses_the_rule(folder: pathlib.Path) -> None:
+    # The second review of pull request 453, B2: this dialect has no element that is read in part, and `Unread` raised by a function
+    # was answered as "nothing known", which its engine reads as "not selected": one element left the rule, and nothing said so.
+    def some(element: Any) -> bool:
+        if element.title == "Cancel":
+            raise eess.internal.Unread("x")
+        return True
+
+    every = scenarios(features(roots=["specs/**"]))
+    fails: eess.Condition[Any] = define_condition("fail", each(lambda element: False, "fails"))
+    for rule in (every.that().satisfy(define_predicate("p", some)).should().satisfy(fails), every.should().satisfy(define_condition("c", each(some, "fails")))):
         for judge in (rule.check, rule.warn, rule.violations):
-            with pytest.raises(Refused) as refused:
+            with pytest.raises(ArchConfigError, match="raised Unread.*asked of `" + "Cancel" + "`.*so the rule judged nothing") as refused:
                 judge()
-            assert str(refused.value.subject).startswith(("that mine", "should fine")), refused.value
+            assert refused.value.reason == "author-function-raised"
+
+
+def test_every_field_the_description_says_of_a_scenario_is_sent_and_no_other(folder: pathlib.Path) -> None:
+    # `check:api` names this test as what holds eess-gherkin's description of its element to its engine (`HELD_BY`, scripts/check-api.mjs).
+    [record] = API["elements"]
+    said = asked_of_the_engine("features", roots=["specs/**"])
+    sent = [scenario for feature in said["features"] for scenario in feature["scenarios"]]
+    assert len(sent) == 4 and all(set(scenario) == {field["name"] for field in record["fields"]} for scenario in sent)
+    assert not [field for field in record["fields"] if "host" in field or field.get("optional")]
+
+
+def asked_of_the_engine(op: str, **members: object) -> dict[str, Any]:
+    return eess.internal.asked(_runtime.HOOK.engine.judge, _runtime._request(op, str(pathlib.Path.cwd()), **members), op)
+
+
+def cannot(scenario: GherkinScenario) -> bool:
+    raise CannotJudge("its steps are not read")
+
+
+async def later(scenario: GherkinScenario) -> bool:
+    return True
+
+
+@pytest.mark.parametrize(("test", "reason", "says"), [
+    (lambda scenario: scenario.steps, "author-function-raised", "raised AttributeError"),
+    (lambda scenario: None, "author-function-answered-no-bool", "answered None"),
+    (lambda scenario: "yes", "author-function-answered-no-bool", "answered 'yes'"),
+    (later, "author-function-answered-no-bool", "a coroutine"),
+    (lambda scenario: exit(0), "author-function-raised", "raised SystemExit"),
+    # The kernel's rule over scenarios has no finding for what is not judged: said by name, never left out of the rule.
+    (cannot, "cannot-judge-not-taken", 'raised CannotJudge\\("its steps are not read"\\)'),
+])
+def test_a_function_that_answers_no_bool_refuses_the_rule_and_never_passes(folder: pathlib.Path, test: Any, reason: str, says: str) -> None:
+    every = scenarios(features(roots=["specs/**"]))
+    for rule in (every.that().satisfy(define_predicate("mine", test)).should().have_unique_titles(),
+                 every.should().satisfy(define_condition("fine", each(test, "is not")))):
+        for judge in (rule.check, rule.warn, rule.violations):
+            with pytest.raises(ArchConfigError, match=f"{says}.*asked of `Retry` \\(specs/jobs.feature:5\\).*so the rule judged nothing") as refused:
+                judge()
+            assert refused.value.reason == reason
+    for wrong in (lambda found, context: "none", lambda found, context: [found[0]], lambda found, context: found[9]):
+        with pytest.raises(ArchConfigError, match="so the rule judged nothing"):
+            every.should().satisfy(define_condition("fine", wrong)).check()  # type: ignore[arg-type]
+
+
+def test_a_scenario_the_engine_names_and_the_files_do_not_hold_is_a_fault(folder: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The engine names a scenario by its place among those it read; a file that went between its reading and this one is no other scenario.
+    rule = scenarios(features(roots=["specs/**"])).that().satisfy(define_predicate("mine", lambda scenario: True)).should().have_unique_titles()
+    monkeypatch.setattr(_runtime, "_scenarios", lambda plan, here: [])
+    with pytest.raises(EngineFault, match="element-not-read.*the engine named the scenario 0, and the feature files hold 0"):
+        rule.check()
 
 
 # ---- its words ----------------------------------------------------------------------------------------------------------------------

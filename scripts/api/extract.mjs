@@ -40,6 +40,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { Vocabulary, symbolOf } from './vocabulary.mjs'
+import { elementsNamed } from './python-elements.mjs'
 import {
   DIALECT_OF,
   PACKAGES,
@@ -156,9 +157,31 @@ export const MEANT = new Map([['CodeBlockParser.parse', 'CodeBlockVerdict']])
 /** How many calls (or `new`s) down from an exported function what it records is looked for. */
 const DOWN = 3
 
+/** The dialects whose elements are not described: no host but TypeScript writes their rules (plan 0686, out of scope). */
+const NO_ELEMENTS = new Set(['eess-ts'])
+
+/**
+ * The fields of an element that TypeScript's runtime holds as its own object, and that the engine sends no host with
+ * the element: `<element>.<field>`, each with why. A document's text and model, which TypeScript reads from the engine
+ * when code asks, are none of these: another host is handed them with the document (plan 0686, task 83; bug 1015).
+ * A field that is a function, or a tree of another package (mdast's `Root`), is TypeScript's alone by what it is, and
+ * is not named here. A name here that is no field is itself a refusal.
+ */
+export const READ_BY_TYPESCRIPT = new Map([
+  [
+    'ArchClass.project',
+    'the diagram the class is drawn in, which TypeScript holds as its own object',
+  ],
+  [
+    'ArchClass.node',
+    "the class as the grammar's tree has it, which TypeScript holds as its own object",
+  ],
+])
+
 const doc = (checker, symbol) =>
   ts.displayPartsToString(symbol?.getDocumentationComment(checker) ?? []).trim()
 const withDoc = (d) => (d ? { doc: d } : {})
+const withElements = (elements) => (elements.length ? { elements } : {})
 
 /** The checker's text of a type, with no `import("…")` qualifiers. */
 const text = (checker, type, node) =>
@@ -429,6 +452,174 @@ class Package {
     if (JSON.stringify(said) === JSON.stringify(returns))
       this.refuse(node, `MEANT says what ${at}() answers, and its declaration does: take it out`)
     return { ...type, function: { params, returns: said } }
+  }
+
+  /**
+   * What the engine hands a caller's function of this package's (`elements`): each element a step class selects, and
+   * each record one holds, field by field, as its TypeScript interface says it. A field only TypeScript has is marked
+   * (`host`); a type no record can say is refused.
+   */
+  elementsOf(given) {
+    const records = new Map()
+    const queue = [...this.elements]
+      .filter((symbol) => this.declaredHere(symbol))
+      .map((symbol) => ({ symbol, name: this.typeNames.get(symbol) ?? symbol.getName() }))
+      .filter(({ name }) => given.includes(name))
+      .sort((a, b) => byText(a.name, b.name))
+    const node = this.files[0]
+    while (queue.length) {
+      const { symbol, type, parts, name } = queue.shift()
+      if (records.has(name)) continue
+      const declared = type ?? (parts ? undefined : this.checker.getDeclaredTypeOfSymbol(symbol))
+      const record = { name, ...withDoc(symbol ? doc(this.checker, symbol) : '') }
+      records.set(name, record)
+      record.fields = this.fieldsOfRecord(name, parts ?? [declared], node, queue)
+    }
+    for (const key of READ_BY_TYPESCRIPT.keys()) {
+      const [of, field] = key.split('.')
+      const held = records.get(of)
+      if (this.typeNamesHas(of) && !held?.fields.some((f) => f.name === field))
+        this.refuse(
+          node,
+          `READ_BY_TYPESCRIPT names ${key}, which is no field of an element: take it out`,
+        )
+    }
+    return [...records.values()]
+  }
+
+  /**
+   * The fields of a record, or of one that is any of several (`parts`: a union told apart by a field of texts): each
+   * field of any part, `optional` where a part has none of it.
+   */
+  fieldsOfRecord(name, parts, node, queue) {
+    const { checker } = this
+    const names = []
+    for (const part of parts)
+      for (const f of checker.getPropertiesOfType(part))
+        if (!f.escapedName.startsWith('__@') && !names.includes(f.getName()))
+          names.push(f.getName())
+    return names.map((field) => {
+      const held = parts.map((part) => checker.getPropertyOfType(part, field))
+      const types = held.filter(Boolean).map((f) => checker.getTypeOfSymbolAtLocation(f, node))
+      const lacking = held.some((f) => !f || f.flags & ts.SymbolFlags.Optional)
+      return this.elementField(name, held.find(Boolean), types, lacking, node, queue)
+    })
+  }
+
+  /** Whether one of this package's files declares a symbol. */
+  declaredHere(symbol) {
+    return (symbol.declarations ?? []).some((d) => this.files.includes(d.getSourceFile()))
+  }
+
+  /** Whether this package's elements have one of a name. */
+  typeNamesHas(name) {
+    return [...this.elements].some((s) => this.declaredHere(s) && this.typeNames.get(s) === name)
+  }
+
+  /** One field of a record: its words, `optional` where it may be `null` or left out, `host` where only TypeScript has it. */
+  elementField(of, f, types, lacking, node, queue) {
+    const { checker } = this
+    const none = ts.TypeFlags.Undefined | ts.TypeFlags.Null
+    const all = types.flatMap((t) => (t.isUnion() ? t.types : [t]))
+    const kept = [...new Set(all.filter((t) => !(t.flags & none)))]
+    const optional = lacking || kept.length < new Set(all).size
+    const key = `${of}.${f.getName()}`
+    const head = { name: f.getName(), ...withDoc(doc(checker, f)) }
+    const said = { ts: [...new Set(types.map((t) => text(checker, t, node)))].join(' | ') }
+    const tail = optional ? { optional: true } : {}
+    if (READ_BY_TYPESCRIPT.has(key) || kept.some((t) => this.isTypeScripts(t)))
+      return { ...head, type: { ...said, is: 'anything' }, ...tail, host: 'typescript' }
+    try {
+      return { ...head, type: { ...said, ...this.recordWords(kept, key, queue) }, ...tail }
+    } catch (error) {
+      this.refuse(node, `${key}: ${error instanceof Error ? error.message : String(error)}`)
+      return { ...head, type: { ...said, is: 'anything' }, ...tail }
+    }
+  }
+
+  /** Whether a value of a type is one no engine sends as data: a function, or an object of another package's. */
+  isTypeScripts(type) {
+    if (this.checker.isArrayType(type) || this.checker.isTupleType(type))
+      return this.checker.getTypeArguments(type).some((t) => this.isTypeScripts(t))
+    if (type.isUnion()) return type.types.some((t) => this.isTypeScripts(t))
+    if (type.getCallSignatures().length > 0) return true
+    const symbol = symbolOf(type)
+    const files = (symbol?.declarations ?? []).map((d) => d.getSourceFile().fileName)
+    return files.some((file) => /[/]node_modules[/](?!typescript[/])/.test(file))
+  }
+
+  /** Whether a field of a record is a text that says which of several records it is. */
+  tells(type, f) {
+    const held = this.checker.getTypeOfSymbol(f)
+    return held.isStringLiteral()
+  }
+
+  /** The alias that names a union of exactly these types, where the package declares one. */
+  aliasOf(kept) {
+    for (const file of this.files)
+      for (const statement of file.statements) {
+        if (!ts.isTypeAliasDeclaration(statement)) continue
+        const type = this.checker.getTypeAtLocation(statement.name)
+        if (
+          type.isUnion() &&
+          type.types.length === kept.length &&
+          kept.every((t) => type.types.includes(t))
+        )
+          return this.checker.getSymbolAtLocation(statement.name)
+      }
+    return undefined
+  }
+
+  /** The words of what a record's field holds, the parts of a union given apart: data, or a record of it. */
+  recordWords(kept, key, queue) {
+    const { checker } = this
+    const flag = ts.TypeFlags.BooleanLike
+    if (kept.every((t) => t.isStringLiteral()))
+      return { oneOf: kept.map((t) => t.value).sort(byText) }
+    if (kept.every((t) => t.flags & flag)) return { is: 'flag' }
+    const [owner, field] = key.split('.')
+    const placed = owner + field[0].toUpperCase() + field.slice(1)
+    if (kept.length !== 1) {
+      // Several records told apart by a field of texts (`outcome`, `kind`) are one, each other field there or not.
+      const told = kept.every(
+        (t) =>
+          t.flags & ts.TypeFlags.Object &&
+          checker.getPropertiesOfType(t).some((f) => this.tells(t, f)),
+      )
+      if (!told) throw new Error('a value of several types, which no record says')
+      const alias = kept[0].aliasSymbol ?? this.aliasOf(kept)
+      const known = alias && (this.typeNames.get(alias) ?? alias.getName())
+      // A name an author writes dicts by (`MEANT`: what a parser answers) is theirs: its record is named by its place.
+      const name = known && ![...MEANT.values()].includes(known) ? known : placed
+      queue.push({ parts: kept, name })
+      return { element: { name } }
+    }
+    const [type] = kept
+    if (type.flags & ts.TypeFlags.StringLike) return { is: 'text' }
+    if (type.flags & ts.TypeFlags.Number) return { is: 'number' }
+    const inner = (t, at) => {
+      const none = ts.TypeFlags.Undefined | ts.TypeFlags.Null
+      if (t.isUnion() && t.types.some((x) => x.flags & none))
+        throw new Error('a list or a map of values that may be none, which no record says')
+      return this.recordWords(t.isUnion() ? t.types : [t], at, queue)
+    }
+    if (checker.isArrayType(type) || checker.isTupleType(type)) {
+      const items = new Set(checker.getTypeArguments(type))
+      if (items.size !== 1) throw new Error('a list of several types, by place')
+      return { list: inner([...items][0], key) }
+    }
+    const index = checker.getIndexTypeOfType(type, ts.IndexKind.String)
+    if (index && checker.getPropertiesOfType(type).length === 0)
+      return { map: { values: inner(index, key) } }
+    if (!(type.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)))
+      throw new Error(`no word of a record for ${checker.typeToString(type)}`)
+    // A record this one holds: by the name an entry point exports, its declaration's, or its place's.
+    const symbol = symbolOf(type)
+    const anonymous = !symbol || ['__type', '__object'].includes(symbol.getName())
+    const name = anonymous ? placed : (this.typeNames.get(symbol) ?? symbol.getName())
+    if (!anonymous && !this.declaredHere(symbol)) return { element: this.named(symbol) }
+    queue.push(anonymous ? { type, name } : { symbol, type, name })
+    return { element: { name } }
   }
 
   refuse(node, why) {
@@ -1084,7 +1275,7 @@ export function extractAll(overlay) {
     const { functions, reExports, unrecorded } = describeFunctions(p, exported)
     refuseUnattached(p, functions)
     refuseUnasked(p, { classes: described, functions })
-    return {
+    const api = {
       format: 'eess-api/1',
       dialect,
       package: manifestOf(pkg).name,
@@ -1096,6 +1287,9 @@ export function extractAll(overlay) {
       unrecorded,
       options: [...p.shapes.values()].sort((a, b) => byText(a.name, b.name)),
     }
+    return NO_ELEMENTS.has(dialect)
+      ? api
+      : { ...api, ...withElements(p.elementsOf(elementsNamed(api))) }
   })
   settleRoles(shared)
   refuseUnexported(shared)

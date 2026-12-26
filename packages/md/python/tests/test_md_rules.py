@@ -4,6 +4,7 @@ TypeScript's builder writes it, and what is refused where it is written."""
 
 from __future__ import annotations
 
+import inspect
 import json
 import pathlib
 import re
@@ -302,3 +303,32 @@ def test_every_call_a_rule_is_written_with_is_offered_or_left_out_by_name() -> N
     offered = {f["name"] for f in API["functions"] if f["role"] in ("entry", "value") and f["entryPoints"][0] == "."} - left_out
     assert offered - {name for name in offered if hasattr(eess_md, SPELLING.get(name, name))} == set()
     assert not any(hasattr(eess_md, SPELLING.get(f["name"], f["name"])) for f in API["functions"] if f["role"] in ("query", "judge"))
+
+
+@pytest.mark.parametrize(("write", "says"), [
+    # Plan 0686, task 118: what is nearly right is told what to write, in a call that is taken.
+    (lambda: corpus(roots=[pathlib.Path("docs")]), r"`roots\[0\]` takes a text, and was given PosixPath: write `str\(…\)` of it"),  # type: ignore[list-item]
+    (lambda: corpus(roots=["**"], cwd=pathlib.Path("docs")), r"`cwd` takes a text, and was given PosixPath: write `cwd=str\(…\)`"),  # type: ignore[arg-type]
+    (lambda: corpus(roots={"docs/**"}), r"`roots` takes a list, and was given set: write `roots=\[\*…\]`"),  # type: ignore[arg-type]
+    (lambda: corpus(roots=(each for each in ["docs/**"])), r"`roots` takes a list, and was given generator: write `roots=\[\*…\]`"),  # type: ignore[arg-type]
+    (lambda: docs(corpus_from_text({"a.md": "# A\n"})).should().have_field(label="State", forms=["plain"], one_of=["Done"]),  # type: ignore[arg-type]
+     r"`one_of` takes a `Pattern` or a `Vocabulary`, and was given list: write `vocabulary\(c, terms=\[…\]\)`"),
+])
+def test_a_value_that_is_nearly_right_is_told_what_to_write(write: Callable[[], object], says: str) -> None:
+    with pytest.raises(TypeError, match=says):
+        write()
+
+
+def test_what_each_refusal_says_to_write_is_taken_and_a_file_is_waived_by_a_pattern(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/index.md").write_text("# Index\n\n[gone](gone.md)\n\nState: Done\n", encoding="utf-8")
+    (tmp_path / "docs/other.md").write_text("# Other\n\n[gone](gone.md)\n\nState: Open\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    c = corpus(roots=[*{"docs/**"}], cwd=str(pathlib.Path(".")))
+    states = docs(c).should().have_field(label="State", forms=["plain"], one_of=vocabulary(c, terms=["Done"]))
+    assert [pathlib.Path(one.file).name for one in states.violations()] == ["other.md"]
+    # The form of `excluding()` that waives what is found in one file, as its doc says it.
+    resolve = links(c).should().resolve()
+    assert [pathlib.Path(one.file).name for one in resolve.violations()] == ["index.md", "other.md"]
+    assert [pathlib.Path(one.file).name for one in resolve.excluding(pattern(r"/docs/index\.md$")).violations()] == ["other.md"]
+    assert "pattern(r\"/docs/index\\.md$\")" in (inspect.getdoc(type(resolve).excluding) or "")

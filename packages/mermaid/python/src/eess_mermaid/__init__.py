@@ -17,6 +17,7 @@ fits("eess-mermaid")  # before anything of `eess` this version needs is asked fo
 from eess import ArchConfigError as ArchConfigError
 from eess import ArchRuleError as ArchRuleError
 from eess import ArchWarning as ArchWarning
+from eess import CannotJudge as CannotJudge
 from eess import Condition as Condition
 from eess import ConditionContext as ConditionContext
 from eess import EngineFault as EngineFault
@@ -30,6 +31,7 @@ from eess import SilentExclusion as SilentExclusion
 from eess import and_ as and_
 from eess import define_condition as define_condition
 from eess import define_predicate as define_predicate
+from eess import each as each
 from eess import not_ as not_
 from eess import or_ as or_
 from eess import pattern as pattern
@@ -38,18 +40,22 @@ from eess import rules_test as rules_test
 from eess import silent as silent
 
 from eess_mermaid._builder import *  # noqa: F403
-from eess_mermaid._builder import __all__ as _built
 from eess_mermaid._runtime import Diagram as Diagram
 from eess_mermaid._runtime import mermaid_parser as mermaid_parser
 
 __all__ = [
-    *_built,
     "ArchConfigError",
     "ArchRuleError",
     "ArchWarning",
+    "CannotJudge",
+    "Classes",
+    "ClassesConditions",
+    "ClassesFilters",
+    "ClassesRule",
     "Condition",
     "ConditionContext",
     "Diagram",
+    "DiagramClass",
     "EngineFault",
     "Finding",
     "Pattern",
@@ -59,8 +65,11 @@ __all__ = [
     "Rule",
     "SilentExclusion",
     "and_",
+    "classes",
     "define_condition",
     "define_predicate",
+    "diagram",
+    "each",
     "mermaid_parser",
     "not_",
     "or_",

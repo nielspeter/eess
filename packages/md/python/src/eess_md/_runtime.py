@@ -11,12 +11,12 @@ from __future__ import annotations
 import os
 import weakref
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any, NoReturn
 
 import eess_binding
 from eess import ArchConfigError, EngineFault, Receipt, Refused
-from eess.internal import Dialect, Made, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
+from eess.internal import Dialect, Element, Made, Reader, Value, Writing, asked, host, preset, refusing, register_source_text, seen_from
 
 from eess_md._steps import SPELLING
 
@@ -48,7 +48,9 @@ class Corpus(Value):
             self._stood, self._cwd = os.getcwd(), call["args"][0].get("cwd")
             # An empty text is the engine's to refuse.
             self._root = self._cwd if self._cwd == "" else os.path.join(self._stood, self._cwd or "")
-        self._ticket, self._key = _loaded(call, self._root)
+        self._ticket, self._key, self._documents = _loaded(call, self._root)
+        #: What the engine read of each document a function was handed, by its path: asked once, for the corpus does not change.
+        self._read: dict[str, dict[str, Any]] = {}
         # Not at the end of the process, which holds nothing after it.
         weakref.finalize(self, _LEFT.append, self._ticket).atexit = False
 
@@ -75,6 +77,9 @@ class Corpus(Value):
 
 class Vocabulary(Value):
     """The words a value may be (`vocabulary()`)."""
+
+    #: What to write where a list of words is given in its place.
+    of_a_list = "vocabulary(c, terms=[…])"
 
 
 class ParsedCodeBlocks(Value):
@@ -143,6 +148,12 @@ class Markdown(Dialect):
     def writing(self) -> Writing:
         return _Naming()
 
+    def reader(self, plan: Mapping[str, Any], writing: Writing) -> Reader | None:
+        """The elements of the corpus the rule is about, the first its plan names, as the engine sends each: a document by its path, any
+        other by what was read of it. What the engine does with a "cannot judge" is its own in every reading: an unsuppressable finding."""
+        corpus = writing._corpora[0] if isinstance(writing, _Naming) and writing._corpora else None
+        return Reader(lambda sent: _element(sent, corpus), lambda sent: _argument(sent, corpus, writing))
+
     def refused(self, plan: Mapping[str, Any], writing: Writing) -> str | None:
         """What eess-md's engine refuses of the step, asked where the TypeScript builder asks it."""
         __tracebackhide__ = True
@@ -172,6 +183,103 @@ class Markdown(Dialect):
         return output.get("rule") if isinstance(output, Mapping) else None
 
 
+#: The record of each element but a document, by a member the engine sends of it alone, and what a finding names one by.
+_RECORDS: tuple[tuple[str, str, Callable[[Any], str]], ...] = (
+    ("url", "MdLink", lambda link: str(link.url)),
+    ("groups", "MdMention", lambda mention: str(mention.text)),
+    ("startLine", "MdPointer", lambda pointer: str(pointer.raw)),
+    ("cells", "MdRow", lambda row: f"row {row.row_index + 1}"),
+    ("depth", "MdSectionElement", lambda section: str(section.name)),
+    ("mark", "MdTaskItem", lambda box: str(box.text)),
+    ("form", "MdTerm", lambda term: str(term.value)),
+    ("verdict", "ParsedCodeBlock", lambda parsed: f"code block at line {parsed.block.line}"),
+)
+
+
+def _not_read(sent: object, why: str) -> EngineFault:
+    return EngineFault("element-not-read", f"{why}: {str(sent)[:200]}")
+
+
+def _document(sent: Mapping[str, Any], corpus: Corpus | None) -> dict[str, Any]:
+    """A document as its record reads it, whole: the engine names it by its path, and what it read of it, its text, sections, tables
+    and code blocks, is asked of the engine by the corpus's ticket, once for a corpus, which is what it was when it was made. Only a
+    rule with a function that is handed a document asks: one without reads none of this."""
+    path = sent["$document"]
+    held = None if corpus is None else corpus._documents.get(path)
+    if corpus is None or held is None:
+        raise _not_read(sent, "the engine named a document that the rule's corpus does not hold")
+    whole = corpus._read.get(path)
+    if whole is None:
+        file, frozen, index = held
+        text, model = (asked(HOOK.engine.judge, _request("read", ticket=corpus._ticket, doc=index, part=part), "a document") for part in ("text", "model"))
+        if text.get("ok") is not True or model.get("ok") is not True or not isinstance(text.get("value"), str) or not isinstance(model.get("value"), dict):
+            raise _not_read(sent, f"the engine did not answer what it read of the document: {text.get('reason', model.get('reason'))}")
+        whole = corpus._read[path] = {"relPath": path, "file": file, "frozen": frozen, "text": text["value"], **model["value"]}
+    if ("file" in sent and sent["file"] != whole["file"]) or ("frozen" in sent and sent["frozen"] != whole["frozen"]):
+        raise _not_read(sent, "the engine named a document otherwise than the rule's corpus lists it")
+    return whole
+
+
+def _placed(sent: Any, corpus: Corpus | None) -> Any:
+    """What the engine sent of an element, each document it names (`doc`, a link's target) as its record reads one."""
+    if isinstance(sent, dict):
+        return _document(sent, corpus) if "$document" in sent else {key: _placed(value, corpus) for key, value in sent.items()}
+    return [_placed(each, corpus) for each in sent] if isinstance(sent, list) else sent
+
+
+def _element(sent: Any, corpus: Corpus | None) -> Element:
+    """An element the engine asks a function about, as its record. A field of a record that the engine did not send is a fault,
+    never a value: so is an element that is none of eess-md's."""
+    if isinstance(sent, str):
+        sent = {"$document": sent}
+    if not isinstance(sent, dict):
+        raise _not_read(sent, "the engine sent what is no element")
+    from eess_md import _builder as records  # the generated records, which import this module: read when the first is made
+
+    if "$unread" in sent:
+        # One the engine could not read whole, as far as it is known: whatever the engine sent of it, which is its record's fields
+        # or a fault (where it stands; a mention's text and groups; a link's block and sections). A function that reads no more is
+        # answered; a field nobody knows raises `Unread` where it is read, as TypeScript's view throws.
+        part = records.MdLink if sent["$unread"] == "link" else records.MdMention
+        known = {key: value for key, value in sent.items() if key not in ("$unread", "keepBackticks")}
+        if part is records.MdMention and "keepBackticks" not in sent:
+            # Which groups are code is said only of a rule that asks for it: of any other, no mention has them, read or not.
+            known.setdefault("codeGroups", None)
+        try:
+            if not {"doc", "line"} <= known.keys():
+                raise KeyError("where it stands")
+            seen = part._seen(_placed(known, corpus))
+        except (KeyError, TypeError) as lacking:
+            raise _not_read(sent, f"the engine sent an element it could not read whole with or without {lacking}") from None
+        return Element(seen, seen.doc.file, seen.line, str(known.get("text", f"{seen.doc.rel_path}:{seen.line}")))
+
+    try:
+        if "$document" in sent:
+            document = records.MdDocument._of(_document(sent, corpus))
+            return Element(document, document.file, 1, document.rel_path)
+        kinds = [(kind, named) for member, kind, named in _RECORDS if member in sent]
+        if len(kinds) != 1:
+            raise _not_read(sent, "the engine sent an element that is none of eess-md's, or more than one")
+        [(kind, named)] = kinds
+        record = getattr(records, kind)._of(_placed(sent, corpus))
+    except (KeyError, TypeError) as lacking:
+        raise _not_read(sent, f"the engine sent an element without {lacking}") from None
+    return Element(record, record.doc.file, record.line, named(record))
+
+
+def _argument(sent: Any, corpus: Corpus | None, writing: Writing) -> object:
+    """One argument of a plain function: an element as its record, a value of the author's own that the plan named, itself, and
+    data as it is."""
+    if not isinstance(sent, dict):
+        return sent
+    if "$host" in sent:
+        number = sent["$host"]
+        if type(number) is not int or not 0 <= number < len(writing.values):
+            raise _not_read(sent, "the engine named a value that the rule does not hold")
+        return writing.values[number]
+    return _element(sent, corpus).record if "$document" in sent or "doc" in sent else sent
+
+
 def _request(op: str, **members: object) -> dict[str, Any]:
     return {"version": "eess-plan/1", "dialect": "eess-md", "op": op, "cwd": os.getcwd(), **members}
 
@@ -187,9 +295,10 @@ def _written(plan: Mapping[str, Any]) -> str:
     return SPELLING.get(name, name)
 
 
-def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str]:
-    """The corpus a call of `corpus()`, read from `folder`, or of `corpus_from_text()` says, held by the engine: its ticket, and the
-    key of what was read. What it refuses of one is raised in its words."""
+def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str, dict[str, tuple[str, bool, int]]]:
+    """The corpus a call of `corpus()`, read from `folder`, or of `corpus_from_text()` says, held by the engine: its ticket, the
+    key of what was read, and each document by its path, with its file, whether it is frozen and its place in the corpus. What it refuses of one is raised
+    in its words."""
     __tracebackhide__ = True
     name, args = SPELLING.get(call["name"], call["name"]), call["args"]
     text = call["name"] == "corpusFromText"
@@ -206,15 +315,17 @@ def _loaded(call: Mapping[str, Any], folder: str | None) -> tuple[int, str]:
         why = said.get("refused", said.get("reason", f"{said.get('unreadable')} could not be read"))
         raise ArchConfigError(str(why), reason="corpus-not-taken", subject=name)
     ticket, key, at = said.get("ticket"), said.get("key"), said.get("root")
-    if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str):
-        raise EngineFault("load", str(said))
+    listed = said.get("documents")
+    if not isinstance(ticket, int) or not isinstance(key, str) or not isinstance(at, str) or not isinstance(listed, list):
+        raise EngineFault("load", str(said)[:400])
+    documents = {str(path): (f"{at.rstrip('/')}/{path}", frozen is True, index) for index, (path, frozen) in enumerate(listed)}
     try:
         if text:
             _registered(name, at, args[0], root is not None)
     except BaseException:
         _LEFT.append(ticket)
         raise
-    return ticket, key
+    return ticket, key, documents
 
 
 def _registered(name: str, root: str, texts: Mapping[str, str], given: bool) -> None:

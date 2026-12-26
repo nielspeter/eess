@@ -11,11 +11,18 @@ name: Native platforms
 #                                    napi.targets, and core's BINDING_PLATFORMS)
 #   not built:                       macOS on Intel (darwin-x64), Windows, musl
 #
-# The Python wheel of the same seam is built beside the library by `wheels.py`, as a release builds it
-# (its version stamped, its licences in it, loaded where it was built), with eess-py's own wheel, both
-# kept as this platform's artifact; it is smoke-checked on clean runners, and eess-py's tests run from
-# the macOS wheel on a macOS runner (plan 0686, the part of tasks 66 and 67 its preview needs; ADR-020:
-# a platform is claimed only where CI checks it). Nothing goes to PyPI until tasks 66 to 69.
+# The Python wheels are built beside the library by `wheels.py` (plan 0686, tasks 66 and 67): the seam's
+# abi3 wheel for the platform (its version stamped, its licences in it, loaded where it was built), the
+# `py3-none-any` fallback of it that a platform without a library gets, and the pure-Python wheels of
+# `eess` and of every dialect, all kept as this platform's artifact (`out/wheel`, `out/fallback`,
+# `out/py`), so that one artifact installs whole. On clean runners of the platform, at the lowest and
+# highest Python claimed, eess-py is installed from those files alone and judges a rule file, and the
+# fallback, installed alone, refuses; eess-py's tests run from the wheel on macOS and on linux-arm64
+# (ADR-020: a platform is claimed only where CI checks it). A pull request's wheels are previews, each
+# version naming its commit; a tag's are the release's (`preview: false`), which publish.yml's
+# `publish-pypi` uploads: the platform wheels of each build, the others as linux-x64 built them.
+# Started by hand (`workflow_dispatch`, `preview` unticked) it builds and checks the release's stamps on
+# the commit to be released, before a tag: a red job here on the tag would hold npm's release too.
 
 on:
   workflow_call:
@@ -24,6 +31,24 @@ on:
         description: Replay the cases on linux-x64 too (a pull request's native-test job already does).
         type: boolean
         default: false
+      preview:
+        description: >-
+          Stamp every Python wheel's version with the commit (`+<time>.g<sha>`), as a build that is not a
+          release's is. A release passes false: PyPI refuses a local version.
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      conformance-linux-x64:
+        description: Replay the cases on linux-x64 too (a pull request's native-test job already does).
+        type: boolean
+        default: false
+      preview:
+        description: >-
+          Stamp every Python wheel's version with the commit (`+<time>.g<sha>`), as a build that is not a
+          release's is. A release passes false: PyPI refuses a local version.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -85,16 +110,22 @@ jobs:
       - name: The Node library (the binding profile)
         run: node packages/binding/scripts/build.mjs --profile binding --target ${{ matrix.target }}
       # wheels.py runs on the image's own CPython in the manylinux container, and on setup-python's on macOS.
-      - name: The Python wheel (PyO3 abi3-py312, wheels.py, the binding profile)
+      - name: The Python wheels (PyO3 abi3-py312, wheels.py, the binding profile; the fallback; eess and each dialect)
         env:
           MATURIN: pipx run maturin==1.16.0
+          # A preview build: every wheel's version carries the commit (`+<time>.g<sha>`), so a team that takes a
+          # newer build gets it, never the older one from its installer's cache. A release's carries none.
+          PREVIEW: ${{ inputs.preview && '--preview' || '' }}
         run: |
           python=$([ -x /opt/python/cp312-cp312/bin/python ] && echo /opt/python/cp312-cp312/bin/python || echo python)
-          # A preview build: both wheels' versions carry the commit (`+<time>.g<sha>`), so a team that takes a
-          # newer build gets it, never the older one from its installer's cache.
+          # One run, so one stamp: the three kinds are told apart by their names after.
           "$python" native/crates/eess-seam-python/wheels.py --profile binding --target ${{ matrix.target }} \
-            ${{ matrix.wheel-floor }} --only platform --only py --preview --out "$GITHUB_WORKSPACE/out/wheel"
-          mkdir -p out/py && mv out/wheel/eess-*.whl out/wheel/eess_py-*.whl out/py/
+            ${{ matrix.wheel-floor }} $PREVIEW --out "$GITHUB_WORKSPACE/out/all"
+          mkdir -p out/wheel out/fallback out/py
+          mv out/all/eess_binding-*-abi3-*.whl out/wheel/
+          mv out/all/eess_binding-*-py3-none-any.whl out/fallback/
+          mv out/all/*.whl out/py/
+          ls -l out/wheel out/fallback out/py
       - name: What the artifacts need (floor, machine, unwinding)
         run: native/ci/inspect-library.sh ${{ matrix.platform }} packages/binding/eess-binding.${{ matrix.platform }}.node out/wheel/*.whl
       - uses: actions/upload-artifact@v5
@@ -103,6 +134,7 @@ jobs:
           path: |
             packages/binding/eess-binding.${{ matrix.platform }}.node
             out/wheel/*.whl
+            out/fallback/*.whl
             out/py/*.whl
           if-no-files-found: error
 
@@ -131,7 +163,7 @@ jobs:
             }
           - { platform: darwin-arm64, runner: macos-15, image: '' }
           - { hosts: lowest, node: 20, python: '3.12' }
-          - { hosts: highest, node: 24, python: '3.14' }
+          - { hosts: highest, node: 24, python: '3.15' }
     defaults:
       run:
         shell: bash
@@ -171,6 +203,30 @@ jobs:
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_host_calls.py'
       - name: A forked process, Python (the wheel as installed; bugs 0887 and 0888)
         run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_forked.py'
+      - name: The wheel, its library and the package say one version, Python (the wheel as installed)
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_wheel.py'
+      # The installer is given every wheel of the build, the fallback among them, and no index: it takes the
+      # platform's library where there is one, and `eess` and the binding at the versions eess-py's chain asks.
+      - name: eess-py installed from the files alone, and a rule file judged (plan 0686, task 67)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv-py"
+          "$RUNNER_TEMP/venv-py/bin/pip" install --no-index --find-links artifact/out/wheel \
+            --find-links artifact/out/fallback --find-links artifact/out/py eess-py
+          "$RUNNER_TEMP/venv-py/bin/python" -c "import sys, eess_binding; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '${{ matrix.python }}'; assert eess_binding.available, eess_binding.why"
+          "$RUNNER_TEMP/venv-py/bin/eess" --version
+          "$RUNNER_TEMP/venv-py/bin/eess" check --format terminal native/ci/smoke_rules.py
+          # And it finds what breaks the rule: an import of a package that is installed and not allowed.
+          echo 'import pip' > native/ci/planted_violation.py
+          if "$RUNNER_TEMP/venv-py/bin/eess" check --format terminal native/ci/smoke_rules.py > planted.txt 2>&1; then
+            cat planted.txt; echo "a planted import passed the rule"; exit 1
+          fi
+          grep -F 'native/ci/planted_violation.py:1' planted.txt
+          rm native/ci/planted_violation.py planted.txt
+      - name: The fallback wheel, installed alone, refuses every request by name (plan 0686, task 67)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv-fallback"
+          "$RUNNER_TEMP/venv-fallback/bin/pip" install --no-index artifact/out/fallback/*.whl
+          "$RUNNER_TEMP/venv-fallback/bin/python" native/crates/eess-seam-python/tests/test_fallback.py
       - name: Load and judge at the floor (glibc 2.28, inside the manylinux_2_28 image)
         if: matrix.image != '' && matrix.hosts == 'highest'
         run: |
@@ -230,13 +286,21 @@ jobs:
           cargo test --offline --locked -p eess-crossvalidate-native --test rule_cases
           cargo test --offline --locked -p eess-seam
 
-  py-tests-macos:
-    # eess-py's tests from the macOS wheel as built, installed from its file on a clean macOS runner (no
-    # Rust): the platform eess-py's README claims beside Linux, checked where it is claimed (ADR-020).
-    name: py-tests darwin-arm64
+  py-tests:
+    # eess-py's tests from the platform's wheel as built, installed from its file on a clean runner (no
+    # Rust): the platforms eess-py's README claims beside linux-x64, which ci.yml's `py-tests` checks on
+    # both Pythons, each checked where it is claimed (ADR-020): macOS at the lowest Python, linux-arm64
+    # at the highest.
+    name: py-tests ${{ matrix.platform }} (${{ matrix.python }})
     needs: build
-    runs-on: macos-15
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: darwin-arm64, runner: macos-15, python: '3.12' }
+          - { platform: linux-arm64-gnu, runner: ubuntu-24.04-arm, python: '3.15' }
     defaults:
       run:
         shell: bash
@@ -246,11 +310,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
-          name: native-darwin-arm64
+          name: native-${{ matrix.platform }}
           path: artifact
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - name: A venv with the wheel, eess, its dialects and their test tools
         run: |
           python -m venv "$RUNNER_TEMP/venv"

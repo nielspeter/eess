@@ -127,18 +127,99 @@ class Wheels(unittest.TestCase):
     def test_a_range_takes_the_versions_npms_does(self) -> None:
         for asked, version, held in [("==1.0.4", "1.0.4", True), ("==1.0.4", "1.0.5", False), (">=1.0.4,<2", "1.0.4", True),
                                      (">=1.0.4,<2", "1.10.0", True), (">=1.0.4,<2", "1.0.3", False), (">=1.0.4,<2", "2.0.0", False),
-                                     (">=0.3.1,<0.4", "0.4.0", False), ("", "1.0.4", False), (">=1.0.4", "1.0.4", False)]:
+                                     (">=0.3.1,<0.4", "0.4.0", False), ("", "1.0.4", False), (">=1.0.4", "1.0.4", True),
+                                     (">=1.0.4", "3.0.0", True), (">=1.0.4", "1.0.3", False), ("~=1.0.4", "1.0.4", False)]:
             self.assertEqual(wheels.takes(asked, version), held, (asked, version))
 
     def test_a_package_that_takes_another_version_than_this_build_makes_is_refused_before_it_is_built(self) -> None:
-        # eess-py stands on eess, so it is built after it, and against the version of it that this build made.
-        self.assertEqual([p.relative_to(wheels.REPO).as_posix() for p in wheels.PACKAGES], ["packages/core/python", "packages/py"])
+        # A dialect stands on eess, so it is built after it, and against the version of it that this build made;
+        # eess-crossvalidate after the two dialects it binds.
+        packages = [p.relative_to(wheels.REPO).as_posix() for p in wheels.PACKAGES]
+        self.assertEqual(packages, ["packages/core/python", "packages/md/python", "packages/gherkin/python", "packages/mermaid/python",
+                                    "packages/py", "packages/crossvalidate/python"])
+        self.assertEqual(sorted(packages), sorted(p.parent.relative_to(wheels.REPO).as_posix() for p in wheels.REPO.glob("packages/**/pyproject.toml")
+                                                  if "node_modules" not in p.parts and "tests" not in p.parts))
         binding = wheels.the_version()
+        py, crossvalidate = packages.index("packages/py"), packages.index("packages/crossvalidate/python")
         with tempfile.TemporaryDirectory() as folder:
-            for package, built in ((1, {"eess-binding": binding, "eess": "0.0.1"}), (1, {"eess-binding": binding}), (0, {"eess-binding": "0.0.1"}), (0, {})):
+            for package, built in ((py, {"eess-binding": binding, "eess": "0.0.1"}), (py, {"eess-binding": binding}), (0, {"eess-binding": "0.0.1"}), (0, {}),
+                                   (crossvalidate, {"eess": "1.99.0", "eess-md": "1.99.0"}), (crossvalidate, {"eess": "1.99.0", "eess-md": "1.99.0", "eess-gherkin": "0.9.0"})):
                 with self.assertRaises(SystemExit):
                     wheels.py_wheel(wheels.PACKAGES[package], built, pathlib.Path(folder), None)
             self.assertEqual(list(pathlib.Path(folder).iterdir()), [])
+
+    def test_a_package_whose_manifest_says_another_version_than_its_package_json_is_refused(self) -> None:
+        for folder in wheels.PACKAGES:
+            self.assertEqual(wheels.said_by(folder)["version"], wheels.json.loads(
+                ((folder.parent if folder.name == "python" else folder) / "package.json").read_text(encoding="utf-8"))["version"])
+        with tempfile.TemporaryDirectory() as folder:
+            at = pathlib.Path(folder) / "packages/md/python"
+            at.mkdir(parents=True)
+            (at / "pyproject.toml").write_text('[project]\nname = "eess-md"\nversion = "1.0.5"\ndependencies = []\n', encoding="utf-8")
+            (at.parent / "package.json").write_text('{"version": "1.0.4"}', encoding="utf-8")
+            repo, wheels.REPO = wheels.REPO, pathlib.Path(folder)
+            try:
+                with self.assertRaises(SystemExit):
+                    wheels.said_by(at)
+                (at.parent / "package.json").write_text('{"version": "1.0.5"}', encoding="utf-8")
+                self.assertEqual(wheels.said_by(at)["name"], "eess-md")
+            finally:
+                wheels.REPO = repo
+
+    def test_a_release_is_every_wheel_stamped_as_its_manifest_says_and_no_other_file(self) -> None:
+        version = wheels.the_version()
+        wanted = wheels.release_wheels(version)
+        targets = wheels.json.loads((wheels.BINDING / "package.json").read_text(encoding="utf-8"))["napi"]["targets"]
+        self.assertEqual(len(wanted), len(targets) + 1 + len(wheels.PACKAGES))
+        self.assertEqual(sorted({name for name, _ in wanted.values()}),
+                         ["eess", "eess-binding", "eess-crossvalidate", "eess-gherkin", "eess-md", "eess-mermaid", "eess-py"])
+
+        def wheel(folder: pathlib.Path, name: str, version: str | None = None, asks: list[str] | None = None, named: str | None = None,
+                  page: str = "\nWhat PyPI shows of it.\n\nRequires-Dist: eess==9\n") -> None:
+            distribution, manifest = wanted[name]
+            file, stamp = name.split("-")[0], name.split("-")[1]
+            requires = asks if asks is not None else sorted(manifest)
+            with zipfile.ZipFile(folder / name, "w") as written:
+                written.writestr(f"{file}-{stamp}.dist-info/METADATA", "".join(
+                    [f"Metadata-Version: 2.4\nName: {named or distribution}\nVersion: {version or stamp}\n",
+                     *(f"Requires-Dist: {r}\n" for r in requires), "Requires-Dist: pytest>=9; extra == 'test'\n", page]))
+
+        with tempfile.TemporaryDirectory() as made:
+            folder = pathlib.Path(made)
+            self.assertEqual(wheels.release_problems(folder / "gone", version), [f"no {name}" for name in sorted(wanted)])
+            for name in wanted:
+                wheel(folder, name)
+            self.assertEqual(wheels.release_problems(folder, version), [])
+            kernel = next(name for name, (distribution, _) in wanted.items() if distribution == "eess")
+            dialect = next(name for name, (distribution, _) in wanted.items() if distribution == "eess-py")
+            fallback = f"eess_binding-{version}-py3-none-any.whl"
+            # A wheel a preview build stamped, under a release's name; one that pins as a preview does; one that is another's.
+            wheel(folder, kernel, version=f"{kernel.split('-')[1]}+1.gabcdef01")
+            wheel(folder, dialect, asks=["eess==1.0.4+1.gabcdef01"])
+            wheel(folder, fallback, named="eess-other")
+            (folder / fallback.replace(version, f"{version}+1.gabcdef01")).write_bytes(b"")
+            (folder / "eess-1.0.4.tar.gz").write_bytes(b"")
+            (folder / next(name for name in wanted if "-abi3-" in name)).unlink()
+            problems = wheels.release_problems(folder, version)
+            self.assertEqual(len(problems), 6, problems)
+            for page in ("", "\n", "\n\n  \n"):
+                wheel(folder, kernel, page=page)
+                self.assertIn(f"{kernel} has no page", "\n".join(wheels.release_problems(folder, version)))
+            for page in ("\n**In the making, and not on PyPI yet.**\n", "\nIt is not yet on\nPyPI.\n"):
+                wheel(folder, kernel, page=page)
+                self.assertIn(f"{kernel}'s page says it is not on PyPI", "\n".join(wheels.release_problems(folder, version)))
+            wheel(folder, kernel, page="\nOn PyPI from its first release; not a word of when.\n")
+            self.assertNotIn("page", "\n".join(wheels.release_problems(folder, version)))
+            said = "\n".join(problems)
+            for part in ("-abi3-", "eess-1.0.4.tar.gz is no wheel of this release", f"+1.gabcdef01-py3-none-any.whl is no wheel of this release",
+                         f"{kernel} says version", f"{dialect} asks for ['eess==1.0.4+1.gabcdef01']", f"{fallback} is named ['eess-other']"):
+                self.assertIn(part, said)
+            self.assertTrue(problems[0].startswith("no eess_binding-") and "-abi3-" in problems[0], problems[0])
+
+    def test_what_a_wheel_asks_of_the_family_is_read_by_the_parts_of_its_range(self) -> None:
+        self.assertEqual(sorted(wheels.asks_of(["eess>=1.0.4,<2", "eess-md<2,>=1.0.4", "eess-binding==1.0.4", "eess-gherkin (>=1.0.0)",
+                                                 "pytest>=9; extra == 'test'", "eessi>=1", "jsonschema"])),
+                         ["eess-binding==1.0.4", "eess-gherkin>=1.0.0", "eess-md<2", "eess-md>=1.0.4", "eess<2", "eess>=1.0.4"])
 
 
 if __name__ == "__main__":
