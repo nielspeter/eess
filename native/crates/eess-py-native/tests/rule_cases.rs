@@ -203,7 +203,7 @@ fn hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// One rule sent as the seam reads a rule request, on a thread of [`STACK`]: the answer line, each finding's file
+/// One rule sent as the seam reads a rule request, on a thread of [`STACK`]: the answer line, each finding's file and each selected element's
 /// as the report writes it ([`written::as_the_report_writes`]), and where it judged, the kernel terminal's verdict over the
 /// receipt as collected.
 fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<bool>) {
