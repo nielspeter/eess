@@ -3169,6 +3169,139 @@
    "roots": [
     "runs"
    ]
+  },
+  {
+   "name": "a name from a module of the project that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_broken.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`broken.py` does not parse, and may bind `Exception` to the builtin or to a class of its own: a handler's class is asked for by its own name, so the gap is open for the name that is asked for (bugs 1000 and 1006)",
+    "because": [
+     {
+      "file": "open/from_broken.py",
+      "line": 5,
+      "says": [
+       "whether `except Exception` catches broadly is not known",
+       "`broken`, which it comes from, is a module of the project that is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name from a module of the project that has no source",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "from_made.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`made.abi3.so` is compiled: what a module with no source binds is passed over, as a library's is (a limit; only a source that nobody could read is a doubt, bug 1000)",
+    "leftOut": []
+   }
   }
  ],
  "catches": {

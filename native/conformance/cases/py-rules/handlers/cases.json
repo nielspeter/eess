@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "04530a0e1b79df224e66a12e478b111b367382b4f11da451ce83e3db407c38fe",
-  "fixture": "b58f41cf090fd06205ad7cb67b0a6d51a6aaf61c40f53c2ca5bd8e6fc2fe88a7"
+  "rules.json": "eca014a0841167d0b32955870d021d8524772177646105204d180ada6a05b09a",
+  "fixture": "bf382680d74769202ccd93717c267043f962a6452e7e90430f321367c6910e24"
  },
  "rules": [
   "every way to catch broadly, each silent",
@@ -49,31 +49,33 @@
   "handlers of a file that does not parse",
   "a suggestion and a reason of the rule's own",
   "silent or not, asked of what is no handler",
-  "broad, asked of what is no handler"
+  "broad, asked of what is no handler",
+  "a name from a module of the project that does not parse",
+  "a name from a module of the project that has no source"
  ],
  "compared": {
   "3.12": {
    "bound": 76,
-   "raised": 6,
-   "skipped": 2,
+   "raised": 8,
+   "skipped": 4,
    "excused": 0
   },
   "3.13": {
    "bound": 76,
-   "raised": 6,
-   "skipped": 2,
+   "raised": 8,
+   "skipped": 4,
    "excused": 0
   },
   "3.14": {
    "bound": 76,
-   "raised": 6,
-   "skipped": 2,
+   "raised": 8,
+   "skipped": 4,
    "excused": 0
   },
   "3.15": {
    "bound": 76,
-   "raised": 6,
-   "skipped": 2,
+   "raised": 8,
+   "skipped": 4,
    "excused": 0
   }
  },
@@ -2865,6 +2867,37 @@
     },
     "broad, asked of what is no handler": {
      "notJudged": "catchBroadly()"
+    },
+    "a name from a module of the project that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'from_broken.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/from_broken.py",
+       "element": "from_broken",
+       "line": 5,
+       "message": "whether `except Exception` catches broadly is not known: `broken`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name from a module of the project that has no source": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     }
    }
   },
@@ -5646,6 +5679,37 @@
     },
     "broad, asked of what is no handler": {
      "notJudged": "catchBroadly()"
+    },
+    "a name from a module of the project that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'from_broken.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/from_broken.py",
+       "element": "from_broken",
+       "line": 5,
+       "message": "whether `except Exception` catches broadly is not known: `broken`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name from a module of the project that has no source": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     }
    }
   },
@@ -8437,6 +8501,37 @@
     },
     "broad, asked of what is no handler": {
      "notJudged": "catchBroadly()"
+    },
+    "a name from a module of the project that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'from_broken.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/from_broken.py",
+       "element": "from_broken",
+       "line": 5,
+       "message": "whether `except Exception` catches broadly is not known: `broken`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name from a module of the project that has no source": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     }
    }
   },
@@ -11236,6 +11331,37 @@
     },
     "broad, asked of what is no handler": {
      "notJudged": "catchBroadly()"
+    },
+    "a name from a module of the project that does not parse": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "except handlers that reside in 'from_broken.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/from_broken.py",
+       "element": "from_broken",
+       "line": 5,
+       "message": "whether `except Exception` catches broadly is not known: `broken`, which it comes from, is a module of the project that is not read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the file, or run the rules on the Python that it is written for, or log the exception or raise it again, for then what it catches does not matter. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `# eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name from a module of the project that has no source": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     }
    }
   }

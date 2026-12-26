@@ -165,6 +165,22 @@ impl Ground {
         self.tops.extend(other.tops.iter().cloned());
     }
 
+    /// It lies in `module`, one of the project's that is found and not read: it may be anything, whatever is asked for
+    /// (bugs 1000 and 1006).
+    fn is_unread(&mut self, module: &Word, name: &str) {
+        (self.other, self.besides) = (true, true);
+        Arc::make_mut(&mut self.gaps).insert(Gap {
+            module: module.clone(),
+            missing: false,
+            why: not_read(module).into(),
+            part: Some(last_part(name).into()),
+            last: true,
+            of_a_module: false,
+            lacked: None,
+            unread: true,
+        });
+    }
+
     /// Takes in the gaps of another: the same set, where this one has none.
     fn take_gaps(&mut self, other: &Arc<BTreeSet<Gap>>) {
         if self.gaps.is_empty() {
@@ -513,20 +529,7 @@ impl Grounds<'_, '_> {
                 ground.besides = placed.hidden;
                 match &placed.lies {
                     Lies::Elsewhere => (ground.other, ground.besides) = (true, true),
-                    Lies::Unread(module) => {
-                        (ground.other, ground.besides) = (true, true);
-                        let last = name.rsplit('.').next().unwrap_or(name);
-                        Arc::make_mut(&mut ground.gaps).insert(Gap {
-                            module: module.clone(),
-                            missing: false,
-                            why: not_read(module).into(),
-                            part: Some(last.into()),
-                            last: true,
-                            of_a_module: false,
-                            lacked: None,
-                            unread: true,
-                        });
-                    }
+                    Lies::Unread(module) => ground.is_unread(module, name),
                     Lies::In(of) => ground.take(&known(of), Stand::SURE),
                     Lies::Module(None) => {
                         ground.modules.insert(name.clone(), Stand::SURE);

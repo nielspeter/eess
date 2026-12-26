@@ -63,5 +63,5 @@ A module of the project with no source (an extension module) and a library's mod
 
 - [x] Red first, through `.check()`: the four rules of the table, for a module that does not parse and one that is not UTF-8, by an import of the name and by a `*` import, with the file left out by `ignore` (`packages/py/tests/test_unread.py`, sixteen cases, red on the base's wheel).
 - [x] Where the file parses and `ignore` leaves it out, the name is followed and found, as before (the same file).
-- [x] Recorded: `calls`, the rules over `broken/` named "… a module that does not parse" and "… of another name than the one asked for …".
-- [x] A library's module that does not parse, and a module that has no source — dropped on purpose: the stated limit (`calls`, "a called name imported from a library's module that does not parse").
+- [x] Recorded: `calls`, the rules over `broken/` named "… a module that does not parse" and "… of another name than the one asked for …"; `handlers`, "a name from a module of the project that does not parse", for a rule that asks for the name itself.
+- [x] A library's module that does not parse, and a module that has no source — dropped on purpose: the stated limit (`calls`, "a called name imported from a library's module that does not parse"; `handlers`, "a name from a module of the project that has no source").
