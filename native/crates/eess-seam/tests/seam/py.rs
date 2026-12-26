@@ -1083,6 +1083,12 @@ fn a_rule_files_findings_are_the_same_in_each_host_and_said_in_its_words() {
     );
     assert_eq!(judging.len(), 1, "{judging:?}");
     assert_eq!(judging[0]["rule"], "a tier is one");
+    // The line of the rule file a host says its throw is about is where the finding opens it.
+    let raised = asked(
+        Some(python_host()),
+        json!([{ "file": "raised.rules", "threw": { "error": "it raised", "line": 6 } }]),
+    );
+    assert_eq!(raised[0]["line"], 6, "{raised:?}");
     let hostless = asked(None, json!([{ "file": "none.rules", "builders": [] }]));
     assert_eq!(hostless[0]["rule"], "eess: rule file");
     assert!(
